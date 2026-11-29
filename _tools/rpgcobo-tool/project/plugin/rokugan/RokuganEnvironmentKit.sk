@@ -13,6 +13,7 @@ class RokuganEnvironmentKit {
     waterTextures = null;
     waterSeconds = 7.6;
     patronSeats = null;
+    clothFlags = null;
     poolLighting = null;
     magmaSpatter = null;
     townDoors = null;
@@ -35,6 +36,16 @@ class RokuganEnvironmentKit {
         foreach(row in def["pondFish"] || []){
             local fish=add(row[0],row[1],row[2],row[3],row[4],row[8]);
             pondFish.append([fish,row]);
+        }
+        clothFlags = [];
+        foreach(row in def["clothFlags"] || []){
+            local frames=[];
+            foreach(i,model in row.frames){
+                local mesh=add(model,row.x,row.y,row.z,row.scale,row.yaw);
+                mesh.setVisible(i==0);
+                frames.append(mesh);
+            }
+            if(length(frames)>1) clothFlags.append([frames,row.period,row.phase,0]);
         }
         waterTextures = [];
         patronSeats = [];
@@ -322,6 +333,14 @@ class RokuganEnvironmentKit {
         updateLeaves();
         syncPortcullises(accumulator);
         syncStoryPlacements();
+        foreach(entry in clothFlags){
+            local frames=entry[0], fraction=seconds/entry[1]+entry[2];
+            local frame=int((fraction-Math.floor(fraction))*length(frames));
+            if(frame==entry[3]) continue;
+            frames[entry[3]].setVisible(false);
+            frames[frame].setVisible(true);
+            entry[3]=frame;
+        }
         accumulator = 0;
         if(water){
             local frame = int(seconds*length(waterTextures)/waterSeconds) % length(waterTextures);
