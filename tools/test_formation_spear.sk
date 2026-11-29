@@ -31,6 +31,19 @@ cmd.waitFor( pc, foe );
 if( foe.HP != hp - 17 ) throw Exception( "Spear damage was not applied exactly once" );
 if( weapon && weapon.visible != visible ) throw Exception( "Original weapon was not restored" );
 if( pc.getWeapon() != originalEquip ) throw Exception( "Temporary throw changed equipment" );
+if( !::Rokugan.criticalPlan( pc, sk, false, actor ).clip )
+	throw Exception( "Spear critical test needs a critical clip" );
+foe.HP = foe.MAXHP;
+local criticalCmd = SkillCommand( pc, sk, [foe] ), criticalDmg = Damage( criticalCmd, foe );
+criticalDmg.val = 17;
+criticalDmg.critical = true;
+criticalDmg.result = DMG_CRITICAL;
+hp = foe.HP;
+criticalCmd.attackAction( criticalDmg );
+criticalCmd.waitFor( pc, foe );
+if( foe.HP != hp - 17 || pc.getWeapon() != originalEquip )
+	throw Exception( "Critical spear throw did not apply damage or restore equipment" );
+if( weapon && weapon.visible != visible ) throw Exception( "Critical spear throw did not restore weapon visibility" );
 ::rpgstat.members[0] = ::rpgstat.playermap["P101"];
 ::rpgstat.members[4] = pc;
 pc.setEquip( 0, ::RPGObject.create( "W101" ) );

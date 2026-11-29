@@ -4672,10 +4672,11 @@ def path_menu(prompt="Whose journey begins?"):
                  [script("W = ::Rokugan.pathsWalked() >= 8;"),
                   if_([flag("W")],
                       [script("::Rokugan.pathFinale(); Y = false;"),
-                       narrate("All eight roads are walked. They lead to one place: the Plains of Thunder, the Shrine "
-                               "of Osano-Wo. (The finale: recommended level 55. There is no turning back until it's "
-                               "over.)"),
-                       go("M444", 4, 15)],
+                       setf("G1800"),
+                       narrate("All eight roads are walked. Togashi Yosai has asked the travelers to meet at the "
+                               "inn in Hoshi-no-Ichi."),
+                       {"cmd": "cmd_mapmove", "dest": {"mapid": "M120", "pos": [10.5, None, 6.0, 0.0]},
+                        "wipe": 1, "remap": True}],
                       [narrate("${::Rokugan.finaleLockedText()}")])]))
     menu = choices(*opts)
     # (user 2026-11-14 shot: the top rows were off screen) RPGMain.showView centres the view's base height on pos.y and
@@ -17851,6 +17852,56 @@ REST_ALL = REST + [script("foreach( p in ::Rokugan.fReserve()){ p.removeConditio
                           "p.MP = p.MAXMP; }")]
 
 
+# ---- The eight travelers gather before taking to the roads together.
+JOURNEY_GATHER = [
+    script("::Rokugan.fJoinAll();"),
+    say("Yosai", "Thank you for coming. I brought you together because Rokugan needs steady hands in more than one place."),
+    say("Yosai", "Trouble is spreading. Help where you can, before greater events overtake us all."),
+    say("Natsuko", "Then we travel together. Tell us where to begin."),
+    say("Yosai", "The Shrine of Osano-Wo on the Plains of Thunder, Shiro Hiruma beyond the Wall, and the dark water "
+                 "where the Orochi waits. There are people in need closer to home as well: Hiro in the eta village, "
+                 "and a question at the High House of Light."),
+    say("Yosai", "Take the roads in the order you choose. Rest when you need to. Come back for each other."),
+    narrate("The eight travel together now: two parties of four. Swap them at an inn or a save shrine."),
+    narrate("${::Rokugan.fSummary()}"),
+]
+HIRO_OFFER = [
+    say("Hiro", "Sayo. The tiger is loud tonight. I don't want to hurt anyone. I only want to bury people kindly."),
+    say("Sayo", "Then we find a way to make it quiet."),
+    say("Hiro", "Tomie's family drank from the old well near her hut. If the water is clean again, it might undo this."),
+    setf("G1802"),
+    narrate("Objective: return to Tomie Cho's hut beyond the paddies and find Hiro at the old well."),
+]
+JOURNEY_FINISH = if_(
+    [flag("G1800"), flag("G1197"), flag("G1218"), flag("G1221"), flag("G1803"),
+     flag("G1804"), flag("G1208", False)],
+    [narrate("Their work across Rokugan complete, the travelers return to the quiet glade."),
+     go("M453", 20, 8)])
+HIRO_WELL = [
+    narrate("Behind Tomie's hut, a ring of old stones surrounds the well. Clear water gleams below."),
+    say("Hiro", "Something's guarding it. I can feel it."),
+    choices(("Face the guardian.", [
+        dict(battle("M001", 175), losefunc=1),
+        if_([{"lvar": "RESULT", "op": "==", "rvar": 1}], [
+            narrate("The tiger spirit bows its head and fades. Hiro drinks the clean water; the red marks turn white."),
+            say("Hiro", "It's quiet. The tiger."),
+            say("Sayo", "Good. I'd hate to have to Remedy a tiger."),
+            setf("G1803"),
+            narrate("Hiro's No-dachi Sweep now has three additional uses. Calls already spent remain spent."),
+            JOURNEY_FINISH,
+        ], [say("Hiro", "Not yet. We'll come back when we're ready.")]),
+    ]), ("Not yet.", [])),
+]
+AKURO_STUDENT = [
+    say("Yosai", "Akuro taught me to sit still. He tried to change what he saw coming, and killed for it."),
+    say("Yosai", "I came to ask whether he can be forgiven."),
+    narrate("At the High House of Light, Yosai waits on the cold stone. The Kami gives no answer."),
+    narrate("After six hours, one cherry petal falls into his lap from a tree that has not flowered in a hundred years."),
+    say("Yosai", "That's either yes, or a very strange coincidence. I'll count it as half."),
+    setf("G1804"),
+    JOURNEY_FINISH,
+]
+
 # ---- M444 the Plains of Thunder (the level bridge; F01 the eight roads)
 F01_ROAD = [narrate("The Plains of Thunder, at the end of the Month of the Monkey, 1123."),
             narrate("A Shadowlands host marches out of the Shinomen Mori toward a shrine full of monks, peasants, and "
@@ -17881,6 +17932,10 @@ F01_ROAD = [narrate("The Plains of Thunder, at the end of the Month of the Monke
                     "gate between waves. Whoever steps in has kept up: they share the party's level.)"),
             narrate("${::Rokugan.fSummary()}"),
             narrate("Objective: the Shrine of Osano-Wo, east across the plain.")]
+F01_ROAD = [if_([flag("G1801")],
+                [narrate("The Plains of Thunder. The travelers reach the shrine road together."),
+                 narrate("Objective: the Shrine of Osano-Wo, east across the plain.")],
+                F01_ROAD)]
 RUINS = [narrate("A burned village: black posts, a well, a cat that won't come out."),
          say("Shrine peasant", "(sifting ash for anything left) They came out of the forest a week ago. Goblins first. "
                                "Then ogres with a tree for a ram. Then things I don't have names for."),
@@ -17947,12 +18002,20 @@ def thunder_plain_road():
     fill(m, 115, 4, 22, 2, 2, 2, STONE)
     ev = Events(m)
     ev.portal(138, 15, "M445", 1, d=3)                                      # event 1: on, to the shrine
+    home = [narrate("The road west leads back to the Kaiu Wall."),
+            choices(("Walk back to the Wall.", [go("M101", 24, 21)]),
+                    ("Stay on the plain.", [step_back(2.0, 0)]))]
     ev.talk(1, 15, "CE000", [(None, [narrate("The smoke over Osano-Wo is east. Everyone you'd go back for is here "
-                                             "now."), step_back(2.0, 0)])], trigger=5)
+                                             "now."), step_back(2.0, 0)]),
+                              ([flag("G1801")], home), ([flag("G1207")], home)], trigger=5)
     ev.scene(5, 15, "G1162", F01_ROAD)
     ev.talk(50, 19, SC["shrinepeasant"], [(None, RUINS)])
-    ev.npc(30, 12, SC["thundermonk"], "(running west with a jade pouch for the villages) The abbot says hurry and "
-                                      "don't die. In that order.")
+    import arena_challenge
+    ev.talk(30, 12, SC["thundermonk"], [
+        (None, [say("Thunder monk", "(running west with a jade pouch for the villages) The abbot says hurry and "
+                                   "don't die. In that order.")]),
+        ([flag("G1207")], arena_challenge.commands(sys.modules[__name__])),
+    ])
     save_shrine(m, ev, 80, 20)                                              # the Osano-Wo waystone
     ev.chest(26, 21, "I130", 2)                                             # c
     ev.chest(90, 11, "I131", 3)
@@ -18461,8 +18524,11 @@ LAST_SAVE = [narrate("Beyond this, the Empress waits. You will not return until 
                                                      "uiclose": 2}]),
                      ("Change the parties.", PARTY_MENU),
                      ("Leave it.", []))]
-GLADE_ON = [narrate("Beyond this, the Empress waits. You will not return until it's over."),
-            choices(("Go on. (There is no return.)", [go("M453", 20, 8)]), ("Not yet.", []))]
+GLADE_ON = [if_([flag("G1197")],
+                [narrate("The path returns to the quiet heart of the glade."),
+                 choices(("Go on.", [go("M453", 20, 8)]), ("Not yet.", []))],
+                [narrate("Beyond this, the Empress waits. You will not return until the battle is over."),
+                 choices(("Go on.", [go("M453", 20, 8)]), ("Not yet.", []))])]
 
 
 def corrupted_glade_approach():
@@ -18809,6 +18875,8 @@ RSET = {"M208": "rt_hd2d_cave", "M824": "rt_hd2d_cave", "M203": "rt_hd2d_night",
         "M154": "rt_hd2d_cave", "M155": "rt_hd2d_cave", "M156": "rt_hd2d_cave", "M157": "rt_hd2d_cave",
         "M158": "rt_hd2d_night"}
 RSET.update({"M355": "rt_hd2d_night", "M862": "rt_hd2d_night"})                     # Scorpion Ch1
+RSET["M321"] = "rt_hd2d_painted_night"
+RSET.update({mid: "rt_hd2d_gusai_ruins" for mid in ("M310", "M311", "M312", "M851")})
 RSET.update({"M378": "rt_hd2d_night"})                                          # Scorpion Ch3 (boss lit)
 RSET.update({"M384": "rt_hd2d_cave", "M385": "rt_hd2d_cave", "M873": "rt_hd2d_cave"})   # Scorpion Ch4
 RSET.update({"M397": "rt_hd2d_cave", "M398": "rt_hd2d_cave", "M876": "rt_hd2d_cave", "M877": "rt_hd2d_cave"})  # Uni Ch1
@@ -19040,8 +19108,8 @@ E02_FINAL = [narrate("Otosan Uchi, at night. A lantern festival: thousands of li
 POSTGAME = [UNDARK[0], setf("G1190", False), setf("G1191", False), setf("G1195", False),
             narrate("The Shrine of Osano-Wo. The day before the finale."),
             narrate("(The finale is cleared. It can be played again from the Shinomen, for the other ally shots and "
-                    "codas. The post-game regions - the Shadowlands deep, Hiruma Castle, Lv 61-80 - aren't built "
-                    "yet.)"),
+                    "codas. Two more roads open from the shrine gate: the deep Shadowlands, and a storm off the Crane "
+                    "coast.)"),
             choices(("Save. (The clear save)", [{"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]),
                     ("Don't save.", []))]
 F08_OPEN[:0] = [setf(g, False) for g in ["G1192", "G1193", "G1194", "G1196", "G1197"] + CODA_FLAGS +
@@ -19080,7 +19148,9 @@ def shrine_postgame(builder):
 def glade_leaves(builder):
     def b(*a, **k):
         m, ev = builder(*a, **k)
-        ev.scene(20, 10, "G1208", UNDARK + coda_next("G1198"), after=[flag("G1197")])   # after F11 (or its reload)
+        ev.scene(20, 10, "G1208", UNDARK + coda_next("G1198"),
+                 after=[flag("G1197"), flag("G1800"), flag("G1218"), flag("G1221"),
+                        flag("G1803"), flag("G1804")])
         return m, ev
     return b
 
@@ -19432,7 +19502,7 @@ def deep_road_3():
 def shrine_pg_marker(builder):
     def b(*a, **k):
         m, ev = builder(*a, **k)
-        ev.talk(92, 15, SC["townguard"], [(None, PG_ROAD)], reqs=[flag("G1207")])
+        ev.talk(75, 13, SC["townguard"], [(None, PG_ROAD)], reqs=[flag("G1207")])
         return m, ev
     return b
 
@@ -19483,7 +19553,7 @@ OKURA = [narrate("The lord's hall of Shiro Hiruma. On the dais, in the lord's ow
                      "bone fields, up the hill, to the gate."),
              say("Natsuko", "There, Father. It leads home."),
              narrate("(Shiro Hiruma - cleared. The Hiruma have a road home, and a map that proves it.)"),
-             setf("G1218")],
+             setf("G1218"), JOURNEY_FINISH],
              [say("Oni no Okura", "Run home, little Hiruma. Oh - you can't. You haven't got one.")])]
 
 
@@ -19593,7 +19663,7 @@ OROCHI = [narrate("Night, and the storm. The ship heels over in water the colour
               {"cmd": "cmd_moneyop", "op": 0, "amount": 20000}, narrate("Got 20000 zeni."),
               narrate("It sinks without a ripple. The storm goes with it."),
               say("Ship's master", "(white as a sail) ...I'm going home. I'm going home and I'm never telling anyone."),
-              setf("G1221")],
+              setf("G1221"), JOURNEY_FINISH],
               [say("The Orochi", "The sea is patient. So am I. Come back when you are stronger.")])]
 
 
@@ -19635,7 +19705,7 @@ BATTLE_SPECS["M809"] = battle_orochi_water
 def shrine_orochi_marker(builder):
     def b(*a, **k):
         m, ev = builder(*a, **k)
-        ev.talk(88, 13, SC["sailor"], [(None, OROCHI_SHIP)], reqs=[flag("G1207")])
+        ev.talk(81, 13, SC["sailor"], [(None, OROCHI_SHIP)], reqs=[flag("G1207")])
         return m, ev
     return b
 
@@ -20888,6 +20958,17 @@ def marker_pass(mp):
         if g and h:
             quest[200 + k] = g + h
 
+    for mid, before, after in (
+        ("M309", ["M310", 75.0, 12.0, 0.5, 12.0], ["M310", 75.0, 12.12, 0.5, 1.12]),
+        ("M310", ["M311", 65.0, 13.0, 0.5, 13.0], ["M311", 65.0, 10.02, 0.5, 1.05]),
+    ):
+        if mid not in mp:
+            continue
+        matches = [row for row in exits.get(mid, []) if row[:5] == before]
+        if len(matches) != 1:
+            raise ValueError(f"{mid} Gusai marker changed")
+        matches[0][:5] = after
+
     def sq(v):
         return json.dumps(v).replace("false", "false").replace("true", "true").replace("null", "null")
     out = os.path.join(PROJ, "plugin", "rokugan", "RokuganMarkerData.sk")
@@ -20916,6 +20997,12 @@ def marker_pass(mp):
         f.write("::Rokugan.MK_SHARED_PATH <- {\n%s\n};\n" % ",\n".join(
             '\t%s = %s' % (k, sq(v)) for k, v in sorted(shared_path.items())))
         f.write("::Rokugan.MK_QUEST <- {\n%s\n};\n" % ",\n".join('\t[%d] = %s' % (k, sq(v)) for k, v in sorted(quest.items())))
+        if "M444>M101" in gates and "M444" in exits:
+            f.write('::Rokugan.MK_EXITS.M444.append(["M101",13.5,9.5,1.0,1.0,[["G1207","==",true]]]);\n'
+                    '::Rokugan.MK_GATES["M444>M101"].append([["G1207","==",true]]);\n')
+        if "M491>M464" in gates and "M491" in exits:
+            f.write('::Rokugan.MK_EXITS.M491.append(["M464",23.0,6.0,1.0,1.0,[["G1207","==",true]]]);\n'
+                    '::Rokugan.MK_GATES["M491>M464"].append([["G1207","==",true]]);\n')
     print("marker: %d maps with exits, %d story beats, %d maps on roads, %d quests" % (
         len(exits), len(beats), len(path_of), len(quest)))
 
@@ -21042,10 +21129,10 @@ def _crane_sea(deep_open):
                     "The Crane coast bends east around a string of green islands.")
     if deep_open and "M464" in MAPS:                                       # the post-game: the Orochi's water
         m.rect(16, 6, 8, 6, TAR, 1)
+        deep = [narrate("The water turns. Something enormous turns with it."),
+                choices(("Sail into it.", DARK + [go("M464", 30, 12)]), ("Not now.", []))]
         ev.talk(20, 8, "CE000", [(None, [narrate("Black water, turning slowly. Nothing lives here.")]),
-                                 ([flag("G1207")], [narrate("The water turns. Something enormous turns with it."),
-                                                    choices(("Sail into it.", DARK + [go("M464", 30, 12)]),
-                                                            ("Not now.", []))])], trigger=5)
+                                 ([flag("G1801")], deep), ([flag("G1207")], deep)], trigger=5)
     return m, ev
 
 
@@ -21154,7 +21241,7 @@ def resume_pass(mp):
             i = 0
             while i < len(o):
                 c = o[i]
-                if isinstance(c, dict) and "menu_save" in json.dumps(c) and c.get("cmd") != "cmd_script":
+                if isinstance(c, dict) and c.get("cmd") and c.get("cmd") != "cmd_script" and "menu_save" in json.dumps(c):
                     dest = first_move(o[i + 1:])
                     if dest:
                         RESUME.append(dest)
@@ -21323,6 +21410,8 @@ def register(specs, events):
         e.update({"name": sp.name, "size": [sp.w, 64, sp.d], "event": ev.ev if ev else {},
                   "encount": [], "encntrate": 0.0, "rsetid": RSET.get(sp.mid, "rt_hd2d_field"),
                   "bgmid": music_for(sp)})
+        if sp.mid == "M321":
+            e["weather"] = None
         if sp.mid in TAINT_TILES:                                         # plugin RokuganField taintStep
             blocks, pct = TAINT_TILES[sp.mid]
             e["rt_taint"] = {"blocks": [int(b) for b in blocks], "pct": pct}
@@ -21359,6 +21448,11 @@ def register(specs, events):
         fit_walk_in_doorways(row.get("event") or {})
     import gen_map_backgrounds                              # painted backdrops behind the maps (tools/
     gen_map_backgrounds.apply(mp, quiet=True)               #  gen_map_backgrounds.py: bg tex -> resource/mapbg)
+    if any(sp.mid == "M321" for sp in specs):
+        mp["M321"]["bg"] = {"type": "col", "col": 0x101029ff}
+    for sp in specs:
+        if sp.mid in ("M310", "M311", "M312", "M851"):
+            mp[sp.mid]["bg"] = {"type": "col", "col": 0x172a27ff}
     save_json_locked(mpath, mp)
     _register_expansion_gvars()
 
@@ -25095,6 +25189,82 @@ def fit_kakita_road(gm, world):
             world.hgt[edge, x] = min(4, int(world.hgt[edge, x]))
 
 
+CRANE_VILLAGES = ('M200','M202')
+CRANE_PATHS = {
+    'M200': (((86,19),(92,20),(100,24),(108,28),(115,28)),),
+    'M202': (((0,30),(9,30),(17,25),(24,21),(30,20),(108,20),(116,22),(124,26),(130,27),(141,29),(151,30)),
+             ((100,20),(101,26),(101,44),(101,46),(97,49),(88,53),(79,56),(76,58),(76,59)),
+             ((76,20),(76,13),(76,5),(76,0))),
+}
+CRANE_ACADEMY_WALLS = ((25,4,55,4),(61,4,89,4),(25,4,25,44),(25,44,89,44),
+                       (89,4,89,16),(89,22,89,44))
+CRANE_PADDIES = ((19,7,69,13),(84,7,139,13))
+CRANE_BUILDINGS = {
+    'M200': ((28,22,38,29),(48,32,67,40),(73,33,83,39),(76,8,85,13)),
+    'M202': ((30,26,43,33),(50,26,62,33),(71,26,75,27)),
+}
+
+
+def crane_route_cells(corners,half_width):
+    import numpy as np
+
+    cells=set()
+    for (a,b),(c,d) in zip(corners,corners[1:]):
+        steps=max(abs(a-c),abs(b-d))+1
+        across_z=abs(a-c)>=abs(b-d)
+        for x,z in zip(np.linspace(a,c,steps),np.linspace(b,d,steps)):
+            xx,zz=round(x),round(z)
+            for s in range(-half_width,half_width+1):
+                cells.add((xx,zz+s) if across_z else (xx+s,zz))
+    return cells
+
+
+def crane_trees(w):
+    import numpy as np
+
+    if w.mid=='M200':
+        rows=((31,38),(37,39),(43,38),(69,42),(83,42),(91,37),(97,37),(103,33),
+              (99,15),(105,16),(19,34),(17,23),(19,15),(93,11),(103,9),(19,40))
+        seed=6448
+    else:
+        routes=set().union(*(crane_route_cells(run,4) for run in CRANE_PATHS['M202']))
+        rows=tuple((x,z+(x%3)-1) for z in (37,41,45,49,53,56) for x in range(26,147,7)
+                   if (x,z+(x%3)-1) not in routes and not (103<=x<=117 and z<=39))
+        rows+=((18,34),(23,38),(17,13),(142,39),(147,38),(140,17),(143,8))
+        seed=6449
+    rng=np.random.default_rng(seed)
+    return [(x,z,'smi_prop_cedar' if i%3 else 'smi_prop_matsu',float(rng.uniform(.68,1.12)),
+             float(rng.uniform(-3.14,3.14))) for i,(x,z) in enumerate(rows)]
+
+
+def fit_crane_village_world(gm,w):
+    grade=2 if w.mid=='M200' else 3
+    paving=gm.ROAD if w.mid=='M200' else gm.DIRT
+    solid=set()
+    for run in CRANE_PATHS[w.mid]:
+        for x,z in crane_route_cells(run,2):
+            if 0<=x<w.w and 0<=z<w.d:
+                w.rect(x,z,1,1,paving,grade)
+    for a,b,c,d in CRANE_BUILDINGS[w.mid]:
+        solid.update((x,z) for x in range(a,c+1) for z in range(b,d+1))
+    solid.update((x,z) for x,z,_,_,_ in crane_trees(w))
+    if w.mid=='M200':
+        for a,b,c,d in CRANE_ACADEMY_WALLS:
+            solid.update((x,z) for x in range(a,c+1) for z in range(b,d+1))
+        w.rect(56,1,5,13,gm.ROAD,2)
+        w.rect(28,18,16,3,gm.ROAD,2)
+        w.rect(55,27,7,5,gm.ROAD,2)
+    else:
+        for a,b,c,d in CRANE_PADDIES:
+            w.rect(a,b,c-a+1,d-b+1,gm.WATER,2)
+            solid.update((x,z) for x in range(a,c+1) for z in range(b,d+1))
+        solid.update((x,14) for x in (*range(19,70),*range(84,140)))
+        solid.update(((110,29),(111,29),(111,30),(112,30),(113,30)))
+        solid.update((x,23) for x in range(71,75))
+    w.objs=[o for o in w.objs if o['t'] not in ('fill','fb') and not (o['t']=='blk' and o['blk']==gm.FENCE)]
+    w.walls=sorted(set(w.walls)|solid)
+
+
 def make(i):
     if not DOOR_EV or ("M141", "castle") not in DOOR_EV:   # portals reference other maps' door ids
         wall_garrison()
@@ -25240,6 +25410,11 @@ def make(i):
         rebuild_hoshi_goods(m, ev)
     if i == "M120":
         rebuild_hoshi_inn(m, ev)
+        if "#500#" in ev.ev:
+            raise ValueError("M120 journey event ID already in use")
+        ev.n = 499
+        ev.scene(21, 12, "G1801", JOURNEY_GATHER, after="G1800")
+        ev.ev["#500#"]["spawndist"] = 5
     if i in ("M104", "M812"):
         m.quarry_replaced = [o for o in m.objs if o["t"] == "fb" and o["fbtype"] == 20]
         m.objs = [o for o in m.objs if o not in m.quarry_replaced]
@@ -25356,6 +25531,55 @@ def make(i):
         raise_regional_cave_walls(m)
     if i == "M201":
         fit_kakita_road(sys.modules[__name__], m)
+    if i in CRANE_VILLAGES:
+        fit_crane_village_world(sys.modules[__name__], m)
+    if i == "M318":
+        from tortoise_cove_worlds import fit_tide_cave
+        fit_tide_cave(m, ev, sys.modules[__name__])
+    if i in ("M319", "M320"):
+        from tortoise_cove_worlds import fit_painted_cave
+        fit_painted_cave(m, sys.modules[__name__])
+    if i in ("M309", "M310", "M311", "M312"):
+        from gusai_worlds import fit_gusai
+        fit_gusai(m, ev, sys.modules[__name__])
+    if i in ("M101", "M418", "M421", "M445", "M453", "M615"):
+        if "#500#" in ev.ev or "#501#" in ev.ev:
+            raise ValueError(i + " journey event ID already in use")
+        ev.n = 499
+        if i == "M101":
+            road = [say("Wall guard", "The road to the Plains of Thunder runs north from here."),
+                    choices(("Follow the road to the plain.", [go("M444", 4, 15)]), ("Not yet.", []))]
+            ev.talk(52, 25, SC["townguard"], [(None, road)], reqs=[flag("G1801")])
+            ev.talk(52, 25, SC["townguard"], [(None, road)], reqs=[flag("G1207"), flag("G1801", False)])
+        elif i == "M418":
+            ev.talk(72, 23, SC["hiro"], [
+                (None, HIRO_OFFER),
+                ([flag("G1802")], [say("Hiro", "I'll meet you at the old well near Tomie's hut.")]),
+                ([flag("G1803")], [say("Hiro", "It's still quiet. Thank you.")]),
+            ], reqs=[flag("G1801"), flag("G1054")])
+        elif i == "M421":
+            ev.talk(89, 18, SC["hiro"], [
+                (None, HIRO_WELL),
+                ([flag("G1803")], [say("Hiro", "The water is clean. So am I.")]),
+            ], reqs=[flag("G1801"), flag("G1802")])
+        elif i == "M445":
+            ev.talk(101, 17, SC["townguard"], [(None, PG_ROAD)],
+                    reqs=[flag("G1801"), flag("G1207", False)])
+            ev.talk(107, 17, SC["sailor"], [(None, OROCHI_SHIP)],
+                    reqs=[flag("G1801"), flag("G1207", False)])
+        elif i == "M453":
+            ev.talk(46, 10, "CE000", [(None, [
+                narrate("The glade is quiet. There is still work to do across Rokugan."),
+                go("M452", 30, 15),
+            ])], reqs=[flag("G1197"), flag("G1800"), flag("G1208", False)], trigger=5)
+            ev.scene(46, 14, "G1208", UNDARK + coda_next("G1198"),
+                     after=[flag("G1197"), flag("G1800", False)])
+            ev.ev["#501#"]["spawndist"] = 5
+        else:
+            ev.talk(70, 30, SC["yosai"], [
+                (None, AKURO_STUDENT),
+                ([flag("G1804")], [say("Yosai", "Half an answer is still more than I expected.")]),
+            ], reqs=[flag("G1801")])
     return m, ev
 
 

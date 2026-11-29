@@ -132,18 +132,22 @@ def main():
     rb = os.path.join(BACKUP, "renderset.json")
     if not os.path.exists(rb):
         shutil.copy(rpath, rb)
-    rs = json.load(open(rb, encoding="utf-8"))
+    with open(rpath, encoding="utf-8") as source:
+        rs = json.load(source)
     base = next(r for r in rs["rendersets"] if r["id"] == "pbr_df-4-1-1")
-    rs["rendersets"] = [r for r in rs["rendersets"] if not r["id"].startswith("rt_")]
+    generated = {"rt_hd2d_field", "rt_hd2d_battle", "rt_hd2d_night", "rt_hd2d_cave", "rt_hd2d_shadow"}
+    rs["rendersets"] = [r for r in rs["rendersets"] if r["id"] not in generated]
     rs["rendersets"].append(make(base, "rt_hd2d_field", "HD-2D Field (Rokugan)", FIELD))
     rs["rendersets"].append(make(base, "rt_hd2d_battle", "HD-2D Battle (Rokugan)", BATTLE))
     rs["rendersets"].append(make(base, "rt_hd2d_night", "HD-2D Night (Rokugan)", NIGHT))
     rs["rendersets"].append(make(base, "rt_hd2d_cave", "HD-2D Cave (Rokugan)", CAVE))
     rs["rendersets"].append(make(base, "rt_hd2d_shadow", "HD-2D Shadowlands (Rokugan)", SHADOW))
-    json.dump(rs, open(rpath, "w", encoding="utf-8"), ensure_ascii=False, indent="\t")
+    with open(rpath, "w", encoding="utf-8") as output:
+        json.dump(rs, output, ensure_ascii=False, indent="\t")
 
     mpath = os.path.join(PROJ, "data", "map.json")
-    m = json.load(open(mpath, encoding="utf-8"))   # gen_data.py owns map.json; run it before this script
+    with open(mpath, encoding="utf-8") as source:
+        m = json.load(source)   # gen_data.py owns map.json; run it before this script
     for k in FIELD_MAPS:
         if k not in m:
             continue
@@ -178,12 +182,14 @@ def main():
         if k in m:
             m[k]["rsetid"] = "rt_hd2d_cave"
             m[k]["weather"] = weather(CAVE_WEATHER)
-    json.dump(m, open(mpath, "w", encoding="utf-8"), ensure_ascii=False, indent="\t")
+    with open(mpath, "w", encoding="utf-8") as output:
+        json.dump(m, output, ensure_ascii=False, indent="\t")
     for k in SHADOW_MAPS:                                  # (a second pass: written after the cameras above)
         if k in m:
             m[k]["rsetid"] = "rt_hd2d_shadow"
             m[k]["weather"] = weather(ASH_WEATHER)
-    json.dump(m, open(mpath, "w", encoding="utf-8"), ensure_ascii=False, indent=chr(9))
+    with open(mpath, "w", encoding="utf-8") as output:
+        json.dump(m, output, ensure_ascii=False, indent=chr(9))
     print("render presets + cameras written")
 
 

@@ -1524,7 +1524,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 //	not map events, so they always show whoever is in the party right now; rebuilt when the party changes (a join or a
 //	leave mid-scene shows at once) or a new map loads. No body: they never block a doorway. Escort followers that are
 //	map events (the supply cart, Kage in the Shadowlands) are separate (moveaction rt_follow above).
-::Rokugan.pfol <- { stage = null, sig = "", objs = [], trail = [], walking = [] };
+::Rokugan.pfol <- { stage = null, sig = "", convoy = false, objs = [], trail = [], walking = [] };
 ::Rokugan.PFOL_GAP <- 1.1;
 ::Rokugan.partyFollow <- function( st){
 	local f = this.pfol, pl = st["player3d"];
@@ -1533,18 +1533,29 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	// Keep the crew aboard the junk when returning from a battle.
 	local smid = st["mapid"];
 	if( smid && (smid in ::Rokugan.SEA_MAPS) && length( mem) > 1) mem = [mem[0]];
+
+	// The 3D palanquin and its rear bearer occupy the first regular party slots on M201.
+	local escortEvent = smid == "M201" ? st.getEvent( 5) : null;
+	local convoy = escortEvent ? escortEvent["rp3d"] : null;
+	if( convoy && (convoy["kind"] != "palanquin" || !convoy["movingProp"])) convoy = null;
+	local escortGap = convoy ? 3.30 : 0.0;
+
 	local sig = mem.map( @( v) ("lookSig" in ::Rokugan) ? ::Rokugan.lookSig( v) : v.dataid).join( ",");	//	(+ equipment looks)
-	if( f.stage != st || f.sig != sig){
-		if( f.stage == st) foreach( o in f.objs) try{ st.scn.removeObject( o); }catch( ex){}
-		f.stage = st; f.sig = sig; f.objs = []; f.walking = [];
+	local rebuild = f.stage != st || f.sig != sig;
+	if( rebuild || f.convoy != !!convoy){
+		f.convoy = !!convoy;
 		local d = pl.dir;
 		f.trail = [];
-		for( local j = 6; j >= 1; j --){				//	a starting trail straight behind the leader
+		for( local j = (convoy ? 10 : 6); j >= 1; j --){				//	a starting trail straight behind the leader
 			local q = Vector3D( 0, 0, -this.PFOL_GAP * j * 0.75).rotate( d, 0, 0).add( pl.pos);
 			local gy = ::Rokugan.floorAt( pl, q.x, q.z, pl.pos.y + 0.6, -1.4);
 			f.trail .. (gy != null ? Vector3D( q.x, gy, q.z) : Vector3D( pl.pos));
 		}
 		f.trail .. Vector3D( pl.pos);
+	}
+	if( rebuild){
+		if( f.stage == st) foreach( o in f.objs) try{ st.scn.removeObject( o); }catch( ex){}
+		f.stage = st; f.sig = sig; f.objs = []; f.walking = [];
 		for( local i = 1; i < length( mem) && i < 8; i ++){
 			local cp = ::conf.player[mem[i].dataid], mdl = cp ? cp["mdlid"] : null;
 			if( !mdl) continue;
@@ -1565,13 +1576,27 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 		if( length( f.trail) > 120) f.trail = f.trail.slice( 20);		//	(arrays here have no remove())
 	}
 	foreach( k, o in f.objs){
-		local want = this.PFOL_GAP * (k + 1), acc = 0.0, prev = pl.pos, tp = null;
+		local want = this.PFOL_GAP * (k + 1) + escortGap, acc = 0.0, prev = pl.pos, tp = null;
 		for( local i = length( f.trail) - 1; i >= 0; i --){		//	the trail point (k+1) steps back
 			acc += f.trail[i].hypot( prev);
 			prev = f.trail[i];
 			if( acc >= want){ tp = f.trail[i]; break; }
 		}
 		if( !tp) tp = f.trail[0];
+		if( convoy){
+			// A trail doubled back around a turn can still re-enter the carrying footprint.
+			local turn = convoy.prevdir;
+			local rel = Vector3D( tp).sub( convoy.pos).rotate( -turn, 0, 0);
+			if( Math.abs( rel.x) < 0.88 && Math.abs( rel.z) < 1.88){
+				local side = rel.x < 0.0 ? -1.0 : 1.0;
+				foreach( candidate in [ Vector3D( side * 1.12, 0, rel.z),
+					Vector3D( -side * 1.12, 0, rel.z), Vector3D( 0, 0, -2.15-k*.30) ]){
+					local q = candidate.rotate( turn, 0, 0).add( convoy.pos);
+					local gy = ::Rokugan.floorAt( pl, q.x, q.z, tp.y + 0.5, -1.0);
+					if( gy != null && Math.abs( gy - tp.y) < 0.4){ tp = Vector3D( q.x, gy, q.z); break; }
+				}
+			}
+		}
 		local dx = tp.x - o.pos.x, dz = tp.z - o.pos.z, r = Math.sqrt( dx * dx + dz * dz);
 		local moving = r > 0.02;
 		if( r > 6.0){ o.pos( tp.x, tp.y, tp.z); }				//	left behind (a cutscene warp): catch up

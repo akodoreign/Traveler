@@ -49,6 +49,27 @@
 //	the goal: [map, x, z] or null
 ::Rokugan.mkGoal <- function( cur, road){
 	local tid = int( ::rpgvar["G1244"] || 0);
+	if( ::rpgvar["G1801"] && tid >= 11 && tid <= 15){
+		local goal = null;
+		switch( tid){
+		case 11:
+			if( !::rpgvar["G1197"]) goal = ::rpgvar["G1170"] ? ["M453", 23.0, 6.0] : ["M445", 16.0, 9.5];
+			break;
+		case 12:
+			if( !::rpgvar["G1218"]) goal = ("M463" in road.dist) ? ["M463", 25.0, 8.5] : ["M445", 50.5, 8.5];
+			break;
+		case 13:
+			if( !::rpgvar["G1221"]) goal = ("M464" in road.dist) ? ["M464", 36.0, 8.0] : ["M445", 53.5, 8.5];
+			break;
+		case 14:
+			if( !::rpgvar["G1803"]) goal = ::rpgvar["G1802"] ? ["M421", 44.5, 9.0] : ["M418", 36.0, 11.5];
+			break;
+		case 15:
+			if( !::rpgvar["G1804"]) goal = ["M615", 35.0, 15.0];
+			break;
+		}
+		if( goal && goal[0] in road.dist) return goal;
+	}
 	if( tid > 0 && ("JOURNAL_QUESTS" in ::Rokugan) && (tid in this.MK_QUEST)){
 		local q = this.JOURNAL_QUESTS.filter( @( v) v.id == tid);
 		local t = this.MK_QUEST[tid];

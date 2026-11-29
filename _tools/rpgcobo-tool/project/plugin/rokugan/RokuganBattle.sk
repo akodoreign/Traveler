@@ -813,6 +813,7 @@ local _ebase = ::RPGEnemy.getBaseOptions;
 ::Rokugan.guestSkill <- function(){
 	local n = int( ::rpgvar["G232"] || 0);
 	if( n == 10 && ::rpgvar["G1214"]) return ::conf.skill["S634"];		//	Benjiro SS2 done: Death Trance, 3 uses
+	if( n == 14 && ::rpgvar["G1803"]) return ::conf.skill["S646"];
 	return (n > 0 && n < length( this.GUEST_SKILLS)) ? ::conf.skill[this.GUEST_SKILLS[n]] : null;
 };
 //	Hireables (tools/hirelings.py; memory hireables): rpgvar G293 = the hireling's number, G294 = charges left. Their
@@ -841,6 +842,7 @@ local _ebase = ::RPGEnemy.getBaseOptions;
 ::Rokugan.guestLeaving <- [];
 ::Rokugan.guestSkillFor <- function( n){
 	if( n <= 0 || n >= length( this.GUEST_SKILLS)) return null;
+	if( n == 14 && ::rpgvar["G1803"]) return ::conf.skill["S646"];
 	return (n == 10 && ::rpgvar["G1214"]) ? ::conf.skill["S634"] : ::conf.skill[this.GUEST_SKILLS[n]];
 };
 ::Rokugan.guestName <- function( n){

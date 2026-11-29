@@ -1,0 +1,72 @@
+::Rokugan.arenaSnapshot <- function( stat){
+	if( stat.etc["arenaInventory"]) throw "Arena inventory snapshot already exists";
+	local bag = { items = stat.items, keyitems = stat.keyitems, weapons = stat.weapons,
+		armors = stat.armors, money = stat.money };
+	stat.etc.arenaInventory <- ObjectInput.decode( ObjectOutput.encode( bag));
+};
+::Rokugan.arenaRestore <- function( stat){
+	local bag = stat.etc["arenaInventory"];
+	if( !bag) throw "Arena inventory snapshot is missing";
+	stat.items = bag.items;
+	stat.keyitems = bag.keyitems;
+	stat.weapons = bag.weapons;
+	stat.armors = bag.armors;
+	stat.money = bag.money;
+	delete stat.etc.arenaInventory;
+};
+::Rokugan.arenaBegin <- function( gids){
+	local stat = ::rpgstat;
+	if( stat.etc["arenaRun"] || stat.etc["arenaInventory"]) throw "Arena challenge already in progress";
+	local groups = ::conf.map["M001"].encount;
+	foreach( gid in gids){
+		if( !groups.find( @( g) g.gid == gid)) throw "Arena encounter missing: %d" % gid;
+	}
+	local flags = ObjectInput.decode( ObjectOutput.encode( stat.gvarmap));
+	this.arenaSnapshot( stat);
+	stat.etc.arenaRun <- { active = true, won = 0, flags = flags, lvupheal = ::conf.setting.lvupheal };
+	::conf.setting.lvupheal = false;
+};
+::Rokugan.arenaActive <- function(){
+	local run = ::rpgstat.etc["arenaRun"];
+	return run && run.active;
+};
+::Rokugan.arenaWon <- function(){
+	local run = ::rpgstat.etc["arenaRun"];
+	if( !run || !run.active) throw "Arena challenge is not active";
+	run.won++;
+};
+::Rokugan.arenaStop <- function(){
+	local run = ::rpgstat.etc["arenaRun"];
+	if( !run) throw "Arena challenge is not active";
+	run.active = false;
+};
+::Rokugan.arenaLastResult <- "";
+::Rokugan.arenaReport <- function( _ = null){ return this.arenaLastResult; };
+::Rokugan.arenaFinish <- function(){
+	local stat = ::rpgstat, run = stat.etc["arenaRun"];
+	if( !run) throw "Arena challenge is not active";
+	if( !stat.etc["arenaInventory"]) throw "Arena inventory snapshot is missing";
+	local won = run.won, prize = won * 500 + 25 * won * (won + 1);
+	stat.gvarmap = run.flags;
+	::conf.setting.lvupheal = run.lvupheal;
+	this.arenaRestore( stat);
+	delete stat.etc.arenaRun;
+	local before = stat.money;
+	stat.addPointID( "N000", prize);
+	this.arenaLastResult = "Supplies restored. %d victories; %d zeni awarded%S." %
+		(won, stat.money - before, stat.money - before < prize ? " (purse limit reached)" : "");
+	printf( "[RT] arena finished: %d wins, %d zeni\n", won, stat.money - before);
+};
+::RPGMain._rt_arena_loadGame <- ::RPGMain.loadGame;
+::RPGMain.loadGame <- function( slot, loadfn = null){
+	return this._rt_arena_loadGame( slot, @(){
+		if( ::rpgstat.etc["arenaRun"]){
+			::Rokugan.arenaFinish();
+			printf( "[RT] recovered interrupted arena challenge\n");
+		}else if( ::rpgstat.etc["arenaInventory"]){
+			::Rokugan.arenaRestore( ::rpgstat);
+			printf( "[RT] recovered interrupted arena inventory\n");
+		}
+		if( loadfn) loadfn();
+	});
+};

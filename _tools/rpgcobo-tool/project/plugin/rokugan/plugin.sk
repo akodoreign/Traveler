@@ -70,6 +70,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganHUD.sk");			//	field HUD: Story + Recommended level, lower right
 	runsk( srcdir .. "/RokuganCompass.sk");		//	the field compass (N up, turns with the camera); the squirrels use it too
 	runsk( srcdir .. "/RokuganField.sk");
+	runsk( srcdir .. "/RokuganBossChallenge.sk");
 	runsk( srcdir .. "/RokuganResumeData.sk");	//	moves owed by save-then-move scenes (tools/gen_maps.py resume_pass)
 	runsk( srcdir .. "/RokuganRouteData.sk");	//	the connecting routes' gates (tools/gen_maps.py route_pass)
 	runsk( srcdir .. "/RokuganTravelData.sk");	//	the fast-travel nodes (tools/gen_maps.py write_travel_data)
@@ -81,6 +82,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganQuestData.sk");	//	yellow/blue markers over fetch-quest and side-quest givers
 	runsk( srcdir .. "/RokuganQuestItems.sk");	//	key-item pickup/turn-in support and NPC quest markers
 	runsk( srcdir .. "/RokuganLook.sk");		//	equipment you can see (after RokuganField: wraps updateStageBody)
+	runsk( srcdir .. "/RokuganEscortTransports.sk");
 	runsk( srcdir .. "/RokuganCommonerDyes.sk");	//	townsfolk in A100: their region's everyday dyes (tools/gen_commoner_dyes.py; after RokuganLook)
 	runsk( srcdir .. "/RokuganBustGeneric.sk");	//	stand-in busts for speakers without one
 	runsk( srcdir .. "/RokuganBustData.sk");	//	dialog busts: name -> images (tools/gen_busts.py)

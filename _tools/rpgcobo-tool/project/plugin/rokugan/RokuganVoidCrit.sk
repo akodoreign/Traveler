@@ -327,7 +327,7 @@ local smoothBeat = function( t, start, end){
 ::SkillCommand._rt_act_cp <- ::SkillCommand.act;
 ::SkillCommand.act <- function( func, ctx = null){
 	local plan = rt_critVisual;
-	if( !func || !plan || !plan.clip || !ctx || ctx["chr"] != src || func != skill["atkact"])
+	if( !func || !plan || !plan.clip || !ctx || ctx["chr"] != src || func != skill["atkact"] || skill["rt_spear_throw"])
 		return this._rt_act_cp( func, ctx);
 	//	Retain the native script's effects, projectiles and sound. Only its striker motion is replaced.
 	local native = func, context = ctx;

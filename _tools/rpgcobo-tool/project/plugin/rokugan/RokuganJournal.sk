@@ -32,6 +32,16 @@ local TRACK = "G1244";
 	{ id = 10, who = null, title = "Shiro Hiruma", open = ["G1215"], done = "G1218",
 	  text = "The Shadowlands deep, east along the Hiruma road: Shiro Hiruma, the castle on Natsuko's father's map. "
 		.. "The outer bailey, Oni no Okura's hall, then the keep." },
+	{ id = 11, who = null, title = "The Shrine and Nashiko", open = ["G1801"], done = "G1197",
+	  text = "From the Kaiu Wall, follow the road to the Plains of Thunder and the Shrine of Osano-Wo. Help the shrine, then pursue Nashiko into the Shinomen." },
+	{ id = 12, who = null, title = "The road to Shiro Hiruma", open = ["G1801"], done = "G1218",
+	  text = "At the Shrine of Osano-Wo, ask the guard about the road beyond the Wall. Cross the Shadowlands deep to Shiro Hiruma." },
+	{ id = 13, who = null, title = "The Orochi", open = ["G1801"], done = "G1221",
+	  text = "At the Shrine of Osano-Wo, speak to the sailor about the dark water and the Orochi." },
+	{ id = 14, who = null, title = "Hiro's cure", open = ["G1801"], done = "G1803",
+	  text = "Find Hiro in the eta village outside Cakon, then meet him at the old well near Tomie Cho's hut beyond the paddies." },
+	{ id = 15, who = null, title = "Akuro's student", open = ["G1801"], done = "G1804",
+	  text = "Meet Yosai in the garden of the High House of Light, above the Dragon mountain road." },
 ];
 
 local has = function( f){ return !!::rpgvar[f]; };
@@ -47,6 +57,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 };
 ::Rokugan.journalSideOpen <- function( q){
 	local lead = this.journalLead();
+	if( q.id == 10 && ::rpgvar["G1801"]) return false;
 	if( q.who && q.who != lead) return false;
 	return allOf( q.open) && !has( q.done);
 };
@@ -107,6 +118,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 			: "Road not yet walked. Choose this traveler when a road ends (the road-marker at its last map)." });
 	}
 	foreach( q in this.JOURNAL_SIDE){
+		if( q.id == 10 && ::rpgvar["G1801"]) continue;
 		if( q.who && q.who != lead) continue;
 		if( has( q.done)) done.append( { id = -1, title = q.title, text = "Done." });
 		else if( allOf( q.open)) side.append( { id = q.id, title = q.title, text = q.text });

@@ -397,7 +397,9 @@ class RokuganNativePicture extends RPG3DPicture
 			local costume = key == "trav_mitsue" ? tailored( "costumes", wear.costumeItem) : null;
 			local ownTailoring = defaultOutfit && defaultOutfit["starterItem"] == wear.body && wear.body;
 			local yosaishaori = key == "side_yosai" && wear.body == "A111" && !ownTailoring;
-			local fitted = !wear.costume && !yosaishaori ? (ownTailoring ? defaultOutfit : tailored( "items", wear.body)) : null;
+			local wearerFit = person && wear.body ? tailored( "wearerBodyFits", key .. ":" .. wear.body) : null;
+			local fitted = !wear.costume && !yosaishaori ? (ownTailoring ? defaultOutfit :
+				wearerFit || tailored( "items", wear.body)) : null;
 			if( costume || fitted) setTailoredOutfit( costume || fitted, clan);
 			else if( wear.costume && personal.contains( wear.costume)) nativeOutfit = addNativePart( ornamentRoot .. key .. "_" .. wear.costume);
 			else if( yosaishaori) nativeOutfit = addNativePart( ROOT .. key .. "_outfit");
@@ -583,6 +585,11 @@ class RokuganNativePicture extends RPG3DPicture
 		local dye = ("commonerDye" in ::Rokugan) ? ::Rokugan.commonerDye( record, clan) : null;	//	RokuganCommonerDyes.sk
 		local texture = record["dyed"] ? TAILOR .. "tex/" .. clan .. "/" .. (dye || record["palette"] || record.mesh) .. ".png" : null;
 		local part = addNativePart( TAILOR .. record.mesh, texture && ::getResource(texture) ? texture : null, record["lighting"] ?? 3);
+		local layers = record["layerPalette"];
+		if( layers && part){
+			local secondary = TAILOR .. "tex/" .. clan .. "/" .. layers .. ".png";
+			if( ::getResource(secondary)) part.mesh.face[1].m.tex0 = ::getTexture( ::getResource(secondary));
+		}
 		local decalItem = record["decal"];
 		local sheet = record["sheet"] ? TAILOR .. record.sheet :
 			decalItem ? GEAR .. "decal/" .. clan .. "/" .. decalItem .. ".png" : null;

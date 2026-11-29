@@ -2342,6 +2342,16 @@ def main():
     gv["G1228"] = {"defval": 0, "name": "field HUD: the chapter's recommended level (from its chapter card)", "type": 2}
     gv["G1231"] = {"defval": 0, "name": "last mini-game result (RokuganMini.sk: 1 won, 2 lost, 0 narrated fallback)",
                    "type": 2}
+    for key, name in (
+        ("G1800", "regional journey: gathering requested"),
+        ("G1801", "regional journey: travelers gathered"),
+        ("G1802", "regional journey: Hiro asks for a cure"),
+        ("G1803", "regional journey: Hiro cured"),
+        ("G1804", "regional journey: Akuro's student resolved"),
+    ):
+        if key in gv and gv[key] != {"defval": False, "name": name, "type": 1}:
+            raise ValueError("Regional journey flag already registered: " + key)
+        gv[key] = {"defval": False, "name": name, "type": 1}
     save("gvar", gv)
     for kind in ("job", "item"):
         dd = load(kind)
@@ -3495,6 +3505,11 @@ def main():
     for _sid, (_n, _key) in GUEST_CALLS.items():
         if _sid in s:
             s[_sid].update({"rt_gnum": _n, "rt_gmdl": _sc_epid(_key)})
+    if "S646" in s and s["S646"].get("rt_gnum") != 14:
+        raise ValueError("Hiro's upgraded guest skill ID is already in use")
+    s["S646"] = copy.deepcopy(s["S588"])
+    s["S646"]["rt_uses"] = 3
+    s["S646"]["desc"] = "Hiro sweeps the field with his no-dachi. (all enemies; three uses)"
     save("skill", s)
 
     # ---- weapon.json  (eqtype: 1 dagger, 2 sword, 3 spear, 5 staff, 6 bow, 7 hammer)
@@ -5127,6 +5142,8 @@ def main():
         if isinstance(x, dict) and "jxp" in x:
             x["jxp"] = _jobs.ENEMY_JXP
     rebalance_random_foes(e)
+    import journey_tiger
+    journey_tiger.add_guardian(e)
     save("enemy", e)
     print("bestiary drops:", n_drops, "enemies")
 
@@ -5530,7 +5547,8 @@ def main():
                                 (172, "b_boss_okura", "M808", ["E606"]),
                                 (173, "b_superboss_orochi", "M809", ["E607"]),
                                 # Crane Ch4 S03: she charges the rehearsal stage (gen_maps NASHIKO_STAGE)
-                                (174, "b_boss_nashiko_stage", "M832", ["E952"])):
+                                (174, "b_boss_nashiko_stage", "M832", ["E952"]),
+                                (175, "b_ss_hiro_well_guardian", "M886", ["E960"])):
         g = copy.deepcopy(groups[0])
         spots = ([(-0.6, 1.2), (-2.6, -0.8)] if gid == 14 else
                  [(-0.6, 0.2), (-1.2, 1.7), (-2.6, -0.8), (-2.8, 1.4)] if gid == 21 else

@@ -1,0 +1,151 @@
+// Renders the original story follower events as 3D transport and bound crew.
+// Event movement, dialogue, collision, persistence and arrival remain with RPGEvent.
+local transportRoot = "/resource/native_environment/";
+local motionRoot = "/resource/native_chara/escort/";
+local transportEvents = {
+    M101 = { [36]="cart", [39]="cart" },
+    M102 = { [10]="cart" },
+    M103 = { [21]="cart" },
+    M200 = { [13]="palanquin" },
+    M201 = { [5]="palanquin" },
+    M202 = { [7]="palanquin" }
+};
+local transportMotions = { cart=["cart"], palanquin=["palanquin_front","palanquin_rear"] };
+
+class EscortTransport extends RPG3DPicture {
+    kind = null;
+    movingProp = false;
+    visual = null;
+    wheels = null;
+    bearers = null;
+    motionBanks = null;
+    previousGrip = null;
+    distanceTravelled = 0.0;
+    wheelAngle = 0.0;
+    walkAmount = 0.0;
+
+    function setup(original, vehicle, active, banks) {
+        kind = vehicle;
+        movingProp = active;
+        this.setPicture(original.pic);
+        this.mesh.face[0].m.visiblemask = 0;
+        this.bnd.set(original.bnd);
+        this.offsy = original.offsy;
+        this.movdiv = original.movdiv;
+        if (original["b3body"]) {
+            this.b3body = original.b3body;
+            this.b3body.ref = this;
+        }
+        visual = SK3DObject(transportRoot + "escort_" + kind + ".pm");
+        this.addChild(visual);
+        wheels = [];
+        bearers = [];
+        motionBanks = banks;
+        if (kind == "cart") {
+            foreach (x in [-.645, .645]) {
+                local wheel = SK3DObject(transportRoot + "escort_cart_wheel.pm");
+                wheel.pos(x, .43, -.13);
+                if (x < 0) wheel.rot.setHPB(Math.PI, 0, 0);
+                visual.addChild(wheel);
+                wheels.append(wheel);
+            }
+        }
+        if (active && kind == "palanquin") {
+            foreach (i, id in ["EP495", "EP379"]) {
+                local bearer = ::Rokugan.createNativeChara({mdlid=id});
+                if (!bearer || !bearer.nativeBody) throw Exception("Missing escort bearer " + id);
+                bearer.b3body = null;
+                bearer.setFieldNpcScale(1.25);
+                bearer.pos(0, 0, i == 0 ? 1.22 : -1.22);
+                bearer.setDir(0);
+                visual.addChild(bearer);
+                bearers.append(bearer);
+                animateCrew(bearer,motionBanks[i],0.0);
+            }
+        }
+    }
+
+    // RPG3DPicture is normally camera-facing. Transport has a fixed heading.
+    function updateSRT() {
+        srttf.setSRT(pos, scale, rot);
+    }
+
+    function animateCrew(actor, motionBank, phase) {
+        if (!actor || !actor["nativeBody"]) return;
+        if (!actor.animemap["_escort_pace"])
+            actor.animemap["_escort_pace"] <- {st=0,en=32,spd=.001,loop=true,replay=false};
+        local layer = actor.anime2({id="_escort_pace"});
+        if (!layer) return;
+        layer.partsmap = motionBank.partsmap;
+        layer.frametime = walkAmount <= .015 ? 0.0 : 1.0 + phase * 30.;
+    }
+
+    function update(dt, parentDirty=true) {
+        local alive = super.update(dt, parentDirty);
+        if (!visual || !event || !scn || event.stage["battle"]) return alive;
+
+        local heading=prevdir, anchor=Vector3D(pos), driver=null;
+        if (kind == "cart" && movingProp && event.data["lead"]) {
+            local leader=event.stage.getEvent(int(event.data.lead));
+            driver=leader ? leader["rp3d"] : null;
+            if (driver && driver["nativeBody"]) {
+                heading=driver.prevdir;
+                anchor=Vector3D(0,0,-1.03).rotate(heading,0,0).add(driver.pos);
+                local ground=::Rokugan.floorAt(this,anchor.x,anchor.z,driver.pos.y+.40,-.80);
+                if (ground!=null && Math.abs(ground-anchor.y)<.045) anchor.y=ground;
+            }
+        }
+
+        local horizontal=0.;
+        if (previousGrip) {
+            local step=Vector3D(anchor).sub(previousGrip);
+            horizontal=Math.sqrt(step.x*step.x+step.z*step.z);
+        }
+        previousGrip=Vector3D(anchor);
+        if (movingProp && horizontal<1.20) {
+            distanceTravelled+=horizontal;
+            wheelAngle=Math.mod2(wheelAngle+horizontal/.43,0.,Math.PI2);
+        }
+        local stepLength=kind == "cart" ? .91 : .82;
+        local phase=Math.mod2(distanceTravelled/stepLength,0.,1.);
+        local target=horizontal>.003 && horizontal<1.20 && movingProp && !event.stage.mainevent ? 1. : 0.;
+        walkAmount+=(target-walkAmount)*Math.clamp(dt*.014,0.,1.);
+        if (driver) animateCrew(driver,motionBanks[0],phase);
+        foreach (i, bearer in bearers)
+            animateCrew(bearer,motionBanks[i],Math.mod2(phase+i*.045,0.,1.));
+        foreach (i, wheel in wheels) {
+            wheel.rot.setHPB(i==0 ? Math.PI : 0, i==0 ? -wheelAngle : wheelAngle, 0);
+            wheel.matdirty=true;
+        }
+        local relative=Vector3D(anchor).transform(Matrix().set(gmat).invert34());
+        if (kind=="palanquin" && !movingProp) relative.y-=.54;
+        visual.pos(relative);
+        visual.rot.setHPB(heading-prevdir-Math.PI,0,0);
+        visual.matdirty=true;
+        return alive;
+    }
+}
+
+local createEscort = EscortTransport;
+local createFieldEvent = ::RPGStageEventRunner.createEventObject;
+::RPGStageEventRunner.createEventObject <- function() {
+    local original = createFieldEvent.call(this);
+    local map = transportEvents[stage["mapid"]];
+    local id = data["mdlid"];
+    if (!map || (id!="EP350" && id!="EP356") || !original || !(original instanceof ::RPG3DPicture)) return original;
+    local kind = map[int(evid)];
+    if (!kind || id != (kind == "cart" ? "EP350" : "EP356")) return original;
+    local active = data["moveaction"] == "rt_follow";
+    if (!::getResource(transportRoot+"escort_"+kind+".pm") ||
+        (kind=="cart" && !::getResource(transportRoot+"escort_cart_wheel.pm"))) return original;
+    local banks = [];
+    if (active) foreach (clip in transportMotions[kind]) {
+        local resource = ::getResource(motionRoot+clip+".mot");
+        local bank = resource ? ::getMotionData(resource) : null;
+        if (!bank || !bank.partsmap) return original;
+        banks.append(bank);
+    }
+    local actor=createEscort();
+    actor.setup(original,kind,active,banks);
+    return actor;
+};
