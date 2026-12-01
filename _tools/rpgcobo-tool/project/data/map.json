@@ -734068,6 +734068,12 @@
                       "op": "=",
                       "rvar": 246,
                       "desc": "RT objective"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1230",
+                      "op": "=",
+                      "rvar": true
                     }
                   ]
                 ],
@@ -734103,6 +734109,234 @@
             ],
             "standani": null,
             "trigger": 6
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "memo": "pre-v171 save catch-up: trial lead-in",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "standani": null,
+            "trigger": 6,
+            "reqs": [
+              {
+                "lvar": "G701",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1731",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Later. The harbour wall of the coast town, at the turn of the tide. Isawa Mieko walks to the very end of the stones, and Haruki follows a step behind her, the way he did when they were eight.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "She stops. Her hands are shaking. The sea is very loud.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "(A memory, grey at its edges: the snow garden at Honored Treaty City. Two envoys walking beside her at midnight. A lantern. Her own hand, and not her own.)",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "I remember their faces now. The two at the treaty city. I was holding the lantern.",
+                "name": "Isawa Mieko",
+                "uiclose": 2,
+                "emo": "sad",
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "That was the half I broke off.",
+                "name": "Isawa Haruki",
+                "uiclose": 2,
+                "emo": "sad",
+                "act": "think"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "It was my hand. Whatever it was wearing.",
+                "name": "Isawa Mieko",
+                "uiclose": 2,
+                "emo": "determined"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "I'm going to the Council before they come for me. A Phoenix answers for her own fire.",
+                "name": "Isawa Mieko",
+                "uiclose": 2,
+                "emo": "determined",
+                "act": "rei"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Then I'm coming with you. ...To the door, at least.",
+                "name": "Isawa Haruki",
+                "uiclose": 2,
+                "emo": "worried"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "To the door. Not in.",
+                "name": "Isawa Mieko",
+                "uiclose": 2,
+                "emo": "neutral"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "By noon the Council's answer comes by rider: a trial at Kyuden Isawa, in seven days. The charges are maho, and conspiracy with the Bloodspeakers. The sentence for either is death.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "That evening a thin man in gaijin spectacles walks into the inn, orders tea, and doesn't drink it.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Kitsuki Gendo. A junior yoriki, on leave. I read about your trial on a Council notice nailed to a tree.",
+                "name": "Kitsuki Gendo",
+                "uiclose": 2,
+                "emo": "neutral",
+                "act": "rei"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "In Phoenix lands a trial is witnesses, and the Masters' feelings about the witnesses. In Dragon lands we look at things first.",
+                "name": "Kitsuki Gendo",
+                "uiclose": 2,
+                "emo": "neutral",
+                "act": "think"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "You came all this way for a stranger?",
+                "name": "Isawa Haruki",
+                "uiclose": 2,
+                "emo": "surprised"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "I came for the evidence. Nobody has looked at it. That offends me more than it should.",
+                "name": "Kitsuki Gendo",
+                "uiclose": 2,
+                "emo": "determined",
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "::rpgvar[\"G1734\"] = ::Rokugan.trialGuestJoin();"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1734",
+                    "op": "==",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Kitsuki Gendo joins your party as a guest until the verdict.",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1734",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Kitsuki Gendo is already in your party.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Kitsuki Gendo could not join your party. He will investigate separately.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1731",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1730",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Objective: gather evidence before the trial: Honored Treaty City (the envoys' guest house, the memorial halls, the snow garden), the clerks of Kyuden Isawa and its Archive court, and the Mieko estate. When you are ready, the Council court is west of Kyuden Isawa's keep approach.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "local m0 = ::rpgstat.members[0]; if( m0 && m0.dataid == \"P104\"){ ::rpgvar[\"G1227\"] = 246; ::rpgvar[\"G1230\"] = true; }"
+              }
+            ]
           }
         ],
         "pos": [
@@ -769906,11 +770140,44 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 247,
-                            "desc": "RT objective"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1227",
+                                "op": "==",
+                                "rvar": 246
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 247,
+                                  "desc": "RT objective"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1227",
+                                "op": "==",
+                                "rvar": 211
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "desc": "SCRIPT",
+                                  "code": "local m0 = ::rpgstat.members[0]; if( m0 && m0.dataid == \"P104\"){ ::rpgvar[\"G1227\"] = 247; }"
+                                }
+                              ]
+                            ]
                           },
                           {
                             "cmd": "cmd_mapmove",

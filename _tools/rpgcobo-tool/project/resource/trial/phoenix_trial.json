@@ -1,0 +1,2688 @@
+{
+	"id": "phoenix_trial",
+	"title": "The Trial of Isawa Mieko",
+	"note": "Data for plugin RokuganTrial.sk (::Rokugan.miniGame(\"trial\")) and tools/gen_trial.py (the investigation). Edit freely: lines are [speaker, text, emotion?, fx?]. fx: objection, shake, flash, murmur, gavel, silence. Speaker \"\" is narration. src lists the flags that put an item in the court record (any one is enough; \"always\" = from the start).",
+	"vars": {
+		"verdict": "G1700",
+		"evidence_bits": "G1701",
+		"profile_bits": "G1702",
+		"broken": "G1703",
+		"credibility": "G1704",
+		"agent": "G1705",
+		"shared": "G1706",
+		"done": "G1709",
+		"planted": "G1710",
+		"attempts": "G1711"
+	},
+	"credibility": 5,
+	"sfx": {
+		"cursor": "SE001",
+		"press": "SE000",
+		"present": "SE003",
+		"objection": "SE011",
+		"wrong": "SE004",
+		"murmur": "SE301",
+		"gavel": "SE006",
+		"win": "SE018",
+		"lose": "SE012",
+		"flash": "SE010"
+	},
+	"cast": {
+		"Isawa Rujo": {
+			"bust": "npc_isawa_rujo",
+			"role": "Master of Earth, presiding",
+			"mdl": "EP586"
+		},
+		"Isawa Uona": {
+			"bust": "npc_isawa_uona",
+			"role": "Master of Air",
+			"mdl": "EP587"
+		},
+		"Asako Seigo": {
+			"bust": "npc_imperial_magistrate",
+			"role": "the Council's Inquisitor",
+			"mdl": "EP583"
+		},
+		"Asako Nobuzane": {
+			"bust": "npc_asako_lorekeeper",
+			"role": "the Council's examiner of the dead",
+			"mdl": "EP548",
+			"walks": true
+		},
+		"Koharu": {
+			"bust": "npc_maid",
+			"role": "guest-house maid",
+			"mdl": "EP619",
+			"walks": true
+		},
+		"Hioninmaru": {
+			"bust": "npc_bloodspeaker",
+			"role": "the Bloodspeaker, a prisoner",
+			"mdl": "EP424",
+			"walks": true
+		},
+		"Matsu Hisae": {
+			"bust": "npc_matsu_hisae",
+			"role": "the Ikoma envoy's yojimbo",
+			"mdl": "EP581",
+			"walks": true
+		},
+		"Tokuren": {
+			"bust": "npc_pilgrim",
+			"role": "a grey pilgrim in the gallery",
+			"mdl": "EP1153"
+		},
+		"Isawa Mieko": {
+			"bust": "npc_isawa_mieko",
+			"role": "the accused",
+			"mdl": "EP582"
+		},
+		"Isawa Haruki": {
+			"bust": "haruki",
+			"role": "for the accused",
+			"player": true
+		},
+		"Kitsuki Gendo": {
+			"bust": "gendo",
+			"role": "for the accused",
+			"mdl": "EP202"
+		},
+		"Asako Keiki": {
+			"bust": "npc_asako_keiki",
+			"role": "in the gallery",
+			"mdl": "EP580"
+		},
+		"Gallery": {
+			"bust": "",
+			"role": ""
+		}
+	},
+	"evidence": [
+		{
+			"id": "E01",
+			"name": "Gendo's notebook",
+			"icon": "帳",
+			"src": [
+				"always"
+			],
+			"desc": "Seven years of a Kitsuki's notes. One page underlined twice: on Tortoise Island a man put a sentence into hypnotised mouths. \"The end of your rope.\" Same words, every time."
+		},
+		{
+			"id": "E02",
+			"name": "The red marks (scraped)",
+			"icon": "朱",
+			"src": [
+				"G1712"
+			],
+			"desc": "Scrapings from the 'blood sigils' on both envoys' doors. Still bright red after two months. Blood browns in a day. This is cinnabar ink in lamp oil."
+		},
+		{
+			"id": "E03",
+			"name": "Black-glass splinters",
+			"icon": "黒",
+			"src": [
+				"G1713"
+			],
+			"desc": "Splinters like black glass from the tatami seams of both envoys' rooms. They melt to nothing in the hand and leave it cold. No blood. No smell of blood."
+		},
+		{
+			"id": "E04",
+			"name": "Footprint ghosts",
+			"icon": "足",
+			"src": [
+				"G1714"
+			],
+			"desc": "Pale ghosts of wet bare feet dried into the oiled cedar of the guest-house corridor: small toes, narrow heels, walking to both doors and away. No sandal leaves that."
+		},
+		{
+			"id": "E05",
+			"name": "The frosted lantern",
+			"icon": "灯",
+			"src": [
+				"G1715"
+			],
+			"desc": "The snow-garden lantern by the envoys' bench. Its paper is frosted on the INSIDE; the flame died from within. The groundskeeper says it happened the lantern night."
+		},
+		{
+			"id": "E06",
+			"name": "Tomi's account",
+			"icon": "洗",
+			"src": [
+				"G1716"
+			],
+			"desc": "The corpse-washer of Treaty City washed both envoys. The cuts on their palms never bled. \"Dead hands, magistrate. Somebody cut dead hands.\""
+		},
+		{
+			"id": "E07",
+			"name": "The inn's tab book",
+			"icon": "簿",
+			"src": [
+				"G1717"
+			],
+			"desc": "The lake inn's tab, the lantern night. Matsu Hisae drank until the hour of the Ox. A grey pilgrim paid for her sake - and sent tea to the guest-house maid."
+		},
+		{
+			"id": "E08",
+			"name": "Shiba custody tally",
+			"icon": "縄",
+			"src": [
+				"G1719"
+			],
+			"desc": "The Shiba gaol's rope tally: the Bloodspeaker Hioninmaru, bound at the torii and held from the hour of the Dog, the lantern night, until morning. Three guards' chops."
+		},
+		{
+			"id": "E09",
+			"name": "The ceremony roster",
+			"icon": "席",
+			"src": [
+				"G1720"
+			],
+			"desc": "Asako Keiki's roster for Hoju's memorial. Second ceremony master, Isawa Mieko: to seat the envoys and keep the guest-room list. Written a month before anyone died."
+		},
+		{
+			"id": "E10",
+			"name": "The inquest's first draft",
+			"icon": "稿",
+			"src": [
+				"G1721"
+			],
+			"desc": "The Council clerk's first draft of the inquest, before it was 'corrected': \"No wounds. No marks on the doors at dawn. The hands unmarked.\""
+		},
+		{
+			"id": "E11",
+			"name": "\"The Consumer\"",
+			"icon": "巻",
+			"src": [
+				"G629",
+				"G1722"
+			],
+			"desc": "The warning scroll in Mieko's own hand: \"A darkness that lives in the best of the Phoenix.\" Every character of the prosecution's letter can be found in it."
+		},
+		{
+			"id": "E12",
+			"name": "A Folded Note",
+			"icon": "文",
+			"src": [
+				"G587"
+			],
+			"desc": "A child's note, twelve years old, in Haruki's hand: \"I'm sorry Mieko I didn't mean to please wake up.\""
+		},
+		{
+			"id": "E13",
+			"name": "A Child's Go Stone",
+			"icon": "碁",
+			"src": [
+				"G679",
+				"G1723"
+			],
+			"desc": "A black go stone from the forest estate. The stone two children fought over the day Haruki's Void split her in two."
+		},
+		{
+			"id": "E14",
+			"name": "\"Against the Bloodspeakers\"",
+			"icon": "書",
+			"src": [
+				"G698",
+				"G1724"
+			],
+			"desc": "The Phoenix book of wards against the Bloodspeakers. Mieko marked a page with a camellia petal: she was hunting the Bride of Fu Leng."
+		},
+		{
+			"id": "E15",
+			"name": "A Kitsuki seal",
+			"icon": "印",
+			"src": [
+				"always"
+			],
+			"desc": "A Kitsuki magistrate's seal. In theory it lets the bearer examine evidence in any court of the Empire. In practice it makes Phoenix Masters sigh."
+		},
+		{
+			"id": "E16",
+			"name": "The letter (prosecution)",
+			"icon": "紙",
+			"src": [
+				"always"
+			],
+			"desc": "Found in Mieko's room: \"The memorial will be quiet. Come by the pass when the lanterns go out.\" In what looks like her hand."
+		},
+		{
+			"id": "E17",
+			"name": "The inquest (filed)",
+			"icon": "状",
+			"src": [
+				"always"
+			],
+			"desc": "The Council's filed inquest: palms cut in offering, blood sigils on both doors, hearts stopped without a wound. Signed by the examiner of the dead."
+		},
+		{
+			"id": "E18",
+			"name": "Kitsuki Examiner's Lens",
+			"icon": "鏡",
+			"src": [
+				"G1655"
+			],
+			"desc": "A magistrate's reading glass from Shiro Kitsuki. Under it, ink shows the order of its strokes - and whether a brush hesitated."
+		}
+	],
+	"profiles": [
+		{
+			"id": "P01",
+			"name": "Isawa Mieko",
+			"icon": "",
+			"bust": "npc_isawa_mieko",
+			"src": [
+				"always"
+			],
+			"desc": "The accused. Second ceremony master at the Silent Court. Made whole on the red-torii cliff. Has confessed to the killings."
+		},
+		{
+			"id": "P02",
+			"name": "Isawa Haruki",
+			"icon": "",
+			"bust": "haruki",
+			"src": [
+				"always"
+			],
+			"desc": "Hoju's apprentice. At eight, his Void split Mieko in two. He fought Hioninmaru at the traitor's torii and bound him himself."
+		},
+		{
+			"id": "P03",
+			"name": "Kitsuki Gendo",
+			"icon": "",
+			"bust": "gendo",
+			"src": [
+				"always"
+			],
+			"desc": "Kitsuki magistrate. Arrived uninvited with two boxes of evidence and a cold."
+		},
+		{
+			"id": "P04",
+			"name": "Isawa Rujo",
+			"icon": "",
+			"bust": "npc_isawa_rujo",
+			"src": [
+				"always"
+			],
+			"desc": "Master of Earth, presiding. Called the Darkfever peasant dirt. Would like this finished by dusk."
+		},
+		{
+			"id": "P05",
+			"name": "Asako Seigo",
+			"icon": "",
+			"bust": "npc_imperial_magistrate",
+			"src": [
+				"always"
+			],
+			"desc": "The Council's Inquisitor. Hunts maho. Has never lost a case. Has never had a defence."
+		},
+		{
+			"id": "P06",
+			"name": "Ikoma Hidenori",
+			"icon": "死",
+			"bust": "",
+			"src": [
+				"always"
+			],
+			"desc": "The Lion envoy. Found dead in his bed the morning after the lanterns. Last seen walking in the snow garden with Mieko."
+		},
+		{
+			"id": "P07",
+			"name": "Otomo Yasutsune",
+			"icon": "死",
+			"bust": "",
+			"src": [
+				"always"
+			],
+			"desc": "The Imperial envoy. Found dead in the next room. Last seen with Hidenori and Mieko by the frozen pond."
+		},
+		{
+			"id": "P08",
+			"name": "Koharu",
+			"icon": "",
+			"bust": "npc_maid",
+			"src": [
+				"always"
+			],
+			"desc": "The maid of the lake guest house. Saw Mieko come for the envoys at the hour of the Rat."
+		},
+		{
+			"id": "P09",
+			"name": "Hioninmaru",
+			"icon": "",
+			"bust": "npc_bloodspeaker",
+			"src": [
+				"always"
+			],
+			"desc": "The Bloodspeaker Haruki beat at the traitor's torii. Held in the Council's cells. Testifies for a promise of a quicker death."
+		},
+		{
+			"id": "P10",
+			"name": "Matsu Hisae",
+			"icon": "",
+			"bust": "npc_matsu_hisae",
+			"src": [
+				"always"
+			],
+			"desc": "The Ikoma envoy's yojimbo. Drank a great deal at the Silent Court. Swears she guarded his door."
+		},
+		{
+			"id": "P11",
+			"name": "Tomi",
+			"icon": "",
+			"bust": "npc_servant",
+			"src": [
+				"G1716"
+			],
+			"desc": "Treaty City's corpse-washer. Nobody asked her anything. She remembers everything."
+		},
+		{
+			"id": "P12",
+			"name": "The grey pilgrim",
+			"icon": "",
+			"bust": "npc_pilgrim",
+			"src": [
+				"G1718"
+			],
+			"desc": "A soft-spoken pilgrim called Tokuren. Bought sake and tea for strangers at Treaty City. Sits in the gallery today, praying for the dead."
+		},
+		{
+			"id": "P13",
+			"name": "Asako Keiki",
+			"icon": "",
+			"bust": "npc_asako_keiki",
+			"src": [
+				"always"
+			],
+			"desc": "The monk who ran the Silent Court. Wrote the ceremony roster."
+		},
+		{
+			"id": "P14",
+			"name": "Mieko's other half",
+			"icon": "",
+			"bust": "npc_isawa_mieko",
+			"src": [
+				"G622"
+			],
+			"desc": "What Haruki saw in the snow garden at midnight: bare feet in the snow, black-glass eyes. \"Hello, little Void.\""
+		}
+	],
+	"opening": [
+		[
+			"",
+			"Kyuden Isawa. The white-gravel court below the Council's keep. Five masks of the elements watch from the dais.",
+			"",
+			"silence"
+		],
+		[
+			"",
+			"On a straw mat in the white gravel, Isawa Mieko kneels with her hands in her sleeves."
+		],
+		[
+			"Isawa Rujo",
+			"Isawa Mieko. You have confessed to the deaths of two envoys at the Silent Court.",
+			"neutral",
+			"gavel"
+		],
+		[
+			"Isawa Mieko",
+			"I have, Master. My hands did it. I won't say otherwise.",
+			"sad"
+		],
+		[
+			"Asako Seigo",
+			"Then the Inquisition asks only that the court hear HOW. Maho. A conspiracy with the Bloodspeakers. Intent.",
+			"determined"
+		],
+		[
+			"Asako Seigo",
+			"The penalty for maho is death. The Inquisition expects to finish by dusk.",
+			"neutral"
+		],
+		[
+			"Gallery",
+			"(A murmur runs along the gallery screens.)",
+			"",
+			"murmur"
+		],
+		[
+			"Isawa Haruki",
+			"(very quietly) One. Two. Three... (He stops counting.) Gendo-san. They're going to kill her for things she didn't do.",
+			"worried"
+		],
+		[
+			"Kitsuki Gendo",
+			"(polishing his spectacles) Then we'll show them which things she did. Precisely. Down to the hour.",
+			"determined"
+		],
+		[
+			"Kitsuki Gendo",
+			"Testimony bends, Haruki. Evidence just sits there being true. Let them talk. We'll listen for the bend.",
+			"neutral"
+		]
+	],
+	"help": [
+		[
+			"",
+			"Cross-examination: each witness gives a testimony, one statement at a time."
+		],
+		[
+			"",
+			"Left / Right: the previous or next statement. Up / Down: choose in the list. Back: switch lists (Testimony, Evidence, Profiles)."
+		],
+		[
+			"",
+			"On the Testimony list, Confirm PRESSES the statement. On Evidence or Profiles, Confirm PRESENTS that item against the statement shown."
+		],
+		[
+			"",
+			"Present the wrong thing and the court loses patience: one lantern goes out. If every lantern goes out, the trial is over."
+		]
+	],
+	"penalty": [
+		[
+			[
+				"Isawa Rujo",
+				"The court does not see the connection, Kitsuki. Neither, I think, do you.",
+				"angry",
+				"gavel"
+			]
+		],
+		[
+			[
+				"Asako Seigo",
+				"Is the defence presenting evidence or emptying its sleeves?",
+				"happy"
+			],
+			[
+				"Isawa Rujo",
+				"Mind the lanterns, Kitsuki.",
+				"neutral",
+				"gavel"
+			]
+		],
+		[
+			[
+				"Isawa Rujo",
+				"Enough guessing. This is a court, not a game of shells.",
+				"angry",
+				"gavel"
+			]
+		],
+		[
+			[
+				"Isawa Uona",
+				"(gently) Kitsuki-san. Think, then speak.",
+				"worried"
+			],
+			[
+				"Isawa Rujo",
+				"Another lantern.",
+				"angry",
+				"gavel"
+			]
+		]
+	],
+	"already": [
+		[
+			"Kitsuki Gendo",
+			"(muttering) We've established that. Twice is just repetition.",
+			"neutral"
+		]
+	],
+	"lost": [
+		[
+			"",
+			"The last lantern on the dais goes out.",
+			"",
+			"silence"
+		],
+		[
+			"Isawa Rujo",
+			"The court has heard enough from the defence.",
+			"angry",
+			"gavel"
+		]
+	],
+	"testimonies": [
+		{
+			"id": "t0",
+			"title": "The Charge",
+			"witness": "Asako Seigo",
+			"charge": "standing",
+			"intro": [
+				[
+					"Asako Seigo",
+					"Before we begin. The Inquisition objects to the creature at the defence's mat.",
+					"angry"
+				],
+				[
+					"Kitsuki Gendo",
+					"Creature. (adjusting his spectacles) I've been called worse by fish.",
+					"neutral"
+				],
+				[
+					"Isawa Rujo",
+					"Inquisitor. Say what you object to, plainly.",
+					"neutral"
+				]
+			],
+			"statements": [
+				{
+					"id": "s1",
+					"text": "A Dragon has no standing in a court of the Phoenix. He may not speak, nor examine, nor present.",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"No standing at all? Not even a little?",
+							"neutral"
+						],
+						[
+							"Asako Seigo",
+							"Not a grain. Unless the Kitsuki carries a magistrate's authority, which a clerk does not.",
+							"happy"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E15"
+							],
+							"key": true,
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"Then the court should look at this.",
+									"determined",
+									"objection"
+								],
+								[
+									"Kitsuki Gendo",
+									"A Kitsuki seal. Under Imperial law it lets its bearer examine evidence before any court in the Empire.",
+									"neutral"
+								],
+								[
+									"Kitsuki Gendo",
+									"Including the Phoenix. Especially the Phoenix. The Phoenix wrote that law.",
+									"neutral"
+								],
+								[
+									"Isawa Uona",
+									"(a small cough that might be a laugh) He's right, Master. Isawa Tadaka's own edict.",
+									"happy"
+								],
+								[
+									"Isawa Rujo",
+									"...The Kitsuki may speak. Briefly.",
+									"angry",
+									"gavel"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s2",
+					"text": "And the accused planned this. She took the guest-room list two days before the envoys died.",
+					"press": [
+						[
+							"Isawa Haruki",
+							"Two days? Who told the Inquisition that?",
+							"worried"
+						],
+						[
+							"Asako Seigo",
+							"The list was in her room. A murderer studies where her victims sleep.",
+							"neutral"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E09"
+							],
+							"mark": "premed",
+							"lines": [
+								[
+									"Isawa Haruki",
+									"Wait! Please - the roster!",
+									"determined",
+									"objection"
+								],
+								[
+									"Isawa Haruki",
+									"Asako Keiki wrote it a month before the memorial. The second ceremony master seats the envoys.",
+									"determined"
+								],
+								[
+									"Isawa Haruki",
+									"She had the list because it was her DUTY to have it. One, the list. Two, the duty. It isn't planning.",
+									"determined"
+								],
+								[
+									"Asako Keiki",
+									"(from the gallery) That is my hand, Masters. I gave her that list myself.",
+									"sad"
+								],
+								[
+									"Isawa Rujo",
+									"The court notes it. The premeditation charge is... weakened.",
+									"neutral"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s3",
+					"text": "She has confessed. A confession is the queen of proofs. The court needs nothing more.",
+					"true": true,
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"She confessed to the killing. Did she confess to maho? To the Bloodspeakers?",
+							"neutral"
+						],
+						[
+							"Asako Seigo",
+							"...She confessed to enough. The rest the witnesses will supply.",
+							"angry"
+						],
+						[
+							"Kitsuki Gendo",
+							"(muttering) 'Supply.' Interesting word.",
+							"neutral"
+						]
+					],
+					"true_lines": [
+						[
+							"Isawa Mieko",
+							"Don't. She did confess. I did.",
+							"sad"
+						],
+						[
+							"Kitsuki Gendo",
+							"(quietly) ...Noted. A true thing is not a lie because it hurts.",
+							"sad"
+						]
+					]
+				}
+			],
+			"need": [
+				"s1"
+			],
+			"hint": [
+				[
+					"Kitsuki Gendo",
+					"(muttering) Standing. Authority. What does a Kitsuki carry that says he may speak?",
+					"neutral"
+				]
+			],
+			"broken": [
+				[
+					"Asako Seigo",
+					"Very well. Let the Dragon watch the Phoenix do justice.",
+					"angry"
+				]
+			],
+			"stand": [
+				[
+					"Isawa Rujo",
+					"The Kitsuki will hold his tongue and leave the speaking to the Isawa boy.",
+					"neutral",
+					"gavel"
+				],
+				[
+					"Kitsuki Gendo",
+					"(whispering) Haruki. Say exactly what I tell you. Exactly.",
+					"worried"
+				]
+			]
+		},
+		{
+			"id": "t1",
+			"title": "The Night of the Lanterns",
+			"witness": "Koharu",
+			"charge": "herself",
+			"intro": [
+				[
+					"Asako Seigo",
+					"The Inquisition calls the maid of the lake guest house.",
+					"neutral"
+				],
+				[
+					"Koharu",
+					"(bowing until her forehead touches the gravel) Koharu, Masters. I keep the guest house. I only keep it.",
+					"worried"
+				]
+			],
+			"statements": [
+				{
+					"id": "s1",
+					"text": "The night of the lanterns, the two envoys came back from the snow garden and went to bed.",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Did they come back with anyone?",
+							"neutral"
+						],
+						[
+							"Koharu",
+							"Isawa-sama walked them to the corridor. She was kind. She said goodnight and went away.",
+							"neutral"
+						]
+					]
+				},
+				{
+					"id": "s2",
+					"text": "At the hour of the Rat, Isawa-sama came back. I heard her white sandals on the boards.",
+					"press": [
+						[
+							"Isawa Haruki",
+							"You heard sandals? You're sure?",
+							"worried"
+						],
+						[
+							"Koharu",
+							"Clack, clack. On the cedar. You always hear sandals on cedar.",
+							"neutral"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E04",
+								"P14"
+							],
+							"key": true,
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"Sandals.",
+									"determined",
+									"objection"
+								],
+								[
+									"Kitsuki Gendo",
+									"The corridor's oiled cedar kept the ghosts of the feet that walked to those doors. Wet, BARE feet. Small toes.",
+									"determined"
+								],
+								[
+									"Isawa Haruki",
+									"She was barefoot. Like that night in the snow garden. Barefoot, and not cold at all.",
+									"sad"
+								],
+								[
+									"Isawa Haruki",
+									"The one who walks barefoot... isn't the one who wears white sandals. It's the other one.",
+									"sad"
+								],
+								[
+									"Koharu",
+									"I - I heard - I thought I heard -",
+									"surprised",
+									"shake"
+								],
+								[
+									"Kitsuki Gendo",
+									"You heard what you were told you'd hear. Let's find out who told you.",
+									"neutral"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s3",
+					"text": "She called each of them by name, sweetly. Her eyes were her own.",
+					"planted": true,
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Her eyes were her own. That's an odd thing for a maid to notice. At midnight. In a dark corridor.",
+							"neutral"
+						],
+						[
+							"Koharu",
+							"...Is it? It's just what you say. Isn't it? Her eyes were her own.",
+							"worried"
+						],
+						[
+							"Kitsuki Gendo",
+							"Who else says it?",
+							"neutral"
+						],
+						[
+							"Koharu",
+							"A kind pilgrim, at the inn kitchen. He bought me tea for the cold. He said it was a terrible thing, and her eyes were her own.",
+							"worried"
+						],
+						[
+							"Kitsuki Gendo",
+							"(writing; muttering) Same words. Different mouth. I know this trick.",
+							"determined"
+						]
+					],
+					"press_mark": "planted",
+					"press_reveal_profile": "P12"
+				},
+				{
+					"id": "s4",
+					"text": "Before dawn she went out again alone, and back to her own room.",
+					"press": [
+						[
+							"Isawa Haruki",
+							"Did she seem... herself? When she left?",
+							"worried"
+						],
+						[
+							"Koharu",
+							"She was humming. A counting song. Fire, water, air...",
+							"worried"
+						],
+						[
+							"Isawa Haruki",
+							"(very still) ...earth, void.",
+							"sad"
+						]
+					]
+				},
+				{
+					"id": "s5",
+					"text": "In the morning there were red marks on their doors. Blood marks. I scrubbed my hands raw after.",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"You touched them?",
+							"neutral"
+						],
+						[
+							"Koharu",
+							"I tried to wash them off before the Masters came. They wouldn't come off. Blood doesn't, they say.",
+							"sad"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E02"
+							],
+							"mark": "cinnabar",
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"Blood comes off with salt and cold water, Koharu. Cinnabar in lamp oil doesn't.",
+									"neutral"
+								],
+								[
+									"Koharu",
+									"...Then what did I scrub?",
+									"surprised"
+								],
+								[
+									"Kitsuki Gendo",
+									"Someone's handwriting. We'll come to whose.",
+									"neutral"
+								]
+							]
+						}
+					]
+				}
+			],
+			"need": [
+				"s2"
+			],
+			"hint": [
+				[
+					"Kitsuki Gendo",
+					"(muttering) Sandals on cedar. What did the cedar itself remember?",
+					"neutral"
+				]
+			],
+			"broken": [
+				[
+					"Koharu",
+					"I'm sorry. I'm sorry, Masters. I only keep the guest house.",
+					"sad"
+				],
+				[
+					"Isawa Uona",
+					"(to Rujo, low) The witness heard what she expected, Master. Not what walked.",
+					"neutral"
+				]
+			],
+			"stand": [
+				[
+					"Asako Seigo",
+					"The maid saw Isawa Mieko, herself, at their doors. The defence has nothing.",
+					"happy"
+				]
+			]
+		},
+		{
+			"id": "t2",
+			"title": "The Examiner's Findings",
+			"witness": "Asako Nobuzane",
+			"charge": "maho",
+			"intro": [
+				[
+					"Asako Seigo",
+					"The Inquisition calls the Council's examiner of the dead.",
+					"neutral"
+				],
+				[
+					"Asako Nobuzane",
+					"Asako Nobuzane. Thirty years at the Council's table of the dead. I do not make mistakes; I make reports.",
+					"determined"
+				]
+			],
+			"statements": [
+				{
+					"id": "s1",
+					"text": "I examined both envoys at dawn. Each lay in his bed, his robes in order, his face calm.",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Calm. Not frightened?",
+							"neutral"
+						],
+						[
+							"Asako Nobuzane",
+							"Calm, as if asleep. Maho is a gentle killer, at the end.",
+							"neutral"
+						],
+						[
+							"Kitsuki Gendo",
+							"(muttering) Maho is many things. Gentle is not one of them.",
+							"neutral"
+						]
+					]
+				},
+				{
+					"id": "s2",
+					"text": "Each bore a cut across the palm: the offering cut of a blood ritual. The blood was given willingly.",
+					"press": [
+						[
+							"Isawa Haruki",
+							"Willingly? How can a cut be willing?",
+							"worried"
+						],
+						[
+							"Asako Nobuzane",
+							"The cuts are clean and the hands relaxed. Clean cuts are offered cuts.",
+							"determined"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E06",
+								"E10"
+							],
+							"key": true,
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"Clean, yes. And dry.",
+									"determined",
+									"objection"
+								],
+								[
+									"Kitsuki Gendo",
+									"The woman who washed them says those palms never bled. Not a drop on the sheets. Dead hands don't bleed.",
+									"determined"
+								],
+								[
+									"Kitsuki Gendo",
+									"And the clerk's first draft of your own inquest says: 'The hands unmarked.' At dawn. Someone cut them later.",
+									"determined"
+								],
+								[
+									"Asako Nobuzane",
+									"That - that draft was corrected! On instruction!",
+									"surprised",
+									"shake"
+								],
+								[
+									"Kitsuki Gendo",
+									"Whose instruction?",
+									"neutral"
+								],
+								[
+									"Isawa Rujo",
+									"...Continue, examiner. Carefully.",
+									"angry",
+									"murmur"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s3",
+					"text": "Their hearts stopped without a wound. Only blood magic stops a heart and leaves no mark.",
+					"press": [
+						[
+							"Isawa Haruki",
+							"Only blood magic? Nothing else at all?",
+							"worried"
+						],
+						[
+							"Asako Nobuzane",
+							"Nothing the Council's table has ever seen.",
+							"neutral"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E03",
+								"E05"
+							],
+							"mark": "void",
+							"lines": [
+								[
+									"Isawa Haruki",
+									"The Council's table has never seen the Void kill. I have.",
+									"sad",
+									"objection"
+								],
+								[
+									"Isawa Haruki",
+									"It doesn't cut. It doesn't bleed. It just... takes. It leaves cold where a thing was, and splinters like black glass.",
+									"sad"
+								],
+								[
+									"Isawa Haruki",
+									"Maho smells of blood. Those rooms smell of nothing. That's the Void, Masters. I know it. It's mine too.",
+									"sad"
+								],
+								[
+									"Isawa Uona",
+									"(softly) He's right. Void, not blood. A divided soul's Void.",
+									"worried"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s4",
+					"text": "The red marks on both doors are maho sigils, written in the victims' blood.",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"You tested them for blood?",
+							"neutral"
+						],
+						[
+							"Asako Nobuzane",
+							"One does not need to test what is obvious.",
+							"angry"
+						],
+						[
+							"Kitsuki Gendo",
+							"(muttering) One always needs to test what is obvious. Obvious is where the lies live.",
+							"neutral"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E02"
+							],
+							"key": true,
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"Then I tested it for you.",
+									"determined",
+									"objection"
+								],
+								[
+									"Kitsuki Gendo",
+									"Two months on a cold door and still bright red. Blood browns in a day. This is cinnabar ink, ground in lamp oil.",
+									"determined"
+								],
+								[
+									"Kitsuki Gendo",
+									"It's the ink the tattooed cult paints on its skin. The ink the Togashi say they 'got wrong'.",
+									"determined"
+								],
+								[
+									"Asako Nobuzane",
+									"Cinnabar? On a - I was TOLD they were blood!",
+									"surprised",
+									"shake"
+								],
+								[
+									"Gallery",
+									"(The gallery breaks into whispers.)",
+									"",
+									"murmur"
+								]
+							]
+						}
+					]
+				}
+			],
+			"need": [
+				"s2",
+				"s4"
+			],
+			"hint": [
+				[
+					"Kitsuki Gendo",
+					"(muttering) Cuts that were 'offered'. Marks that were 'obvious'. Who touched the bodies? Who scraped the doors?",
+					"neutral"
+				]
+			],
+			"broken": [
+				[
+					"Asako Nobuzane",
+					"I... I will amend my report. If the court permits.",
+					"sad"
+				],
+				[
+					"Isawa Rujo",
+					"The court permits. The charge of maho is... not proven.",
+					"angry",
+					"gavel"
+				]
+			],
+			"stand": [
+				[
+					"Isawa Rujo",
+					"The examiner's findings stand. Blood was offered.",
+					"neutral",
+					"gavel"
+				]
+			]
+		},
+		{
+			"id": "t3",
+			"title": "The Bloodspeaker's Account",
+			"witness": "Hioninmaru",
+			"charge": "conspiracy",
+			"intro": [
+				[
+					"Asako Seigo",
+					"The Inquisition calls the Bloodspeaker Hioninmaru, who has agreed to tell the truth.",
+					"neutral"
+				],
+				[
+					"Hioninmaru",
+					"(in chains, sweating) For a quick death! They promised a QUICK one! I'm very brave about quick ones!",
+					"worried"
+				],
+				[
+					"Isawa Haruki",
+					"(quietly) Hello again.",
+					"neutral"
+				],
+				[
+					"Hioninmaru",
+					"YOU. (shrinking) ...Hello.",
+					"surprised"
+				]
+			],
+			"statements": [
+				{
+					"id": "s1",
+					"text": "The lady and I were partners! Partners in the great darkness that lives in the best of the Phoenix!",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Partners. Who led?",
+							"neutral"
+						],
+						[
+							"Hioninmaru",
+							"She did. No - I did! We were EQUALS, very dark equals.",
+							"angry"
+						]
+					]
+				},
+				{
+					"id": "s2",
+					"text": "She wrote to me! 'The memorial will be quiet. Come by the pass.' In her own hand, there's the letter!",
+					"press": [
+						[
+							"Isawa Haruki",
+							"You kept her letter? Bloodspeakers keep letters?",
+							"worried"
+						],
+						[
+							"Hioninmaru",
+							"It was found in HER room. I mean - she kept a copy. Conspirators are very organised.",
+							"worried"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E11",
+								"E18"
+							],
+							"key": true,
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"Her own hand. Let's look at her own hand.",
+									"determined",
+									"objection"
+								],
+								[
+									"Kitsuki Gendo",
+									"Every character in this letter appears in 'The Consumer', which she did write. In the same shapes. With the same blot on 'quiet'.",
+									"determined"
+								],
+								[
+									"Kitsuki Gendo",
+									"Nobody writes the same blot twice. Somebody laid the scroll under thin paper and traced it, character by character.",
+									"determined"
+								],
+								[
+									"Kitsuki Gendo",
+									"Under a lens the strokes even hesitate where a tracer hesitates. Mieko-san's brush never hesitates. It's in your own archive.",
+									"neutral"
+								],
+								[
+									"Hioninmaru",
+									"I can't TRACE! I can barely READ! Ask anyone!",
+									"surprised",
+									"shake"
+								],
+								[
+									"Isawa Haruki",
+									"...That's true. He couldn't read the difference between a prophecy and a warning.",
+									"sad"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s3",
+					"text": "On the lantern night we met in the snow garden at midnight, and she gave me my orders!",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Midnight. Where were you before midnight?",
+							"neutral"
+						],
+						[
+							"Hioninmaru",
+							"Somewhere dark and dramatic! Plotting!",
+							"determined"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E08",
+								"P02"
+							],
+							"key": true,
+							"lines": [
+								[
+									"Isawa Haruki",
+									"You can't have. You were tied up.",
+									"determined",
+									"objection"
+								],
+								[
+									"Isawa Haruki",
+									"I beat you at the traitor's torii that evening. I tied the knots myself. One, the wrists. Two, the elbows. Three, the ankles.",
+									"determined"
+								],
+								[
+									"Kitsuki Gendo",
+									"And the Shiba gaol's tally has him held from the hour of the Dog until morning. Three guards' chops.",
+									"determined"
+								],
+								[
+									"Hioninmaru",
+									"...They were VERY loose knots.",
+									"worried",
+									"shake"
+								],
+								[
+									"Isawa Haruki",
+									"They weren't. I'm good at knots. I count them.",
+									"neutral"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s4",
+					"text": "We painted the blood sigils together! The red ones! On the doors!",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Together. With what?",
+							"neutral"
+						],
+						[
+							"Hioninmaru",
+							"With BLOOD, obviously, it's in the name.",
+							"angry"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E02"
+							],
+							"mark": "cinnabar_h",
+							"reveal_profile": "P12",
+							"planted_plus": 1,
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"Cinnabar. Your sect's own skin-paint. Not blood.",
+									"determined",
+									"objection"
+								],
+								[
+									"Hioninmaru",
+									"Well OBVIOUSLY not blood, blood is expensive, the pilgrim said -",
+									"surprised",
+									"shake"
+								],
+								[
+									"Hioninmaru",
+									"(clapping his chained hands over his mouth) ...nobody said anything.",
+									"worried"
+								],
+								[
+									"Kitsuki Gendo",
+									"(writing) A pilgrim. In the Council's cells. Visiting a Bloodspeaker.",
+									"determined"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s5",
+					"text": "And her eyes were her own! I saw them! Very own eyes!",
+					"planted": true,
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"You were tied up in the Shiba gaol. How did you see her eyes?",
+							"neutral"
+						],
+						[
+							"Hioninmaru",
+							"I - it's what you SAY. Everyone says it. The pilgrim who came to pray with me said it. 'Her eyes were her own.'",
+							"worried"
+						],
+						[
+							"Kitsuki Gendo",
+							"(muttering) Twice now. Same words. Different mouths.",
+							"determined"
+						]
+					],
+					"press_mark": "planted",
+					"press_reveal_profile": "P12"
+				}
+			],
+			"need": [
+				"s2",
+				"s3"
+			],
+			"hint": [
+				[
+					"Kitsuki Gendo",
+					"(muttering) A letter in her hand - compare it to her real hand. A midnight meeting - where was he at midnight?",
+					"neutral"
+				]
+			],
+			"broken": [
+				[
+					"Hioninmaru",
+					"Is it still a quick death? It's a quick death, isn't it? Somebody say quick!",
+					"worried"
+				],
+				[
+					"Isawa Rujo",
+					"Take him back to the cells. The conspiracy is... the court is not persuaded of it.",
+					"angry",
+					"gavel"
+				]
+			],
+			"stand": [
+				[
+					"Asako Seigo",
+					"The Bloodspeaker names her his partner. The conspiracy stands.",
+					"happy"
+				]
+			]
+		},
+		{
+			"id": "t4",
+			"title": "The Yojimbo's Vigil",
+			"witness": "Matsu Hisae",
+			"charge": "herself",
+			"intro": [
+				[
+					"Asako Seigo",
+					"Lastly, a samurai of the Lion. The Ikoma envoy's own yojimbo.",
+					"neutral"
+				],
+				[
+					"Matsu Hisae",
+					"Matsu Hisae. I guarded my lord Ikoma Hidenori. I failed him. Ask your questions.",
+					"angry"
+				]
+			],
+			"statements": [
+				{
+					"id": "s1",
+					"text": "I sat at my lord's door all night, sword across my knees. Nothing passed me I did not see.",
+					"press": [
+						[
+							"Isawa Haruki",
+							"All night? It was so cold that night...",
+							"worried"
+						],
+						[
+							"Matsu Hisae",
+							"Lion don't feel the cold. Lion feel shame. I feel it now.",
+							"sad"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E07"
+							],
+							"key": true,
+							"lines": [
+								[
+									"Kitsuki Gendo",
+									"All night.",
+									"determined",
+									"objection"
+								],
+								[
+									"Kitsuki Gendo",
+									"The lake inn's tab book: Matsu Hisae, sake, from the hour of the Dog to the hour of the Ox. Paid for by a grey pilgrim.",
+									"determined"
+								],
+								[
+									"Kitsuki Gendo",
+									"The envoys died at the hour of the Rat. You were across the lake.",
+									"neutral"
+								],
+								[
+									"Matsu Hisae",
+									"...(her hand white on her sword) I was at the inn.",
+									"hurt",
+									"shake"
+								],
+								[
+									"Matsu Hisae",
+									"I was at the inn and I have told everyone, for two months, that I was at his door. Because I should have been.",
+									"sad"
+								]
+							]
+						}
+					]
+				},
+				{
+					"id": "s2",
+					"text": "I saw the Isawa woman lead my lord into the snow garden. They were laughing.",
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"When?",
+							"neutral"
+						],
+						[
+							"Matsu Hisae",
+							"...Early. Before the lanterns. Before I went - before.",
+							"worried"
+						]
+					]
+				},
+				{
+					"id": "s3",
+					"text": "She laughed, and her eyes were her own. She knew exactly what she was doing.",
+					"planted": true,
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Her eyes were her own. Your words, Matsu-san, or someone else's?",
+							"neutral"
+						],
+						[
+							"Matsu Hisae",
+							"(a long pause) ...A pilgrim said it. At the inn. He poured and said it, poured and said it. It sounded true.",
+							"worried"
+						],
+						[
+							"Kitsuki Gendo",
+							"It's meant to. That's how the trick works.",
+							"determined"
+						]
+					],
+					"press_mark": "planted",
+					"press_reveal_profile": "P12"
+				},
+				{
+					"id": "s4",
+					"text": "She serves the Bloodspeakers. Everyone knows the Isawa dabble. She called on them by name.",
+					"press": [
+						[
+							"Isawa Haruki",
+							"What name did she call?",
+							"worried"
+						],
+						[
+							"Matsu Hisae",
+							"...I don't remember the name. I remember being sure.",
+							"angry"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E14"
+							],
+							"mark": "motive",
+							"lines": [
+								[
+									"Isawa Haruki",
+									"She was hunting them.",
+									"determined",
+									"objection"
+								],
+								[
+									"Isawa Haruki",
+									"This is the Phoenix book of wards against the Bloodspeakers. She marked the page on the Bride of Fu Leng with a camellia petal.",
+									"determined"
+								],
+								[
+									"Isawa Haruki",
+									"Even the half of her that killed them wants to help finish it. That's not a servant. That's a hunter.",
+									"determined"
+								],
+								[
+									"Matsu Hisae",
+									"(looking at the petal a long time) ...I don't know anything about books.",
+									"sad"
+								]
+							]
+						}
+					]
+				}
+			],
+			"need": [
+				"s1"
+			],
+			"hint": [
+				[
+					"Kitsuki Gendo",
+					"(muttering) 'All night at the door.' A Lion who drinks. Where was the drinking written down?",
+					"neutral"
+				]
+			],
+			"broken": [
+				[
+					"Matsu Hisae",
+					"(unbuckling her swords and laying them on the gravel) Masters. I was not at my post. Judge me after her.",
+					"sad"
+				],
+				[
+					"Isawa Uona",
+					"Leave your swords, Matsu-san. Your honesty is the first the court has heard today.",
+					"sad"
+				]
+			],
+			"stand": [
+				[
+					"Asako Seigo",
+					"The yojimbo saw a woman in her right mind. The Inquisition rests on her word.",
+					"happy"
+				]
+			]
+		},
+		{
+			"id": "t5",
+			"title": "The Confession",
+			"witness": "Isawa Mieko",
+			"charge": "confession",
+			"ends_with": "stand",
+			"end_label": "Let her confession stand",
+			"intro": [
+				[
+					"Isawa Rujo",
+					"The accused will speak for herself. Isawa Mieko.",
+					"neutral",
+					"gavel"
+				],
+				[
+					"Isawa Mieko",
+					"(lifting her head; one voice, very quiet) I'll tell it as it was. All of it. Don't stop me, Haruki-san.",
+					"determined"
+				],
+				[
+					"Kitsuki Gendo",
+					"(to Haruki, low) Every word of this is true. Don't object to a true thing. Listen for the place where she needs someone.",
+					"worried"
+				]
+			],
+			"statements": [
+				{
+					"id": "s1",
+					"text": "I walked with them in the snow garden. I was kind to them. That was the half of me you met first.",
+					"true": true,
+					"press": [
+						[
+							"Isawa Haruki",
+							"You showed them the camellias.",
+							"sad"
+						],
+						[
+							"Isawa Mieko",
+							"The White Snow ones. They bloom in the cold. I thought that was brave.",
+							"sad"
+						]
+					],
+					"true_lines": [
+						[
+							"Isawa Mieko",
+							"Don't. It's true.",
+							"sad"
+						]
+					]
+				},
+				{
+					"id": "s2",
+					"text": "At the hour of the Rat the other half of me went to their rooms. I remember the cold. I remember their faces.",
+					"true": true,
+					"press": [
+						[
+							"Kitsuki Gendo",
+							"Did you mark the doors? Cut their hands?",
+							"neutral"
+						],
+						[
+							"Isawa Mieko",
+							"No. (a long breath) I didn't need to. The Void doesn't need anything.",
+							"sad"
+						]
+					],
+					"true_lines": [
+						[
+							"Isawa Mieko",
+							"Please. Let it be true. It is.",
+							"sad"
+						]
+					]
+				},
+				{
+					"id": "s3",
+					"text": "I was glad. That half of me was glad, and I carry that gladness now, with the rest.",
+					"true": true,
+					"press": [
+						[
+							"Isawa Haruki",
+							"...Why were you glad?",
+							"sad"
+						],
+						[
+							"Isawa Mieko",
+							"Because they were whole and laughing. And I was a torn thing in a garden, and nobody had ever come back for me.",
+							"hurt"
+						]
+					],
+					"true_lines": [
+						[
+							"Isawa Mieko",
+							"You'd call it a lie because it's ugly? It isn't a lie.",
+							"angry"
+						]
+					]
+				},
+				{
+					"id": "s4",
+					"text": "I was two people. One of me did this. Both of me will answer for it, alone.",
+					"true": true,
+					"press": [
+						[
+							"Isawa Haruki",
+							"Alone?",
+							"worried"
+						],
+						[
+							"Isawa Mieko",
+							"Who else is there?",
+							"sad"
+						]
+					],
+					"present": [
+						{
+							"with": [
+								"E12",
+								"E13"
+							],
+							"share": true,
+							"lines": [
+								[
+									"Isawa Haruki",
+									"Not alone.",
+									"determined",
+									"objection"
+								],
+								[
+									"Isawa Haruki",
+									"(holding it up, hands shaking) Masters. I was eight. We fought over this. My Void split her in two.",
+									"sad"
+								],
+								[
+									"Isawa Haruki",
+									"The half that killed those envoys was made by me. I've been silent about it for twelve years. It doesn't get quieter.",
+									"sad"
+								],
+								[
+									"Isawa Haruki",
+									"Whatever she answers for, I answer for half. One, her. Two, me. That's the count.",
+									"determined"
+								],
+								[
+									"Gallery",
+									"(Total silence along the screens.)",
+									"",
+									"silence"
+								],
+								[
+									"Isawa Mieko",
+									"(barely audible) ...Haruki-san.",
+									"surprised"
+								],
+								[
+									"Isawa Uona",
+									"Master Rujo. The boy just did what the Council never did. He came back for her.",
+									"sad"
+								]
+							]
+						},
+						{
+							"with": [
+								"P02"
+							],
+							"lines": [
+								[
+									"Isawa Haruki",
+									"Masters, it was me. I split her -",
+									"sad"
+								],
+								[
+									"Isawa Rujo",
+									"A boy's guilt is not evidence, Isawa. Show the court something, or sit.",
+									"angry"
+								]
+							]
+						}
+					],
+					"true_lines": [
+						[
+							"Isawa Mieko",
+							"It's true, Haruki-san. Don't argue with it. Answer it.",
+							"sad"
+						]
+					]
+				}
+			],
+			"need": [],
+			"hint": [
+				[
+					"Kitsuki Gendo",
+					"(muttering) Nothing here is a lie. But 'alone' is a word that needs answering. Who else was in that room, twelve years ago?",
+					"worried"
+				]
+			],
+			"broken": [],
+			"stand": [
+				[
+					"Isawa Mieko",
+					"(bowing to the gravel) That's all of it, Masters.",
+					"sad"
+				]
+			]
+		}
+	],
+	"agent": {
+		"need_planted": 2,
+		"need_profile": "P12",
+		"intro": [
+			[
+				"Kitsuki Gendo",
+				"Masters. One more thing, before you deliberate.",
+				"determined"
+			],
+			[
+				"Kitsuki Gendo",
+				"Three witnesses today said the same sentence. 'Her eyes were her own.' A maid, a Bloodspeaker and a Lion, who never met.",
+				"determined"
+			],
+			[
+				"Kitsuki Gendo",
+				"On Tortoise Island I met a man who planted sentences with a sake cup and a whisper. Someone in this court learned the same trick.",
+				"determined"
+			],
+			[
+				"Isawa Rujo",
+				"...Then name him, Kitsuki. From the people in this court.",
+				"angry"
+			]
+		],
+		"point_prompt": "Who planted the sentence? Present a profile.",
+		"point": {
+			"with": [
+				"P12"
+			],
+			"lines": [
+				[
+					"Kitsuki Gendo",
+					"The grey pilgrim in the third row. The one praying very loudly for the dead.",
+					"determined",
+					"objection"
+				],
+				[
+					"Tokuren",
+					"(rising, mild) Me? I only pray, my lord. Prayer is not a crime, even in the Phoenix lands.",
+					"happy"
+				],
+				[
+					"Tokuren",
+					"Show me where I said a word to anyone.",
+					"neutral"
+				]
+			]
+		},
+		"prove_prompt": "Prove that he spoke to the witnesses. Present evidence.",
+		"prove": {
+			"with": [
+				"E07"
+			],
+			"lines": [
+				[
+					"Kitsuki Gendo",
+					"The lake inn's tab book. You paid for Matsu Hisae's sake, and sent tea to the guest-house maid. The same night.",
+					"determined",
+					"objection"
+				],
+				[
+					"Kitsuki Gendo",
+					"And Hioninmaru says a pilgrim came to the cells to 'pray' with him. A pilgrim who told him blood was too expensive.",
+					"determined"
+				],
+				[
+					"Tokuren",
+					"(the smile thinning) Kindness to the grieving. Ink in a book proves only that I am generous.",
+					"angry"
+				]
+			]
+		},
+		"nail_prompt": "One more. Present what ties him to the forged marks.",
+		"nail": {
+			"with": [
+				"E02"
+			],
+			"lines": [
+				[
+					"Kitsuki Gendo",
+					"Then roll up your left sleeve, generous man.",
+					"determined",
+					"objection"
+				],
+				[
+					"",
+					"Tokuren does not move. Two Shiba guards move for him. The sleeve tears.",
+					"",
+					"flash"
+				],
+				[
+					"",
+					"His forearm is painted to the elbow in tattoos of cinnabar red - the cult's ink, the ink on the doors, still wet at the edges.",
+					"",
+					"shake"
+				],
+				[
+					"Tokuren",
+					"(dropping the pilgrim's voice like a mask) ...The best of the Phoenix. It should have been ours. She took the book.",
+					"angry"
+				],
+				[
+					"Isawa Rujo",
+					"Seize him.",
+					"angry",
+					"gavel"
+				],
+				[
+					"Gallery",
+					"(The gallery is on its feet.)",
+					"",
+					"murmur"
+				],
+				[
+					"Kitsuki Gendo",
+					"(polishing his spectacles; very quietly) There. That's the one who lied.",
+					"neutral"
+				]
+			]
+		},
+		"fail": [
+			[
+				"Tokuren",
+				"(sitting again, praying) The Dragon sees cults in every shadow. How tiring for him.",
+				"happy"
+			],
+			[
+				"Isawa Rujo",
+				"Sit down, Kitsuki. You have accused the gallery and proven nothing.",
+				"angry",
+				"gavel"
+			]
+		]
+	},
+	"deliberation": [
+		[
+			"",
+			"The Masters withdraw behind the screens. The white gravel is very loud when nobody walks on it.",
+			"",
+			"silence"
+		],
+		[
+			"Isawa Haruki",
+			"(counting on his fingers, then stopping) I don't know what to count any more.",
+			"worried"
+		],
+		[
+			"Kitsuki Gendo",
+			"Count the lies we broke. Leave the rest to them.",
+			"neutral"
+		],
+		[
+			"",
+			"The screens open.",
+			"",
+			"gavel"
+		]
+	],
+	"verdicts": {
+		"1": {
+			"title": "Condemned",
+			"lines": [
+				[
+					"Isawa Rujo",
+					"Isawa Mieko. The court finds maho, conspiracy and intent. The sentence is death.",
+					"angry",
+					"gavel"
+				],
+				[
+					"Isawa Mieko",
+					"(bowing; perfectly calm) Thank you for listening, Masters.",
+					"sad"
+				],
+				[
+					"",
+					"At dawn she is given the knife, as the law allows. She asks only that someone water the camellias.",
+					"",
+					"silence"
+				],
+				[
+					"Isawa Haruki",
+					"(not counting. Not anything.)",
+					"hurt"
+				],
+				[
+					"Kitsuki Gendo",
+					"(very quietly) Testimony won. It usually does. That's why I hate it.",
+					"sad"
+				]
+			]
+		},
+		"2": {
+			"title": "Exile",
+			"lines": [
+				[
+					"Isawa Rujo",
+					"The court does not find maho. It does not find a conspiracy.",
+					"neutral",
+					"gavel"
+				],
+				[
+					"Isawa Rujo",
+					"But the witnesses saw a woman who knew what she did. The court cannot unsee that. Isawa Mieko is exiled from the Phoenix lands.",
+					"angry"
+				],
+				[
+					"Isawa Mieko",
+					"(a breath like a laugh) Exile. I've been outside myself for twelve years. I know the road.",
+					"sad"
+				],
+				[
+					"Isawa Haruki",
+					"We'll find you. Wherever the road goes.",
+					"determined"
+				],
+				[
+					"Kitsuki Gendo",
+					"(muttering) Half a truth, half a verdict. Better than none. Not good enough.",
+					"neutral"
+				]
+			]
+		},
+		"3": {
+			"title": "Atonement",
+			"lines": [
+				[
+					"Isawa Rujo",
+					"The court finds no maho. No conspiracy. No premeditation.",
+					"neutral",
+					"gavel"
+				],
+				[
+					"Isawa Rujo",
+					"It finds a soul divided as a child, and the half that killed now joined to the half that grieves.",
+					"neutral"
+				],
+				[
+					"Isawa Rujo",
+					"Death would punish the half that did not kill. Isawa Mieko is bound to the Council's service, under the Asako's watch, until the dead are answered.",
+					"neutral"
+				],
+				[
+					"Isawa Mieko",
+					"(touching the gravel with her forehead) I'll answer them. Every day.",
+					"sad"
+				],
+				[
+					"Isawa Uona",
+					"(to Gendo, as the court rises) Evidence over testimony. The Council will hate you for weeks.",
+					"happy"
+				],
+				[
+					"Kitsuki Gendo",
+					"Only weeks? I'm losing my touch.",
+					"happy"
+				]
+			]
+		},
+		"4": {
+			"title": "Atonement, shared",
+			"lines": [
+				[
+					"Isawa Rujo",
+					"The court finds no maho. No conspiracy. No premeditation.",
+					"neutral",
+					"gavel"
+				],
+				[
+					"Isawa Rujo",
+					"It finds a soul broken by a child's Void, and a man who stood up in this court to say so.",
+					"neutral"
+				],
+				[
+					"Isawa Rujo",
+					"Isawa Mieko is bound to the Council's service until the dead are answered. Isawa Haruki will serve beside her. He asked for it.",
+					"neutral"
+				],
+				[
+					"Isawa Mieko",
+					"You didn't have to do that.",
+					"sad"
+				],
+				[
+					"Isawa Haruki",
+					"I did. I counted.",
+					"happy"
+				],
+				[
+					"Kitsuki Gendo",
+					"(polishing his spectacles, very slowly) ...Something in my eye. Kitsuki don't have feelings in court.",
+					"sad"
+				]
+			]
+		},
+		"5": {
+			"title": "Atonement, the liar unmasked",
+			"lines": [
+				[
+					"Isawa Rujo",
+					"The court finds no maho and no conspiracy - except the one that sat in its own gallery.",
+					"angry",
+					"gavel"
+				],
+				[
+					"Isawa Rujo",
+					"The Bloodspeaker Tokuren will answer for the marks, the letter and the words he put in honest mouths.",
+					"angry"
+				],
+				[
+					"Isawa Rujo",
+					"Isawa Mieko is bound to the Council's service until the dead are answered.",
+					"neutral"
+				],
+				[
+					"Isawa Mieko",
+					"He wanted me dead before I could read them the page I marked. (to Gendo) Thank you, Kitsuki-san.",
+					"sad"
+				],
+				[
+					"Kitsuki Gendo",
+					"Thank the cedar boards. And a corpse-washer nobody asks. I only write things down.",
+					"neutral"
+				]
+			]
+		},
+		"6": {
+			"title": "The whole truth",
+			"lines": [
+				[
+					"Isawa Rujo",
+					"The court finds no maho. No conspiracy, but the Bloodspeaker's own, who sat among us and will answer for it.",
+					"angry",
+					"gavel"
+				],
+				[
+					"Isawa Rujo",
+					"It finds a soul split by a child's Void, and the man that child became, who has asked to share her sentence.",
+					"neutral"
+				],
+				[
+					"Isawa Rujo",
+					"Isawa Mieko and Isawa Haruki are bound to the Council's service together until the dead are answered.",
+					"neutral"
+				],
+				[
+					"Isawa Rujo",
+					"(after a long silence) ...And the Council will reopen the inquest it 'corrected'. Clerk. Bring me the first draft.",
+					"angry"
+				],
+				[
+					"Isawa Mieko",
+					"(to Haruki, very quietly) I still don't forgive you.",
+					"sad"
+				],
+				[
+					"Isawa Mieko",
+					"...Yet.",
+					"happy"
+				],
+				[
+					"Isawa Haruki",
+					"(laughing, with wet eyes) 'Yet' is a very good number.",
+					"happy"
+				],
+				[
+					"Kitsuki Gendo",
+					"Evidence over testimony. (beat) Somebody write that on the Council's door. In cinnabar. It lasts.",
+					"happy"
+				]
+			]
+		}
+	},
+	"investigation": {
+		"note": "tools/gen_trial.py places these. x, z = gen_maps block coordinates on the unpadded map; kind = examine (CE000 spot, trigger 1) or talk (an NPC with a side-cast model). Each sets its flag and puts its record entry in. gendo = Gendo's Kitsuki-method line after the find.",
+		"locations": [
+			{
+				"map": "M285",
+				"name": "Honored Treaty City",
+				"points": [
+					{
+						"id": "doors",
+						"x": 62,
+						"z": 23,
+						"kind": "examine",
+						"flag": "G1712",
+						"gives": [
+							"E02"
+						],
+						"label": "The envoys' doors, sealed by the Council",
+						"lines": [
+							[
+								"",
+								"Two cedar doors under the Council's paper seal. Red marks across both, in sweeping strokes."
+							],
+							[
+								"Kitsuki Gendo",
+								"(scraping with a hairpin into a twist of paper) Two months on a cold door. Still bright red.",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"Blood browns in a day. This is cinnabar, ground in lamp oil. Somebody painted maho on these doors. Somebody who isn't a sorcerer.",
+								"determined"
+							]
+						]
+					},
+					{
+						"id": "tatami",
+						"x": 66,
+						"z": 23,
+						"kind": "examine",
+						"flag": "G1713",
+						"gives": [
+							"E03"
+						],
+						"label": "The envoys' rooms",
+						"lines": [
+							[
+								"",
+								"The rooms are as the Council left them: bedding rolled away, tatami bare."
+							],
+							[
+								"Isawa Haruki",
+								"(kneeling; his breath fogs) It's colder in here than outside. Two months, and it's still colder.",
+								"worried"
+							],
+							[
+								"Kitsuki Gendo",
+								"(teasing something from a tatami seam with tweezers) Splinters. Black, like glass. They melt in the hand and leave it cold.",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"No blood. No smell of blood. Whatever killed them didn't need any.",
+								"determined"
+							]
+						]
+					},
+					{
+						"id": "corridor",
+						"x": 64,
+						"z": 21,
+						"kind": "examine",
+						"flag": "G1714",
+						"gives": [
+							"E04"
+						],
+						"label": "The guest-house corridor",
+						"lines": [
+							[
+								"",
+								"An oiled cedar corridor, polished every morning."
+							],
+							[
+								"Kitsuki Gendo",
+								"(lying flat on the boards, cheek to the wood) Haruki. Hold the lamp low. Lower.",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"There. Wet feet on oiled cedar leave a ghost when they dry. Small toes. Narrow heels. To both doors, and away.",
+								"determined"
+							],
+							[
+								"Kitsuki Gendo",
+								"No sandal leaves that. Whoever came at the hour of the Rat came barefoot.",
+								"determined"
+							],
+							[
+								"Isawa Haruki",
+								"(very quietly) Barefoot in the snow. Like that night.",
+								"sad"
+							]
+						]
+					},
+					{
+						"id": "koharu",
+						"x": 70,
+						"z": 21,
+						"kind": "talk",
+						"model": "maid",
+						"flag": "G1725",
+						"gives": [],
+						"label": "Koharu, the guest-house maid",
+						"lines": [
+							[
+								"Koharu",
+								"The Masters say I must speak at the trial. I'll say what I saw. Her eyes were her own.",
+								"worried"
+							],
+							[
+								"Kitsuki Gendo",
+								"(writing) 'Her eyes were her own.' Interesting phrase. Did you think of it yourself?",
+								"neutral"
+							],
+							[
+								"Koharu",
+								"It's... what people say, isn't it?",
+								"worried"
+							],
+							[
+								"Kitsuki Gendo",
+								"(muttering, to Haruki) It is now. Remember those words. Witnesses don't usually arrive with matching sentences.",
+								"neutral"
+							]
+						]
+					},
+					{
+						"id": "tomi",
+						"x": 8,
+						"z": 21,
+						"kind": "talk",
+						"model": "servant",
+						"flag": "G1716",
+						"gives": [
+							"E06",
+							"P11"
+						],
+						"label": "Tomi, the corpse-washer (behind the memorial halls)",
+						"lines": [
+							[
+								"Tomi",
+								"Magistrates don't come behind the halls. Nobody comes behind the halls but the dead and me.",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"Then you're the person I most want to talk to. The two envoys. Their hands.",
+								"neutral"
+							],
+							[
+								"Tomi",
+								"Cuts across the palms. Clean. And dry. Not a drop on the sheets, not a drop in the wash water.",
+								"neutral"
+							],
+							[
+								"Tomi",
+								"Dead hands, magistrate. Somebody cut dead hands, hours after. I told the examiner. He told me to wash and be quiet.",
+								"angry"
+							],
+							[
+								"Kitsuki Gendo",
+								"(bowing to her, properly) Thank you. You're the first honest witness in this whole affair.",
+								"determined"
+							]
+						]
+					},
+					{
+						"id": "inn",
+						"x": 68,
+						"z": 25,
+						"kind": "talk",
+						"model": "innkeeper",
+						"flag": "G1717",
+						"gives": [
+							"E07"
+						],
+						"label": "The lake inn's keeper",
+						"lines": [
+							[
+								"Innkeeper",
+								"The lantern night? Busy. Everyone drinking to the dead.",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"May I see your tab book? Kitsuki magistrate. It's very boring, I promise.",
+								"neutral"
+							],
+							[
+								"Innkeeper",
+								"(handing it over) The Lion lady drank from the Dog to the Ox. A pilgrim paid. Nice fellow. Sent tea over to the guest-house girl, too.",
+								"happy"
+							],
+							[
+								"Kitsuki Gendo",
+								"(reading the hours twice) From the Dog to the Ox. The envoys died at the Rat. Across the lake.",
+								"determined"
+							]
+						]
+					},
+					{
+						"id": "pilgrim",
+						"x": 72,
+						"z": 25,
+						"kind": "talk",
+						"model": "pilgrim",
+						"flag": "G1718",
+						"gives": [
+							"P12"
+						],
+						"label": "A grey pilgrim by the inn",
+						"lines": [
+							[
+								"Tokuren",
+								"Tokuren, a pilgrim, sir. I pray for the dead of the Silent Court. Such a terrible thing.",
+								"sad"
+							],
+							[
+								"Tokuren",
+								"And they say her eyes were her own. Imagine.",
+								"sad"
+							],
+							[
+								"Kitsuki Gendo",
+								"(polite; writing nothing at all while looking at him) Imagine.",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"(walking away, low) Haruki. Don't look back. He's the third person to give me that sentence today. He's the only one who smiled.",
+								"worried"
+							]
+						]
+					},
+					{
+						"id": "shiba",
+						"x": 86,
+						"z": 17,
+						"kind": "talk",
+						"model": "noboru",
+						"flag": "G1719",
+						"gives": [
+							"E08"
+						],
+						"label": "The Shiba commander",
+						"lines": [
+							[
+								"Shiba commander",
+								"The Bloodspeaker? We took him at the torii from Isawa-sama's knots. Very good knots.",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"You keep a tally?",
+								"neutral"
+							],
+							[
+								"Shiba commander",
+								"Rope tally, every prisoner, every hour. Three chops a night. (handing over a slat) Hour of the Dog to morning.",
+								"determined"
+							],
+							[
+								"Kitsuki Gendo",
+								"(holding it like jade) A rope tally. The most beautiful document in the Phoenix lands.",
+								"happy"
+							]
+						]
+					},
+					{
+						"id": "roster",
+						"x": 12,
+						"z": 25,
+						"kind": "examine",
+						"flag": "G1720",
+						"gives": [
+							"E09"
+						],
+						"label": "The memorial halls' records shelf",
+						"lines": [
+							[
+								"",
+								"Asako Keiki's records of Hoju's memorial, in neat boxes."
+							],
+							[
+								"Isawa Haruki",
+								"The ceremony roster. 'Second ceremony master, Isawa Mieko: to seat the envoys and keep the guest-room list.'",
+								"neutral"
+							],
+							[
+								"Kitsuki Gendo",
+								"Dated a month before the lanterns. So the guest-room list was her duty, not her plan. Keep it.",
+								"determined"
+							]
+						]
+					}
+				]
+			},
+			{
+				"map": "M286",
+				"name": "The snow garden",
+				"points": [
+					{
+						"id": "lantern",
+						"x": 12,
+						"z": 13,
+						"kind": "examine",
+						"flag": "G1715",
+						"gives": [
+							"E05"
+						],
+						"label": "The stone lantern by the envoys' bench",
+						"lines": [
+							[
+								"",
+								"A stone lantern with a paper sleeve, beside the bench where the envoys sat."
+							],
+							[
+								"Kitsuki Gendo",
+								"(turning the paper to the light) Frost. On the INSIDE of the paper. The flame went out from within.",
+								"determined"
+							],
+							[
+								"Isawa Haruki",
+								"The Void does that. It doesn't blow a flame out. It takes the warm away from under it.",
+								"sad"
+							],
+							[
+								"Kitsuki Gendo",
+								"Then she was here, and she was not herself, before anyone went to bed. Thank you, lantern.",
+								"neutral"
+							]
+						]
+					}
+				]
+			},
+			{
+				"map": "M288",
+				"name": "Kyuden Isawa (the city)",
+				"points": [
+					{
+						"id": "clerk",
+						"x": 80,
+						"z": 17,
+						"kind": "talk",
+						"model": "clerk",
+						"flag": "G1721",
+						"gives": [
+							"E10"
+						],
+						"label": "The Council clerk",
+						"lines": [
+							[
+								"Council Clerk",
+								"The inquest? Filed and sealed. The examiner corrected my draft. On instruction.",
+								"worried"
+							],
+							[
+								"Kitsuki Gendo",
+								"And the draft before the correction?",
+								"neutral"
+							],
+							[
+								"Council Clerk",
+								"(after a long, unhappy look at the keep) ...I keep my drafts. Clerks always keep drafts.",
+								"worried"
+							],
+							[
+								"Kitsuki Gendo",
+								"(reading) 'No wounds. No marks on the doors at dawn. The hands unmarked.' (beat) I was a clerk for nine years. Bless you.",
+								"determined"
+							]
+						]
+					}
+				]
+			},
+			{
+				"map": "M573",
+				"name": "Kyuden Isawa, the Archive court",
+				"points": [
+					{
+						"id": "consumer",
+						"x": 24,
+						"z": 40,
+						"kind": "examine",
+						"flag": "G1722",
+						"gives": [
+							"E11"
+						],
+						"unless": "G629",
+						"label": "The Council's sealed shelf",
+						"lines": [
+							[
+								"",
+								"The archivist unlocks a lacquered box: the scroll Haruki gave the Council at Treaty City."
+							],
+							[
+								"Isawa Haruki",
+								"'The Consumer.' Her warning. In her own hand.",
+								"sad"
+							],
+							[
+								"Kitsuki Gendo",
+								"Her own hand is exactly what I need. A letter in her hand is about to be read to the Masters. Let's see if they match.",
+								"determined"
+							]
+						]
+					}
+				]
+			},
+			{
+				"map": "M294",
+				"name": "The Mieko estate",
+				"points": [
+					{
+						"id": "stone",
+						"x": 30,
+						"z": 17,
+						"kind": "examine",
+						"flag": "G1723",
+						"gives": [
+							"E13"
+						],
+						"unless": "G679",
+						"label": "The go board on the veranda",
+						"lines": [
+							[
+								"",
+								"The child's go board, the game still abandoned mid-move. One black stone lies apart from the rest."
+							],
+							[
+								"Isawa Haruki",
+								"The captured stone. The one we fought over.",
+								"sad"
+							],
+							[
+								"Kitsuki Gendo",
+								"(gently) Take it. It isn't evidence of anything the court wants to hear. It may be evidence of something it needs to.",
+								"sad"
+							]
+						]
+					}
+				]
+			}
+		]
+	},
+	"note_3d": "The 3D court (M653): mdl = the actor's model on the map (the plugin finds the event by it), player = the walking traveler, walks = called to the witness stand and back. tools/gen_maps.py isawa_council_court places the same models."
+}

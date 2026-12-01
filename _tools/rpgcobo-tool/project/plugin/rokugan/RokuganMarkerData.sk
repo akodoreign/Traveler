@@ -3995,6 +3995,7 @@ if( !("M183" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M183 <- [];
 ::Rokugan.MK_GATES["M574>M653"] <- [[["G1731","==",true]]];
 ::Rokugan.MK_PATH.M653 <- "P104";
 ::Rokugan.MK_BEATS.append(["M653",28.0,4.5,[["G1733","==",false],["G1730","==",true]]]);
+::Rokugan.MK_BEATS.append(["M297",40.0,8.5,[["G1731","==",false],["G701","==",true]]]);	//	pre-v171 saves: the trial lead-in
 
 ::Rokugan.MK_EXITS.M101.append(["M147",23.0,22.0,1.0,0.5,[["G255","==",false],["G1340","==",false],["G216","==",true],["G240","==",false]]]);
 ::Rokugan.MK_LINKS.M101.append("M147");
