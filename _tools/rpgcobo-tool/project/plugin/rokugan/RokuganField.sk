@@ -1304,9 +1304,50 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 };
 
 //	The chosen traveler walks alone. Completed travelers keep their own saved progression.
+// Only a guest added by this trial is eligible for automatic removal.
+::Rokugan.trialGuestJoin <- function(){
+	local stat = ::rpgstat;
+	if( !stat || !stat["members"] || !stat["playermap"] || !stat["etc"]) return 0;
+	local m = stat.members, meta = stat.etc;
+	meta.trialGuestOwned <- false;
+	foreach( member in m) if( member && member.dataid == "P102") return 1;
+	if( !("P102" in stat.playermap) || !stat.playermap["P102"]) return 0;
+	if( length( m) == 0 || !m[0] || this.partyCount() >= this.partyCap()) return 0;
+	local slot = -1;
+	for( local i = 0; i < length( m) && i < this.PARTY_SLOTS; i++)
+		if( !m[i]){ slot = i; break; }
+	if( slot < 0 && length( m) < this.PARTY_SLOTS){
+		slot = length( m);
+		m.append( null);
+	}
+	if( slot < 0) return 0;
+	m[slot] = stat.playermap["P102"];
+	meta.trialGuestOwned = true;
+	meta.trialGuestParty <- m.map( @( member) member ? member.dataid : null);
+	return 2;
+};
+::Rokugan.trialGuestLeave <- function(){
+	local stat = ::rpgstat;
+	if( !stat || !stat["members"] || !stat["etc"]) return 0;
+	local m = stat.members, meta = stat.etc, slot = -1;
+	for( local i = 0; i < length( m); i++)
+		if( m[i] && m[i].dataid == "P102"){ slot = i; break; }
+	if( !("trialGuestOwned" in meta) || !meta.trialGuestOwned) return slot >= 0 ? 1 : 0;
+	meta.trialGuestOwned = false;
+	if( slot < 0) return 0;
+	if( slot == 0) return 1;
+	local saved = ("trialGuestParty" in meta) ? meta.trialGuestParty : null;
+	if( !saved || length( saved) != length( m)) return 1;
+	for( local i = 0; i < length( m); i++)
+		if( (m[i] ? m[i].dataid : null) != saved[i]) return 1;
+	m[slot] = null;
+	return 2;
+};
+
 ::Rokugan.pathBegin <- function( pid){
 	local p = ::rpgstat.playermap[pid];
 	if( !p) return;
+	this.trialGuestLeave();
 	local previous = ::rpgstat.members.find( @( v) v && this.TRAVELERS.contains( v.dataid));
 	this.resetRoadCompanions();
 	this.switchRoadBag( previous ? previous.dataid : null, pid);

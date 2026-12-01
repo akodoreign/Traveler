@@ -1,0 +1,1032 @@
+//	RokuganTrial.sk : the courtroom mini-game (user 2026-11-28: the Phoenix trial of Isawa Mieko, Kitsuki Gendo's crossover,
+//	"evidence over testimony"; a cross-examination game in the interaction style of the courtroom adventure games, with
+//	all names, text and art original). ::Rokugan.miniGame( "trial") runs it from an event (RokuganMini.sk's blocking call);
+//	it returns 1 when a verdict other than death is reached, 2 when Mieko is condemned and "Try again?" is declined,
+//	0 when it could not run. The verdict and the rest go into the variables named in the data's "vars" (G1700-G1711).
+//	Content: resource/trial/phoenix_trial.json (testimonies, statements, Press lines, what to Present where, the court
+//	record and its sources, the climax and the verdicts) - rewrite the trial there, not here.
+//	The screen: the record list on the left (a gold header tab with the list name and a found/total count, rows with an
+//	icon square, the pick highlighted pale with gold corner brackets, a thin scrollbar), the current pick under it, the
+//	statement counter, the witness's portrait and the 異議あり! badge top right, the button hints along the bottom, the
+//	speaking witness's bust large on the right, the credibility lanterns on top. Clear enough to see the 3D court map
+//	(M660, tools/gen_trial.py) behind it.
+//	Controls: Left / Right the statement, Up / Down the list, Confirm Press (Testimony list) or Present (Evidence /
+//	Profiles), Back switches the list. Tests: -rtmini perfect|penalty|share|atone|keys|lose (self-play routes),
+//	-rttrialrec all|E02,E04,... (the court record, instead of the story flags), -rtminishot NAME.
+import VirtualKeyCode;
+import GamepadButtonCode;
+
+local log( s){ printf( "[RT] %S\n", s); }
+local sfxPlay = function( id){ try{ if( id && id != "") ::playSound( id); }catch( ex){} };
+local TRIAL = { json = null };
+local trialLoad = function(){
+	if( !TRIAL.json) TRIAL.json = decodeJSON( ::getResource( "/resource/trial/phoenix_trial.json").loadData());
+	return TRIAL.json;
+};
+::Rokugan.trialData <- trialLoad;
+local at = function( a, i, d){ return (a && i < length( a)) ? a[i] : d; };
+local has = function( t, k){ return t && (k in t); };
+local tget = function( t, k, d){ return (t && (k in t) && t[k] != null) ? t[k] : d; };
+local wrapText = function( s, n){
+	local out = [], cur = "";
+	foreach( w in s.split( " ")){
+		if( cur != "" && length( cur) + 1 + length( w) > n){ out.append( cur); cur = w; }
+		else cur = cur == "" ? w : cur .. " " .. w;
+	}
+	if( cur != "") out.append( cur);
+	return out;
+};
+local varGet = function( k){ local v = null; try{ v = ::rpgvar[k]; }catch( ex){} return v; };
+local varSet = function( k, v){
+	try{ ::rpgvar[k] = v; }catch( ex){ log( "trial: could not set " .. k .. " (register it in gen_data)"); }
+};
+//	colours: lacquer, gold, indigo, paper
+local C_INK = 0x0d0f1cff, C_INDIGO = 0x1b2346ff, C_INDIGO2 = 0x26315eff, C_LACQ = 0x5e1a1aff, C_LACQ2 = 0x8a2a22ff;
+local C_GOLD = 0xd9ad55ff, C_GOLD2 = 0xf1d38aff, C_PAPER = 0xf3ead6ff, C_PAPER2 = 0xe4d6b4ff, C_DIM = 0x8d8676ff;
+local C_TEXT = 0xf6f0e2ff, C_STMT = 0xffd36aff, C_RED = 0xd23a2cff;
+local ROWS = 7, ROW_H = 58.0, LIST_X = 28.0, LIST_Y = 118.0, LIST_W = 436.0;
+local TABS = ["Testimony", "Evidence", "Profiles"];
+
+///////////////////////////////////////////////////////////////////////////////
+//	The court in 3D (user 2026-11-28: "a 3d court room with the zoom in etc expected from its inspiration"). The trial
+//	plays on the Council court M653 (tools/gen_maps.py isawa_council_court): every speaker is a 3D actor in their
+//	place and the camera cuts to them, as the courtroom games cut between benches. A camerawork of its own, recomputed
+//	every frame from the actor's live position and facing (as RTSadaneCam does), so walks and emotes stay framed.
+//	kinds: close (3/4 on the face), wide (from the gallery to the dais), gallery (the reverse), judges (low, up at the
+//	dais), follow (a witness walking to the stand). punch = the OBJECTION! push-in; shake = the court rattled.
+local PI = 3.14159265, PUNCH_MS = 150.0;
+class RTCourtCam extends ::RPGCamerawork
+{
+	subj = null; kind = "close"; fd = 3.6; yaw = 0.38; pit = 9.0; lift = 1.55; foc0 = null; head0 = 0.0;
+	shake = 0.0; shake0 = 1.0; punch = 0.0; punching = false; t = 0.0;
+	constructor( cur){
+		data = {};
+		fovy = 32.0; znear = cur.znear; zfar = cur.zfar;
+		zoom = 10.0;
+	}
+	function updateBody( stage, dt){
+		t += dt;
+		local foc, h, p = pit, d = fd;
+		if( (kind == "close" || kind == "follow") && subj){
+			local a = subj.pos;
+			foc = Vector3D( a.x, a.y + lift, a.z);
+			h = subj.dir + PI + yaw;					//	in front of the face, turned 3/4
+		}else{
+			foc = foc0; h = head0;
+		}
+		if( punching){								//	the push-in: fast, then held until the next cut
+			punch = Math.min( PUNCH_MS, punch + dt);
+			d *= 1.0 - 0.30 * (punch / PUNCH_MS);
+			p += 4.0 * (punch / PUNCH_MS);				//	(and tips down a little onto the face)
+		}
+		if( shake > 0.0){
+			shake = Math.max( 0.0, shake - dt);
+			local s = 0.07 * shake / shake0;
+			foc = Vector3D( foc.x + Math.sin( t * 0.093) * s, foc.y + Math.cos( t * 0.117) * s, foc.z + Math.sin( t * 0.071) * s);
+		}
+		to( foc);
+		hpb( h, p * Math.DTOR, 0.0);
+		zoom = focaldistToZoom( d);
+	}
+	function recover( stage){ update( stage, 1); }
+}
+::RTCourtCam <- RTCourtCam;
+//	the bust's mood -> the speaker's 3D emote (RokuganCloseup's ids)
+local EMO_ACT = { angry = "point", determined = "nod", surprised = "surprise", worried = "think", sad = "rei",
+	happy = "laugh", hurt = "facepalm", neutral = "talk" };
+
+class RTTrial extends ::RTMini
+{
+	crActors = null; crHome = null; crStand = null; crCam = null; crLast = null; crWalk = null; crSaved = null;
+	crPostWalk = null; gList = null; gBoxWide = true;
+	trD = null; trCred = 5; trRec = null; trT = 0; trStmt = 0; trTab = 0; trCur = 0; trTop = 0; trHelp = 0;
+	trDone = null; trMarks = null; trBroken = null; trPlanted = 0; trShared = false; trAgent = false; trVerdict = 0;
+	trQueue = null; trQi = 0; trThen = null; trLineT = 0.0; trFx = 0.0; trShake = 0.0; trWrongN = 0; trStage = "";
+	trAiT = 0.0; trAiPlan = null; trShots = null; trRevealed = null; trSpeaker = ""; trEmo = "neutral";
+	gBg = null; gHdr = null; gTitle = null; gSub = null; gLant = null; gTabBg = null; gTabLbl = null; gTabCnt = null;
+	gRowBg = null; gRowIcon = null; gRowGlyph = null; gRowName = null; gRowImg = null; gCorner = null;
+	gScrollBg = null; gScroll = null; gPickBg = null; gPickIcon = null; gPickGlyph = null; gPickName = null;
+	gPickDesc = null; gPickImg = null; gCount = null; gWitBox = null; gWitImg = null; gBadge = null; gBadgeLbl = null;
+	gBoxBg = null; gBoxName = null; gBoxNameBg = null; gBoxLines = null; gHint = null; gBust = null; gBustCache = null;
+	gBigBurst = null; gBigLbl = null; gBigSub = null; gPrompt = null; gThumbs = null; gArrow = null;
+
+	constructor( r){
+		super( r, 0x00000000);							//	(clear: the 3D court is the backdrop)
+		game = "trial";
+		trD = trialLoad();
+		gBustCache = {}; gThumbs = {}; trShots = {};
+		crWalk = [];
+		buildScene();
+		buildPanel();
+		pbg.setSprite( ::Rokugan.ui.spr( "panel_wide"));
+		pbg.setColor( 0xffffffff);
+		courtInit();
+		intro();
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	the 3D court: actors, facing, the camera
+	function courtInit(){
+		crActors = {}; crHome = {};
+		local stg = ::rpgstage;
+		if( !stg || stg["battle"]){ log( "trial: no field stage - the court is not staged"); return; }
+		crSaved = stg.camwork;
+		foreach( name, c in trD.cast){
+			local obj = null;
+			if( tget( c, "player", false)) obj = stg["player3d"];
+			else if( tget( c, "mdl", "") != ""){
+				foreach( e in stg.events){
+					if( !e["rp3d"] || !e["data"] || e.data["mdlid"] != c.mdl) continue;
+					obj = e.rp3d; break;
+				}
+			}
+			if( obj){ crActors[name] <- obj; crHome[name] <- Vector3D( obj.pos.x, obj.pos.y, obj.pos.z); }
+		}
+		local maid = actor( "Koharu"), face = "/resource/native_human/side_hostess_portrait_face";
+		if( maid && maid["nativeFace"] && maid["addNativePart"] && ::getResource( face .. ".pm") && ::getResource( face .. ".mdl")){
+			local original = maid.nativeFace, replacement = maid.addNativePart( face, null, 0);
+			original.setVisible( false);
+			maid.nativeFace = replacement;
+		}else log( "trial: Koharu's fitted replacement head is unavailable");
+		local na = 0, nc = 0;
+		foreach( k, v in crActors) na++;
+		foreach( k, v in trD.cast) nc++;
+		log( "trial: court staged, %d of %d actors" % [na, nc]);
+		foreach( name, c in trD.cast) if( !(name in crActors) && name != "Gallery")
+			log( "trial: no actor for %S (model %S)" % [name, tget( c, "mdl", "-")]);
+		faceAll();
+		local judge = actor( "Isawa Rujo"), mat = actor( "Isawa Mieko");
+		if( mat && judge){									//	the witness stand: between the mat and the dais
+			local a = mat.pos, b = judge.pos;
+			crStand = Vector3D( a.x + (b.x - a.x) * 0.42, a.y, a.z + (b.z - a.z) * 0.42);
+		}
+		if( mat) try{ ::Rokugan.closeupPlay( mat, "seiza"); }catch( ex){}
+		shotWide( 0);
+	}
+	//	everyone faces the way the court faces
+	function faceAll(){
+		local judge = actor( "Isawa Rujo"), mat = actor( "Isawa Mieko"), inq = actor( "Asako Seigo");
+		local def = actor( "Isawa Haruki");
+		local aim = function( who, at){ if( who && at){ who.dir = ::aimdir( who.pos, at.pos); who.matdirty = true; } };
+		foreach( n in ["Isawa Rujo", "Isawa Uona"]) aim( actor( n), mat);
+		foreach( n in ["Isawa Haruki", "Kitsuki Gendo"]) aim( actor( n), inq);
+		foreach( n in ["Asako Seigo", "Asako Nobuzane"]) aim( actor( n), def);
+		foreach( n in ["Asako Keiki", "Tokuren"]) aim( actor( n), judge);
+		aim( mat, judge);
+		foreach( n in ["Koharu", "Matsu Hisae", "Hioninmaru"]) aim( actor( n), judge);
+	}
+	function actor( name){ return (crActors && (name in crActors)) ? crActors[name] : null; }
+	function camSet( kind, subj, fade, cfg = null){
+		local stg = ::rpgstage;
+		if( !stg || !crActors) return;
+		local cw = ::RTCourtCam( stg.camwork);
+		cw.kind = kind; cw.subj = subj;
+		if( cfg) foreach( k, v in cfg) cw[k] = v;
+		if( fade > 0 && stg.camwork){
+			local cf = ::RPGCameraFade();
+			cf.set( { fade = fade, easing = 2 }, stg.camwork);
+			stg.camfade = cf;
+		}else stg.camfade = null;
+		stg.camwork = cw;
+		stg.updateCamerawork( 1);
+		crCam = cw;
+	}
+	function courtCentre(){
+		local j = actor( "Isawa Rujo"), m = actor( "Isawa Mieko");
+		if( j && m) return Vector3D( (j.pos.x + m.pos.x) * 0.5, m.pos.y + 1.0, (j.pos.z + m.pos.z) * 0.5);
+		local p = ::rpgstage.player3d.pos;
+		return Vector3D( p.x, p.y + 1.0, p.z);
+	}
+	function shotWide( fade = 500){
+		local j = actor( "Isawa Rujo"), m = actor( "Isawa Mieko");
+		local head = (j && m) ? ::aimdir( m.pos, j.pos) : 0.0;
+		camSet( "wide", null, fade, { foc0 = courtCentre(), head0 = head, fd = 15.5, pit = 21.0 });
+		crLast = "(wide)";
+	}
+	function shotGallery( fade = 300){
+		local j = actor( "Isawa Rujo"), g = actor( "Tokuren") || actor( "Asako Keiki");
+		if( !j || !g){ shotWide( fade); return; }
+		camSet( "wide", null, fade, { foc0 = Vector3D( g.pos.x, g.pos.y + 1.1, g.pos.z), head0 = ::aimdir( j.pos, g.pos),
+			fd = 8.5, pit = 12.0 });
+		crLast = "Gallery";
+	}
+	function shotOn( name, fade = -1, cfg = null){
+		local a = actor( name);
+		if( !a){ if( name == "Gallery") shotGallery(); else shotWide(); return null; }
+		if( fade < 0) fade = (crLast == name) ? 0 : 230;		//	a quick pan between benches; a cut on the same face
+		local c = { fd = 3.6, yaw = 0.38, pit = 9.0, lift = 1.55 };
+		if( name == "Isawa Rujo" || name == "Isawa Uona") c = { fd = 4.6, yaw = 0.22, pit = -7.0, lift = 1.5 };	//	up at the dais
+		if( name == "Isawa Mieko") c = { fd = 3.0, yaw = 0.30, pit = 16.0, lift = 0.85 };					//	down at the mat
+		if( cfg) foreach( k, v in cfg) c[k] = v;
+		camSet( "close", a, fade, c);
+		crLast = name;
+		return a;
+	}
+	function emote( name, act){
+		local a = actor( name);
+		if( !a || !act || act == "") return;
+		if( name == "Isawa Mieko" && act == "talk") act = "seiza";			//	(she stays kneeling)
+		try{ ::Rokugan.closeupPlay( a, act); }catch( ex){}
+	}
+	function punchIn(){ if( crCam){ crCam.punching = true; crCam.punch = 0.0; } }
+	function rattle( ms){ if( crCam){ crCam.shake = ms; crCam.shake0 = ms; } }
+	//	walks (non-blocking: stepped in step())
+	function walkTo( name, p, then = null){
+		local a = actor( name);
+		if( !a || !p){ if( then) then(); return; }
+		if( aiMode()){ a.pos( p.x, p.y, p.z); a.matdirty = true; if( then) then(); return; }	//	(tests: no walking)
+		try{ ::Rokugan.closeupPlay( a, "walk"); }catch( ex){}
+		a.dir = ::aimdir( a.pos, p); a.matdirty = true;
+		crWalk.append( { a = a, p = p, then = then, t = 0.0 });
+	}
+	function stepWalks( dt){
+		for( local i = length( crWalk) - 1; i >= 0; i--){
+			local w = crWalk[i];
+			w.t += dt;
+			local dist = w.a.pos.hypot( w.p);
+			if( dist > 0.4 && w.t < 6000.0){
+				local f = Math.min( 1.0, dt * 0.0032 / dist), p = w.a.pos;
+				w.a.pos( p.x + (w.p.x - p.x) * f, p.y + (w.p.y - p.y) * f, p.z + (w.p.z - p.z) * f);
+				w.a.matdirty = true;
+				continue;
+			}
+			w.a.pos( w.p.x, w.p.y, w.p.z);
+			w.a.matdirty = true;
+			try{ ::Rokugan.closeupPlay( w.a, "stand"); }catch( ex){}
+			crWalk = crWalk.slice( 0, i) ... crWalk.slice( i + 1);
+			if( w.then) w.then();
+		}
+	}
+	function courtReset(){									//	"Try again?": everyone back in their place
+		crWalk = [];
+		if( crHome) foreach( n, p in crHome){ local a = actor( n); if( a){ a.pos( p.x, p.y, p.z); a.matdirty = true; } }
+		faceAll();
+		emote( "Isawa Mieko", "seiza");
+		shotWide( 600);
+	}
+	function courtEnd(){
+		foreach( w in crWalk) if( w.a) w.a.pos( w.p.x, w.p.y, w.p.z);
+		crWalk = [];
+		try{ ::rpgstage.setCamerawork( { type = 1, target = 0, fade = 700, easing = 2 }); }catch( ex){ printexception( ex); }
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	drawing
+	function trImg( tex, x, y, w, h){
+		local v = ::SKImageView( Sprite( tex));
+		v.sp.blend = SK_PMAMIX;
+		v.enabled = false; v.setRect( x, y, w, h);
+		root.addChild( v); views.append( v);
+		return v;
+	}
+	function bustPath( key, emo){
+		if( !key || key == "") return null;
+		local emos = ("bustemos" in ::Rokugan) ? (::Rokugan.bustemos[key] || []) : [];
+		local e = emos.indexOf( emo) >= 0 ? emo : "neutral";
+		return "/resource/bust/" .. key .. "/" .. e .. ".png";
+	}
+	function castBust( name){
+		local c = tget( trD.cast, name, null);
+		if( c && tget( c, "bust", "") != "") return c.bust;
+		if( c) return null;
+		try{ return ::Rokugan.bustKey( name); }catch( ex){}
+		return null;
+	}
+	//	a portrait fitted into a box (cached per texture and box)
+	function trThumb( key, x, y, w, h, tag){
+		local p = bustPath( key, "neutral");
+		if( !p) return null;
+		local id = tag .. "|" .. p;
+		if( id in gThumbs) return gThumbs[id];
+		local tex = ::Rokugan.bustTexture( p);
+		if( !tex){ gThumbs[id] <- null; return null; }
+		local s = Math.min( w / tex.width, h / tex.height);
+		local v = trImg( tex, x + (w - tex.width * s) / 2, y + (h - tex.height * s) / 2, tex.width * s, tex.height * s);
+		v.setVisible( false);
+		gThumbs[id] <- { v = v, h = tex.height * s, box = [x, y, w, h] };
+		return gThumbs[id];
+	}
+	function buildScene(){
+		//	(the court itself is the 3D map behind: only the HUD is drawn) the top bar: title, lanterns, counter, badge
+		rect( 0, 0, W, 64, 0x0d0f1cd0);
+		rect( 0, 64, W, 3, C_GOLD);
+		gTitle = label( 24, 6, 640, 32, 24, C_GOLD2);
+		gSub = label( 24, 36, 640, 24, 16, C_PAPER2);
+		gTitle.setText( "白洲  The White-Gravel Court");
+		//	the credibility lanterns
+		gLant = [];
+		for( local i = 0; i < 5; i++){
+			local x = 550 + i * 40;
+			local off = rect( x, 2, 48, 60, 0xffffffff), on = rect( x, 2, 48, 60, 0xffffffff);
+			off.setSprite( ::Rokugan.ui.spr( "trial_lantern_off"));
+			on.setSprite( ::Rokugan.ui.spr( "trial_lantern_on"));
+			gLant.append( [off, on]);
+		}
+		gCount = label( 760, 16, 200, 30, 18, C_PAPER2);
+		//	top right: statement counter, witness portrait, the badge
+		gArrow = label( W - 430, 12, 170, 40, 28, C_GOLD2, 1);
+		gWitBox = [rect( W - 250, 8, 54, 54, C_GOLD), rect( W - 248, 10, 50, 50, C_INDIGO)];
+		gWitImg = null;
+		gBadge = [];
+		local bx = W - 182, by = 6;
+		local badge = rect( bx, by + 7, 168, 48, 0xffffffff);
+		badge.setSprite( ::Rokugan.ui.spr( "namepill"));
+		gBadge.append( badge);
+		gBadgeLbl = label( bx, by + 14, 168, 36, 26, C_PAPER, 1);
+		gBadgeLbl.setText( "PRESENT");
+		//	the list panel (shown for the cross-examination and the presenting only: gList)
+		local listFrom = length( views);
+		local listPanel = rect( LIST_X - 4, LIST_Y - 48, LIST_W + 8, ROWS * ROW_H + 56, 0xffffffff);
+		listPanel.setSprite( ::Rokugan.ui.spr( "panel_wide"));
+		gTabBg = rect( LIST_X, LIST_Y - 44, 230, 36, 0xffffffff);
+		gTabBg.setSprite( ::Rokugan.ui.spr( "namepill"));
+		rect( LIST_X, LIST_Y - 8, LIST_W, 3, C_GOLD);
+		gTabLbl = label( LIST_X + 12, LIST_Y - 42, 220, 32, 22, C_GOLD2);
+		gTabCnt = label( LIST_X + 240, LIST_Y - 40, LIST_W - 250, 30, 20, C_GOLD2, 2);
+		gRowBg = []; gRowIcon = []; gRowGlyph = []; gRowName = [];
+		for( local i = 0; i < ROWS; i++){
+			local y = LIST_Y + i * ROW_H;
+			gRowBg.append( rect( LIST_X, y + 2, LIST_W - 14, ROW_H - 4, C_INDIGO));
+			gRowIcon.append( rect( LIST_X + 4, y + 5, 46, 46, C_LACQ));
+			gRowBg[i].setSprite( ::Rokugan.ui.spr( "popover"));
+			gRowIcon[i].setSprite( ::Rokugan.ui.spr( "namepill"));
+			gRowGlyph.append( label( LIST_X + 4, y + 10, 46, 36, 26, C_GOLD2, 1));
+			gRowName.append( label( LIST_X + 62, y + 14, LIST_W - 84, 30, 20, C_TEXT));
+		}
+		gCorner = [];
+		gCorner.append( rect( 0, 0, 3, 42, C_GOLD));
+		gScrollBg = rect( LIST_X + LIST_W - 8, LIST_Y, 4, ROWS * ROW_H, 0x3a3f5aff);
+		gScroll = rect( LIST_X + LIST_W - 9, LIST_Y, 6, 40, C_GOLD);
+		//	the current pick
+		local py = LIST_Y + ROWS * ROW_H + 14;
+		gPickBg = [rect( LIST_X - 4, py, LIST_W + 8, 110, 0x0d1022e8), rect( LIST_X - 4, py, LIST_W + 8, 2, C_GOLD)];
+		gPickBg[0].setSprite( ::Rokugan.ui.spr( "panel_wide")); gPickBg[0].setColor( 0xffffffff);
+		gPickIcon = rect( LIST_X + 4, py + 10, 52, 52, C_LACQ);
+		gPickIcon.setSprite( ::Rokugan.ui.spr( "namepill")); gPickIcon.setColor( 0xffffffff);
+		gPickGlyph = label( LIST_X + 4, py + 18, 52, 36, 28, C_GOLD2, 1);
+		gPickName = label( LIST_X + 66, py + 6, LIST_W - 70, 28, 21, C_GOLD2);
+		gPickDesc = [];
+		for( local i = 0; i < 4; i++) gPickDesc.append( label( LIST_X + 66, py + 34 + i * 18, LIST_W - 70, 18, 14, C_PAPER2));
+		gPickImg = null;
+		gList = views.slice( listFrom);
+		//	the dialogue box (the speaker is the 3D actor the camera is on: no flat bust)
+		gBust = null;
+		gBoxBg = [rect( 484, 470, W - 500, 186, 0x0c0e1ce0), rect( 484, 470, W - 500, 3, C_GOLD), rect( 484, 653, W - 500, 3, C_GOLD)];
+		gBoxBg[0].setSprite( ::Rokugan.ui.spr( "msgbox"));
+		gBoxBg[0].setColor( 0xffffffff);
+		gBoxNameBg = rect( 500, 450, 280, 34, C_LACQ2);
+		gBoxNameBg.setSprite( ::Rokugan.ui.spr( "namepill")); gBoxNameBg.setColor( 0xffffffff);
+		gBoxName = label( 512, 452, 266, 30, 21, C_PAPER);
+		gBoxLines = [];
+		for( local i = 0; i < 4; i++) gBoxLines.append( label( 506, 494 + i * 38, W - 540, 36, 24, C_TEXT));
+		gPrompt = label( 506, 434, W - 540, 14, 13, C_GOLD2, 2);
+		layoutBox( true);
+		//	the button hints
+		rect( 0, H - 58, W, 58, C_INK); rect( 0, H - 58, W, 2, C_GOLD);
+		gHint = label( 20, H - 48, W - 40, 36, 19, C_PAPER2);
+		//	the big objection (centre), hidden
+		gBigBurst = [];
+		local cx = W / 2, cy = 300;
+		local burst = rect( cx - 350, cy - 90, 700, 180, 0xffffffff);
+		burst.setSprite( ::Rokugan.ui.spr( "msgbox"));
+		gBigBurst.append( burst);
+		gBigLbl = label( cx - 330, cy - 58, 660, 90, 80, C_PAPER, 1);
+		gBigLbl.setText( "異議あり!");
+		gBigSub = label( cx - 330, cy + 40, 660, 40, 28, C_GOLD2, 1);
+		gBigSub.setText( "OBJECTION!");
+		showBig( false);
+	}
+	//	the box: full width under the court while people talk, beside the list during the cross-examination
+	function layoutBox( wide){
+		gBoxWide = wide;
+		local x0 = wide ? 40.0 : 484.0, w = wide ? W - 80.0 : W - 500.0;
+		gBoxBg[0].setRect( x0, 470, w, 186); gBoxBg[1].setRect( x0, 470, w, 3); gBoxBg[2].setRect( x0, 653, w, 3);
+		gBoxNameBg.setRect( x0 + 16, 450, 280, 34); gBoxName.setRect( x0 + 28, 452, 266, 30);
+		foreach( i, l in gBoxLines) l.setRect( x0 + 22, 494 + i * 38, w - 40, 36);
+		gPrompt.setRect( x0 + 22, 434, w - 40, 14);
+	}
+	function boxChars(){ return gBoxWide ? 90 : 58; }
+	function showBig( on){
+		foreach( v in gBigBurst) v.setVisible( on);
+		gBigLbl.setVisible( on); gBigSub.setVisible( on);
+	}
+	function showPanel( on, title = "", lines = [], opts = [], sel = 0){
+		super.showPanel( on, title, lines, opts, sel);
+		if( !on || !gList) return;
+		foreach( v in gList) v.setVisible( false);
+		foreach( t in gThumbs) if( t) t.v.setVisible( false);
+		foreach( v in gBoxBg) v.setVisible( false);
+		foreach( v in gBoxLines) v.setVisible( false);
+		foreach( v in [gBoxNameBg, gBoxName, gPrompt, gArrow, gWitBox[0], gWitBox[1], gBadgeLbl]) v.setVisible( false);
+		foreach( v in gBadge) v.setVisible( false);
+		if( gWitImg) gWitImg.v.setVisible( false);
+		if( gBust) gBust.v.setVisible( false);
+	}
+	function showBust( name, emo){
+		if( gBust) gBust.v.setVisible( false);
+		gBust = null;
+		if( actor( name)) return;							//	(the 3D actor is the speaker: a flat bust only without one)
+		local key = castBust( name);
+		local p = bustPath( key, emo);
+		if( !p) return;
+		if( !(p in gBustCache)){
+			local tex = ::Rokugan.bustTexture( p);
+			if( !tex && emo != "neutral"){ showBust( name, "neutral"); return; }
+			if( !tex){ gBustCache[p] <- null; return; }
+			local h = 600.0, s = h / tex.height, w = tex.width * s;
+			local v = trImg( tex, W - 20 - w, 470 - h * 0.86, w, h);
+			v.setVisible( false);
+			gBustCache[p] <- { v = v, x = W - 20 - w, y = 470 - h * 0.86, w = w, h = h };
+			foreach( b in gBoxBg) { b.removeFromParent(); root.addChild( b); }		//	(the box over the bust)
+			foreach( b in [gBoxNameBg, gBoxName, gPrompt]) { b.removeFromParent(); root.addChild( b); }
+			foreach( b in gBoxLines) { b.removeFromParent(); root.addChild( b); }
+		}
+		gBust = gBustCache[p];
+		if( gBust) gBust.v.setVisible( true);
+	}
+	function witnessName(){ return trD.testimonies[trT].witness; }
+	function testimony(){ return trD.testimonies[trT]; }
+	function visibleStatements(){
+		local out = [];
+		foreach( s in testimony().statements) if( !tget( s, "hidden", false) || (s.id in trRevealed)) out.append( s);
+		return out;
+	}
+	function listItems(){
+		if( trTab == 0 && trT >= length( trD.testimonies)) return [];		//	(the climax and after: no testimony left)
+		if( trTab == 0){
+			local out = [];
+			foreach( i, s in visibleStatements()){
+				local k = testimony().id .. ":" .. s.id;
+				local glyph = (k in trDone) ? "破" : (k in trMarks) ? "◎" : "" .. (i + 1);
+				out.append( { kind = "stmt", idx = i, name = "Statement " .. (i + 1), glyph = glyph, desc = s.text });
+			}
+			out.append( { kind = "stand", name = tget( testimony(), "end_label", "Let the testimony stand"), glyph = "止",
+				desc = "Give up on this testimony and let it stand. The court moves on." });
+			return out;
+		}
+		local src = trTab == 1 ? trD.evidence : trD.profiles, out = [];
+		foreach( e in src) if( e.id in trRec) out.append( { kind = "item", id = e.id, name = e.name,
+			glyph = tget( e, "icon", ""), desc = e.desc, bust = tget( e, "bust", "") });
+		return out;
+	}
+	function draw(){
+		local items = listItems(), n = length( items);
+		if( gBust) gBust.v.setVisible( true);
+		foreach( v in gBoxBg) v.setVisible( true);
+		foreach( v in gBoxLines) v.setVisible( true);
+		gPrompt.setVisible( true);
+		local named = trStage == "cross" || trStage == "pick" || (trStage == "talk" && trSpeaker != "" && trSpeaker != "Gallery");
+		gBoxNameBg.setVisible( named); gBoxName.setVisible( named);
+		gArrow.setVisible( trStage == "cross");
+		if( trCur >= n) trCur = Math.max( 0, n - 1);
+		if( trCur < trTop) trTop = trCur;
+		if( trCur >= trTop + ROWS) trTop = trCur - ROWS + 1;
+		gTabLbl.setText( TABS[trTab]);
+		local total = trTab == 1 ? length( trD.evidence) : trTab == 2 ? length( trD.profiles) : 0;
+		gTabCnt.setText( trTab == 0 ? (trCur + 1) .. "/" .. n : n .. "/" .. total);
+		foreach( t in gThumbs) if( t) t.v.setVisible( false);
+		local cross = trStage == "cross" || trStage == "pick";
+		for( local i = 0; i < ROWS; i++){
+			local k = trTop + i, it = k < n ? items[k] : null, sel = k == trCur && cross;
+			gRowBg[i].setVisible( it != null); gRowIcon[i].setVisible( it != null);
+			gRowGlyph[i].setVisible( it != null); gRowName[i].setVisible( it != null);
+			if( !it) continue;
+			gRowBg[i].setColor( sel ? 0xffdcaaff : 0xb0a9a0d8);
+			gRowName[i].setColor( sel ? C_GOLD2 : C_TEXT);
+			gRowName[i].setText( it.name);
+			gRowGlyph[i].setText( it.glyph);
+			gRowIcon[i].setColor( sel ? 0xffffffff : 0xb0a9a0d8);
+			if( trTab == 2 && has( it, "bust") && it.bust != ""){
+				local y = LIST_Y + i * ROW_H;
+				local t = trThumb( it.bust, LIST_X + 4, y + 5, 46, 46, "row" .. i);
+				if( t){ t.v.setVisible( true); gRowGlyph[i].setText( ""); }
+			}
+		}
+		//	highlight the selected row without covering its text
+		local ci = trCur - trTop;
+		local on = cross && ci >= 0 && ci < ROWS && n > 0;
+		if( on) gCorner[0].setRect( LIST_X + 1, LIST_Y + ci * ROW_H + 8, 3, ROW_H - 16);
+		foreach( c in gCorner) c.setVisible( on);
+		//	the scrollbar
+		local sh = ROWS * ROW_H, th = n > ROWS ? sh * ROWS / n : sh;
+		gScroll.setRect( LIST_X + LIST_W - 9, LIST_Y + (n > ROWS ? (sh - th) * trTop / (n - ROWS) : 0), 6, th);
+		//	the current pick
+		local it = n ? items[trCur] : null;
+		gPickName.setText( it ? it.name : "");
+		gPickGlyph.setText( it ? it.glyph : "");
+		local d = it ? wrapText( it.desc, 46) : [];
+		foreach( i, l in gPickDesc) l.setText( i < length( d) ? (i == 3 && length( d) > 4 ? d[i] .. " ..." : d[i]) : "");
+		if( gPickImg) gPickImg.v.setVisible( false);
+		gPickImg = null;
+		if( it && trTab == 2 && has( it, "bust") && it.bust != ""){
+			local py = LIST_Y + ROWS * ROW_H + 14;
+			gPickImg = trThumb( it.bust, LIST_X + 4, py + 10, 52, 52, "pick");
+			if( gPickImg){ gPickImg.v.setVisible( true); gPickGlyph.setText( ""); }
+		}
+		//	the lanterns
+		foreach( i, l in gLant){
+			l[0].setVisible( i >= trCred);
+			l[1].setVisible( i < trCred);
+		}
+		gCount.setText( "Lanterns " .. trCred);
+		//	the statement counter and the badge
+		local vs = (trT < length( trD.testimonies)) ? visibleStatements() : [];
+		gArrow.setText( trStage == "cross" ? "‹‹  " .. (trStmt + 1) .. "  ››" : "");
+		local live = trStage == "cross" && trTab > 0 || trStage == "pick";
+		foreach( b in gBadge) b.setVisible( live);
+		gBadgeLbl.setVisible( live);
+		gBadgeLbl.setColor( live ? C_PAPER : 0xb8ab98ff);
+		if( gWitImg) gWitImg.v.setVisible( false);
+		gWitImg = null;
+		foreach( v in gWitBox) v.setVisible( false);
+		//	the court record only while it's in use: talk shows the court, uncovered
+		if( !cross){
+			foreach( v in gList) v.setVisible( false);
+			foreach( t in gThumbs) if( t) t.v.setVisible( false);
+			if( gWitImg) gWitImg.v.setVisible( trT < length( trD.testimonies));
+		}else{
+			gList[0].setVisible( true); gList[2].setVisible( true);			//	(the panel and the tab's gold rule)
+			foreach( v in gPickBg) v.setVisible( true);
+			foreach( v in [gTabBg, gTabLbl, gTabCnt, gScrollBg, gScroll, gPickIcon, gPickGlyph, gPickName]) v.setVisible( true);
+			foreach( v in gPickDesc) v.setVisible( true);
+		}
+		drawHints();
+	}
+	function drawHints(){
+		local mv = haspad ? ctl( "move") : "Arrows";
+		if( trStage == "cross")
+			gHint.setText( "◀▶ Statement    ▲▼ Choose    " .. ctl( "fire") .. (trTab == 0 ? " Press" : " Present (異議あり!)") .. "    " .. ctl( "back") .. " "
+				.. TABS[(trTab + 1) % 3]);
+		else if( trStage == "pick") gHint.setText( "▲▼ Choose    " .. ctl( "fire") .. " Present    " .. ctl( "back") .. " " .. (trTab == 1 ? "Profiles" : "Evidence") .. "  (hold your tongue: the last row)");
+		else if( trStage == "talk") gHint.setText( ctl( "fire") .. " Continue");
+		else gHint.setText( "");
+	}
+	function refreshHints(){ drawHints(); }
+	function trSay( line){
+		local sp = at( line, 0, ""), text = at( line, 1, ""), emo = at( line, 2, ""), fx = at( line, 3, "");
+		trSpeaker = sp;
+		local cast = tget( trD.cast, sp, null);
+		local role = cast ? tget( cast, "role", "") : "";
+		gBoxName.setText( sp == "" ? "" : sp);
+		gBoxNameBg.setVisible( sp != "" && sp != "Gallery");
+		gBoxName.setVisible( sp != "" && sp != "Gallery");
+		gPrompt.setText( role);
+		if( trStage != "cross" && trStage != "pick" && !gBoxWide) layoutBox( true);
+		local ls = wrapText( text, boxChars());
+		foreach( i, l in gBoxLines){ l.setText( i < length( ls) ? ls[i] : ""); l.setColor( sp == "" || sp == "Gallery" ? C_PAPER2 : C_TEXT); }
+		if( sp != "" && sp != "Gallery") showBust( sp, emo == "" ? "neutral" : emo);
+		//	the camera and the actor (the courtroom-game grammar: cut to whoever speaks; OBJECTION! is a push-in on the
+		//	objector with the court rattled; a broken witness reels; the gavel is a low shot up at the Masters)
+		if( fx == "gavel" && actor( "Isawa Rujo")){ shotOn( "Isawa Rujo"); emote( "Isawa Rujo", "nod"); }
+		else if( sp == "") shotWide();
+		else if( sp == "Gallery") shotGallery();
+		else{
+			shotOn( sp, fx == "objection" ? 0 : -1);
+			emote( sp, fx == "objection" ? "point" : (fx == "shake" ? "surprise" : tget( EMO_ACT, emo, "talk")));
+		}
+		if( fx == "objection"){
+			trFx = 950.0; showBig( true); sfxPlay( trD.sfx.objection); trShake = 420.0;
+			punchIn(); rattle( 520.0);
+			if( shotname && !("objection" in trShots) && trT >= 1){ trShots.objection <- true; shot( "objection"); }
+		}
+		else if( fx == "shake"){ trShake = 500.0; sfxPlay( trD.sfx.wrong); punchIn(); rattle( 600.0); }
+		else if( fx == "murmur"){ sfxPlay( trD.sfx.murmur); if( sp == "") shotGallery(); }
+		else if( fx == "gavel") sfxPlay( trD.sfx.gavel);
+		else if( fx == "flash"){ trShake = 300.0; sfxPlay( trD.sfx.flash); rattle( 300.0); }
+		log( "trial line: " .. sp .. ": " .. text);
+	}
+	function showStatement(){
+		local vs = visibleStatements();
+		if( trStmt >= length( vs)) trStmt = length( vs) - 1;
+		local s = vs[trStmt];
+		gBoxName.setText( witnessName()); gBoxNameBg.setVisible( true); gBoxName.setVisible( true);
+		gPrompt.setText( testimony().title .. "  -  statement " .. (trStmt + 1) .. " of " .. length( vs));
+		if( gBoxWide) layoutBox( false);
+		local ls = wrapText( s.text, boxChars());
+		foreach( i, l in gBoxLines){ l.setText( i < length( ls) ? ls[i] : ""); l.setColor( C_STMT); }
+		showBust( witnessName(), "neutral");
+		shotOn( witnessName(), crLast == witnessName() ? 0 : 230, { fd = 3.3, yaw = 0.12 });	//	the testimony framing: square on
+		emote( witnessName(), "talk");
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	flow
+	function intro(){
+		state = "intro"; trStage = "";
+		gSub.setText( trD.title);
+		showPanel( true, trD.title, [
+			"Kitsuki Gendo and Isawa Haruki stand for the accused.",
+			"Break the false testimony with evidence. Leave the true alone.",
+			"Five lanterns of the court's patience. Each wrong objection puts one out.",
+			""], ["Enter the court", "How it works"]);
+		shot( "intro");
+	}
+	function trBegin(){
+		trCred = tget( trD, "credibility", 5); trDone = {}; trMarks = {}; trBroken = {}; trPlanted = 0; trShared = false;
+		trAgent = false; trVerdict = 0; trRevealed = {}; trWrongN = 0; trT = 0; trStmt = 0; trTab = 0; trCur = 0; trTop = 0;
+		buildRecord();
+		local q = clone( trD.opening);
+		if( round == 0) foreach( l in trD.help) q.append( l);
+		trTalk( q, "testimony");
+		log( "trial: round %d begins (%S); record %d evidence, %d profiles" % [round + 1, aiMode() || "player", countRec( trD.evidence), countRec( trD.profiles)]);
+	}
+	function countRec( list){ local n = 0; foreach( e in list) if( e.id in trRec) n++; return n; }
+	function buildRecord(){
+		trRec = {};
+		local i = ::arguments.indexOf( "-rttrialrec"), force = null;
+		if( i >= 0 && i + 1 < length( ::arguments)) force = ::arguments[i + 1];
+		foreach( list in [trD.evidence, trD.profiles]) foreach( e in list){
+			local ok = false;
+			if( force == "all") ok = true;
+			else if( force) ok = force.split( ",").indexOf( e.id) >= 0 || e.src.indexOf( "always") >= 0;
+			else foreach( f in e.src) if( f == "always" || varGet( f)) ok = true;
+			if( ok) trRec[e.id] <- true;
+		}
+	}
+	function trTalk( lines, then){
+		trQueue = clone( lines); trQi = 0; trThen = then; trStage = "talk"; state = "talk"; trLineT = 0.0;
+		if( !length( trQueue)){ trCont( then); return; }
+		trSay( trQueue[0]);
+		draw();
+	}
+	function trAdvance(){
+		trQi++;
+		if( trQi >= length( trQueue)){ local t = trThen; trThen = null; trCont( t); return; }
+		trSay( trQueue[trQi]); trLineT = 0.0;
+	}
+	function trCont( tag){
+		if( tag == "testimony"){ startTestimony(); return; }
+		if( tag == "cross"){ enterCross(); return; }
+		if( tag == "next"){ trT++; startTestimony(); return; }
+		if( tag == "lost"){ finishLost(); return; }
+		if( tag == "agent_point"){ enterPick( "point"); return; }
+		if( tag == "agent_prove"){ enterPick( "prove"); return; }
+		if( tag == "agent_nail"){ enterPick( "nail"); return; }
+		if( tag == "deliberate"){ deliberate(); return; }
+		if( tag == "verdict"){ verdictLines(); return; }
+		if( tag == "end"){ finishWon(); return; }
+	}
+	function startTestimony(){
+		if( trT >= length( trD.testimonies)){ climax(); return; }
+		local t = testimony();
+		trStmt = 0; trTab = 0; trCur = 0; trTop = 0; trWrongN = 0;
+		gSub.setText( "Cross-examination:  " .. t.title);
+		log( "trial: testimony %S (%S)" % [t.id, t.witness]);
+		//	the witness is called: the last one goes back to their place, the new one walks to the stand
+		local w = t.witness, prev = trT > 0 ? trD.testimonies[trT - 1].witness : null;
+		local walks = function( n){ local c = tget( trD.cast, n, null); return c && tget( c, "walks", false); };
+		if( prev && prev != w && walks( prev) && actor( prev)) walkTo( prev, crHome[prev]);
+		if( walks( w) && actor( w) && crStand){
+			trStage = "walk"; state = "walk";
+			layoutBox( true);
+			gBoxName.setText( ""); gBoxNameBg.setVisible( false); gBoxName.setVisible( false); gPrompt.setText( "");
+			local ls = wrapText( "The court calls " .. w .. ".", boxChars());
+			foreach( i, l in gBoxLines){ l.setText( i < length( ls) ? ls[i] : ""); l.setColor( C_PAPER2); }
+			shotOn( w, 320, { fd = 6.5, yaw = 0.75, pit = 13.0, lift = 1.0 });
+			if( crCam) crCam.kind = "follow";
+			local me = this, intro = t.intro;
+			walkTo( w, crStand, function(){
+				local a = me.actor( w), j = me.actor( "Isawa Rujo");
+				if( a && j){ a.dir = ::aimdir( a.pos, j.pos); a.matdirty = true; }
+				me.trTalk( intro, "cross");
+			});
+			draw();
+			return;
+		}
+		trTalk( t.intro, "cross");
+	}
+	function enterCross(){
+		trStage = "cross"; state = "cross"; st = 0.0;
+		trTab = 0; trCur = trStmt;
+		showStatement(); draw();
+		if( shotname && trT == 1) shot( "cross");
+	}
+	function testimonyComplete(){
+		local t = testimony();
+		foreach( s in t.need) if( !((t.id .. ":" .. s) in trDone)) return false;
+		return true;
+	}
+	function trPenalty( lines){
+		trCred--; trWrongN++;
+		sfxPlay( trD.sfx.wrong); trShake = 500.0;
+		local q = clone( lines);
+		local pool = trD.penalty;
+		foreach( l in pool[(5 - trCred + length( pool)) % length( pool)]) q.append( l);
+		if( trWrongN == 2) foreach( l in tget( testimony(), "hint", [])) q.append( l);
+		log( "trial: penalty, credibility %d" % [trCred]);
+		if( trCred <= 0){ foreach( l in trD.lost) q.append( l); trTalk( q, "lost"); return; }
+		trTalk( q, trStage == "pick" ? trThen : "cross");
+	}
+	function trPress(){
+		local s = visibleStatements()[trStmt], t = testimony(), q = clone( tget( s, "press", []));
+		sfxPlay( trD.sfx.press);
+		local k = t.id .. ":" .. s.id .. ":press";
+		if( has( s, "press_mark") && !(k in trMarks)){
+			trMarks[k] <- true;
+			if( s.press_mark == "planted"){ trPlanted++; log( "trial: planted sentence heard (%d)" % [trPlanted]); }
+		}
+		local first = length( q) ? [["Isawa Haruki", "Wait - please. That statement.", "determined", ""]] : [];
+		if( trSpeaker == "Kitsuki Gendo" || (trStmt % 2) == 1) first = [["Kitsuki Gendo", "One moment. That one.", "neutral", ""]];
+		local all = first;
+		foreach( l in q) all.append( l);
+		if( has( s, "press_reveal_profile") && !(s.press_reveal_profile in trRec)){
+			trRec[s.press_reveal_profile] <- true;
+			all.append( ["", "(Added to the court record: " .. profileName( s.press_reveal_profile) .. ".)", "", ""]);
+		}
+		if( has( s, "reveal")){ trRevealed[s.reveal] <- true; }
+		log( "trial: press %S %S" % [t.id, s.id]);
+		trTalk( all, "cross");
+	}
+	function profileName( id){ foreach( e in trD.profiles) if( e.id == id) return e.name; return id; }
+	function trPresent( id){
+		local s = visibleStatements()[trStmt], t = testimony();
+		log( "trial: present %S at %S %S" % [id, t.id, s.id]);
+		sfxPlay( trD.sfx.present);
+		foreach( pe in tget( s, "present", [])){
+			if( pe["with"].indexOf( id) < 0) continue;
+			local k = t.id .. ":" .. s.id;
+			if( tget( pe, "share", false)){
+				if( trShared){ trTalk( trD.already, "cross"); return; }
+				trShared = true; log( "trial: Haruki shares the blame");
+				trTalk( pe.lines, "cross"); return;
+			}
+			if( tget( pe, "key", false)){
+				if( k in trDone){ trTalk( trD.already, "cross"); return; }
+				trDone[k] <- true;
+				local q = clone( pe.lines);
+				if( testimonyComplete()){
+					trBroken[t.id] <- true;
+					log( "trial: testimony %S broken" % [t.id]);
+					foreach( l in t.broken) q.append( l);
+					trTalk( q, "next");
+				}else trTalk( q, "cross");
+				return;
+			}
+			if( has( pe, "mark")){
+				local mk = t.id .. ":" .. s.id .. ":" .. pe.mark;
+				if( mk in trMarks){ trTalk( trD.already, "cross"); return; }
+				trMarks[mk] <- true; trMarks[pe.mark] <- true;
+				if( has( pe, "planted_plus")) trPlanted += pe.planted_plus;
+				local q = clone( pe.lines);
+				if( has( pe, "reveal_profile") && !(pe.reveal_profile in trRec)){
+					trRec[pe.reveal_profile] <- true;
+					q.append( ["", "(Added to the court record: " .. profileName( pe.reveal_profile) .. ".)", "", ""]);
+				}
+				log( "trial: side mark %S" % [pe.mark]);
+				trTalk( q, "cross"); return;
+			}
+			trTalk( pe.lines, "cross"); return;									//	(a line with no effect: the boy's guilt)
+		}
+		if( tget( s, "true", false)){ trPenalty( tget( s, "true_lines", [])); return; }
+		local wl = [[witnessName(), ["That proves nothing about what I said.", "...What is that supposed to mean?",
+			"I don't see what that has to do with anything."][trCred % 3], "angry", ""]];
+		trPenalty( wl);
+	}
+	function standTestimony(){
+		local t = testimony();
+		log( "trial: testimony %S let stand" % [t.id]);
+		trTalk( t.stand, "next");
+	}
+	//	the climax: the planted sentence and the man in the gallery
+	function climax(){
+		local a = trD.agent;
+		if( trPlanted >= a.need_planted && (a.need_profile in trRec)){
+			log( "trial: the agent climax (%d planted)" % [trPlanted]);
+			gSub.setText( "The gallery");
+			trTalk( a.intro, "agent_point");
+			return;
+		}
+		log( "trial: no climax (%d planted, pilgrim %S)" % [trPlanted, "" .. (a.need_profile in trRec)]);
+		deliberate();
+	}
+	function enterPick( which){
+		trStage = "pick"; state = "pick"; st = 0.0; trPickWhich = which;
+		trTab = which == "point" ? 2 : 1; trCur = 0; trTop = 0;
+		local a = trD.agent;
+		gBoxName.setText( "Kitsuki Gendo"); gBoxNameBg.setVisible( true); gBoxName.setVisible( true);
+		gPrompt.setText( "");
+		local ls = wrapText( a[which .. "_prompt"], 58);
+		foreach( i, l in gBoxLines){ l.setText( i < length( ls) ? ls[i] : ""); l.setColor( C_STMT); }
+		trThen = "agent_" .. which;
+		draw();
+		if( shotname && !("pick" in trShots)){ trShots.pick <- true; shot( "pick"); }
+	}
+	trPickWhich = "";
+	function pickPresent( id){
+		local a = trD.agent, stp = a[trPickWhich];
+		sfxPlay( trD.sfx.present);
+		log( "trial: agent %S -> %S" % [trPickWhich, id]);
+		if( stp["with"].indexOf( id) >= 0){
+			local nxt = trPickWhich == "point" ? "agent_prove" : trPickWhich == "prove" ? "agent_nail" : "deliberate";
+			if( trPickWhich == "nail"){ trAgent = true; log( "trial: the agent is exposed"); }
+			trTalk( stp.lines, nxt);
+			return;
+		}
+		trPenalty( [["Tokuren", "(serenely) The Dragon grasps at smoke.", "happy", ""]]);
+	}
+	function giveUpAgent(){
+		log( "trial: the agent climax abandoned");
+		trTalk( trD.agent.fail, "deliberate");
+	}
+	function deliberate(){
+		gSub.setText( "Deliberation");
+		trVerdict = computeVerdict();
+		log( "trial: verdict %d (broken %S, marks %S, planted %d, shared %S, agent %S, lanterns %d)" % [trVerdict,
+			brokenList(), markList(), trPlanted, "" .. trShared, "" .. trAgent, trCred]);
+		trTalk( trD.deliberation, "verdict");
+	}
+	function brokenList(){ local s = ""; foreach( k, v in trBroken) s = s .. k .. " "; return s; }
+	function markList(){ local s = ""; foreach( k in ["premed", "void", "cinnabar", "motive"]) if( k in trMarks) s = s .. k .. " "; return s; }
+	function computeVerdict(){
+		if( trCred <= 0) return 1;
+		if( !("t2" in trBroken) || !("t3" in trBroken)) return 1;			//	maho or the conspiracy stands: death
+		local herself = ("t1" in trBroken ? 1 : 0) + ("t4" in trBroken ? 1 : 0) + ("void" in trMarks ? 1 : 0) + ("premed" in trMarks ? 1 : 0);
+		if( herself < 3) return 2;												//	exile
+		if( trShared && trAgent) return 6;
+		if( trAgent) return 5;
+		if( trShared) return 4;
+		return 3;
+	}
+	function verdictLines(){
+		local v = trD.verdicts["" .. trVerdict];
+		gSub.setText( "Verdict:  " .. v.title);
+		trTalk( v.lines, trVerdict == 1 ? "lost" : "end");
+	}
+	function saveVars(){
+		local V = trD.vars, eb = 0, pb = 0, bb = 0;
+		foreach( i, e in trD.evidence) if( e.id in trRec) eb = eb | (1 << i);
+		foreach( i, e in trD.profiles) if( e.id in trRec) pb = pb | (1 << i);
+		foreach( i, t in trD.testimonies) if( t.id in trBroken) bb = bb | (1 << i);
+		varSet( V.verdict, trVerdict); varSet( V.evidence_bits, eb); varSet( V.profile_bits, pb); varSet( V.broken, bb);
+		varSet( V.credibility, Math.max( 0, trCred)); varSet( V.agent, trAgent); varSet( V.shared, trShared);
+		varSet( V.planted, trPlanted); varSet( V.done, true);
+		local n = varGet( V.attempts); varSet( V.attempts, (n ? n : 0) + 1);
+		::Rokugan.trialLast <- { verdict = trVerdict, credibility = trCred, agent = trAgent, shared = trShared, broken = bb,
+			planted = trPlanted };
+	}
+	function finishWon(){
+		saveVars();
+		state = "won"; trStage = ""; sfxPlay( trD.sfx.win);
+		local v = trD.verdicts["" .. trVerdict];
+		showPanel( true, v.title, ["The court rises.", "Lanterns still lit: " .. trCred .. " of " .. tget( trD, "credibility", 5) .. ".",
+			"", ""], ["Done"]);
+		shot( "won");
+	}
+	function finishLost(){
+		if( trVerdict != 1){ trVerdict = 1; trTalk( trD.verdicts["1"].lines, "lost"); return; }
+		saveVars();
+		state = "lost"; trStage = ""; sfxPlay( trD.sfx.lose);
+		showPanel( true, "Condemned", ["The testimony stood. Testimony usually does.", "",
+			"(Return to the start of the trial with what you know.)", "Try again?"], ["Yes", "No"]);
+		shot( "lost");
+	}
+	function showHelp(){
+		local lines = wrapText( trD.help[trHelp][1], 60);
+		showPanel( true, "How it works  " .. (trHelp + 1) .. " / " .. length( trD.help), lines,
+			[trHelp == 0 ? "Back" : "Previous", trHelp + 1 == length( trD.help) ? "Enter the court" : "Next"], 1);
+		state = "help";
+	}
+	function chosen( i){
+		if( state == "intro"){
+			if( i == 1){ trHelp = 0; showHelp(); return; }
+			trBegin(); return;
+		}
+		if( state == "help"){
+			if( i == 0){ if( trHelp == 0) intro(); else { trHelp--; showHelp(); } }
+			else if( trHelp + 1 == length( trD.help)) trBegin();
+			else { trHelp++; showHelp(); }
+			return;
+		}
+		if( state == "stand?"){ state = "cross"; trStage = "cross"; if( i == 0) standTestimony(); else draw(); return; }
+		if( state == "giveup?"){ state = "pick"; trStage = "pick"; if( i == 0) giveUpAgent(); else draw(); return; }
+		if( state == "won"){ courtEnd(); result = 1; done = true; return; }
+		if( state == "lost"){
+			if( i == 0){ round++; courtReset(); trBegin(); }
+			else{ courtEnd(); result = 2; done = true; }
+		}
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	input
+	function step( dt){
+		if( crWalk && length( crWalk)) stepWalks( dt);
+		if( state == "walk") return;							//	(a witness on the way to the stand)
+		if( trFx > 0.0){ trFx -= dt; if( trFx <= 0.0) showBig( false); }
+		if( trShake > 0.0){
+			trShake -= dt;
+			if( gBust){ local o = trShake > 0.0 ? Math.sin( trShake * 0.09) * 12.0 : 0.0; gBust.v.setRect( gBust.x + o, gBust.y, gBust.w, gBust.h); }
+		}
+		if( pon) return;
+		if( state == "talk"){
+			trLineT += dt;
+			if( trFx > 0.0) return;
+			local m = aiMode();
+			if( (m && trLineT > 120.0) || (!m && trLineT > 250.0 && hit.fire)) trAdvance();
+			return;
+		}
+		if( state == "cross" || state == "pick"){
+			if( aiMode()){ aiStep( dt); return; }
+			local items = listItems(), n = length( items);
+			if( hit.up && n){ trCur = (trCur + n - 1) % n; sfxPlay( trD.sfx.cursor); if( trTab == 0 && trCur < length( visibleStatements())){ trStmt = trCur; showStatement(); } draw(); }
+			if( hit.down && n){ trCur = (trCur + 1) % n; sfxPlay( trD.sfx.cursor); if( trTab == 0 && trCur < length( visibleStatements())){ trStmt = trCur; showStatement(); } draw(); }
+			if( state == "cross"){
+				local vs = length( visibleStatements());
+				if( hit.left){ trStmt = (trStmt + vs - 1) % vs; if( trTab == 0) trCur = trStmt; sfxPlay( trD.sfx.cursor); showStatement(); draw(); }
+				if( hit.right){ trStmt = (trStmt + 1) % vs; if( trTab == 0) trCur = trStmt; sfxPlay( trD.sfx.cursor); showStatement(); draw(); }
+				if( hit.back){ trTab = (trTab + 1) % 3; trCur = trTab == 0 ? trStmt : 0; trTop = 0; sfxPlay( trD.sfx.cursor); draw(); }
+				if( hit.fire && n) trChoose( items[trCur]);
+			}else{
+				if( hit.back){ trTab = trTab == 1 ? 2 : 1; trCur = 0; trTop = 0; sfxPlay( trD.sfx.cursor); draw(); }
+				if( hit.fire && n){
+					local it = items[trCur];
+					if( it.kind == "item") pickPresent( it.id);
+				}
+				if( hit.left || hit.right){
+					state = "giveup?";
+					showPanel( true, "Hold your tongue?", ["Let the man in the gallery sit down again.", "", "", ""], ["Hold my tongue", "Keep going"], 1);
+				}
+			}
+		}
+	}
+	function trChoose( it){
+		if( it.kind == "stmt"){ trStmt = it.idx; showStatement(); trPress(); return; }
+		if( it.kind == "stand"){
+			state = "stand?";
+			local t = testimony();
+			showPanel( true, tget( t, "end_label", "Let the testimony stand?"),
+				[t.id == "t5" ? "End the confession and let the Masters deliberate." : "The court will take this testimony as true.", "", "", ""],
+				["Let it stand", "Keep going"], 1);
+			return;
+		}
+		trPresent( it.id);
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	self-play (tests): perfect | penalty | share | atone | keys | lose
+	function aiWants( what){
+		local m = aiMode();
+		if( what == "side") return ["perfect", "penalty", "share", "atone"].indexOf( m) >= 0;
+		if( what == "press") return ["perfect", "penalty"].indexOf( m) >= 0;
+		if( what == "share") return ["perfect", "share"].indexOf( m) >= 0;
+		if( what == "agent") return ["perfect", "penalty"].indexOf( m) >= 0;
+		return false;
+	}
+	function aiStep( dt){
+		trAiT -= dt;
+		if( trAiT > 0.0) return;
+		trAiT = 140.0;
+		local m = aiMode();
+		if( state == "pick"){
+			if( !aiWants( "agent")){ giveUpAgent(); return; }
+			local want = trD.agent[trPickWhich]["with"], pick = null;
+			foreach( w in want) if( !pick && (w in trRec)) pick = w;
+			if( !pick){ giveUpAgent(); return; }
+			pickPresent( pick); return;
+		}
+		local t = testimony(), vs = visibleStatements();
+		if( m == "lose"){ trStmt = 0; showStatement(); trPresent( "E16"); return; }
+		if( m == "penalty" && trWrongN < 1 && (t.id == "t1" || t.id == "t2")){
+			trStmt = 0; showStatement(); trPresent( "E16"); return;					//	(statement 1 of t1 / t2: nothing contradicts it)
+		}
+		//	the plan: presses, side contradictions and the share first (a key can end the testimony), then the keys,
+		//	then let it stand (a key the record can't prove: that route closes)
+		foreach( pass in [0, 1]) foreach( i, s in vs){
+			local k = t.id .. ":" .. s.id;
+			if( pass == 0 && aiWants( "press") && has( s, "press_mark") && !((k .. ":press") in trMarks)){ trStmt = i; showStatement(); trPress(); return; }
+			foreach( pe in tget( s, "present", [])){
+				local item = null;
+				foreach( w in pe["with"]) if( !item && (w in trRec)) item = w;
+				if( !item) continue;
+				local pick = false;
+				if( pass == 1 && tget( pe, "key", false) && !(k in trDone)) pick = true;
+				if( pass == 0 && has( pe, "mark") && aiWants( "side") && !((k .. ":" .. pe.mark) in trMarks)) pick = true;
+				if( pass == 0 && tget( pe, "share", false) && aiWants( "share") && !trShared) pick = true;
+				if( !pick) continue;
+				trStmt = i; showStatement();
+				trTab = (item.slice( 0, 1) == "P") ? 2 : 1;			//	(show the list it comes from, cursor on it)
+				local items = listItems();
+				foreach( j, it in items) if( has( it, "id") && it.id == item) trCur = j;
+				draw();
+				if( shotname && !("present" in trShots)){ trShots.present <- true; shot( "present"); }
+				trPresent( item); return;
+			}
+		}
+		standTestimony();
+	}
+}
+::RTTrial <- RTTrial;
+if( !("MINI_CLASSES" in ::Rokugan)) ::Rokugan.MINI_CLASSES <- {};
+::Rokugan.MINI_CLASSES.trial <- @( r) ::RTTrial( r);
+
+//	The investigation's court record from an event (tools/gen_trial.py): ::Rokugan.trialFound( "E02") logs a find. The
+//	record itself is the story flags in the data's "src" lists, so this only reports.
+::Rokugan.trialFound <- function( id){
+	local d = trialLoad(), n = 0, tot = 0;
+	foreach( list in [d.evidence, d.profiles]) foreach( e in list){
+		tot++;
+		foreach( f in e.src) if( f == "always" || varGet( f)){ n++; break; }
+	}
+	printf( "[RT] trial record: %S found (%d of %d in the record)\n", id, n, tot);
+	return n;
+};
+printf( "Rokugan trial loaded\n");
