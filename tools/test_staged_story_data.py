@@ -1,0 +1,68 @@
+"""Integration checks for recovered story scenes in the installed map data."""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+
+DATA = Path(__file__).resolve().parents[1] / "_tools" / "rpgcobo-tool" / "project" / "data"
+
+
+def walk(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from walk(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from walk(child)
+
+
+class StagedStoryDataTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.maps = json.loads((DATA / "map.json").read_bytes())
+        cls.variables = json.loads((DATA / "gvar.json").read_bytes())
+
+    def test_scenes_set_their_completion_flags_in_installed_events(self):
+        scenes = (
+            ("M147", "a pair of woman's sandals", "G1664"),
+            ("M205", "Behind the village shrine, under the old cedar", "G1670"),
+            ("M245", "The barracks, the morning after the binding", "G1668"),
+            ("M274", "The camp shrine, late. The river talks", "G1674"),
+            ("M281", "The inner garden, the evening after the binding", "G1675"),
+            ("M314", "Dusk on Tortoise beach. Togashi Yosai", "G1672"),
+            ("M408", "Night in the siege camp. Up in the tunnel", "G1673"),
+            ("M412", "Tamotsu kneels beside the old man", "G1669"),
+            ("M439", "Late, at Ume-baa's hearth", "G1671"),
+            ("M529", "I would so like to read them", "G1678"),
+            ("M588", "Six nights ago. Kyuden Bayushi", "G1667"),
+        )
+        for map_id, text, flag in scenes:
+            with self.subTest(map=map_id, flag=flag):
+                matches = [event for event in self.maps[map_id]["event"].values()
+                           if text in json.dumps(event, ensure_ascii=False)]
+                self.assertEqual(len(matches), 1)
+                self.assertIn(flag, self.variables)
+                self.assertTrue(any(c.get("cmd") == "cmd_compute" and c.get("lvar") == flag
+                                    and c.get("rvar") is True for c in walk(matches[0])))
+
+    def test_story_map_variables_are_registered(self):
+        map_ids = ("M101", "M147", "M205", "M210", "M245", "M274", "M275", "M281", "M296",
+                   "M297", "M314", "M322", "M370", "M379", "M408", "M412", "M439", "M444",
+                   "M445", "M529", "M588", "M653")
+        for map_id in map_ids:
+            with self.subTest(map=map_id):
+                used = set(re.findall(r'"(G\d{3,4})"', json.dumps(self.maps[map_id])))
+                self.assertFalse(used - self.variables.keys())
+
+    def test_tribunal_contains_both_guest_entries(self):
+        scripts = [c.get("code", "") for c in walk(self.maps["M370"]) if c.get("cmd") == "cmd_script"]
+        for traveler in ("P105", "P106"):
+            with self.subTest(traveler=traveler):
+                self.assertTrue(any("crossJoin" in code and traveler in code for code in scripts))
+
+
+if __name__ == "__main__":
+    unittest.main()

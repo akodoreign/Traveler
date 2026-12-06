@@ -1,0 +1,6 @@
+::rpgstat.addItemID( "I130", 3);
+foreach( p in ::rpgstat.members) if( p){ p.setLV( 30); p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP; }
+::rpgstat.etc.arenaEventCount <- ::rpgstat.countItems( "I130", false);
+::rpgstat.etc.arenaEventMoney <- ::rpgstat.money;
+::conf.macro["X998"] <- { runmode = 0, cmdblock = decodeJSON( FileRef( "tmp/arena_event.json").load()) };
+::rpgstage.startMacro( "X998");

@@ -1,0 +1,52 @@
+// Loose Chihaya tails use the staged body's waist clock and have independent hems.
+local TAILS = "/resource/native_tailoring/trav_natsuko_miko_loose_tails";
+
+::Rokugan.mikoLooseTailCreate <- function( actor, score, lastFrame){
+	if( !actor || actor != ::Rokugan.danceActor() || !actor.nativeOutfit ||
+		actor.nativeTailoring != "trav_natsuko_miko" || actor.nativeKey != "trav_natsuko") return null;
+	if( score != "easy" && score != "hard") return null;
+	local pm = ::getResource( TAILS .. ".pm");
+	local mot = ::getResource( TAILS .. "_" .. score .. ".mot");
+	if( !pm || !mot) return null;
+	local rests = [];
+	foreach( surface in actor.nativeOutfit.mesh.face)
+		if( surface.m.name == "miko_field_tails") rests.append( { material = surface.m, mask = surface.m.visiblemask });
+	if( !length( rests)) return null;
+	local node = null;
+	try{
+		local motion = ::getMotionData( mot);
+		if( !motion || !motion.partsmap) return null;
+		node = SK3DObject( pm);
+		node.setMotion( motion);
+		local layer = AnimationLayer();
+		layer.id = "miko_loose_tails_pose";
+		layer.partsmap = motion.partsmap;
+		layer.setAnime( 0.0, lastFrame, 60.0, false);
+		layer.animating = false;
+		layer.locked = 1;
+		node.animlayers.layers[0] = layer;
+		actor.nativeBody.addChild( node);
+		foreach( part in rests) part.material.visiblemask = 0;
+		printf( "[RT] miko loose tails %S %d frames\n", score, int( lastFrame) + 1);
+		return { node = node, layer = layer, rests = rests };
+	}catch( ex){
+		if( node) node.kill();
+		foreach( part in rests) part.material.visiblemask = part.mask;
+		printexception( ex);
+		return null;
+	}
+};
+
+::Rokugan.mikoLooseTailPose <- function( slot, frame){
+	slot.layer.animating = false;
+	slot.layer.frametime = frame;
+	slot.node.calcBonePoses();
+	slot.node.animating = true;
+};
+
+::Rokugan.mikoLooseTailRelease <- function( slot){
+	slot.node.setVisible( false);
+	slot.node.kill();
+	foreach( part in slot.rests) part.material.visiblemask = part.mask;
+	printf( "[RT] miko loose tails released\n");
+};

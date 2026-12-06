@@ -1,0 +1,47 @@
+// The outer ceremonial sleeves follow the production dance clock.
+local MESH = "/resource/native_tailoring/trav_natsuko_miko_oversleeves";
+
+::Rokugan.mikoSleeveCreate <- function( actor, mode, lastFrame){
+	if( !actor || actor != ::Rokugan.danceActor() || actor.nativeKey != "trav_natsuko" ||
+		actor.nativeTailoring != "trav_natsuko_miko" || !actor.nativeBody) return null;
+	if( mode != "easy" && mode != "hard") return null;
+	local mesh = ::getResource( MESH .. ".pm");
+	local resource = ::getResource( MESH .. "_" .. mode .. ".mot");
+	if( !mesh || !resource) return null;
+	local node = null;
+	try{
+		local motion = ::getMotionData( resource);
+		if( !motion || !motion.partsmap) return null;
+		node = SK3DObject( mesh);
+		node.setMotion( motion);
+		local layer = AnimationLayer();
+		layer.id = "miko_oversleeve_pose";
+		layer.partsmap = motion.partsmap;
+		layer.setAnime( 0.0, lastFrame, 60.0, false);
+		layer.animating = false;
+		layer.locked = 1;
+		node.animlayers.layers[0] = layer;
+		actor.nativeBody.addChild( node);
+		printf( "[RT] miko deep sleeves %S %d frames\n", mode, int( lastFrame) + 1);
+		return { node = node, layer = layer };
+	}catch( ex){
+		if( node) node.kill();
+		printexception( ex);
+		return null;
+	}
+};
+
+::Rokugan.mikoSleevePose <- function( slot, frame){
+	if( !slot) return;
+	slot.layer.animating = false;
+	slot.layer.frametime = frame;
+	slot.node.calcBonePoses();
+	slot.node.animating = true;
+};
+
+::Rokugan.mikoSleeveRelease <- function( slot){
+	if( !slot) return;
+	slot.node.setVisible( false);
+	slot.node.kill();
+	printf( "[RT] miko deep sleeves released\n");
+};

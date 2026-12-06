@@ -14,6 +14,7 @@ import rig3d
 import rig3d_poses as poses
 
 GESTURES = (("facepalm", 4), ("shrug", 3), ("crossarms", 2), ("scratch", 3), ("point", 2))
+EMOTES = {name for name, _ in GESTURES} | {"nod", "rei", "seiza_rei", "think", "surprise", "laugh"}
 EXTRA = (("squat", 5, 8, False), ("celebration", 10, 8, True), ("critical", 6, 12, False),
          ("void_critical", 8, 8, False))
 REVIEW = "idle8:0,fidle:0,bidle:0,walk8:2,fwalk8:2,ready:0,atk_slash:1,atk_slash:3,atk_thrust:3,atk_overhead:2,atk_draw:3"
@@ -44,7 +45,7 @@ def frame(m, kind, index, count, view=None):
     if kind in ("critical", "void_critical"):
         kind = poses.SPECIAL[m.family][kind == "void_critical"]
     try:
-        return m.render(poses.controls(kind, index, count, m.family), view)
+        return m.render(poses.controls(kind, index, count, m.family), view, emote=kind in EMOTES)
     except ValueError as exc:
         raise ValueError(f"{m.key} {kind} frame {index}: {exc}") from exc
 

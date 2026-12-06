@@ -1,0 +1,77 @@
+// Run in a disposable test profile with -rtbot "wait,1500|evalf,PATH".
+local p = ::rpgstat.playermap["P100"];
+local old = p.equips[3];
+foreach( id in ["A100", "A101", "A108", "A109", "A112", "A116", "A120", "A127"] )
+	::rpgstat.addItem( ::RPGObject.create( id ) );
+::rpgstat.addItem( ::RPGObject.create( "A102" ) );
+::rpgstat.addItem( ::RPGObject.create( "A145" ) );
+
+newthread().start( @() ::RPGMain.showUI( {key="menu_equip", playerid="P100"} ) );
+sleep(1500);
+local view = ::rootview.findChild( "menu_sub" );
+local preview = view.findChild( "mdl" );
+local initial = preview.rp3d;
+local slot = view.findChild( "slot3" );
+::RPGMain.uistack.last()( "action", { name="slot3", item=slot.ref } );
+sleep(1200);
+local list = view.findChild( "equiplist" );
+if( list.bnd.h != 144 || length( list.rows ) < 5 ) throw Exception( "Equipment picker is not scrollable" );
+local selected = view.findChild( "eqA127" );
+list.gpui.scrollViewToVisible( selected, 0 );
+view.focusTo( "eqA127" );
+sleep(1200);
+if( !selected || p.equips[3] != selected.ref.item || preview.rp3d == initial )
+	throw Exception( "Focused garment was not previewed" );
+if( list.content.pos.y >= 0 ) throw Exception( "Equipment picker did not scroll to the selection" );
+::RPGMain.uistack.last()( "back", {} );
+sleep(1200);
+if( p.equips[3] != old || preview.rp3d == initial || preview.bnd.w != 128 )
+	throw Exception( "Cancel did not restore equipment and preview layout" );
+slot = view.findChild( "slot2" );
+::RPGMain.uistack.last()( "action", { name="slot2", item=slot.ref } );
+sleep(1000);
+initial = preview.rp3d;
+view.focusTo( "eqA102" );
+sleep(1000);
+selected = view.findChild( "eqA102" );
+if( !selected || p.equips[2] != selected.ref.item || preview.rp3d == initial )
+	throw Exception( "Headwear was not previewed" );
+::RPGMain.uistack.last()( "action", { src=selected, item=selected.ref } );
+sleep(1000);
+if( p.equips[2] != selected.ref.item ) throw Exception( "Headwear confirmation failed" );
+slot = view.findChild( "slot4" );
+::RPGMain.uistack.last()( "action", { name="slot4", item=slot.ref } );
+sleep(1000);
+initial = preview.rp3d;
+view.focusTo( "eqA145" );
+sleep(1000);
+selected = view.findChild( "eqA145" );
+if( !selected || p.equips[4] != selected.ref.item || preview.rp3d == initial )
+	throw Exception( "Visible accessory was not previewed" );
+::RPGMain.uistack.last()( "back", {} );
+sleep(1000);
+if( p.equips[4] == selected.ref.item ) throw Exception( "Accessory cancel failed" );
+::RPGMain.uistack.last()( "back", {} );
+sleep(1000);
+
+local mitsue = ::rpgstat.playermap["P105"];
+::rpgstat.addItem( ::RPGObject.create( "A180" ) );
+::rpgstat.addItem( ::RPGObject.create( "A184" ) );
+newthread().start( @() ::RPGMain.showUI( {key="menu_equip", playerid="P105"} ) );
+sleep(1500);
+view = ::rootview.findChild( "menu_sub" );
+preview = view.findChild( "mdl" );
+slot = view.findChild( "slot3" );
+::RPGMain.uistack.last()( "action", { name="slot3", item=slot.ref } );
+sleep(1000);
+view.focusTo( "eqA180" );
+sleep(1000);
+initial = preview.rp3d;
+local signature = ::Rokugan.lookSig( mitsue );
+view.focusTo( "eqA184" );
+sleep(1000);
+if( signature == ::Rokugan.lookSig( mitsue ) || preview.rp3d == initial )
+	throw Exception( "Costume variant did not refresh the preview" );
+::RPGMain.uistack.last()( "back", {} );
+sleep(1000);
+printf( "[EQUIP PREVIEW TEST] focus, scroll, clothing, headwear, accessory, costume variant, confirm and cancel passed\n" );

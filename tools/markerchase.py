@@ -1,6 +1,8 @@
 """Run the Squirrels through Traveler's story using its ordinary player mechanics.
 
     python -E tools/markerchase.py story [--only 0,3] [--minutes 60] [--windows 2] [--profiles DIR] [--no-llm]
+    python -E tools/markerchase.py conversations --only 1 --minutes 60 --windows 1
+    python -E tools/markerchase.py games --only 0 --minutes 60 --windows 1
 
 Start at the configured New Game entry. Player-visible menu choices and Auto Battle are allowed.
 Story runs start with a level-40 party and use minigame win-mode self-play on the hardest offered difficulty.
@@ -20,6 +22,7 @@ import threading
 import time
 
 from squirrels_navigation import ASK_POSITION, observed_waypoints, walking_hint
+import squirrel_blockers as blockers
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.normpath(os.path.join(HERE, "..", "_tools", "rpgcobo-tool"))
@@ -37,12 +40,28 @@ ASKDIR = os.path.join(OUT, "ASK")                       # a chaser's question (f
 ANSDIR = os.path.join(OUT, "ANSWERS")                   #  in ANSWERS/<job>.txt: retry | goto X Z | use NAME |
                                                         #  broken [why] | close
 KNOW = os.path.join(PLAYER_RUNS, "knowledge.json")
+MINIGAME_QUEUE = os.path.join(PLAYER_RUNS, "minigames-queue.json")
+MINIGAMES = {
+    "sadane": "Sadane / Game of Masks",
+    "dance": "Miko dance",
+    "kabuki": "Kabuki (all four acts)",
+    "memory": "Faces of the Court / memory",
+    "yumi": "Yumi archery",
+    "race": "Horse racing",
+    "ink": "Ise Zumi ink",
+    "kitsuki": "Kitsuki investigation",
+    "rings": "Five Rings",
+    "yabusame": "Mounted archery / yabusame",
+    "go": "Go",
+}
 STORY_ASSISTS = ("Level 40", "Minigame self-play in win mode")
 # The initial selections for the three in-game Easy/Hard menus. The number after | is the last option index.
 HARD_MENUS = {"Dance. (Easy)|2": 1, "Perform it. (Easy)|1": 1}
 MENU_LOG = re.compile(r"\[RT\] CHASE CHOICE (.+?) => (\d+) \((.*)\)")
 DIFFICULTY = {"easy": 0, "normal": 1, "medium": 1, "hard": 2, "expert": 3, "master": 4}
 PATHS = ["Crab", "Crane", "Lion", "Phoenix", "Dragon", "Scorpion", "Unicorn", "Ronin"]
+# each road's traveler (gen_maps PATH_START: road n is NOT P10n - Lion is P103, Dragon P102)
+PIDS = ["P100", "P101", "P103", "P104", "P102", "P105", "P106", "P107"]
 LOCK = threading.Lock()
 SLOT = threading.local()                                                 # each window's reserved save slot (90, 91...)
 PRINT = threading.Lock()
@@ -120,7 +139,18 @@ def policy_for(job, know):
             pol[key] = hardest
             continue
         tried, n = rec.get("tried", []), rec.get("n", 1)
-        if rec.get("stalled"):
+        if job.startswith(("conversation_", "minigame_")):
+            # Keep traveler selection on this road; dialogue alternatives may be replayed freely.
+            if key.startswith("Hiruma Natsuko (Crab)|"):
+                continue
+            left = [i for i in range(n + 1) if i not in tried]
+            pol[key] = left[0] if left else rec.get("good", 0)
+            if job.startswith("minigame_"):
+                play = [i for i, label in enumerate(rec.get("options", "").split(" / "))
+                        if re.match(r"^(play[.! ]|shoot|race|ride with)", label.strip(), re.I)]
+                if play:
+                    pol[key] = next((i for i in play if i in left), pol[key])
+        elif rec.get("stalled"):
             left = [i for i in range(n + 1) if i not in tried]
             pol[key] = left[0] if left else 0
         elif "good" in rec:
@@ -165,13 +195,82 @@ def path_quests(pid):
 
 def side_jobs(only):
     jobs = []
+    blocked = blockers.load()
     for job in story_jobs(only):
         i = job["choice"]
-        qs = path_quests("P1%02d" % i)
+        qs = [q for q in path_quests(PIDS[i]) if q not in blockers.blocked_side(blocked, str(i))]
         if qs:
             jobs.append(dict(job, job="side_%d_%s" % (i, PATHS[i].lower()), quests=qs,
                              resume_from="story_%d_%s" % (i, PATHS[i].lower()), title="%d side quests" % len(qs)))
     return jobs
+
+
+def conversation_jobs(only):
+    """Replay from New Game so earlier one-time dialogue choices remain reachable."""
+    return [dict(job, job=job["job"].replace("story_", "conversation_", 1),
+                 title="Conversation choices and interaction methods (replay)")
+            for job in story_jobs(only)]
+
+
+def minigame_jobs(only):
+    """Reach games from New Game through ordinary travel, dialogue and prerequisite quests."""
+    return [dict(job, job=job["job"].replace("story_", "minigame_", 1),
+                 title="Queued minigames: " + ", ".join(queued_minigames()))
+            for job in story_jobs(only)]
+
+
+def queue_minigames():
+    if os.path.exists(MINIGAME_QUEUE):
+        with open(MINIGAME_QUEUE, encoding="utf-8") as source:
+            tasks = json.load(source)
+    else:
+        tasks = {}
+    for kind, label in MINIGAMES.items():
+        tasks.setdefault(kind, {"label": label, "status": "pending", "results": []})
+    save_minigames(tasks)
+    return tasks
+
+
+def save_minigames(tasks):
+    os.makedirs(os.path.dirname(MINIGAME_QUEUE), exist_ok=True)
+    temporary = MINIGAME_QUEUE + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as target:
+        json.dump(tasks, target, indent=2)
+    os.replace(temporary, MINIGAME_QUEUE)
+
+
+def queued_minigames():
+    if not os.path.exists(MINIGAME_QUEUE):
+        return []
+    with open(MINIGAME_QUEUE, encoding="utf-8") as source:
+        return [task["label"] for task in json.load(source).values() if task["status"] == "pending"]
+
+
+def record_minigames(name, text):
+    """An observed result is baseline coverage, not proof of all inputs, difficulties or reward branches."""
+    if not os.path.exists(MINIGAME_QUEUE):
+        return
+    with open(MINIGAME_QUEUE, encoding="utf-8") as source:
+        tasks = json.load(source)
+    results = re.findall(r"\[RT\] mini-game (\S+) result ([12])\b", text)
+    results += [("sadane", result) for result in re.findall(
+        r"\[RT\] sadane: .*? duel vs .*? -> ([123])\b", text)]
+    for game, outcome in results:
+        family = game.split("_", 1)[0]
+        if family not in tasks:
+            continue
+        task = tasks[family]
+        observation = {"job": name, "game": game, "result": int(outcome), "assisted": True}
+        if observation not in task["results"]:
+            task["results"].append(observation)
+        if family == "kabuki":
+            won = {row["game"] for row in task["results"] if row["result"] == 1}
+            if any({f"kabuki_{difficulty}_{act}" for act in range(1, 5)} <= won
+                   for difficulty in ("easy", "hard")):
+                task["status"] = "observed"
+        else:
+            task["status"] = "observed"
+    save_minigames(tasks)
 
 
 # ------------------------------------------------------------------ one chase run
@@ -195,7 +294,7 @@ def player_launch(job, minutes, policy, saved_slot=None, drive=False):
     if job.get("quests"):
         pack.append("chasequests %s" % ",".join(str(q) for q in job["quests"]))
     if drive:                                                          # (the local model takes the stick when the
-        pack.append("chasedrive 60")                                   # script is stuck a minute: RokuganChase)
+        pack.append("chasedrive 60")                                   # one minute without navigation progress
     return [os.path.join(wtool(), "rpgcobo.exe"), "-testplay", "-map", start_map, start_pos,
             "-rtfast", "-rtauto", "-debuglv", "40", "-rt", ";".join(pack)]
 
@@ -205,6 +304,13 @@ def chase(job, minutes, model, know):
     out = os.path.join(PLAYER_RUNS, name)
     os.makedirs(out, exist_ok=True)
     log = os.path.join(out, "log.txt")
+    if name.startswith(("conversation_", "minigame_")) and os.path.exists(log):
+        history = os.path.join(out, "history", str(time.time_ns()))
+        os.makedirs(history)
+        for filename in ("log.txt", "notes.md"):
+            source = os.path.join(out, filename)
+            if os.path.exists(source):
+                shutil.copy2(source, history)
     pol, npol = policy_for(name, know)
     snapdir = os.path.join(wtool(), "tmp", "chase", name)
     os.makedirs(snapdir, exist_ok=True)
@@ -214,9 +320,9 @@ def chase(job, minutes, model, know):
     # (user 2026-11-23: "you can use savestates when you get stuck so you can keep going without completely starting
     # from scratch") --resume: start from the job's latest save state (the one it took when it got bored or asked)
     resumed, resume_slot = None, None
-    if RESUME:
+    if RESUME and not name.startswith(("conversation_", "minigame_")):
         def own(files):                                                # (only saves this traveler leads)
-            want = "P1%02d" % job["choice"]
+            want = PIDS[job["choice"]]
             keep = []
             for f in files:
                 lf = f[:-4] + ".lead"
@@ -240,6 +346,8 @@ def chase(job, minutes, model, know):
     say("RUN %s (%s, %d learned answers)%s" % (name, job.get("title", "from New Game"), npol,
                                                " - resumed from its save state " + resumed if resumed else ""))
     while True:
+        seen = (len(open(log, encoding="utf-8", errors="replace").read().splitlines())
+                if (restarts or resumed) and os.path.exists(log) else 0)
         lf = open(log, "a" if restarts or resumed else "w")            # (a resumed run keeps the earlier log)
         proc = subprocess.Popen(args, cwd=wtool(), stdout=lf, stderr=subprocess.STDOUT)
         t7 = time.time()
@@ -251,22 +359,33 @@ def chase(job, minutes, model, know):
             time.sleep(15)
             continue
         t0, last_prog, flagged = time.time(), time.time(), set()
-        seen = len(open(log, encoding="utf-8", errors="replace").read().splitlines()) if restarts or resumed else 0
         verdict, waiting, question, asked_at = "unverified end", False, "", 0.0
+        next_ask = 0.0
         while True:
             time.sleep(4)
             text = open(log, encoding="utf-8", errors="replace").read()
             lines = text.splitlines()
             new = lines[seen:]
             seen = len(lines)
+            if not job.get("quests"):
+                goal = blockers.blocked_goal(blockers.load(), str(job["choice"]), new)
+                if goal:
+                    report_stuck(name, "Skipped user-directed verified-broken blocker %s; "
+                                 "coverage beyond it remains unverified." % goal, lines)
+                    verdict = "blocked"
+                    break
             if any(PROGRESS.search(ln) or MINIGAME_TICK.search(ln) for ln in new):
                 last_prog = time.time()
+            if name.startswith(("conversation_", "minigame_")) and any(MENU_LOG.search(ln) for ln in new):
+                record_conversations(name, new, know)
             for ln in new:
                 if TROUBLE.search(ln) and ln not in flagged:
                     flagged.add(ln)
                     report_stuck(name, ln, lines, loud=False)
                 if "[RT] CHASE VIEWEND" in ln:                         # the model's turn at the stick
                     drive(name, lines, model, snapdir)
+                if "[RT] CHASE DRIVEEND " in ln:                       # (and what the squirrel saw come of it)
+                    squirrel_lessons(name, lines)
                 if "[RT] CHASE ASK " in ln:
                     # (user 2026-11-24: "squirrels must be hybernating") never wait on Claude: ask() always
                     # answers at once - the local model's move, or "broken" with the question filed in ASK/
@@ -313,13 +432,17 @@ def chase(job, minutes, model, know):
                 # out on its own - RokuganChase.sk, five minutes on one screen)
                 break
             idle = time.time() - last_prog
-            if idle > 180:                                               # three minutes without progress: ask
+            # (user 2026-11-24: "restart any that go idle for say 10 min or more") the idle clock only resets on real
+            # progress; the model is asked once a minute from 3 minutes, and at 10 minutes it is a restart regardless
+            if idle > 180 and time.time() >= next_ask:
                 tail = "\n".join(ln for ln in lines[-60:] if "[RT]" in ln)[-3500:]
                 ans = model.ask({"task": "supervise", "job": name, "tail": tail, "idle_s": idle}) or {}
                 act = ans.get("action") or ("restart" if idle > 420 else "continue")
+                if idle >= 600:
+                    act = "restart"
                 say("SUPERVISOR %s: %s after %.0f s idle (%s)" % (name, act, idle, ans.get("why", "rules")))
-                if act == "continue" and idle < 600:
-                    last_prog = time.time() - 120                       # look again in a minute
+                if act == "continue":
+                    next_ask = time.time() + 60                          # look again in a minute
                     continue
                 report_stuck(name, "no progress for %.0f s - the supervisor chose %s" % (idle, act), lines)
                 verdict = act
@@ -341,11 +464,11 @@ def chase(job, minutes, model, know):
                 save = os.path.join(wtool(), "savedata", "save%03d.bin" % slot)
                 os.makedirs(os.path.dirname(save), exist_ok=True)
                 shutil.copy(snaps[-1], save)
-                args = player_launch(job, minutes, pol, slot)
+                args = player_launch(job, minutes, pol, slot, drive=bool(model is not None and model.ok))
                 say("RESTART %s (%d) from %s via slot %d, %d learned answers" % (name, restarts,
                                                                               os.path.basename(snaps[-1]), slot, npol))
             else:
-                args = player_launch(job, minutes, pol)
+                args = player_launch(job, minutes, pol, drive=bool(model is not None and model.ok))
                 say("RESTART %s (%d, from the start, %d learned answers)" % (name, restarts, npol))
             continue
         break
@@ -478,15 +601,91 @@ def drive(name, lines, model, snapdir):
         return
     block = [ln.split("[RT] CHASE ", 1)[1] for ln in lines[starts[-1]:]
              if "[RT] CHASE " in ln and "[RT] CHASE VIEWEND" not in ln]
-    res = model.ask({"task": "drive", "job": name, "view": "\n".join(block)}) if model is not None and model.ok else {}
+    # (user 2026-11-24: "let it have game agency, but make it log everything it does. squirrels and it should teach
+    # each other whats going on and let it roam free. no code changes though") the notes every squirrel and the model
+    # left on this map go into the picture; the model's answer may leave a new one; every decision is logged
+    head = block[0] if block else ""
+    mm = re.search(r"\| on (M\d+) at ([\d.]+) ([\d.]+)", head)
+    mid = mm.group(1) if mm else ""
+    notes = lessons_for(mid)
+    view = "\n".join(block) + ("\nNOTES FROM EARLIER SQUIRRELS ON THIS MAP:\n- " + "\n- ".join(notes) if notes else "")
+    if name.startswith("minigame_"):
+        view += "\nQUEUED MINIGAMES (reach through ordinary player actions): " + ", ".join(queued_minigames())
+    res = model.ask({"task": "drive", "job": name, "view": view}) if model is not None and model.ok else {}
     a = " ".join(str(res.get("answer") or "back").split())[:200]
     with open(os.path.join(snapdir, "answer.txt"), "w", encoding="utf-8") as f:
         f.write(a + "\n")
+    lesson = " ".join(str(res.get("lesson") or "").split())[:200]
+    if mid and lesson:
+        add_lesson(mid, lesson, "model, " + name)
     with LOCK:
         os.makedirs(OUT, exist_ok=True)
         with open(os.path.join(OUT, "drive_log.md"), "a", encoding="utf-8") as f:
-            f.write("- %s %s | %s -> **%s** (%s)\n" % (time.strftime("%H:%M:%S"), name, block[0][6:150], a,
-                                                         str(res.get("why", res.get("error", "")))[:160]))
+            f.write("- %s %s | %s -> **%s** (%s)%s\n" % (time.strftime("%H:%M:%S"), name, head[6:150], a,
+                                                           str(res.get("why", res.get("error", "")))[:160],
+                                                           " | lesson: " + lesson if lesson else ""))
+        with open(os.path.join(OUT, "qwen_log.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "job": name, "map": mid,
+                                "where": head[:240], "notes_shown": notes, "move": a,
+                                "why": str(res.get("why", "")), "lesson": lesson,
+                                "error": str(res.get("error", ""))}, ensure_ascii=False) + "\n")
+
+
+LESSONS = os.path.join(OUT, "lessons.json")
+
+
+def lessons_for(mid):
+    """Keep user directions visible alongside the most recent learned observations."""
+    try:
+        d = json.load(open(LESSONS, encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    rows = d.get(mid, [])
+    guidance = [row["text"] for row in rows if row.get("who") == "user"][-4:]
+    learned = [row["text"] for row in rows if row.get("who") != "user"][-(8 - len(guidance)):]
+    return learned + guidance
+
+
+def add_lesson(mid, text, who):
+    with LOCK:
+        try:
+            d = json.load(open(LESSONS, encoding="utf-8"))
+        except (OSError, ValueError):
+            d = {}
+        rows = d.setdefault(mid, [])
+        if any(r["text"] == text for r in rows):
+            return
+        rows.append({"text": text, "who": who, "time": time.strftime("%Y-%m-%d %H:%M")})
+        user_rows = [row for row in rows if row.get("who") == "user"][-4:]
+        other_rows = [row for row in rows if row.get("who") != "user"][-(12 - len(user_rows)):]
+        d[mid] = other_rows + user_rows
+        tmp = LESSONS + ".tmp"
+        json.dump(d, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        os.replace(tmp, LESSONS)
+
+
+def squirrel_lessons(name, lines):
+    """The squirrels' side of the teaching: after a drive turn, what the script then did on that map - a turn that led
+    to the next goal or another map is written down as working; one that got nowhere, as a dead end."""
+    out = []
+    starts = [k for k, ln in enumerate(lines) if "[RT] CHASE DRIVEEND " in ln]
+    for k in starts[-1:]:
+        ln = lines[k]
+        drv = [x for x in lines[max(0, k - 200):k] if "[RT] CHASE DROVE " in x]
+        mm = None
+        for x in reversed(lines[:k]):
+            mm = re.search(r"\[RT\] CHASE DRIVE .*\| on (M\d+) at", x)
+            if mm:
+                break
+        if not mm or not drv:
+            continue
+        mid = mm.group(1)
+        after = lines[k + 1:k + 60]
+        moved_on = any("[RT] CHASE REACHED " in x or "[RT] CHASE MAP " in x for x in after)
+        moves = "; ".join(x.split("DROVE ", 1)[1][:60] for x in drv[-4:])
+        add_lesson(mid, ("worked: " if moved_on else "dead end: ") + moves, "squirrel, " + name)
+        out.append(mid)
+    return out
 
 
 def ask(name, line, lines, model=None, snapdir=None):
@@ -512,6 +711,9 @@ def ask(name, line, lines, model=None, snapdir=None):
             waypoints = observed_waypoints(current[1], lines)
             if waypoints:
                 events += "\nPreviously walked waypoints on this map: " + "; ".join(f"{x:g} {z:g}" for x, z in waypoints[:8])
+            notes = lessons_for(current[1])
+            if notes:
+                events += "\nMap notes and user directions: " + " | ".join(notes)
         remembered = walking_hint(name, q, tried)
         result = {"answer": remembered} if remembered else model.ask(
             {"task": "answer", "question": q, "tail": tail, "events": events, "tried": tried}
@@ -590,9 +792,46 @@ def learn(name, text, verdict, know):
     know_save(know)
 
 
+def record_conversations(name, lines, know):
+    """Persist choices as observed, even when a replay later stalls or is interrupted."""
+    rec = know.setdefault(name, {"runs": 0, "menus": {}, "stalls": []})
+    for line in lines:
+        match = MENU_LOG.search(line)
+        if not match:
+            continue
+        key, choice, options = match.groups()
+        menu = rec["menus"].setdefault(key, {"tried": [], "n": options.count(" / ")})
+        menu["options"] = options
+        if int(choice) not in menu["tried"]:
+            menu["tried"].append(int(choice))
+    know_save(know)
+
+
 # ------------------------------------------------------------------ notes
+def conversation_review_evidence(text, limit=12000):
+    """Keep actual dialogue and choices with original log lines and map context, not navigation noise."""
+    evidence, current_map = [], "unobserved"
+    for number, line in enumerate(text.splitlines(), 1):
+        location = re.search(r"\[RT\] CHASE MAP (M\d+)", line)
+        if location:
+            current_map = location[1]
+        if re.search(r"\[RT\] (?:MSG |CHOICE |CHASE (?:MAP|EVENT|PROMPT|TALK|SWEPT|CHOICE) )", line) or (
+                "[RT]" in line and re.search(r"\b(?:zoom|emote|bust)\b", line, re.I)):
+            evidence.append(f"L{number} [{current_map}] {line}")
+    selected, size = [], 0
+    for line in reversed(evidence):
+        if size + len(line) + 1 > limit:
+            break
+        selected.append(line)
+        size += len(line) + 1
+    scope = (f"Scope: last {len(selected)} of {len(evidence)} evidence lines; omitted scenes remain unreviewed. "
+             "Original log line numbers and observed maps are shown. Visual staging is unverified from text alone.")
+    return scope + "\n" + "\n".join(reversed(selected))
+
+
 def notes(job, out, model, verdict, secs):
     text = open(os.path.join(out, "log.txt"), encoding="utf-8", errors="replace").read()
+    record_minigames(job["job"], text)
     L = ["# %s" % job["job"], "", "%s. Ended: %s after %.0f min." % (job.get("title", "From New Game"), verdict, secs / 60),
          "", "Story test assists: " + ", ".join(STORY_ASSISTS) + ".", ""]
     minigame_results = re.findall(r"\[RT\].*?mini-game (\S+) result (\d+)", text)
@@ -606,9 +845,12 @@ def notes(job, out, model, verdict, secs):
     outcomes = {"0": "did not run", "1": "won", "2": "lost"}
     for game, result in minigame_results:
         L.append(f"- {game}: {outcomes.get(result, 'engine result ' + result)} (assisted).")
+    sadane_results = re.findall(r"\[RT\] sadane: (\S+) duel vs (.*?) -> ([0-3])\b", text)
+    for kind, rival, result in sadane_results:
+        L.append(f"- Sadane {kind} vs {rival}: {outcomes.get(result, 'withdrew')} (assisted).")
     results = re.findall(r"\[RT\] ((?:dance|kabuki): (?:act \d+ )?over - .+)", text)
     L.extend(f"- {result}" for result in results)
-    if not minigame_results:
+    if not minigame_results and not sadane_results:
         L.append("- No minigame result observed.")
     L.append("")
     goals = re.findall(r"\[RT\] CHASE (GOAL|REACHED|OBJECTIVE) (.+)", text)
@@ -637,15 +879,55 @@ def notes(job, out, model, verdict, secs):
         m = re.search(r"\[RT\] CHASE CHOICE (.+?) => (\d+) \((.*)\)", ln)
         if m:
             L.append("    - menu: %s -> took %s" % (m.group(3), m.group(2)))
+    if job["job"].startswith("conversation_"):
+        L += ["", "## Conversation coverage", "",
+              "Observed choices and responses only; undiscovered conversations and unchosen alternatives are unverified.",
+              "Methods exercised are listed by the EVENT trigger and PROMPT/TALK/SWEPT records below.",
+              "A dialogue response alone does not prove its downstream quest or relationship effect.", ""]
+        L += ["### Exposition and staging checks", "",
+              "Review timing of backstory, showing through action/reaction, conflict and emotional relevance, "
+              "speaker goals versus 'as you know' dialogue, and purposeful newcomers/viewpoint.",
+              "Consider existing zoom/close-ups, expressive bust variants and emotes as alternatives to explanatory lines.",
+              "The sad emote is crying, not mild sadness: weigh the stronger emotional intensity and whether tears fit.",
+              "Cite the map, speaker, short dialogue quote, selected choice and response where observed. "
+              "Keep suggestions in these notes; do not change game code or dialogue.",
+              "Visual staging not established by supplied visual evidence remains unverified.", "",
+              "## Exposition review", "",
+              "Pending: no local-model exposition review has been recorded for this run.", ""]
+        menus = {}
+        for key, choice, options in MENU_LOG.findall(text):
+            entry = menus.setdefault((key, options), set())
+            entry.add(int(choice))
+        for (key, options), selected in menus.items():
+            labels = options.split(" / ")
+            L.append("- %s: observed %s; unverified %s." %
+                     (key, ", ".join(str(i) + ": " + labels[i] for i in sorted(selected) if i < len(labels)),
+                      ", ".join(str(i) + ": " + label for i, label in enumerate(labels) if i not in selected) or "none in this observed menu"))
+        L += ["", "### Interaction evidence", ""]
+        L.extend("- " + line.split("CHASE ", 1)[1] for line in text.splitlines()
+                 if re.search(r"\[RT\] CHASE (EVENT|PROMPT|TALK|SWEPT) ", line))
+    if job["job"].startswith("minigame_"):
+        L += ["", "## Queued minigame coverage", "",
+              "Still pending: " + (", ".join(queued_minigames()) or "no missing baseline results") + ".",
+              "Baseline observations do not verify every input, difficulty, retry, reward or quit path.",
+              "Unreachable games and narrated fallbacks are not completed tests.", ""]
     body = "\n".join(L)
     played = bool(re.search(r"\[RT\] CHASE (GOAL|EVENT|MAP)", text))
     if not played:
         body = body.replace("## Goals and objectives", "## Findings\n\n- The run never got going (%s): nothing to report.\n\n## Goals and objectives" % verdict, 1)
     if model.ok and played:
-        ans = model.ask({"task": "summarise", "job": job["job"], "notes": body}) or {}
+        conversation = job["job"].startswith("conversation_")
+        request = ({"task": "conversation_review", "job": job["job"],
+                    "evidence": conversation_review_evidence(text)} if conversation else
+                   {"task": "summarise", "job": job["job"], "notes": body})
+        ans = model.ask(request) or {}
         if ans.get("text"):
-            body = body.replace("## Goals and objectives", "## Findings (local model)\n\n%s\n\n## Goals and objectives"
-                                % ans["text"], 1)
+            if conversation:
+                body = body.replace("Pending: no local-model exposition review has been recorded for this run.",
+                                    ans["text"], 1)
+            else:
+                body = body.replace("## Goals and objectives", "## Findings (local model)\n\n%s\n\n## Goals and objectives"
+                                    % ans["text"], 1)
     open(os.path.join(out, "notes.md"), "w", encoding="utf-8").write(body + "\n")
     say("NOTES %s -> %s" % (job["job"], os.path.normpath(os.path.join(out, "notes.md"))))
 
@@ -669,12 +951,14 @@ def report_remaining_coverage(mode):
 def main():
     a = sys.argv[1:]
     what = a[0] if a and not a[0].startswith("--") else "story"
-    if what not in ("story", "sidequests", "quests", "games", "all"):
-        raise SystemExit("Choose story, sidequests, quests, games, or all.")
-    if what not in ("story", "sidequests"):
+    if what not in ("story", "sidequests", "conversations", "quests", "games", "all"):
+        raise SystemExit("Choose story, sidequests, conversations, quests, games, or all.")
+    if what not in ("story", "sidequests", "conversations", "games"):
         report_remaining_coverage(what)
         if what != "all":
             return
+    if what == "games":
+        queue_minigames()
 
     def opt(k, d):
         return a[a.index(k) + 1] if k in a else d
@@ -682,7 +966,8 @@ def main():
     global RESUME
     RESUME = "--resume" in a
     minutes, windows = int(opt("--minutes", "60")), int(opt("--windows", "2"))
-    q = side_jobs(only) if what == "sidequests" else story_jobs(only)
+    q = (side_jobs(only) if what == "sidequests" else conversation_jobs(only) if what == "conversations"
+         else minigame_jobs(only) if what == "games" else story_jobs(only))
     profile_root = opt("--profiles", "")
     candidates = [os.path.join(profile_root, slot) for slot in ("slot-a", "slot-b")] if profile_root else [TOOL, TOOL2]
     engine_folders = [p for p in candidates if os.path.isfile(os.path.join(p, "rpgcobo.exe"))

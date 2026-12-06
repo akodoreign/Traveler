@@ -1,0 +1,87 @@
+import SKViewPropertyID;
+
+::SKMultiImageView = class {
+	children = null;
+	refs = null;
+	constructor( values ){ children = []; refs = values; }
+	function getParam( id ){ return refs; }
+	function setParam( id, values ){ refs = values; }
+};
+::SKImageView = class {
+	children = null;
+	imageref = null;
+	bnd = null;
+	sprite = null;
+	visible = true;
+	constructor( ref ){
+		children = []; imageref = ref;
+		bnd = { x=0, y=0, w=100, h=100 };
+	}
+	function setParam( id, value ){ imageref = value; }
+	function setSprite( value ){ sprite = value; }
+	function setColor( value ){}
+	function setStretchRect( x, y, w, h ){}
+	function updateLayout(){}
+	function setVisible( value ){ visible = value; }
+};
+::SKLabelView = class {
+	font = null;
+	fit = 0.0;
+	constructor(){ font = { fontsize=20 }; }
+	function getParam( id ){ return font; }
+	function setParam( id, value ){
+		if( id == FONT ) font = value;
+		else if( id == AUTOFITWEIGHT ) fit = value;
+	}
+};
+local state = { menuPresent = false };
+::rootview <- {
+	findChild = function( name ){
+		return state.menuPresent ? { ref = { uipath = "menu_main.ui" } } : null;
+	}
+};
+::Rokugan <- { ui = { spr = @( name ) name } };
+local makeView(){
+	local label = ::SKLabelView();
+	local list = { rows = [{ children = [{ findChild = @( n ) label }] }] };
+	return {
+		children = [
+			::SKImageView("/presetui/uiimg/window.png"),
+			::SKImageView("/presetui/uiimg/frame.png"),
+			::SKImageView("/presetui/uiimg/item_gb.png"),
+			::SKMultiImageView(["/presetui/uiimg/item_n.png", "/presetui/uiimg/item_g.png"])
+		],
+		update = null,
+		label = label,
+		findChild = @( name ) name == "memberlist" ? list : null,
+		addUpdateFunc = function( fn ){ update = fn; }
+	};
+}
+::RPGMain <- { showView = @( t ) makeView() };
+runsk("/plugin/rokugan/RokuganMenuUI.sk");
+
+local assertTest( test, message ){ if( !test ) throw message; }
+local outside = ::RPGMain.showView({uipath="menu_config.ui"});
+assertTest(outside.children[0].imageref == "/presetui/uiimg/window.png", "title config changed");
+state.menuPresent = true;
+local shop = ::RPGMain.showView({uipath="shop.ui"});
+assertTest(shop.children[0].imageref == "/presetui/uiimg/window.png", "shop changed");
+foreach( path in ["menu_item.ui", "menu_equip.ui", "menu_job.ui", "menu_saveload.ui",
+                  "menu_config.ui", "menu_config_slider.ui", "dialog_choices.ui"] ){
+	local view = ::RPGMain.showView({uipath=path});
+	assertTest(view.children[0].sprite == "panel_wide", "missing panel: " + path);
+	assertTest(!view.children[1].visible, "stock frame retained: " + path);
+	assertTest(view.children[2].imageref == "/presetui/uiimg/item_gb.png", "tab indicator changed: " + path);
+	assertTest(view.children[3].refs[0] == "/presetui/uiimg/bctl_n.png", "normal row not styled: " + path);
+	assertTest(view.children[3].refs[1] == "/presetui/uiimg/bctl_g.png", "focused row not styled: " + path);
+	local late = ::SKMultiImageView(["/presetui/uiimg/item_n.png"]);
+	view.children.append(late);
+	view.update(199.0);
+	assertTest(late.refs[0] == "/presetui/uiimg/item_n.png", "row scanned too early");
+	view.update(1.0);
+	assertTest(late.refs[0] == "/presetui/uiimg/bctl_n.png", "rebuilt row not styled");
+}
+local chooser = ::RPGMain.showView({uipath="dialog_selchara.ui"});
+assertTest(chooser.label.font.fontsize == 17 && chooser.label.fit == 0.0, "chooser names do not fit");
+printf("[MENU TEST] scoped views and rebuilt rows OK\n");
+skExit(0);

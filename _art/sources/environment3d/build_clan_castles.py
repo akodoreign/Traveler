@@ -9,6 +9,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
+from ambient_buildings import FINISHES, render_finish
 from build_hoshi_stall import box
 from build_kaiu_kit import MATS, world_mesh
 from comfy_surface_pass import OUT as SCANS
@@ -81,6 +82,12 @@ def material_files(theme):
         "linen": (STAGE / "tex/tea_tatami.png", (200, 189, 167), .08),
     }
     for material, (image, color, contrast) in samples.items():
+        if material in FINISHES:
+            key = f"castle_{slug}_{material}"
+            file = key + ".png"
+            render_finish(material, (512, 512)).save(STAGE / "tex" / file)
+            mats[key] = file, .87 if material in {"wood", "roof"} else .94
+            continue
         source = Image.open(image).convert("RGB")
         tex = periodic(source.crop((8, 8, source.width-8, source.height-8)), 512)
         value = tex @ [.25, .62, .13]

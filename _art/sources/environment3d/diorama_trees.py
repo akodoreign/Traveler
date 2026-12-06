@@ -20,7 +20,8 @@ TREES=(
 )
 
 
-def build_diorama_mesh(name, key, dimensions, *, align_x=False, main_component=False):
+def build_diorama_mesh(name, key, dimensions, *, align_x=False, main_component=False,
+                       strip_backdrop=True):
     source,mesh=mesh_source(key)
     if align_x and mesh.extents[2]>mesh.extents[0]:
         mesh.vertices=mesh.vertices[:,[2,1,0]]*[1.,1.,-1.]
@@ -45,7 +46,10 @@ def build_diorama_mesh(name, key, dimensions, *, align_x=False, main_component=F
     center=unit[faces].mean(axis=1)
     white=(rgb.min(axis=1)>169) & (np.ptp(rgb,axis=1)<32)
     fringe=(center[:,1]<.042) | (center[:,2]<.027) | (center[:,2]>.983)
-    faces=faces[~(white & fringe) & (mesh.area_faces[face_ids]>1e-7)]
+    keep = (mesh.area_faces[face_ids]>1e-7)
+    if strip_backdrop:
+        keep &= ~(white & fringe)
+    faces=faces[keep]
     used=np.arange(len(mesh.vertices))
     if main_component:
         used,faces=np.unique(faces,return_inverse=True)

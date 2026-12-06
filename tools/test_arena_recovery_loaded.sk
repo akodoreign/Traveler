@@ -1,0 +1,10 @@
+if( ::rpgstat.etc["arenaInventory"]) throw "ARENA RECOVERY FAIL: snapshot remains";
+if( ::rpgstat.countItems( "I130", false) != ::rpgstat.etc.arenaProbeExpected)
+	throw "ARENA RECOVERY FAIL: inventory not restored";
+if( ::rpgstat.etc["arenaRun"] || ::rpgvar["G1053"])
+	throw "ARENA RECOVERY FAIL: challenge or story flag not restored";
+if( ::rpgstat.money != ::rpgstat.etc.arenaProbeMoney + 550)
+	throw "ARENA RECOVERY FAIL: prize not paid";
+if( ::conf.setting.lvupheal != ::rpgstat.etc.arenaProbeHeal)
+	throw "ARENA RECOVERY FAIL: level-up healing setting not restored";
+printf( "[RT] ARENA RECOVERY PROBE PASS\n");

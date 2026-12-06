@@ -367,12 +367,13 @@ local headwearconf = {
 	lbl = "$T.game_showheadwear"
 	desc = "$T.game_showheadwear_desc"
 	pid = "game.showheadwear"
+	type = "choice"
+	list = onoffconf.list
 	get = @() ClientConfig.showHeadwear()
 	set = @( val){
 		::clientconf.game.showheadwear <- val;
 		return true;
 	}
-	...onoffconf,
 };
 
 local fullconf = {		//	PCのみ

@@ -58,6 +58,10 @@ walked, the finale opens — and after it, a post-game in the deep Shadowlands.
 - **Journal, quest markers and key items** — track a story objective or side quest, and a floating star shows the way.
   Small yellow stars mark available quest givers; blue stars mark accepted work. Fetch items flash on the ground, enter
   the Key Items inventory when collected, and are handed back to their giver to finish the errand.
+  Journal filters show counts for available, story, side, training, completed and all entries. Available includes
+  eligible quests for the current party and shared quests only when their current target map has been visited and is
+  reachable: the giver before acceptance and after the task, or the task location while it is in progress. The current
+  story objective appears when its marker location has been visited and is reachable.
 - **Winter Court mini-games** — the archery contest, a horse race, and a game of Memory with the court's faces.
 - **Original soundtrack** in a medieval Japanese style, and portraits for every speaking character.
 - **Update / Verify** from the title screen keeps your copy current with this repository.
@@ -79,9 +83,10 @@ The new copy uses asset packs; updating the old copy does not remove its obsolet
 **Controls** (keyboard; a gamepad works too): arrow keys move, **Z** confirm / talk, **X** back / jump, **C** menu,
 **Esc** pause. Save at shrines, waystones and inns.
 
-The C menu uses RPG-Cobo's native menu and character selection, styled to match the ink-and-gold battle interface.
-Its menu-specific button layouts can be rebuilt with `python -E tools/style_main_menu.py`; they do not alter the
-shared character-selection layouts.
+The C menu and its item, journal, skill, equipment, job, formation, save and configuration screens use RPG-Cobo's
+native controls with ink-and-gold panels and lacquer selections. The submenu styling applies only while the C menu
+is open, so shared screens such as the title configuration and shop retain their own appearance. The main menu's
+button layouts can be rebuilt with `python -E tools/style_main_menu.py`.
 
 See `HOW TO PLAY.txt` for more, and `NOTES.md` for the full development log.
 

@@ -282,7 +282,10 @@ class RTFollowAction extends EventMoveAction
 			::rpgstat.members[k] = p;
 			printf( "[RT] lead %S LV%d\n", p.name, p.LV);
 			foreach( i, v in ::rpgstat.members) printf( "[RT] member %d %S\n", i, v ? v.dataid : "-");
+			::Rokugan.roadOwner( p.dataid);				//	(2026-11-28) whose road: the co-owned chapters' views
 		}
+		local w = args.indexOf( "-rtwalked");			//	-rtwalked P100,P102: those roads count as walked
+		if( w >= 0 && w + 1 < length( args)) foreach( pid in args[w+1].split( ",")) ::rpgvar[::Rokugan.PATH_WALKED[pid]] = true;
 	}
 	i = args.indexOf( "-rtparty");
 	if( i >= 0 && i + 1 < length( args) && !("rtparty_done" in ::Rokugan)){
@@ -1288,6 +1291,14 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	local stat = ::rpgstat;
 	foreach( id, old in stat.playermap){
 		if( this.TRAVELERS.indexOf( id) >= 0) continue;
+		this.freshPlayer( id);
+	}
+};
+//	A character back to their starting state; custom gear goes back to the shared bag, not a second starter kit.
+::Rokugan.freshPlayer <- function( id, drop = null){
+	local stat = ::rpgstat, old = stat.playermap[id];
+	if( !old) return;
+	{
 		local fresh = RPGPlayer();
 		fresh.setDataID( id);
 		if( id == "P132" && fresh.LV != 1) fresh.setLV( 1);
@@ -1295,6 +1306,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 		local defaults = clone fresh.equips;
 		foreach( item in old.equips){
 			if( !item) continue;
+			if( drop && drop.indexOf( item.dataid) >= 0){ drop[drop.indexOf( item.dataid)] = null; continue; }	//	lent kit
 			local i = defaults.findi( @( v) v && v.dataid == item.dataid && v.LV == item.LV);
 			if( i >= 0) defaults[i] = null;
 			else stat.addItem( item);
@@ -1303,6 +1315,152 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	}
 };
 
+//	Crossovers (user 2026-11-28: "story guest joins"). At a crossroads beat another traveler joins the lead's road as
+//	a story guest, so every "is P10x in the party" scene plays. A guest whose own road is walked comes as saved (level,
+//	gear) and keeps what they earn. A guest whose road is not walked yet arrives at the lead's level with road-worn gear
+//	of their school, and goes back to a fresh start when they leave, so their own road still begins at the beginning.
+//	rpgstat.etc.crossGuests: { pid = true } while they are with the lead. gen_maps.py cross_join / cross_leave.
+::Rokugan.crossGuests <- function(){
+	local meta = ::rpgstat.etc;
+	if( !meta["crossGuests"]) meta.crossGuests <- {};
+	return meta.crossGuests;
+};
+::Rokugan.crossJoin <- function( pid){
+	local p = ::rpgstat.playermap[pid], m = ::rpgstat.members;
+	if( !p || m.indexOf( p) >= 0) return;
+	this.fitParty();
+	local lead = m[0], slot = -1;
+	for( local i = 0; i < length( m); i++) if( !m[i]){ slot = i; break; }
+	if( slot < 0) return;
+	if( !this.pathWalked( pid)){
+		local lv = lead ? lead.LV : 1;
+		if( p.LV != lv) p.setLV( lv);
+		local w = p.equips[0], kit = this.FKIT[pid];
+		if( kit && (!w || w.dataid <= "W106")){
+			p.setEquip( 0, RPGObject.create( kit[0]));
+			if( !p.equips[3]) p.setEquip( 3, RPGObject.create( kit[1]));
+		}
+	}
+	p.removeCondition( "K000");
+	p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP;
+	m[slot] = p;									//	(past the 4-place cap on purpose: a story guest)
+	::rpgstat.discoverPlayer( pid);
+	this.crossGuests()[pid] <- true;
+	this.fitParty();
+	printf( "[RT] crossover: %S joins %S (road %S)\n", pid, lead ? lead.dataid : "-", this.pathWalked( pid) ? "walked" : "fresh");
+};
+::Rokugan.crossLeave <- function( pid){
+	local g = this.crossGuests();
+	if( !(pid in g)) return;
+	delete g[pid];
+	local p = ::rpgstat.playermap[pid], m = ::rpgstat.members, i = m.indexOf( p);
+	if( i >= 0) m[i] = null;
+	if( !this.pathWalked( pid)) this.freshPlayer( pid, this.FKIT[pid] ? clone this.FKIT[pid] : null);
+	this.fitParty();
+	printf( "[RT] crossover: %S leaves\n", pid);
+};
+::Rokugan.crossLeaveAll <- function(){
+	foreach( pid, _ in clone this.crossGuests()) this.crossLeave( pid);
+};
+// Restore the temporary battle bag before paying challenge prizes.
+::Rokugan.arenaSnapshot <- function( stat){
+	if( stat.etc["arenaInventory"]) throw "Arena inventory snapshot already exists";
+	local bag = { items = stat.items, keyitems = stat.keyitems, weapons = stat.weapons,
+		armors = stat.armors, money = stat.money };
+	stat.etc.arenaInventory <- ObjectInput.decode( ObjectOutput.encode( bag));
+};
+::Rokugan.arenaRestore <- function( stat){
+	local bag = stat.etc["arenaInventory"];
+	if( !bag) throw "Arena inventory snapshot is missing";
+	stat.items = bag.items;
+	stat.keyitems = bag.keyitems;
+	stat.weapons = bag.weapons;
+	stat.armors = bag.armors;
+	stat.money = bag.money;
+	delete stat.etc.arenaInventory;
+};
+::Rokugan.arenaBegin <- function( gids){
+	local stat = ::rpgstat;
+	if( stat.etc["arenaRun"] || stat.etc["arenaInventory"]) throw "Arena challenge already in progress";
+	local groups = ::conf.map["M001"].encount;
+	foreach( gid in gids){
+		if( !groups.find( @( g) g.gid == gid)) throw "Arena encounter missing: %d" % gid;
+	}
+	local flags = ObjectInput.decode( ObjectOutput.encode( stat.gvarmap));
+	this.arenaSnapshot( stat);
+	stat.etc.arenaRun <- { active = true, won = 0, flags = flags, lvupheal = ::conf.setting.lvupheal };
+	::conf.setting.lvupheal = false;
+};
+::Rokugan.arenaActive <- function(){
+	local run = ::rpgstat.etc["arenaRun"];
+	return run && run.active;
+};
+::Rokugan.arenaWon <- function(){
+	local run = ::rpgstat.etc["arenaRun"];
+	if( !run || !run.active) throw "Arena challenge is not active";
+	run.won++;
+};
+::Rokugan.arenaStop <- function(){
+	local run = ::rpgstat.etc["arenaRun"];
+	if( !run) throw "Arena challenge is not active";
+	run.active = false;
+};
+::Rokugan.arenaLastResult <- "";
+::Rokugan.arenaReport <- function( _ = null){ return this.arenaLastResult; };
+::Rokugan.arenaFinish <- function(){
+	local stat = ::rpgstat, run = stat.etc["arenaRun"];
+	if( !run) throw "Arena challenge is not active";
+	if( !stat.etc["arenaInventory"]) throw "Arena inventory snapshot is missing";
+	local won = run.won, prize = won * 500 + 25 * won * (won + 1);
+	stat.gvarmap = run.flags;
+	::conf.setting.lvupheal = run.lvupheal;
+	this.arenaRestore( stat);
+	delete stat.etc.arenaRun;
+	local before = stat.money;
+	stat.addPointID( "N000", prize);
+	this.arenaLastResult = "Supplies restored. %d victories; %d zeni awarded%S." %
+		(won, stat.money - before, stat.money - before < prize ? " (purse limit reached)" : "");
+	printf( "[RT] arena finished: %d wins, %d zeni\n", won, stat.money - before);
+};
+// An interrupted challenge resumes on the field rather than inside its event runner.
+::RPGMain._rt_arena_loadGame <- ::RPGMain.loadGame;
+::RPGMain.loadGame <- function( slot, loadfn = null){
+	return this._rt_arena_loadGame( slot, @(){
+		if( ::rpgstat.etc["arenaRun"]){
+			::Rokugan.arenaFinish();
+			printf( "[RT] recovered interrupted arena challenge\n");
+		}else if( ::rpgstat.etc["arenaInventory"]){
+			::Rokugan.arenaRestore( ::rpgstat);
+			printf( "[RT] recovered interrupted arena inventory\n");
+		}
+		if( loadfn) loadfn();
+	});
+};
+//	Whose road this is (2026-11-28). G1662 = the walking traveler's number (100-107). The co-owned chapters ask "whose
+//	view?" with G585 (Haruki: Lion Ch1 = Phoenix Ch1) and G967 (Tamotsu: Unicorn Ch2 = Scorpion Ch3); those used to be
+//	set once at a road's start and never cleared, so after Haruki's road the Lion's view of the shared maps was gone
+//	for good (and the tribunal softlocked). Now they follow the road being walked.
+::Rokugan.roadOwner <- function( pid){
+	::rpgvar["G1662"] = int( pid.slice( 1));
+	::rpgvar["G585"] = pid == "P104";
+	::rpgvar["G967"] = pid == "P106";
+};
+::Rokugan.roadOwnerCheck <- function(){						//	a save from before G1662: the traveler who leads
+	if( ::rpgvar["G1662"] || ::rpgvar["G1363"] || !::rpgstat) return;
+	local g = this.crossGuests();
+	local p = ::rpgstat.members.find( @( v) v && this.TRAVELERS.indexOf( v.dataid) >= 0 && !(v.dataid in g));
+	if( p) this.roadOwner( p.dataid);
+};
+//	Honor is each traveler's own (user 2026-11-28; it was one G060 for all eight). The lead's Honor lives in G060 while
+//	they walk; the others' wait in rpgstat.etc.honor. The finale keeps the last lead's.
+::Rokugan.honorSwap <- function( previous, next){
+	local meta = ::rpgstat.etc;
+	if( !meta["honor"]) meta.honor <- {};
+	local h = meta.honor;
+	if( previous == next) return;
+	if( previous) h[previous] <- ::rpgvar["G060"] || 0;
+	::rpgvar["G060"] = (next in h) ? h[next] : 0;
+};
 //	The chosen traveler walks alone. Completed travelers keep their own saved progression.
 // Only a guest added by this trial is eligible for automatic removal.
 ::Rokugan.trialGuestJoin <- function(){
@@ -1347,8 +1505,10 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 ::Rokugan.pathBegin <- function( pid){
 	local p = ::rpgstat.playermap[pid];
 	if( !p) return;
+	this.crossLeaveAll();								//	a crossover guest never walks into the next road
 	this.trialGuestLeave();
 	local previous = ::rpgstat.members.find( @( v) v && this.TRAVELERS.contains( v.dataid));
+	this.honorSwap( previous ? previous.dataid : null, pid);
 	this.resetRoadCompanions();
 	this.switchRoadBag( previous ? previous.dataid : null, pid);
 	for( local i = 0; i < length( ::rpgstat.members); i++) ::rpgstat.members[i] = i == 0 ? p : null;
@@ -1359,6 +1519,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	::rpgvar["G1230"] = false;						//	this road's end-marker objective shows again
 	::rpgvar["G1227"] = 0;							//	the Story box: this road's objectives, not the last one's
 	::rpgvar["G1363"] = false;						//	RokuganParty: 4 places on a traveler's own road
+	this.roadOwner( pid);
 	try{ ::rpgstage.changePlayer3D( ::rpgstage.stat.statmap.playermodel); }catch( ex){ printexception( ex); }
 	printf( "[RT] road begins: %S (%d of 8 walked)\n", pid, this.pathsWalked());
 };
@@ -1375,7 +1536,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 };
 ::RPGStage._rt_launch_route <- ::RPGStage.launch;
 ::RPGStage.launch <- function( opt = null){
-	try{ ::Rokugan.routeFlags(); }catch( ex){ printexception( ex); }
+	try{ ::Rokugan.roadOwnerCheck(); ::Rokugan.routeFlags(); }catch( ex){ printexception( ex); }
 	return this._rt_launch_route( opt);
 };
 //	Odd jobs (user 2026-11-14: "give the ronin a bunch of fetch quests in the first city to gain some exp and levels
@@ -1574,6 +1735,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	// Keep the crew aboard the junk when returning from a battle.
 	local smid = st["mapid"];
 	if( smid && (smid in ::Rokugan.SEA_MAPS) && length( mem) > 1) mem = [mem[0]];
+	if( smid == "M653" && length( mem) > 1) mem = [mem[0]];		//	the Council court: everyone stands in their place
 
 	// The 3D palanquin and its rear bearer occupy the first regular party slots on M201.
 	local escortEvent = smid == "M201" ? st.getEvent( 5) : null;

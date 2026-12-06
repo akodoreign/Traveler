@@ -1,0 +1,52 @@
+// Run on a field map; use a separate engine profile from the Squirrels.
+if( ::rpgstage["battle"]){
+	local count = 0;
+	foreach( enemy in ::rpgstage.battle.enemies){
+		local actor = ::rpgstage.battle.getChara3D( enemy);
+		if( !actor || actor.nativeKey != enemy.data.mdlid || !actor.nativeFace || !actor.nativeOutfit)
+			throw Exception( "Battle fell back from a regenerated human: " .. enemy.data.mdlid);
+		count++;
+	}
+	if( count != 4) throw Exception( "Unexpected visual battle fixture");
+	printf( "[HUMAN APPEARANCE] four regenerated boss and encounter models active in daylight battle\n");
+	return;
+}
+local humans = decodeJSON( ::getResource( "/resource/native_human/index.json").loadData());
+local foes = decodeJSON( ::getResource( "/resource/native_foe/index.json").loadData());
+local enemies = decodeJSON( FileRef( "project/data/enemy.json").load().asText());
+local tailoring = decodeJSON( ::getResource( "/resource/native_tailoring/index.json").loadData());
+local seen = {}, entries = 0, models = 0;
+foreach( id, enemy in enemies){
+	local key = enemy["mdlid"];
+	if( !key || !foes[key] || !foes[key]["human"]) continue;
+	entries++;
+	if( seen[key]) continue;
+	seen[key] <- true;
+	local actor = ::Rokugan.createNativeFoe( enemy);
+	if( !actor || actor.nativeKey != key || !actor.nativeBodyTemplate ||
+		length( actor.nativeBody.bones) != 50 || !actor.nativeFace || !actor.nativeOutfit ||
+		!actor.nativeBody.motion || !actor.b3body || actor.nativeTailoring == "A100")
+		throw Exception( "Incomplete regenerated human opponent: " .. key);
+	if( !actor.anime2( #{id="fight"}) || !length( actor.nativeFace.getMaterials()))
+		throw Exception( "Human face or combat animation failed: " .. key);
+	if( humans[key]["hat"] && ClientConfig.showHeadwear() && !actor.nativeHead)
+		throw Exception( "Missing separate headwear: " .. key);
+	if( humans[key]["mask"] && !actor.nativeMask)
+		throw Exception( "Missing separate mask: " .. key);
+	models++;
+}
+foreach( key, record in tailoring.defaults){
+	if( record.mesh == "A100") throw Exception( "A100 NPC default remains: " .. key);
+}
+printf( "[HUMAN APPEARANCE] %d encounters across %d human models loaded; separate faces, gear, motion and collision intact; no A100 NPC defaults\n", entries, models);
+local leader = ::rpgstage.player3d.rpgobj;
+local slot = leader.getEquipableSlot( "A100"), previous = leader.equips[slot];
+leader.setEquip( slot, RPGObject.create( "A100"));
+local equipped = RPG3DObject.create3DObject( { mdlid=leader.data.mdlid, rt_wearer=leader });
+leader.setEquip( slot, previous);
+if( equipped.nativeTailoring != "A100") throw Exception( "Player cannot wear A100");
+printf( "[HUMAN APPEARANCE] equipped player A100 remains available\n");
+::RPGMain.enterBattle( { mapid="M811", escape=true, enemies=[
+	{ id="E328", x=-0.5, z=0.5 }, { id="E553", x=1.5, z=-0.4 },
+	{ id="E326", x=-1.1, z=1.1 }, { id="E438", x=-2.2, z=-0.9 }
+] });

@@ -47,7 +47,7 @@
 };
 
 //	the goal: [map, x, z] or null
-::Rokugan.mkGoal <- function( cur, road){
+::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
 	local tid = int( ::rpgvar["G1244"] || 0);
 	if( ::rpgvar["G1801"] && tid >= 11 && tid <= 15){
 		local goal = null;
@@ -70,13 +70,13 @@
 		}
 		if( goal && goal[0] in road.dist) return goal;
 	}
-	if( tid > 0 && ("JOURNAL_QUESTS" in ::Rokugan) && (tid in this.MK_QUEST)){
+	if( !storyOnly && tid > 0 && ("JOURNAL_QUESTS" in ::Rokugan) && (tid in this.MK_QUEST)){
 		local q = this.JOURNAL_QUESTS.filter( @( v) v.id == tid);
 		local t = this.MK_QUEST[tid];
 		if( length( q)){
 			q = q[0];
 			if( !::rpgvar[q.done]){
-				local ix = (::rpgvar[q.taken] && !::rpgvar[q.hunted]) ? 3 : 0;
+				local ix = this.journalQuestTargetIndex( q);
 				if( t[ix] in road.dist) return [t[ix], t[ix+1], t[ix+2]];
 			}
 		}

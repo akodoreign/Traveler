@@ -1,0 +1,150 @@
+//	Runtime cutout rig (Rokugan Traveler).
+//	A character with /resource/rig/<sheet>.json is drawn from its pixel-art parts instead of its baked
+//	sprite sheet: every part is its own quad, posed from the 3-D skeleton solved by tools/rig_runtime.py.
+//	The engine's animation clock still picks the clip; between solved poses the parts interpolate
+//	(rotation, stretch and joint position), so motion is continuous rather than frame-swapped.
+//	The sheet stays loaded for picking and as the fallback. -rtnorig disables the rig for comparison.
+
+::RPG3DPicture.rig <- null;			//	table : decoded rig data
+::RPG3DPicture.rigparts <- null;	//	PolygonMesh[] : one unit quad per atlas part
+::RPG3DPicture.rigdraw <- null;		//	[[PolygonMesh, Matrix]] : this frame's parts, back to front
+::RPG3DPicture.rign <- 0;
+
+::Rokugan.rigcache <- {};
+::Rokugan.rigoff <- ::arguments.indexOf( "-rtnorig") >= 0;
+::Rokugan.rigFor <- function( pic3d){
+	local name = pic3d.substring( pic3d.lastIndexOf( "/") + 1);
+	name = name.substring( 0, name.lastIndexOf( "."));
+	local path = "/resource/rig/" .. name .. ".json";
+	if( path in this.rigcache) return this.rigcache[path];
+	local rig = null;
+	try{
+		if( ::getResource( path)){
+			rig = ::getResourceContent( path);
+			if( typeof( rig) != typeof( {})) rig = decodeJSON( rig);
+			local r = ::getResource( rig.atlas), img = r.getContent();
+			if( !r.userdata){
+				img.premultAlpha();
+				local tex = Texture();
+				tex.load( img, 0);
+				r.userdata = tex;
+			}
+			rig.tex <- r.userdata;
+			rig.res <- r;					//	keeps the atlas resource (and its texture) alive
+		}
+	}catch( ex){ printexception( ex); rig = null; }
+	this.rigcache[path] <- rig;
+	return rig;
+};
+
+::RPG3DPicture._rt_rig_setPicture <- ::RPG3DPicture.setPicture;
+::RPG3DPicture.setPicture <- function( pc){
+	this._rt_rig_setPicture( pc);
+	this.rig = null;
+	if( ::Rokugan.rigoff) return;
+	try{
+		local d = ::Rokugan.rigFor( pc.pic3d);
+		if( d) this.rigSetup( d);
+	}catch( ex){ printexception( ex); this.rig = null; }
+};
+
+::RPG3DPicture.rigSetup <- function( d){
+	local base = this.mesh.face[0].m, tex = d.tex, aw = d.size[0] * 1.0, ah = d.size[1] * 1.0;
+	local parts = [];
+	foreach( p in d.parts){
+		local pm = PrimitiveMeshes.createPlane( 0.5, -0.5, false);
+		local m = pm.face[0].m = clone base;
+		m.tex0 = tex;
+		m.uvmat = Matrix();
+		m.uvmat.set( p[3]/aw,0,0,0, 0,p[4]/ah,0,0, 0,0,1,0, p[1]/aw,p[2]/ah,0,1);
+		m.miscmat0 = Matrix();
+		parts.append( pm);
+	}
+	this.rigparts = parts;
+	this.rigdraw = [];
+	this.rign = 0;
+	this.rig = d;
+};
+
+//	A pose sample: frames[sheet frame][sub-step].
+::RPG3DPicture.rigSample <- function( s){
+	local st = this.rig.steps, f = this.rig.frames;
+	local fi = Math.max( 0, Math.min( length( f) - 1, s / st));
+	return f[fi][s % st];
+};
+
+::RPG3DPicture.rigPose <- function(){
+	local rig = this.rig, al = this.animlayers ? this.animlayers.layers[0] : null;
+	local st = rig.steps, s = (al ? al["frametime"] : 0) * 1.0 * st;
+	local a = int( Math.floor( s)), w = s - a, b = a + 1;
+	local clip = (al && this.animemap) ? this.animemap[al["id"]] : null;
+	if( clip){
+		local en = clip["en"] ?? clip.st, lo = Math.min( clip.st, en), hi = Math.max( clip.st, en);
+		if( b >= hi * st) b = clip["loop"] ? lo * st : a;
+	}
+	local A = this.rigSample( a), B = this.rigSample( b);
+	local near = w < 0.5 ? A : B, far = w < 0.5 ? B : A, u = w < 0.5 ? w : 1.0 - w;
+	local bymap = {};
+	foreach( it in far) bymap[it[0]] <- it;
+	//	the picture plane: cell pixels -> local units, exactly like the sheet's quad
+	local W = rig.cell[0] * 1.0, H = rig.cell[1] * 1.0, pc = this.pic;
+	local flip = pc["flipx"] ? -1.0 : 1.0;
+	local pw = W / ::RPG3DPicture.BASERESO * pc.scale, ph = H / ::RPG3DPicture.BASERESO * pc.scale;
+	local kx = flip * pw / W, ky = -ph / H, k0x = kx * 0.5 - flip * pw * 0.5, k0y = ky * 0.5 + ph * 0.5;
+	local aw = rig.size[0] * 1.0, ah = rig.size[1] * 1.0, sel = this.selbits ? 1 : 0;
+	local parts = rig.parts, draw = this.rigdraw, i = 0;
+	foreach( it in near){
+		local o = bymap[it[0]] ?? it;
+		local th = it[2], dth = o[2] - th;
+		while( dth > Math.PI) dth -= Math.PI2;
+		while( dth < -Math.PI) dth += Math.PI2;
+		th += dth * u;
+		local sa = it[3] + (o[3] - it[3]) * u, sb = it[4] + (o[4] - it[4]) * u, sc = it[5] + (o[5] - it[5]) * u;
+		local atx = it[7] + (o[7] - it[7]) * u, aty = it[8] + (o[8] - it[8]) * u;
+		local c = Math.cos( th), sn = Math.sin( th), fx = it[6] ? -1.0 : 1.0;
+		//	M = R(th) * S * diag(fx, 1): atlas texels -> cell pixels
+		local m00 = (c * sa - sn * sb) * fx, m01 = c * sb - sn * sc, m10 = (sn * sa + c * sb) * fx, m11 = sn * sb + c * sc;
+		local p = parts[it[1]], w0 = p[3] * 1.0, h0 = p[4] * 1.0;
+		local tx = w0 * 0.5 - 0.5 - p[5], ty = h0 * 0.5 - 0.5 - p[6];
+		local cx = m00 * tx + m01 * ty + atx, cy = m10 * tx + m11 * ty + aty;
+		if( i >= length( draw)) draw.append( [null, Matrix()]);
+		local e = draw[i], pm = this.rigparts[it[1]];
+		e[0] = pm;
+		//	row-vector matrix: the unit quad's x/y axes, its translation; later (nearer) parts step toward the camera
+		e[1].set( kx * m00 * w0, ky * m10 * w0, 0, 0,
+			-kx * m01 * h0, -ky * m11 * h0, 0, 0,
+			0, 0, 1, 0,
+			kx * cx + k0x, ky * cy + k0y, ::Rokugan.rigdz * i, 1);
+		pm.face[0].m.miscmat0.set( sel, 0, 1, 1, this.fxtype, this.fxw, 0, 0,
+			1.0/aw, 1.0/ah, aw, ah, 1.0/aw, 1.0/ah, 0, 0);
+		i++;
+	}
+	this.rign = i;
+};
+::Rokugan.rigdz <- -0.002;
+
+::RPG3DPicture._rt_rig_update <- ::RPG3DPicture.update;
+::RPG3DPicture.update <- function( dt, pmatdirty=true){
+	local r = this._rt_rig_update( dt, pmatdirty);
+	if( this.rig){
+		try{ this.rigPose(); }catch( ex){ printexception( ex); this.rig = null; }
+	}
+	return r;
+};
+
+::Rokugan.rigm <- Matrix();
+::RPG3DPicture.render <- function( cam, visiblemask){
+	if( !this.rig){
+		if( this.mesh){
+			skSetMatrix( SK_WORLD, this.gmat);
+			this.mesh.render( visiblemask);
+		}
+		return;
+	}
+	local m = ::Rokugan.rigm, draw = this.rigdraw, gm = this.gmat;
+	for( local i = 0;i < this.rign;i ++){
+		local e = draw[i];
+		skSetMatrix( SK_WORLD, m.integrate( gm, e[1]));
+		e[0].render( visiblemask);
+	}
+};

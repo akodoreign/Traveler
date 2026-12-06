@@ -11,6 +11,7 @@ from build_hoshi_stall import box
 from export_coast import Geometry, STAGE, export, voxel_asset
 from prepare_coast import periodic
 from voxelize_coast import convert_prop, save
+from ambient_buildings import render_finish
 
 HERE=Path(__file__).resolve().parent
 TEX=STAGE/"tex"
@@ -33,7 +34,6 @@ def materials():
         ("hoshi_tatami","tea_tatami",(138,131,79),.73),
         ("hoshi_tatami","tea_hem",(51,67,61),.41),
         ("hoshi_tatami","tea_cushion",(95,45,43),.48),
-        ("hoshi_paper_lantern","tea_shoji",(202,189,155),.34),
         ("town_door_cedar","tea_rail",(72,45,30),.61),
         ("town_door_iron","tea_lacquer",(43,31,29),.49),
         ("furnace_ash","tea_coal",(32,25,25),.77),
@@ -44,6 +44,7 @@ def materials():
         detail=np.clip((value-np.median(value))/max(1.,np.ptp(np.percentile(value,[9,92]))),-.63,.63)
         rgb=np.asarray(tint)*(1.+detail[...,None]*contrast)
         Image.fromarray(np.uint8(rgb.clip(0,255))).save(TEX/f"{name}.png")
+    render_finish("paper_plain", (512, 512)).save(TEX/"tea_shoji.png")
     scroll=Image.open(HERE/"surface_sources/hoshi_tea_scroll.png").convert("RGB")
     ImageOps.fit(scroll,(360,680)).save(TEX/"tea_scroll.png")
 

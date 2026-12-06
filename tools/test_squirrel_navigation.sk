@@ -1,0 +1,27 @@
+// Run with -rtchase 0 and -rtbot evalf,../../tools/test_squirrel_navigation.sk.
+local wait = skGetTime();
+while( ::rpgstage && (::rpgstage.mainevent || ::rpgstage["battle"]) && skGetTime() - wait < 30000) sleep( 100);
+local w = ::Rokugan.botWhere();
+if( !w || w.ev || w.battle) throw Exception( "Navigation test needs a field player" );
+local at = [w.x / 2.0 + 100.0, w.z / 2.0], mp = w.map;
+local state = { since = skGetTime() - 60000, best = {} };
+state.best[mp] <- 0.0;
+if( !::Rokugan.chaseWatch( state, mp, at, 60000))
+	throw Exception( "Stalled navigation did not yield after one minute" );
+state.since = skGetTime() - 59000;
+if( ::Rokugan.chaseWatch( state, mp, at, 60000))
+	throw Exception( "Navigation yielded before one minute" );
+state.since = skGetTime() - 60000;
+state.best[mp] = 1000.0;
+if( ::Rokugan.chaseWatch( state, mp, at, 60000))
+	throw Exception( "Headway did not reset the stall clock" );
+
+local started = skGetTime();
+::Rokugan.chaseNavYield <- @() skGetTime() - started >= 600;
+::Rokugan.botGoto( w.x + 1000.0, w.z, 10000, 0.2);
+if( skGetTime() - started >= 3000)
+	throw Exception( "The active walk did not yield promptly" );
+foreach( key in ["up", "down", "left", "right"])
+	if( key in ::Rokugan.botkeys) throw Exception( "Movement key remained held after yield: " .. key );
+::Rokugan.chaseNavYield <- null;
+printf( "[SQUIRREL NAVIGATION TEST COMPLETE]\n" );

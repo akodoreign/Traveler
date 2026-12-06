@@ -27,6 +27,7 @@ KITSUKI MOMO: (to the party, quietly) I saved my lord from a snake. So he made m
 [UPGRADE *Perfect Recall* → 3 uses; also reveals the enemy's next action]
 
 ## 14. Kaiu Shino — Crab / Kaiu engineer
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skills:** *Barricade* (party guard, 1) · *Caltrops* (slow, 2) · **Banter:** Natsuko
 ### SS1 — "The Engineer in the Isles" · Dragon Ch1 (Mantis isles) · Lv 4+
 (A Crab engineer in plain, deliberately shapeless clothes, fixing a Mantis harbour crane: KAIU SHINO.)
@@ -48,6 +49,7 @@ KAIU SHINO: He's sent men. To bring me "home".
 [UPGRADE *Barricade* → 2 uses + reflects some damage]
 
 ## 15. Kitsu Reiko — Lion / Kitsu sodan-senzo
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skill:** *Ancestor's Voice* (buff/debuff, 2) · **Banter:** Shizue, Gendo
 ### SS1 — "The Rebel Medium" · Dragon Ch1 · Lv 4+
 (A spoiled young Kitsu medium with bells in her hair, bored on a diplomatic visit to the isles, and causing trouble.)
@@ -66,6 +68,7 @@ KITSU REIKO: (very quiet) They didn't say anything. I made it up. And now the re
 [UPGRADE *Ancestor's Voice* → 3 uses]
 
 ## 16. Kaito — Mantis / Mantis bushi (no family name)
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skill:** *Any Weapon* (copies the last weapon type used, 2) · **Banter:** Gendo, Sayo
 ### SS1 — "The Nameless Mantis" · Dragon Ch1 · Lv 4+
 (A wiry Mantis bushi with no family name, banned from the Storm Legion, fighting in the docks for coin.)
@@ -86,6 +89,7 @@ KAITO: (beat) And I never knew my mother either. I don't know who I am on either
 [UPGRADE *Any Weapon* → 3 uses]
 
 ## 17. Asahina Yoshiro — Crane / Asahina shugenja
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skill:** *Peace Ward* (party damage reduction, 2) · **Banter:** Rensei, Haruki
 ### SS1 — "The Ward-Maker" · Dragon Ch2 (Tortoise Island, before the portal) · Lv 20+
 (A quiet Asahina shugenja on Tortoise Island, carving protective wards for fishing boats.)

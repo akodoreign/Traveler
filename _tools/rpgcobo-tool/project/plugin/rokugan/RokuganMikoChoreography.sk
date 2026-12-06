@@ -7,6 +7,10 @@ local steps = stepFile ? decodeJSON( stepFile.loadData()) : {};
 local stepSounds = [NATIVE .. "natsuko_miko_step_0.wav", NATIVE .. "natsuko_miko_step_1.wav"];
 local tasselModule = dirname( callee().getSourceName()) .. "/RokuganMikoTassels.sk";
 if( ::getResource( tasselModule)) runsk( tasselModule);
+local sleeveModule = dirname( callee().getSourceName()) .. "/RokuganMikoSleeves.sk";
+if( ::getResource( sleeveModule)) runsk( sleeveModule);
+local tailModule = dirname( callee().getSourceName()) .. "/RokuganMikoTails.sk";
+if( ::getResource( tailModule)) runsk( tailModule);
 local scores = [
 	{ name = "easy", lengthMs = 78621.0, lastFrame = 4718.0,
 		traces = [850, 12420, 20450, 30550, 43450, 64140, 76000, 78080] },
@@ -80,6 +84,8 @@ local MikoPoseUpdate = class extends SK3DObject
 		active.prop.setVisible( false);
 		active.prop.kill();
 	}
+	if( active.sleeves) ::Rokugan.mikoSleeveRelease( active.sleeves);
+	if( active.looseTails) ::Rokugan.mikoLooseTailRelease( active.looseTails);
 	if( active.tassels){
 		::Rokugan.mikoTasselRelease( active.tassels);
 		printf( "[RT] miko tassels released; visible=%d alive=%d\n", active.tassels.node.visible ? 1 : 0, active.tassels.node.alive ? 1 : 0);
@@ -114,6 +120,8 @@ local beginPerformance = function( actor, score, songMs, now){
 		printexception( ex);
 	}
 	local tassels = ("mikoTasselCreate" in ::Rokugan) ? ::Rokugan.mikoTasselCreate( actor, score.name, score.lastFrame) : null;
+	local sleeves = ("mikoSleeveCreate" in ::Rokugan) ? ::Rokugan.mikoSleeveCreate( actor, score.name, score.lastFrame) : null;
+	local looseTails = ("mikoLooseTailCreate" in ::Rokugan) ? ::Rokugan.mikoLooseTailCreate( actor, score.name, score.lastFrame) : null;
 	local contacts = score.name == "easy" ? (steps.easy || []) : [];
 	printf( "[RT] miko choreography %S at %d fps; ribbon %S; cursor final-rig; %d foot contacts; child layer %S; tassels %S\n",
 		score.name, int( FPS), prop ? "ready" : "missing", length( contacts), previousBodyLayers ? "suspended" : "none", tassels ? "ready" : "none");
@@ -121,6 +129,7 @@ local beginPerformance = function( actor, score, songMs, now){
 		grip = prop ? prop.findBone( "ribbon_handle") : null, tip = prop ? prop.findBone( "ribbon_12") : null };
 	return { actor = actor, model = model, score = score, body = body, prop = prop, silk = silk, joints = joints, tassels = tassels,
 		previousBodyLayers = previousBodyLayers, driver = null, frame = 0.0,
+		sleeves = sleeves, looseTails = looseTails,
 		ms = songMs, clock = songMs, now = now, contacts = contacts, nextStep = 0, nextTrace = 0 };
 };
 
@@ -214,6 +223,8 @@ local applyFinalRigPose = function( active){
 		active.prop.animating = true;
 	}
 	if( active.tassels) ::Rokugan.mikoTasselPose( active.tassels, frame);
+	if( active.sleeves) ::Rokugan.mikoSleevePose( active.sleeves, frame);
+	if( active.looseTails) ::Rokugan.mikoLooseTailPose( active.looseTails, frame);
 	tracePose( active, frame);
 };
 

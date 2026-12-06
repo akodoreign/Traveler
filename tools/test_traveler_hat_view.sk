@@ -1,0 +1,27 @@
+// Review Rensei's equipped A160 against the approved bare head in a test profile.
+local stage = ::rpgstage, pos = stage.player3d.pos;
+stage.player3d.setVisible( false );
+stage.setCamerawork( { type=1, target=0, viewport=1.5, pos=(0,0.75,0), hpb=(0,0,0), fade=0 } );
+local p = ::rpgstat.playermap["P101"];
+local bodySlot = p.getEquipableSlot( "A100" ), oldBody = p.equips[bodySlot];
+local headSlot = p.getEquipableSlot( "A160" ), oldHead = p.equips[headSlot];
+p.setEquip( bodySlot, RPGObject.create( "A100" ) );
+foreach( row in [["bare", false], ["hat", true]] ){
+	p.setEquip( headSlot, row[1] ? RPGObject.create( "A160" ) : null );
+	local actor = RPG3DObject.create3DObject( { mdlid=p.data.mdlid, rt_wearer=p } );
+	if( !actor || !actor.nativeFace || (row[1] && !actor.nativeHead) )
+		throw Exception( "Rensei review actor failed to load" );
+	stage.scn.addObject( actor );
+	actor.pos( pos.x, pos.y, pos.z );
+	foreach( view in [["front", 3.141593], ["side", 1.570796]] ){
+		actor.setDir( view[1] );
+		sleep( 1000 );
+		::Rokugan.rtshot( "tmp/rt_shot/rensei_" .. row[0] .. "_" .. view[0] .. ".raw" );
+		sleep( 300 );
+	}
+	actor.kill();
+}
+p.setEquip( bodySlot, oldBody );
+p.setEquip( headSlot, oldHead );
+stage.player3d.setVisible( true );
+printf( "[TRAVELER HAT] captured\n" );

@@ -10,6 +10,7 @@ from PIL import Image
 from build_hoshi_stall import box
 from build_iuchi_tower import tint_texture
 from export_coast import Geometry, STAGE, export
+from ambient_buildings import render_finish
 
 
 HERE = Path(__file__).resolve().parent
@@ -47,19 +48,24 @@ MATERIALS = {name: (f"{name}.png", .94) for name in (*PALETTE, THATCH, WICKER)}
 
 def textures():
     for key, (scan, color, contrast) in PALETTE.items():
+        role = {TIMBER: "wood", PLANK: "wood", EARTH: "plaster",
+                STONE: "stone_granite", ALTAR: "wood"}.get(key)
+        if role:
+            render_finish(role, (512, 512)).save(STAGE / "tex" / f"{key}.png")
+            continue
         tint_texture(key, scan, color, contrast)
-    # Keep the straw and reed accents coherent when minified to gameplay size.
+    write_thatch(STAGE / "tex" / f"{THATCH}.png")
     y, x = np.mgrid[0:512, 0:512] / 512
-    bend = .005 * np.sin(tau * (2 * y + x))
-    grain = np.sin(tau * (74 * (x + bend))) + .58 * np.cos(tau * (53 * x - 3 * y))
-    bundles = np.sin(tau * 9 * (x + bend))
-    courses = np.power(.5 + .5 * np.cos(tau * 5 * (y + .004 * np.sin(tau * x))), 12)
-    straw = np.array([146., 111., 67.]) + (3.1 * grain + 3.0 * bundles - 7.0 * courses)[..., None]
-    Image.fromarray(np.clip(straw, 0, 255).astype(np.uint8)).save(STAGE / "tex" / f"{THATCH}.png")
     warp = np.sin(tau * 30 * x)
     cross = np.sin(tau * 40 * y)
     reed = np.array([157., 130., 93.]) + (3.0 * warp + 2.4 * cross + 2.2 * warp * cross)[..., None]
     Image.fromarray(np.clip(reed, 0, 255).astype(np.uint8)).save(STAGE / "tex" / f"{WICKER}.png")
+
+
+def write_thatch(destination):
+    source = HERE / "surface_sources" / "ambientcg_ThatchedRoof001A_1K_Color.jpg"
+    with Image.open(source) as image:
+        image.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(destination)
 
 
 def roof(geo, width, depth, eave, peak):

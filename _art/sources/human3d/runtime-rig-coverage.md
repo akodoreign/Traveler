@@ -4,6 +4,16 @@ The installed character roster contains 349 field and party actors and 102 human
 
 The combat data contains 762 named enemy entries with model IDs. Its 368 human enemy entries resolve through the 102 native human foe models. The other 394 resolve through 104 registered creature models. The 21 legacy model references outside the native catalog are the engine's explicitly unused combat entries. One other tutorial record has no model.
 
+## Encounter portrait refresh
+
+All 102 human battle appearances now use installed regenerated portrait geometry. Replaced the remaining 75 procedural head bindings, using the exact cast identity when available and compatible age, sex, clan and role matches otherwise. The explicit substitutions are in `tools/refresh_human_foes.py`; they do not imply that held cast portraits such as Miyako, Nagai, Kurosho or Nashiko have been individually regenerated. Matching body descriptors keep the exposed skin coherent. Six supernatural variants tint the shared source head and body together.
+
+Removed the old helmet-only head overrides. Existing helmet shells remain independently authored; EP419 has a portrait-only covered variant with 38 crown triangles tucked inside the existing shell, using the envelope calculation in `cave-foes/prepare_helmet_faces.py`. Hiding headwear restores the full Yoritomo-source hairstyle. Kisada's shade uses his installed portrait-fitted helmet and mask. Other registered weapons, proportions, masks and approved bespoke garments remain intact.
+
+Replaced all 52 A100 defaults: 17 side-cast NPCs and 35 human foes. Existing non-A100 defaults were not redistributed. NPC defaults cannot select A100 at runtime: the native loader logs and substitutes A127 if an old catalog restores it. Actual player equipment can still select A100. The outfit tool no longer retains a 10% A100 share or excludes companions' NPC defaults.
+
+Run `python -E tools/refresh_human_foes.py --check` and `python -E -m unittest discover -s tools -p test_human_appearance.py`. The live `tools/test_human_appearance.sk` fixture instantiated all 102 human models representing 368 combat records, checked separate heads, outfits, masks, helmets, motion and collision, and verified equipped player A100. Evaluate it from a field map, wait for M811 with the bot's `untilmap` command, and evaluate again to inspect the four-opponent daylight battle. Yosuke, the Crab Lord shade, Miyako and the gaijin musketeer passed that route. Combat records and creature registration were not changed; the active Squirrels profile was left running.
+
 ## Field actors and story variants
 
 The following event variants resolve through the field event loader in `RokuganLook.sk`. They reuse the actor's exact native body, head, proportions and outfit, with the standard field size adjustment. A separate gold question-mark picture replaces the original badge that was painted into the old sprite sheet. Event IDs, requirements, position, collision, dialogue, and the generated yellow and blue quest-marker states were retained.

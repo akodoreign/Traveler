@@ -10,6 +10,7 @@ from PIL import Image
 from build_hoshi_stall import box, shop_board
 from export_coast import Geometry, STAGE, export
 from prepare_coast import periodic
+from ambient_buildings import render_finish
 
 HERE=Path(__file__).resolve().parent
 TEX=STAGE/"tex"
@@ -33,16 +34,15 @@ MATERIALS=("","path","cliff","meadow",*TILE_SCAN)
 
 def scans():
     for name,(source,shade,_) in TILE_SCAN.items():
+        if name == "kaiu_shoji":
+            render_finish("shoji", (1024, 1024)).save(TEX/f"{name}.png")
+            continue
         im=Image.open(SCAN/f"{source}.png").convert("RGB")
         sample=periodic(im.crop((16,16,im.width-16,im.height-16)),1024)
         value=sample@np.array([.25,.6,.15])
         spread=max(np.percentile(value,90)-np.percentile(value,10),1)
         effect=np.clip((value-np.median(value))/spread,-.55,.55)
         colored=np.asarray(shade)[None,None,:]*(1+.77*effect[...,None])
-        if name=="kaiu_shoji":
-            for p in range(0,1024,256):
-                colored[:,p:p+19,:]*=.48
-                colored[p:p+17,:,:]*=.57
         Image.fromarray(np.uint8(np.clip(colored,0,255))).save(TEX/f"{name}.png")
 
 

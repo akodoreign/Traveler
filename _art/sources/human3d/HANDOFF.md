@@ -2,6 +2,8 @@
 
 ## User requirements
 
+For every Traveler character upgrade going forward, use authored native 4096×4096 texture sets and at least 50,000 exported triangles for each hero head variant and each complete outfit. Use the geometry to improve the silhouette, facial forms, fabric and deformation. Small accessories and decals use budgets appropriate to their size. Record native triangle counts and texture dimensions, then review the equipped character in daylight at rest and in motion. Return face dents, missing surfaces, and poor fit for rework.
+
 Replace every old model with fresh 3D generation. Use Hunyuan3D for the source geometry of people, heads, outfits, hats, masks, weapons, and other visible equipment. Reuse the game rig, attachment points, equipment rules, and item IDs to integrate the new assets. New variants may be fitted or dyed from newly generated source meshes.
 
 Generate exactly two anatomy bases, one male and one female. Use them to derive musculature, weight, chest volume, and stature. Fit the garments with the same controls, fit the separate head at the neck, and then scale the assembled actor. Keep hats, outfits, and weapons independently attachable. Use rounded anatomy and realistic fabric drape at a consistent level of detail.
@@ -14,7 +16,7 @@ Complete the human and equipment pass before the dedicated animation and Void cr
 
 ## Integrated through the current human pass
 
-- The two fresh anatomy meshes are installed on 349 people and 102 human foes. All eight traveling party members have separate, level portrait-derived heads. The cast reference catalogue maps existing busts to other people. Further cast and human foe head replacements remain in production.
+- The two fresh anatomy meshes are installed on 349 people and 102 human foes. All eight traveling party members have separate, level portrait-derived heads. All 102 human battle appearances now reference regenerated portrait geometry, using compatible shared identities where individual sculpts are unavailable. See `runtime-rig-coverage.md` and `tools/refresh_human_foes.py` for those matches and the player-only A100 policy. Individual cast portraits remain in production.
 - The 21 standard body clothing IDs and Rensei’s signature starter robe use freshly generated fabric or armor sculpts with clan dyes, normals and decals. Rensei’s waistband clearance was corrected above the obi and the sleeves now follow the cuffs. Default clothing bindings point to the fresh garment library for the cast and human foes. Six more named signature outfits have been fitted and installed.
 - All 12 Mitsue costume bodies, including reinforced variants, plus five hats, her shinobi mask and fox tail are installed from fresh source sculpts. The fits and source meshes are archived in the wardrobe folder. RPG-Cobo verified all 12 costume variants, bespoke decals, animated fitting, and exclusive equipment access.
 - The 19 standard hats, masks and cape designs are installed from fresh meshes. Weapons and remaining unique cast heads continue through the generation queue. The human and equipment pass is still in progress.
@@ -53,6 +55,10 @@ Complete the human and equipment pass before the dedicated animation and Void cr
 - Review new cast heads in front, three-quarter, and profile views. A generated bust may carry a patch of its old collar below the chin. Fit the head as one rigid piece, remove or retouch the unwanted collar, and sample the cheek albedo for the shared body's exposed neck and hands. Store successful fit measurements beside the source GLBs.
 - Weapon generation uses complete transparent silhouettes. Fit approved source geometry to the existing weapon and hand bones, and to the pelvis and sheathed bones where appropriate. Preserve the inventory IDs and battle motion banks. Keep the imported textures and source GLBs with the fit records.
 
+
+## Field NPC animation
+
+Eligible native human event actors use a separate idle-motion bank authored by `tools/blender/field_fidgets.py`. Generic gestures and body-specific belt or folding-fan gestures yield to scripted poses, movement, dialogue, and visibility changes. After an interrupted or completed gesture, the actor resumes its previous idle variant. These motions do not replace combat fidgets.
 
 ## Daylight combat animation
 
@@ -191,3 +197,14 @@ The named EP742 opponent now uses Gonta’s approved side_gonta body, portrait a
 ## Maho Puppet
 
 E235 uses the approved servant fit on EP429 in M150 and M815. The source appearance is the kitchen servant with adjusted skin tone and fitted headcloth. The actual field scene and group 14 fight verified the servant fit, casting, and separate troll. See [the native appearance proof](maho-puppet-stage/README.md).
+
+## 4K Traveler equipment pass
+
+Akodo Shizue P103 is installed starting at generation `v9faf4926f71bab0cb0af2245`. The package includes her 2K face and signature armor, fitted 50-joint body, the polished neck atlas, and nine wearer-specific headwear assemblies. Faces and bodies use the native standard material lighting across travelers and foes. Native 3840×2160 checks covered the front, profile and guard, with and without the Kabuto, and all nine headwear items. Motion checks for sleeves apply across the roster.
+
+Hiruma Natsuko is next, starting with A209 and her fitted A173 armor, body and hats. Shosuro Mitsue and all of her exclusive outfits are queued after Hiruma. Keep her earlier source and trial fit held until then. Retain the existing dance, reward, fit, and exclusivity rules.
+
+
+## Hiruma starter and wearer-specific headwear
+
+Hiruma P100's fuller athletic fit, 2K face and A173 Crab armor are installed. Both Hiruma and Shizue have nine fitted headwear routes. Hiruma’s A110 has its direct 2K albedo and matching Crab dye path. A143 and A172 on both travelers wrap as a continuous cloth mesh and share each traveler's bare head shape. Native tests covered all four bands from front, side and rear and verified the A110 diffuse texture on the helmet. Hiruma’s A209 Miko wardrobe is also installed in v45c89336e1a0a817fccc9735. The fitted white ceremonial top, fuller red hakama, independently articulated white sleeves and waist tails, and red and blue tassels meet the same athletic body. The white lining uses continuous material lighting. Native checks loaded both complete motion banks at sampled dance cues, showed the original separate staff, verified footsteps on Easy and silent steps on Hard, and checked equipment restore and unique reward rules. The targeted silk revision reduces sleeve contact and preserves both grip ends. Some contact remains, recorded in hiruma-miko-ceremonial/ribbon-receipt.json. Next is Shosuro Mitsue P105 and all her exclusive outfits.

@@ -38,7 +38,7 @@ FITS = {
                  mask="side_bayushiguard_portrait_charcoal_cloth"),
     "EP415": Fit("side_sergeant", "A112", "crab", "W103", "tetsubo", 1.20, 1.11, helmet_face=True),
     # Nearby maps in the same route branch.
-    "EP400": Fit("side_ff_boatman", "A100", "ronin", "W100", "katana", 1.04, 0.98),
+    "EP400": Fit("side_ff_boatman", "A127", "ronin", "W100", "katana", 1.04, 0.98),
     "EP401": Fit("side_ferryman", "A127", "peasant", "W114", "yumi", 1.09, 1.01),
     "EP402": Fit("side_yosuke", "A101", "ronin", "W161", "naginata", 1.13, 1.06),
     "EP409": Fit("side_soshiofficer", "A109", "scorpion", "W100", "katana", 1.10, 1.05),
@@ -47,7 +47,7 @@ FITS = {
                  mask="side_bayushiguard_portrait_charcoal_cloth"),
     "EP427": Fit("side_shiko", "A120", "scorpion", "W124", "tanto", 1.04, 1.00),
     "EP115": Fit("side_drunksailor", "A111", "peasant", "W121", "katana", 1.13, 1.00),
-    "EP2603": Fit("side_h_fisherman", "A100", "peasant", "W101", "yari", 1.01, 0.97),
+    "EP2603": Fit("side_h_fisherman", "A127", "peasant", "W101", "yari", 1.01, 0.97),
     "EP2611": Fit("side_yosuke", "A141", "ronin", "ep417_wako_nodachi", "nodachi", 1.19, 1.10),
     "EP2613": Fit("side_uyojimbo", "A101", "ronin", "W139", "katana", 1.08, 1.03),
     "EP2623": Fit("side_bayushiguard", "A127", "scorpion", "W139", "katana", 1.07, 1.03,

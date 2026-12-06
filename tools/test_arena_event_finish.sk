@@ -1,0 +1,7 @@
+if( ::rpgstat.etc["arenaRun"] || ::rpgstat.etc["arenaInventory"])
+	throw "ARENA EVENT FAIL: challenge still active";
+if( ::rpgstat.countItems( "I130", false) != ::rpgstat.etc.arenaEventCount)
+	throw "ARENA EVENT FAIL: consumables not restored";
+if( ::rpgstat.money != ::rpgstat.etc.arenaEventMoney + 1150)
+	throw "ARENA EVENT FAIL: consecutive prizes not awarded";
+printf( "[RT] ARENA EVENT PROBE PASS\n");

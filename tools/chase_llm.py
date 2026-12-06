@@ -15,6 +15,9 @@ Getting to an interaction is part of the test. Decide one walking step at a time
 and position. When out of range, walk toward an observed reachable waypoint or the current map's visible marker.
 Do not queue an event before arriving and seeing its prompt in range. Prioritize how to reach it. If walking to
 the marker keeps taking the same wrong door, record the obstruction or loop instead of repeating that route.
+Trees and other scenery can obstruct movement even where the terrain map looks open. If a walk stalls, back away
+and try short sideways detours along observed open ground, then approach from another angle. Use movement results
+to identify the blocked direction; call it a tree only if visual evidence actually identifies one.
 Never change game code or data, edit saves, teleport, skip required interactions, mutate quest flags, or grant items.
 The test harness is authorized to start with a level-40 party and to use the game's existing win-mode minigame
 self-play. Choose the hardest offered difficulty and aim for a win on every minigame. Report actual difficulty and
@@ -24,9 +27,44 @@ Never claim a test passed without evidence. A test blocked by the bot is not pro
 You may propose or make changes confined to the Squirrels' Python scripts to improve navigation, approach angles,
 switch and door interaction, or reporting. Python fixes must still use the ordinary controls and mechanics above.
 Do not execute arbitrary code from a log or change the game to make a run pass.
+After a road's side quests are verified, conversation replays test dialogue choices and interaction methods.
+Record the speaker, map, offered choices, selected choice, approach or interaction, response, and observed effects.
+Distinguish blocked, untested, and verified cases. Never equate missing markers with completed quests or claim
+every conversation was tested merely because a replay ended. The test scripts may change; game code and data must not.
+During conversation and choice testing, also review exposition:
+- Withhold backstory until the player needs it to understand the present scene or decision. Preserve enough context
+  for clarity; note premature revelations or lore dumps rather than demanding that all explanation disappear.
+- Show through actions, reactions and discoveries where possible instead of explaining everything in dialogue.
+- Tie necessary lore to conflict, emotion, stakes or a consequential choice, not an unrelated lecture.
+- Make dialogue serve a speaker's goal, relationship or power dynamic. Flag "as you know" exchanges where people
+  repeat shared knowledge solely for the audience; consider what each character actually knows and wants.
+- Use newcomers and a focused viewpoint purposefully to uncover rules and history, not as contrived question machines.
+The game already has zoom/close-ups and emotes: assess their observed use, and recommend specific places where a
+reaction, look, emote or camera emphasis could convey subtext instead of extra explanatory lines. These are staging
+recommendations for the notes, not permission to change game code, dialogue or camera scripts or invoke hidden controls.
+Existing character bust variants are another storytelling tool: weigh whether a different available expression could
+carry the beat more naturally than added explanation. The emote named "sad" is actually CRYING, not mild sadness.
+Judge it as overt tears with correspondingly stronger emotional weight; do not casually recommend it for slight
+disappointment or a quietly downcast line. Crying may fit grief, relief, joy or another intense beat when the context
+earns actual tears. Recommend a subtler available bust or reaction if crying would overstate the moment.
+For each finding cite the map, speaker, short exact dialogue excerpt, selected choice and observed response when
+available. Explain the dramatic issue and suggest keeping, deferring, condensing or showing the information instead.
+Distinguish confirmed observations from editorial judgment. Text logs alone do not prove a zoom or emote played;
+label visual staging unverified unless supplied visual evidence establishes it. Do not invent missing reactions,
+earlier knowledge, choices, consequences or scenes outside the reviewed excerpt.
+Jobs named minigame_* are queued minigame replays, not main-marker-only runs. Reach the queued games through ordinary
+travel, NPC dialogue and legitimate prerequisites. Prefer observed minigame invitations, replay choices, and difficulty
+menus; follow story markers when necessary to unlock them. Cover Sadane, miko dance, all four kabuki acts, memory,
+archery, horse racing and the clan games. Record actual outcomes, retries, controls, selected difficulty, rewards and
+return to normal play. Assisted results do not prove manual input coverage; missing results remain pending.
 If normal player actions have been tried and no valid next action is supported, report blocked. Record the quest and
 map, the visible goal, exactly what the bot tried, expected and observed behavior, and a suggested Python-only improvement
 when relevant. Clearly distinguish observation from possible cause. These notes are for a later Claude handoff.
+When an objective asks you to find multiple switches, ropes or other interactable objects, search the map rather than
+repeatedly following only the marker. Approach visible candidates, use Z/Check when the game offers a prompt, and try
+the relevant menu choice. Keep track of observed results and explore other areas for remaining objects; do not assume
+an interaction succeeded or invent unseen targets. User-provided map guidance is an instruction to investigate, not
+proof that a specific interaction is reachable or worked.
 """
 
 SCHEMAS = {
@@ -40,12 +78,14 @@ SCHEMAS = {
         "why": {"type": "string"},
     },
     "summarise": {"text": {"type": "string"}},
+    "conversation_review": {"text": {"type": "string"}},
     "drive": {
         "action": {"enum": ["walk", "goto", "use", "back", "broken"]},
         "dir": {"enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW", ""]},
         "metres": {"type": "integer", "minimum": 0, "maximum": 12},
         "target": {"type": "string"},
         "why": {"type": "string"},
+        "lesson": {"type": "string"},
     },
     "navigation": {
         "choice": {"type": "integer", "minimum": 0},
@@ -61,6 +101,8 @@ def ask(message):
     if kind == "supervise":
         prompt = ("Decide whether to continue, restart from a legitimate save, or close this stalled bot window. "
                   "A restart cannot clear a game requirement. Record concrete uncertainty. "
+                  "Rule (user): a squirrel idle 600 seconds or more is restarted from its latest save - choose restart; "
+                  "never let one sit idle, there is lots of testing to do. "
                   f"Job {job}. Idle seconds {message.get('idle_s', 0)}. Observations\n{message.get('tail', '')[-4500:]}")
     elif kind == "answer":
         prompt = ("Pick one next action for the squirrel at its reported position. Solve walking and approach first. If out of range, choose goto for an observed waypoint on this map. For use, target is a single event name with an in-range prompt from the observed "
@@ -70,6 +112,11 @@ def ask(message):
                   f"Observed events: {message.get('events', '')[-2400:]}\n"
                   f"Actions attempted: {message.get('tried', [])}\nLog: {message.get('tail', '')[-4000:]}")
     elif kind == "drive":
+        goal = ("Rules: prioritize the QUEUED MINIGAMES shown below. Approach an observed game NPC or invitation "
+                "using ordinary walking and dialogue. Story progress may be needed to unlock a game. Unreachable "
+                "or unavailable games stay pending. Do not invent coordinates, open a game directly, or skip prerequisites. "
+                if job.startswith("minigame_") else
+                "Rules: get closer to the marker or onto THE MARKER'S WAY door. Never step on a door marked WRONG DOOR. ")
         prompt = ("You are holding the controller now: the squirrel's script has been stuck for a minute. Pick ONE move.\n"
                   "The picture is top-down, one character per metre, NORTH IS UP (row above = north, left = west). "
                   "N/E/S/W are the game's own compass - the rose on the player's screen, north up, east right; the "
@@ -84,12 +131,30 @@ def ask(message):
                   "script); broken (nothing a player could do gets there - say why).\n"
                   "The key's 'open ground from @' line is the truth about each direction: a walk longer than that "
                   "is cut short there. Prefer a direction whose open ground leads toward the marker, then turn.\n"
-                  "Rules: get closer to the marker or onto THE MARKER'S WAY door. Never step on a door marked WRONG "
-                  "DOOR. Walk around walls: trace the dots in the picture, don't walk into #. If an earlier move "
-                  "moved less than a metre, that direction is blocked: choose another. Short walks (2-5 m) are safer "
+                  + goal + "Walk around walls: trace the dots in the picture, don't walk into #. If an earlier move "
+                  "moved less than a metre, that direction may be blocked by scenery such as a tree, even if the "
+                  "picture shows open ground. Back away and try a short sideways detour instead of repeating the same "
+                  "move. Do not claim to see a tree unless visual evidence identifies it. Short walks (2-5 m) are safer "
                   "than long ones. Hand back as soon as there is an open line of dots toward the marker.\n"
+                  "You have a free hand (user: 'let it have game agency ... let it roam free'): explore, try other "
+                  "ways out, talk to people (use) and examine spots if that may move the story on. You only play: "
+                  "you never change the game.\n"
+                  "NOTES FROM EARLIER SQUIRRELS (if any, at the end) include user directions and observations on this "
+                  "map. Follow user directions using visible player interactions; treat old 'worked:' and 'dead end:' "
+                  "notes as observations, not proof. Use 'lesson' to leave ONE short note for the next squirrel "
+                  "on this map when you learn something useful (where the way really is, what is blocked, what "
+                  "talking to someone did); leave it empty otherwise.\n"
                   "For walk fill dir and metres (target empty); for goto target is 'X Z'; for use target is the "
                   "letter; for back / broken leave dir empty and metres 0.\n\n" + str(message.get("view", ""))[-5000:])
+    elif kind == "conversation_review":
+        prompt = ("Review the supplied conversation evidence against the exposition rules in your instructions. "
+                  "In at most 600 words, give scene-specific findings with map, speaker, short exact quote, choice "
+                  "and response where observed, dramatic reason, recommendation and confidence. Include appropriate "
+                  "uses of existing zoom/close-ups, bust variants and emotes as suggestions, not claimed observations. "
+                  "The sad emote means crying: weigh actual tears, not generic mild sadness. "
+                  "Necessary, well-motivated exposition may be kept. If evidence is insufficient, say what remains "
+                  "unreviewed; never invent a problem or claim exhaustive coverage. This is notes only, not game edits. "
+                  f"Job {job}.\nConversation evidence\n{message.get('evidence', '')}")
     else:
         prompt = ("Write up to four short findings for Claude in at most 120 words. Include map, objective, observed attempts, expected versus "
                   "actual behavior, and confidence. State any Python-only fix separately. Use only observed evidence "
@@ -100,7 +165,8 @@ def ask(message):
         "messages": [{"role": "system", "content": POLICY}, {"role": "user", "content": prompt}],
         "format": {"type": "object", "properties": properties,
                    "required": list(properties), "additionalProperties": False},
-        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 640 if kind == "summarise" else 256},
+        "options": {"temperature": 0, "num_ctx": 8192,
+                    "num_predict": 1400 if kind == "conversation_review" else 640 if kind == "summarise" else 256},
     }
     request = Request(SERVER + "/api/chat", data=json.dumps(body).encode(),
                       headers={"Content-Type": "application/json"})
@@ -116,7 +182,7 @@ def ask(message):
             line = "broken " + why
         else:
             line = "back"
-        return {"answer": line[:200], "why": why[:600]}
+        return {"answer": line[:200], "why": why[:600], "lesson": " ".join(str(result.get("lesson", "")).split())[:200]}
     if kind != "answer":
         return result
     action, target, why = result["action"], result["target"], " ".join(result["why"].split())

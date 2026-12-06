@@ -67,7 +67,30 @@ runsk( srcdir .. "/RokuganCostumes.sk");
 	if( only && only != data["rt_clan"]) return -1;
 	local slot = _rt_eqslot( itemid);
 	if( dataid == "P105" && ::Rokugan.isAdventureMask(itemid)) return slot < 0 ? slot : 2;
+	if( slot == 1 && (::conf.type.eqslot[4].eqtypebits & (1 << item.eqtype))){
+		if( !equips[4] ) return 4;
+		if( !equips[1] ) return 1;
+		return 4;
+	}
 	return slot;
+};
+
+::Rokugan.migrateShieldSlots <- function(){
+	foreach( id, p in ::rpgstat.playermap){
+		if( !p || !p.equips || length( p.equips) <= 1 ) continue;
+		local item = p.equips[1];
+		if( !item || !::isShield( item.data.eqtype)) continue;
+		::rpgstat.addItem( item );
+		p.setEquip( 1, null );
+		printf( "[RT] Returned old shield to inventory for %S\n", id );
+	}
+};
+::RPGMain._rt_load_accessories <- ::RPGMain.loadGame;
+::RPGMain.loadGame <- function( slot, loadfn=null){
+	return this._rt_load_accessories( slot, function(){
+		::Rokugan.migrateShieldSlots();
+		if( loadfn ) loadfn();
+	});
 };
 
 //	The enemy_pic id for a player object (RPGPlayer), or null to keep the database model.
@@ -261,7 +284,8 @@ local isFieldNpc = function( actor, data){	//	("local function" does not compile
 			actor = replacement;
 		}
 	}
-	actor.setFieldNpcScale( FIELD_NPC_SCALE);
+	//	(2026-11-24) an event's own size, rt_scale (the Lion castles' young Ayame: 0.85)
+	actor.setFieldNpcScale( FIELD_NPC_SCALE * (data["rt_scale"] ? data.rt_scale : 1.0));
 	if( actor["enableFieldFidgets"] ) actor.enableFieldFidgets();
 	if( storyLook && actor["nativeBodyTemplate"] && ::getResource( sideStoryBadgePath))
 		addSideStoryBadge( actor);

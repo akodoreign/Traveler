@@ -48,6 +48,7 @@ AKODO RIN: (to the traveler, quietly) My name is Rin. Just Rin. (beat) I'd like 
 ---
 
 ## 2. Bayushi Hideki — Scorpion / Bayushi bushi
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skills:** *Pincers and Tail* (lower enemy evasion, 2) · *Strike at the Tail* (disarm, 1)
 **Banter with:** Mitsue, Tamotsu
 
@@ -85,6 +86,7 @@ BAYUSHI HIDEKI: (to Saran, or to the traveler) I'm finding I'm a terrible Scorpi
 ---
 
 ## 3. Iuchi Saran — Unicorn / Iuchi shugenja
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skills:** *Path to Inner Peace* (heal, 3) · *Rolling River* (water AoE, 1)
 **Banter with:** Tamotsu, Haruki
 
@@ -110,6 +112,7 @@ IUCHI SARAN: (sitting down hard in the ruins) …I have a *brother*?
 ---
 
 ## 4. Doji Chiyo — Crane / Doji courtier
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skills:** *Test of Honor* (cancel an enemy action, 1) · *Whisper from the Soul* (debuff, 2)
 **Banter with:** Rensei, Mitsue
 
@@ -141,6 +144,7 @@ DOJI CHIYO: Tell her that plain women don't need to be *owed*. We just take what
 ---
 
 ## 5. Mirumoto Daigo — Dragon / Agasha shugenja (prankster scientist)
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skills:** *Firecracker* (fire, random targets, 2) · *Katana of Fire* (buff, 1)
 **Banter with:** Gendo, Haruki
 
@@ -165,6 +169,7 @@ MIRUMOTO DAIGO: (quietly, for once) His hands. That was me. My firework. He's ne
 ---
 
 ## 6. Shiba Toshiro — Phoenix / Shiba bushi
+> **Status (2026-11-28): future work, not built.** These side stories are designed but have no events in the game yet. The user deferred these guest side stories in the conversation-gap pass. Sayo's "The Tiger in the Blood" and Gendo's Akuro story ("The Ink Runs Forward") were described as built, but their playable events have not been verified in the current maps.
 **Skills:** *Spear Wall* (2) · *One With Nothing* (give an ally an extra action, 1)
 **Banter with:** Haruki, Natsuko
 

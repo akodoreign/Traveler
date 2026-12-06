@@ -1,0 +1,31 @@
+// Native isolated-profile probe, executed by the test bot with Phoenix as the lead.
+local check = function( ok, what){
+	if( !ok) throw "CROSSOVER FAIL: " + what;
+};
+local r = ::Rokugan;
+local pid = "P102";
+local lead = ::rpgstat.members[0];
+check( lead && lead.dataid == "P104", "Phoenix lead");
+r.roadOwner( "P104");
+check( ::rpgvar["G1662"] == 104 && ::rpgvar["G585"] && !::rpgvar["G967"], "Phoenix road owner");
+r.roadOwner( "P106");
+check( ::rpgvar["G1662"] == 106 && !::rpgvar["G585"] && ::rpgvar["G967"], "Unicorn road owner");
+r.roadOwner( "P104");
+::rpgvar["G1236"] = false;
+r.crossJoin( pid);
+local fresh = ::rpgstat.playermap[pid];
+check( ::rpgstat.members.indexOf( fresh) >= 0, "fresh guest joined");
+check( fresh.LV == lead.LV, "fresh guest level");
+r.crossLeave( pid);
+check( ::rpgstat.members.indexOf( fresh) < 0, "fresh guest left");
+check( ::rpgstat.playermap[pid].LV == 1, "fresh guest reset");
+::rpgvar["G1236"] = true;
+local walked = ::rpgstat.playermap[pid];
+walked.setLV( 17);
+r.crossJoin( pid);
+check( ::rpgstat.members.indexOf( walked) >= 0, "walked guest joined");
+check( walked.LV == 17, "walked guest level retained");
+r.crossLeave( pid);
+check( ::rpgstat.members.indexOf( walked) < 0, "walked guest left");
+check( ::rpgstat.playermap[pid] == walked && walked.LV == 17, "walked guest progress retained");
+printf( "[RT] CROSSOVER PROBE PASS\n");

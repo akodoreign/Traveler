@@ -170,3 +170,5 @@ if __name__ == "__main__":
     texture_floor()
     texture_mapvox()
     texture_terrain()
+    from install_ambient_grass import install
+    install()

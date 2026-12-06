@@ -1,0 +1,127 @@
+::rpgvar <- {
+	G1227=0, G1244=0, OPEN=true, LOCKED=false, GATE=false, PATH=false, TRAIN=true, NEXT=false,
+	T1=false, H1=false, D1=false, T2=false, H2=false, D2=false,
+	T3=false, H3=false, D3=false, T4=false, H4=false, D4=false,
+	T5=false, H5=false, D5=true, T6=true, H6=false, D6=false,
+	T7=false, H7=false, D7=false, T8=false, H8=false, D8=false
+};
+::rpgstat <- {
+	members=[{dataid="P100"}, {dataid="P101"}, null],
+	stagemap={M0={}, M1={}, M2={}, M4={}},
+	playermap={P100={LV=1}, P101={LV=1}}
+};
+::rpgstage <- {mapid="M0"};
+::conf <- { job={} };
+::Rokugan <- {
+	TRAVELERS=["P100", "P101"],
+	PATH_NAME={P100="Crab road", P101="Crane road"},
+	OBJECTIVES=["Current road objective"],
+	JOURNAL_LADDERS=[{pid="P100", flag="TRAIN", next="NEXT", lo=1, hi=2, where="Road"}],
+	JOURNAL_QUESTS=[
+		{id=10, who="P100", title="Own eligible", open=["OPEN"], taken="T1", hunted="H1", done="D1", job=null, offer="Offer", hunt="Hunt", back="Back"},
+		{id=11, who="P101", title="Other road", open=["OPEN"], taken="T2", hunted="H2", done="D2", job=null, offer="Offer", hunt="Hunt", back="Back"},
+		{id=12, who="P100", title="Locked", open=["LOCKED"], taken="T3", hunted="H3", done="D3", job=null, offer="Offer", hunt="Hunt", back="Back"},
+		{id=13, who=null, title="Shared", open=[], taken="T4", hunted="H4", done="D4", job=null, offer="Offer", hunt="Hunt", back="Back"},
+		{id=14, who="P100", title="Finished", open=["OPEN"], taken="T5", hunted="H5", done="D5", job=null, offer="Offer", hunt="Hunt", back="Back"},
+		{id=15, who="P100", title="Taken", open=["OPEN"], taken="T6", hunted="H6", done="D6", job=null, offer="Offer", hunt="Hunt", back="Back"},
+		{id=16, who=null, title="Unreachable", open=[], taken="T7", hunted="H7", done="D7", job=null, offer="Offer", hunt="Hunt", back="Back"},
+		{id=17, who="P102", title="Not in party", open=[], taken="T8", hunted="H8", done="D8", job=null, offer="Offer", hunt="Hunt", back="Back"}
+	],
+	MK_QUEST={[10]=["M1"], [11]=["M1"], [12]=["M1"], [13]=["M3"], [14]=["M1"],
+		[15]=["M1", 0, 0, "M2", 0, 0], [16]=["M4"], [17]=["M1"], [21]=["M1"], [22]=["M1"], [23]=["M1"], [24]=["M1"]},
+	MK_LINKS={M0=["M1", "M2", "M3", "M4"], M1=[], M2=[], M3=[], M4=[]},
+	MK_EXITS={M0=[["M1"], ["M2"], ["M3", 0, 0, 0, 0, [["PATH", "==", true]]]], M1=[], M2=[], M3=[], M4=[]},
+	MK_GATES={["M0>M2"]=[[["GATE", "==", true]]]},
+	goal="M1",
+	mkGoal=@( cur, road, storyOnly ) storyOnly ? [::Rokugan.goal, 0, 0] : null,
+	pathWalked=@( pid ) false
+};
+runsk("/journal_helpers.sk");
+runsk("/marker_helpers.sk");
+::Rokugan.JOURNAL_SIDE = [
+	{id=21, who="P100", title="Own side", open=["OPEN"], done="D1", text="Open"},
+	{id=22, who="P100", title="Locked side", open=["OPEN", "LOCKED"], done="D2", text="Locked"},
+	{id=23, who="P101", title="Other side", open=["OPEN"], done="D3", text="Other"},
+	{id=24, who="P100", title="Finished side", open=["OPEN"], done="D5", text="Done"}
+];
+local assertTest( test, message ){ if( !test ) throw message; }
+local ids( rows ){ return rows.map( @( e) string( e.id ) ).join(","); }
+local filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "21,23,10,11", "party, discovery and route eligibility");
+assertTest(length(filters[2].entries) == 5 && length(filters[3].entries) == 1, "original side/training filters");
+assertTest(length(filters[4].entries) == 2 && length(filters[5].entries) == 8, "completed/all counts unchanged");
+::rpgvar.GATE = true;
+filters = ::Rokugan.journalFilters();
+assertTest(!!filters[0].entries.find(@(e) e.id == 15), "accepted quest uses reachable hunt map");
+delete ::rpgstat.stagemap.M2;
+filters = ::Rokugan.journalFilters();
+assertTest(!filters[0].entries.find(@(e) e.id == 15), "accepted quest hides undiscovered hunt map");
+::rpgstat.stagemap.M2 <- {};
+delete ::rpgstat.stagemap.M1;
+filters = ::Rokugan.journalFilters();
+assertTest(!!filters[0].entries.find(@(e) e.id == 15), "accepted quest does not require giver discovery");
+::rpgvar.H6 = true;
+filters = ::Rokugan.journalFilters();
+assertTest(!filters[0].entries.find(@(e) e.id == 15), "finished task needs discovered giver");
+::rpgstat.stagemap.M1 <- {};
+::rpgvar.GATE = false;
+filters = ::Rokugan.journalFilters();
+assertTest(filters[0].entries.find(@(e) e.id == 15).text == "Back", "finished task returns to reachable giver");
+::rpgvar.D6 = true;
+filters = ::Rokugan.journalFilters();
+assertTest(!filters[0].entries.find(@(e) e.id == 15), "completed quest not available");
+::rpgvar.D6 = false;
+::rpgvar.T6 = false;
+::rpgvar.H6 = false;
+filters = ::Rokugan.journalFilters();
+assertTest(filters[0].entries.find(@(e) e.id == 15).text == "Offer (Not taken yet.)",
+	"untaken quest uses reachable giver despite closed hunt");
+delete ::rpgstat.stagemap.M1;
+::rpgvar.GATE = true;
+filters = ::Rokugan.journalFilters();
+assertTest(!filters[0].entries.find(@(e) e.id == 15), "untaken quest needs discovered giver");
+::rpgstat.stagemap.M1 <- {};
+::rpgvar.GATE = false;
+::rpgvar.T6 = true;
+::rpgvar.G1227 = 1;
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "0,21,23,10,11", "discovered active story objective");
+::Rokugan.goal = "M3";
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "21,23,10,11", "undiscovered story objective");
+::rpgstat.stagemap.M3 <- {};
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "21,23,10,11", "visited location behind closed exit");
+::rpgvar.GATE = true;
+::rpgvar.PATH = true;
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "0,21,23,10,11,13,15", "discovered and newly reachable quests");
+assertTest(filters[0].entries[6].text == "Hunt", "taken quest progress");
+::rpgvar.G1244 = 11;
+assertTest(::Rokugan.journalTracked()[0] == "Other road", "tracking a non-lead party member");
+::rpgvar.G1244 = 23;
+assertTest(::Rokugan.journalTracked()[0] == "Other side", "tracking a non-lead hand-written quest");
+::rpgvar.G1244 = 11;
+::rpgstat.members[1] = null;
+assertTest(::Rokugan.journalTracked() == null, "removed member cannot remain tracked");
+::rpgvar.G1227 = 0;
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "21,10,13,15", "removed member excluded");
+::Rokugan.TRAVEL_NODES <- [{mapid="M1", visited=true, open=true}, {mapid="M4", visited=true, open=true}];
+::Rokugan.travelVisited <- @( n) n.visited;
+::Rokugan.travelOpen <- @( n) n.open;
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "21,10,13,15,16", "reachable discovered fast-travel destination");
+::Rokugan.TRAVEL_NODES[1].open = false;
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "21,10,13,15", "closed fast-travel destination");
+::Rokugan.TRAVEL_NODES[1].open = true;
+::Rokugan.TRAVEL_NODES[1].visited = false;
+filters = ::Rokugan.journalFilters();
+assertTest(ids(filters[0].entries) == "21,10,13,15", "undiscovered fast-travel destination");
+::rpgstat.members[0] = {dataid="P101"};
+filters = ::Rokugan.journalFilters();
+assertTest(length(filters[3].entries) == 0 && length(filters[4].entries) == 0, "empty counts");
+assertTest(filters[3].empty["placeholder"] && filters[4].empty["placeholder"], "empty descriptions");
+printf("[JOURNAL TEST] eligibility, counts and tracking OK\n");
+skExit(0);

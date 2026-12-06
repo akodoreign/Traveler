@@ -1,6 +1,7 @@
 """Invariants of the 3-D mannequin: fixed bones, planted feet, gap-free shoulders, real weapon handling."""
 import unittest
 
+import cv2
 import numpy as np
 
 import rig3d
@@ -47,6 +48,50 @@ class Rig3dTests(unittest.TestCase):
             self.assertGreater(b[2] - b[0], a[2] - a[0])
             self.assertLess(b[3] - b[1], a[3] - a[1])
             self.assertLessEqual(abs(b[3] - a[3]), 1)
+
+    def test_cast_heads_overlap_the_collar_in_all_three_views(self):
+        def fit(m, view):
+            pose = poses.controls("idle8", 0, 8, m.family)
+            items = m.solve(pose, view).items
+            suffix = m.frames[view].suffix
+            masks = []
+            for name in ("head", "body"):
+                _, part, matrix, at, _ = next(item for item in items if item[1] is m.parts[name + suffix])
+                affine = np.column_stack((matrix, at - matrix @ part.anchor))
+                masks.append(cv2.warpAffine(part.pixels[:, :, 3], affine, rig3d.SIZE, flags=cv2.INTER_NEAREST) > 0)
+            return np.count_nonzero(masks[0]), np.count_nonzero(masks[0] & masks[1])
+
+        for key in ("side_goro", "side_sachiko"):
+            original, fitted = rig3d.Mannequin(key), sheet.mannequin(key)
+            for view in original.frames:
+                with self.subTest(key=key, view=view):
+                    area_before, overlap_before = fit(original, view)
+                    area_after, overlap_after = fit(fitted, view)
+                    self.assertLess(area_after, area_before)
+                    self.assertGreater(overlap_after, overlap_before)
+
+        for key in ("trav_natsuko", "side_yosai"):
+            original = rig3d.Mannequin(key)
+            self.assertEqual(fit(sheet.mannequin(key), None), fit(original, None))
+
+    def test_cast_face_stays_neutral_until_an_emote(self):
+        m = sheet.mannequin("side_goro")
+        for view, f in m.frames.items():
+            head = m.parts["head" + f.suffix]
+            idle = poses.controls("idle8", 0, 8, m.family)
+            nod = poses.controls("nod", 2, 4, m.family)
+
+            def transform(pose, emote=False):
+                result = m.solve(pose, view, emote=emote)
+                return next((matrix, at) for _, part, matrix, at, _ in result.items if part is head)
+
+            neutral, _ = transform(idle)
+            locked, collar = transform(nod)
+            emoting, emote_collar = transform(nod, emote=True)
+            np.testing.assert_array_equal(neutral, locked)
+            np.testing.assert_array_equal(collar, emote_collar)
+            if view is None:
+                self.assertFalse(np.allclose(locked, emoting))
 
     def test_no_pose_stretches_a_limb(self):
         for key in KEYS:

@@ -141,6 +141,7 @@ class Mannequin:
         spec = json.loads((PROFILES / f"{key}.json").read_text(encoding="utf-8"))
         self.parts = P = load_parts(spec)
         self.cast_proportions = cast_proportions
+        self.fit_cast_head = cast_proportions and key.startswith("side_") and key != "side_yosai"
         self.size, self.ground_y = CAST_SIZE if cast_proportions else SIZE, ORIGIN[1]
         self.weapon = spec.get("weapon", "katana")
         self.family = spec.get("family") or FAMILY.get(self.weapon, "fist")
@@ -156,6 +157,8 @@ class Mannequin:
         for name in ("head", "head_front", "head_back"):
             if name in P and "crown" not in P[name].sockets:
                 P[name].sockets["crown"] = P[name].anchor - (0, 22 / P[name].scale)
+            if name in P and self.fit_cast_head:
+                P[name].scale *= .82
         views = spec.get("views", {})
         arms = {None: (spec["nodes"]["arm_f"]["part"], spec["nodes"]["arm_b"]["part"])}
         if "front" in views:
@@ -187,6 +190,13 @@ class Mannequin:
             return np.array((x, -d[1] + (depth if view else z * c) * PITCH, z))
 
         rest = {"neck": char(offset["neck"], 0.)}
+        if self.fit_cast_head:
+            # Seat the head halfway into the collar, using each view's drawn shoulders.
+            shoulder_y = (offset["shoulder_f"][1] + offset["shoulder_b"][1]) / 2
+            dx, dy = (2.5, 1.5) if self.key == "side_goro" and view is None else (0., 0.)
+            rest["head"] = char((offset["neck"][0] + dx, (offset["neck"][1] + shoulder_y) / 2 + dy), 0.)
+        else:
+            rest["head"] = rest["neck"]
         for joint, a, b in (("sh", "shoulder_f", "shoulder_b"), ("hip", "hip_f", "hip_b")):
             half = abs(wide.sockets[a][0] - wide.sockets[b][0]) * wide.scale / 2 * abs(c)
             left, right = sorted((offset[a], offset[b]), key=lambda v: v[0])
@@ -215,7 +225,7 @@ class Mannequin:
     def tilt(self, up, f):
         return math.degrees(math.atan2(up[0] * f.c - up[2] * f.s, up[1]))
 
-    def solve(self, c, view=None):
+    def solve(self, c, view=None, *, emote=False):
         f, P, J = self.frames[view], self.parts, {}
         L = f.L
         R = rz(-c["lean"]) @ ry(c["twist"]) @ rx(c["bend"])
@@ -233,8 +243,11 @@ class Mannequin:
             if flat >= reach:
                 raise ValueError(f"{side} foot is beyond the leg's reach")
             pelvis[1] = min(pelvis[1], feet[side][1] + math.sqrt(reach * reach - flat * flat) - base[1])
-        up = R @ rz(-c["head"]) @ np.array((0., 1., 0.))
+        up = np.array((0., 1., 0.))
+        if not self.fit_cast_head or emote:
+            up = R @ rz(-c["head"]) @ up
         J["pelvis"], J["neck"] = pelvis, pelvis + R @ f.rest["neck"]
+        J["head"] = pelvis + R @ f.rest["head"]
         for side in "NF":
             thigh, shin, _, _ = f.leg[side]
             hip = J["hip" + side] = pelvis + f.rest["hip" + side]
@@ -252,7 +265,7 @@ class Mannequin:
             out = self.tsuba + c["iai"] * (self.tip - self.tsuba)
             gear = dict(at=mouth - sdir * out, dir=sdir, reveal=out, part="weapon", depth=None)
         sh = {side: pelvis + R @ f.rest["sh" + side] for side in "NF"}
-        face = J["neck"] + up * 13
+        face = J["head"] + up * (11 if self.fit_cast_head else 13)
 
         def goal(side, spec):
             if isinstance(spec, str):
@@ -310,10 +323,12 @@ class Mannequin:
         lean = self.tilt(body_up, f)
         add(zb + .5, waist, spin(P[waist], lean), a)
         head, turn = "head" + f.suffix, self.tilt(up, f)
-        add(zn + 3, head, spin(P[head], turn), b)
+        head_at, head_depth = S["head"]
+        head_matrix = spin(P[head], turn)
+        add(head_depth + 3, head, head_matrix, head_at)
         if "hat" in P:
-            add(zn + 3.1, "hat", spin(P["hat"], turn),
-                b + spin(P[head], turn) @ (P[head].sockets["crown"] - P[head].anchor))
+            add(head_depth + 3.1, "hat", spin(P["hat"], turn),
+                head_at + head_matrix @ (P[head].sockets["crown"] - P[head].anchor))
         for side in "NF":
             art = f.leg[side][3]
             (h, _), (k, zk), (an, _) = S["hip" + side], S["knee" + side], S["ankle" + side]
@@ -345,9 +360,10 @@ class Mannequin:
             add(depth, gear["part"], lay(P[gear["part"]], "tip", at, end, .3, side), at, gear["reveal"])
         return SimpleNamespace(J=J, S=S, items=items, gear=gear)
 
-    def render(self, c, view=None):
-        out = Image.new("RGBA", SIZE)
-        for _, part, matrix, at, reveal in sorted(self.solve(c, view).items, key=lambda item: item[0]):
+    def render(self, c, view=None, *, emote=False):
+        goro_side = self.fit_cast_head and self.key == "side_goro" and view is None
+        out = Image.new("RGBA", self.size if goro_side else SIZE)
+        for _, part, matrix, at, reveal in sorted(self.solve(c, view, emote=emote).items, key=lambda item: item[0]):
             pixels = part.pixels
             if reveal is not None:              # the rest of the blade is still inside the scabbard
                 y, x = np.indices(pixels.shape[:2])
@@ -361,16 +377,24 @@ class Mannequin:
             affine = np.column_stack((matrix, at - matrix @ part.anchor)).astype(np.float32)
             layer = cv2.warpAffine(pixels, affine, SIZE, flags=cv2.INTER_NEAREST,
                                    borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
-            out.alpha_composite(Image.fromarray(layer))
-        if not self.cast_proportions:
-            return out
+            image = Image.fromarray(layer)
+            if goro_side:
+                # Translate already-rasterized head pixels to preserve the approved face.
+                image = self.project_cast(image, view)
+                shift = 2 if part is self.parts["head"] or part is self.parts.get("hat") else 0
+                out.alpha_composite(image, (shift, 0))
+            else:
+                out.alpha_composite(image)
+        return self.project_cast(out, view) if self.cast_proportions and not goro_side else out
+
+    def project_cast(self, image, view):
         # Match the approved cutout preview: keep the assembled layers together and
         # project X/Z onto the view's horizontal axis.
         f = self.frames[view]
         x, y, z = CAST_SCALE
         width = x * f.c**2 + z * f.s**2
         ox, oy = ORIGIN
-        return out.transform(self.size, Image.Transform.AFFINE,
+        return image.transform(self.size, Image.Transform.AFFINE,
                              (1 / width, 0, ox - self.size[0] / (2 * width),
                               0, 1 / y, oy * (1 - 1 / y)),
                              resample=Image.Resampling.NEAREST)

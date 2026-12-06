@@ -1,0 +1,83 @@
+//	hand-kept marker entries from v171/v172 (Cove Fort repair crossing, Kaiu wall maps M180-M183, M795/M796, M653, the M297 trial beat);
+//	appended by gen_maps.marker_pass after the generated tables
+// Cove Fort's inland repair crossing. Positions come from the two walk-on events.
+
+::Rokugan.MK_EXITS.M222.append(["M495",37.5,20.5,2.0,1.1]);
+
+::Rokugan.MK_LINKS.M222.append("M495");
+
+::Rokugan.MK_EXITS.M495 <- [["M222",21.0,5.0,2.15,1.05]];
+
+::Rokugan.MK_LINKS.M495 <- ["M222"];
+
+::Rokugan.MK_GATES["M222>M495"] <- [[["G1761","==",true]],[["G392","==",true]]];
+
+::Rokugan.MK_PATH.M495 <- "P101";
+
+::Rokugan.MK_COVE_REPAIR <- [["M222",15.5,7.0],["M495",24.5,15.5],["M495",38.5,11.5],["M495",45.0,24.0],["M222",37.5,18.5]];
+
+if( !("M470" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M470 <- [];
+if( !("M470" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M470 <- [];
+::Rokugan.MK_LINKS.M470.append("M180");
+::Rokugan.MK_EXITS.M470.append(["M180",90.0,12.0,0.95,2.25]);
+if( !("M180" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M180 <- [];
+if( !("M180" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M180 <- [];
+::Rokugan.MK_LINKS.M180.append("M470");
+::Rokugan.MK_EXITS.M180.append(["M470",13.5,14.5,0.95,2.25]);
+if( !("M180" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M180 <- [];
+if( !("M180" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M180 <- [];
+::Rokugan.MK_LINKS.M180.append("M181");
+::Rokugan.MK_EXITS.M180.append(["M181",52.0,27.0,2.25,0.95]);
+if( !("M181" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M181 <- [];
+if( !("M181" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M181 <- [];
+::Rokugan.MK_LINKS.M181.append("M180");
+::Rokugan.MK_EXITS.M181.append(["M180",21.0,4.0,2.25,0.95]);
+if( !("M630" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M630 <- [];
+if( !("M630" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M630 <- [];
+::Rokugan.MK_LINKS.M630.append("M182");
+::Rokugan.MK_EXITS.M630.append(["M182",73.0,18.0,0.95,2.25]);
+if( !("M182" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M182 <- [];
+if( !("M182" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M182 <- [];
+::Rokugan.MK_LINKS.M182.append("M630");
+::Rokugan.MK_EXITS.M182.append(["M630",13.5,19.5,0.95,2.25]);
+if( !("M182" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M182 <- [];
+if( !("M182" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M182 <- [];
+::Rokugan.MK_LINKS.M182.append("M183");
+::Rokugan.MK_EXITS.M182.append(["M183",54.5,17.5,2.25,0.95]);
+if( !("M183" in ::Rokugan.MK_LINKS)) ::Rokugan.MK_LINKS.M183 <- [];
+if( !("M183" in ::Rokugan.MK_EXITS)) ::Rokugan.MK_EXITS.M183 <- [];
+::Rokugan.MK_LINKS.M183.append("M182");
+::Rokugan.MK_EXITS.M183.append(["M182",22.0,4.0,2.25,0.95]);
+::Rokugan.MK_PATH.M180 <- "P100";
+::Rokugan.MK_PATH.M181 <- "P100";
+::Rokugan.MK_PATH.M182 <- "P100";
+::Rokugan.MK_PATH.M183 <- "P100";
+::Rokugan.MK_QUEST[271] <- ["M470", 77.0, 10.5, "M181", 44.0, 23.5];
+::Rokugan.MK_QUEST[272] <- ["M630", 63.0, 20.0, "M183", 29.0, 14.0];
+::Rokugan.MK_QUEST[273] <- ["M630", 66.5, 16.0, "M183", 44.0, 21.0];
+
+::Rokugan.MK_EXITS.M795 <- [["M285",1.0,10.0,0.5,1.0],["M287",64.0,28.0,0.5,1.0],["M796",35.0,37.0,1.0,0.5]];
+::Rokugan.MK_EXITS.M796 <- [["M795",1.0,12.5,0.5,1.0]];
+::Rokugan.MK_LINKS.M795 <- ["M285","M287","M796"];
+::Rokugan.MK_LINKS.M796 <- ["M795"];
+::Rokugan.MK_GATES["M795>M796"] <- [[["G628","==",true]]];
+::Rokugan.MK_PATH.M795 <- "P104";
+::Rokugan.MK_PATH.M796 <- "P104";
+
+::Rokugan.MK_EXITS.M574.append(["M653",20.0,25.0,0.5,1.0]);
+::Rokugan.MK_EXITS.M653 <- [["M574",28.0,1.0,28.0,0.5]];
+::Rokugan.MK_LINKS.M574.append("M653");
+::Rokugan.MK_LINKS.M653 <- ["M574"];
+::Rokugan.MK_GATES["M574>M653"] <- [[["G1731","==",true]]];
+::Rokugan.MK_PATH.M653 <- "P104";
+::Rokugan.MK_BEATS.append(["M653",28.0,4.5,[["G1733","==",false],["G1730","==",true]]]);
+::Rokugan.MK_BEATS.append(["M297",40.0,8.5,[["G1731","==",false],["G701","==",true]]]);	//	pre-v171 saves: the trial lead-in
+
+::Rokugan.MK_EXITS.M101.append(["M147",23.0,22.0,1.0,0.5,[["G255","==",false],["G1340","==",false],["G216","==",true],["G240","==",false]]]);
+::Rokugan.MK_LINKS.M101.append("M147");
+::Rokugan.MK_LINKS.M147.append("M101");
+::Rokugan.MK_GATES["M101>M147"] <- [[["G255","==",false],["G1340","==",false],["G216","==",true],["G240","==",false]]];
+::Rokugan.MK_GATES["M147>M101"] <- [[["G1664","==",false],["G1663","==",true]]];
+::Rokugan.MK_BEATS.append(["M101",21.0,22.0,[["G1665","==",false],["G1664","==",true]]]);
+::Rokugan.MK_BEATS.append(["M101",21.0,22.0,[["G240","==",false],["G1665","==",false],["G1664","==",true]],"opener"]);
+::Rokugan.MK_BEATS.append(["M147",32.5,6.0,[["G1664","==",false],["G1663","==",true]]]);

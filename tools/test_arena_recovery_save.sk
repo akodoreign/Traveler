@@ -1,0 +1,12 @@
+::rpgstat.addItemID( "I130", 3);
+::rpgstat.etc.arenaProbeExpected <- ::rpgstat.countItems( "I130", false);
+::rpgstat.etc.arenaProbeMoney <- ::rpgstat.money;
+::rpgstat.etc.arenaProbeHeal <- ::conf.setting.lvupheal;
+::rpgvar["G1053"] = false;
+::Rokugan.arenaBegin( [10, 14]);
+if( ::conf.setting.lvupheal) throw "ARENA RECOVERY FAIL: level-up healing enabled";
+if( !::rpgstat.reduceItemID( "I130", 2)) throw "ARENA RECOVERY FAIL: consume";
+::rpgvar["G1053"] = true;
+::Rokugan.arenaWon();
+::RPGMain.saveGame( 98);
+::RPGMain.loadGame( 98);

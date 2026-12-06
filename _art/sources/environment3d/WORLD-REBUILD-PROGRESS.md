@@ -2,6 +2,34 @@
 
 ## Installed and checked
 
+- M456 Otosan Uchi river and M464 Orochi waters are installed. The fitted riverbank carries the festival lanterns and their moving reflections. The Crane deck is supported through both sea states. Native play verified the coda return, stern return and original M809 encounter.
+- M201 Road West is installed. The granite hillside has a smooth profile, and the supported dirt track curves to the original portal positions. Both sides of both links passed, plus the Boar Hollow choice into the original M821 arena.
+
+- M451–M453 Mamoru's hearth, the corrupted glade and the outdoor finale clearing are installed. Both night maps use local moonlight settings with brighter ambient fill. Four ordinary crossings and the original one-way choice passed in-game. The existing story event dictionaries and battle arenas are preserved. See isawa-mountain/shinomen-finale-glade.
+
+- M444–M446 Plains of Thunder, Osano-Wo stockade and Shinomen Edge are installed. Native tests walked the links, chose the original forest option, and checked the closed and open shutter. The save-wrapper correction removed two invalid gate pages while preserving all resume ordinals.
+- M447–M449 Shinomen Deer Track, Carved Tree and Root Wall are installed. Eight directed crossings passed and Tremor opened the four-cell root curtain through the original dialogue, including its pearl reward. Native player-camera checks show both shrine states and the cedar roots meeting the ground.
+
+- M432–M434 White Snow ice ledges, stone cloud bridge and fortress courtyard are installed. Native walks covered both directions through the three map links. The bridge paving has one walk surface, the cedars bury their roots, and the snow berms meet the courtyard wall. See isawa-mountain/white-snow-bridge-keep.
+
+- M429–M431 Wounded Lion road, village and cedar slopes are installed. Native walks verified the town approaches, new high staircase to M473 and the next ice ledge. The snow cedars seat on their trunks and the old redundant shrine roof fragment was removed. See isawa-mountain/wounded-lion-snow.
+
+- Shiro Kitsuki’s north curtain wall on M343 is installed across the full 76 m perimeter. Both flanks and the intact M343–M525 gate round trip passed in-game. See isawa-mountain/shiro-kitsuki-north-wall.
+
+- Oracle shrine town, the lower quarter, the night well and the rooftop race `M438`–`M441` are installed. A full-width fenced shutter protects the original G1147 crossing with no walkable flank. Native checks covered the quarter returns, both well states, both gate states, and the supported M442 landing. Missing Oracle lighting presets were restored. See `isawa-mountain/oracle-town`.
+- The historical parley ship, gaijin flagship and Shiro Kitsuki `M336`, `M341`, and `M343` are installed. The ocean uses an 18.2-second roll. Native walks covered both ship decks, the supported flagship boarding and parley gangplank, the keep return and service doors. The existing ferry destination and bench conditions passed. See `isawa-mountain/historical-ships-kitsuki`.
+- The full Tortoise Cove tide entrance `M318` is installed. Both fitted cave passages meet their other side. The Clay City `M319` received its matching entrance. All three pools animate and block deep water, and the original Tide Crab encounter loaded. The two Phoenix harbor skiffs now meet the water without their studio base. See `isawa-mountain/tortoise-cove-interior`.
+- The year-400 winter orchard, capital gate, mansion streets, palace garden, Izumida road and White Stag camp `M322`, `M323`, `M325`, `M326`, `M333` and `M337` are installed. Capital lanes use continuous blue-gray slate and straight joints. Native checks covered the palace and orchard returns, the closed wall and Ink Door, animated carp, the Izumida road and the gated harbor passage. See `isawa-mountain/historical-exteriors`.
+- The second placement pass grounds the Yasuki foreshore boulders and Cakon counter goods, and clears the actors on `M285`, `M414` and `M513`. The rooted foliage pass installs three repaired tree meshes on 40 maps. Low-angle native checks covered snow pine, Mori cedar and dream cedar. The four Kabuki acts passed with rendered feet and rigid set pieces aligned to their stage.
+- The Mantis ship, Mulberry Quay, Silk Hill, Tortoise Beach, the island village and South Beach `M303`, `M304`, `M309`, `M314`, `M315` and `M754` are installed. Native walks checked the ship deck, both quay piers, the story gate to the beach, Silk Hill, both South Beach returns, the hill house and dojo. The cove return now lands inside the headland mouth. Juniper and sampan base sheets were removed and checked at the sandy shore and animated waterline. See `isawa-mountain/mantis-and-tortoise`.
+- M555 and M470 received the first placement pass. The Kabuki deck meets its native standing height and four garden fixtures moved clear of the actors. A pine and three rock groups moved clear of the Yasuki Coast Road. Native checks found all three rehearsal actors on their support and traversed the road.
+- Phoenix Coast Town, both cliff paths, the dream bridge and Red Torii `M297`–`M299`, `M301`, and `M302` are installed. The ward portal is on the pier and returns to supported planks. The paired cliff passage lands the travelers inside the opposite bore. Low studio-floor faces were removed from eight fitted meshes and the detached decorative cliff folds were removed. Native walks covered the pier, both shop thresholds, gate states, cliff return, Last Shrine return, dream crossing and torii. See `isawa-mountain/phoenix-coast`.
+- Painted map panoramas now use the full camera viewport vertically, which removes the stretched top and bottom texture rows. Native 4K checks covered the Tower of Air, its footing, the Phoenix harbor and Red Torii.
+- Fever Road, the ferry, the Mori ravine and web shrine, and Mieko's estate exterior `M289`, `M291`–`M294` are installed. Matching vaults connect the forest maps and the return lands inside the opposite passage. Native walks covered both ferry directions, the story gate, hospital, cellar and the complete estate fence with its entrance. The Tower of Air on `M288` uses a larger five-tier mesh with fitted 2K Comfy ornaments and a stone footing. The fever road beside it remains walkable. See `isawa-mountain/fever-overland`.
+- The Snowbound Pass, Treaty City, snow garden, old torii, and Kyūden Isawa exterior `M283`–`M288` are installed. The pass and shrine use continuous scanned rock and feathered snow. The repaired road meets the original eastern trigger. Native checks covered the pass, inn, garden, Council gate, the route to `M795`, and all three torii appearances. See `isawa-mountain/phoenix-overland`.
+- The Phoenix route climbs seven metres from Honored Treaty City through The Traitor’s Ascent `M795` to the existing torii `M287`. Its side trail leads to Frostsplit Shrine `M796` after the original story fight. The climb, both returns, and the onikage encounter on `M794` passed in the native game. See `isawa-mountain`.
+- The ascent and Frostsplit ridge also use the continuous rock finish. Their walkable slate steps meet the sculpted indigo and violet rock. The ascent, summit return, ridge round trip, and onikage entry passed again with the revised terrain.
+- Hida’s Wall road, winter town, and summer market `M140`, `M141`, and `M151` are installed. The Maw gate is fitted into the granite curtain wall above the river. The winter town has six checked shop entrances. Both seasonal road links, the summer wedding approach, and the winter gate to reception `M500` passed in the native game. See `isawa-mountain/hida-overland`.
 - Dragon town, Togashi road, Togashi garden, and the mountain wolf arena are `M379`, `M382`, `M383`, and `M872`. The fitted Dragon inn and its approach `M380` and `M381` were installed earlier.
 - Buried Leaves and the autumn valley cover `M387` through `M395` and the matching bandit arena `M875`. The Welcome Road inn and Hafuna turnoff passed both directions in the game. The market inn and trader have working ajar doors, with closed leaves on decorative facades.
 - Yotomo village, pigeon cave, vat chamber, and their battle maps are `M396`, `M397`, `M398`, `M876`, and `M877`. The roof is physically walkable underneath. The six adjusted event positions put arrival and return markers on the cave passages. `yotomo-cave` and `yotomo-vat` passed both directions in the game.
@@ -43,10 +71,19 @@
 - The Hida donjon cells, trap catacombs and deepest cell M148–M150, donjon arena M815, deep trap tunnels M157, Kaiu Wall mouth M158 and Kaiu tunnels M170 are installed. The walls use scanned slate and real roof depth. The Wall vault is built into the battlement. The genuine keep entrance, four internal portal legs, deep flare handoff, Kaiu return and Shadowlands handoff passed in the native game. The original Maho Puppet and troll encounter loaded in the new arena. See hida-cave-rework for receipts, source and proof.
 - The Hida siege cellars M153, live keep interiors M501–M503, and castle hall arena M816 are installed. The siege rooms use cedar, indigo, and amber lamps. The doors use the original story requirements. Walks, the reachable save shrine, both stair locks and the Nashiko passage to M157 passed in-game. Older saves on M154–M156 still reach the live rooms. See hida-siege-keep for source, proof and samples.
 - Persimmon now uses a textured 10-joint pony in Buried Leaves, the Iuchi camp, and the valley road. At the stable the pony stands beside the stoop with the inspection dialogue intact.
-- The inventory records 328 full map passes out of 702, plus six maps with prop updates. Use inventory/map-catalog.csv for side districts, interiors, caves, alternate states, and battle maps.
+- The runtime index records 394 full map passes across 705 registry entries. Use `inventory/map-catalog.csv` to track side districts, interiors, alternate states, and battle maps.
 
 ## Pick up here
 
+- Hoshi-no-Ichi Harbor Ward M630 is staged in `work/crab-harbor-ward`. Native tests validated the three round trips and animated sea. The generated cottages and tea house fit the closed house lots, and the working inn keeps the original destination and launch. See the native receipt and the five 4K daylight views.
+
+- Review the native interiors of Yasuki Sea Cave, Doji Tide Cave, and Tortoise Cove M318, the jade galleries, and the shops outside Kyuden Hida before laying out a new route. Carry over the smooth rock-to-floor blend, low-frequency water rolls, clear blue depth beneath the shelves, coherent stone scan, and Hida's fitted roof, timber and walkway proportions. Revisit the latest weaker maps before opening new work. The Lanternbank and Tideglass rework is staged under Codex `work/crab-east-art-rework` with source meshes, exact overlay receipts, and native captures. Keep this explicit review distinct from pack publication.
+
+- Read `docs/asset-pack-prototype.md` and `tools/rt_packs.py` before changing packed art. Extract the exact existing assets into a staging tree when needed. Build a sparse overlay against the active generation, install it in a stopped isolated game profile, and verify it in the native game before switching the workspace index. Run `isawa-mountain/hida-overland/verify_environment_pack.py` on the whole scenery index before activation to catch missing resources after simultaneous pack work.
+- Kakita Academy and Pleasant Eaves M200/M202 are staged with natural grass banks and native proof for the two gates and four outbound paths. Continue through Mountains' Cloak M203/M204 with the original waterfall reward, trap and pit return, then the Green Ronin village M205.
+- Revisit placed scenery and terrain on previously rebuilt maps when the newer techniques reveal a visible problem. The catalog records full terrain passes. The placement ledger records individual fixes and cases requiring a closer scene review.
+- For natural mountain faces, reuse `sculpt_ridge.py` and the surface-first approach from `early-textures/coast_bluffs.py` and `build_harbour_tunnels.py`. Keep the walkable grade and event anchors. Sample the rock face below metre scale, feather snow into the stone atlas, and follow the slope with the scan coordinates.
+- Reuse successful building shells and existing props across the overland maps. Use separate porch banners and streamers for each clan’s colors. Keep the posts, doors, steps, signs, and streamers separable so they fit each threshold. Houses and gates can use continuous textured meshes.
 - `build_iuchi_tower.py` and `build_iuchi_mines.py` are the art recipes. The `iuchi-*` cases in `check_river_and_bridge.py` are the navigation checks. At the camp's north passage, the old wall is split into two sides and an overhead cap so that the retained geometry has no collider in the passage.
 - At `M399`, the story choice after `G998` admits the party before the `G999` earplug flag persists. The gate art opens for that choice through `alternateOpen`. Keep the story events and the original gate requirements in the map catalog. The original safe-map event removes wax on returning to the star field.
 - The mine pass moves arrival and exit markers onto walkable floor, as done for Yotomo. `iuchi_worlds.py` checks each position against the actual padded height grid. The camp's eastern mine transition stays at block 158 and sits beneath a recessed roof.
@@ -54,13 +91,62 @@
 - The Hida siege work is recorded under hida-siege-keep. Additional color-audit candidates await individual review.
 - The Dragon inn and outfitter interiors `M962` and `M963`, Buried Leaves trader `M965`, and side districts `M642` and `M646` still need their own passes. Their door dressing is present on the parent maps.
 
+## Loose assets to move into packs (reconciliation)
+
+The Council court M653 (the Phoenix trial; `build_isawa_court.py`, meshes from `comfy_isawa_court.py`) is loose in
+`_tools/rpgcobo-tool/project/resource/native_environment/`. Move these into the pack generation at reconciliation:
+`court_*.pm` and `court_*.mdl` (15 models: accused_mat, banner_pole, bench_defense, bench_inquisitor, brazier,
+evidence_tray, gallery_rail, gate, gravel_floor, judges_pavilion, judge_desk, phoenix_screen, plaster_wall,
+stone_lantern, witness_stand), `tex/court_*.png` (15 textures, including court_gravel_raked.png), and
+`rows/M653.json`. The map's row is its own file: `RokuganEnvironmentKit.sk` now reads `rows/<map>.json` for a map
+missing from the packed `index.json`, so the shared index was not rewritten. Fold the row into `index.json` at
+reconciliation if you prefer one index (the kit reads the index first).
+
+## New story content on maps not yet rebuilt
+
+The 2026-11-28 conversation pass added scenes and guest joins on these maps before their scenery pass. When a map is
+redone, walk these beats in the native game as well as the links (`tools/runevent.py`, `-rt "lead P10x"`).
+
+- M242 Lord Hiruto's courtyard: Haruki joins Shizue's road as a guest after "The Phoenix Arrive" (S02). On Haruki's
+  road, Shizue steps down from her uncle's side and joins him (ARRIVE_PHX1). The silent NPC copies of each hide while
+  they are in the party.
+- M248 Lord Hiruto's hall: Shizue speaks in the hall on Haruki's road (Ijako used to stand in for her). On the second of
+  the two roads, the binding replays the route chosen on the first.
+- M250 / M251 the shrine road: each road's chains read their own flag (Lion G470, Phoenix G1661).
+- M210 Garden Under Shadow City (Crane Ch2 ending): Natsuko and Rensei walk the land-bridge at the turn of the tide,
+  then she goes home. (The scene plays on M210's event; M212 itself is rebuilt.)
+- M147 the women's shrine (S-01, Crab Ch3 opener): Sachiko's news at the Wall gate (M101) moves Natsuko up here at
+  dawn. Hiruma Kage (`kage_ch3`) kneels at (38, 21) beside Mutsuye's sandals; a lantern prop at (40, 21); the scene
+  autoruns at the path foot (39, 8) after G1663, then returns to M101 (17, 41). Keep the top step and a clear walk up
+  to it. The scene is branched on the Ch2 verdict G211.
+- M205 the Green Ronin's village (S-09, after Crane Ch1, optional): Sariko stands behind the shrine under the old
+  cedar at (62, 19), with a lantern at (63, 21). Morishu's grave or the buried name is described in words only. A
+  real cedar, a mound and a cedar plank there would help.
+- M245 Lord Hiruto's barracks (S-07, after Lion Ch1, Shizue's road only): Hojiki's talk spot (6, 8) gets a page where
+  he wakes as himself. The end futon is where he lies.
+- M248 Lord Hiruto's hall: the Lion Ch1 summary now says Hojiki sleeps in the barracks (route A, G481).
+- M274 the Lion camp at night (Lion Ch4): Akodo Ijako at the camp shrine (86, 19) the night before the ford (R-45);
+  Matsu Tadanobu's tent spot (36, 12), using the `lionsergeant` model, for the letters confrontation when G391 is set
+  (R-05); Gendo's aside about the courier is a spoken line now.
+- M281 Shiro no Kamatori, the inner garden (R-46, after Phoenix Ch1, Haruki's road): Shiba Ashimita by the pond at
+  (28, 10).
+- M296 the sealed library (Phoenix Ch3 end): Isawa Uona speaks to Haruki before the chapter closes. The Uona prop
+  stays at (14, 8).
+- M208 / M209 Goroso's cells and yard (Crane Ch1 end): Rensei reacts when Morishu dies (routes 1 and 2), and the road
+  line is branched.
+- M344 / M529 Shiro Kitsuki (Dragon Ch4 end): a blue-eyed lady-in-waiting, Nashiko, asks a guard about Gendo's notes.
+  It is told in words, with no prop. M529 is rebuilt, and M344 is only its old stub.
+
 ## Cave entrances and doors
 
 - Carve a real passage with measurable depth into the hillside or cave wall. Fit the jambs and ceiling into the surrounding rock, and carry the walkable floor through to the actual threshold. Check the opening from the front and side, walk through and back, and make sure neither flank bypasses a gated threshold.
+- Where a route enters a mountain at a map transition, give both maps matching cave mouths. Match the rock, profile, floor height and direction. The party should reach each trigger inside the bore and emerge facing the way out on the other side.
 - Keep the walkable threshold centered under the opening. Place the entry trigger where the party reaches it by walking straight ahead. Set the landing a clear step inside the destination, with the party facing away from the return trigger. Match the return direction to the route outside.
 - Eight Comfy cave-mouth sources are archived in mesh_sources and previews/cave-mouth-mesh-library.png. The profiles cover tide-cut basalt, ice fissure, lava tube, carved jade, split shale, layered mossy limestone, hanging karst teeth, and a stepped ruin. Fit each to its map and check clearance, supporting rock, and walkable depth. M102 and M477 have two distinct installed entrances.
 - Give enterable buildings visibly ajar leaves. Use closed doors for decorative facades and for doors waiting on a key, time, or story flag. Fit hinges, frames, steps, and railings to the measured opening and the ground on both sides.
 - Extend castle curtain walls into terrain or a real perimeter. Fit gate collision to the visible posts and gate state. Test both the direct approach and the flanks.
+- Run residential and estate fences around the whole property. Leave openings at the actual entrances, align the gates to the approach, and tie the visible rails to their collision. Check the side and rear runs for gaps.
+- Use continuous terrain beneath a tapered rock face. Feather stone, soil and grass together at the foot of the slope. Keep the native collision and inspect the join from low and gameplay camera angles.
 - Try entry and return in the native game without jumping or doubling back. For gates and moving barriers, check the locked and opened states and any scripted opening. Check that companions and the camera have room at both landings.
 - Shape volcanic passages around narrow incandescent streams with crust, heat glow, and sparse popping embers. Keep exploration paths passable and shape arena banks so both formations read clearly.
 
@@ -86,3 +172,10 @@
 11. Match combat arenas to the terrain where encounters start. Check the original encounter table and test a real encounter. Place water, walls, and props behind or around the fighting area so both formations stay readable.
 
 12. Connect mine tracks through visible turnouts and switch stations. Fit the network to the gallery floor and finish serving tracks at loading areas or buffers. Give any deliberate break a visible cause such as a missing bridge or a collapse. Walk the connecting gallery in the game.
+
+13. Fit every added 3D prop to its local surface. Sample the grade under the whole base, including the ends of any movement, and seat the prop slightly into that grade or build a fitted footing on uneven terrain. Trim flat studio-ground faces and check that any remaining base stays below the terrain from every side. Blend the contact with the nearby stone, soil, or vegetation. Check beside the prop at a low angle. Remove a decorative tree or rock if it still looks pasted on after fitting. Preserve gameplay objects and record any removal.
+
+14. Keep road lanes, doorway approaches, and route triggers clear of prop footprints. In formal spaces, align paired props around the entrance or stage centerline. Preserve natural variation in outdoor scenery. Seat NPCs and performers on their actual walkable surface and check that their feet and animation clear stage boards, furniture and terrain.
+
+15. Lay built stone streets and courtyard paths in straight runs with right-angle turns. Carry the same paving material and aligned joints through the walking lane. Use wear, joint patterns, or a fitted border to show the route. Reserve exposed soil for actual unpaved areas.
+    Continue a controlled gate’s wall or fence to both terrain boundaries or into impassable ground. Verify the center and both flanks with the gate closed, then walk through after its original unlock.

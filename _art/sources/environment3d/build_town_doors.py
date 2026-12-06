@@ -10,6 +10,7 @@ from PIL import Image
 from build_hoshi_stall import box
 from export_coast import Geometry, STAGE, export
 from prepare_coast import periodic
+from ambient_buildings import render_finish
 
 HERE = Path(__file__).resolve().parent
 SCAN = HERE / "surface_sources"
@@ -31,6 +32,11 @@ def door_materials():
         ("town_door_iron", "door_iron", [63, 58, 50], .81),
         ("kaiu_masonry", "door_stoop", [122, 111, 97], .72),
     ):
+        if output in ("door_cedar", "door_frame", "door_stoop"):
+            role = {"door_cedar": "wood_vertical", "door_frame": "beam",
+                    "door_stoop": "stone_granite"}[output]
+            render_finish(role, (512, 512)).save(TEX/f"{output}.png")
+            continue
         im = Image.open(SCAN / f"{source}.png").convert("RGB")
         sample = periodic(im.crop((9, 9, im.width-9, im.height-9)), 512)
         luminance = sample @ [.24,.67,.09]

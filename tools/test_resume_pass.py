@@ -21,7 +21,8 @@ class ResumePassTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, "plugin", "rokugan").mkdir(parents=True)
             namespace = {"json": json, "os": os, "re": re, "PROJ": directory, "RESUME": [],
-                         "script": lambda code: {"cmd": "cmd_script", "code": code}}
+                         "script": lambda code: {"cmd": "cmd_script", "code": code},
+                         "write_text_locked": lambda path, text: Path(path).write_text(text, encoding="utf-8")}
             exec(compile(ast.Module(body=[function], type_ignores=[]), "gen_maps.py", "exec"), namespace)
             namespace["resume_pass"](maps)
             self.assertEqual(len(pages), 2)

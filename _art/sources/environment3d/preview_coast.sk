@@ -3,7 +3,7 @@ if(("@MAP@"=="M829" && stage.mapid=="M480") || ("@MAP@"=="M819" && stage.mapid==
     || ("@MAP@"=="M844" && stage.mapid=="M485") || ("@MAP@"=="M828" && stage.mapid=="M474")
     || ("@MAP@"=="M846" && stage.mapid=="M475") || ("@MAP@"=="M799" && stage.mapid=="M487")
     || ("@MAP@"=="M798" && stage.mapid=="M488") || ("@MAP@"=="M797" && stage.mapid=="M489")
-    || ("@MAP@"=="M821" && stage.mapid=="M477")){
+    || ("@MAP@"=="M821" && stage.mapid=="M477") || ("@MAP@"=="M859" && stage.mapid=="M340")){
     stage.raiseEncounter();
     return;
 }
@@ -80,6 +80,7 @@ class CoastCamera extends RPGCameraMotion {
 
 if (stage.mapid!="@MAP@") throw Exception("Unexpected sample map " .. stage.mapid);
 local kit=stage.rtEnvironmentKit;
+if(!kit && (stage.mapid=="M261" || stage.mapid=="M295")) kit={water=null,waterFrame=-1,seconds=0.0,vegetation=[]};
 if(!kit || ((stage.mapid=="M102" || stage.mapid=="M105" || stage.mapid=="M811") &&
            (!kit.water || length(kit.vegetation)<10)))
     throw Exception("Coast environment kit not present");
@@ -173,7 +174,31 @@ if(@DOORS@){
     if(kiyo.z<18.25) throw Exception("Kiyo is outside the counter");
     views=[["noodle-stall",[57.05,3.25,17.95],.07,.19,6.1,78.],
            ["street",[57.45,3.26,17.65],.28,.70,11.50,77.],
-           ["well",[24.85,2.70,20.05],.18,.36,4.5,70.]];
+           ["well",[24.85,2.70,20.05],.18,.36,4.5,70.],
+           ["town-north-details",[40.75,3.0,12.0],.18,.50,22.0,65.],
+           ["town-south-details",[48.0,3.0,22.5],.18,.50,24.0,65.]];
+}else if(stage.mapid=="M208"){
+    if(!stage.getEvent(1) || !stage.getEvent(5) || !stage.getEvent(6))
+        throw Exception("Goroso's exit, duel, or jailer's chest did not load");
+    views=[["cells",[10.,1.9,7.8],.12,.42,12.5,62.],
+           ["partition",[10.,1.8,7.1],.12,.24,7.,60.]];
+}else if(stage.mapid=="M226"){
+    if(!stage.getEvent(1) || !stage.getEvent(2) || !stage.getEvent(7) || !stage.getEvent(11))
+        throw Exception("The shrine's exits or treasure did not load");
+    views=[["workshop",[29.,2.2,13.],.20,.50,16.,65.],
+           ["tide",[38.,2.2,10.],.15,.42,13.,65.],
+           ["drowned",[38.,2.2,22.],.16,.47,16.,65.]];
+}else if(stage.mapid=="M227"){
+    if(!stage.getEvent(1) || !stage.getEvent(2) || !stage.getEvent(5) || !stage.getEvent(6))
+        throw Exception("The inner shrine's story events did not load");
+    views=[["inner-shrine",[38.,2.2,13.],.16,.47,17.,65.],
+           ["gallery",[29.,2.2,20.],.17,.48,18.,65.]];
+ }else if(stage.mapid=="M261"){
+    if(!stage.getEvent(1) || !stage.getEvent(2) || !stage.getEvent(4) || !stage.getEvent(5))
+        throw Exception("The under-dojo story events did not load");
+    views=[["entry",[23.,2.2,10.],0.,1.186823891,15.,30.],
+           ["crawlspace",[38.,2.2,27.],0.,1.186823891,15.,30.],
+           ["old-hatch",[36.,2.2,9.],0.,1.186823891,15.,30.]];
 }else if(stage.mapid=="M100"){
     views=[["watchtower",[31.,9.1,7.8],.47,.48,12.2,49.],
            ["parapet",[29.,9.35,9.5],-.31,.31,6.4,48.]];
@@ -225,13 +250,23 @@ if(@DOORS@){
            ["satomi-and-tea",[11.60,2.00,10.64],.18,.29,9.6,55.]];
 }else if(stage.mapid=="M130"){
     views=[["nest-chamber",[31.2,2.02,10.8],.29,.67,10.6,52.],
-           ["stock-lantern",[28.18,1.92,8.15],.23,.39,4.5,48.]];
+           ["stock-lantern",[28.18,1.92,8.15],.23,.39,4.5,48.],
+           ["east-gallery",[88.75,2.0,9.25],.29,.67,10.6,52.],
+           ["lower-gallery",[88.75,2.0,21.25],.29,.67,10.6,52.]];
 }else if(stage.mapid=="M131"){
-    views=[["underground-pool",[42.2,1.9,9.3],.20,.67,10.4,51.]];
+    views=[["underground-pool",[42.2,1.9,9.3],.20,.67,10.4,51.],
+           ["painted-eggs",[29.5,2.0,10.5],.20,.67,11.0,54.],
+           ["east-gallery",[88.0,2.0,13.5],.20,.67,12.0,54.],
+           ["lower-gallery",[88.5,2.0,22.5],.20,.67,12.0,54.]];
 }else if(stage.mapid=="M132"){
-    views=[["armour-chamber",[30.4,2.02,12.2],.14,.65,10.6,52.]];
+    views=[["armour-chamber",[30.4,2.02,12.2],.14,.65,10.6,52.],
+           ["east-gallery",[87.0,2.0,14.0],.20,.67,12.0,54.],
+           ["lower-gallery",[89.5,2.0,23.0],.20,.67,12.0,54.]];
 }else if(stage.mapid=="M133"){
-    views=[["altar-chamber",[29.,2.02,15.5],.20,.66,13.0,52.]];
+    views=[["altar-chamber",[29.,2.02,15.5],.20,.66,13.0,52.],
+           ["east-gallery",[76.0,2.0,14.0],.20,.67,12.0,54.],
+           ["north-gallery",[87.0,2.0,8.0],.20,.67,12.0,54.],
+           ["south-gallery",[91.0,2.0,29.0],.20,.67,12.0,54.]];
 }else if(stage.mapid=="M873"){
     views=[["fire-elementals",[31.5,1.02,34.45],.20,.35,13.5,51.],
            ["molten-bank",[32.6,1.35,42.8],-.21,.35,12.2,52.]];
@@ -244,6 +279,15 @@ if(@DOORS@){
     views=[["ash-shrines",[36.9,2.11,20.1],.19,.61,10.8,54.]];
 }else if(stage.mapid=="M386"){
     views=[["crater-mouth",[39.,2.42,18.75],.16,.48,13.8,55.]];
+}else if(stage.mapid=="M295"){
+    views=[["cellar-entrance",[8.,1.5,7.3],.15,.48,9.,52.],
+           ["cellar-passage",[22.,1.5,10.5],.15,.48,12.,52.],
+           ["cellar-gallery",[34.,1.5,18.5],.15,.48,13.,52.]];
+}else if(stage.mapid=="M340"){
+    if(length(kit.waterTextures)!=32) throw Exception("Harbour tunnel water is missing");
+    views=[["harbour-powder-room",[29.5,2.1,9.0],.18,.43,15.2,54.],
+           ["harbour-main-passage",[40.0,2.1,10.8],.18,.43,16.0,54.],
+           ["harbour-tidal-pool",[43.0,1.8,17.0],.18,.43,9.5,54.]];
 }else if(stage.mapid=="M350" || stage.mapid=="M351"){
     if(length(kit.waterTextures)!=32 || Math.abs(kit.waterSeconds-9.20)>.001 || length(kit.vegetation)<10)
         throw Exception("The River of Gold current or reed animation is absent");
@@ -433,6 +477,8 @@ if(@DOORS@){
            ["hafuna-turnoff",[51.80,2.64,10.24],.08,.34,9.95,51.]];
 }else if(stage.mapid=="M391"){
     views=[["shiro-iuchi-garden",[33.45,3.09,11.05],.17,.39,20.6,54.]];
+}else if(stage.mapid=="M604"){
+    views=[["shiro-iuchi-active-garden",[37.25,2.65,19.5],.17,.39,24.0,54.]];
 }else if(stage.mapid=="M392"){
     views=[["hafuna-salted-fields",[40.0,2.70,11.02],.43,.49,21.1,54.]];
 }else if(stage.mapid=="M393"){
@@ -600,6 +646,9 @@ if(@DOORS@){
            ["lion-mine-switch-station",[42.94,1.92,8.85],.41,.41,10.65,52.]];
 }else if(stage.mapid=="M819"){
     views=[["lion-cavern-battle",[33.8,1.79,37.47],.18,.38,16.65,54.]];
+}else if(stage.mapid=="M859"){
+    if(length(kit.waterTextures)!=32) throw Exception("Harbour arena water is missing");
+    views=[["harbour-tunnel-battle",[33.3,1.60,37.98],.20,.37,15.9,54.]];
 }else if(stage.mapid=="M829"){
     views=[["yasuki-coastal-cave-battle",[33.3,1.60,37.98],.20,.37,15.9,54.]];
 }else if(stage.mapid=="M470"){

@@ -1,5 +1,16 @@
 # PRODUCTION — Finale · "The Empress of Nothing"
 
+> **Direction update, 2026-11-28:** This document describes the current implementation, not the newly agreed
+> progression. Yosai's inn gathering starts a world-spanning journey after the eight roads; the shrine and Nashiko
+> are one required task among the regional stories. Codas and credits follow the whole journey, not this encounter
+> alone. See `../03-crossroads-and-finale.md`. The new progression is not implemented yet.
+
+**After the journey and credits (planned):** A Thunder Plain monk offers a boss challenge covering the game's bosses
+in succession, with a prize for each level. There is no automatic healing between fights; only the party's own
+abilities and items can provide it. Snapshot the player's inventory before the challenge and restore it afterwards,
+including on defeat or an interrupted run, then award earned prizes. The arena and its boss sequence are not yet
+implemented.
+
 **Party:** all eight travelers (two parties of four; swap at gates and between phases) · **Lv** 55–60
 **Outline:** `scripts/finale-the-empress-of-nothing.md`
 **Unlock:** all eight Ch4s complete. · **Storyboard:** `storyboards/finale.md`

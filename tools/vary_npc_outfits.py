@@ -1,15 +1,12 @@
-"""Townsfolk outfits (user 2026-11-24: "change out a lot of the a100 outfit. 90% of the NPC uses it. Random for 90% of
-the current users of a100 for one of the other outfits please").
+"""Replace A100 NPC defaults with ordinary fitted robes; A100 remains a player equipment item.
 
 The side cast's field outfit is its record in resource/native_tailoring/index.json "defaults" (RokuganNativeChara
 setNative -> setTailoredOutfit; no generator writes those records, the file itself is the source). This picks, with a
-fixed seed, 90% of the side cast in the generic Travelling Clothes (A100) and dresses each in one of POOL instead, spread
-evenly; the other 10% keep A100. A changed record keeps its clan and gets "was": "A100", so a rerun picks the same people
-again (idempotent) and the choice survives later edits elsewhere in the file.
+fixed seed, every remaining A100 side-cast default and dresses each in one of POOL instead.
+Already replaced outfits are left alone. A changed record keeps its clan and gets "was": "A100".
 
-Left alone: enemies (EP* keys: road bandits, bosses), the travelers (trav_*), anyone whose picture is a party member
-(their field look must match the A100 they wear in the party: Ryoichi, Kage ch3, Kafu without his sword), fitted
-aliases (a "palette" record) and everyone not in A100.
+Enemy defaults are handled by refresh_human_foes.py. Travelers and non-A100 defaults are left alone.
+Companions' NPC defaults change, but their actual party equipment is not edited.
 
 Pool: the other plain robes ordinary townsfolk already wear (stock meshes, dyed per wearer's clan / the commoner
 regional dyes of tools/gen_commoner_dyes.py, which imports POOL). Left out: armour (A101-A173 plates, lamellar,
@@ -34,7 +31,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.join(HERE, "..", "_tools", "rpgcobo-tool", "project")
 INDEX = os.path.join(PROJ, "resource", "native_tailoring", "index.json")
 SEED = 20261124
-KEEP = 0.10                                           # share of the A100 townsfolk left in A100
 FROM = "A100"
 POOL = ("A124", "A127", "A140", "A153")               # Asahina robes, Shadow Cloth, Isawa robe, Tamori ward-robe
 MIKO_ITEM = "A209"                                    # Hiruma Natsuko's miko costume (trav_natsuko_miko)
@@ -44,37 +40,22 @@ MIKO = (
 )
 
 
-def party_keys():
-    """Native keys of every party member's picture (player.json mdlid -> enemy_pic.json pic3d file name)."""
-    players = json.load(open(os.path.join(PROJ, "data", "player.json"), encoding="utf-8"))
-    pics = json.load(open(os.path.join(PROJ, "resource", "enemy_pic.json"), encoding="utf-8"))
-    out = set()
-    for pl in players.values():
-        path = (pics.get(pl.get("mdlid") or "") or {}).get("pic3d") or ""
-        if path:
-            out.add(os.path.basename(path).rsplit(".", 1)[0].split("__")[0])
-    return out
-
-
-def candidates(defaults, party):
+def candidates(defaults):
     return sorted(k for k, v in defaults.items()
-                  if k.startswith("side_") and k not in party and not v.get("palette")
-                  and (v.get("mesh") == FROM or v.get("was") == FROM))
+                  if k.startswith("side_") and v.get("mesh") == FROM)
 
 
-def plan(defaults, party):
-    """key -> item for every candidate (FROM for the kept share, MIKO_ITEM for the shrine maidens)."""
-    keys = candidates(defaults, party)
+def plan(defaults):
+    """Replace every remaining A100 NPC, preserving previously assigned outfits."""
+    keys = candidates(defaults)
     out = {k: MIKO_ITEM for k in MIKO if k in keys}
     keys = [k for k in keys if k not in out]
     rng = random.Random(SEED)
     order = list(keys)
     rng.shuffle(order)
-    keep = int(round(len(order) * KEEP))
     pool = list(POOL)
     rng.shuffle(pool)
-    out.update({k: FROM for k in order[:keep]})
-    for i, k in enumerate(order[keep:]):
+    for i, k in enumerate(order):
         out[k] = pool[i % len(pool)]
     return out
 
@@ -87,10 +68,10 @@ def main():
     gear = json.load(open(os.path.join(PROJ, "resource", "native_gear", "gear.json"), encoding="utf-8"))
     tex = os.path.join(PROJ, "resource", "native_tailoring", "tex")
     before = collections.Counter(v.get("mesh") for v in defaults.values())
-    changes = plan(defaults, party_keys())
+    changes = plan(defaults)
     for key, item in sorted(changes.items()):
         rec = defaults[key]
-        clan = gear["palettes"].get(key) or "ronin"
+        clan = rec.get("clan") or gear["palettes"].get(key) or "ronin"
         mesh = items[item]["mesh"]
         if items[item].get("dyed"):
             assert os.path.exists(os.path.join(tex, clan, mesh + ".png")), (key, clan, mesh)

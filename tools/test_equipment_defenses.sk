@@ -1,0 +1,22 @@
+// Run in a disposable test profile with -rtbot "wait,1500|evalf,PATH".
+local p = ::rpgstat.playermap["P100"];
+if( !p ) throw Exception( "Missing equipment test player" );
+p.setEquip( 1, null );
+p.setEquip( 4, null );
+local base = ::RPGSystem.equipDefenseText( p.EDR );
+if( base.indexOf( "No type adjustments" ) < 0 ) throw Exception( "Neutral defenses were not summarized" );
+p.setEquip( 4, ::RPGObject.create( "A122" ) );
+local water = ::RPGSystem.equipDefenseText( p.EDR );
+if( water.indexOf( "Water 50%" ) < 0 || water.indexOf( "Fire" ) >= 0 )
+	throw Exception( "Equipment defense was not shown correctly" );
+p.setEquip( 1, ::RPGObject.create( "A156" ) );
+local both = ::RPGSystem.equipDefenseText( p.EDR );
+if( both.indexOf( "Fire 70%" ) < 0 || both.indexOf( "Water 50%" ) < 0 )
+	throw Exception( "Both accessory defenses were not shown" );
+local rates = clone p.EDR;
+rates[0] = -25;
+rates[1] = 150;
+local result = ::RPGSystem.equipDefenseText( rates );
+if( result.indexOf( "Katana 125%" ) < 0 || result.indexOf( "Yari 0%" ) < 0 )
+	throw Exception( "Weakness or damage clamp was not shown correctly" );
+printf( "[DEFENSE TEST] neutral, equipment, weakness and immunity passed\n" );

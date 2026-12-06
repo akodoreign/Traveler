@@ -1,8 +1,7 @@
 //	RokuganJournal.sk : the main menu's Journal (user 2026-11-14: "add journal to the menu in game and add selectable
 //	objectives there, this can be sidequests or unlocked main story quests").
-//	Tabs: Story (this road's objective + the eight roads), Side quests (open ones), Training (the levelling ladders a
-//	finished chapter opened: tools/ladders.py, RokuganJournalData.sk), Done. Choosing an entry tracks it: the field HUD's
-//	Story box (RokuganHUD.sk) shows the tracked entry until it is done, then falls back to the main story.
+//	Filters retain Story, Side quests, Training and Done, and add Available and All Quests.
+//	Choosing an entry tracks it in the field HUD until it is done, then falls back to the main story.
 //	rpgvar G1244 = the tracked entry (0 = the main story).
 
 local TRACK = "G1244";
@@ -51,14 +50,17 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	local m = ::rpgstat ? ::rpgstat.members.find( @( v) v && ::Rokugan.TRAVELERS.indexOf( v.dataid) >= 0) : null;
 	return m ? m.dataid : null;
 };
+::Rokugan.journalPartyHas <- function( pid){
+	return !pid || (::rpgstat && !!::rpgstat.members.find( @( v) v && v.dataid == pid
+		&& ::Rokugan.TRAVELERS.indexOf( v.dataid) >= 0));
+};
 ::Rokugan.journalMainText <- function(){
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
 	return (oi >= 0 && oi < length( objs)) ? objs[oi] : "No objective yet. Talk to the people around you.";
 };
-::Rokugan.journalSideOpen <- function( q){
-	local lead = this.journalLead();
+::Rokugan.journalSideOpen <- function( q, party = false){
 	if( q.id == 10 && ::rpgvar["G1801"]) return false;
-	if( q.who && q.who != lead) return false;
+	if( party ? !this.journalPartyHas( q.who) : (q.who && q.who != this.journalLead())) return false;
 	return allOf( q.open) && !has( q.done);
 };
 //	The Training entry of this road that is open now: the newest ladder whose chapter is done and whose next one isn't.
@@ -75,14 +77,16 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 
 //	A generated side quest (gen_maps SIDE_QUESTS -> JOURNAL_QUESTS) as a Journal entry, or null while it isn't open
 //	(another road's, or its opening quest not done yet). done: true when finished.
-::Rokugan.journalQuest <- function( q){
-	local lead = this.journalLead();
-	if( (q.who && q.who != lead) || !allOf( q.open)) return null;
+::Rokugan.journalQuest <- function( q, party = false){
+	if( (party ? !this.journalPartyHas( q.who) : (q.who && q.who != this.journalLead())) || !allOf( q.open)) return null;
 	if( has( q.done)) return { id = -1, title = q.title, text = "Done." .. (q.job ? " (Job learned: "
 		.. ::conf.job[q.job].name .. ")" : ""), done = true };
 	local text = has( q.hunted) ? q.back : has( q.taken) ? q.hunt : q.offer .. " (Not taken yet.)";
 	if( q.job) text = text .. " Reward: the " .. ::conf.job[q.job].name .. " job, for every traveler.";
 	return { id = q.id, title = q.title, text = text, done = false };
+};
+::Rokugan.journalQuestTargetIndex <- function( q){
+	return (has( q.taken) && !has( q.hunted)) ? 3 : 0;
 };
 ::Rokugan.jobUnlockText <- function( jid){
 	local j = ::conf.job[jid];
@@ -98,10 +102,10 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 		foreach( e in this.journalLadders()) if( e.id == t) return [e.title, e.text];
 		return null;
 	}
-	foreach( q in this.JOURNAL_SIDE) if( q.id == t && this.journalSideOpen( q)) return [q.title, q.text];
+	foreach( q in this.JOURNAL_SIDE) if( q.id == t && this.journalSideOpen( q, true)) return [q.title, q.text];
 	foreach( q in (this["JOURNAL_QUESTS"] || [])){
 		if( q.id != t) continue;
-		local e = this.journalQuest( q);
+		local e = this.journalQuest( q, true);
 		return (e && !e.done) ? [e.title, e.text] : null;
 	}
 	return null;
@@ -128,21 +132,100 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 		if( e) (e.done ? done : side).append( e);
 	}
 	foreach( e in this.journalLadders( true)) done.append( { id = -1, title = e.title, text = "Passed: a newer training ground is open on this road." });
-	if( !length( side)) side.append( { id = -1, title = "(nothing open on this road yet)", text = "Side stories show up "
+	if( !length( side)) side.append( { id = -1, placeholder = true, title = "(nothing open on this road yet)", text = "Side stories show up "
 		.. "as a \"?\" over someone's head." });
-	if( !length( train)) train.append( { id = -1, title = "(no training open)", text = "Finishing a chapter opens training "
+	if( !length( train)) train.append( { id = -1, placeholder = true, title = "(no training open)", text = "Finishing a chapter opens training "
 		.. "grounds: the road's earlier maps, with foes at the next chapter's level." });
-	if( !length( done)) done.append( { id = -1, title = "(nothing yet)", text = "" });
+	if( !length( done)) done.append( { id = -1, placeholder = true, title = "(nothing yet)", text = "" });
 	return [story, side, train, done];
 };
 
+// The engine's persisted stage snapshots are the authoritative record of visited maps.
+// Only player-usable exits count here: MK_LINKS also contains one-time story moves.
+::Rokugan.journalWalkable <- function( from){
+	local dist = { [from] = 0 }, queue = [from];
+	if( !("MK_EXITS" in this) || !("mkReqs" in this)) return dist;
+	for( local i = 0; i < length( queue); i++){
+		local cur = queue[i];
+		if( !(cur in this.MK_EXITS)) continue;
+		foreach( exit in this.MK_EXITS[cur]){
+			local next = exit[0], gate = cur .. ">" .. next;
+			if( next in dist || (length( exit) > 5 && !this.mkReqs( exit[5]))) continue;
+			if( ("MK_GATES" in this) && (gate in this.MK_GATES)){
+				local open = false;
+				foreach( reqs in this.MK_GATES[gate]) if( this.mkReqs( reqs)){ open = true; break; }
+				if( !open) continue;
+			}
+			dist[next] <- dist[cur] + 1;
+			queue.append( next);
+		}
+	}
+	return dist;
+};
+::Rokugan.journalReachable <- function(){
+	local stage = ::rpgstage;
+	if( !stage || !stage.mapid) return {};
+	local road = this.journalWalkable( stage.mapid);
+	if( !("TRAVEL_NODES" in this) || !("travelVisited" in this) || !("travelOpen" in this)
+		|| !("MK_EXITS" in this)) return road;
+	local canTravel = false;
+	foreach( n in this.TRAVEL_NODES){
+		local mapid = n["altflag"] && has( n.altflag) ? n.altmap : n.mapid;
+		if( mapid in road){ canTravel = true; break; }
+	}
+	if( canTravel) foreach( n in this.TRAVEL_NODES){
+		if( !this.travelVisited( n) || !this.travelOpen( n)) continue;
+		local mapid = n["altflag"] && has( n.altflag) ? n.altmap : n.mapid;
+		foreach( m, d in this.journalWalkable( mapid)) road[m] <- d;
+	}
+	return road;
+};
+::Rokugan.journalLocationOpen <- function( mapid, reachable){
+	return mapid && ::rpgstat && ::rpgstat.stagemap && (mapid in ::rpgstat.stagemap) && (mapid in reachable);
+};
+
+::Rokugan.journalFilters <- function(){
+	local tabs = this.journalTabs();
+	local side = tabs[1].filter( @( e) !e["placeholder"]);
+	local train = tabs[2].filter( @( e) !e["placeholder"]);
+	local done = tabs[3].filter( @( e) !e["placeholder"]);
+	local available = [], reachable = this.journalReachable();
+	local oi = int( ::rpgvar["G1227"] || 0) - 1;
+	if( oi >= 0 && oi < length( this["OBJECTIVES"] || []) && ("mkGoal" in this) && ::rpgstage){
+		local goal = this.mkGoal( ::rpgstage.mapid, { dist = reachable }, true);
+		if( goal && this.journalLocationOpen( goal[0], reachable)) available.append( tabs[0][0]);
+	}
+	foreach( q in this.JOURNAL_SIDE){
+		if( !this.journalSideOpen( q, true) || !("MK_QUEST" in this) || !(q.id in this.MK_QUEST)) continue;
+		if( this.journalLocationOpen( this.MK_QUEST[q.id][0], reachable))
+			available.append( { id = q.id, title = q.title, text = q.text });
+	}
+	foreach( q in (this["JOURNAL_QUESTS"] || [])){
+		local e = this.journalQuest( q, true);
+		if( e && !e.done && ("MK_QUEST" in this) && (q.id in this.MK_QUEST)
+			&& this.journalLocationOpen( this.MK_QUEST[q.id][this.journalQuestTargetIndex( q)], reachable)) available.append( e);
+	}
+	local all = [];
+	local oldAvailable = [];
+	if( oi >= 0 && oi < length( this["OBJECTIVES"] || [])) oldAvailable.append( tabs[0][0]);
+	foreach( list in [oldAvailable, side, train, done]) foreach( e in list) all.append( e);
+	return [
+		{ name="Available", icon="●", entries=available, empty={ id=-1, title="(nothing available here yet)", text="" } },
+		{ name="Story", icon="◆", entries=tabs[0], empty=null },
+		{ name="Side quests", icon="◇", entries=side, empty=tabs[1][0] },
+		{ name="Training", icon="▲", entries=train, empty=tabs[2][0] },
+		{ name="Completed", icon="✓", entries=done, empty=tabs[3][0] },
+		{ name="All Quests", icon="■", entries=all, empty={ id=-1, title="(nothing yet)", text="" } },
+	];
+};
+
 local journalUI = function( prms){
-	local tabptr = ptr( 0), names = ["Story", "Side quests", "Training", "Done"];
-	local tabs = ::Rokugan.journalTabs();
+	local tabptr = ptr( 0), tabs = ::Rokugan.journalFilters(), n = length( tabs);
 	local makelist = function( tab){
 		local cur = int( ::rpgvar[TRACK] || 0), tr = ::Rokugan.journalTracked();
-		//	(a 3-column grid: the tracked mark goes in front, not in rlbl, which overlaps long titles)
-		return tabs[tab].map( @( e, i) ({
+		local entries = tabs[tab].entries;
+		if( !length( entries)) entries = [tabs[tab].empty];
+		return entries.map( @( e, i) ({
 			_name = "i" .. i, item = e, rlbl = "",
 			lbl = ((e.id >= 0 && ((e.id == 0 && !tr) || (e.id > 0 && e.id == cur && tr))) ? "> " : "") .. e.title
 		}));
@@ -151,10 +234,24 @@ local journalUI = function( prms){
 		uipath = "menu_item.ui"
 		name = "menu_sub"
 		layer = "menu"
+		prefunc = function( v){
+			local categories = v.findChild( "tablist" );
+			categories.setOrient( 0 );
+			categories.setRect( 32, 78, 232, 336 );
+			v.findChild( "tabdec" ).setRect( 32, 24, 100, 48 );
+			v.findChild( "tabinc" ).setRect( 164, 24, 100, 48 );
+			local entries = v.findChild( "itemlist" );
+			entries.setRowPath( "/presetui/parts/listitem.ui" );
+			entries.setRect( 280, 78, 648, 336 );
+		}
 		binds = {
-			tablist = names.map( @( v, i)({ _name = "tab" .. i, lbl = v, tgl = @() (i == ~tabptr) ? 10 : 0 })),
+			tablist = tabs.map( @( v, i)({
+				_name = "tab" .. i,
+				lbl = v.icon .. " " .. v.name .. " (" .. length( v.entries) .. ")",
+				tgl = @() (i == ~tabptr) ? 10 : 0
+			})),
 			itemlist = makelist( 0),
-			desclbl = tabs[0][0].title .. "\n\n" .. tabs[0][0].text .. "\n\n(Choose an entry to track it in the Story box.)",
+			desclbl = "",
 		},
 		action = "show"
 		focus = "i0"
@@ -165,9 +262,9 @@ local journalUI = function( prms){
 		local r = RPGMain.uiLoop( {
 			"action" : @( e){
 				switch( e.name){
-				case "tabinc": settab( (~tabptr + 1) % 4); return;
-				case "tabdec": settab( (~tabptr + 3) % 4); return;
-				case "tab0": case "tab1": case "tab2": case "tab3": settab( e.name[3] - '0'); return;
+				case "tabinc": settab( (~tabptr + 1) % n); return;
+				case "tabdec": settab( (~tabptr + n - 1) % n); return;
+				case "tab0": case "tab1": case "tab2": case "tab3": case "tab4": case "tab5": settab( e.name[3] - '0'); return;
 				}
 				local it = e.item ? e.item["item"] : null;
 				if( !it || it.id < 0){ ::playSound( "SE002"); return; }
@@ -176,7 +273,7 @@ local journalUI = function( prms){
 				printf( "[RT] journal: tracking %d (%S)\n", it.id, it.title);
 				return "tracked";
 			}
-			"page" : @( e){ settab( (~tabptr + e.count + 8) % 4); }
+			"page" : @( e){ settab( ((~tabptr + e.count) % n + n) % n); }
 			"select" : @( e){ local it = e.item ? e.item["item"] : null; view.setValue( "desclbl", it ? it.title .. "\n\n" .. it.text : ""); }
 			"back" : @( e){ ::playSound( "SE004"); return "back"; }
 			"cancel" : @( e){ return "cancel"; }

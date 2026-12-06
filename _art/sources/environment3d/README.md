@@ -2,6 +2,30 @@
 
 This directory holds the ComfyUI recipes, accepted material references, editable voxel sources, map layouts and native capture scripts. The game loads the published meshes and textures from `_tools/rpgcobo-tool/project/resource/native_environment`. The environment index binds assets to specific maps and `RokuganEnvironmentKit.sk` handles motion in the game scene.
 
+## Map acceptance
+
+The goal is a beautiful game that plays well. Review each rebuilt map from the in-game camera in 4K daylight and in its intended lighting when different. Check rich clan palettes, clean materials, grounded props, clear NPC placements, and readable openings with real depth. Walk the key approaches and both directions through authored transitions. Exercise story locks and verify that exits and arrival points meet their visible openings. Send maps with unfinished art or broken travel back for rework.
+
+## Texture replacements
+
+Use [ambientCG](https://ambientcg.com/) as a source for future texture replacements; its assets are [CC0](https://docs.ambientcg.com/license/). Select and fit the appropriate material during each map rebuild, and inspect it in gameplay lighting. Rebuilt maps with native terrain use their own materials, so replacing an engine voxel tile does not replace those surfaces automatically.
+
+The Shiro Izumida map-room backdrop uses the tonemapped 2K panorama from [IndoorEnvironmentHDRI004](https://ambientcg.com/a/IndoorEnvironmentHDRI004). Its source is retained in `surface_sources`; `build_dragon_quest_dungeons.py` prepares the packed preview texture.
+
+When replacing an animated material, preserve its animation: use an appropriate animated source or generate a matching seamless frame sequence from the replacement. Do not substitute a single static image for an existing water or other animated surface.
+
+The original engine `grass1` tile uses the user's chosen [Grass004](https://ambientcg.com/view?id=Grass004). Its color, OpenGL normal, and roughness source maps are in `surface_sources/ambientcg_Grass004_1K_*.jpg`. `python -E tools/install_ambient_grass.py` installs an 8×8 color-sampled version for the legacy voxel tile; `gen_terrain_tex.py` reapplies it after regenerating the legacy terrain. Retain the full-resolution maps for native terrain in future map rebuilds.
+
+The Cakon hut and shrine roofs use [ThatchedRoof001A](https://ambientcg.com/view?id=ThatchedRoof001A). Its color, OpenGL normal, and roughness maps are retained in `surface_sources/ambientcg_ThatchedRoof001A_1K_*.jpg`; `cakon_huts.py` regenerates the published color texture from the source. These meshes currently use the color map only.
+
+Selected native building finishes use [Planks023A](https://ambientcg.com/a/Planks023A), [Wood051](https://ambientcg.com/a/Wood051), [WoodFloor043](https://ambientcg.com/a/WoodFloor043), [Plaster001](https://ambientcg.com/a/Plaster001), [Paper002](https://ambientcg.com/a/Paper002), [RoofingTiles006](https://ambientcg.com/a/RoofingTiles006), [Rock001](https://ambientcg.com/a/Rock001), and [PavingStones127](https://ambientcg.com/a/PavingStones127). Their source maps are retained in `surface_sources`. After publishing or grading these assets, run `python -E _art/sources/environment3d/ambient_buildings.py` to reapply the explicitly listed finishes and their published variants. Selected builders also regenerate their own finishes. Roof and slate colors include the source occlusion map because these meshes do not use a normal map.
+
+The same installer assigns separate wood, rail and plaster textures to the six Hoshi room meshes and separate timber and stone to the Dragon mountain buildings and entrance, without changing their shared furniture, prop or sign materials. Reapply it after rebuilding or grading those meshes.
+
+Selected legacy building roofs, wall faces, floor tops, exterior doors and pillar shafts sample ambientCG materials using their existing palette indices. Reapply them after regenerating their respective packs with `python -E tools/install_ambient_roofs.py`, `python -E tools/install_ambient_walls.py`, `python -E tools/install_ambient_floors.py`, `python -E tools/install_ambient_doors.py`, and `python -E tools/install_ambient_columns.py`. The selective installers use the preserved `legacy_wall1_source.vox`, `legacy_pave1_source.vox`, `legacy_exdoor1_source.vox`, and `legacy_column1_source.vox` snapshots to identify original surfaces and validate geometry. Other legacy building components remain to be assessed. Map-specific shared palettes can render newly allocated indices incorrectly; validate existing material ramps and inspect compiled maps in game before expanding these installers.
+
+Selected Iuchi maps use textured 3D birches, maples, pines and andon in place of their voxel versions. After rebuilding those rows, reapply `upgrade_iuchi_props.py` with the Comfy 3D Python environment. It preserves placement transforms and other row fields and refuses conflicting asset files or missing expected scenery. M399, M400 and M403 were inspected in the game; M391's automatic story transition prevented its preview and still needs visual review.
+
 ## Published passes
 
 | Maps | Stage |
@@ -67,3 +91,73 @@ Fit an ajar door to an actual entrance event. Its visibility follows that event'
 ### Dragon mountain inn
 
 M380 and M381 use a warm cypress, slate, clay and celadon palette. Keep grain subtle and use the silhouette, joinery and material edges to distinguish pieces from normal gameplay distance. Use separate meshes for the door leaf and frame. Place the frame from the actual two-block doorway cut, place the stoop from the grade below it, and drive the leaf from the existing portal. Build shelves with open compartments and leave enough space around jars for their outlines to read. Test the approach and return from the inn, then inspect the prop at gameplay distance and in a close daylight capture. The other Dragon mountain maps remain in the test build.
+
+### Autumn Unicorn route candidate
+
+`rebuild_unicorn_route.py --profile <isolated-profile>` stages M387, M389, M390,
+M392, M395 and M396 without editing the live index or mapdata. M875 receives the
+same textured-tree substitution. The screenshot with dark rectangular patches
+is **M390**: those patches are the authored burned fields, not missing houses.
+The three actual shacks had been replaced with open market canopies; the candidate
+reuses fitted `cakon_hamlet_hut` models with invisible footprint collision.
+Existing `iuchi_diorama_autumn_maple` trees replace the voxel maples, retaining
+their positions and sway. New map-local ground overlays blend broad earth paths,
+autumn meadow and organic burn scars; the cottage veranda remains exposed.
+Existing Japanese wells, benches, planters and flowers dress the clear frontage.
+
+Validate with `test_rebuild_unicorn_route.py`, `check_unicorn_route.py <profile>`,
+and the existing `autumn-inn`, `hafuna` and `yotomo-cave` route checks. Candidate
+assets, reviewed images, selected base/candidate rows and the M390 hashes are in
+`_art\preview\unicorn-route`. Do not copy the entire candidate index over concurrent
+work: merge only its selected rows after verifying the recorded bases and arranging
+a safe live cutover. This rebuild is now **installed in the live worktree**. The existing
+yurt model has not been identified; open pavilions are not labelled as yurts.
+
+### Cakon alley street candidate
+
+`rebuild_cakon_street.py --profile <isolated-profile>` replaces only the two
+oversized M417 wall prisms with twelve recessed timber machiya façades. Curved
+tiled roofs, lattice shopfronts, balconies, planters, a well and benches replace
+the blank wall without adding electrical poles or wires. The first house
+footprint starts beyond the original follower anchor at (28, 6). The original
+ambush events, river gate, gate requirements and animations are unchanged;
+closed decorative house doors do not invent new interiors.
+
+Run `test_rebuild_cakon_street.py` and `check_cakon_street.py <profile>`.
+The latter captures the unchanged gameplay camera at two street positions;
+only the render-quality hint changes to permit full-resolution screenshots.
+Run the existing `cakon-gate-locked`, `cakon-gate-no-bypass`, `cakon-gate-east`,
+`cakon-gate-west`, `cakon-market-alley` and `cakon-alley-market` route checks
+against the same isolated profile. Candidate assets, selected rows, receipts
+and normal-camera proof images are in `_art\preview\cakon-street`.
+
+Both rebuilds are now **installed in the live worktree**, without a commit or
+push. `publish_unicorn_cakon.py --apply` performed the coordinator-authorized,
+one-shot guarded cutover: source and map hashes, all selected base rows and every
+candidate/reused asset hash were checked under exclusive critical-file handles.
+All 328 unrelated index rows and ten reused textures were preserved; no packs
+were modified and no loose assets were removed. The exact installed paths and
+hashes are recorded in `_art\preview\unicorn-route\live-cutover.json`.
+
+The publication merged only
+M387, M389, M390, M392, M395, M396, M875 and M417 in
+`_tools\rpgcobo-tool\project\resource\native_environment\index.json`,
+copying their generated native assets to that directory, and publishing only
+`_tools\rpgcobo-tool\project\data\mapdata\M390.bw` and `M417.bw`.
+Persist the matching `rebuild_unicorn_route` and `rebuild_cakon_street` patches
+in `tools\gen_maps.py`; do not overwrite it with a stale whole-source snapshot.
+Check selected base rows, source hashes, map hashes and reused texture hashes
+before publication; arrange the live tester's cutover and final resource-pack
+build with the coordinator. The per-candidate `cutover-manifest.json` files
+enumerate exact staged assets and their live destinations. The old publication
+manifests are intentionally rejected after installation rather than overwriting
+a later change. The focused tests use captured pre-rebuild row fixtures and
+remove only their own installed generator hook in memory, so they remain usable
+both before and after publication.
+
+Post-install verification used the actual live bytes copied into the isolated
+profile: eight focused regressions, seven Unicorn journeys, three closed-hut
+collision checks, six Cakon gate/travel checks and the Welcome Road inn, Hafuna
+testimony and Yotomo cave round trips all passed. Both unchanged-gameplay-camera
+Cakon captures show the party unobscured. Proofs and native logs are in
+`_art\preview\cakon-street\live-verification`; the live tester was not interrupted.

@@ -13,6 +13,7 @@ from export_coast import Geometry, STAGE, export, voxel_asset
 from kudo_rooms_worlds import KAMEN_ROOMS, KAMEN_TEMPLE, variant
 from prepare_coast import periodic
 from voxelize_coast import convert_prop, save
+from ambient_buildings import render_finish
 
 
 HERE = Path(__file__).resolve().parent
@@ -32,6 +33,10 @@ def textures():
         ("wood", "kamen_temple_cypress", (62, 40, 33)),
         ("ink", "kamen_temple_cypress", (29, 24, 37)),
     ):
+        if key in ("wall", "floor", "wood"):
+            role = {"wall": "stone_granite", "floor": "stone_slab", "wood": "wood"}[key]
+            render_finish(role, (768, 768)).save(STAGE / f"tex/kamen_temple_{key}.png")
+            continue
         ref = Image.open(HERE / f"surface_sources/{source}.png").convert("RGB")
         diffuse = periodic(ref, 768) @ [.24, .63, .13]
         grain = np.clip(diffuse / max(1, np.median(diffuse)), .53, 1.48)

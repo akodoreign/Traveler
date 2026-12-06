@@ -37,6 +37,15 @@ local ARMS = "/resource/native_weapons/";
 local TAILOR = "/resource/native_tailoring/";
 local tailorFile = ::getResource( TAILOR .. "index.json");
 local tailor = tailorFile ? decodeJSON( tailorFile.loadData()) : {};
+if( tailor["defaults"]){
+	foreach( key, record in tailor.defaults){
+		if( record.mesh != "A100") continue;
+		local replacement = clone tailor.items.A127;
+		replacement["clan"] <- record["clan"] || "ronin";
+		tailor.defaults[key] = replacement;
+		printf( "[RT] A100 is player-only; replaced NPC default for %S with A127\n", key);
+	}
+}
 local tailored = function( category, id){
 	local record = id && tailor[category] ? tailor[category][id] : null;
 	if( !record || !::getResource( TAILOR .. record.mesh .. ".pm") || !::getResource( TAILOR .. record.mesh .. ".mdl")) return null;
@@ -89,12 +98,6 @@ local gearPalette = function( key, clan){
 	return GEAR .. "palette/clan_" .. cl .. ".png";
 };
 
-local celNative = function( model){
-	foreach( material in model.getMaterials()){
-		if( material.mtype == 0) material.mtype = 3;
-	}
-	return model;
-};
 local nativeLighting = function( model, shade){
 	foreach( material in model.getMaterials()){
 		if( material.mtype == 0 || material.mtype == 3) material.mtype = shade;
@@ -416,7 +419,7 @@ class RokuganNativePicture extends RPG3DPicture
 			local costumeHead = key == "trav_mitsue" && ClientConfig.showHeadwear() ?
 				tailored( "costumeHeads", wear.costume) : null;
 			if( costumeHead){
-				nativeHead = addTailoredPart( costumeHead, clan);
+				nativeHead = addTailoredPart(costumeHead, clan);
 				hatFace = costumeHead["face"];
 			}else if( generatedHat){
 				nativeHead = addTailoredPart( generatedHat, clan);
@@ -450,7 +453,7 @@ class RokuganNativePicture extends RPG3DPicture
 				local variant = HUMAN .. hatFace;
 				if( ::getResource( variant .. ".pm") && ::getResource( variant .. ".mdl")) face = variant;
 			}
-			nativeFace = addNativePart( face, null, skinShade);
+			nativeFace = addNativePart( face, null, 0);
 		}
 		local fittedHeadband = false;
 		if( person && person["portraitAccessories"] && person.face == key .. "_portrait_face"){
@@ -842,7 +845,7 @@ class RokuganNativeFoe extends RokuganNativePicture
 		local cast = person && castKey && roster[castKey] ? modularPerson( castKey) : null;
 		if( cast && cast.base != person.base) cast = null;
 		local bodyKey = cast ? castKey : key;
-		nativeBody = celNative( SK3DObject( person ? HUMAN .. bodyKey .. ".pm" : path));
+		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. bodyKey .. ".pm" : path), 0);
 		nativeBody.animlayers = null;
 		local family = weapon ? weapon.family : foeFidgetFamilies[key];
 		if( spec["human"]){
@@ -877,7 +880,7 @@ class RokuganNativeFoe extends RokuganNativePicture
 				local fitted = HUMAN .. hatFace;
 				if( ::getResource( fitted .. ".pm") && ::getResource( fitted .. ".mdl")) face = fitted;
 			}
-			nativeFace = addNativePart( face);
+			nativeFace = addNativePart( face, null, 0);
 			if( person["mask"]) nativeMask = addNativePart( HUMAN .. person.mask);
 			local fittedWeapon = weapon ? weaponId : person["weaponItem"];
 			if( weapon) nativeWeaponKind = weapon.kind;
@@ -887,7 +890,7 @@ class RokuganNativeFoe extends RokuganNativePicture
 		}
 		foreach( role in (ornaments[key] || [])){
 			if( role == "flower_comb" && !ClientConfig.showHeadwear()) continue;
-			local part = celNative( SK3DObject( ornamentRoot .. key .. "_" .. role .. ".pm"));
+			local part = nativeLighting( SK3DObject( ornamentRoot .. key .. "_" .. role .. ".pm"), 3);
 			nativeBody.assignBonesToPolygonMesh( part.mesh);
 			nativeBody.addChild( part);
 		}

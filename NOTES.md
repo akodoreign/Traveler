@@ -5,6 +5,10 @@ RPG-Cobo. L5R © Fantasy Flight Games; Octopath Traveler © Square Enix (inspira
 
 **Read this file first every session.** Then read the memory index, then `docs/story/00-synthesis.md`.
 
+## Map rebuild textures
+
+Use [ambientCG](https://ambientcg.com/) (CC0) for texture replacements going forward. Fit and replace textures as each map is rebuilt; native terrain on already rebuilt maps has its own materials. The selected grass is [Grass004](https://ambientcg.com/view?id=Grass004); sources and the legacy voxel installer are documented in `_art/sources/environment3d/README.md`.
+
 ## Fable handoff: character model heads and proportions (2026-11-17)
 
 The player reported that heads are visibly separated from their bodies in the recent character-model
@@ -14,8 +18,8 @@ join in-game in idle and moving poses.
 The player approved **X 121%, Y 90%, Z 110%** of original size after comparing Natsuko's previews
 (not the wider 133.1% X trial). Completed cast batches 1-11 have been rebaked at those proportions.
 New cast batches use the same settings automatically. The bake scales the assembled cutout once,
-about the foot anchor. Don't scale the source atlas art or individual parts. The separate head-attachment
-issue above still needs attention; scaling preserves the alignment already present in the source rig.
+about the foot anchor. Don't scale the source atlas art. The cast bake now also fits heads separately:
+it reduces head size and seats them into the collar in each view. Travelers and Togashi are excluded.
 
 ---
 
@@ -4783,7 +4787,8 @@ work; Lion "wait at night" goes black; you can jump/fall off the Wall and get tr
   hum_ashigaru/bandit_captain/blood_acolyte sheets, Gendo ref-pass frames; anim_harmonize drift guard; bot evalf.
   Checks: 3 changed tools compile; no .tmp/.orig in resource; all changed PNGs load; 0 new boss files. Note: the
   commit message wrongly says "Iuchi Gendo" - he is Kitsuki Gendo (not amended: no force-push).
-- 2026-11-15: v32 d0b68d2 (stationary-NPC head transplant, crest-safe cleanup; v29-v31 sprite cleanup before it).
+
+- 2026-11-15: v32 d0b68d2 (stationary-NPC head transplant, crest-safe cleanup; v29-v31 sprite cleanup before it).
 - 2026-11-15 (5-hour push): nothing new since v36 923b19a; no release.
 - 2026-11-15 (5-hour push): nothing new since v49 3b355f9.
 
@@ -4991,6 +4996,7 @@ User's 2026-11-12 lists done (lead), pushed 514a03d, data regenerated 14:05 (spa
 - Dialogue: gen_maps gesture()/gestures()/say_g(); acting cues on a traveler's own road gesture automatically (gesture_pass). Gestures hold through the line via <id>_hold (looping).
 - Engine fix: src/rpg/RPG3DObject.sk RPG3DPicture.anime2 returns its layer (cmd_anime can lock sprite animations).
 - Playtest: rpgcobo -rtanim <id>; snapmaps.py --anim <id> --dir 90 --party P132.
+
 ## 2026-11-21: Companion Void criticals
 - Every companion except Togashi Yosai (who keeps his tattoo dragon) has its own Void critical prelude; travelers keep theirs. After the school title: an in-place native clip, the companion's own effect, and a flashing ward icon rising over every living ally (the school gift), then the attack lands as before.
 - Clips: tools/blender/companion_void.py (cv_<name>, timed key poses on rig3d_poses.controls) and tools/blender/hida_rally.py (Hida Sachiko's war cry) -> resource/native_chara/*.mot. Wards: tools/companion_void_fx.py (battle UI element/weapon icons in a coloured flashing ring, Ide-heart style strips) -> resource/efx/rt/cv_ward_*.png/.ptd, hida_earth_ward.
@@ -5593,3 +5599,25 @@ User's 2026-11-12 lists done (lead), pushed 514a03d, data regenerated 14:05 (spa
   _<k>.png); RokuganCommonerDyes.sk DYE_MESHES + pick by record.mesh (regenerated; DYE_REGION also refreshed from the
   current maps: M278-M280 phoenix, M405-M410 scorpion, +M236/M798, -M234). No map rebuild needed. Engine-checked (w3):
   _art/preview/npc_outfits/ (Floating Flowers miko, Hoshi-no-Ichi, Kamen no Toshi).
+- 2026-11-24 evening (user: "let it have game agency, log everything, squirrels and it teach each other, roam free, no game code changes"): the model drives after 30 s without headway (was 60), up to 6 turns of 20 moves a goal; every decision -> _art/preview/chase/qwen_log.jsonl (+ drive_log.md); shared notes per map -> lessons.json (model "lesson" field + squirrel "worked:/dead end:" notes after each drive turn), shown to the model on that map. Big model qwen3.6:35b-a3b tried: 106 s a decision on the shared 12 GB GPU - too slow, unloaded; squirrels (6.6 GB) stays. Also today: shops skipped/closed for squirrels, Ayame (Lion castles) = side_kiku at rt_scale 0.85, counter openers (34 for 7 counters: grievances, clues), opener ifs, reground saved NPC heights, clear_doorways (139 NPCs), road-end stop, .lead save filter + PIDS, fine 0.5 m nav grid with drops/jumps.
+- 2026-11-25 00:53 check: all 8 roads parked (3 same-goal runs each), loop had quit. Parking now pauses only (all parked -> all retried). Open for Saturday: Phoenix rest at M935 innkeeper unreachable (behind counter?), Scorpion M351 23,12, Lion M274 29,11.5, Unicorn M370 hub, Ronin M967, Crab/Crane/Dragon side quests.
+
+## 2026-12-05 Scorpion + Unicorn path map rework (Claude) - IN PROGRESS
+User: "use tortus cave and hida castle (town and castle) as reference and rework the scorpion path maps, reuse any 3d
+assets (no new generation). move the entrance to bayushi castle to its own gate like hida castle but no maw skull (its
+own scorpion flair). After that rework unicorn path maps." Mid-task additions: the Kamen mask market (M364) becomes an
+RNG-free (no random encounters) cave reached by a hatch in the ground; keep a painted backdrop if it is good; Claude is
+responsible for repacking (new generation with the new map assets, old superseded map assets removed).
+- Recipes: `_art/sources/environment3d/scorpion-rework/` (scorpion_kit.py = palette, scorpion emblem, banners,
+  Comfy-mesh retint/refit, scoped loose install with receipts). Run with C:/AI/comfy-3d/venv/Scripts/python.exe.
+  New assets are all named scorp2_* / mNNN_scorp2_* (never shadowed by packed files).
+- Order per map: edit gen_maps -> `python -E tools/gen_maps.py <maps + every map whose portals point in>` -> builder
+  -> gen_map_backgrounds.apply(). NOTE: a gen_maps run re-points painted backdrops from its plan; M452 had a
+  hand-set own painting that the plan replaced with M451's: now pinned in gen_map_backgrounds.MAP_BACKDROPS.
+- DONE M347 Kyuden Bayushi castle town: map 104x46; curtain wall z38 (full width, tiled coping, stone courses, dark
+  plaster band, crimson posts, scorpion banners); castle gate = recessed passage x48-51 at the head of an avenue
+  x46-54 (theatre 56, inn 71, shrine 88 moved east); gatehouse = the Maw gatehouse mesh recut in plum-black granite,
+  crimson lacquer leaves (portcullis row bound to the portal), a gold scorpion mon on lacquer where Hida has its
+  skull; castle portal (50,37) at the wall face (Hida's cut is visual only), CLAN_CASTLES Bayushi gate=True (no
+  road access point). Gate guard NPC (45,32). Verified in-engine: town -> M520 -> town round trip (playbot
+  bayushi_gate / bayushi_gate2). M477 and M520 must be rebuilt with M347 (their portals point at M347 ids).

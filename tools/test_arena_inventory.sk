@@ -1,0 +1,37 @@
+// Native isolated-profile probe for the arena's temporary inventory.
+local check = function( ok, what){
+	if( !ok) throw "ARENA INVENTORY FAIL: " + what;
+};
+local stat = RPGState();
+stat.newGame();
+stat.addItemID( "I130", 3);
+stat.addItemID( "I110", 2);
+local weapon = stat.addItemID( "W127", 1, 3);
+local armor = stat.addItemID( "A116", 1, 2);
+local seed = weapon.seed, level = weapon.LV, armorSeed = armor.seed;
+local items = stat.countItems( "I130", false), keys = stat.countItems( "I110", false);
+local money = stat.money;
+::Rokugan.arenaSnapshot( stat);
+local rejected = false;
+try{ ::Rokugan.arenaSnapshot( stat); }catch( ex){ rejected = true; }
+check( rejected, "a second snapshot must not overwrite the original");
+stat.reduceItemID( "I130", 2);
+stat.reduceItemID( "I110", 1);
+stat.reduceItemID( "W127", 1);
+stat.reduceItemID( "A116", 1);
+stat.money = 0;
+// Exercise the exact serialization boundary used by saved games.
+stat = ObjectInput.decode( ObjectOutput.encode( stat));
+::Rokugan.arenaRestore( stat);
+check( stat.countItems( "I130", false) == items, "consumables restored");
+check( stat.countItems( "I110", false) == keys, "key items restored");
+weapon = stat.weapons.find( @( v) v && v.dataid == "W127");
+armor = stat.armors.find( @( v) v && v.dataid == "A116");
+check( weapon && weapon.seed == seed && weapon.LV == level, "weapon instance restored");
+check( armor && armor.seed == armorSeed, "armor instance restored");
+check( stat.money == money, "money restored");
+check( !stat.etc["arenaInventory"], "snapshot released");
+rejected = false;
+try{ ::Rokugan.arenaRestore( stat); }catch( ex){ rejected = true; }
+check( rejected, "missing snapshot is an error");
+printf( "[RT] ARENA INVENTORY PROBE PASS\n");

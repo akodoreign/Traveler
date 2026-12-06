@@ -79,6 +79,10 @@ if( ::arguments.indexOf( "-rtbot") >= 0){
 		};
 		while( t < ms){
 			local st = ::rpgstage, w = this.botWhere();
+			if( ("chaseNavYield" in this) && this.chaseNavYield && this.chaseNavYield()){
+				if( held) this.botSet( held, false);
+				return false;
+			}
 			if( !w){ sleep( 100); t += 100; continue; }
 			if( guards.len() && w.map == map0 && !w.ev && !w.battle){
 				local dp = depth( w.x / 2.0, w.z / 2.0);

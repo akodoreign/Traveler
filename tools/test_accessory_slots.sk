@@ -1,0 +1,56 @@
+// Run in a disposable test profile with -rtbot "wait,1500|evalf,PATH".
+local p = ::rpgstat.playermap["P100"];
+if( !p ) throw Exception( "Missing equipment test player" );
+if( ::conf.type.eqslot[1].eqtypebits != ::conf.type.eqslot[4].eqtypebits )
+	throw Exception( "Accessory slot types differ" );
+local charm = ::RPGObject.create( "A104" ), bead = ::RPGObject.create( "A106" );
+if( p.getEquipableItems( 1, [charm] ).len() != 1 || p.getEquipableItems( 4, [bead] ).len() != 1 )
+	throw Exception( "Accessory not equipable in both slots" );
+p.setEquip( 1, null );
+p.setEquip( 4, null );
+local base = p.MDEF;
+p.setEquip( 1, charm );
+local one = p.MDEF;
+p.setEquip( 4, bead );
+if( p.equips[1] != charm || p.equips[4] != bead || one <= base || p.MDEF <= one )
+	throw Exception( "Two accessory bonuses did not stack" );
+if( p.getEquipableSlot( "A104" ) != 4 ) throw Exception( "Existing accessory slot preference changed" );
+p.setEquip( 1, null );
+if( p.getEquipableSlot( "A104" ) != 1 ) throw Exception( "Empty second accessory slot was not preferred" );
+p.setEquip( 1, ::RPGObject.create( "A145" ) );
+if( !::Rokugan.wearsMask( "P100", "A145" ) ) throw Exception( "Second slot mask not detected" );
+p.setEquip( 4, ::RPGObject.create( "A150" ) );
+local map = ::rpgstage.mapid, previousMaskMap = ::Rokugan.maskmap;
+::rpgstage.mapid = "M362";
+::Rokugan.maskmap = null;
+local maxmp = p.scoremap.MAXMP;
+p.scoremap.MAXMP = 100;
+p.MP = p.MAXMP;
+local expected = p.MAXMP - Math.max( 1, int( p.MAXMP * 0.05 ) );
+::Rokugan.maskDrain();
+::rpgstage.mapid = map;
+::Rokugan.maskmap = previousMaskMap;
+if( p.MP != expected ) throw Exception( "Mask drain was not applied exactly once" );
+p.scoremap.MAXMP = maxmp;
+local removed = ::Rokugan.removeMasks( true );
+if( removed < 1 || p.equips[1] || !p.equips[4] || p.equips[4].dataid != "A150" )
+	throw Exception( "Second slot mask removal or Giseiki exception failed" );
+::Rokugan.removeMasks();
+p.setEquip( 4, bead );
+
+local file = FileRef( ::savedir, "save998.bin" );
+if( file.exists() ) throw Exception( "Test save slot already exists" );
+p.setEquip( 1, ::RPGObject.create( "A000" ) );
+local old = ::rpgstat;
+::RPGMain.saveGame( 998 );
+::RPGMain.loadGame( 998 );
+local waited = 0;
+while( ::rpgstat == old && waited < 15000 ){ sleep( 100 ); waited += 100; }
+if( ::rpgstat == old ) throw Exception( "Save did not load" );
+p = ::rpgstat.playermap["P100"];
+if( p.equips[1] || !p.equips[4] || p.equips[4].dataid != "A106" )
+	throw Exception( "Old shield migration damaged equipment" );
+if( !::rpgstat.armors.find( @( item) item && item.dataid == "A000" ) )
+	throw Exception( "Old shield was not returned to inventory" );
+file.deleteFile();
+printf( "[ACCESSORY TEST] two slots, bonuses, masks and save migration passed\n" );

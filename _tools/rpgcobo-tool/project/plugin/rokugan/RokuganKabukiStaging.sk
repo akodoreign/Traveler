@@ -6,7 +6,7 @@ local wardrobeModule = dirname( callee().getSourceName()) .. "/RokuganKabukiWard
 if( ::getResource( wardrobeModule)) runsk( wardrobeModule);
 local sets = [null, "kabuki_act_komatsu", "kabuki_act_mirror", "kabuki_act_blade", "kabuki_act_title"];
 local roles = { trav_rensei = "guard", side_actor_a = "steward", side_actor_b = "bride", side_actor_c = "komatsu" };
-local state = { stage = null, origin = null, dir = 0.0, principal = null, cast = null,
+local state = { stage = null, origin = null, dir = 0.0, principal = null, cast = null, leadShapeY = null, leadVisualBase = null,
 	scenery = null, setNumber = 0, panels = null, change = null, entrance = null, act = 0, deadline = 0.0,
 	frame = 0.0, song = 0.0, clock = 0.0, now = 0.0 };
 local SCREEN_TIME = 680.0, COVER_TIME = 150.0;
@@ -17,11 +17,37 @@ local retire = function( object){
 	object.kill();
 };
 
+// The score is authored from the real stage plane. The standing capsule
+// origin returned by nearestFloor is not the same as the wood boards.
+local deckYAt = function( stage, p){
+	local bw = stage.bw, x = int( p.x * 2.0), z = int( p.z * 2.0);
+	for( local by = bw.h - 1; by >= 0; by--)
+		if( bw.blockat( x, by, z) & 0xffff) return (by + 1) * 0.5;
+	return null;
+};
+
+local setSupportY = function( node){
+	// 2.2 cm stage skin above the fixed native deck. Let the fixture
+	// footprint enter the boards by 8 mm so it has no contact gap.
+	return state.origin.y + 0.014 - (node.bnd.y - node.bnd.s);
+};
+
+// Props use the deck directly. A cast body is a visual child of the
+// actor's engine object. Move the whole visual rig with its layers and
+// fittings while the field capsule keeps the engine's expected Y.
+local plantVisual = function( actor, authoredLocal, floor){
+	local body = actor.nativeBody;
+	local p = Vector3D( authoredLocal);
+	p.y += floor - actor.pos.y;
+	body.pos( p);
+	body.matdirty = true;
+};
+
 local stageNode = function( file, offsetX, offsetZ){
 	local asset = ::getResource( ENV .. file .. ".pm");
 	if( !asset || !state.stage || !state.origin) return null;
 	local node = SK3DObject( asset), p = state.origin;
-	node.pos( p.x + offsetX, p.y, p.z + offsetZ);
+	node.pos( p.x + offsetX, setSupportY( node), p.z + offsetZ);
 	node.matdirty = true;
 	state.stage.scn.addObject( node);
 	return node;
@@ -44,7 +70,7 @@ local installSet = function( n){
 local placePanels = function( covered){
 	local offset = Math.lerp( 13.80, 4.50, covered), p = state.origin;
 	foreach( i, panel in state.panels){
-		panel.pos( p.x + (i == 0 ? -offset : offset), p.y, p.z - 2.05);
+		panel.pos( p.x + (i == 0 ? -offset : offset), setSupportY( panel), p.z - 2.05);
 		panel.matdirty = true;
 	}
 };
@@ -89,6 +115,7 @@ local KabukiPoseUpdate = class extends SK3DObject
 };
 
 local poseMember = function( member){
+	plantVisual( member.actor, member.visualBase, member.visualFloor);
 	poseJointBank( member.actor, member.layer, state.frame);
 	if( member.pebble){
 		member.pebble.setVisible( state.song >= 21850.0);
@@ -109,6 +136,7 @@ local collectCast = function(){
 		seen[actor.nativeKey] <- true;
 		cast.append( { actor = actor, role = roles[actor.nativeKey], initial = Vector3D( actor.pos),
 			dir = actor.dir, visible = actor.visible, fieldScale = actor.fieldNpcScale, oldBody = actor.nativeBody.animlayers,
+			visualBase = Vector3D( actor == state.principal ? state.leadVisualBase : actor.nativeBody.pos), visualFloor = null,
 			oldLayer = actor.animlayers.layers[0], oldFade = actor.animlayers.layers[1], driver = null, layer = null,
 			wardrobe = null, pebble = null, blade = null, formerBlade = null, formerBladeVisible = false });
 	}
@@ -152,6 +180,9 @@ local disableMember = function( member){
 	actor.animlayers.layers[0] = member.oldLayer;
 	actor.animlayers.layers[1] = member.oldFade;
 	actor.pos( member.initial);
+	actor.nativeBody.pos( member.visualBase);
+	actor.nativeBody.matdirty = true;
+	if( state.origin && actor == state.principal) plantVisual( actor, member.visualBase, state.origin.y);
 	actor.setDir( member.dir);
 	actor.setFieldNpcScale( member.fieldScale);
 	actor.visible = member.visible;
@@ -174,7 +205,7 @@ local disableMember = function( member){
 	local p = knee ? knee.mat.getTranslation( Vector3D()) : null;
 	if( p){ p.y = 0.0; p.transform( guard.nativeBody.gmat); }
 	::Rokugan.kabukiScoreRelease();
-	if( p && guard.alive){ guard.pos( p); guard.matdirty = true; }
+	if( p && guard.alive){ p.y = state.leadShapeY; guard.pos( p); guard.matdirty = true; }
 };
 
 local switchScore = function( act){
@@ -201,8 +232,14 @@ local switchScore = function( act){
 		actor.nativeBody.animlayers = null;
 		actor.animlayers.layers[1] = null;
 		local base = Vector3D( state.origin);
-		if( act == 1 && member.role == "komatsu") base.y += 0.20;
+		member.visualFloor = base.y;
+		if( act == 1 && member.role == "komatsu"){
+			// Keep the seated pose on the chair after fitting the scenery base.
+			member.visualFloor += 0.20 + (state.scenery ? state.scenery.pos.y - state.origin.y : 0.0);
+		}
+		base.y = actor == state.principal ? state.leadShapeY : member.initial.y;
 		actor.pos( base);
+		plantVisual( actor, member.visualBase, member.visualFloor);
 		actor.setDir( state.dir);
 		actor.setFieldNpcScale( 1.0);
 		actor.matdirty = true;
@@ -236,6 +273,10 @@ local switchScore = function( act){
 	}
 	state.act = act;
 	printf( "[RT] kabuki stage score act=%d cast=%d wardrobe=%d\n", act, count, dressed);
+	if( state.scenery){
+		local propY = state.scenery.pos.y + state.scenery.bnd.y - state.scenery.bnd.s;
+		printf( "[RT] kabuki contact act=%d deck=%.3f prop-foot=%.3f\n", act, state.origin.y, propY);
+	}
 	return count > 0;
 };
 
@@ -289,6 +330,11 @@ local switchScore = function( act){
 
 local clearStage = function(){
 	::Rokugan.kabukiScoreRelease();
+	if( state.principal && state.principal.alive && state.leadVisualBase){
+		state.principal.nativeBody.pos( state.leadVisualBase);
+		state.principal.nativeBody.matdirty = true;
+	}
+	state.leadShapeY = state.leadVisualBase = null;
 	retire( state.scenery);
 	if( state.panels) foreach( panel in state.panels) retire( panel);
 	state.stage = state.origin = state.scenery = state.panels = state.change = state.principal = null;
@@ -303,6 +349,17 @@ local stage = ::Rokugan.kabukiStage.bindenv( ::Rokugan);
 	if( !principal || ::rpgstage["mapid"] != "M555" || principal["nativeKey"] != "trav_rensei") return true;
 	state.stage = ::rpgstage;
 	state.origin = Vector3D( principal.pos);
+	local floor = deckYAt( state.stage, state.origin);
+	if( floor == null){
+		clearStage();
+		return false;
+	}
+	local colliderY = state.origin.y;
+	state.origin.y = floor;
+	state.leadShapeY = colliderY;
+	state.leadVisualBase = Vector3D( principal.nativeBody.pos);
+	plantVisual( principal, state.leadVisualBase, floor);
+	printf( "[RT] kabuki deck anchor %.3f, incoming shape Y %.3f\n", floor, colliderY);
 	state.dir = dir;
 	state.principal = principal;
 	return true;

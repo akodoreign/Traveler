@@ -19,8 +19,25 @@ Original premises (kept for reference):
 | **Fortunes Lost** | Unicorn (Tamotsu) + Scorpion (Mitsue) | Fortune's Lost II | The tribunal from both teams; Mitsue's general commits seppuku to hide evidence while Tamotsu's general salted the fields. They must agree on a single verdict. | A verdict that names *both* sides' crimes; a friendship across the line. |
 | **Tamori's Furnace** | Scorpion (Mitsue) + Dragon (Gendo) | Blood and Iron epilogue + orig. | The Iron Box of Iuchiban can only be destroyed in the volcano in Dragon lands. Gendo knows the way and the monks; Mitsue carries the Box and its whispers. | The Box is destroyed; Gendo sees the dying courier's message to Mitsue and keeps her secret. |
 
-## The finale: "The Empress of Nothing"
-Unlocks after all eight Chapter 4s (or a subset + a hidden condition, TBD — Octopath's "true ending" model).
+## The shared journey and ending
+
+**Direction agreed 2026-11-28; implementation pending.** After all eight roads, Togashi Yosai gathers the travelers
+at an inn. He explains that he brought them together to travel Rokugan, help its people and stabilize the country
+before more serious events come. The player navigates the world to find and complete a defined set of regional story
+tasks, rather than being sent directly through the ending fights.
+
+The journey combines the Shrine of Osano-Wo and Nashiko's story with the existing Shiro Hiruma and Orochi routes,
+Hiro's promised cure, and Gendo's Akuro story. The shrine is another task, not the automatic end of the game.
+Completing the required journey tasks leads to the existing codas, final scene and credits. Other existing side quests
+remain available but are not all mandatory: some are missable during earlier chapters.
+
+The current implementation still starts the shrine finale immediately and opens Hiruma and Orochi after the credits.
+The playable Hiro and Akuro quest events have not yet been verified. Reordering this content requires real map routes,
+quest completion and retry states, a shared objective list, and a safe transition for existing saves; do not make
+the ending depend on unimplemented or missable events.
+
+## The shrine and Nashiko: "The Empress of Nothing"
+One of the shared journey's required story tasks, after all eight Chapter 4s.
 
 ### Act 1 — The Shrine of Osano-Wo
 A Shadowlands host marches out of the Shinomen Mori across the Plains of Thunder against the Shrine of Osano-Wo (monks,

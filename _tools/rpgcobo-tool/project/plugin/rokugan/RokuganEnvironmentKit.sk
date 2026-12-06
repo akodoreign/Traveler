@@ -1,6 +1,7 @@
 local environmentRoot = "/resource/native_environment/";
 local environmentResource = ::getResource(environmentRoot .. "index.json");
 local environmentMaps = environmentResource ? decodeJSON(environmentResource.loadData()) : {};
+local environmentRows = {};		//	per-map rows outside the packed index (rows/<map>.json), read once
 
 class RokuganEnvironmentKit {
     stage = null;
@@ -70,7 +71,14 @@ class RokuganEnvironmentKit {
         if(length(gateRows) && !gateBitmap)
             gateBitmap=Bitmap(stage.bw.w,stage.bw.d);
         foreach(row in gateRows){
-            local gate=add(row.model,row.x,row.y,row.z,1.0,row["yaw"] || 0.0);
+            local gate;
+            if(row["leaves"]){
+                gate=[];
+                foreach(leaf in row.leaves)
+                    gate.append(add(leaf.model,leaf.x,row.y,row.z,1.0,0.0));
+            }else{
+                gate=add(row.model,row.x,row.y,row.z,1.0,row["yaw"] || 0.0);
+            }
             local alongX=row["axis"]=="x";
             local cells=[];
             for(local i=0;i<row.width;++i){
@@ -280,13 +288,21 @@ class RokuganEnvironmentKit {
         foreach(entry in portcullises){
             local row=entry[1], portal=stage.getEvent(row.event);
             local opening=!!(portal && ::reqchk(portal.data["reqs0"],portal));
-            local target=opening ? row.lift : 0.0;
+            local swing=row["leaves"];
+            local target=opening ? (swing ? 1.0 : row.lift) : 0.0;
             if(entry[2]!=target){
                 entry[2]=hingeAngle(entry[2],target,ms);
-                entry[0].pos(row.x,row.y+entry[2],row.z);
-                entry[0].matdirty=true;
+                if(swing){
+                    foreach(i,leaf in entry[0]){
+                        leaf.rot.setHPB(swing[i].angle*Math.DTOR*entry[2],0.0,0.0);
+                        leaf.matdirty=true;
+                    }
+                }else{
+                    entry[0].pos(row.x,row.y+entry[2],row.z);
+                    entry[0].matdirty=true;
+                }
             }
-            local passable=opening && entry[2]>=2.32;
+            local passable=opening && entry[2]>=(swing ? .94 : 2.32);
             if(entry[3]==passable) continue;
             local bitmap=entry[5];
             foreach(cell in entry[4]) bitmap.set(cell[0],cell[1],passable ? cell[2] : 1);
@@ -402,6 +418,15 @@ local EnvironmentKit = RokuganEnvironmentKit;
 ::RPGStage.launch <- function(opt=null){
     local out = this._rt_environment_launch(opt);
     local def = this["mapid"] ? environmentMaps[this.mapid] : null;
+    if(!def && this["mapid"]){
+        //  (2026-11-28) a map built for the story after the index was packed (the Council court M653): its row is
+        //  its own file, rows/<map>.json, so adding it never rewrites the shared index other environment work owns.
+        if(!(this.mapid in environmentRows)){
+            local ref = ::getResource(environmentRoot .. "rows/" .. this.mapid .. ".json");
+            environmentRows[this.mapid] <- ref ? decodeJSON(ref.loadData()) : null;
+        }
+        def = environmentRows[this.mapid];
+    }
     if(def && def["siege"] && ::rpgvar["G1644"]) def=def["siege"];
     rtEnvironmentKit = def && this["scn"] ? EnvironmentKit(this,def) : null;
     if(rtEnvironmentKit && def["renderPreset"])

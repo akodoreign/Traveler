@@ -1063,6 +1063,7 @@ class RPGEventRunner
 //	
 class RPGStageEventRunner extends RPGEventRunner
 {
+	snapground = false;		//	(Rokugan 2026-11-24) spawnpos came from a save: set it down on the floor at spawn
 	spawnpos = null;			//	(x,y,z,dir) : イベントの登場基準位置。event.data.bposのブロック座標から変換済みのもの。スリープ時に現在位置で上書きする。
 	spawndist = 0;				//	イベントのスポーン条件。event.data.spawndist
 	
@@ -1092,7 +1093,7 @@ class RPGStageEventRunner extends RPGEventRunner
 		//	(Rokugan 2026-11-24: an invisible trigger - a walk-on, an examine spot - moved in the map data stayed where an
 		//	old save had it, e.g. the Egg Caves encounter) nothing moves those but the map data: not from the save either
 		local trig_ = (data["mdlid"] || "CE000") == "CE000" && data["role"] == "custom";
-		if( es["spawnpos"] && data["role"] != "portal" && !trig_) spawnpos = es.spawnpos;	//	旧セーブのポータル位置は復元しない。
+		if( es["spawnpos"] && data["role"] != "portal" && !trig_){ spawnpos = es.spawnpos; snapground = true; }	//	旧セーブのポータル位置は復元しない。
 		//	移動アクションの復元を最低限できるようにする。。。主にManualPlayActionの移動ルートを途中から再生したい。
 		local act = es["act"];
 		if( act){	//	これ入ってる時点で
@@ -1178,6 +1179,25 @@ class RPGStageEventRunner extends RPGEventRunner
 		local isnew = (p && !rp3d);
 		if( isnew){
 			rp3d = createEventObject();
+			if( snapground){
+				//	(user's screenshot 2026-11-24: the Egg Caves' rats and egg heaps hanging in the air) a place kept in an
+				//	old save keeps its old height; the map was rebuilt lower since. Down from that height to the first
+				//	solid block below: one on a real floor stays where it is
+				snapground = false;
+				local bw = stage["bw"];
+				if( bw && spawnpos){
+					local bx = int( spawnpos[0] * 2.0), bz = int( spawnpos[2] * 2.0);
+					if( bx >= 0 && bz >= 0 && bx < bw.w && bz < bw.d){
+						for( local y = Math.min( bw.h - 1, int( spawnpos[1] * 2.0 + 0.5)); y >= 0; y--){
+							if( bw.blockat( bx, y, bz) & 0xffff){
+								local gy = (y + 1) * 0.5;
+								if( gy < spawnpos[1] - 0.25) spawnpos = (spawnpos[0], gy, spawnpos[2], spawnpos[3]);
+								break;
+							}
+						}
+					}
+				}
+			}
 			rp3d.setPosition( spawnpos);
 			rp3d.event = this;
 			// rp3d.setBaloon( p["baloon"]);

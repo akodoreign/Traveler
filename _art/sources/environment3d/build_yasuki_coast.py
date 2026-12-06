@@ -176,8 +176,10 @@ def ocean(mesh,world):
     return cap
 
 
-def smooth_floor(w,ground,gm,top):
-    key=f"{w.mid.lower()}_mineral_floor"
+def smooth_floor(w,ground,gm,top, *, stage=None, key=None, styles=None, colors=None):
+    stage=STAGE if stage is None else stage
+    key=key or f"{w.mid.lower()}_mineral_floor"
+    styles=(TRACK,WALL) if styles is None else styles
     dims=(w.d*8,w.w*8)
     path=gaussian_filter(zoom((w.blk==gm.DIRT).astype(float),8,order=1),5.2)
     z,x=np.indices(dims,dtype=np.float32)
@@ -186,13 +188,15 @@ def smooth_floor(w,ground,gm,top):
     v=(z.astype(np.int32)*3)%scan.shape[0]
     texture=np.clip((scan[v,u]-np.median(scan))/max(1.,scan.std()),-2.,2.)
     weather=np.sin(x*.041+z*.027)+.68*np.cos(x*.024-z*.031)+.35*np.cos(.15*z-.023*x)
-    damp=np.array([21.,67.,79.] if w.mid=="M480" else [25.,47.,69.])
-    amber=np.array([116.,72.,35.] if w.mid=="M480" else [100.,60.,32.])
+    damp,amber=(colors if colors is not None else
+                ([21.,67.,79.],[116.,72.,35.]) if w.mid=="M480" else
+                ([25.,47.,69.],[100.,60.,32.]))
+    damp,amber=np.array(damp),np.array(amber)
     color=damp+(amber-damp)*(.72*path[...,None])
     color*=1.+(.095*texture+.055*weather)[...,None]
-    Image.fromarray(np.uint8(np.clip(color,0,255))).save(STAGE/"tex"/(key+".png"))
+    Image.fromarray(np.uint8(np.clip(color,0,255))).save(stage/"tex"/(key+".png"))
     for index,material in enumerate(ground.materials):
-        if material not in (TRACK,WALL):
+        if material not in styles:
             continue
         points=np.asarray([ground.vertices[i] for i in ground.faces[index]])
         if points[:,2].min()>=top-.07 and np.ptp(points[:,2])<.002:

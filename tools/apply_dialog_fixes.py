@@ -6,6 +6,7 @@ longer matches anything is listed as STALE (the source text changed: update or d
   python -E tools/apply_dialog_fixes.py            apply
   python -E tools/apply_dialog_fixes.py --check    report only, write nothing
 Reading copies of the whole script (branches, flags, busts): _art/preview/agents/dialog/ (see NOTES.md)."""
+import copy
 import hashlib
 import json
 import os
@@ -49,6 +50,45 @@ def A(act, zoom=False):
     return {"act": act, "zoom": True} if zoom else {"act": act}
 
 
+# ================================================================== CONVERSATION GAP PASS, part 2 (2026-11-28): canon
+# decisions the user made, written into lines that live in the production scripts (the staged scenes themselves are in
+# gen_maps.py). Repeat-safe like the rest.
+TAINT_DRAWN = "draws fresh Taint out before it can root (once it's deep, nothing can)"
+STAGED_FIXES = [
+    # ---- Taint (user): shrines and jade draw out FRESH Taint before it roots; they can't cleanse it once it's deep
+    ("sub", None, "(Rested. HP and MP restored. Taint cleansed.)",
+     "(Rested. HP and MP restored. The fresh Taint is drawn out.)"),
+    ("sub", None, "A Jade Pouch or a Hiruma waystone cleanses it; anyone wearing a Jade Finger can't be Tainted at all.",
+     "A Jade Pouch or a Hiruma waystone " + TAINT_DRAWN + "; anyone wearing a Jade Finger can't be Tainted at all."),
+    ("sub", None, "A Jade Pouch or a Hiruma waystone cleanses it. A Jade Finger accessory stops it entirely.",
+     "A Jade Pouch or a Hiruma waystone " + TAINT_DRAWN + ". A Jade Finger accessory stops it entirely."),
+    ("sub", None, "a Jade Pouch or a shrine cleanses it.)", "a Jade Pouch or a shrine draws it out while it's fresh.)"),
+    ("sub", None, "The offering water clouds over, then clears. The Taint is gone.",
+     "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root."),
+    # ---- R-19 (user): the White Snow secret is a great daimyo line's, not the Hantei's (the Otomo: the Emperor's
+    # cousins, who run his court); the Naga guard choices, not blood (M442, in gen_maps)
+    ("sub", "M430", "to save a stolen prince from an oni.", "to save a stolen Otomo prince from an oni."),
+    ("sub", "M430", "the one who became Emperor - was a baby from this village.",
+     "the one who became the Otomo lord, the Emperor's own cousin - was a baby from this village."),
+    ("sub", "M430", "Every emperor for three hundred years. A peasant's grandson's grandson's grandson.",
+     "Every Otomo daimyo for three hundred years. The Emperor's own cousins. A peasant's grandson's grandson's "
+     "grandson."),
+    ("sub", "M430", "heavy enough to topple a dynasty.", "heavy enough to topple a great house."),
+    # ---- W-10: Matsu Chitosa's protection money sets up Matsu Tadanobu (paid off in Lion Ch4, gen_maps R05_TADANOBU)
+    ("after", "M222", "Protection money, if you prefer the plain word.", [
+        ("Matsu Chitosa", "It goes north, to a Lion general who pays for the things the Lion don't talk about. Pay, "
+                          "and stop asking questions, Crane.")]),
+    # ---- R-35 (user): Glory was printed but never kept. The lines go (see GLORY_DEL); two shared a sentence:
+    ("sub", "M313", "(Glory -1. Gendo was right, and nobody cares.)", "(Gendo was right, and nobody cares.)"),
+    ("sub", "M511", "(Glory +1. Toturi glances up.)", "(Toturi glances up.)"),
+    # ---- W-41: a traveler's aside written as narration becomes the traveler's line
+    ("set", "M270", "(Gendo: \"...in the same hand as the writ.\")",
+     {"name": "Kitsuki Gendo", "text": "...In the same hand as the writ.", "emo": "neutral"}),
+    ("set", "M274", "(Mitsue, at the canvas:)", {"text": "Shosuro Mitsue listens at the canvas, very still."}),
+]
+GLORY_DEL = re.compile(r"^\(Glory [+-]\d+\)$")                         # R-35: whole-line Glory notes are deleted
+CHOICE_SUBS = [("Pray. (Cleanse Taint)", "Pray. (Draw out fresh Taint)"),     # (the Taint wording, on choice labels)
+               ("Rest, cleanse and save.", "Rest, draw out the Taint, and save.")]
 PAST = ("M325", "M326", "M337")                                    # the year 400: nobody may say "Kitsuki"
 FIXES = [
     # ---- leaked stage directions and notes
@@ -179,7 +219,6 @@ FIXES = [
     ("dir", "M504", "Hiruma Natsuko|The puppet didn't do it alone.", {"emo": "determined", "zoom": True}),
     ("dir", "M504", "Hiruma Natsuko|Then why-", {"emo": "surprised", "act": "surprise"}),
     ("dir", "M504", "Hiruma Natsuko|My lady.", {"act": "rei"}),
-    ("dir", "M504", "Hiruma Natsuko|...I've seen someone drink sake like that before.", {"emo": "worried", "act": "think", "zoom": True}),
     # ---- Crab Ch2 S02b (M501): the laughed-at line lost its words (a line all in brackets was cut to nothing)
     ("set", "M501", "", {"name": "Hiruma Natsuko", "text": "(Well. The Wall doesn't dance either.)", "emo": "hurt",
                          "act": "scratch"}),
@@ -377,11 +416,7 @@ FIXES = [
         ("", "Back at port. Lady Sanae is waiting on the pier, which she would deny."), SANAE_BACK]),
 ] + [
     # =============================================================== LION (Akodo Shizue), read in full 2026-11-22
-    # ---- Ch1. The Ashimita duel never ran: the script line "[PA Duel Ashimita] [BATTLE b_duel_ashimita]" doesn't
-    # start with [BATTLE, so script_scene dropped it, and "Win or lose" followed no fight. (Every clue branch.)
-    ("after", ("M242", "M243", "M245", "M246", "M247"), "If she can stand against me, she's earned her day.", [
-        ("", "A duel: first blood, no seconds. (Win or lose, fight it honorably.)"),
-        {"cmd": "cmd_battle1", "mapid": "M001", "gid": 52, "losefunc": 1, "bgmid": None, "keeprset": False}]),
+    # The Ashimita duel is now generated by gen_maps.py, including its guest-party handling.
     ("after", ("M242", "M243", "M245", "M246", "M247"), "My grandfather. He screams. He has since I was born.", [
         ("Akodo Shizue", "Your grandfather?", "surprised"),
         ("Shiba Ashimita", "Dead before I was born. He didn't leave. Shiba blood keeps its dead close."),
@@ -824,7 +859,86 @@ FIXES = [
     ("after", "M235", "...The foot didn't hesitate.", [
         ("", "He sheathes his sword."),
         IF("G429", [], [("", "The play stays in Rensei's sleeve. Kakita Masanori does not hold out his hand.")])]),
-] + [x for old, new, mid in (("Sanae", "Sanami", "M631"), ("Kiyo", "Kiyoe", "M634"), ("Hana", "Haneko", "M642"),
+] + [
+    # =============================================================== CONVERSATION GAP PASS, 2026-11-28 (user: a game
+    # writer + an RPG expert read every conversation; the user answered the design questions). Text-only fixes here;
+    # the staged scenes, crossovers and the trial are in gen_maps.py. Findings: W-xx (writer), R-xx (RPG).
+    # ---- W-01: old inline mood words leaked into Natsuko's first scene (the bust carries the mood)
+    *[("dir", "M110", "Hiruma Natsuko|[determined] " + t, {"emo": "determined"}) for t in (
+        "One and a half, Tomoe-sama.", "I'd rather not.", "And if I refuse?", "...I'll take the cart.",
+        "I'll try, Tomoe-sama. I don't know how.")],
+    # ---- W-04: thirty years (her father's map) vs fifteen generations (the Hiruma) read as one number
+    ("sub", "M100", "Thirty years of Hiruma died looking for that road home, Natsuko.",
+     "Your father spent thirty years on that map, Natsuko. Fifteen generations before him died looking."),
+    # ---- W-05: the Crab Ch3 summary stated the abandoned-Ryozo branch as if it always happened
+    ("sub", "M101", "She brought Kage home - and learned that a name left in the dark doesn't stay lost.",
+     "She brought Kage home - and learned that her father had been right all along."),
+    # ---- R-02: Ch3 already announced the marriage; Ch4 opened with "Married? To whom?"
+    ("sub", "M101", "Married? To whom?", "Today? They didn't wait for the mud to dry."),
+    ("sub", "M101", "Asako Kuhime. Lady Mutsuye's dearest friend.",
+     "Today, Hiruma-sama. Lady Kuhime's palanquin is already on the road."),
+    # ---- W-06: Goro is Hiruma Kage's man, not the Yasuki's
+    ("sub", "M212", "a big Crab bodyguard on loan from the Yasuki", "a big Crab bodyguard on loan from Hiruma Kage, "
+                                                                     "who owes Lady Sanae a favour"),
+    # ---- W-08: the Crane Ch2 summary named the Doji before the Ch4 reveal
+    ("sub", "M210", "and learned that the woman behind it all is a Doji.",
+     "and learned that the two women were only ever one."),
+    # ---- R-06: Sanae's rejoin line was a shout; the Keeper of the House Honor doesn't
+    ("sub", ("M217", "M220"), "So you need me now, do you?!", "So. You need me after all, Rensei-san."),
+    # ---- W-09: Sanae's secret copy was revealed twice, and the hand-over ignored a Rensei who kept his own play
+    ("del", "M507", "Later, Lady Sanae, alone, draws a second copy from her sleeve."),
+    ("del", "M509", "Later, alone, she slides the real one out of her sleeve and into Kakita Rensei's hands."),
+    ("before", "M509", "That scroll was blank. I keep a supply", [
+        IF("G429", [("", "Later, alone, she slides the true copy out of her sleeve and into Kakita Rensei's hands.")],
+           [("", "Later, alone, she finds Rensei in the corridor. His sleeve is still heavy with his own copy.")])]),
+    # ---- W-11: the Crane Ch4 summary left out the stage
+    ("sub", "M509", "Rensei rehearsed it in secret, faced his father",
+     "Rensei rehearsed it in secret, performed it at the Empress herself, faced his father"),
+    # ---- R-07: two routes said "the shadow is faster", yet every route arrives a breath ahead of it
+    ("sub", "M248", "Tiles slide under Shizue's feet. The shadow is faster.",
+     "Tiles slide under Shizue's feet. She loses a step, and claws it back."),
+    ("sub", "M248", "Screens fly open. The shadow is faster.", "Screens fly open. She loses a step, and claws it back."),
+    # ---- W-12: "my nephew" had no face; Ozaki only lived in side content
+    ("sub", "M248", "My nephew wanted one for glory.", "My nephew Ozaki smashed a shrine for glory."),
+    # ---- R-09: Yachiko was "recalled for consultation" twice (Lion Ch3, then Ch4)
+    ("sub", "M514", "Miya Yachiko, recalled \"for consultation\", rides for the capital under Imperial protection, "
+                    "untouchable. She'll be at Sorrow's Path.",
+     "Miya Yachiko is posted to Sorrow's Path as the Emperor's observer. Untouchable, and smiling."),
+    # ---- W-18: the Seven Thunders scroll came from nobody
+    ("before", "M285", "Got a Scroll: Courage of the Seven Thunders.", [
+        ("Asako Keiki", "Hoju meant you to have this when you were ready. I think you were, at the torii.")]),
+    # ---- W-40: summaries that stated one branch as the only one
+    ("sub", "M285", "defended a traitor's shrine with words,", "argued for a traitor's shrine,"),
+    ("sub", "M297", "She doesn't forgive him - yet. She does want", "Whether she forgives him is hers to decide. She does "
+                                                                       "want"),
+    # ---- R-10: the fever villages offered a remedy nobody on Haruki's road can give
+    ("sub", ("M289", "M291"), "Only a remedy will help here: Sayo's art, not Haruki's.",
+     "Haruki has no remedies. That is Sayo's art. All he can do here is ease them with his own."),
+    # ---- W-22: Oharu names him under her seal; the summary said "no authority at all"
+    ("sub", "M306", "Gendo goes to Tortoise Island with no authority at all.",
+     "Gendo goes to Tortoise Island with a borrowed seal and no respect at all."),
+    # ---- R-15: the mask rule said "stone fears silk" (rules: stone and silk fear each other)
+    ("sub", "M362", "earth fears wood, stone fears silk.", "earth fears wood; stone and silk fear each other."),
+    # ---- W-35: "a dead woman's name" contradicted the note that says she's alive
+    ("sub", "M410", "A dead woman's name, over and over.", "A woman's name, over and over. They think she's dead."),
+    # ---- W-43: "Nobody is very easy to be" twice in a row
+    ("sub", "M586", "Never mind. Nobody is very easy to be, and you'll learn it.", "Never mind. You'll learn."),
+    # ---- W-26: Mitsue's arrival undersold her Ch4 (Nashiko in Shoju's train)
+    ("sub", "M444", "I was in the area.", "I was in the area. She was in my Champion's train. I'd like to know why."),
+    # ---- W-27: the finale said "My what? / WHAT PLAY?" after Crane Ch4 performed the play at her
+    ("sub", "M453", "My what?", "That steward's scribble. I burned him twice, little Crane."),
+    ("sub", "M453", "WHAT PLAY?", "Don't you dare say the title -"),
+    # ---- W-03: Natsuko only saw Kuni Miyubi drink scalding sake if she walked Crane Ch2 with Rensei (G1660, crossover)
+    ("del", "M504", "...I've seen someone drink sake like that before."),
+    ("after", "M504", "and drink it without a flicker.", [
+        IF("G1660", [("Hiruma Natsuko", "...I've seen someone drink sake like that. At a Crab dinner, beside a Crane.",
+                      "worried", A("think", zoom=True))],
+           [("Hiruma Natsuko", "...Scalding. Last winter she blew on her tea for a full minute.", "worried",
+             A("think", zoom=True))])]),
+    # ---- W-33 / R-28: Moto Benjiro is Unicorn
+    ("sub", "M453", "Moto Benjiro, face unpainted, at the head of the Crab.",
+     "Moto Benjiro, face unpainted, at the head of a Unicorn troop."),
+] + STAGED_FIXES + [x for old, new, mid in (("Sanae", "Sanami", "M631"), ("Kiyo", "Kiyoe", "M634"), ("Hana", "Haneko", "M642"),
                               ("Rin", "Rinka", "M647"), ("Mosuke", "Mosaku", "M650"), ("Akari", "Akane", "M651"),
                               ("Goro", "Genzo", "M754"))
      for x in (("sub", mid, old + "'s resident waits", new + "'s resident waits"),
@@ -846,6 +960,7 @@ REGEX = [                                                          # (where, pat
     (None, r"^Back to the (?!Chandler\.)([A-Z][a-z]+)\.$", r"Back to \1."),            # "Back to the Aki." (a name)
     (None, r"\bSP\b", "MP"),                                       # the spell resource is MP (user, 2026-11-08)
     (None, r"^A beat\.$", "A pause."),
+    (None, r"^\[(neutral|determined|happy|sad|angry|worried|surprised|hurt)\] ", ""),   # W-01: leaked mood words
     (None, r"^\(.+ has had enough\. Make amends at the inn\.\)$", "(Word of the Crane with the speeches has got around. Make amends at the inn.)"),
     ("M205", r"^\(.+ thinks a little less of the stiff young Crane\.\)$", "(The Green Ronin's village thinks a little less of the stiff young Crane.)"),
     ("M210", r"^\(.+ thinks a little less of the stiff young Crane\.\)$", "(Garden Under Shadow thinks a little less of the stiff young Crane.)"),
@@ -878,7 +993,7 @@ def is_msg(c):
 def _strip_dir(o):
     """A command without the fields later passes rewrite (bust moods, emotes, close-ups), for comparing."""
     if isinstance(o, dict):
-        return {k: _strip_dir(v) for k, v in o.items() if k not in ("emo", "act", "zoom", "uiclose")}
+        return {k: _strip_dir(v) for k, v in o.items() if k not in ("emo", "act", "zoom", "uiclose", "rtfx")}
     if isinstance(o, list):
         return [_strip_dir(v) for v in o]
     return o
@@ -888,11 +1003,32 @@ def _sig(c):
     return json.dumps(_strip_dir(c), sort_keys=True, ensure_ascii=False)
 
 
+def remove_legacy_ashimita_duel(block):
+    """Remove the old post-pass duel only when the generated duel follows it."""
+    removed = 0
+    for i in range(len(block) - 7, -1, -1):
+        anchor, old_line, old_battle, line, script, branch, battle = block[i:i + 7]
+        if (is_msg(anchor) and anchor["text"] == "If she can stand against me, she's earned her day."
+                and is_msg(old_line) and old_line.get("rtfx")
+                and old_line["text"] == "A duel: first blood, no seconds. (Win or lose, fight it honorably.)"
+                and old_battle.get("cmd") == "cmd_battle1" and old_battle.get("mapid") == "M001"
+                and old_battle.get("gid") == 52 and old_battle.get("rtfx")
+                and is_msg(line) and line["text"] == old_line["text"]
+                and script.get("cmd") == "cmd_script" and 'playermap["P132"]' in script.get("code", "")
+                and branch.get("cmd") == "cmd_if" and battle.get("cmd") == "cmd_battle1"
+                and battle.get("mapid") == "M001" and battle.get("gid") == 52):
+            del block[i + 1:i + 3]
+            removed += 1
+    return removed
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     check = "--check" in sys.argv
     path = os.path.join(DATA, "map.json")
-    maps = json.load(open(path, encoding="utf-8"))
+    with open(path, "rb") as source:
+        original = source.read()
+    maps = json.loads(original)
 
     def events(where):
         ws = where if isinstance(where, tuple) else (where,)
@@ -912,12 +1048,17 @@ def main():
         for m, ev in events(where):
             if kind == "page":
                 last = ev["page"][-1]
-                if any(is_msg(c) and c["text"] == fx[3][0][1] for b in blocks(ev) for c in b):
+                new = [copy.deepcopy(x) if isinstance(x, dict) else msg(*x) for x in fx[3]]
+                if any(is_msg(c) and c["text"] == fx[3][0][1] for b in blocks(ev) for c in b) or any(
+                    page.get("reqs") == fx[2] and len(new) > 1
+                    and [_sig(c) for c in page.get("cmdblock", [])[1:]] == [_sig(c) for c in new[1:]]
+                    for page in ev["page"]
+                ):
                     n += 1                                          # already there
                     continue
                 p = dict(last)
                 p["reqs"] = fx[2]
-                p["cmdblock"] = [x if isinstance(x, dict) else msg(*x) for x in fx[3]]
+                p["cmdblock"] = new
                 ev["page"].append(p)
                 n += 1
                 continue
@@ -951,7 +1092,7 @@ def main():
                         c.update(fx[3])
                         n += 1
                     elif kind in ("before", "after") and fx[2] in c["text"]:
-                        new = [x if isinstance(x, dict) else msg(*x) for x in fx[3]]
+                        new = [copy.deepcopy(x) if isinstance(x, dict) else msg(*x) for x in fx[3]]
                         at = i if kind == "before" else i + 1
                         # Already applied (run twice)? Compare the WHOLE block where it would go, ignoring the
                         # direction fields later passes change. (2026-11-23: the old test compared one neighbour
@@ -973,6 +1114,19 @@ def main():
         total += n
         if not n:
             stale.append(fx)
+    duplicates = 0
+    for mid in ("M242", "M243", "M245", "M246", "M247"):
+        for b in blocks(maps.get(mid, {}).get("event")):
+            duplicates += remove_legacy_ashimita_duel(b)
+    print("legacy duplicate Ashimita duels removed:", duplicates)
+    gl = 0                                                          # R-35: the Glory notes go (2026-11-28)
+    for mp in maps.values():
+        for b in blocks(mp.get("event") if isinstance(mp, dict) else None):
+            keep = [c for c in b if not (is_msg(c) and GLORY_DEL.match(c["text"]))]
+            if len(keep) != len(b):
+                gl += len(b) - len(keep)
+                b[:] = keep
+    print("Glory notes removed:", gl)
     rx = [0] * len(REGEX)
     ea = 0
     for m, mp in maps.items():
@@ -1002,10 +1156,13 @@ def main():
                     continue
                 for k in [k for k in c if k.startswith("text") and isinstance(c[k], str)]:
                     t = re.sub(r"\bSP\b", "MP", c[k])
+                    for old, new in CHOICE_SUBS:                    # (2026-11-28) the Taint wording, on labels
+                        if t == old:
+                            t = new
                     if t != c[k]:
                         c[k] = t
                         ch += 1
-    print("choice labels SP -> MP:", ch)
+    print("choice labels SP -> MP, Taint wording:", ch)
     mv = 0                                                          # commands after a map move never run (checked in the
     for mp in maps.values():                                        # engine, 2026-11-09: three objectives were lost)
         for b in blocks(mp.get("event") if isinstance(mp, dict) else None):
@@ -1021,9 +1178,13 @@ def main():
     if not check:                                                   # (map.json is sometimes briefly locked by another
         import time                                                 # process: write beside it, swap it in, retry)
         tmp = path + ".tmp"
-        json.dump(maps, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent="\t")
+        with open(tmp, "w", encoding="utf-8") as output:
+            json.dump(maps, output, ensure_ascii=False, indent="\t")
         for _ in range(60):
             try:
+                with open(path, "rb") as source:
+                    if source.read() != original:
+                        raise SystemExit("map.json changed during the dialogue pass; the fixed copy is " + tmp)
                 os.replace(tmp, path)
                 break
             except OSError:

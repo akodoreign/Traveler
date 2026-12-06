@@ -3,6 +3,7 @@ import GamepadButtonCode;
 import CommandTargetType;
 import PropertyType;
 import RPGPropertyType;
+import SKViewPropertyID;
 
 ////////////////////////////////////////////////////////////////////////////////////
 //	MainMenu.sk メインメニュー。
@@ -482,12 +483,29 @@ RPGSystem.ui ..
 
 ::equipmenu_showpids <- ["PATK","MATK","PDEF","MDEF","AGI"];
 
-//	状態キャッシュ付きでEDR, CDRを表す文字列を返す
+::RPGSystem.equipDefenseText <- function( edr){
+	local entries = [];
+	foreach( i, element in ::conf.type.elem){
+		local defense = edr[i];
+		if( !defense ) continue;
+		local damage = Math.clamp( 100 - defense, 0, 400 );
+		entries .. sprintf( "%S %d%%", element.name, damage );
+	}
+	if( !length( entries )) return "Damage taken (single type)\nNo type adjustments";
+	local text = StringBuffer();
+	text .. "[C]Damage taken (single type)\n";
+	foreach( i, entry in entries){
+		if( i ) text .. (i % 2 ? "   " : "\n");
+		text .. entry;
+	}
+	return string( text );
+};
+
 local _edrcdr( edr, cdr){
 	local cmp = #(0,0), cache = #ptr( "");
 	if( cmp[0]<>edr || cmp[1]<>cdr){
 		cmp.set( edr, cdr);
-		cache << RichText( sprintf( "%S\n%S", ::RPGSystem.getElemRateString( edr), ::RPGSystem.getCondRateString( cdr)));
+		cache << RichText( ::RPGSystem.equipDefenseText( edr));
 	}
 	return ~cache;
 }
@@ -555,10 +573,10 @@ RPGSystem.ui ..
 				//	属性、耐性リスト。表示のみ。前後表示は無しでp1のを表示
 				edrcdr = @() _edrcdr( p1.EDR, p1.CDR)
 				//	装備一覧
-				slotlist = ::conf.type.eqslot.map( @( eqslot, i) ({
+				slotlist = [0, 2, 3, 4, 1].map( @( i) ({
 					_name = "slot"..i,
 					slotidx = i,
-					slot = eqslot.name,
+					slot = ::conf.type.eqslot[i].name,
 					lbl  = @() rtf( sprintf( "%S%S", p0.equips[i]!=p1.equips[i]?"[#fc0]":"", p1.equips[i]?.iconname() || "\uf803$T.none")),
 					rlbl = @() rtf( sprintf( "%S%S", p0.equips[i]!=p1.equips[i]?"[#fc0]":"", p1.equips[i]? p1.equips[i].getPower() : "")),
 					lock = ptr({ hide=true})
@@ -569,6 +587,22 @@ RPGSystem.ui ..
 			action = "show"
 			focus = "slot0"
 		});
+
+		local preview = view.findChild( "mdl" );
+		local description = view.findChild( "desc" );
+		local equiplist = view.findChild( "equiplist" );
+		local divider = preview.parent.children.find( @( v) v.name == "_white" && v.pos.x == 409 && v.pos.y == 402 );
+		local descfont = description.getParam( FONT );
+		local descsize = descfont.fontsize;
+		local zoom = preview.camdata.zoom;
+		local look = { sig = ::Rokugan.lookSig( p1 ) };
+		local updatePreview(){
+			local next = ::Rokugan.lookSig( p1 );
+			if( next != look.sig ){
+				look.sig = next;
+				preview.setRPGPlayer( p1 );
+			}
+		}
 
 		local undress( p){
 			p.equips.fill( null);
@@ -626,6 +660,7 @@ RPGSystem.ui ..
 				}else{
 					::playSound( "SE001");
 				}
+				updatePreview();
 				return e.item;
 			}
 			"select" : @( e){	//	選択時に説明表示
@@ -640,9 +675,11 @@ RPGSystem.ui ..
 				if( e["name"] == "besteq"){
 					besteq( p1);
 				}
+				updatePreview();
 			}
 			"back" : @( e){
 				reseteq( p1, orgeqs);
+				updatePreview();
 				::playSound( "SE004");
 				return "back";
 			}
@@ -680,6 +717,14 @@ RPGSystem.ui ..
 			}
 		}).sort( @( v) v.order) );
 
+		equiplist.setRect( 8, 64, 506, 144 );
+		preview.setRect( 710, 265, 210, 270 );
+		preview.camdata.zoom = 2.0;
+		preview.camdata.toCamera( preview.renderer.camera );
+		description.setRect( 422, 275, 290, 287 );
+		divider?.setVisible( false );
+		descfont.fontsize = 16;
+		description.setParam( FONT, descfont );
 		view.action( "equipsel").waitAction();
 		view.focusTo( "cureq");
 		//
@@ -689,6 +734,7 @@ RPGSystem.ui ..
 				if( "item" in e.item){	//	select経由せずに"action"が来る場合あり。。。
 					reseteq( p1, orgeqs);
 					p1.setEquip( slotidx, e.item["item"]);
+					updatePreview();
 				}
 				return e.item;
 			}
@@ -698,10 +744,12 @@ RPGSystem.ui ..
 					local item = e.item["item"];
 					p1.setEquip( slotidx, item);	//	装備変更
 					view.setValue( "desc", item ? RPGSystem.getDescription( item) : "");
+					updatePreview();
 				}
 			}
 			"back" : @( e){
 				reseteq( p1, orgeqs);
+				updatePreview();
 				::playSound( "SE004");
 				return "back";
 			}
@@ -720,6 +768,13 @@ RPGSystem.ui ..
 			}
 		}
 		view.action( "slotsel").waitAction();
+		preview.setRect( 56, 14, 128, 128 );
+		preview.camdata.zoom = zoom;
+		preview.camdata.toCamera( preview.renderer.camera );
+		description.setRect( 422, 410, 496, 152 );
+		divider?.setVisible( true );
+		descfont.fontsize = descsize;
+		description.setParam( FONT, descfont );
 		view.setValue( "equiplist", []);
 		view.focusTo( "slot"..slotidx);
 		goto BACK_TO_SLOTSEL;

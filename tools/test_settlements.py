@@ -108,7 +108,7 @@ class ScorpionRouteTests(unittest.TestCase):
         self.assertTrue(any(event.get("dest", {}).get("mapid") == "M477"
                             for key, event in shipped.items() if key != east))
         markers = (project / "plugin" / "rokugan" / "RokuganMarkerData.sk").read_text(encoding="utf-8")
-        self.assertIn('["M348", 77.0, 14.0, 0.5, 14.0]', markers)
+        self.assertIn('["M348", 77.0, 15.5, 0.5, 15.5]', markers)      # (2026-12-05 Bayushi town rework: the gate passage widened the town)
         self.assertNotIn('["M477", 77.0, 14.0,', markers)
         self.assertIn('M348 = "P105"', markers)
 

@@ -1,0 +1,11 @@
+// Executed only by tools/test_trial.py (bot evalf): runs the trial mini-game as an event would and logs the outcome.
+// The plan comes from -rtmini (perfect / penalty / share / atone / keys / lose), the record from -rttrialrec.
+local r = ::Rokugan.miniGame( "trial");
+local L = ("trialLast" in ::Rokugan) ? ::Rokugan.trialLast : null;
+local g = function( k){ local v = null; try{ v = ::rpgvar[k]; }catch( ex){} return "" .. v; };
+if( L) printf( "[RT] TRIAL RESULT %d verdict %d lanterns %d agent %S shared %S broken %d planted %d\n", r, L.verdict,
+	L.credibility, "" .. L.agent, "" .. L.shared, L.broken, L.planted);
+else printf( "[RT] TRIAL RESULT %d (no verdict recorded)\n", r);
+printf( "[RT] TRIAL VARS G1700 %S G1701 %S G1702 %S G1703 %S G1704 %S G1705 %S G1706 %S G1709 %S G1710 %S G1711 %S\n",
+	g( "G1700"), g( "G1701"), g( "G1702"), g( "G1703"), g( "G1704"), g( "G1705"), g( "G1706"), g( "G1709"), g( "G1710"),
+	g( "G1711"));

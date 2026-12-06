@@ -58,6 +58,10 @@ level-appropriate spear without changing their equipment or inventory. Its spear
 - **Helms / headgear slot:** Jingasa (T1, Def+3) · Kabuto (T2–T4) · **Lacquered Jingasa** (Sergeant drop).
 
 ## C. ACCESSORIES (all named sources)
+Each character can equip two accessories; there is no shield equipment slot.
+The equipment picker previews the selected item's appearance and stat changes before confirmation. Only items with
+visible models change the character's appearance.
+
 | Accessory | Effect | Source |
 |---|---|---|
 | Squeak's Charm | Item-find + | Crab Ch1 |

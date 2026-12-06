@@ -27,6 +27,18 @@ local objText = function(){
 	return (oi >= 0 && oi < length( objs)) ? objs[oi] : "";
 };
 
+//	(user 2026-11-24: "squirrels need to know how to exit shops. the shosuro keeps trying to buy a weapon") a squirrel
+//	never shops: a store window closes as it opens (as if the player browsed and left), and says so
+::RPGMain._rt_chase_showUI <- ::RPGMain.showUI;
+::RPGMain.showUI <- function( t){
+	local k = "" .. (t["key"] || "");
+	if( k.indexOf( "store_") == 0 || k == "dialog_buyitem"){
+		printf( "[RT] CHASE SHOP left without buying (%s)\n", k);
+		return null;
+	}
+	return ::RPGMain._rt_chase_showUI( t);
+};
+
 ::Rokugan.chasePolicy <- {};
 try{
 	local p = argv( "-rtchasepolicy", null);
@@ -67,9 +79,32 @@ try{
 //	contact page, 1.4 m for a talk page; RPGStage.updateSearchTarget) - then it sets rpgstage.searchdst, the same
 //	target the on-screen "A: Talk" prompt shows. So: stand at the right distance, face it, wait for the game's own
 //	prompt to name this event, then press Z. Other angles if not. Walk-on pages (5): step onto it. Returns true if it ran.
+::Rokugan.chaseStalled <- function(){
+	return ("chaseNavYield" in ::Rokugan) && ::Rokugan.chaseNavYield && ::Rokugan.chaseNavYield();
+};
+
+// Keep the clock across successive walks, resetting it only for real headway or a scene/battle.
+::Rokugan.chaseWatch <- function( state, mp, at, ms){
+	local w = ::Rokugan.botWhere();
+	if( !w) return false;
+	if( w.ev || w.battle || w.map.slice( 0, 2) == "M8"){
+		state.since = skGetTime();
+		return false;
+	}
+	if( w.map != mp) return false;
+	if( at){
+		local d = Math.sqrt( Math.pow( w.x / 2.0 - at[0], 2) + Math.pow( w.z / 2.0 - at[1], 2));
+		if( !(mp in state.best) || d < state.best[mp] - 1.0){
+			state.best[mp] <- d;
+			state.since = skGetTime();
+		}
+	}
+	return skGetTime() - state.since >= ms;
+};
+
 ::Rokugan.chaseUse <- function( ev){
 	local st = ::rpgstage, e3 = ev.rp3d;
-	if( !st || !e3) return false;
+	if( !st || !e3 || ::Rokugan.chaseStalled()) return false;
 	local trig = ev.page ? int( ev.page["trigger"] || 0) : 0, name = "" .. (ev.data["name"] || "?");
 	//	(user: "have it log the event") what it is about to use: the lines it says follow as MSG lines
 	log( "EVENT", "%s on %s at %.1f %.1f, trigger %d, model %s" % [name, st.mapid, e3.pos.x, e3.pos.z, trig,
@@ -80,6 +115,7 @@ try{
 	local m0 = said();
 	if( trig == 5 || trig == 6){
 		::Rokugan.botGoto( e3.pos.x * 2.0, e3.pos.z * 2.0, 8000, 0.5);
+		if( ::Rokugan.chaseStalled()) return false;
 		local tw = 0;
 		while( tw < 1200 && !::rpgstage.mainevent && said() == m0){ sleep( 100); tw += 100; }
 		return !!::rpgstage.mainevent || said() != m0;
@@ -89,15 +125,18 @@ try{
 		local w0 = ::Rokugan.botWhere();
 		if( w0 && Math.sqrt( Math.pow( w0.x / 2.0 - e3.pos.x, 2) + Math.pow( w0.z / 2.0 - e3.pos.z, 2)) > 3.0)
 			::Rokugan.chaseWalk( e3.pos.x, e3.pos.z, 2.0);
+		if( ::Rokugan.chaseStalled()) return false;
 		if( ::rpgstage != st || st.mainevent) return !!st.mainevent;
 	}
 	foreach( attempt, ang in [0.0, 0.7, -0.7, 1.5, -1.5, 3.1]){
+		if( ::Rokugan.chaseStalled()) return false;
 		local me = st.player3d, p = e3.pos, a = me.pos;
 		local dx = a.x - p.x, dz = a.z - p.z, d = Math.sqrt( dx * dx + dz * dz);
 		if( d < 0.01){ dx = 0.0; dz = -1.0; d = 1.0; }
 		local ux = dx / d, uz = dz / d, c = Math.cos( ang), s = Math.sin( ang);
 		local vx = ux * c - uz * s, vz = ux * s + uz * c;
 		::Rokugan.botGoto( (p.x + vx * r) * 2.0, (p.z + vz * r) * 2.0, 6000, 0.35);
+		if( ::Rokugan.chaseStalled()) return false;
 		if( ::rpgstage != st || st.mainevent) return !!st.mainevent;
 		me.dir = ::aimdir( me.pos, p); me.matdirty = true;				//	face it
 		local tw = 0;
@@ -122,7 +161,7 @@ try{
 //	The sweep: every spawned event a player can use on this map - talk / examine pages (trigger 1, 2), and walk-on pages
 //	(trigger 5) that don't move the player off the map - nearest first, at most 30 or four minutes. A scene that
 //	changes the map ends the sweep (the next map gets its own). Each one is logged; the lines said are the MSG lines.
-::Rokugan.chaseSweep <- function( st){
+::Rokugan.chaseSweep <- function( st, driveMs = 0){
 	local mp = st.mapid, t0 = skGetTime(), done = {}, n = 0;
 	log( "SWEEP", "begin %s" % [mp]);
 	local w00 = ::Rokugan.botWhere();								//	(user: "hiruma's compass is broke, all she had
@@ -139,7 +178,8 @@ try{
 			local pg = e.page, trig = pg ? int( pg["trigger"] || 0) : 0, role = e.data["role"];
 			if( role == "portal" || role == "light") continue;
 			if( e.page && e.page["moveaction"] == "rt_follow") continue;	//	(a follower: Phoenix's escort on a door)
-			local talkish = role == "villager" || role == "clerk" || role == "hotel" || trig == 1 || trig == 2;
+			if( role == "clerk") continue;									//	(a shop: nothing to learn, coin to lose)
+			local talkish = role == "villager" || role == "hotel" || trig == 1 || trig == 2;
 			if( !talkish && trig != 5) continue;
 			local js = "";													//	anything that would leave the map: a
 			try{ js = encodeJSON( pg); }catch( ex){}						//	walk-on gate, a road sign ("Back up the
@@ -165,7 +205,16 @@ try{
 			try{ if( wp) pp = ::Rokugan.navPath( wp.x / 2.0, wp.z / 2.0, pick.rp3d.pos.x, pick.rp3d.pos.z); }catch( ex){}	//	crow flies
 			if( pp && length( pp) > 5){ log( "SWEPT", "%s %s skipped (a long way round: %d turns)" % [mp, name, length( pp)]); continue; }
 		}
-		local was = ::Rokugan.chaseUse( pick), tw = 0;
+		local watch = { since = skGetTime(), best = {} }, at = [pick.rp3d.pos.x, pick.rp3d.pos.z];
+		if( driveMs > 0) ::Rokugan.chaseNavYield <- @() ::Rokugan.chaseWatch( watch, mp, at, driveMs);
+		local was = ::Rokugan.chaseUse( pick), stalled = ::Rokugan.chaseStalled(), tw = 0;
+		::Rokugan.chaseNavYield <- null;
+		if( stalled && ::rpgstage && ::rpgstage.mapid == mp && !::rpgstage.mainevent && !::rpgstage["battle"]){
+			log( "STUCK", "sweep on %s: stalled approaching %s; handing navigation to the model" % [mp, name]);
+			local result = ::Rokugan.chaseDrive( "sweep " .. name, null, at, [], 1);
+			log( "DRIVEEND", "sweep %s: %s" % [name, result]);
+			break;
+		}
 		while( ::rpgstage && ::rpgstage.mainevent && tw < 90000){ sleep( 250); tw += 250; }
 		log( "SWEPT", "%s %s %s (%s)" % [mp, name, pt == 5 ? "walk-on" : "talk", was ? "it played" : "nothing happened"]);
 		if( tw >= 90000) log( "STUCK", "a scene on %s (%s) ran 90 s" % [mp, name]);
@@ -231,7 +280,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	local mp0 = ::rpgstage ? ::rpgstage.mapid : "", hist = [];
 	try{ FileRef( path).deleteFile(); }catch( ex){}
 	::Rokugan.navAvoid <- avoidl;										//	(its goto walks round the wrong doors too)
-	for( local n = 1; n <= 15; n++){
+	for( local n = 1; n <= 20; n++){
 		local st = ::rpgstage;
 		if( !st || st.mapid != mp0) return "left the map";
 		if( st.mainevent) return "a scene started";
@@ -280,7 +329,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 		}
 		local dxm = at ? at[0] - wx : 0.0, dzm = at ? at[1] - wz : 0.0;
 		local turned = fabs( st.camdir) > 0.05;								//	(the HUD compass is turned here)
-		log( "DRIVE", "%s | move %d of 15, turn %d | on %s at %.1f %.1f | objective: %s | marker: %s | compass: %s" % [key,
+		log( "DRIVE", "%s | move %d of 20, turn %d | on %s at %.1f %.1f | objective: %s | marker: %s | compass: %s" % [key,
 			n, session, mp0, wx, wz, objText(), at ? "%.1f %.1f, %.0f m %s" % [at[0], at[1], Math.sqrt( dxm * dxm + dzm * dzm),
 			compass( dxm, dzm)] : "none shown on this map", turned ? "the camera is turned here - north is " ..
 			::Rokugan.compassScreen( 0.0, 1.0) .. " on the screen" : "north is up the screen, east is right"]);
@@ -373,7 +422,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 		hist.append( h);
 		if( length( hist) > 6){ local nh_ = []; for( local i_ = 1; i_ < length( hist); i_++) nh_.append( hist[i_]); hist = nh_; }
 	}
-	return "fifteen moves";
+	return "twenty moves";
 };
 
 //	the usable event nearest a point (within 3 m), or the one whose name contains NAME
@@ -398,6 +447,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 //	Walk to (x, z) round walls, water and buildings (RokuganNav.sk navPath: A* over the map's blocks), one turning point
 //	at a time; straight there when no path is found. Returns true when she ends within tol metres.
 ::Rokugan.chaseWalk <- function( x, z, tol = 1.4){
+	if( ::Rokugan.chaseStalled()) return false;
 	local st = ::rpgstage, mp = st ? st.mapid : "";
 	local w = ::Rokugan.botWhere();
 	local path = null;
@@ -454,6 +504,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	if( !path) return ::Rokugan.botGoto( x * 2.0, z * 2.0, 9000, tol);	//	(straight: the door guard still holds)
 	if( length( path) > 1) log( "PATH", "%d turns to %.1f %.1f on %s" % [length( path), x, z, mp]);
 	foreach( i, p in path){
+		if( ::Rokugan.chaseStalled()) return false;
 		local cur = ::rpgstage;
 		if( !cur || cur.mapid != mp || cur.mainevent) return true;		//	an exit or a scene took over
 		local last = i == length( path) - 1;
@@ -476,13 +527,13 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	if( quest > 0){ ::rpgvar["G1244"] = quest; log( "QUEST", "tracking %d" % [quest]); }
 	//	(user 2026-11-23: "crane is done, crane should go through their side quests now") a chain of quests, tracked in
 	//	the journal one after another: when one is done (the marker has no goal) or she is stuck on it, the next
-	local qlist = [], qi = 0;
+	local qlist = [], questState = { index = 0 };
 	foreach( t in argv( "-rtchasequests", "").split( ",")) if( t != "") qlist.append( int( t));
 	local nextQuest = function(){
-		if( qi + 1 >= length( qlist)) return false;
-		qi++;
-		::rpgvar["G1244"] = qlist[qi];
-		log( "QUEST", "tracking %d (%d of %d)" % [qlist[qi], qi + 1, length( qlist)]);
+		if( questState.index + 1 >= length( qlist)) return false;
+		questState.index = questState.index + 1;
+		::rpgvar["G1244"] = qlist[questState.index];
+		log( "QUEST", "tracking %d (%d of %d)" % [qlist[questState.index], questState.index + 1, length( qlist)]);
 		return true;
 	};
 	if( length( qlist)){ ::rpgvar["G1244"] = qlist[0]; log( "QUEST", "tracking %d (1 of %d)" % [qlist[0], length( qlist)]); }
@@ -509,21 +560,31 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	::Rokugan.chaseSnap( "start");
 	local snapT = skGetTime();
 	local lastKey = "", keyT = skGetTime(), lastMap = "", lastObj = -1, inBattle = false, noGoalT = 0, tries = 0;
-	local lastPos = null, stuckLogged = 0, swept = {}, sweepsOn = {}, sweep = ::arguments.indexOf( "-rtchasenosweep") < 0;
+	local lastPos = null, stuckLogged = 0, swept = {}, sweepsOn = {}, sweep = !length( qlist) && ::arguments.indexOf( "-rtchasenosweep") < 0;
 	local fails = 0, why = "", ended = false, bestD = 999999.0, detourSide = 1.0;
 	local screenT = skGetTime(), timeouts = 0;
-	local progT = skGetTime(), progBest = {}, drives = 0, driveMs = int( argv( "-rtchasedrive", "0")) * 1000, driveOn = driveMs > 0;
+	local watch = { since = skGetTime(), best = {} }, drives = 0, driveMs = int( argv( "-rtchasedrive", "0")) * 1000, driveOn = driveMs > 0;
 	local lastW = null, meant = null, avoid = {};					//	(2026-11-23, the Crab squirrel: out of the
 																	//	office, the way on was behind the building;
 																	//	walking straight she went back in, for ever)						//	(user: "they need a time out after being on a
 																	//	screen for so long": five minutes on one map
 																	//	with the goal not moving on -> ask; twice -> stop)
+	//	(2026-11-24: Dragon walked its whole road, the game began the Crab's as it should - and the chaser played on as
+	//	Hiruma) the road this run is on: when it is walked, the run is done
+	local lead0 = null, walked0 = false;
+	try{ lead0 = ::Rokugan.journalLead(); walked0 = !!(lead0 && ::Rokugan.pathWalked( lead0)); }catch( ex){}
 	while( skGetTime() - t0 < limit){
+		::Rokugan.chaseNavYield <- null;
 		sleep( 250);
+		if( lead0 && !walked0 && ::Rokugan.pathWalked( lead0)){
+			log( "END", "%s's road is walked - the next traveler's begins; this run is done" % [lead0]);
+			ended = true; break;
+		}
 		local st = ::rpgstage;
 		if( !st || !st["player3d"]) continue;
 		local mp = st.mapid;
 		if( st["battle"] || mp.slice( 0, 2) == "M8"){
+			watch.since = skGetTime();
 			if( !inBattle){ inBattle = true; log( "BATTLE", "on %s" % [lastMap]); }
 			continue;
 		}
@@ -536,7 +597,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 				try{ p.clearConditions(); }catch( ex){}
 			}
 		}
-		if( st.mainevent) continue;
+		if( st.mainevent){ watch.since = skGetTime(); continue; }
 		if( mp != lastMap){
 			if( lastMap != "" && meant && mp != meant && lastW){
 				if( !(lastMap in avoid)) avoid[lastMap] <- [];
@@ -563,21 +624,38 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 		if( sweep && !(sk in swept) && !(mp in sweepsOn)){				//	(once a map: the story comes first)
 			swept[sk] <- true;
 			sweepsOn[mp] <- (mp in sweepsOn ? sweepsOn[mp] : 0) + 1;
-			::Rokugan.chaseSweep( st);
+			::Rokugan.chaseSweep( st, driveMs);
 			screenT = skGetTime();											//	(the sweep's own time doesn't count)
+			watch.since = skGetTime(); watch.best = {};
 			continue;
 		}
 		local road = null, goal = null, at = null;
+		if( length( qlist)){
+			local qs = ::Rokugan.JOURNAL_QUESTS.filter( @( v) v.id == qlist[questState.index]);
+			if( length( qs) && ::rpgvar[qs[0].done]){
+				log( "QUESTDONE", "%d (completion flag set)" % [qlist[questState.index]]);
+				if( nextQuest()){ noGoalT = 0; lastKey = ""; screenT = skGetTime(); continue; }
+				ended = true; break;
+			}
+		}
 		try{
 			road = ::Rokugan.mkRoad( mp);
-			goal = ::Rokugan.mkGoal( mp, road);
+			if( length( qlist)){
+				local qid = qlist[questState.index];
+				if( qid in ::Rokugan.MK_QUEST){
+					local targets = ::Rokugan.MK_QUEST[qid];
+					local qs = ::Rokugan.JOURNAL_QUESTS.filter( @( v) v.id == qid);
+					local ix = length( qs) && ::rpgvar[qs[0].taken] && !::rpgvar[qs[0].hunted] ? 3 : 0;
+					goal = [targets[ix], targets[ix+1], targets[ix+2]];
+				}
+			}else goal = ::Rokugan.mkGoal( mp, road);
 			at = goal ? ::Rokugan.mkPoint( st, goal, road) : null;
 		}catch( ex){ log( "ERROR", "marker: " .. ex); }
 		if( !goal){
 			if( !noGoalT) noGoalT = skGetTime();
 			if( skGetTime() - noGoalT > 45000){
 				if( length( qlist)){
-					log( "QUESTDONE", "%d (no goal left for it)" % [qlist[qi]]);
+					log( "QUESTBROKEN", "%d (no side-quest target; completion unverified)" % [qlist[questState.index]]);
 					if( nextQuest()){ noGoalT = 0; lastKey = ""; screenT = skGetTime(); continue; }
 				}
 				log( "END", "no goal for 45 s on %s (the road is done, or the marker lost it)" % [mp]); break;
@@ -596,7 +674,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 																			//	use the land bridge": the way back
 																			//	picked "Not now." - menus cycle only
 																			//	while she is stuck on one goal)
-			screenT = skGetTime(); timeouts = 0; progT = skGetTime(); progBest = {}; drives = 0;
+			screenT = skGetTime(); timeouts = 0; watch.since = skGetTime(); watch.best = {}; drives = 0;
 			avoid = {};													//	(a door wrong for the last goal can be
 																			//	right for this one: Phoenix up the
 																			//	west tower, then back down it)
@@ -605,7 +683,6 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 		if( !at){
 			if( skGetTime() - keyT > 30000 && !stuckLogged){ stuckLogged = 1; log( "NOPOINT", "goal %s, nothing shown on %s" % [key, mp]); }
 			if( skGetTime() - keyT > 15000 * (fails + 1)){ fails++; why = "the marker shows no way from " .. mp; }
-			if( fails < 5) continue;
 		}
 		if( skGetTime() - screenT > 300000){							//	(user: "squirrels get bored being stuck":
 			log( "TIMEOUT", "%s: five minutes and the goal never moved on (now on %s; bouncing between maps counts too) - bored, quitting" % [key, mp]);	//	five
@@ -613,28 +690,22 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 			log( "BROKEN", "bored on %s, goal %s, at %s (%s)" % [mp, key, lastPos ? "%.1f %.1f" % [lastPos[0] / 2.0,	//	save
 				lastPos[1] / 2.0] : "?", why != "" ? why : "no reason logged"]);	//	state, and Claude finds out why)
 			if( length( qlist)){										//	(a quest chain: report it, go on to the next)
-				log( "QUESTBROKEN", "%d" % [qlist[qi]]);
+				log( "QUESTBROKEN", "%d" % [qlist[questState.index]]);
 				if( nextQuest()){ lastKey = ""; screenT = skGetTime(); fails = 0; continue; }
 			}
 			ended = true; break;
 		}
 		//	headway: closer to the marker by a metre than ever on this map (bouncing in and out of a door is none)
-		if( at){
-			local wp = ::Rokugan.botWhere();
-			if( wp && wp.map == mp){
-				local dp = Math.sqrt( Math.pow( wp.x / 2.0 - at[0], 2) + Math.pow( wp.z / 2.0 - at[1], 2));
-				if( !(mp in progBest) || dp < progBest[mp] - 1.0){ progBest[mp] <- dp; progT = skGetTime(); }
-			}
-		}
-		if( driveOn && drives < 3 && skGetTime() - progT > driveMs){		//	a minute without headway: the model drives
+		if( driveOn && ::Rokugan.chaseWatch( watch, mp, at, driveMs)){
 			drives++;
 			local tD = skGetTime();
 			local r = ::Rokugan.chaseDrive( key, goal, at, (mp in avoid) ? avoid[mp] : [], drives);
-			log( "DRIVEEND", "%s: %s (turn %d of 3, %.0f s)" % [key, r, drives, (skGetTime() - tD) / 1000.0]);
+			log( "DRIVEEND", "%s: %s (turn %d, %.0f s)" % [key, r, drives, (skGetTime() - tD) / 1000.0]);
 			screenT += skGetTime() - tD;									//	(its time isn't the script's boredom)
-			progT = skGetTime(); progBest = {};
+			watch.since = skGetTime(); watch.best = {};
 			continue;
 		}
+		if( driveOn) ::Rokugan.chaseNavYield <- @() ::Rokugan.chaseWatch( watch, mp, at, driveMs);
 		if( fails >= 5){												//	five tries at this goal: ask Claude
 			local tA = skGetTime();
 			local a = ::Rokugan.chaseAsk( key, why != "" ? why : "five tries, the goal never changed");
@@ -645,7 +716,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 			if( a[0] == "broken"){
 				log( "BROKEN", "%s: %s" % [key, join( a, 1)]);
 				if( length( qlist)){										//	(a quest chain: on to the next one)
-					log( "QUESTBROKEN", "%d" % [qlist[qi]]);
+					log( "QUESTBROKEN", "%d" % [qlist[questState.index]]);
 					if( nextQuest()){ lastKey = ""; screenT = skGetTime(); fails = 0; continue; }
 				}
 				ended = true; break;
@@ -671,12 +742,15 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 																		//	walks round them (RokuganNav)
 		//	walk to the point the marker floats over (bot coordinates are world x 2)
 		local ok = ::Rokugan.chaseWalk( at[0], at[1], 1.4);
+		if( ::Rokugan.chaseStalled()) continue;
 		local now = ::rpgstage;
 		if( !now || now.mapid != mp || now.mainevent) continue;			//	an exit or a scene took over: fine
 		if( goal[0] == mp){												//	the goal itself: talk / search / step on it
 			log( "ARRIVE", "%s (%s)" % [key, ok ? "there" : "close"]);
 			local best = ::Rokugan.chaseNearest( now, goal[1], goal[2]);
-			if( best && ::Rokugan.chaseUse( best)){
+			local used = best && ::Rokugan.chaseUse( best);
+			if( ::Rokugan.chaseStalled()) continue;
+			if( used){
 				log( "TALK", "%s (%s)" % [key, "" .. (best.data["name"] || "?")]);
 				why = "the event at the goal ran, but the marker didn't move on (" .. (best.data["name"] || "?") .. ")";
 			}else if( !best){
@@ -698,6 +772,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 			}																//	(2026-11-23 Kudo: the middle's line missed the bridge)
 			if( ex){
 				::Rokugan.chaseWalk( gx, gz, 0.3);								//	(round walls and water: RokuganNav)
+				if( ::Rokugan.chaseStalled()) continue;
 				sleep( 400);
 			}
 			if( ex && ex[3] <= 1.5 && ex[4] <= 1.5 && ::rpgstage && ::rpgstage.mapid == mp && !::rpgstage.mainevent){
@@ -800,7 +875,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	}
 	if( !ended && skGetTime() - t0 >= limit) log( "END", "time limit (%.0f min)" % [minutes]);
 	try{																//	(tools/squirrel_loop.py: has this road been
-		local ld = ::Rokugan.journalLead();								//	walked to its end? then its side quests)
+		local ld = lead0 || ::Rokugan.journalLead();					//	walked to its end? then its side quests)
 		log( "WALKED", "%s %s" % ["" .. ld, (ld && ::Rokugan.pathWalked( ld)) ? "yes" : "no"]);
 	}catch( ex){}
 	log( "DONE", "%.0f s" % [(skGetTime() - t0) / 1000.0]);

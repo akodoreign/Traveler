@@ -79,8 +79,9 @@ fs tex_pano
 		highp float th = atan( wn.z, wn.x);
 		highp float pano_s = th / (PI / 3.0);
 		highp float pano_u = 1.0 - abs( fract( pano_s * 0.5) * 2.0 - 1.0);
-		highp float pano_t = v_vd.y / max( length( v_vd.xz), 0.0001);
-		highp float pano_v = clamp( 0.5 - pano_t / 0.62, 0.002, 0.998);	//	(v = 0 is the picture's top row)
+		// Match the full viewport so wide lenses do not smear the top and bottom texture rows.
+		highp float half_view_y = abs( (invpmat * vec4( 0.0, 1.0, v_wvpp.z, 1.0)).y);
+		highp float pano_v = clamp( 0.5 - 0.495 * v_vd.y / max( half_view_y, 0.0001), 0.002, 0.998);
 		mediump vec4 pix = textureLod( coltex1, vec2( pano_u, pano_v), 0.0);
 		pix.xyz = toLinear( mix( pix.xyz, vec3( 0.80, 0.84, 0.88), 0.06)) * dirlit[2].y * dirlit[3].xyz;
 		pix.w = 1.0;

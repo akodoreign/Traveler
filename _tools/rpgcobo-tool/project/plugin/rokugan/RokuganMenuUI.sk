@@ -1,0 +1,86 @@
+// Presentation for the native C-menu screens and their dialogs. Shared layouts
+// are left intact: shops, battle lists and the title's configuration keep their
+// own appearance. The menu's bindings, focus, and actions remain engine-owned.
+import SKViewPropertyID;
+
+local MENU_VIEWS = {
+	["menu_item.ui"] = true, ["menu_equip.ui"] = true, ["menu_job.ui"] = true,
+	["menu_saveload.ui"] = true, ["menu_config.ui"] = true, ["menu_config_slider.ui"] = true,
+	["dialog_choices.ui"] = true, ["dialog_choices2.ui"] = true, ["dialog_choices3.ui"] = true,
+	["dialog_confirm.ui"] = true, ["dialog_selchara.ui"] = true, ["dialog_buyitem.ui"] = true
+};
+
+local inMainMenu = function(){
+	local main = ::rootview.findChild( "menu_main");
+	return main && main["ref"] && main.ref["uipath"] == "menu_main.ui";
+};
+
+local styleTree = { visit = null };
+styleTree.visit = function( v ){
+	if( v instanceof ::SKMultiImageView ){
+		local refs = v.getParam( IMAGELIST ), changed = false;
+		for( local i = 0; i < length( refs ); i++ ){
+			if( refs[i] == "/presetui/uiimg/item_n.png" ){
+				refs[i] = "/presetui/uiimg/bctl_n.png"; changed = true;
+			}else if( refs[i] == "/presetui/uiimg/item_g.png" ){
+				refs[i] = "/presetui/uiimg/bctl_g.png"; changed = true;
+			}
+		}
+		if( changed ) v.setParam( IMAGELIST, refs );
+	}else if( v instanceof ::SKImageView ){
+		local ref = v["imageref"];
+		if( ref == "/presetui/uiimg/window.png" ){
+			v.imageref = null;
+			v.setSprite( ::Rokugan.ui.spr( "panel_wide" ) );
+			v.setColor( 0xffffffff );
+			v.setStretchRect( v.bnd.x, v.bnd.y - 12, v.bnd.w, v.bnd.h + 24 );
+			v.updateLayout();
+		}else if( ref == "/presetui/uiimg/frame.png" ){
+			v.setVisible( false );
+		}else if( ref == "/presetui/uiimg/dialog.png" ){
+			v.imageref = null;
+			v.setSprite( ::Rokugan.ui.spr( "msgbox" ) );
+			v.setColor( 0xffffffff );
+		}
+	}
+	local children = v["children"];
+	if( children ) foreach( child in children ) styleTree.visit( child );
+};
+
+local fitCharacterNames = function( view ){
+	local panel = view.findChild( "dialog" );
+	if( panel ){
+		panel.setStretchRect( panel.bnd.x, panel.bnd.y - 12, panel.bnd.w, panel.bnd.h + 24 );
+		panel.updateLayout();
+	}
+	local list = view.findChild( "memberlist" );
+	if( !list ) return;
+	foreach( row in list.rows ) foreach( cell in row.children ){
+		local name = cell.findChild( "name" );
+		if( name && name instanceof ::SKLabelView ){
+			local font = name.getParam( FONT );
+			font.fontsize = Math.min( font.fontsize, 17 );
+			name.setParam( FONT, font );
+		}
+	}
+};
+
+local showView = ::RPGMain.showView;
+::RPGMain.showView <- function( t ){
+	local themed = inMainMenu() && t["uipath"] && (t.uipath in MENU_VIEWS);
+	local view = showView( t );
+	if( themed ){
+		styleTree.visit( view );
+		if( t.uipath == "dialog_selchara.ui" ) fitCharacterNames( view );
+		local clock = { elapsed = 0.0 };
+		view.addUpdateFunc( function( dt ){
+			clock.elapsed += dt;
+			if( clock.elapsed >= 200.0 ){
+				clock.elapsed = 0.0;
+				styleTree.visit( view );
+			}
+			return true;
+		} );
+	}
+	return view;
+};

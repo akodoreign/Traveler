@@ -1444,6 +1444,27 @@ def title_update_entry(ev):
         {"cmd": "cmd_focusui", "focusto": "m5", "wait": True}]]})
 
 
+# 2026-11-28 conversation-gap pass, second half (staged scenes, canon threads, post-game quests): gen_maps reads these
+STAGED_FLAGS = (
+    ("G1663", "S-01 Crab Ch3: Sachiko's news; the women's shrine is due (Kage kneels there)"),
+    ("G1664", "S-01 Crab Ch3: the women's shrine scene played (Kage walked out)"),
+    ("G1665", "S-01 Crab Ch3: back at the gate, Takakana's jade"),
+    ("G1666", "S-04 Scorpion Ch4: the willow-teahouse memory is due (Norie)"),
+    ("G1667", "S-04 Scorpion Ch4: the willow-teahouse memory played (Norie opened the box once)"),
+    ("G1668", "S-07 Lion Ch1: Hojiki woke as himself in the barracks (Shizue looked in)"),
+    ("G1669", "S-08 Unicorn Ch4: Kurosho remembered the blue-eyed woman (Tamotsu knows of Nashiko)"),
+    ("G1670", "S-09 Crane: Sariko gave Rensei Morishu's inro and letter (Green Ronin's village)"),
+    ("G1671", "S-10 Ronin Ch4: the hearth night; Sayo promised Hiro the cure (opens The Tiger in the Blood)"),
+    ("G1672", "R-44 Dragon: Gendo and Yosai talked on Tortoise beach before the ferry (Akuro, the brothers)"),
+    ("G1673", "R-42 Unicorn Ch4: Tamotsu and Naohida at the siege-camp cook-fire (the pebbles)"),
+    ("G1674", "R-45 Lion Ch4: Shizue and Ijako at the camp shrine, the eve of Sorrow's Path"),
+    ("G1675", "R-46 Phoenix Ch1: Haruki and Ashimita in the Kamatori inner garden"),
+    ("G1676", "R-05 Lion Ch4: Shizue took Matsu Tadanobu's letters to Hiruto (he is sent home)"),
+    ("G1677", "R-05 Lion Ch4: Shizue held Tadanobu's letters over him (his men hold)"),
+    ("G1678", "Dragon Ch4: Gendo saw the blue-eyed courtier asking for his notes (Nashiko)"),
+)
+
+
 def main():
     # ---- type.json
     t = load("type")
@@ -1727,6 +1748,13 @@ def main():
     blk = mc["X014"]["cmdblock"]
     blk[:] = [c for c in blk if c.get("desc") != "RT free inn"]
     blk.insert(0, {"cmd": "cmd_compute", "desc": "RT free inn", "lvar": "W", "op": "=", "rvar": 0})
+    charges = [c for c in stay if c.get("cmd") == "cmd_moneyop"]
+    original_charge = {"cmd": "cmd_moneyop", "op": 1, "amount": 100, "_var": {"amount": "W"}}
+    free_charge = {"cmd": "cmd_moneyop", "op": 1, "amount": 0}
+    if len(charges) != 1 or charges[0] not in (original_charge, free_charge):
+        raise ValueError("Unexpected inn charge command; reconcile before generating")
+    charges[0].clear()
+    charges[0].update(free_charge)
     stay[:] = [c for c in stay if c.get("desc") != "RT rest quest"]
     stay.append({"cmd": "cmd_script", "desc": "RT rest quest", "code": "::Rokugan.innRestQuest();"})
     # Flee (X004): the Herbalist's Wave-woman trait (G1226, set by RokuganJobs.sk) skips the 50% roll where fleeing
@@ -2263,6 +2291,30 @@ def main():
                                    ("G1656", "the Five Rings (Kyuden Isawa)"), ("G1657", "Yabusame (Shiro Iuchi)"),
                                    ("G1658", "a full game of go with Nishi (Shiro Akodo)"))):
         gv[g] = {"defval": False, "name": "Clan game won once: " + what, "type": 1}
+    # 2026-11-28 conversation-gap pass: crossovers and staged scenes (G1660-G1699; G1700-G1749 are the Phoenix trial)
+    for g, what in (("G1660", "crossover: Natsuko walked Crane Ch2 with Rensei"),
+                    ("G1661", "Phoenix Ch1: Haruki took the Jade Chains on his own road (Lion's road sets G470)")):
+        gv[g] = {"defval": False, "name": what, "type": 1}
+    gv["G1662"] = {"defval": 0, "name": "whose road: the walking traveler's number 100-107 (RokuganField roadOwner)",
+                   "type": 2}
+    # staged two-character scenes, canon threads and post-game quests (the second half of the gap pass, G1663-G1699)
+    for g, what in STAGED_FLAGS:
+        gv[g] = {"defval": False, "name": what, "type": 1}
+    # The Phoenix trial of Isawa Mieko (plugin RokuganTrial.sk, resource/trial/phoenix_trial.json "vars"; tools/gen_trial.py)
+    for g, what, typ, dv in (
+            ("G1700", "trial: verdict (1 death, 2 exile, 3 atonement, 4 + Haruki shares, 5 + agent exposed, 6 both)", 2, 0),
+            ("G1701", "trial: court record, evidence bits", 2, 0), ("G1702", "trial: court record, profile bits", 2, 0),
+            ("G1703", "trial: testimonies broken (bits)", 2, 0), ("G1704", "trial: lanterns left", 2, 0),
+            ("G1705", "trial: the gallery agent exposed", 1, False), ("G1706", "trial: Haruki shared the blame", 1, False),
+            ("G1709", "trial: done", 1, False), ("G1710", "trial: planted sentences found", 2, 0),
+            ("G1711", "trial: attempts", 2, 0), ("G1730", "trial: the investigation is open (Gendo has arrived)", 1, False),
+            ("G1731", "trial: Mieko has confessed (the mini chapter begins)", 1, False),
+            ("G1732", "trial: the court is called (investigation closed)", 1, False),
+            ("G1733", "trial: the court opening scene has played", 1, False)):
+        gv[g] = {"defval": dv, "name": what, "type": typ}
+    for g in range(1712, 1726):
+        gv["G%d" % g] = {"defval": False, "name": "trial investigation find (phoenix_trial.json investigation)",
+                         "type": 1}
     gv["G1244"] = {"defval": 0,"name": "Journal: the tracked entry (0 = the main story; RokuganJournal.sk)", "type": 2}
     gv["G1189"] = {"defval": 0, "name": "finale: Nashiko's shields broken in the debate (0-8)", "type": 2}
     gv["G1092"] = {"defval": 0, "name": "ronin_technique_second (Ronin Ch2 Rank 2: 1-3 another school's R1, 4 Punish "
@@ -5663,7 +5715,7 @@ def english_leftovers():
         return json.load(open(os.path.join(DATA, name + ".json"), encoding="utf-8"))
     t = load("type")
     names = {
-        "eqslot": ["Weapon", "Shield", "Head", "Body", "Accessory"],
+        "eqslot": ["Weapon", "Accessory", "Head", "Body", "Accessory"],
         "eqtype": ["Unarmed", "Tanto", "Katana", "Yari", "Axe", "Bo", "Yumi", "Tetsubo", "Light Shield",
                    "Heavy Shield", "Hat", "Helmet", "Hair Ornament", "Clothes", "Light Armour", "Heavy Armour",
                    "Accessory", "Accessory"],
@@ -5678,6 +5730,8 @@ def english_leftovers():
                   "Dragon", "Aquatic"]}
     while len(t.get("jobslot", [])) < len(names["jobslot"]):          # more slots than the template's two
         t["jobslot"].append(dict(t["jobslot"][-1]))
+    t["eqslot"][1]["eqtypebits"] = t["eqslot"][4]["eqtypebits"]
+    t["eqslot"][1]["icon"] = t["eqslot"][4]["icon"]
     for key, lst in names.items():
         for i, nm in enumerate(lst):
             if i < len(t.get(key, [])) and isinstance(t[key][i], dict):
