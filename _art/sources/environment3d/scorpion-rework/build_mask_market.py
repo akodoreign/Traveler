@@ -135,8 +135,12 @@ PARTS = {
 def comfy_parts():
     receipt = {}
     for name, (key, dims, ramp) in PARTS.items():
-        recolor = (lambda rgb, r=ramp: gradient_map(rgb, r)) if ramp else vivid()
-        receipt[name] = export_comfy(name, key, dims, recolor=recolor)
+        import parts
+        if ramp:
+            receipt[name] = export_comfy(name, key, dims, recolor=lambda rgb, r=ramp: gradient_map(rgb, r))
+        else:                                                    # buildings: the Kamen palette, base plate cut
+            receipt[name] = export_comfy(name, key, dims, recolor=parts.clan_recolor("kamen"), trim_white=True,
+                                         drop_base=.035)
     return receipt
 
 
@@ -261,7 +265,7 @@ def build():
         width, height, depth = PARTS[name][1]
         x, _ = w(ux, 0)
         zb = back(ux)
-        putw(name, x, zb + depth / 2 - .45)
+        putw(name, x, zb + depth / 2 - .45, yaw=pi)                # generated fronts face +z
         spans.append((x - width / 2, x + width / 2))
         for side in (-1, 1):                                       # a crimson lantern at each corner of the front
             putw("bayushi_scarlet_lantern", x + side * (width / 2 - .3), zb - .75, .8,
@@ -313,26 +317,29 @@ def build():
     # brighter overall: warm fill over each chamber
     for cx, cz, rx, rz in gm.MASK_MARKET_CHAMBERS[:5]:
         x, z = w(cx, cz)
-        row["poolLights"].append([round(x, 3), 6.5, round(z, 3), 2.4 * max(rx, rz) / 2 + 3, 1.3, AMBER])
+        row["poolLights"].append([round(x, 3), 6.5, round(z, 3), 2.4 * max(rx, rz) / 2 + 4, 2.2, AMBER])
+        row["poolLights"].append([round(x, 3), 3.2, round(z - 2.5, 3), 6.0, 1.6, 0xffe0b0ff])
 
-    # M362: the hatch in the alley, over event 3
+    # M362: the hatch in the alley, over event 3 (an extra the M362 conversion merges: voxel_to_parts)
     hx, _, hz, _ = up["pos"]
-    m362 = json.load(open(kit.LIVE_ENV / "index.json", encoding="utf-8"))["M362"]
-    m362 = deepcopy(m362)
-    m362["placements"] = [p for p in m362["placements"] if p[0] != HATCH]
-    m362["poolLights"] = [p for p in m362["poolLights"] if p[5:6] != [0x8fb0ffff]]
     gx, gz = hx * .5 + .25, hz * .5 + .25
     m362_world, _ = gm.make("M362")
     gy = (int(m362_world.hgt[hz, hx]) + 1) * .5
-    m362["placements"].append([HATCH, round(gx, 3), round(gy + .004, 3), round(gz, 3), 1.0, 0.0])
-    m362["placements"].append(["cakon_staved_barrel", round(gx + 1.15, 3), round(gy + .022, 3), round(gz + .7, 3),
-                               .62, .3])
-    m362["poolLights"].append([round(gx, 3), round(gy + .25, 3), round(gz, 3), 1.6, .9, 0x8fb0ffff])
+    extra = {"placements": [[HATCH, round(gx, 3), round(gy + .004, 3), round(gz, 3), 1.0, 0.0],
+                            ["cakon_staved_barrel", round(gx + 1.15, 3), round(gy + .022, 3), round(gz + .7, 3),
+                             .62, .3]],
+             "poolLights": [[round(gx, 3), round(gy + .25, 3), round(gz, 3), 1.6, .9, 0x8fb0ffff]],
+             "models": [HATCH]}
+    (kit.HERE / "rows" / "M362.extra.json").write_text(json.dumps(extra, indent=1), encoding="utf-8")
+    import voxel_to_parts as v2p
+    models = [TERRAIN, *PARTS]
+    row["hideStockScenery"] = True                 # the drawn shell is the cave; the engine's voxels stay hidden
+    row["placements"] = v2p.smooth_placements(row["placements"], models)
 
     (kit.HERE / "m364-row.json").write_text(json.dumps(row, indent=1), encoding="utf-8")
     if "--stage-only" not in sys.argv:
         (kit.HERE / "m364-comfy-sources.json").write_text(json.dumps(receipt, indent=1), encoding="utf-8")
-        kit.install({MID: row, "M362": m362}, [TERRAIN, HATCH, *PARTS], receipt="m364-install-receipt.json")
+        kit.install({MID: row}, sorted(set(models)), receipt="m364-install-receipt.json")
 
 
 if __name__ == "__main__":

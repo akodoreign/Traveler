@@ -135,7 +135,7 @@ def gradient_map(rgb, stops):
     return out
 
 
-def export_comfy(name, key, dims, *, piece=None, yaw=0.0, recolor=None, trim_white=False):
+def export_comfy(name, key, dims, *, piece=None, yaw=0.0, recolor=None, trim_white=False, drop_base=0.0):
     """fit_overland_architecture.export_mesh with an optional texture recolour (no stage/argv harness needed)."""
     file, mesh = voxelize_coast.mesh_source(key)
     vertices = mesh.vertices.copy()
@@ -158,6 +158,8 @@ def export_comfy(name, key, dims, *, piece=None, yaw=0.0, recolor=None, trim_whi
         low = tri.mean(axis=1) < .085
         white = (px.min(axis=1) > 209) & (np.ptp(px, axis=1) < 21)
         faces = faces[~(flat & low & white)]
+    if drop_base:                                  # the generator's ground plate: faces wholly in the bottom slice
+        faces = faces[unit[faces, 1].max(axis=1) > drop_base]
     pivot = .5
     if piece == "left":
         faces = faces[unit[faces, 0].mean(axis=1) < .5]
@@ -207,6 +209,14 @@ def install(rows, models, extra_textures=(), receipt=None):
         src, dst = STAGE / rel, LIVE_ENV / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
+        if dst.suffix == ".png":                      # (2026-12-06) game-camera sizes: 2048 buildings/ground, else 1024
+            big = any(k in name for k in ("scorp2_b_", "scorp2_mask_", "scorp2_bell_forge", "scorp2_market_stall",
+                                          "scorp2_porch_shop", "scorp2_bayushi_gate", "scorp2_g_", "_scorp2_"))
+            cap = 2048 if big else 1024
+            im = Image.open(dst)
+            if max(im.size) > cap:
+                r = cap / max(im.size)
+                im.resize((max(1, int(im.size[0] * r)), max(1, int(im.size[1] * r))), Image.LANCZOS).save(dst)
     path = LIVE_ENV / "index.json"
     for attempt in range(20):
         try:

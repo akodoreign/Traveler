@@ -5621,3 +5621,27 @@ responsible for repacking (new generation with the new map assets, old supersede
   skull; castle portal (50,37) at the wall face (Hida's cut is visual only), CLAN_CASTLES Bayushi gate=True (no
   road access point). Gate guard NPC (45,32). Verified in-engine: town -> M520 -> town round trip (playbot
   bayushi_gate / bayushi_gate2). M477 and M520 must be rebuilt with M347 (their portals point at M347 ids).
+- 2026-12-06 reconcile with GitHub v172 (commit 5a7d2717): see that commit message. Do NOT run tools/regen.py on this
+  tree: gen_data re-registers every map from the generator, which drops the hand-made v171/v172 maps (M180-M183,
+  M495, M793) and re-points ~650 backdrops. Per-map gen_maps runs + apply_bust_emotions + apply_dialog_fixes only.
+- DONE M364 mask market cave (hatch in M362's alley, event 3; RNG-free; M384 painted backdrop pinned): walls and
+  market from existing Comfy meshes (scorpion-rework/build_mask_market.py).
+- User 2026-12-06: "you're using the faded out voxels instead of the 3d generated buildings ... i would prefer the 3d
+  generated building parts and bright vibrant colors"; "faded washed out colors are negative prompt". So every route
+  map gets scorpion-rework/voxel_to_parts.py: the engine voxels are hidden (hideStockScenery) and drawn instead as a
+  smoothed vivid ground mesh (cliff/wall faces kept, quarter-cell patches), existing Comfy buildings on the voxel
+  footprints (clan-recoloured by roof/wood/plaster family, parts.py; fronts face +z in the sources -> yaw pi; >=12 m
+  footprints get a grand piece, the deep ones the pagoda keep), stock trees/lamps/rocks/shrines -> props, interior
+  furniture (gen_maps.furnish now records MapSpec.furniture) -> fitted Comfy furniture, voxel-built props -> their
+  smooth Comfy source (SMOOTH_REJECT / SUBSTITUTE where a source reads worse), every other prop -> a vivid copy
+  (scorp2_v_*). Collision (.bw) is untouched. Original rows are kept in scorpion-rework/rows/<map>.orig.json (first
+  taken from the committed index); rows/<map>.extra.json carries hand pieces (M362's hatch).
+  Tools: preview.py (point-splat game-angle preview, no engine), env_io.py (reads loose or packed assets).
+- Bayushi's Labyrinth (user 2026-12-06, canon supplied: Kaiu built it for Bayushi; hedges hide immovable stone walls;
+  shifting paths; secret tunnel ways; a courtly game - the Game of Masks plays on in it; guards know the household
+  way): gen_maps.LABYRINTH. The 3x2 grid of district maps M581 M582 M583 / M584 M585 M586 is the maze; closed links
+  M582-M585, M584-M585, M581-M579, M583-M580; the way runs M520 -> M582 -> M583 -> M586 -> M585 (keep door), the west
+  branch M581 -> M584 ends at a sealed iron ring (the tunnels). Inside each district a hedge maze on a 6-block grid
+  (x=3 mod 6, z=5 mod 6 walls; landings mid-corridor; events nudged off hedges). Reaching the keep approach (or the
+  reception guard's "household way" escort) sets G1767, which opens the Keep approach's north link to the North
+  garden. Hedges are tile LABYRINTH_HEDGE (GRASS3) 5 blocks high, drawn as rounded leaf masses by voxel_to_parts.

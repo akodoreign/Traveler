@@ -3461,9 +3461,12 @@ def furnish(m, kind, x, z, rot=0, y=1):
     if rot in (1, 3):                                       # turned against a side wall
         w, d = d, w
     yy = y + 1
+    first = len(m.objs)
     for h, blk in layers:
         fill(m, x, yy, z, w, h, d, blk)
         yy += h
+    # (2026-12-06) remembered for the mesh pass (voxel_to_parts draws a generated piece here); same dicts as m.objs
+    m.__dict__.setdefault("furniture", []).append((kind, rot, m.objs[first:]))
     m.walls.extend((x + i, z + j) for i in range(w) for j in range(d))
     return True
 
@@ -23379,6 +23382,8 @@ def clan_castle_yard(castle, col=1, row=0):
             (0, -1, 48, 1, 4, 2), (-1, 0, 1, 32, 3, 3),
             (1, 0, 94, 32, 2, 1), (0, 1, 48, 62, 1, 0)):
         neighbour = castle["grounds"].get((col + dx, row + dz))
+        if _labyrinth_closed(castle, (col, row), (col + dx, row + dz)):
+            neighbour = None                                               # Bayushi's Labyrinth: no way through
         if neighbour:
             ev.portal(x, z, neighbour, opposite, d=direction)
         elif (col, row, dx, dz) == (1, 0, 0, -1):
@@ -23439,7 +23444,158 @@ def clan_castle_yard(castle, col=1, row=0):
     if mid in CASTLE_STORY:                                                # the chapter's story, staged here
         CASTLE_STORY[mid](m, ev)
     siege_hook(castle, m, ev)                                              # (Crab Ch4: Kyuden Hida's siege night)
+    labyrinth_yard(castle, col, row, m, ev)
     return m, ev
+
+
+# ---- Bayushi's Labyrinth (user 2026-12-06: "the courtyard for bayushi castle should be a maze (still populated with
+# the mask fights)"; "entrances and exits on the adjoining maps ... 3x2 grid leading to castle door"). Canon: Kaiu built
+# it for Bayushi; it looks like a garden of clipped hedges, but the hedges hide immovable stone walls; walls angled to
+# disorient; secret ways to tunnels under the plateau; in peace a courtly game for guests (the Game of Masks plays on
+# here: masked courtiers challenge Mitsue); guards know the household way and walk visitors who won't play straight
+# to the palace. Six districts (rows 1-2) are the maze; the way runs Courtyard garden -> Guest pavilion -> Shrine
+# court -> Keep approach, with a dead-end branch west (Training court -> Archive court). Inside each district a
+# hedge maze on a 6-block grid; the landings and every event stay on open paths.
+LABYRINTH = {
+    "Kyuden Bayushi": {
+        "cells": {(0, 1), (1, 1), (2, 1), (0, 2), (1, 2), (2, 2)},
+        "closed": {frozenset(((1, 1), (1, 2))), frozenset(((0, 2), (1, 2))), frozenset(((0, 1), (0, 0))),
+                   frozenset(((2, 1), (2, 0)))},
+        "done": "G1767",                                    # walked to the keep (or escorted): the household way opens
+        "seed": 1122,
+    },
+}
+LABYRINTH_HEDGE = GRASS3                                    # the hedge tile (renderers draw it as clipped hedge)
+
+
+def _labyrinth_closed(castle, a, b):
+    lab = LABYRINTH.get(castle["name"])
+    if not lab:
+        return False
+    if frozenset((a, b)) in lab["closed"]:
+        return True
+    # the household way north out of the Keep approach (to the North garden) opens once the keep has been reached
+    return False
+
+
+def labyrinth_yard(castle, col, row, m, ev):
+    lab = LABYRINTH.get(castle["name"])
+    if not lab:
+        return
+    if (col, row) == (1, 0):                                # reception: the guard who knows the household way
+        done = lab["done"]
+        ev.talk(54, 58, SC["gatekeeper"], [
+            (None, [say("Bayushi guard", "The Labyrinth is Kaiu's gift to our founder. Our guests find it "
+                                         "amusing. Some find the keep."),
+                    say("Bayushi guard", "The masked ones in there will want a game of you. It is only a game."),
+                    choices(("Walk the Labyrinth.", [say("Bayushi guard", "North, then. Mind the corners: "
+                                                                          "they are not where they look.")]),
+                            ("Take the household way to the keep.",
+                             [say("Bayushi guard", "As you wish. Stay close. Don't count the turns."), setf(done),
+                              go(castle["grounds"][1, 2], 48, 24)]))]),
+            ([flag(done)], [say("Bayushi guard", "The household way is open to you now. North garden, then the "
+                                                 "keep approach.")])])
+        return
+    if (col, row) == (1, 2):                                # the keep approach: reaching it opens the household way
+        ev.scene(48, 26, lab["done"], [narrate("The last hedge gives way to the keep stair. Behind you, a "
+                                               "gardener closes a gap you are sure you walked through.")])
+        north = ev.ev.get("#4#")
+        if north and north.get("role") == "portal":
+            north["reqs0"] = [flag(lab["done"])]
+            north["closed_msg"] = "The household way. Guests come in through the Labyrinth."
+    if (col, row) not in lab["cells"]:
+        return
+    rng = np.random.default_rng(lab["seed"] + col * 7 + row * 31)
+    WX = list(range(3, 94, 6))                              # wall lines (x = 3 mod 6, z = 5 mod 6): every landing
+    WZ = list(range(5, 60, 6))                              # (48 / 32) sits mid-corridor
+    nx, nz = len(WX) - 1, len(WZ) - 1
+    base = int(np.median(m.hgt))
+    # cells covered by buildings, the keep stair or raised ground stay out of the maze (walled around)
+    raised = m.hgt > base + 0
+    for o in m.objs:
+        if o["t"] == "fill":
+            raised[max(o["z"], 0):o["z"] + o["d"], max(o["x"], 0):o["x"] + o["w"]] = True
+    def cell_box(i, j):
+        return WX[i] + 1, WZ[j] + 1, WX[i + 1], WZ[j + 1]          # x0, z0, x1 (excl), z1 (excl)
+    usable = np.zeros((nx, nz), bool)
+    for i in range(nx):
+        for j in range(nz):
+            x0, z0, x1, z1 = cell_box(i, j)
+            usable[i, j] = raised[z0:z1, x0:x1].mean() < .25
+    # perfect maze (depth-first), then a few extra gaps so it loops a little
+    seen = np.zeros_like(usable)
+    opened = set()
+    start = (nx // 2, 0)
+    stack = [start]
+    seen[start] = True
+    while stack:
+        i, j = stack[-1]
+        nbrs = [(i + di, j + dj) for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                if 0 <= i + di < nx and 0 <= j + dj < nz and usable[i + di, j + dj] and not seen[i + di, j + dj]]
+        if not nbrs:
+            stack.pop()
+            continue
+        n = nbrs[rng.integers(len(nbrs))]
+        opened.add(frozenset(((i, j), n)))
+        seen[n] = True
+        stack.append(n)
+    for i in range(nx):
+        for j in range(nz):
+            if seen[i, j] and i + 1 < nx and seen[i + 1, j] and rng.random() < .07:
+                opened.add(frozenset(((i, j), (i + 1, j))))
+    hedge = np.zeros(m.hgt.shape, bool)
+    hedge[:, :] = False
+    for x in WX:
+        hedge[WZ[0]:WZ[-1] + 1, x] = True
+    for z in WZ:
+        hedge[z, WX[0]:WX[-1] + 1] = True
+    hedge[:WZ[0], :] = True                                   # the outer ring
+    hedge[WZ[-1]:, :] = True
+    hedge[:, :WX[0]] = True
+    hedge[:, WX[-1]:] = True
+    for pair in opened:                                       # carve the passages
+        (i, j), (k, l) = sorted(pair)
+        if k == i + 1:
+            x = WX[k]
+            z0, _, _, z1 = cell_box(i, j)[1], 0, 0, cell_box(i, j)[3]
+            hedge[z0:z1, x] = False
+        else:
+            z = WZ[l]
+            x0, x1 = cell_box(i, j)[0], cell_box(i, j)[2]
+            hedge[z, x0:x1] = False
+    for i in range(nx):                                       # cells outside the maze keep their own ground
+        for j in range(nz):
+            if not seen[i, j]:
+                x0, z0, x1, z1 = cell_box(i, j)
+                hedge[z0:z1, x0:x1] = False
+    # the landings: corridors from the map edge to the nearest maze cell
+    for key, (x0, x1, z0, z1) in (("#1#", (46, 51, 0, WZ[0] + 1)), ("#2#", (0, WX[0] + 1, 30, 35)),
+                                  ("#3#", (WX[-1], 96, 30, 35)), ("#4#", (46, 51, WZ[-1], 64))):
+        if ev.ev.get(key, {}).get("role") == "portal":
+            hedge[z0:z1, x0:x1] = False
+    if (col, row) == (1, 2):                                  # the keep stair opens off the maze
+        hedge[WZ[3]:WZ[4] + 1, 46:51] = False
+    hedge &= ~raised                                          # never plant on buildings
+    m.blk[hedge] = LABYRINTH_HEDGE
+    m.hgt[hedge] = base + 5
+    m.labyrinth = True                                        # (renderers: draw LABYRINTH_HEDGE as hedge)
+    # people and triggers off the hedges: nearest open block
+    open_ = ~hedge & ~raised
+    oz, ox = np.nonzero(open_)
+    for key, e in ev.ev.items():
+        if "pos" not in e or key in ("#1#", "#2#", "#3#", "#4#", "#5#"):
+            continue
+        x, _, z, _ = e["pos"]
+        if 0 <= z < m.d and 0 <= x < m.w and open_[z, x]:
+            continue
+        k = int(np.argmin((ox - x) ** 2 + (oz - z) ** 2))
+        e["pos"][0], e["pos"][2] = int(ox[k]), int(oz[k])
+        e["pos"][1] = int(m.hgt[oz[k], ox[k]]) + 1
+    # the dead end of the west branch: the plateau's secret way down (canon), sealed for now
+    if (col, row) == (0, 2):
+        ev.talk(8, 58, "CE000", [(None, [narrate("Behind the last hedge, the hedge is stone: an iron ring set "
+                                                 "in a flagstone, rusted shut. Cold air comes up around it.")])],
+                trigger=1)
 
 
 def clan_castle_floor(castle, level):
