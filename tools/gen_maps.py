@@ -13333,8 +13333,11 @@ def mask_market_cave(m):
         open_ |= ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 < 1. + erosion
     for (a, b), (c, d) in MASK_MARKET_LANES:
         open_ |= (x >= min(a, c) - 2) & (x <= max(a, c) + 2) & (z >= min(b, d) - 2) & (z <= max(b, d) + 2)
-    # the rock: low on the camera side so the floor stays in view, high behind
-    m.hgt[:] = np.where(z < 14, 7, 16).astype(m.hgt.dtype)
+    # the rock: low on the camera side so the floor stays in view (everything in front of each column's floor), high
+    # behind
+    has = open_.any(axis=0)
+    first = np.where(has, open_.argmax(axis=0), 14)
+    m.hgt[:] = np.where(z < first[None, :], 7, 16).astype(m.hgt.dtype)
     m.blk[:] = STONE
     m.hgt[open_] = 3
     m.blk[open_] = STONEW
@@ -13424,27 +13427,27 @@ def merchant_district():
         ([flag("G915")], [say("Kusuri", "Only herbs.")])])
     ev.npc(26, 18, SC["dorin"], "(a barrel of a mask) A drink and a punch! A drink and a punch! The Crab magistrate "
                                 "lasted nine rounds.")
-    for x, z, f, line, info in ((76, 13, "G892", "Masked courtiers, gossiping in voices from three hundred years ago.",
+    for x, z, f, line, info in ((78, 31, "G892", "Masked courtiers, gossiping in voices from three hundred years ago.",
                                  "\"The masks began to eat us. Old Soshi Giseiki found out first.\""),
-                                (92, 13, "G894", "Two masked merchants over a ledger nobody has opened in centuries.",
+                                (90, 30, "G894", "Two masked merchants over a ledger nobody has opened in centuries.",
                                  "\"He bound every soul into a mask, so the masks couldn't spread beyond our "
                                  "walls.\""),
-                                (108, 18, "G895", "A masked couple on a bench, holding hands they can't feel.",
+                                (102, 17, "G895", "A masked couple on a bench, holding hands they can't feel.",
                                  "\"And then he hid the whole city in the Realm of Dreams. Until the dreams "
                                  "broke.\"")):
         ev.talk(x, z, SC["citizen"], [(None, [narrate(line), choices(eavesdrop("Masked citizen", 75, info, f,
                                                                                lose_honor=False),
                                                                      ("Leave them.", []))]),
                                       ([flag(f)], [say("Masked citizen", "...Three hundred years. At least.")])])
-    ev.scene(108, 16, "G916", [say("Soshi Giseiki (the mask)", "...I did. And I'd do it again. The masks are hungry, "
+    ev.scene(100, 19, "G916", [say("Soshi Giseiki (the mask)", "...I did. And I'd do it again. The masks are hungry, "
                                                                "Shosuro. They want the Empire.")],
              after=[flag("G892"), flag("G894"), flag("G895"), flag("G881")])
-    mask_shrine(ev, 114, 26, "M364")
+    mask_shrine(ev, 102, 35, "M364")                                       # the far grotto
     ev.talk(48, 13, SC["citizen"], citizen("Masked citizen", "A Lion magistrate bought a weapon from Tadoshi. "
                                                              "Tadoshi sent him to the smith. Everybody goes to the "
                                                              "smith."))
-    ev.clerk(66, 13, SC["citizen"], "R151")
-    ev.chest(116, 40, "I168", 2)
+    ev.clerk(66, 15, SC["citizen"], "R151")
+    ev.chest(105, 34, "I168", 2)
     return m, ev
 
 
@@ -19849,6 +19852,7 @@ RSET["M321"] = "rt_hd2d_painted_night"
 RSET.update({mid: "rt_hd2d_gusai_ruins" for mid in ("M310", "M311", "M312", "M851")})
 RSET.update({"M378": "rt_hd2d_night"})                                          # Scorpion Ch3 (boss lit)
 RSET.update({"M384": "rt_hd2d_cave", "M385": "rt_hd2d_cave", "M873": "rt_hd2d_cave"})   # Scorpion Ch4
+RSET.update({"M364": "rt_hd2d_cave"})                                           # the mask market cave (2026-12-05)
 RSET.update({"M397": "rt_hd2d_cave", "M398": "rt_hd2d_cave", "M876": "rt_hd2d_cave", "M877": "rt_hd2d_cave"})  # Uni Ch1
 RSET.update({"M405": "rt_hd2d_cave", "M406": "rt_hd2d_cave", "M407": "rt_hd2d_cave", "M879": "rt_hd2d_cave",
              "M880": "rt_hd2d_cave", "M878": "rt_hd2d_night"})                                              # Uni Ch3
@@ -27059,6 +27063,11 @@ def fit_thunder_world(gm,w):
 def fit_thunder_events(w,events):
     for key,change in THUNDER_PORTALS[w.mid].items():
         event=events.ev[key]
+        if change["dest"] and event.get("dest")!=change["dest"]:
+            # (2026-12-06 v172 reconcile) the v171 journey page gave M444's west exit a barricade, shifting ids:
+            # find the portal by where it leads
+            event=next(e for e in events.ev.values() if e.get("role")=="portal" and e.get("dest")==change["dest"]
+                       and e.get("pos")==change["before"])
         assert event["pos"]==change["before"] and event["mdl"]["r"][3:]==change["prior_extent"]
         assert event.get("dest")==change["dest"]
         if w.mid=="M446" and key=="#1#":

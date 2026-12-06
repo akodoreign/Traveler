@@ -29,6 +29,7 @@ COMFY = "http://127.0.0.1:8188"
 LOG = os.path.join(ROOT, "_art", "preview", "mapbg", "paint_log.txt")
 MAP_BACKDROPS = {
     "M335": "/resource/native_environment/tex/m335_ambientcg_pavilion.png",
+    "M364": "/resource/mapbg/M384.webp",          # the mask market cave: Tamori's painted lava-tube dark
     "M452": "/resource/mapbg/M452.webp",          # (its own night painting; the plan would reuse M451's)
 }
 # maps whose backdrop the v171/v172 rebuilds set by hand (sky colours, sea horizons, cave voids): never re-pointed

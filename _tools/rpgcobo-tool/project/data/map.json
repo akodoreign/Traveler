@@ -15258,7 +15258,7 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 7;",
+                      "code": "::rpgvar[\"G1398\"] = 1;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -175818,7 +175818,7 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 1;",
+                      "code": "::rpgvar[\"G1398\"] = 3;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -268941,7 +268941,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 15;",
+                      "code": "::rpgvar[\"G1398\"] = 4;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -334626,7 +334626,7 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 11;",
+                      "code": "::rpgvar[\"G1398\"] = 5;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -339342,7 +339342,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 14;",
+                      "code": "::rpgvar[\"G1398\"] = 6;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -411324,7 +411324,7 @@
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "The offering water clouds over, then clears. The Taint is gone.",
+                            "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
                           }
                         ],
@@ -411372,7 +411372,7 @@
                   "right": 430,
                   "y": 380
                 },
-                "text0": "Pray. (Cleanse Taint)",
+                "text0": "Pray. (Draw out fresh Taint)",
                 "text1": "Meditate. (Restore MP)",
                 "text2": "Leave."
               }
@@ -527765,7 +527765,7 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 17;",
+                      "code": "::rpgvar[\"G1398\"] = 7;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -663545,7 +663545,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 13;",
+                      "code": "::rpgvar[\"G1398\"] = 8;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -738425,7 +738425,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 6;",
+                      "code": "::rpgvar[\"G1398\"] = 9;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -755691,7 +755691,7 @@
                     {
                       "cmd": "cmd_script",
                       "desc": "SCRIPT",
-                      "code": "::rpgvar[\"G1398\"] = 8;"
+                      "code": "::rpgvar[\"G1398\"] = 10;"
                     },
                     {
                       "cmd": "cmd_choices",
@@ -939227,7 +939227,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 18;",
+                      "code": "::rpgvar[\"G1398\"] = 11;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -1017204,7 +1017204,7 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 10;",
+                      "code": "::rpgvar[\"G1398\"] = 12;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -1032352,10 +1032352,10 @@
   },
   "M364": {
     "bg": {
-      "tex": "/resource/mapbg/M362.webp",
+      "tex": "/resource/mapbg/M384.webp",
       "type": "tex"
     },
-    "bgmid": "MU101",
+    "bgmid": "MU103",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -1032391,10 +1032391,10 @@
         },
         "name": "*portal-1",
         "pos": [
-          82,
+          30,
           4,
-          17,
-          2
+          26,
+          1
         ],
         "remap": true,
         "role": "portal",
@@ -1032967,9 +1032967,9 @@
           }
         ],
         "pos": [
-          102,
+          104,
           4,
-          17,
+          35,
           2
         ],
         "reqs0": null,
@@ -1033096,9 +1033096,9 @@
           }
         ],
         "pos": [
-          118,
+          116,
           4,
-          17,
+          34,
           2
         ],
         "reqs0": null,
@@ -1033225,9 +1033225,9 @@
           }
         ],
         "pos": [
-          134,
+          128,
           4,
-          22,
+          21,
           2
         ],
         "reqs0": null,
@@ -1033359,9 +1033359,9 @@
           }
         ],
         "pos": [
-          134,
+          126,
           4,
-          20,
+          23,
           2
         ],
         "role": "custom",
@@ -1033892,9 +1033892,9 @@
           }
         ],
         "pos": [
-          140,
+          128,
           4,
-          29,
+          38,
           2
         ],
         "reqs0": null,
@@ -1034114,7 +1034114,7 @@
         "pos": [
           82,
           4,
-          20,
+          24,
           2
         ],
         "role": "custom",
@@ -1034129,7 +1034129,7 @@
         "pos": [
           92,
           4,
-          17,
+          19,
           2
         ],
         "reqs0": null,
@@ -1034147,9 +1034147,9 @@
         "name": "*itemchest-21",
         "num": 2,
         "pos": [
-          142,
+          131,
           4,
-          44,
+          38,
           2
         ],
         "role": "itemchest",
@@ -1034168,7 +1034168,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034196,7 +1034196,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034224,7 +1034224,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034252,7 +1034252,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034280,7 +1034280,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034308,7 +1034308,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034336,7 +1034336,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034364,7 +1034364,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034540,9 +1034540,9 @@
           }
         ],
         "pos": [
-          36,
+          54,
           4,
-          25,
+          33,
           2
         ],
         "reqs0": null,
@@ -1034562,7 +1034562,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034590,7 +1034590,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034618,7 +1034618,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034646,7 +1034646,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034674,7 +1034674,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034702,7 +1034702,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034730,7 +1034730,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034758,7 +1034758,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034786,7 +1034786,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034814,7 +1034814,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1034993,7 +1034993,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035021,7 +1035021,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035049,7 +1035049,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035077,7 +1035077,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035105,7 +1035105,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035133,7 +1035133,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035161,7 +1035161,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035189,7 +1035189,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035217,7 +1035217,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035245,7 +1035245,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035429,7 +1035429,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035457,7 +1035457,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035485,7 +1035485,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035513,7 +1035513,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035541,7 +1035541,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035569,7 +1035569,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035597,7 +1035597,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035625,7 +1035625,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035653,7 +1035653,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035681,7 +1035681,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035844,7 +1035844,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035872,7 +1035872,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035900,7 +1035900,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035928,7 +1035928,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035956,7 +1035956,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1035984,7 +1035984,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036012,7 +1036012,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036040,7 +1036040,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036068,7 +1036068,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036096,7 +1036096,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036275,7 +1036275,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036303,7 +1036303,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036331,7 +1036331,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036359,7 +1036359,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036387,7 +1036387,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036415,7 +1036415,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036443,7 +1036443,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036471,7 +1036471,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036499,7 +1036499,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036527,7 +1036527,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036575,7 +1036575,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036603,7 +1036603,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036631,7 +1036631,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036659,7 +1036659,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036687,7 +1036687,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036715,7 +1036715,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036743,7 +1036743,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036771,7 +1036771,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036799,7 +1036799,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1036827,7 +1036827,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1037038,7 +1037038,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1037066,7 +1037066,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1037094,7 +1037094,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1037122,7 +1037122,7 @@
         "pop": null,
         "pos": [
           28,
-          4,
+          8,
           6,
           2
         ],
@@ -1037151,13 +1037151,13 @@
     },
     "mapshotmode": 0,
     "marker": {},
-    "name": "Kamen no Toshi - the Merchant District",
+    "name": "Kamen no Toshi - the Merchant District (under the streets)",
     "reverbid": "plain",
-    "rsetid": "rt_hd2d_field",
+    "rsetid": "rt_hd2d_cave",
     "size": [
-      172,
+      160,
       64,
-      62
+      60
     ],
     "vs": 23,
     "weather": {
@@ -1119589,7 +1119589,7 @@
               },
               {
                 "cmd": "cmd_script",
-                "code": "::rpgvar[\"G1398\"] = 5;",
+                "code": "::rpgvar[\"G1398\"] = 13;",
                 "desc": "SCRIPT"
               },
               {
@@ -1155636,7 +1155636,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 16;",
+                      "code": "::rpgvar[\"G1398\"] = 14;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -1273330,7 +1273330,7 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 3;",
+                      "code": "::rpgvar[\"G1398\"] = 15;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -1276365,7 +1276365,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 4;",
+                      "code": "::rpgvar[\"G1398\"] = 16;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -1407852,10 +1407852,10 @@
         },
         "name": "*portal-3",
         "pos": [
-          82,
+          84,
           4,
-          17,
-          2
+          29,
+          0
         ],
         "remap": true,
         "role": "portal",
@@ -1410354,7 +1410354,7 @@
         "pos": [
           82,
           4,
-          37,
+          20,
           2
         ],
         "reqs0": null,
@@ -1449749,7 +1449749,7 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 9;",
+                      "code": "::rpgvar[\"G1398\"] = 17;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -1572299,7 +1572299,7 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 12;",
+                      "code": "::rpgvar[\"G1398\"] = 18;",
                       "desc": "SCRIPT"
                     },
                     {
@@ -1641177,8 +1641177,16 @@
                 "uiclose": 2
               },
               {
-                "bgmid": "MU118",
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "It goes north, to a Lion general who pays for the things the Lion don't talk about. Pay, and stop asking questions, Crane.",
+                "name": "Matsu Chitosa",
+                "uiclose": 2,
+                "rtfx": "6d2f3fa21a70"
+              },
+              {
                 "cmd": "cmd_battle2",
+                "bgmid": "MU118",
                 "enemies": [
                   {
                     "id": "E953",
@@ -1641228,10 +1641236,10 @@
               },
               {
                 "cmd": "cmd_compute",
-                "desc": "RT objective",
                 "lvar": "G1227",
                 "op": "=",
-                "rvar": 243
+                "rvar": 243,
+                "desc": "RT objective"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1641255,18 +1641263,18 @@
                 "op": 1
               },
               {
-                "LV": 1,
                 "cmd": "cmd_itemop",
-                "itemid": "I577",
                 "num": 1,
+                "LV": 1,
+                "itemid": "I577",
                 "op": 1
               },
               {
                 "cmd": "cmd_screenfxon",
+                "time": 1200,
                 "color": 657231871,
                 "num": 1,
-                "sfxid": "color0",
-                "time": 1200
+                "sfxid": "color0"
               },
               {
                 "cmd": "cmd_wait",
@@ -1641274,10 +1641282,10 @@
               },
               {
                 "cmd": "cmd_screenfxon",
+                "time": 1600,
                 "color": 255,
                 "num": 1,
-                "sfxid": "color0",
-                "time": 1600
+                "sfxid": "color0"
               },
               {
                 "cmd": "cmd_wait",
@@ -1641316,10 +1641324,10 @@
                     },
                     {
                       "cmd": "cmd_compute",
-                      "desc": "RT objective",
                       "lvar": "G1227",
                       "op": "=",
-                      "rvar": 228
+                      "rvar": 228,
+                      "desc": "RT objective"
                     }
                   ],
                   [
@@ -1641332,10 +1641340,10 @@
                     },
                     {
                       "cmd": "cmd_compute",
-                      "desc": "RT objective",
                       "lvar": "G1227",
                       "op": "=",
-                      "rvar": 244
+                      "rvar": 244,
+                      "desc": "RT objective"
                     }
                   ]
                 ],
@@ -1642350,7 +1642358,8 @@
                       "key": "message_talk",
                       "name": "Kakita Rensei",
                       "text": "I'm told the bits underneath are the problem.",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "happy"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1642393,7 +1642402,10 @@
                       "key": "message_talk",
                       "name": "Kakita Rensei",
                       "text": "\"...Matsu Tadanobu.\" A Lion. Paying pirates to bleed the Crane.",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "surprised",
+                      "act": "surprise",
+                      "zoom": true
                     },
                     {
                       "LV": 1,
@@ -1644564,8 +1644576,16 @@
                 "uiclose": 2
               },
               {
-                "bgmid": "MU118",
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "It goes north, to a Lion general who pays for the things the Lion don't talk about. Pay, and stop asking questions, Crane.",
+                "name": "Matsu Chitosa",
+                "uiclose": 2,
+                "rtfx": "6d2f3fa21a70"
+              },
+              {
                 "cmd": "cmd_battle2",
+                "bgmid": "MU118",
                 "enemies": [
                   {
                     "id": "E953",
@@ -1644615,10 +1644635,10 @@
               },
               {
                 "cmd": "cmd_compute",
-                "desc": "RT objective",
                 "lvar": "G1227",
                 "op": "=",
-                "rvar": 243
+                "rvar": 243,
+                "desc": "RT objective"
               }
             ],
             "memo": "",
