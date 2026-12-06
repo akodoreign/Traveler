@@ -4,6 +4,8 @@
   "m619_scorp2_ground.pm",
   "scorp2_b_dragon_overland_snow_cedar_house.mdl",
   "scorp2_b_dragon_overland_snow_cedar_house.pm",
+  "scorp2_b_dragon_overland_white_plaster_storehouse.mdl",
+  "scorp2_b_dragon_overland_white_plaster_storehouse.pm",
   "scorp2_v_castle_diorama_matsu.mdl",
   "scorp2_v_castle_diorama_matsu.pm",
   "scorp2_v_castle_kaiu_lantern.mdl",
@@ -11,12 +13,10 @@
   "scorp2_v_castle_tamori_stones.mdl",
   "scorp2_v_castle_tamori_stones.pm",
   "tex/scorp2_b_dragon_overland_snow_cedar_house.png",
+  "tex/scorp2_b_dragon_overland_white_plaster_storehouse.png",
   "tex/scorp2_g_dragon_cliff.png",
-  "tex/scorp2_g_dragon_darkwood.png",
-  "tex/scorp2_g_dragon_plank.png",
   "tex/scorp2_g_dragon_road.png",
   "tex/scorp2_g_dragon_sand.png",
-  "tex/scorp2_g_dragon_stone.png",
   "tex/scorp2_v_castle_diorama_matsu.png",
   "tex/scorp2_v_castle_kaiu_lantern.png",
   "tex/scorp2_v_castle_tamori_stones.png"
@@ -28,7 +28,7 @@
   "M619": {
    "placements": [
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      21.25,
      2.0,
      8.75,
@@ -36,7 +36,7 @@
      0.0
     ],
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      26.25,
      2.0,
      8.75,
@@ -44,7 +44,7 @@
      0.0
     ],
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      32.75,
      2.0,
      6.25,
@@ -52,7 +52,7 @@
      0.0
     ],
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      41.75,
      2.0,
      6.25,
@@ -60,7 +60,7 @@
      0.0
     ],
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      32.75,
      2.0,
      30.25,
@@ -68,7 +68,7 @@
      0.0
     ],
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      41.75,
      2.0,
      30.25,
@@ -76,7 +76,7 @@
      0.0
     ],
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      19.75,
      2.0,
      8.25,
@@ -84,7 +84,7 @@
      0.0
     ],
     [
-     "castle_tamori_stones",
+     "scorp2_v_castle_tamori_stones",
      20.25,
      2.0,
      6.75,
@@ -92,7 +92,7 @@
      0.57
     ],
     [
-     "castle_kaiu_lantern",
+     "scorp2_v_castle_kaiu_lantern",
      26.25,
      2.0,
      8.25,
@@ -100,7 +100,7 @@
      0.0
     ],
     [
-     "castle_tamori_stones",
+     "scorp2_v_castle_tamori_stones",
      26.75,
      2.0,
      6.75,
@@ -108,7 +108,7 @@
      0.57
     ],
     [
-     "castle_diorama_matsu",
+     "scorp2_v_castle_diorama_matsu",
      29.25,
      2.0,
      12.75,
@@ -117,13 +117,21 @@
      0.012
     ],
     [
-     "castle_diorama_matsu",
+     "scorp2_v_castle_diorama_matsu",
      44.75,
      2.0,
      12.75,
      0.98,
      11.97,
      0.012
+    ],
+    [
+     "scorp2_b_dragon_overland_snow_cedar_house",
+     23.75,
+     2.02,
+     9.25,
+     0.582,
+     3.141592653589793
     ]
    ],
    "poolLights": [
@@ -171,14 +179,17 @@
     ]
    ],
    "leafDrift": [],
-   "terrain": "m619_togashi_castle"
+   "terrain": "m619_scorp2_ground",
+   "hideStockScenery": true
   }
  },
  "sha256": {
-  "m619_scorp2_ground.mdl": "8aaf3b8e9f49abbe25cd7c5a6ade647c1129337f3708eef627ca0fa225bf6acb",
-  "m619_scorp2_ground.pm": "9dcb368d64ca8e2bc49fde4071c1ec0a8089a17e6c02fc0365cdedbadac3b93a",
+  "m619_scorp2_ground.mdl": "9a425ba17cac62c77ef94c52b99d466fda3a5c50efb673793a060f482475056c",
+  "m619_scorp2_ground.pm": "6ed6dc49842d10559fad6f24499dfac3d99e4deed4f1d1312d26736418831ef6",
   "scorp2_b_dragon_overland_snow_cedar_house.mdl": "ed10791994274125ebfdeae75eb12ce4629308c8e4f8ae49ca3e0a9c885c40ca",
   "scorp2_b_dragon_overland_snow_cedar_house.pm": "01b662770f6edf67b7ccf09629cf8a940e3720ccf30f7f682a8e523ebf5332ce",
+  "scorp2_b_dragon_overland_white_plaster_storehouse.mdl": "e4924977388dbb4105b3ca3bdc72cb372684eb49e6b6497aa6203de1d6424e57",
+  "scorp2_b_dragon_overland_white_plaster_storehouse.pm": "8dbbe8905871d4ff43b2d9e6749c6ac9b535894469bbccd3042706c57cd092d6",
   "scorp2_v_castle_diorama_matsu.mdl": "5c6a1ac326318a00eef23f3ec48845f78b7310e89a2f7fefb5a3ba642466819c",
   "scorp2_v_castle_diorama_matsu.pm": "fd659af243d5c8d565c59992945d4c1dd2f9d6828d33ca72d5877d20dfa5da06",
   "scorp2_v_castle_kaiu_lantern.mdl": "e32987d06d3a59e09a9c0345cf0656b1b256ba6e7d4e1eea6878d17ed39f00be",
@@ -186,12 +197,10 @@
   "scorp2_v_castle_tamori_stones.mdl": "ab4680b8d6b6f36922651e6f29f347509d250a2f1960007f66a5b18c56b09931",
   "scorp2_v_castle_tamori_stones.pm": "5233534eae3b089a085f4ef18387c0aadad2469b9eb2792355a59b62941ca471",
   "tex/scorp2_b_dragon_overland_snow_cedar_house.png": "e60e1c7e700545074ada9d8369b79bc7c779fa0378ee43937407309cf8b1a3b6",
+  "tex/scorp2_b_dragon_overland_white_plaster_storehouse.png": "a4643c26a5f2d146dbfd22c32339bf6aa7abe752e2ace0f6d5ad0e4330d7d22f",
   "tex/scorp2_g_dragon_cliff.png": "2d30c99b1541cbe891b556101fceba770f38f9dd8dd7448103c6a7acdc3a6a78",
-  "tex/scorp2_g_dragon_darkwood.png": "a3d8ddf6696edb634d5c8742f0ecbef6e741e7c1884afb16312ff75f1973d79f",
-  "tex/scorp2_g_dragon_plank.png": "2908d5e32ee0f31ec78e0ba9d1d7e96c1b1b781e4222e4d9c4777d015af673e9",
   "tex/scorp2_g_dragon_road.png": "7fedad57fab4a5364e4ef720c9a96704d9966ec1a1f2f22d7132ce0e68b43678",
   "tex/scorp2_g_dragon_sand.png": "e23c1393d4dab339988d72d0d46b181fb447839ee74e0cce3d5a7891f3bcc372",
-  "tex/scorp2_g_dragon_stone.png": "6828dff5c810ec24e913aa9ce8477b2c1ce776b97bf3ed5dd8b7a2022b191f18",
   "tex/scorp2_v_castle_diorama_matsu.png": "c50366c16f1c4ec412f8d323744218114082531315be8ef834adc919ec8a74fe",
   "tex/scorp2_v_castle_kaiu_lantern.png": "6a3f6fb62109648aa6a03964771ddef7c3ae6e62272171b4c9054f78453e8e98",
   "tex/scorp2_v_castle_tamori_stones.png": "86b44ba429d1d737c0be5a264f3175ac235f06e1f0df868987acb829741c3ad4"

@@ -19855,7 +19855,7 @@ RSET["M321"] = "rt_hd2d_painted_night"
 RSET.update({mid: "rt_hd2d_gusai_ruins" for mid in ("M310", "M311", "M312", "M851")})
 RSET.update({"M378": "rt_hd2d_night"})                                          # Scorpion Ch3 (boss lit)
 RSET.update({"M384": "rt_hd2d_cave", "M385": "rt_hd2d_cave", "M873": "rt_hd2d_cave"})   # Scorpion Ch4
-RSET.update({"M364": "rt_hd2d_cave"})                                           # the mask market cave (2026-12-05)
+RSET.update({"M364": "rt_hd2d_field"})                                             # the mask market cave (2026-12-05)
 RSET.update({"M397": "rt_hd2d_cave", "M398": "rt_hd2d_cave", "M876": "rt_hd2d_cave", "M877": "rt_hd2d_cave"})  # Uni Ch1
 RSET.update({"M405": "rt_hd2d_cave", "M406": "rt_hd2d_cave", "M407": "rt_hd2d_cave", "M879": "rt_hd2d_cave",
              "M880": "rt_hd2d_cave", "M878": "rt_hd2d_night"})                                              # Uni Ch3

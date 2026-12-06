@@ -32,7 +32,9 @@ ROWS_OUT.mkdir(exist_ok=True)
 # ---------------------------------------------------------------- clan by map
 def clan_of(mid, name):
     n = name.lower()
-    if any(k in n for k in ("togashi", "dragon", "mountain", "tamori", "furnace", "crater", "mirumoto")):
+    if any(k in n for k in ("tamori", "furnace", "crater", "lava")):
+        return "volcanic"
+    if any(k in n for k in ("togashi", "dragon", "mountain", "mirumoto")):
         return "dragon"
     if any(k in n for k in ("iuchi", "star field", "jade mine", "wind tunnel", "yotomo", "horsefair")):
         return "unicorn"
@@ -67,7 +69,7 @@ GROUND = {   # family -> (scan, tint, contrast)
     "tatami": ("ambientcg_WoodFloor034_1K_Color.jpg", (206, 188, 110), .14),
     "bed": ("rock_01_diff_1k.jpg", (40, 82, 96), .18),
     "shadow": ("rock_01_diff_1k.jpg", (92, 40, 104), .22),
-    "mud": ("ambientcg_Rock051_1K_Color.jpg", (104, 92, 44), .24),
+    "mud": ("bayushi_garden_moss.png", (92, 122, 34), .30),
 }
 CLAN_GROUND = {           # per-clan overrides
     "unicorn": {"roof": ("ambientcg_RoofingTiles013A_1K_Color.jpg", (118, 50, 176), .22),
@@ -77,6 +79,10 @@ CLAN_GROUND = {           # per-clan overrides
     "autumn": {"grass": ("autumn_valley_leaf_litter.png", (214, 120, 40), .26),
                "roof": ("ambientcg_RoofingTiles013A_1K_Color.jpg", (186, 70, 28), .22)},
     "kamen": {"roof": ("ambientcg_RoofingTiles013A_1K_Color.jpg", (120, 36, 140), .22)},
+    "volcanic": {"cliff": ("ambientcg_Rock001_1K_Color.jpg", (150, 62, 38), .28),
+                 "stone": ("ambientcg_Rock051_1K_Color.jpg", (176, 84, 44), .26),
+                 "dirt": ("ambientcg_Rock051_1K_Color.jpg", (214, 110, 42), .24),
+                 "roof": ("ambientcg_RoofingTiles013A_1K_Color.jpg", (30, 146, 98), .22)},
 }
 
 
@@ -146,6 +152,7 @@ BUILDINGS = {
                "shioden_bellmakers_wood_shop", "overland_paper_lantern_tea_house"],
     "dragon": ["traveler_dragon_mountain_spring_tea_house", "traveler_snowmelt_row_rice_house",
                "overland_snow_cedar_house", "overland_white_plaster_storehouse"],
+    "volcanic": ["traveler_dragon_mountain_spring_tea_house", "overland_snow_cedar_house"],
     "unicorn": ["traveler_kudo_caravan_storehouse", "overland_retainer_courtyard_house", "traveler_kamatori_robe_house",
                 "overland_white_plaster_storehouse"],
 }
@@ -289,6 +296,8 @@ def building_clusters(world):
         known.append((x0, z0, x1, z1, min(o["y"] for o in own), own))
     fills = [o for o in fills if id(o) not in taken]
     roofs = [o for o in fills if o["blk"] == gm.ROOF]
+    # roofless voxel halls (the castle yards strip their roofs): a big tall wall box seeds a building too
+    roofs += [o for o in fills if o["blk"] in (gm.PLASTER, gm.WOOD) and o["w"] * o["d"] >= 30 and o["h"] >= 4]
     groups = []
     for r in roofs:
         rect = [r["x"], r["z"], r["x"] + r["w"], r["z"] + r["d"]]
@@ -341,6 +350,7 @@ def ground_mesh(world, mats, skip_fills, smooth=.55):
              & bool(getattr(world, "labyrinth", False)))
     hpad = np.pad(hedge, 1, mode="edge")
     bump = .09 * np.sin(xx * 1.7 + zz * .9) + .07 * np.cos(xx * .8 - zz * 1.9)
+    bpad = np.pad(bump, 1, mode="edge")
     for z in range(D):
         for x in range(Wd):
             if world.blk[z, x] == 0 and hgt[z, x] <= 0:
@@ -352,7 +362,10 @@ def ground_mesh(world, mats, skip_fills, smooth=.55):
                 for cz, cx in ((0, 0), (0, 1), (1, 1), (1, 0)):
                     nb = pad[z + cz:z + cz + 2, x + cx:x + cx + 2].ravel()
                     hb = hpad[z + cz:z + cz + 2, x + cx:x + cx + 2].ravel()
-                    vals = [v + bump[z, x] if h else own - .62 for v, h in zip(nb, hb)]
+                    bb = bpad[z + cz:z + cz + 2, x + cx:x + cx + 2].ravel()
+                    # shared by all four cells at the corner, so neighbouring hedge cells meet without cracks
+                    hedge_top = max(v + b for v, h, b in zip(nb, hb, bb) if h)
+                    vals = [v + b if h else hedge_top - .62 - b for v, h, b in zip(nb, hb, bb)]
                     corners.append(float(np.mean(vals)))
                 x0, x1, z0, z1 = x * .5, x * .5 + .5, z * .5, z * .5 + .5
                 pts = [(x0, z0, corners[0]), (x1, z0, corners[1]), (x1, z1, corners[2]), (x0, z1, corners[3])]
@@ -378,7 +391,8 @@ def ground_mesh(world, mats, skip_fills, smooth=.55):
             x0, x1, z0, z1 = x * .5, x * .5 + .5, z * .5, z * .5 + .5
             pts = [(x0, z0, corners[0]), (x1, z0, corners[1]), (x1, z1, corners[2]), (x0, z1, corners[3])]
             fam = tile_family(int(world.blk[z, x]))
-            if fam in ("grass", "dirt"):
+            soft = ("grass", "grass2", "dirt", "mud", "sand", "snow")
+            if fam in soft:
                 # patches in quarter cells with a middle band, so a patch's edge fades and never steps by whole cells
                 c = np.asarray(corners)
                 for sz in (0, 1):
@@ -389,7 +403,17 @@ def ground_mesh(world, mats, skip_fills, smooth=.55):
                         sub = [(x0 + u0 * .5, z0 + v0 * .5, h(u0, v0)), (x0 + u1 * .5, z0 + v0 * .5, h(u1, v0)),
                                (x0 + u1 * .5, z0 + v1 * .5, h(u1, v1)), (x0 + u0 * .5, z0 + v1 * .5, h(u0, v1))]
                         n = noise_at(x + sx * .5 + .25, z + sz * .5 + .25)
-                        f = fam + ("_b" if n > .36 else "_m" if n > .2 else "")
+                        f = fam
+                        # ragged borders: a quarter cell may take its neighbour's ground (never across a step)
+                        nz_, nx_ = z + (1 if sz else -1), x + (1 if sx else -1)
+                        for az, ax in ((nz_, x), (z, nx_)):
+                            if 0 <= az < D and 0 <= ax < Wd and abs(top_draw[az, ax] - own) <= smooth:
+                                nf = tile_family(int(world.blk[az, ax]))
+                                if nf != fam and nf in soft and (x * 13 + z * 7 + sx * 3 + sz * 5) % 3 == 0:
+                                    f = nf
+                                    break
+                        if f in ("grass", "dirt"):
+                            f = f + ("_b" if n > .36 else "_m" if n > .2 else "")
                         g.quad(sub, [(p[0] / 3.5, p[1] / 3.5) for p in sub], mats(f))
             else:
                 g.quad(pts, [(p[0] / 3.5, p[1] / 3.5) for p in pts], mats(fam))
@@ -539,8 +563,10 @@ def convert(mid, clan=None, install=True):
         kind = fb_kind(o)
         if not kind:
             continue
+        if getattr(world, "labyrinth", False) and world.blk[o["z"], o["x"]] == gm.LABYRINTH_HEDGE                 and world.hgt[o["z"], o["x"]] >= np.median(world.hgt) + 4:
+            continue                                                            # not inside a hedge
         table = PROPS[kind]
-        model, size = table.get(clan) or table["*"]
+        model, size = table.get(clan) or table.get("*") or table.get("dragon" if clan == "volcanic" else "scorpion")
         x, z, y = o["x"] * .5 + .25, o["z"] * .5 + .25, o["y"] * .5
         yaw = (o.get("rot") or 0) * pi / 2 + (x * 1.7 % 1.0 if kind.startswith("tree") else 0)
         row["placements"].append([model, round(x, 3), round(y + .02, 3), round(z, 3), size, round(yaw, 3)])
