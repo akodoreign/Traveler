@@ -456,7 +456,8 @@ class RokuganNativePicture extends RPG3DPicture
 			nativeFace = addNativePart( face, null, 0);
 		}
 		local fittedHeadband = false;
-		if( person && person["portraitAccessories"] && person.face == key .. "_portrait_face"){
+		// A borrowed portrait head (an NPC without its own) lists the donor's fitted accessories too.
+		if( person && person["portraitAccessories"] && person.face.indexOf( "_portrait_face") >= 0){
 			foreach( accessory in person.portraitAccessories){
 				if( accessory["headwear"] && (!ClientConfig.showHeadwear() || nativeHead)) continue;
 				local ornament = addNativePart( HUMAN .. accessory.mesh);

@@ -14182,8 +14182,10 @@ def yotomo_hill():
     fill(m, 45, 8, 23, 1, 4, 1, DARKWOOD)                                   # the bell frame
     fill(m, 50, 8, 23, 1, 4, 1, DARKWOOD)
     fill(m, 45, 12, 23, 6, 1, 1, DARKWOOD)
-    for x in (8, 20, 70, 80):
-        building(m, x, 22, 7, 5, wall=WOOD, wall_h=3)                       # dovecotes
+    # (2026-12-12, user: "tiny ass buildings") the dovecotes at the Crab towns' scale (Hida houses are 5-8 m),
+    # two of them tall two-storey lofts; every event keeps its open ground
+    for x, tall in ((4, False), (17, True), (67, True), (79, False)):
+        building(m, x, 22, 10, 6, wall=WOOD, wall_h=4, two_storey=tall)    # dovecotes
     fill(m, 0, 4, 30, 90, 8, 2, STONE)                                      # the ridge
     ev = Events(m)
     ev.portal(1, 15, "M369", 5, d=1)                                        # event 1: Buried Leaves
@@ -15369,8 +15371,9 @@ S06_UNI1 = [narrate("Yotomo: a village of dovecotes. The cliffs above are cruste
 def yotomo_village():
     m = MapSpec("M396", "Yotomo", 90, 32, base=GRASS3, y=3)
     m.rect(0, 13, 90, 5, DIRT, 3)
-    for x in (8, 22, 46, 60):
-        building(m, x, 22, 8, 5, wall=WOOD, wall_h=3)                       # dovecotes
+    # (2026-12-12, user: "tiny ass buildings") the dovecotes at the Crab towns' scale, two as tall lofts
+    for x, tall in ((4, False), (20, True), (38, False), (62, True)):
+        building(m, x, 20, 12, 7, wall=WOOD, wall_h=4, two_storey=tall)    # dovecotes
     fill(m, 0, 4, 28, 90, 8, 4, STONE)
     m.rect(0, 30, 90, 2, SNOW, 12)                                          # the white-crusted cliffs
     ev = Events(m)
@@ -22062,6 +22065,16 @@ def marker_pass(mp):
         if "M491>M464" in gates and "M491" in exits:
             f.write('::Rokugan.MK_EXITS.M491.append(["M464",23.0,6.0,1.0,1.0,[["G1207","==",true]]]);\n'
                     '::Rokugan.MK_GATES["M491>M464"].append([["G1207","==",true]]);\n')
+        # (user 2026-12-12: the compass turns purple when the objective is in a building - RokuganCompass.cpInterior)
+        # every interior map: the INTERIORS rooms, the embedded ROOM_OFS rooms and the generated service interiors
+        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT) if k in mp)
+        # its own file (plugin.sk loads it after this one), so an older build rewriting this file can't drop it
+        with open(os.path.join(PROJ, "plugin", "rokugan", "RokuganCompassData.sk"), "w", encoding="utf-8",
+                     newline="\n") as cf:
+            cf.write("//\tThe compass's interior maps (RokuganCompass.cpInterior: purple when the objective is in a "
+                     "building).\n//\tWritten by tools/gen_maps.py marker_pass into its own file (2026-12-12), so a "
+                     "build from an older gen_maps\n//\tthat rewrites RokuganMarkerData.sk can never drop it.\n")
+            cf.write("::Rokugan.MK_INTERIORS <- {\n%s\n};\n" % ",\n".join('\t%s = true' % k for k in inner))
         extra = os.path.join(HERE, "marker_extra.sk")     # hand-kept entries (v171/v172 reconcile, 2026-12-06)
         if os.path.exists(extra):
             f.write("\n" + open(extra, encoding="utf-8").read())
@@ -23575,6 +23588,30 @@ def labyrinth_yard(castle, col, row, m, ev):
             hedge[z0:z1, x0:x1] = False
     if (col, row) == (1, 2):                                  # the keep stair opens off the maze
         hedge[WZ[3]:WZ[4] + 1, 46:51] = False
+    # (2026-12-12) the old courtyard's small pieces - low walls, hall posts, a shrine plinth - stood on in the maze
+    # cells (under 25% of a cell, so the cells stayed usable) and cut corridors.  The maze is laid out as before;
+    # those pieces go, and the hedge lines they interrupted are planted through.  Buildings stay.
+    in_maze = np.zeros(m.hgt.shape, bool)
+    for i in range(nx):
+        for j in range(nz):
+            if seen[i, j]:
+                in_maze[WZ[j]:WZ[j + 1] + 1, WX[i]:WX[i + 1] + 1] = True
+    anchors = [o for o in m.objs if o["t"] == "fill" and o["blk"] != VOID and (o["h"] >= 6 or o["w"] * o["d"] >= 40)]
+    def attached(o):                                          # part of a hall, the keep frame or a shrine
+        return any(a["x"] - 1 <= o["x"] + o["w"] and o["x"] <= a["x"] + a["w"] + 1 and
+                   a["z"] - 1 <= o["z"] + o["d"] and o["z"] <= a["z"] + a["d"] + 1 for a in anchors)
+    leftovers = [o for o in m.objs if o["t"] == "fill" and o["blk"] in (PLASTER, SHOJI) and o["h"] <= 4
+                 and o["w"] * o["d"] < 40 and not attached(o)
+                 and in_maze[max(o["z"], 0):o["z"] + o["d"], max(o["x"], 0):o["x"] + o["w"]].any()]
+    if os.environ.get("RT_LABYRINTH_DEBUG"):
+        print("LABYRINTH", m.mid, [(o["x"], o["z"], o["w"], o["d"], o["h"], o["blk"]) for o in leftovers])
+    if leftovers:
+        gone = {id(o) for o in leftovers}
+        m.objs = [o for o in m.objs if id(o) not in gone]
+        raised = m.hgt > base + 0
+        for o in m.objs:
+            if o["t"] == "fill":
+                raised[max(o["z"], 0):o["z"] + o["d"], max(o["x"], 0):o["x"] + o["w"]] = True
     hedge &= ~raised                                          # never plant on buildings
     m.blk[hedge] = LABYRINTH_HEDGE
     m.hgt[hedge] = base + 5

@@ -10,6 +10,24 @@
 //	    ::Rokugan.compassName( dx, dz)   the nearest of the eight for a world offset
 //	    ::Rokugan.compassScreen( dx, dz) the same offset as the player sees it ("up-left", ...), for the turned maps
 //	HUD: a small rose at the top right of the field screen, hidden in battle, in scenes and under menus (-rtcompass0: off).
+//
+//	(user 2026-12-12: "give the compass a real ability to track which open route to take to get to whatever objective,
+//	this should only go N,E,W,S and not any inbetween also make it a modern almost see through circle with red arm, when
+//	on the map that has the objective or where the building is with the objective in it it has no red arm but a green
+//	circle for on the map, and purple for in a building.")
+//	The route: the objective is the quest marker's (RokuganMarker.mkGoal: tracked quest, else the story's next beat).
+//	cpRoad searches the map graph (MK_LINKS) breadth-first from this map, skipping every link whose ways are all shut
+//	right now (MK_GATES: the portal reqs0 / story-move page conditions the game itself checks); the first map of the
+//	shortest open road names the exit to take (MK_EXITS rows whose own conditions hold, as RokuganMarker.mkPoint).
+//	The arm: one of N / E / S / W only. An exit on a map edge (its thin side within 1.5 m of the edge) points at that
+//	edge; a door or portal inside the map points along the dominant axis from the player to the nearest point of its
+//	box (with a little hysteresis so it doesn't flicker on the diagonal).
+//	States: "route" - red arm; "here" - the objective is on this map: green circle, no arm; "building" - purple circle,
+//	no arm: the objective map is an interior (MK_INTERIORS = gen_maps INTERIORS + ROOM_OFS + generated service rooms;
+//	without that table: camwork viewport < 12) and every map on the road from here to it is an interior too - i.e. you
+//	stand on the map whose door leads into that building, or already inside the building; "none" - no objective, or
+//	none reachable through open routes (or no walkable exit for it): a dimmed circle without an arm.
+//	Recomputed on a map change and twice a second (flags can change any moment; the BFS over ~700 maps is cheap).
 
 ::Rokugan.COMPASS_DIRS <- { N = [0.0, 1.0], NE = [0.7071, 0.7071], E = [1.0, 0.0], SE = [0.7071, -0.7071],
 	S = [0.0, -1.0], SW = [-0.7071, -0.7071], W = [-1.0, 0.0], NW = [-0.7071, 0.7071] };
@@ -35,61 +53,213 @@
 	return ud .. "-" .. lr;
 };
 
-::Rokugan.compass <- { views = [], letters = {}, needle = [], root = null, cam = -999.0, on = false, tex = null };
+//	---------------------------------------------------------------------------------------------- the route
 
-local cSprite = function(){
-	local C = ::Rokugan.compass;
-	if( !C.tex){
-		local img = ::getResource( "/resource/efx/battleui/white.png").getContent();
-		img.premultAlpha();
-		C.tex = Texture();
-		C.tex.load( img, 0);
-	}
-	local sp = Sprite( C.tex);
-	sp.blend = SK_PMAMIX;
-	return sp;
+//	is map `mid` a building interior?
+::Rokugan.cpInterior <- function( mid){
+	if( "MK_INTERIORS" in this) return mid in this.MK_INTERIORS;
+	try{ local m = ::conf.map[mid]; return m && m["camwork"] && (m.camwork["viewport"] || 15.0) < 12.0; }catch( ex){}
+	return false;
 };
 
-local SIZE = 92, R = 31, MARGIN = 18;
+//	breadth-first over the open links: dist / first (as mkRoad, so mkGoal can use it) and prev for the whole road
+::Rokugan.cpRoad <- function( from){
+	local dist = {}, first = {}, prev = {}, q = [from], gate = {};
+	dist[from] <- 0;
+	local G = ("MK_GATES" in this) ? this.MK_GATES : {};
+	for( local i = 0; i < length( q); i++){
+		local cur = q[i];
+		if( !(cur in this.MK_LINKS)) continue;
+		foreach( nx in this.MK_LINKS[cur]){
+			if( nx in dist) continue;
+			local gk = cur .. ">" .. nx;
+			if( gk in G){															//	every way between two maps is
+				local open = false;													//	listed: open if any of them is
+				foreach( alt in G[gk]) if( this.mkReqs( alt)){ open = true; break; }
+				if( !open) continue;
+			}
+			dist[nx] <- dist[cur] + 1;
+			first[nx] <- cur == from ? nx : first[cur];
+			prev[nx] <- cur;
+			q.append( nx);
+		}
+	}
+	return { dist = dist, first = first, prev = prev };
+};
+
+//	the exit row ([dest, x, z, hx, hz, reqs?]) that starts the road to goal map g, and the nearest point of its box
+::Rokugan.cpExit <- function( st, g, road){
+	local cur = st.mapid;
+	if( !(g in road.first) || !(cur in this.MK_EXITS)) return null;
+	local hop = road.first[g];
+	local open = this.MK_EXITS[cur].filter( @( e) length( e) < 6 || ::Rokugan.mkReqs( e[5]));
+	local ways = open.filter( @( e) e[0] == hop);
+	if( !length( ways)){														//	a story move with no door here: the
+		local bestd = 9999;													//	walkable exit nearest the goal (as
+		foreach( e in open){													//	RokuganMarker.mkPoint)
+			local r = this.cpRoad( e[0]), d = (g in r.dist) ? r.dist[g] : 9999;
+			if( d < bestd){ bestd = d; hop = e[0]; }
+		}
+		ways = open.filter( @( e) e[0] == hop);
+	}
+	local p = st.player3d.pos, best = null, bd = 999999.0;
+	foreach( e in ways){
+		local x = Math.clamp( p.x, e[1] - e[3], e[1] + e[3]), z = Math.clamp( p.z, e[2] - e[4], e[2] + e[4]);
+		local d = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z);
+		if( d < bd){ bd = d; best = [e, x, z]; }
+	}
+	return best;
+};
+
+//	N / E / S / W for an exit (see the header)
+::Rokugan.cpSnap <- function( st, ex, last){
+	local e = ex[0], W = 0.0, D = 0.0;
+	try{ W = st.map.size[0] / 2.0; D = st.map.size[2] / 2.0; }catch( x){}
+	if( W > 0.0 && D > 0.0){
+		local dW = e[1] - e[3], dE = W - (e[1] + e[3]), dS = e[2] - e[4], dN = D - (e[2] + e[4]);
+		if( e[3] <= e[4]){ if( Math.min( dW, dE) <= 1.5) return dW <= dE ? "W" : "E"; }	//	thin in x: a W/E strip
+		else if( Math.min( dS, dN) <= 1.5) return dS <= dN ? "S" : "N";				//	thin in z: a S/N strip
+		if( Math.min( dW, dE) <= 1.5 && Math.min( dS, dN) > 1.5) return dW <= dE ? "W" : "E";
+		if( Math.min( dS, dN) <= 1.5 && Math.min( dW, dE) > 1.5) return dS <= dN ? "S" : "N";
+	}
+	local p = st.player3d.pos, dx = ex[1] - p.x, dz = ex[2] - p.z;
+	local ax = dx < 0 ? -dx : dx, az = dz < 0 ? -dz : dz;
+	local h = dx < 0 ? "W" : "E", v = dz < 0 ? "S" : "N";
+	if( last == h && ax * 1.25 >= az) return h;									//	(hysteresis on the diagonal)
+	if( last == v && az * 1.25 >= ax) return v;
+	return ax >= az ? h : v;
+};
+
+//	the state: { mode = "route" | "here" | "building" | "none", dir = "N"/"E"/"S"/"W"/null, goal, hop }
+::Rokugan.cpState <- function( st, last){
+	if( !("MK_LINKS" in this) || !("mkGoal" in this)) return { mode = "none", dir = null, goal = null, hop = null };
+	local cur = st.mapid, road = this.cpRoad( cur);
+	local goal = null;
+	try{ goal = this.mkGoal( cur, road); }catch( ex){ printexception( ex); }
+	if( !goal || !(goal[0] in road.dist)) return { mode = "none", dir = null, goal = goal, hop = null };
+	local g = goal[0];
+	if( g == cur) return { mode = this.cpInterior( cur) ? "building" : "here", dir = null, goal = goal, hop = null };
+	if( this.cpInterior( g)){													//	the road from here to it: inside
+		local all = true, m = g;												//	(or into) one building all the way?
+		while( m != cur){ if( !this.cpInterior( m)){ all = false; break; } m = road.prev[m]; }
+		if( all) return { mode = "building", dir = null, goal = goal, hop = road.first[g] };
+	}
+	local ex = this.cpExit( st, g, road);
+	if( !ex) return { mode = "none", dir = null, goal = goal, hop = road.first[g] };
+	return { mode = "route", dir = this.cpSnap( st, ex, last), goal = goal, hop = ex[0][0] };
+};
+
+//	---------------------------------------------------------------------------------------------- the HUD
+
+::Rokugan.compass <- { views = [], letters = {}, root = null, cam = -999.0, on = false, tex = {},
+	ring = null, fill = null, needle = null, hub = null, t = 0.0, stage = null, state = null, key = "", look = "" };
+
+local SIZE = 92, MARGIN = 18, TEX = 384, TK = TEX / 192.0;			//	(2026-12-12) 384 px: crisp at a 4K HUD scale
+
+//	white, premultiplied, anti-aliased shapes (tinted per state with setColor)
+local cTex = function( key, fn){
+	local C = ::Rokugan.compass;
+	if( key in C.tex) return C.tex[key];
+	local img = RGBAImage( TEX, TEX), h = TEX / 2.0;
+	for( local y = 0; y < TEX; y++) for( local x = 0; x < TEX; x++){
+		local a = fn( x + 0.5 - h, y + 0.5 - h);								//	px from the centre, y down
+		a = a <= 0.0 ? 0 : (a >= 1.0 ? 255 : int( a * 255.0));
+		img[y * TEX + x] = (a << 24) | (a << 16) | (a << 8) | a;
+	}
+	local t = Texture();
+	t.load( img, 0);
+	C.tex[key] <- t;
+	return t;
+};
+local cl01 = @( v) v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+local RING = TEX / 2.0 - 3.0 * TK;													//	the ring's radius in texture px
+local ringTex = @() cTex( "ring", @( x, y) cl01( 2.4 * TK - Math.abs( Math.sqrt( x * x + y * y) - RING)));
+local discTex = @() cTex( "disc", @( x, y) cl01( RING + 0.5 - Math.sqrt( x * x + y * y)));
+local hubTex = @() cTex( "hub", @( x, y) cl01( TEX * 0.042 + 0.5 - Math.sqrt( x * x + y * y)));
+//	the arm: a slim tapered needle from just behind the hub out to 64% of the ring, along the screen vector (ux, uy)
+local needleTex = function( ux, uy){
+	local key = "needle%.0f_%.0f" % [ux * 100.0, uy * 100.0], L = RING * 0.64, B = RING * 0.14, W0 = TEX * 0.04;
+	local k = 1.0 / Math.sqrt( 1.0 + (W0 / L) * (W0 / L));
+	return cTex( key, function( x, y){
+		local u = x * ux + y * uy, v = -x * uy + y * ux;
+		if( v < 0) v = -v;
+		local w = u >= 0.0 ? W0 * (L - u) / L : W0;
+		local inside = Math.min( (w - v) * k, u + B);
+		return cl01( inside + 0.5);
+	});
+};
+
+local cView = function( root, tex){
+	local sp = Sprite( tex);
+	sp.blend = SK_PMAMIX;
+	local v = ::SKImageView( sp);
+	v.enabled = false;
+	root.addChild( v); ::Rokugan.compass.views .. v;
+	return v;
+};
+
+//	the looks: [ring, fill, letters, needle]
+local LOOK = {
+	route = [0xffffffb4, 0x0c101a48, 0xf4efe2d0, 0xff3a2eff],
+	none = [0xffffff52, 0x0c101a30, 0xf4efe270, 0],
+	here = [0x4fe394f2, 0x2fcf7a40, 0xe6fff0e0, 0],
+	building = [0xb98cfff2, 0x8a5cf040, 0xf2e8ffe0, 0]
+};
 
 ::Rokugan.compassBuild <- function( root){
 	local C = this.compass;
 	foreach( v in C.views) if( v) v.removeFromParent();
-	C.views = []; C.letters = {}; C.needle = [];
+	C.views = []; C.letters = {}; C.look = ""; C.key = "";
 	local x0 = root.bnd.w - MARGIN - SIZE, y0 = MARGIN;
-	local rect = function( x, y, w, h, col){
-		local v = ::SKImageView( cSprite());
-		v.enabled = false; v.setRect( x, y, w, h); v.setColor( col);
-		root.addChild( v); C.views .. v;
-		return v;
-	};
-	rect( x0, y0, SIZE, SIZE, 0x0b0a12c8);										//	the plate, like the Story box
-	rect( x0, y0, SIZE, 2, 0xc9a45cff); rect( x0, y0 + SIZE - 2, SIZE, 2, 0xc9a45cff);
-	for( local i = 0; i < 9; i++) C.needle .. rect( 0, 0, 4, 4, i < 5 ? 0xd04030ff : 0x9a9488ff);	//	N red, S grey
+	C.fill = cView( root, discTex()); C.fill.setRect( x0, y0, SIZE, SIZE);
+	C.ring = cView( root, ringTex()); C.ring.setRect( x0, y0, SIZE, SIZE);
+	C.needle = cView( root, needleTex( 0.0, -1.0)); C.needle.setRect( x0, y0, SIZE, SIZE);
+	C.hub = cView( root, hubTex()); C.hub.setRect( x0, y0, SIZE, SIZE);
 	foreach( n in ["N", "E", "S", "W"]){
-		local v = SKLabelView( "", FontAttribute( Fonts.get( "ui"), n == "N" ? 20 : 16, n == "N" ? 0xe05040ff : 0xf0e0b0ff,
-			SK_FONT_BOLD));
-		v.enabled = false; v.bnd.set( 0, 0, 20, 22); v.setText( n);
+		local v = SKLabelView( "", FontAttribute( Fonts.get( "ui"), 12, 0xf4efe2d0, SK_FONT_BOLD));
+		v.enabled = false; v.bnd.set( 0, 0, 16, 16); v.setText( n);
 		root.addChild( v); C.views .. v; C.letters[n] <- v;
 	}
-	C.root = root; C.cam = -999.0;
+	C.root = root; C.cam = -999.0; C.x0 <- x0; C.y0 <- y0;
 };
 
 ::Rokugan.compassPlace <- function(){
 	local C = this.compass, root = C.root;
-	local cx = root.bnd.w - MARGIN - SIZE / 2, cy = MARGIN + SIZE / 2;
+	local cx = root.bnd.w - MARGIN - SIZE / 2, cy = MARGIN + SIZE / 2, R = SIZE * 0.5 * 0.76;
 	foreach( n, v in C.letters){
 		local d = this.COMPASS_DIRS[n], p = this.compassToScreen( d[0], d[1]);
-		v.bnd.set( int( cx + p[0] * R) - (n == "N" ? 7 : 5), int( cy - p[1] * R) - 11, 20, 22);
-	}
-	local p = this.compassToScreen( 0.0, 1.0);									//	the needle: north, through the middle
-	foreach( i, v in C.needle){
-		local t = i < 5 ? (i + 1) * 3.4 : -(i - 3) * 3.4;
-		v.setRect( int( cx + p[0] * t) - 2, int( cy - p[1] * t) - 2, 4, 4);
+		v.bnd.set( int( cx + p[0] * R) - (n == "W" ? 6 : (n == "N" ? 5 : 4)), int( cy - p[1] * R) - 8, 16, 16);
 	}
 };
 
-::Rokugan.compassTick <- function( st){
+//	apply the state's look (only when it changes)
+::Rokugan.compassLook <- function( s){
+	local C = this.compass, mode = s ? s.mode : "none", dir = s ? s.dir : null;
+	local key = mode .. "|" .. (dir || "-") .. "|" .. C.cam;
+	if( key == C.look) return;
+	C.look = key;
+	local L = LOOK[mode];
+	C.ring.setColor( L[0]); C.fill.setColor( L[1]);
+	foreach( n, v in C.letters){
+		local col = (mode == "route" && n == dir) ? 0xff5a4cff : L[2];
+		v.fontattr = FontAttribute( Fonts.get( "ui"), 12, col, SK_FONT_BOLD);
+		v.resetattr = true; v.setText( n);
+	}
+	local arm = mode == "route" && dir;
+	if( arm){
+		local d = this.COMPASS_DIRS[dir], p = this.compassToScreen( d[0], d[1]), m = Math.sqrt( p[0] * p[0] + p[1] * p[1]);
+		local sp = Sprite( needleTex( p[0] / m, -p[1] / m));					//	(screen y runs down)
+		sp.blend = SK_PMAMIX;
+		C.needle.setSprite( sp);
+		C.needle.setRect( C.x0, C.y0, SIZE, SIZE);
+		C.needle.setColor( L[3]);
+		C.hub.setColor( 0xf4efe2ff);
+	}
+	C.needle.setVisible( !!arm && C.on);
+	C.hub.setVisible( !!arm && C.on);
+};
+
+::Rokugan.compassTick <- function( st, dt){
 	if( !::rootview || ::arguments.indexOf( "-rtcompass0") >= 0) return;
 	local root = ::rootview.findChild( "stageui");
 	if( !root) return;
@@ -104,13 +274,27 @@ local SIZE = 92, R = 31, MARGIN = 18;
 	}
 	if( C.root != root) this.compassBuild( root);
 	if( C.cam != st.camdir){ C.cam = st.camdir; this.compassPlace(); }
-	if( !C.on) foreach( v in C.views) v.setVisible( true);
-	C.on = true;
+	if( !C.on){ foreach( v in C.views) v.setVisible( true); C.on = true; C.look = ""; }
+	C.t -= dt;
+	if( (C.stage != st || C.t <= 0.0) && st["player3d"]){						//	a new map: at once; then 2x a second
+		C.t = 500.0;
+		if( C.stage != st){ C.stage = st; C.state = null; }
+		local s = null;
+		try{ s = this.cpState( st, C.state ? C.state.dir : null); }catch( ex){ printexception( ex); }
+		C.state = s;
+		local key = s ? "%s %s %s %s" % [s.mode, s.dir || "-", s.goal ? s.goal[0] : "-", s.hop || "-"] : "-";
+		if( key != C.key){
+			C.key = key;
+			printf( "[RT] compass: %s on %s (mode dir goal-map first-hop), player %.1f %.1f\n", key, mid,
+				st.player3d.pos.x, st.player3d.pos.z);
+		}
+	}
+	this.compassLook( C.state);
 };
 
 ::RPGStage._rt_body_compass <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function( dt){
 	local r = this._rt_body_compass( dt);
-	try{ ::Rokugan.compassTick( this); }catch( ex){ if( !::Rokugan.compass["err"]){ ::Rokugan.compass.err <- true; printexception( ex); } }
+	try{ ::Rokugan.compassTick( this, dt); }catch( ex){ if( !::Rokugan.compass["err"]){ ::Rokugan.compass.err <- true; printexception( ex); } }
 	return r;
 };
