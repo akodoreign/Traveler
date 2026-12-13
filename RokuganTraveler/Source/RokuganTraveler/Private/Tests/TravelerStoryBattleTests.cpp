@@ -130,6 +130,52 @@ bool FTravelerExperienceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTravelerJournalTest, "Traveler.Core.JournalAndChance", Flags)
+bool FTravelerJournalTest::RunTest(const FString& Parameters)
+{
+	TArray<UObject*> Rooted;
+	UTravelerSession* S = Make<UTravelerSession>(Rooted);
+	UTravelerCharacterDefinition* Hero = Make<UTravelerCharacterDefinition>(Rooted);
+	S->JoinParty(Hero);
+
+	TestTrue(TEXT("no objective at first"), S->GetObjective().IsEmpty());
+	FTravelerEffect Objective;
+	Objective.Type = ETravelerEffectType::SetObjective;
+	Objective.Text = FText::FromString(TEXT("Follow the nezumi."));
+	TestTrue(TEXT("set objective"), Objective.Apply(*S));
+	TestEqual(TEXT("objective"), S->GetObjective().ToString(), FString(TEXT("Follow the nezumi.")));
+
+	FTravelerSessionSave Save;
+	S->WriteSave(Save);
+	UTravelerSession* L = Make<UTravelerSession>(Rooted);
+	TArray<FString> Errors;
+	TestTrue(TEXT("loads"), L->ReadSave(Save, Errors));
+	TestEqual(TEXT("the objective is saved"), L->GetObjective().ToString(), FString(TEXT("Follow the nezumi.")));
+	S->Reset();
+	TestTrue(TEXT("a reset clears it"), S->GetObjective().IsEmpty());
+
+	FTravelerCondition Never;
+	Never.Type = ETravelerConditionType::Chance;
+	Never.Value = 0;
+	FTravelerCondition Always = Never;
+	Always.Value = 100;
+	bool bNeverFired = false;
+	bool bAlwaysFailed = false;
+	for (int32 i = 0; i < 200; ++i)
+	{
+		bNeverFired |= Never.Evaluate(*S);
+		bAlwaysFailed |= !Always.Evaluate(*S);
+	}
+	TestFalse(TEXT("0% never passes"), bNeverFired);
+	TestFalse(TEXT("100% always passes"), bAlwaysFailed);
+
+	for (UObject* O : Rooted)
+	{
+		O->RemoveFromRoot();
+	}
+	return true;
+}
+
 } // namespace TravelerStoryBattleTests
 
 #endif

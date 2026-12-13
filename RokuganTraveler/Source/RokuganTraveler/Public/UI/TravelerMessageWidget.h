@@ -24,6 +24,9 @@ class ROKUGANTRAVELER_API UTravelerMessageWidget : public UUserWidget
 public:
 	void SetPresenter(UTravelerMessagePresenter* InPresenter);
 
+	/** The session whose journal objective shows in the corner of the field screen. */
+	void SetSession(class UTravelerSession* InSession) { Session = InSession; }
+
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
@@ -55,6 +58,12 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UTextBlock> TitleText;
+
+	UPROPERTY()
+	TObjectPtr<UTextBlock> ObjectiveText;
+
+	UPROPERTY()
+	TObjectPtr<class UTravelerSession> Session;
 
 	/** The portrait texture being shown, kept loaded. */
 	UPROPERTY()

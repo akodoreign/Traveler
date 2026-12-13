@@ -58,6 +58,7 @@ UTravelerSession::UTravelerSession()
 void UTravelerSession::Reset()
 {
 	Flags.Reset();
+	Objective = FText();
 	Money = 0;
 	PartyCap = 4;
 	PartySlots.Reset();
@@ -162,6 +163,17 @@ int32 UTravelerSession::AddToFlag(FName Flag, int32 Delta)
 	const int64 Sum = static_cast<int64>(GetFlag(Flag)) + Delta;
 	SetFlag(Flag, static_cast<int32>(FMath::Clamp<int64>(Sum, MIN_int32, MAX_int32)));
 	return GetFlag(Flag);
+}
+
+// ------------------------------------------------------------------------------------------------ journal
+
+void UTravelerSession::SetObjective(const FText& NewObjective)
+{
+	if (!NewObjective.EqualTo(Objective))
+	{
+		Objective = NewObjective;
+		OnObjectiveChanged.Broadcast(Objective);
+	}
 }
 
 // ------------------------------------------------------------------------------------------------ money
@@ -573,6 +585,7 @@ void UTravelerSession::WriteSave(FTravelerSessionSave& Out) const
 {
 	Out = FTravelerSessionSave();
 	Out.Flags = Flags;
+	Out.Objective = Objective;
 	Out.Money = Money;
 	Out.PartyCap = PartyCap;
 	for (const TObjectPtr<UTravelerCharacterDefinition>& Member : PartySlots)
@@ -705,6 +718,7 @@ bool UTravelerSession::ReadSave(const FTravelerSessionSave& Save, TArray<FString
 	}
 
 	Flags = MoveTemp(Loaded->Flags);
+	Objective = Save.Objective;
 	Money = Loaded->Money;
 	PartyCap = Loaded->PartyCap;
 	PartySlots = MoveTemp(Loaded->PartySlots);
@@ -715,5 +729,6 @@ bool UTravelerSession::ReadSave(const FTravelerSessionSave& Save, TArray<FString
 	OnMoneyChanged.Broadcast(Money);
 	OnPartyChanged.Broadcast();
 	OnInventoryChanged.Broadcast();
+	OnObjectiveChanged.Broadcast(Objective);
 	return true;
 }

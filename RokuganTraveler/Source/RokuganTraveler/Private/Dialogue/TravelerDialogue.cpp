@@ -46,6 +46,9 @@ bool FTravelerCondition::Evaluate(const UTravelerSession& Session) const
 	case ETravelerConditionType::InParty:
 		bResult = Session.IsInParty(Character);
 		break;
+	case ETravelerConditionType::Chance:
+		bResult = FMath::RandRange(0, 99) < Value;
+		break;
 	}
 	return bResult != bNot;
 }
@@ -105,6 +108,9 @@ bool FTravelerEffect::Apply(UTravelerSession& Session) const
 	}
 	case ETravelerEffectType::LeaveParty:
 		return Character && (!Session.IsInParty(Character) || Session.LeaveParty(Character));
+	case ETravelerEffectType::SetObjective:
+		Session.SetObjective(Text);
+		return true;
 	}
 	return false;
 }

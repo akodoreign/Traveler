@@ -410,6 +410,9 @@ npc("Tomoe", tomoe, (330, 0, 100), 180)
 camera("CamDesk", (-250, -230, 190), -8, 25, 45)
 office_scene = spawn(unreal.TravelerSceneTrigger, (0, 0, 100), label="Scene_S02")
 props(office_scene, dialogue=s02, auto_start=True, required_flag="Crab.Ch1.S01", done_flag="Crab.Ch1.S02")
+# After S02 the cart takes her up the coast (built by build_crab_ch1_town.py).
+office_scene.set_editor_property("next_level", unreal.SoftObjectPath(ROOT + "/Maps/L_HoshiNoIchi_Town.L_HoshiNoIchi_Town"))
+office_scene.set_editor_property("next_spawn", "Cart")
 levels.save_current_level()
 
 unreal.log("Crab Ch1 opening built: " + WALL_MAP + ", " + OFFICE_MAP)

@@ -35,6 +35,8 @@ enum class ETravelerConditionType : uint8
 	Money,
 	/** Character is in the party. */
 	InParty,
+	/** True Value percent of the time (rolled each time it's checked). A stand-in where a mini-game will decide. */
+	Chance,
 };
 
 /** A test against the session. All of a list's conditions must hold. */
@@ -55,7 +57,8 @@ struct ROKUGANTRAVELER_API FTravelerCondition
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Condition", meta = (EditCondition = "Type == ETravelerConditionType::InParty", EditConditionHides))
 	TObjectPtr<UTravelerCharacterDefinition> Character = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Condition", meta = (EditCondition = "Type != ETravelerConditionType::InParty", EditConditionHides))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Condition",
+		meta = (EditCondition = "Type != ETravelerConditionType::InParty && Type != ETravelerConditionType::Chance", EditConditionHides))
 	ETravelerCompare Compare = ETravelerCompare::NotEqual;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Condition", meta = (EditCondition = "Type != ETravelerConditionType::InParty", EditConditionHides))
@@ -85,6 +88,8 @@ enum class ETravelerEffectType : uint8
 	AddMoney,
 	JoinParty,
 	LeaveParty,
+	/** Sets the journal's current objective to Text (empty clears it). */
+	SetObjective,
 };
 
 /** A change to the session made by a line or a choice. */
@@ -111,6 +116,9 @@ struct ROKUGANTRAVELER_API FTravelerEffect
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect",
 		meta = (EditCondition = "Type != ETravelerEffectType::JoinParty && Type != ETravelerEffectType::LeaveParty", EditConditionHides))
 	int32 Value = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect", meta = (EditCondition = "Type == ETravelerEffectType::SetObjective", EditConditionHides))
+	FText Text;
 
 	/** Applies the effect. False if it couldn't be done (not enough items, party full...); the session is then unchanged. */
 	bool Apply(UTravelerSession& Session) const;

@@ -14,6 +14,8 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Dialogue/TravelerMessagePresenter.h"
 #include "Engine/Texture2D.h"
+#include "Game/TravelerSession.h"
+#include "Battle/TravelerBattleSubsystem.h"
 
 namespace
 {
@@ -93,6 +95,18 @@ void UTravelerMessageWidget::BuildTree()
 	TitleText->SetJustification(ETextJustify::Center);
 	TitleText->SetShadowOffset(FVector2D(2.f, 2.f));
 	TitleText->SetShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.8f));
+	ObjectiveText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("Objective"));
+	FSlateFontInfo ObjectiveFont = ObjectiveText->GetFont();
+	ObjectiveFont.Size = 18;
+	ObjectiveText->SetFont(ObjectiveFont);
+	ObjectiveText->SetColorAndOpacity(FSlateColor(TextColor));
+	ObjectiveText->SetShadowOffset(FVector2D(1.f, 1.f));
+	ObjectiveText->SetShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.85f));
+	UCanvasPanelSlot* ObjectiveSlot = Root->AddChildToCanvas(ObjectiveText);
+	ObjectiveSlot->SetAnchors(FAnchors(0.f, 0.f));
+	ObjectiveSlot->SetOffsets(FMargin(48.f, 36.f, 0.f, 0.f));
+	ObjectiveSlot->SetAutoSize(true);
+
 	UCanvasPanelSlot* TitleSlot = Root->AddChildToCanvas(TitleText);
 	TitleSlot->SetAnchors(FAnchors(0.5f, 0.42f));
 	TitleSlot->SetAlignment(FVector2D(0.5f, 0.5f));
@@ -121,7 +135,13 @@ void UTravelerMessageWidget::Refresh()
 	{
 		return;
 	}
-	if (!Presenter || !Presenter->IsVisible())
+	const bool bTalking = Presenter && Presenter->IsVisible();
+	const FText Objective = Session ? Session->GetObjective() : FText();
+	ObjectiveText->SetText(FText::Format(FText::FromString(TEXT("\u25C6 {0}")), Objective));
+	const UTravelerBattleSubsystem* Battles = GetWorld() ? GetWorld()->GetSubsystem<UTravelerBattleSubsystem>() : nullptr;
+	const bool bFighting = Battles && Battles->IsInBattle();
+	ObjectiveText->SetVisibility(!bTalking && !bFighting && !Objective.IsEmpty() ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	if (!bTalking)
 	{
 		Window->SetVisibility(ESlateVisibility::Collapsed);
 		TitleText->SetVisibility(ESlateVisibility::Collapsed);

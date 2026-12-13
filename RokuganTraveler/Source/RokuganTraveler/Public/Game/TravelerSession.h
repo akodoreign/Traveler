@@ -107,12 +107,16 @@ struct ROKUGANTRAVELER_API FTravelerSessionSave
 
 	UPROPERTY(SaveGame)
 	TArray<FTravelerItemStackSave> Inventory;
+
+	UPROPERTY(SaveGame)
+	FText Objective;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTravelerFlagChanged, FName, Flag, int32, Value);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTravelerMoneyChanged, int32, Money);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTravelerPartyChanged);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTravelerInventoryChanged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTravelerObjectiveChanged, const FText&, Objective);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTravelerEquipmentChanged, UTravelerCharacterDefinition*, Character);
 
 /**
@@ -162,6 +166,18 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Traveler|Flags")
 	int32 AddToFlag(FName Flag, int32 Delta);
+
+	// -------------------------------------------------------------------------------------------- journal
+
+	/** What the player is meant to do next (shown in the field). Empty when there's nothing in particular. */
+	UFUNCTION(BlueprintPure, Category = "Traveler|Journal")
+	FText GetObjective() const { return Objective; }
+
+	UFUNCTION(BlueprintCallable, Category = "Traveler|Journal")
+	void SetObjective(const FText& NewObjective);
+
+	UPROPERTY(BlueprintAssignable, Category = "Traveler|Events")
+	FTravelerObjectiveChanged OnObjectiveChanged;
 
 	// -------------------------------------------------------------------------------------------- money
 
@@ -324,4 +340,7 @@ private:
 
 	UPROPERTY()
 	TArray<FTravelerItemStack> Inventory;
+
+	UPROPERTY()
+	FText Objective;
 };

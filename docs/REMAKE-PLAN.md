@@ -161,8 +161,17 @@ Not yet: status effects, a 3D battle stage (needs art), and a game-over screen f
   it waits); confirm skips it. The first one, the cold open's crane along the Wall (`SEQ_ColdOpen_Wall`), is authored
   by the chapter builder and plays under the title card.
 
-Not yet: portraits and 3D characters (waiting on the user's assets), rain, Lamplight and the rest of the chapter
-(Hoshi-no-Ichi, the coast road, the egg caves).
+- Hoshi-no-Ichi (`tools/build_crab_ch1_town.py`, sharing `tools/ue_common.py`): S03 on arrival, townsfolk who
+  each count toward the quarry objective (three opens it), Satomi's optional scene, S04 at the quarry camp (the
+  wrestle is a chance roll, and after two losses Gonta lets her win, until the Sumai mini-game exists), the inn
+  (Lamplight and the theft start when Natsuko rests), and the night coast road (three examine clues, Squeak at the
+  cave mouth). Checked by a scripted play-through from the town to "Follow Squeak into the egg caves."
+- New pieces: journal objectives (saved, shown in the field), examine spots, a chance condition, scene triggers that
+  start as soon as they're ready, and debug commands to set flags and play scenes.
+
+Not yet: portraits and 3D characters (waiting on the user's assets), rain, the rooftop-chase cinematic, a staging
+cue to show and hide things (so the lamp really goes out), and the second half of the chapter (the egg caves, the
+boss, the dawn, back to the Wall).
 
 ## Working rules
 

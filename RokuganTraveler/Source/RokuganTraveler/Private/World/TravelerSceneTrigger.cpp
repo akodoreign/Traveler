@@ -10,6 +10,8 @@
 
 ATravelerSceneTrigger::ATravelerSceneTrigger()
 {
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.2f;
 	Area = CreateDefaultSubobject<UBoxComponent>(TEXT("Area"));
 	Area->SetBoxExtent(FVector(150.f, 150.f, 120.f));
 	Area->SetCollisionProfileName(TEXT("Trigger"));
@@ -24,6 +26,15 @@ void ATravelerSceneTrigger::BeginPlay()
 	{
 		GetWorldTimerManager().SetTimer(AutoStartTimer, FTimerDelegate::CreateWeakLambda(this, [this]() { Play(); }),
 			FMath::Max(AutoStartDelay, 0.01f), false);
+	}
+}
+
+void ATravelerSceneTrigger::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (bStartWhenReady && GetWorld()->GetTimeSeconds() > AutoStartDelay && IsReady())
+	{
+		Play();
 	}
 }
 

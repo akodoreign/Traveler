@@ -27,6 +27,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
 	bool bAutoStart = false;
 
+	/** Start whenever the scene becomes ready (its required flag gets set, no conversation running). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	bool bStartWhenReady = false;
+
 	/** Seconds after the level starts before an automatic scene begins (lets the fade-in finish). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene", meta = (ClampMin = 0, EditCondition = "bAutoStart"))
 	float AutoStartDelay = 0.75f;
@@ -58,6 +62,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	UFUNCTION()
 	void HandleOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,

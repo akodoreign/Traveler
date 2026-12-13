@@ -20,6 +20,7 @@
 #include "Battle/TravelerBattleSubsystem.h"
 #include "Battle/TravelerBattleTypes.h"
 #include "World/TravelerNPC.h"
+#include "World/TravelerSceneTrigger.h"
 #include "EngineUtils.h"
 #include "UnrealClient.h"
 
@@ -124,6 +125,7 @@ void ATravelerPlayerController::BeginPlay()
 		if (MessageWidget)
 		{
 			MessageWidget->SetPresenter(Game->GetMessagePresenter());
+			MessageWidget->SetSession(Game->GetSession());
 			MessageWidget->AddToViewport(10);
 		}
 		BattleWidget = CreateWidget<UTravelerBattleWidget>(this, UTravelerBattleWidget::StaticClass());
@@ -210,6 +212,31 @@ void ATravelerPlayerController::TravelerTalkTo(FName Tag)
 		}
 	}
 	UE_LOG(LogTemp, Warning, TEXT("TravelerTalkTo: no NPC tagged %s"), *Tag.ToString());
+#endif
+}
+
+void ATravelerPlayerController::TravelerScene(FName Tag)
+{
+#if !UE_BUILD_SHIPPING
+	for (TActorIterator<ATravelerSceneTrigger> It(GetWorld()); It; ++It)
+	{
+		if (It->ActorHasTag(Tag))
+		{
+			UE_LOG(LogTemp, Display, TEXT("TravelerScene %s: %s"), *Tag.ToString(), It->Play() ? TEXT("playing") : TEXT("not ready"));
+			return;
+		}
+	}
+	UE_LOG(LogTemp, Warning, TEXT("TravelerScene: no scene tagged %s"), *Tag.ToString());
+#endif
+}
+
+void ATravelerPlayerController::TravelerSetFlag(FName Flag, int32 Value)
+{
+#if !UE_BUILD_SHIPPING
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this))
+	{
+		Game->GetSession()->SetFlag(Flag, Value);
+	}
 #endif
 }
 

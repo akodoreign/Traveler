@@ -42,6 +42,14 @@ public:
 	UFUNCTION(Exec)
 	void TravelerTalkTo(FName Tag);
 
+	/** Plays the scene trigger tagged Tag, if it's ready. */
+	UFUNCTION(Exec)
+	void TravelerScene(FName Tag);
+
+	/** Sets a story flag (testing scenes mid-chapter). */
+	UFUNCTION(Exec)
+	void TravelerSetFlag(FName Flag, int32 Value = 1);
+
 	/** Presses confirm once. */
 	UFUNCTION(Exec)
 	void TravelerConfirm();
