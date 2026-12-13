@@ -27,7 +27,9 @@ approach was dropped on 2026-12-13 and its code removed; it stays in this branch
    bright, saturated look of the rebuilt 3D maps on `main`.
 5. **Art and audio are reused where they hold up**: `.glb` models, music, sound and portraits come from
    `tools/export_easy.py` and are imported as Unreal assets. Animation uses Mixamo clips where needed.
-6. **Tested as it goes.** Every system gets automation tests (`Traveler.*`), run headless by `tools/run_tests.ps1`.
+6. **Mini-games are 3D remakes.** Every mini-game is rebuilt in 3D with Unreal assets. The original sets the rules,
+   scoring and rewards; the presentation is new.
+7. **Tested as it goes.** Every system gets automation tests (`Traveler.*`), run headless by `tools/run_tests.ps1`.
    Numbers that must match the original (damage, break, prices, experience) are tested against values worked out
    from main's formulas.
 
@@ -43,7 +45,7 @@ approach was dropped on 2026-12-13 and its code removed; it stays in this branch
 | 5 | **Battle**: turn order, shields and weaknesses (break), Void Points, jobs and traits, enemy AI, encounters | Damage, break and turn-order tests reproduce the original numbers; the slice's fights use it. |
 | 6 | **Traveler systems**: journal and quest markers, paths, companions, guests and hirelings, shops, shrines, world travel | Each system is tested and used in the slice. |
 | 7 | **The rest of the story**, chapter by chapter: levels, dialogue rebuild with the exposition pass, quests | Each chapter playable, and its dialogue log reviewed. |
-| 8 | **Mini-games**: archery, horse race, Memory, kabuki, miko dance, chase, castle games, arena | Each playable and scored like the original. |
+| 8 | **Mini-games, remade in 3D**: archery, horse race, Memory, kabuki, miko dance, chase, castle games, arena. Each is rebuilt as a full 3D game with Unreal assets (meshes, animation, VFX, UI), not a port of the 2D/RPG-Cobo version | Each playable in 3D, with rules and scoring that match the original. |
 | 9 | **Polish and parity run**: play every road start to finish against the original | No missing content or blocking differences. |
 
 ## Status
