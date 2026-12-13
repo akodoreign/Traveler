@@ -1,18 +1,17 @@
 # Rokugan Traveler: Unreal Engine 5 remake
 
 This branch (`unreal-remake`) holds the Unreal Engine rebuild of Rokugan Traveler. It's an orphan branch that shares
-no files with `main`, where the RPG-Cobo game lives. The RPG-Cobo version stays the source of truth for story, data
-and art until the remake catches up.
+no files with `main`, where the RPG-Cobo game lives. It's a full remake: systems, levels, content and dialogue are built natively
+in Unreal, with the RPG-Cobo game as the design reference only. Nothing from `main` is loaded at runtime.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `RokuganTraveler/` | The Unreal project (C++). Open `RokuganTraveler.uproject`. |
-| `tools/export_easy.py` | Copies reusable game assets out of a `main` checkout for import into Unreal. |
-| `tools/sync_gamedata.py` | Copies main's game database into `RokuganTraveler/Content/GameData` (git-ignored) with reference statistics for the tests. |
+| `tools/export_easy.py` | Copies reusable art and audio out of a `main` checkout for import into Unreal. |
 | `tools/run_tests.ps1` | Builds the project and runs the automation tests headless. |
-| `docs/MIGRATION.md` | The migration plan and current status. |
+| `docs/REMAKE-PLAN.md` | The remake plan, ground rules (including the dialogue rebuild and exposition pass) and current status. |
 
 ## Requirements
 
