@@ -70,7 +70,7 @@ are gone. Uncommitted Squirrel VM work from the old approach was archived to `E:
 Not yet in Phase 1: character stats and levelling (they come with battle in Phase 5) and real content assets (the
 first characters and items are authored with the opening chapter in Phase 4).
 
-**Phase 2, in progress.** Done, with 4 passing tests (`Traveler.Dialogue.*`):
+**Phase 2, in progress.** Done, with passing tests (`Traveler.Dialogue.*`):
 
 - `UTravelerDialogue`, the native dialogue asset: named nodes of lines (speaker, name override, one of main's eight
   portrait emotions, text), conditional branches, choices and a next node. Lines and choices carry conditions (flag,
@@ -81,8 +81,14 @@ first characters and items are authored with the opening chapter in Phase 4).
 - `UTravelerDialogueRunner` plays a dialogue against the session with no visuals; the UI and staging listen to its
   events. Broken links and silent loops end the conversation with an error instead of hanging.
 
-Not yet: the message window (name, bust portrait by emotion and outfit, choices), the stage that carries out cues
-in a level, and the portrait sets on character definitions.
+- Portraits: each character has an everyday set and per-outfit sets (Travel, Court, Night, Bath...) by emotion,
+  with fallback to the outfit's neutral, then everyday. A dialogue names its scene's outfit; a line can override it.
+- `UTravelerMessagePresenter`, the message window's logic: speaker name (or a "???" override, or narration), the
+  portrait, typewriter reveal (Continue first completes the line, then moves on), and wrapping choice selection.
+  2 more tests (`Traveler.Dialogue.Portraits`, `Traveler.Dialogue.MessageWindow`); 16 in all.
+
+Not yet: the message window widget on screen, and the stage that carries out cues in a level. Both need a level to
+check them in, so they come with Phase 3.
 
 ## Working rules
 

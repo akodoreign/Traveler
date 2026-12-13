@@ -2,10 +2,22 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Data/TravelerEmotion.h"
 #include "Data/TravelerItemDefinition.h"
 #include "TravelerCharacterDefinition.generated.h"
 
 class UTexture2D;
+
+/** One outfit's portraits, by emotion. */
+USTRUCT(BlueprintType)
+struct ROKUGANTRAVELER_API FTravelerPortraitSet
+{
+	GENERATED_BODY()
+
+	/** Neutral should always be present; it stands in for missing emotions. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Portrait")
+	TMap<ETravelerEmotion, TSoftObjectPtr<UTexture2D>> ByEmotion;
+};
 
 /** A character who can join the party. Battle stats and level curves are added with the battle system. */
 UCLASS(BlueprintType)
@@ -22,8 +34,20 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character", meta = (MultiLine = true))
 	FText Description;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character")
-	TSoftObjectPtr<UTexture2D> Portrait;
+	/** Everyday portraits, by emotion. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Portrait")
+	FTravelerPortraitSet Portraits;
+
+	/** Portraits for other outfits (Travel, Court, Night, Bath...), used when a scene or line names the outfit. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Portrait")
+	TMap<FName, FTravelerPortraitSet> OutfitPortraits;
+
+	/**
+	 * The portrait for Emotion in Outfit. Falls back in order: the outfit's neutral, the everyday emotion, the everyday
+	 * neutral. Null if the character has no portraits.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Portrait")
+	TSoftObjectPtr<UTexture2D> GetPortrait(ETravelerEmotion Emotion, FName Outfit) const;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Progression", meta = (ClampMin = 1))
 	int32 StartLevel = 1;

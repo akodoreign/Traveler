@@ -2,25 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Data/TravelerEmotion.h"
 #include "TravelerDialogue.generated.h"
 
 class UTravelerCharacterDefinition;
 class UTravelerItemDefinition;
 class UTravelerSession;
-
-/** The portrait expressions every main character has (main's bust set). */
-UENUM(BlueprintType)
-enum class ETravelerEmotion : uint8
-{
-	Neutral,
-	Happy,
-	Sad,
-	Angry,
-	Surprised,
-	Worried,
-	Determined,
-	Hurt,
-};
 
 UENUM(BlueprintType)
 enum class ETravelerCompare : uint8
@@ -186,6 +173,10 @@ struct ROKUGANTRAVELER_API FTravelerDialogueLine
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Line")
 	ETravelerEmotion Emotion = ETravelerEmotion::Neutral;
 
+	/** The speaker's outfit for this line's portrait. None uses the dialogue's Outfit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Line")
+	FName Outfit;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Line", meta = (MultiLine = true))
 	FText Text;
 
@@ -274,6 +265,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Dialogue")
 	FName StartNode;
+
+	/** The outfit speakers' portraits use in this scene (Travel, Court, Night, Bath...). None is everyday clothes. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Dialogue")
+	FName Outfit;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Dialogue")
 	TArray<FTravelerDialogueNode> Nodes;

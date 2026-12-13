@@ -1,5 +1,6 @@
 #include "Data/TravelerCharacterDefinition.h"
 #include "Data/TravelerItemDefinition.h"
+#include "Engine/Texture2D.h"
 
 #if WITH_EDITOR
 #include "Misc/DataValidation.h"
@@ -52,6 +53,25 @@ bool UTravelerCharacterDefinition::CanWear(const UTravelerItemDefinition* Item) 
 		return false;
 	}
 	return AllowedEquipTypes.Num() == 0 || AllowedEquipTypes.Contains(Item->EquipType);
+}
+
+TSoftObjectPtr<UTexture2D> UTravelerCharacterDefinition::GetPortrait(ETravelerEmotion Emotion, FName Outfit) const
+{
+	auto Find = [](const FTravelerPortraitSet* Set, ETravelerEmotion Wanted) -> const TSoftObjectPtr<UTexture2D>*
+	{
+		const TSoftObjectPtr<UTexture2D>* Found = Set ? Set->ByEmotion.Find(Wanted) : nullptr;
+		return Found && !Found->IsNull() ? Found : nullptr;
+	};
+	const FTravelerPortraitSet* OutfitSet = Outfit.IsNone() ? nullptr : OutfitPortraits.Find(Outfit);
+	for (const TSoftObjectPtr<UTexture2D>* Candidate : {Find(OutfitSet, Emotion), Find(OutfitSet, ETravelerEmotion::Neutral),
+			 Find(&Portraits, Emotion), Find(&Portraits, ETravelerEmotion::Neutral)})
+	{
+		if (Candidate)
+		{
+			return *Candidate;
+		}
+	}
+	return TSoftObjectPtr<UTexture2D>();
 }
 
 FPrimaryAssetId UTravelerCharacterDefinition::GetPrimaryAssetId() const

@@ -55,6 +55,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Traveler|Dialogue")
 	ETravelerDialogueState GetState() const { return State; }
 
+	/** The dialogue playing, or the last one played. */
+	UFUNCTION(BlueprintPure, Category = "Traveler|Dialogue")
+	UTravelerDialogue* GetDialogue() const { return Dialogue; }
+
 	/** The line showing. Only meaningful in the Line state. */
 	UFUNCTION(BlueprintPure, Category = "Traveler|Dialogue")
 	FTravelerDialogueLine GetCurrentLine() const;
