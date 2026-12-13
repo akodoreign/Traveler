@@ -153,6 +153,7 @@ void FTravelerGameState::NewGame(const FTravelerDatabase& InDatabase, int32 Rand
 	GlobalVars.Reset();
 	SystemVars.Reset();
 	DiscoverMap.Reset();
+	MacroVars.Reset();
 	Members.Reset();
 	Money = 0;
 	MapId.Reset();
@@ -644,6 +645,23 @@ bool FTravelerGameState::SwapItem(const TSharedPtr<FTravelerItem>& OldItem, cons
 	}
 	ResizeItemList(*List);
 	return true;
+}
+
+// ---------------------------------------------------------------------------------------------- event variables
+
+FTravelerValue::FTable& FTravelerGameState::GetMacroVars(const FString& MacroId)
+{
+	if (const TSharedRef<FTravelerValue::FTable>* Existing = MacroVars.Find(MacroId))
+	{
+		return Existing->Get();
+	}
+	TSharedRef<FTravelerValue::FTable> Vars = MakeShared<FTravelerValue::FTable>();
+	for (const TCHAR* Key : {TEXT("A"), TEXT("B"), TEXT("C"), TEXT("D")})
+	{
+		Vars->Add(Key, FTravelerValue::MakeBool(false));
+	}
+	MacroVars.Add(MacroId, Vars);
+	return Vars.Get();
 }
 
 // ---------------------------------------------------------------------------------------------- discovery

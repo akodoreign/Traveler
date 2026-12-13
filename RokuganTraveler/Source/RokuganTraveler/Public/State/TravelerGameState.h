@@ -57,9 +57,12 @@ public:
 	// ------------------------------------------------------------------------------------------ party
 
 	int64 GetMoney() const { return Money; }
+	/** `::rpgstat.money = v` as the event runner does it (moneyop "set" assigns without clamping). */
+	void SetMoneyRaw(int64 Value) { Money = Value; }
 	const FString& GetMapId() const { return MapId; }
 	/** Party slots (setting.maxmembers long); null is an empty slot. */
 	const TArray<TSharedPtr<FTravelerPlayer>>& GetMembers() const { return Members; }
+	TArray<TSharedPtr<FTravelerPlayer>>& GetMutableMembers() { return Members; }
 	/** Every player the game knows (playermap), by id. */
 	TSharedPtr<FTravelerPlayer> GetPlayer(const FString& PlayerId) const { return Players.FindRef(PlayerId); }
 	int32 GetPlayerCount() const { return Players.Num(); }
@@ -93,6 +96,14 @@ public:
 
 	/** RPGState.resizeItemList: drop trailing empty slots, then size to (n + 5) / 3 * 3. */
 	static void ResizeItemList(FTravelerItemList& List);
+
+	// ------------------------------------------------------------------------------------------ event variables
+
+	/**
+	 * rpgstat.mvarmap[macroid]: a macro's own event variables (A-D), kept across calls and saved with the game.
+	 * Created as {A=false, B=false, C=false, D=false} on first use (RPGEventRunner.inievar).
+	 */
+	FTravelerValue::FTable& GetMacroVars(const FString& MacroId);
 
 	// ------------------------------------------------------------------------------------------ discovery
 
@@ -164,4 +175,6 @@ private:
 	FTravelerItemList Storage;
 
 	FTravelerDiscoverMap DiscoverMap;
+	/** mvarmap. Heap-allocated so a reference stays valid while other macros are added during a run. */
+	TMap<FString, TSharedRef<FTravelerValue::FTable>> MacroVars;
 };

@@ -21,6 +21,9 @@ public:
 
 	bool IsLoaded() const { return Tables.Num() > 0; }
 
+	/** Add or replace a whole table (tests and tools build small databases this way). */
+	void SetTable(const FString& Name, FTravelerValue Value) { Tables.Add(Name, MoveTemp(Value)); }
+
 	/** Table names that were loaded, sorted. */
 	TArray<FString> GetTableNames() const;
 

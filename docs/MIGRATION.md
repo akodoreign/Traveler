@@ -84,6 +84,27 @@ passes). Refresh game data first with `python -E tools/sync_gamedata.py <main ch
     arguments on every new game). So writing a `NUM_…` variable is a silent no-op, not an error.
   - No record in version 175 has `MAXLV` above 1, so equipment upgrade levels are effectively unused.
 
+**Phase 2, in progress.**
+
+- How the original works: each command block is compiled to a Squirrel coroutine (`RPGEventCompiler`). Commands with
+  a `parsecode` (`if`, `loop`, `iterate`, `choices`, `compute`, `ret`, `label`, `jump`, `comment`) are compiled
+  inline; all others run through `execCommand`. Only those honour a command-level `reqs` condition and `_var`
+  parameter substitution. The port walks the same blocks with an explicit frame stack (`FTravelerEventRunner`).
+- Done, with tests:
+  - Squirrel operator semantics (`FTravelerSquirrelOps`), checked against Squirrel 3.2's `sqvm.cpp`: integer
+    division, `%g` float printing, cross-kind equality and ordering.
+  - Variable scopes (work, then event, then game), `getvar`, `valcmp` and `reqchk` (`varcmp`, `ownitem`, `inparty`).
+  - Flow: `if`/`else`, `loop` with its 4 ms sleep per pass, `choices`, `ret`, `label`/`jump` (outward), and macros
+    with a work-variable copy, `mvarmap` event variables and `retvar`.
+  - `compute`, `arrayop` (`new`/`add`/`set`/`len`), `wait`, `moneyop`, `itemop` and `memberop`, all with the
+    original's `ERROR` codes, plus `mapmove` with `RETPORTAL`/`CURPORTAL`.
+  - The 34 presentation and world commands go to an `ITravelerEventHost`.
+- Data check: all 23,338 commands in the game data are of known types, and every variable that events reference
+  exists (49,362 `G` references, 0 unresolved).
+- Not yet: `cmd_script` ×1,553 (needs the Squirrel VM), `hpmp` ×373 and `condop` ×165 (need character stats and
+  conditions), `equipop` ×5, `charainfo` ×3, `iterate` ×2 (needs object references) and `settingget` ×1. Each stops
+  its event with a clear "not ported yet" error.
+
 ## 4. Known hard problems
 
 - **3D models.** The game's live characters, gear and environments are `.mdl`, RPG-Cobo's own format, with no
