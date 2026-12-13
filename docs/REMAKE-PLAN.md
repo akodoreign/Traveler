@@ -70,6 +70,20 @@ are gone. Uncommitted Squirrel VM work from the old approach was archived to `E:
 Not yet in Phase 1: character stats and levelling (they come with battle in Phase 5) and real content assets (the
 first characters and items are authored with the opening chapter in Phase 4).
 
+**Phase 2, in progress.** Done, with 4 passing tests (`Traveler.Dialogue.*`):
+
+- `UTravelerDialogue`, the native dialogue asset: named nodes of lines (speaker, name override, one of main's eight
+  portrait emotions, text), conditional branches, choices and a next node. Lines and choices carry conditions (flag,
+  item count, money, party member) and effects (flags, items, money, party). Each line can carry staging cues
+  (camera, animation, move, look-at, wait, sound) for staged scenes. A `Notes` field records where the original
+  scene is and what the rebuild changed. Editor validation reports broken links, empty text and incomplete
+  conditions, effects or cues.
+- `UTravelerDialogueRunner` plays a dialogue against the session with no visuals; the UI and staging listen to its
+  events. Broken links and silent loops end the conversation with an error instead of hanging.
+
+Not yet: the message window (name, bust portrait by emotion and outfit, choices), the stage that carries out cues
+in a level, and the portrait sets on character definitions.
+
 ## Working rules
 
 - Temporary output and exports go to `E:\TravelerUnreal` (not committed). Source, config, assets and docs go in this
