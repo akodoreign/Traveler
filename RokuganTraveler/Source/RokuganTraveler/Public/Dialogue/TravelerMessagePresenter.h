@@ -116,6 +116,9 @@ private:
 	UFUNCTION()
 	void HandleFinished(bool bCompleted);
 
+	UFUNCTION()
+	void HandleBattle(UTravelerEncounterDefinition* Encounter);
+
 	UPROPERTY()
 	TObjectPtr<UTravelerDialogueRunner> Runner;
 

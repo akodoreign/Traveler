@@ -11,6 +11,7 @@ void UTravelerMessagePresenter::Bind(UTravelerDialogueRunner* InRunner)
 		Runner->OnLine.RemoveDynamic(this, &UTravelerMessagePresenter::HandleLine);
 		Runner->OnChoices.RemoveDynamic(this, &UTravelerMessagePresenter::HandleChoices);
 		Runner->OnFinished.RemoveDynamic(this, &UTravelerMessagePresenter::HandleFinished);
+		Runner->OnBattle.RemoveDynamic(this, &UTravelerMessagePresenter::HandleBattle);
 	}
 	Runner = InRunner;
 	bVisible = false;
@@ -20,6 +21,7 @@ void UTravelerMessagePresenter::Bind(UTravelerDialogueRunner* InRunner)
 		Runner->OnLine.AddDynamic(this, &UTravelerMessagePresenter::HandleLine);
 		Runner->OnChoices.AddDynamic(this, &UTravelerMessagePresenter::HandleChoices);
 		Runner->OnFinished.AddDynamic(this, &UTravelerMessagePresenter::HandleFinished);
+		Runner->OnBattle.AddDynamic(this, &UTravelerMessagePresenter::HandleBattle);
 	}
 }
 
@@ -103,6 +105,14 @@ void UTravelerMessagePresenter::HandleChoices(const TArray<FText>& InChoices)
 	SelectedChoice = 0;
 	VisibleCharacters = View.Text.Len();
 	bVisible = true;
+	OnChanged.Broadcast();
+}
+
+void UTravelerMessagePresenter::HandleBattle(UTravelerEncounterDefinition* Encounter)
+{
+	// The window steps aside for the battle; the next line brings it back.
+	bVisible = false;
+	Choices.Reset();
 	OnChanged.Broadcast();
 }
 

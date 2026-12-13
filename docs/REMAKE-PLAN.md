@@ -127,8 +127,13 @@ Not yet: level-to-level travel checked in-game, and the HD-2D look (that comes w
 - Data: skill and enemy definitions; characters gain base stats, growth per level and learned skills; equipment gives
   stat bonuses and weapons set the damage type.
 
+- Story battles: a dialogue node can name an encounter fought after its lines; the conversation waits, records
+  `Battle.Won` (1 or 0) for its branches, and the message window steps aside meanwhile.
+- Experience: party members gain it together and level up at 10 x (L - 1) x L total (20 for level 2, 900 for 10),
+  capped at each character's max level. 2 more tests; 28 in all.
+
 Not yet: items and fleeing in battle, status effects, the battle scene (3D stage, command menu, turn bar, effects),
-and experience and level-ups after battle.
+and wiring a battle's rewards into experience and money when it ends.
 
 ## Working rules
 

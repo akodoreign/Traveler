@@ -218,7 +218,7 @@ TArray<FString> UTravelerDialogue::Validate() const
 			}
 		};
 
-		if (Node.Lines.Num() == 0 && Node.Branches.Num() == 0 && Node.Choices.Num() == 0 && Node.Next.IsNone())
+		if (Node.Lines.Num() == 0 && !Node.Battle && Node.Branches.Num() == 0 && Node.Choices.Num() == 0 && Node.Next.IsNone())
 		{
 			Problems.Add(FString::Printf(TEXT("%s is empty"), *Where));
 		}

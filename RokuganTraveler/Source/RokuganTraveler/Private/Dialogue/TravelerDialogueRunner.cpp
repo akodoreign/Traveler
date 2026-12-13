@@ -2,6 +2,8 @@
 
 #include "Game/TravelerSession.h"
 
+const FName UTravelerDialogueRunner::BattleWonFlag(TEXT("Battle.Won"));
+
 bool UTravelerDialogueRunner::Start(UTravelerDialogue* InDialogue, UTravelerSession* InSession)
 {
 	if (State != ETravelerDialogueState::Idle)
@@ -33,6 +35,25 @@ bool UTravelerDialogueRunner::Advance()
 	}
 	Proceed();
 	return true;
+}
+
+bool UTravelerDialogueRunner::FinishBattle(bool bWon)
+{
+	if (State != ETravelerDialogueState::Battle)
+	{
+		return false;
+	}
+	Session->SetFlag(BattleWonFlag, bWon ? 1 : 0);
+	bBattleDone = true;
+	SilentSteps = 0;
+	State = ETravelerDialogueState::Line;
+	Proceed();
+	return true;
+}
+
+UTravelerEncounterDefinition* UTravelerDialogueRunner::GetPendingBattle() const
+{
+	return State == ETravelerDialogueState::Battle ? CurrentNode().Battle.Get() : nullptr;
 }
 
 bool UTravelerDialogueRunner::Choose(int32 Index)
@@ -106,6 +127,7 @@ bool UTravelerDialogueRunner::GoTo(FName Id)
 	}
 	NodeIndex = Index;
 	LineIndex = INDEX_NONE;
+	bBattleDone = false;
 	State = ETravelerDialogueState::Line;
 	return true;
 }
@@ -134,6 +156,14 @@ void UTravelerDialogueRunner::Proceed()
 			return;
 		}
 		LineIndex = Node.Lines.Num();
+
+		if (Node.Battle && !bBattleDone)
+		{
+			SilentSteps = 0;
+			State = ETravelerDialogueState::Battle;
+			OnBattle.Broadcast(Node.Battle);
+			return;
+		}
 
 		FName Next = Node.Next;
 		bool bBranched = false;

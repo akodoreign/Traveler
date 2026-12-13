@@ -336,6 +336,41 @@ const FTravelerCharacterState* UTravelerSession::FindCharacter(const UTravelerCh
 	return Characters.FindByPredicate([Character](const FTravelerCharacterState& State) { return State.Definition == Character; });
 }
 
+int64 UTravelerSession::ExperienceForLevel(int32 Level)
+{
+	const int64 L = FMath::Max(1, Level);
+	return 10 * (L - 1) * L;
+}
+
+TArray<UTravelerCharacterDefinition*> UTravelerSession::AwardExperience(int32 Amount)
+{
+	TArray<UTravelerCharacterDefinition*> LevelledUp;
+	if (Amount <= 0)
+	{
+		return LevelledUp;
+	}
+	for (UTravelerCharacterDefinition* Member : GetPartyMembers())
+	{
+		FTravelerCharacterState* State = FindOrAddCharacter(Member);
+		State->Experience += Amount;
+		const int32 Cap = FMath::Max(1, Member->MaxLevel);
+		const int32 Before = State->Level;
+		while (State->Level < Cap && State->Experience >= ExperienceForLevel(State->Level + 1))
+		{
+			++State->Level;
+		}
+		if (State->Level != Before)
+		{
+			LevelledUp.Add(Member);
+		}
+	}
+	if (LevelledUp.Num() > 0)
+	{
+		OnPartyChanged.Broadcast();
+	}
+	return LevelledUp;
+}
+
 bool UTravelerSession::GetCharacterState(const UTravelerCharacterDefinition* Character, FTravelerCharacterState& OutState) const
 {
 	const FTravelerCharacterState* State = FindCharacter(Character);

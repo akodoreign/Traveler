@@ -10,6 +10,7 @@ class USoundBase;
 class UTravelerCharacterDefinition;
 class UTravelerItemDefinition;
 class UTravelerSession;
+class UTravelerEncounterDefinition;
 
 UENUM(BlueprintType)
 enum class ETravelerCompare : uint8
@@ -252,6 +253,13 @@ struct ROKUGANTRAVELER_API FTravelerDialogueNode
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Node")
 	TArray<FTravelerDialogueLine> Lines;
+
+	/**
+	 * A battle fought after the node's lines, before its branches. The conversation waits for it; the flag
+	 * UTravelerDialogueRunner::BattleWonFlag then holds 1 if it was won and 0 if not, for the branches to test.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Node")
+	TObjectPtr<UTravelerEncounterDefinition> Battle;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Node")
 	TArray<FTravelerDialogueBranch> Branches;

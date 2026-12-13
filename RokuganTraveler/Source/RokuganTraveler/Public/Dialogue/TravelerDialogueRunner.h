@@ -14,11 +14,14 @@ enum class ETravelerDialogueState : uint8
 	Line,
 	/** Choices are showing; call Choose. */
 	Choice,
+	/** A battle is being fought; call FinishBattle when it ends. */
+	Battle,
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTravelerDialogueLineShown, const FTravelerDialogueLine&, Line);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTravelerDialogueChoicesShown, const TArray<FText>&, Choices);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTravelerDialogueFinished, bool, bCompleted);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTravelerDialogueBattle, UTravelerEncounterDefinition*, Encounter);
 
 /**
  * Plays a UTravelerDialogue against a session, with no visuals of its own. The message window, portraits, camera and
@@ -36,6 +39,9 @@ class ROKUGANTRAVELER_API UTravelerDialogueRunner : public UObject
 public:
 	static constexpr int32 MaxSilentSteps = 1000;
 
+	/** Set to 1 after a node's battle is won, 0 after it's lost or fled. */
+	static const FName BattleWonFlag;
+
 	/** Starts Dialogue. False (and Idle) if either is missing or the dialogue ends before showing anything. */
 	UFUNCTION(BlueprintCallable, Category = "Traveler|Dialogue")
 	bool Start(UTravelerDialogue* Dialogue, UTravelerSession* Session);
@@ -47,6 +53,14 @@ public:
 	/** Picks one of the choices shown (index into GetChoices). False if no choices are showing or Index is out of range. */
 	UFUNCTION(BlueprintCallable, Category = "Traveler|Dialogue")
 	bool Choose(int32 Index);
+
+	/** Reports the end of the battle the conversation is waiting for, and carries on. False unless one is being fought. */
+	UFUNCTION(BlueprintCallable, Category = "Traveler|Dialogue")
+	bool FinishBattle(bool bWon);
+
+	/** The battle being fought, or null. */
+	UFUNCTION(BlueprintPure, Category = "Traveler|Dialogue")
+	UTravelerEncounterDefinition* GetPendingBattle() const;
 
 	/** Ends the conversation early (no further effects). */
 	UFUNCTION(BlueprintCallable, Category = "Traveler|Dialogue")
@@ -77,6 +91,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Traveler|Dialogue")
 	FTravelerDialogueChoicesShown OnChoices;
 
+	/** A node's battle should start now. */
+	UPROPERTY(BlueprintAssignable, Category = "Traveler|Dialogue")
+	FTravelerDialogueBattle OnBattle;
+
 	/** bCompleted is false when the conversation ended on an error or Stop. */
 	UPROPERTY(BlueprintAssignable, Category = "Traveler|Dialogue")
 	FTravelerDialogueFinished OnFinished;
@@ -99,6 +117,8 @@ private:
 	int32 NodeIndex = INDEX_NONE;
 	int32 LineIndex = INDEX_NONE;
 	int32 SilentSteps = 0;
+	/** The current node's battle has been fought. */
+	bool bBattleDone = false;
 	/** Indices into the node's Choices of the choices showing. */
 	TArray<int32> ShownChoices;
 	FString Error;

@@ -77,6 +77,17 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill") bool bHeals = false;
 };
 
+/** A battle to fight: who's on the other side. */
+UCLASS(BlueprintType)
+class ROKUGANTRAVELER_API UTravelerEncounterDefinition : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Encounter") TArray<TObjectPtr<class UTravelerEnemyDefinition>> Enemies;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Encounter") bool bCanFlee = true;
+};
+
 /** A foe. */
 UCLASS(BlueprintType)
 class ROKUGANTRAVELER_API UTravelerEnemyDefinition : public UPrimaryDataAsset

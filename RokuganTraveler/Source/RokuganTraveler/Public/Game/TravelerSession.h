@@ -226,6 +226,13 @@ public:
 
 	const FTravelerCharacterState* FindCharacter(const UTravelerCharacterDefinition* Character) const;
 
+	/** Total experience needed to reach Level: 10 x (Level - 1) x Level (20 for level 2, 60 for 3, 900 for 10). */
+	static int64 ExperienceForLevel(int32 Level);
+
+	/** Gives Amount experience to everyone in the party. Returns those who levelled up (each once). */
+	UFUNCTION(BlueprintCallable, Category = "Traveler|Characters")
+	TArray<UTravelerCharacterDefinition*> AwardExperience(int32 Amount);
+
 	UFUNCTION(BlueprintPure, Category = "Traveler|Characters")
 	bool GetCharacterState(const UTravelerCharacterDefinition* Character, FTravelerCharacterState& OutState) const;
 
