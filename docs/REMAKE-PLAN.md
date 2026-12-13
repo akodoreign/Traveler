@@ -1,8 +1,11 @@
 # Rokugan Traveler: Unreal Engine 5.9 remake plan
 
 This is a full remake, not a port. Nothing from the RPG-Cobo game (`main`, version 175) is loaded or interpreted at
-runtime: no `map.json`, no database JSON, no event commands, no Squirrel. `main` is the design reference for story,
-world, characters, systems and balance. Everything in this project is built natively in Unreal.
+runtime: no `map.json`, no database JSON, no event commands, no Squirrel.
+
+**Main is inspiration only; nothing is copied from it** (the user's rule, 2026-12-13). No art, models, textures,
+audio, data or dialogue lines come across. Main is where the story beats, characters, places and the feel of the game
+come from; every asset and every line in this project is made new. Reading main for reference is fine.
 
 An earlier attempt (commits `8427d12`–`d268aa5`) loaded main's data and ran its events in a C++ interpreter. That
 approach was dropped on 2026-12-13 and its code removed; it stays in this branch's history.
@@ -10,12 +13,13 @@ approach was dropped on 2026-12-13 and its code removed; it stays in this branch
 ## Ground rules
 
 1. **Native systems.** Game state, party, inventory, battle, journal, travel and the mini-games are designed as
-   Unreal C++ systems (subsystems, components, UObjects), with Blueprint where designers need it. The original code
-   decides behaviour and numbers, not structure.
+   Unreal C++ systems (subsystems, components, UObjects), with Blueprint where designers need it. How the original
+   plays informs the design (a party of four, break and Void Points, the camera's framing), but the systems and their
+   numbers are this project's own.
 2. **Native content.** Items, skills, enemies, jobs and the rest are Unreal assets (Data Assets and Data Tables)
    that are authored and edited in the editor. Once an asset is made, Unreal owns it. Nothing re-syncs from `main`.
-3. **Dialogue is rebuilt, not copied.** Every conversation is re-authored as a native dialogue asset, scene by scene,
-   using main's script as the reference. While rebuilding each one:
+3. **Dialogue is written new.** Every conversation is written fresh as a native dialogue asset, scene by scene, keeping
+   main's story beats and characters but in new words; no line is carried over verbatim. While writing each one:
    - Check it for exposition. Look for backstory dumps, characters explaining things to each other that both
      already know, and lore delivered as a wall of text.
    - Trim or rework what reads as exposition, and move real backstory and heart-to-heart beats into their own
@@ -23,15 +27,14 @@ approach was dropped on 2026-12-13 and its code removed; it stays in this branch
      training yard…), with animation, camera close-ups and movement rather than two people standing still.
    - Propose new staged scenes to the user before adding them. Record every change against the original in
      `docs/dialogue/` (scene, what changed, why).
-4. **Levels are built in the editor** from Traveler's map layouts as reference, using the environment meshes and the
-   bright, saturated look of the rebuilt 3D maps on `main`.
-5. **Art and audio are reused where they hold up**: `.glb` models, music, sound and portraits come from
-   `tools/export_easy.py` and are imported as Unreal assets. Animation uses Mixamo clips where needed.
+4. **Levels are designed new** for the places in the story, inspired by main's maps and keeping their bright,
+   saturated look, not reproducing their layouts.
+5. **All art and audio is new**: characters, portraits, environments, effects, music and sound are made for this
+   project (or come from licensed libraries such as Mixamo and Unreal's own sample content), never from main.
 6. **Mini-games are 3D remakes.** Every mini-game is rebuilt in 3D with Unreal assets. The original sets the rules,
    scoring and rewards; the presentation is new.
-7. **Tested as it goes.** Every system gets automation tests (`Traveler.*`), run headless by `tools/run_tests.ps1`.
-   Numbers that must match the original (damage, break, prices, experience) are tested against values worked out
-   from main's formulas.
+7. **Tested as it goes.** Every system gets automation tests (`Traveler.*`), run headless by `tools/run_tests.ps1`,
+   and every scene is checked on screen with `tools/run_shots.ps1`.
 
 ## Phases
 
