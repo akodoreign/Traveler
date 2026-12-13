@@ -10,6 +10,9 @@ and art until the remake catches up.
 |---|---|
 | `RokuganTraveler/` | The Unreal project (C++). Open `RokuganTraveler.uproject`. |
 | `tools/export_easy.py` | Copies reusable game assets out of a `main` checkout for import into Unreal. |
+| `tools/sync_gamedata.py` | Copies main's game database into `RokuganTraveler/Content/GameData` (git-ignored) with reference statistics for the tests. |
+| `tools/run_tests.ps1` | Builds the project and runs the automation tests headless. |
+| `docs/MIGRATION.md` | The migration plan and current status. |
 
 ## Requirements
 
