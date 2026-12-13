@@ -363,6 +363,35 @@ def build_ground(mid):
             d = details[f"{VERSION}_{key.split('_')[1]}"]
             colours[-len(sm):][np.asarray(sm) == key] /= d[3]
             maps[key] = (d[0], d[1], d[2])
+    if mid in getattr(gm, "CAVE_MAPS", set()):
+        # Carved dungeons (gen_maps.cave_map: floor top 1.5 m, solid mass around it).  Converted like a field, the
+        # mass tops read as a blank pale plain (M269/M270/M334/M335, 2026-12-12).  As in the coast caves the user
+        # likes, the light stays on the floor: every surface darkens with height above it, down to ~0.22 from
+        # 3 m up, so the mass reads as dark rock or shadowed hall and the low cut-away rims stay readable.
+        # The halls of Shiro Izumida (M334/M335) are solid 7 m walls with no cut-away rim: drawn at full height they
+        # hide the player from the gameplay camera.  The drawn mass stops 3.5 m over the floor (M269's working rim
+        # height); collision stays the voxel world's.
+        # Walls with floor within 4.5 m on their +z side stand between the room and the camera: gen_maps.cave_map
+        # cuts those to a low rim, but the sprawl pass rebuilt them full height in these halls - draw them as the rim
+        # again (1.25 m).  A vertex takes the lowest cap of the cells around it; floor cells are not capped.
+        floor = world.hgt == 2
+        D_, W_ = floor.shape
+        front = np.zeros_like(floor)
+        for k in range(1, 10):
+            front[:D_ - k] |= floor[k:]
+        cap = np.where(floor, 1e9, np.where(front, 1.5 + 1.25, 1.5 + 3.5))
+        capp = np.pad(cap, 1, constant_values=1.5 + 3.5)
+        vx = np.clip(np.rint(quads[:, :, 0] / .5).astype(int), 0, W_)
+        vz = np.clip(np.rint(quads[:, :, 1] / .5).astype(int), 0, D_)
+        vcap = np.minimum.reduce([capp[vz + a, vx + b] for a in (0, 1) for b in (0, 1)])
+        quads = quads.copy()
+        quads[:, :, 2] = np.minimum(quads[:, :, 2], vcap)
+        keep = np.ptp(quads[:, :, 2], axis=1) > 1e-4
+        keep |= np.abs(np.cross(quads[:, 1] - quads[:, 0], quads[:, 2] - quads[:, 0])[:, 2]) > 1e-6   # flat tops
+        quads, uvs, colours = quads[keep], uvs[keep], colours[keep]
+        out_mat = [m for m, k in zip(out_mat, keep) if k]
+        above = np.clip((quads[:, :, 2] - 1.5) / 3.0, 0, 1)
+        colours = colours * (1 - .78 * above)[..., None]
     terrain = f"{mid.lower()}_{VERSION}_ground"
     soft = [k for k in maps if k in (f"{VERSION}_meadow", f"{VERSION}_earth", f"{VERSION}_snow", f"{VERSION}_rock_s",
                                      f"{VERSION}_meadow_s", f"{VERSION}_hedge", f"{VERSION}_hedge_s")]

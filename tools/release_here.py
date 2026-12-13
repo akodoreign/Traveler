@@ -137,6 +137,8 @@ def main():
         sys.exit("Specify --pack-only at most once")
     if pack_only:
         arguments = [arg for arg in arguments if arg != "--pack-only"]
+    no_push = "--no-push" in arguments   # commit only: a big generation is pushed in parts (release notes)
+    arguments = [arg for arg in arguments if arg != "--no-push"]
     from_index = "--from-index" in arguments
     if arguments.count("--from-index") > 1:
         sys.exit("Specify --from-index at most once")
@@ -258,7 +260,10 @@ def main():
         if subprocess.run(["git", "diff", "--quiet", "--", *sorted(allowed)]).returncode:
             sys.exit("Generated release files changed after staging; review and retry")
     git("commit", "-q", "-m", f"Version {version}: {sys.argv[1]}", "-m", TRAILER)
-    git("push", "-q", "origin", "HEAD:main")
+    if no_push:
+        print("committed, not pushed (--no-push)")
+    else:
+        git("push", "-q", "origin", "HEAD:main")
     print(f"released version {version}: {len(files)} files, {git('log', '--oneline', '-1').strip()}")
 
 
