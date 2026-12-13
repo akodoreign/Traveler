@@ -90,6 +90,25 @@ first characters and items are authored with the opening chapter in Phase 4).
 Not yet: the message window widget on screen, and the stage that carries out cues in a level. Both need a level to
 check them in, so they come with Phase 3.
 
+**Phase 3, in progress.** Done, with 4 more tests (`Traveler.Field.*`; 20 in all) and checked on screen in the dev
+level (`/Game/Dev/Maps/Dev_Field`, built by `tools/build_dev_field.py`):
+
+- The player character: 5 m/s walking relative to the camera, 55 cm step-up, about 2 m jumps. In-game: the 50 cm step
+  lifts the player exactly 50 cm and the 1 m ledge stops them.
+- The field camera uses the original's per-map camwork terms in `ATravelerLevelSettings`: yaw, 38 degrees down, a
+  30 degree vertical field of view kept on any window shape, and a 15 m view height (28 m back), with the
+  original's interior (8 m) and close (4.6 m) setups documented.
+- Controls with the original's keys (arrows, Z, X) plus WASD, Enter/E, Space and gamepad; NPCs that talk and hide
+  while their character is in the party; doors that walk or warp the player to a tagged spawn (warp checked
+  in-game); the game mode picking the spawn a door asked for.
+- The message window on screen: name, typed-out text, narration without a name, the choice cursor.
+- Placeholder bodies (blue player, orange NPCs, darker nose for facing) until the character models arrive.
+- `tools/run_shots.ps1` runs the game with timed debug commands (`TravelerWalk`, `TravelerConfirm`, `TravelerShot`,
+  `TravelerReport`...) and collects screenshots, so scenes can be checked without anyone at the keyboard.
+
+Not yet: staging cues carried out in the level (camera cuts, emotes, walking), level-to-level travel checked
+in-game, and the HD-2D look (that comes with real art).
+
 ## Working rules
 
 - Temporary output and exports go to `E:\TravelerUnreal` (not committed). Source, config, assets and docs go in this

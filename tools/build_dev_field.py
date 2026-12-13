@@ -17,9 +17,15 @@ levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
 
 def fresh_asset(name, path, cls):
+    """The asset, created if missing. Existing assets are updated in place: deleting and recreating one with the same
+    name in one session collides with the deleted copy still in memory."""
     full = f"{path}/{name}"
     if eal.does_asset_exist(full):
+        asset = unreal.load_asset(full)
+        if isinstance(asset, cls):
+            return asset
         eal.delete_asset(full)
+        unreal.SystemLibrary.collect_garbage()
     asset = assets.create_asset(name, path, cls, unreal.DataAssetFactory())
     if asset is None:
         raise RuntimeError(f"could not create {full}")
@@ -91,8 +97,13 @@ eal.save_loaded_asset(talk)
 # -------------------------------------------------------------------------------------------- level
 
 if eal.does_asset_exist(MAP):
-    eal.delete_asset(MAP)
-if not levels.new_level(MAP):
+    if not levels.load_level(MAP):
+        raise RuntimeError("could not load " + MAP)
+    # Clear it and build again; the world settings and default brush can't be removed and needn't be.
+    for old in actors.get_all_level_actors():
+        if not isinstance(old, (unreal.WorldSettings, unreal.Brush)):
+            actors.destroy_actor(old)
+elif not levels.new_level(MAP):
     raise RuntimeError("could not create " + MAP)
 
 mesh_actor("/Engine/BasicShapes/Plane", (0, 0, 0), (40, 40, 1), "Ground")
@@ -104,7 +115,9 @@ mesh_actor("/Engine/BasicShapes/Cube", (300, 800, 50), (3, 3, 1), "Ledge100cm")
 
 sun = spawn(unreal.DirectionalLight, (0, 0, 800), (-50, -30, 0), "Sun")
 sun.light_component.set_editor_property("atmosphere_sun_light", True)
+sun.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 sky = spawn(unreal.SkyLight, (0, 0, 600), label="SkyLight")
+sky.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 sky.light_component.set_editor_property("real_time_capture", True)
 spawn(unreal.SkyAtmosphere, (0, 0, 0), label="SkyAtmosphere")
 spawn(unreal.ExponentialHeightFog, (0, 0, 0), label="Fog")
@@ -123,4 +136,8 @@ door.set_editor_property("target_spawn", "East")
 mesh_actor("/Engine/BasicShapes/Cylinder", (-1500, 1500, 5), (2.4, 2.4, 0.1), "WarpPad")
 
 levels.save_current_level()
+
+basic = unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial")
+unreal.log("BasicShapeMaterial vector parameters: " + ", ".join(
+    str(n) for n in unreal.MaterialEditingLibrary.get_vector_parameter_names(basic)))
 unreal.log(f"Dev_Field built: {MAP}")

@@ -27,6 +27,18 @@ int32 TravelerInteraction::PickTarget(const FVector& Origin, const FVector& Forw
 	return Best;
 }
 
+float ATravelerLevelSettings::DistanceForViewHeight(float InViewHeight, float VerticalFov)
+{
+	const float HalfFov = FMath::DegreesToRadians(FMath::Clamp(VerticalFov, 1.f, 179.f) * 0.5f);
+	return InViewHeight * 0.5f / FMath::Tan(HalfFov);
+}
+
+float ATravelerLevelSettings::HorizontalFov(float VerticalFov, float AspectRatio)
+{
+	const float HalfFov = FMath::DegreesToRadians(FMath::Clamp(VerticalFov, 1.f, 179.f) * 0.5f);
+	return FMath::RadiansToDegrees(2.f * FMath::Atan(FMath::Tan(HalfFov) * AspectRatio));
+}
+
 const ATravelerLevelSettings* ATravelerLevelSettings::Find(const UWorld* World)
 {
 	if (World)

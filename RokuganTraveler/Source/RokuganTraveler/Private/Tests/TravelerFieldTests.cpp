@@ -8,6 +8,7 @@
 #include "Player/TravelerPlayerCharacter.h"
 #include "World/TravelerDoor.h"
 #include "World/TravelerInteractable.h"
+#include "World/TravelerLevelSettings.h"
 
 namespace TravelerFieldTests
 {
@@ -53,6 +54,26 @@ bool FTravelerSpawnPickTest::RunTest(const FString& Parameters)
 
 	TestEqual(TEXT("door option"), ATravelerDoor::SpawnOption(TEXT("Gate")), FString(TEXT("Spawn=Gate")));
 	TestEqual(TEXT("no spawn, no option"), ATravelerDoor::SpawnOption(NAME_None), FString());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTravelerCameraFramingTest, "Traveler.Field.CameraFraming", Flags)
+bool FTravelerCameraFramingTest::RunTest(const FString& Parameters)
+{
+	// The original's outdoor camwork: fovy 30, viewport 15 m -> 7.5 / tan(15 deg) = 27.99 m back.
+	TestEqual(TEXT("outdoor distance"), ATravelerLevelSettings::DistanceForViewHeight(1500.f, 30.f), 2799.04f, 0.1f);
+	// Interiors: viewport 8 m -> 14.93 m.
+	TestEqual(TEXT("interior distance"), ATravelerLevelSettings::DistanceForViewHeight(800.f, 30.f), 1492.82f, 0.1f);
+	// Close scenes: fovy 26, viewport 4.6 m -> 2.3 / tan(13 deg) = 9.96 m.
+	TestEqual(TEXT("close distance"), ATravelerLevelSettings::DistanceForViewHeight(460.f, 26.f), 996.24f, 0.1f);
+	TestEqual(TEXT("30 deg vertical is 50.94 deg horizontal at 16:9"), ATravelerLevelSettings::HorizontalFov(30.f, 16.f / 9.f), 50.94f, 0.01f);
+	TestEqual(TEXT("square aspect keeps the angle"), ATravelerLevelSettings::HorizontalFov(30.f, 1.f), 30.f, 0.001f);
+
+	const ATravelerLevelSettings* Defaults = GetDefault<ATravelerLevelSettings>();
+	TestEqual(TEXT("default pitch is the original's 38"), Defaults->CameraPitchDown, 38.f);
+	TestEqual(TEXT("default fov 30"), Defaults->VerticalFieldOfView, 30.f);
+	TestEqual(TEXT("default view height 15 m"), Defaults->ViewHeight, 1500.f);
+	TestEqual(TEXT("default aim 0.5 m up"), Defaults->AimHeight, 50.f);
 	return true;
 }
 

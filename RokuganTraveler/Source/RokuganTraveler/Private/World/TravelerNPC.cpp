@@ -4,6 +4,7 @@
 #include "Engine/GameInstance.h"
 #include "Game/TravelerGameSubsystem.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "World/TravelerPlaceholder.h"
 
 namespace
 {
@@ -22,11 +23,13 @@ ATravelerNPC::ATravelerNPC()
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 540.f, 0.f);
 	bUseControllerRotationYaw = false;
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+	PlaceholderBody = TravelerPlaceholder::CreateBody(this);
 }
 
 void ATravelerNPC::BeginPlay()
 {
 	Super::BeginPlay();
+	TravelerPlaceholder::Refresh(this, PlaceholderBody, FLinearColor(0.9f, 0.45f, 0.1f));
 	if (UTravelerGameSubsystem* Game = GameSubsystem(this))
 	{
 		Game->GetSession()->OnPartyChanged.AddDynamic(this, &ATravelerNPC::RefreshPresence);

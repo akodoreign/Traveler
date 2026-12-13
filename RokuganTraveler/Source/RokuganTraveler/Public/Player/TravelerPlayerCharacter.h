@@ -6,6 +6,7 @@
 
 class UCameraComponent;
 class USpringArmComponent;
+class UStaticMeshComponent;
 
 /**
  * The party leader walking the field. Movement follows the original: 5 m/s walking relative to the camera's
@@ -33,7 +34,8 @@ public:
 	/** Uses FindInteractTarget. True if something happened. */
 	bool TryInteract();
 
-	void ApplyCameraSettings(float Yaw, float Pitch, float Distance, float FieldOfView);
+	/** Frames the field camera as Settings describes. */
+	void ApplyCameraSettings(const class ATravelerLevelSettings& Settings);
 
 	float GetCameraYaw() const { return CameraYaw; }
 
@@ -56,6 +58,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "Camera")
 	TObjectPtr<UCameraComponent> FieldCamera;
+
+	/** Stand-in body until the character models are imported. */
+	UPROPERTY(VisibleAnywhere, Category = "Placeholder")
+	TObjectPtr<UStaticMeshComponent> PlaceholderBody;
 
 private:
 	float CameraYaw = 0.f;

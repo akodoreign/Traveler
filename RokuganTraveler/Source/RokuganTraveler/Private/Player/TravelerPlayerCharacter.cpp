@@ -7,6 +7,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "World/TravelerInteractable.h"
 #include "World/TravelerLevelSettings.h"
+#include "World/TravelerPlaceholder.h"
 
 ATravelerPlayerCharacter::ATravelerPlayerCharacter()
 {
@@ -38,25 +39,34 @@ ATravelerPlayerCharacter::ATravelerPlayerCharacter()
 	FieldCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FieldCamera->bUsePawnControlRotation = false;
 
-	const ATravelerLevelSettings* Defaults = GetDefault<ATravelerLevelSettings>();
-	ApplyCameraSettings(Defaults->CameraYaw, Defaults->CameraPitch, Defaults->CameraDistance, Defaults->FieldOfView);
+	PlaceholderBody = TravelerPlaceholder::CreateBody(this);
+
+	// The camera's field of view is horizontal at a 16:9 aspect; keeping Y constant holds the vertical view the
+	// original specified on any window shape.
+	FieldCamera->SetAspectRatio(16.f / 9.f);
+	FieldCamera->bOverrideAspectRatioAxisConstraint = true;
+	FieldCamera->AspectRatioAxisConstraint = EAspectRatioAxisConstraint::AspectRatio_MaintainYFOV;
+	ApplyCameraSettings(*GetDefault<ATravelerLevelSettings>());
 }
 
 void ATravelerPlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	TravelerPlaceholder::Refresh(this, PlaceholderBody, FLinearColor(0.15f, 0.35f, 0.9f));
 	if (const ATravelerLevelSettings* Settings = ATravelerLevelSettings::Find(GetWorld()))
 	{
-		ApplyCameraSettings(Settings->CameraYaw, Settings->CameraPitch, Settings->CameraDistance, Settings->FieldOfView);
+		ApplyCameraSettings(*Settings);
 	}
 }
 
-void ATravelerPlayerCharacter::ApplyCameraSettings(float Yaw, float Pitch, float Distance, float FieldOfView)
+void ATravelerPlayerCharacter::ApplyCameraSettings(const ATravelerLevelSettings& Settings)
 {
-	CameraYaw = Yaw;
-	CameraBoom->SetRelativeRotation(FRotator(Pitch, Yaw, 0.f));
-	CameraBoom->TargetArmLength = Distance;
-	FieldCamera->SetFieldOfView(FieldOfView);
+	CameraYaw = Settings.CameraYaw;
+	CameraBoom->SetRelativeRotation(FRotator(-Settings.CameraPitchDown, Settings.CameraYaw, 0.f));
+	// The boom sits at the capsule's centre; aim at the feet plus AimHeight.
+	CameraBoom->SetRelativeLocation(FVector(0.f, 0.f, Settings.AimHeight - GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
+	CameraBoom->TargetArmLength = ATravelerLevelSettings::DistanceForViewHeight(Settings.ViewHeight, Settings.VerticalFieldOfView);
+	FieldCamera->SetFieldOfView(ATravelerLevelSettings::HorizontalFov(Settings.VerticalFieldOfView, 16.f / 9.f));
 }
 
 FVector ATravelerPlayerCharacter::MoveDirection(const FVector2D& Input, float Yaw)

@@ -7,6 +7,7 @@
 
 class UTravelerCharacterDefinition;
 class UTravelerDialogue;
+class UStaticMeshComponent;
 
 /** Someone in the field who can be talked to, and who can be moved and animated by staged scenes. */
 UCLASS()
@@ -43,4 +44,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+	/** Stand-in body until the character models are imported. */
+	UPROPERTY(VisibleAnywhere, Category = "Placeholder")
+	TObjectPtr<UStaticMeshComponent> PlaceholderBody;
 };

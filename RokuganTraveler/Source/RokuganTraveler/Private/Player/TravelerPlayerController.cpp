@@ -8,7 +8,12 @@
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 #include "Player/TravelerPlayerCharacter.h"
+#include "Dialogue/TravelerDialogueRunner.h"
+#include "HAL/FileManager.h"
+#include "Misc/Paths.h"
+#include "TimerManager.h"
 #include "UI/TravelerMessageWidget.h"
+#include "UnrealClient.h"
 
 namespace
 {
@@ -125,6 +130,80 @@ void ATravelerPlayerController::SetupInputComponent()
 	Input->BindAction(BackAction, ETriggerEvent::Completed, this, &ATravelerPlayerController::OnBackReleased);
 	Input->BindAction(CursorUpAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnCursorUp);
 	Input->BindAction(CursorDownAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnCursorDown);
+}
+
+void ATravelerPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	if (DebugMoveSeconds > 0.f)
+	{
+		DebugMoveSeconds -= DeltaTime;
+		if (ATravelerPlayerCharacter* Traveler = Cast<ATravelerPlayerCharacter>(GetPawn()); Traveler && !InConversation())
+		{
+			Traveler->MoveInput(DebugMove);
+		}
+	}
+}
+
+void ATravelerPlayerController::TravelerAfter(float Seconds, const FString& Command)
+{
+#if !UE_BUILD_SHIPPING
+	const FString Line = Command.Replace(TEXT("+"), TEXT(" "));
+	FTimerHandle Handle;
+	GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, Line]() { ConsoleCommand(Line); }),
+		FMath::Max(Seconds, 0.01f), false);
+#endif
+}
+
+void ATravelerPlayerController::TravelerWalk(float X, float Y, float Seconds)
+{
+#if !UE_BUILD_SHIPPING
+	DebugMove = FVector2D(X, Y);
+	DebugMoveSeconds = Seconds;
+#endif
+}
+
+void ATravelerPlayerController::TravelerConfirm()
+{
+#if !UE_BUILD_SHIPPING
+	OnConfirm(FInputActionValue(true));
+#endif
+}
+
+void ATravelerPlayerController::TravelerCursor(int32 Delta)
+{
+#if !UE_BUILD_SHIPPING
+	if (UTravelerGameSubsystem* Game = GameSubsystem(this); Game && Game->IsInConversation())
+	{
+		Game->GetMessagePresenter()->MoveSelection(Delta);
+	}
+#endif
+}
+
+void ATravelerPlayerController::TravelerShot(const FString& Name)
+{
+#if !UE_BUILD_SHIPPING
+	const FString Dir = FPaths::ProjectSavedDir() / TEXT("Screenshots/Traveler");
+	IFileManager::Get().MakeDirectory(*Dir, true);
+	FScreenshotRequest::RequestScreenshot(Dir / (Name + TEXT(".png")), true, false);
+	UE_LOG(LogTemp, Display, TEXT("TravelerShot: %s"), *(Dir / (Name + TEXT(".png"))));
+#endif
+}
+
+void ATravelerPlayerController::TravelerReport()
+{
+#if !UE_BUILD_SHIPPING
+	const APawn* Traveler = GetPawn();
+	const ATravelerPlayerCharacter* Field = Cast<ATravelerPlayerCharacter>(Traveler);
+	const AActor* Target = Field ? Field->FindInteractTarget() : nullptr;
+	const UTravelerGameSubsystem* Game = GameSubsystem(this);
+	UE_LOG(LogTemp, Display, TEXT("TravelerReport: at %s facing %.0f; target %s; conversation %s; line \"%s\""),
+		Traveler ? *Traveler->GetActorLocation().ToCompactString() : TEXT("(no pawn)"),
+		Traveler ? Traveler->GetActorRotation().Yaw : 0.f,
+		Target ? *Target->GetName() : TEXT("(none)"),
+		Game && Game->IsInConversation() ? TEXT("on") : TEXT("off"),
+		Game ? *Game->GetMessagePresenter()->GetVisibleText() : TEXT(""));
+#endif
 }
 
 bool ATravelerPlayerController::InConversation() const
