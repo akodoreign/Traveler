@@ -138,9 +138,11 @@ FString FTravelerStageCue::Validate() const
 	switch (Type)
 	{
 	case ETravelerCueType::Camera:
+		return Target.IsNone() ? TEXT("camera cue without a target") : FString();
 	case ETravelerCueType::Sound:
-		return Target.IsNone() ? TEXT("cue without a target") : FString();
+		return Sound.IsNull() ? TEXT("sound cue without a sound") : FString();
 	case ETravelerCueType::Animation:
+		return Actor.IsNone() || Montage.IsNull() ? TEXT("animation cue without an actor or montage") : FString();
 	case ETravelerCueType::MoveTo:
 	case ETravelerCueType::LookAt:
 		return Actor.IsNone() || Target.IsNone() ? TEXT("cue without an actor or target") : FString();

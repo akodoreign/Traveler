@@ -25,7 +25,7 @@ void UTravelerMessagePresenter::Bind(UTravelerDialogueRunner* InRunner)
 
 void UTravelerMessagePresenter::Tick(float DeltaSeconds)
 {
-	if (!bVisible || IsFullyShown())
+	if (!bVisible || bHeld || IsFullyShown())
 	{
 		return;
 	}
@@ -40,7 +40,7 @@ void UTravelerMessagePresenter::Tick(float DeltaSeconds)
 
 void UTravelerMessagePresenter::Continue()
 {
-	if (!bVisible || !Runner || Choices.Num() > 0)
+	if (!bVisible || bHeld || !Runner || Choices.Num() > 0)
 	{
 		return;
 	}
@@ -63,7 +63,7 @@ void UTravelerMessagePresenter::MoveSelection(int32 Delta)
 
 bool UTravelerMessagePresenter::Confirm()
 {
-	if (!Runner || !Choices.IsValidIndex(SelectedChoice))
+	if (bHeld || !Runner || !Choices.IsValidIndex(SelectedChoice))
 	{
 		return false;
 	}
@@ -109,6 +109,7 @@ void UTravelerMessagePresenter::HandleChoices(const TArray<FText>& InChoices)
 void UTravelerMessagePresenter::HandleFinished(bool bCompleted)
 {
 	bVisible = false;
+	bHeld = false;
 	Choices.Reset();
 	View = FTravelerMessageView();
 	VisibleCharacters = 0;

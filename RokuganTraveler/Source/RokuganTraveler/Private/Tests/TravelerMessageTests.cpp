@@ -187,6 +187,19 @@ bool FTravelerMessagePresenterTest::RunTest(const FString& Parameters)
 	P->Continue();
 	TestEqual(TEXT("so one continue moves on"), P->GetView().Text, FString(TEXT("Then we go north.")));
 
+	// Holding a line for staging hides it and ignores input until released.
+	R->Stop();
+	R->Start(D, S);
+	P->SetHeld(true);
+	TestFalse(TEXT("a held line isn't shown"), P->IsVisible());
+	P->Continue();
+	TestEqual(TEXT("continue does nothing while held"), P->GetView().Text, FString(TEXT("The road runs north.")));
+	P->SetHeld(false);
+	TestTrue(TEXT("released"), P->IsVisible());
+	P->SetHeld(true);
+	R->Stop();
+	TestFalse(TEXT("the end of a conversation clears the hold"), P->IsHeld());
+
 	// Rebinding stops following the old runner.
 	UTravelerDialogueRunner* Other = F.Make<UTravelerDialogueRunner>(TEXT("Other"));
 	P->Bind(Other);

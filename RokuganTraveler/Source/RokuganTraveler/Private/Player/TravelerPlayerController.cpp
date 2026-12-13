@@ -13,6 +13,8 @@
 #include "Misc/Paths.h"
 #include "TimerManager.h"
 #include "UI/TravelerMessageWidget.h"
+#include "World/TravelerNPC.h"
+#include "EngineUtils.h"
 #include "UnrealClient.h"
 
 namespace
@@ -160,6 +162,22 @@ void ATravelerPlayerController::TravelerWalk(float X, float Y, float Seconds)
 #if !UE_BUILD_SHIPPING
 	DebugMove = FVector2D(X, Y);
 	DebugMoveSeconds = Seconds;
+#endif
+}
+
+void ATravelerPlayerController::TravelerTalkTo(FName Tag)
+{
+#if !UE_BUILD_SHIPPING
+	for (TActorIterator<ATravelerNPC> It(GetWorld()); It; ++It)
+	{
+		if (It->ActorHasTag(Tag))
+		{
+			const bool bStarted = ITravelerInteractable::Execute_Interact(*It, GetPawn());
+			UE_LOG(LogTemp, Display, TEXT("TravelerTalkTo %s: %s"), *Tag.ToString(), bStarted ? TEXT("started") : TEXT("refused"));
+			return;
+		}
+	}
+	UE_LOG(LogTemp, Warning, TEXT("TravelerTalkTo: no NPC tagged %s"), *Tag.ToString());
 #endif
 }
 

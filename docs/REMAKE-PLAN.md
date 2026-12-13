@@ -106,8 +106,13 @@ level (`/Game/Dev/Maps/Dev_Field`, built by `tools/build_dev_field.py`):
 - `tools/run_shots.ps1` runs the game with timed debug commands (`TravelerWalk`, `TravelerConfirm`, `TravelerShot`,
   `TravelerReport`...) and collects screenshots, so scenes can be checked without anyone at the keyboard.
 
-Not yet: staging cues carried out in the level (camera cuts, emotes, walking), level-to-level travel checked
-in-game, and the HD-2D look (that comes with real art).
+- Staging: `UTravelerStageSubsystem` carries out each line's cues (camera cut or blend to a tagged camera, walk to a
+  mark, turn to face, montage, sound, pause); waiting cues hold the line back, and the camera returns to the player
+  when the conversation ends. Checked in-game with the dev level's elder scene. Authoring note: blend only between
+  cameras facing roughly the same way; a blend across a large turn sweeps the view through the level, so cut instead.
+- Motion blur is off project-wide (the HD-2D look keeps moves sharp).
+
+Not yet: level-to-level travel checked in-game, and the HD-2D look (that comes with real art).
 
 ## Working rules
 

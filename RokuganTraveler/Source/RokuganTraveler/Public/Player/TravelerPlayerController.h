@@ -36,6 +36,10 @@ public:
 	UFUNCTION(Exec)
 	void TravelerWalk(float X, float Y, float Seconds);
 
+	/** Talks to the NPC with actor tag Tag from anywhere. */
+	UFUNCTION(Exec)
+	void TravelerTalkTo(FName Tag);
+
 	/** Presses confirm once. */
 	UFUNCTION(Exec)
 	void TravelerConfirm();

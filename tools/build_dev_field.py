@@ -50,6 +50,24 @@ def choice(text, next_node):
     return c
 
 
+def cue(kind, actor=None, target=None, duration=0.0, wait=False):
+    c = unreal.TravelerStageCue()
+    c.set_editor_property("type", kind)
+    if actor:
+        c.set_editor_property("actor", actor)
+    if target:
+        c.set_editor_property("target", target)
+    c.set_editor_property("duration", duration)
+    c.set_editor_property("wait", wait)
+    return c
+
+
+def staged(text, speaker=None, emotion=unreal.TravelerEmotion.NEUTRAL, cues=()):
+    l = line(text, speaker, emotion)
+    l.set_editor_property("cues", list(cues))
+    return l
+
+
 def node(node_id, lines, choices=(), next_node="None"):
     n = unreal.TravelerDialogueNode()
     n.set_editor_property("id", node_id)
@@ -59,8 +77,17 @@ def node(node_id, lines, choices=(), next_node="None"):
     return n
 
 
-def spawn(cls, location, rotation=(0, 0, 0), label=None):
-    actor = actors.spawn_actor_from_class(cls, unreal.Vector(*location), unreal.Rotator(*rotation))
+def rotator(pitch_yaw_roll):
+    # unreal.Rotator's positional order is (roll, pitch, yaw); name them to avoid mix-ups.
+    pitch, yaw, roll = pitch_yaw_roll
+    return unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw)
+
+
+def spawn(cls, location, rotation=(0, 0, 0), label=None, tags=()):
+    """rotation is (pitch, yaw, roll) in degrees."""
+    actor = actors.spawn_actor_from_class(cls, unreal.Vector(*location), rotator(rotation))
+    if tags:
+        actor.set_editor_property("tags", list(tags))
     if label:
         actor.set_actor_label(label)
     return actor
@@ -91,8 +118,32 @@ talk.set_editor_property("nodes", [
     node("name", [line("A name is a heavy thing to carry. I set mine down years ago.", monk)], next_node="bye"),
     node("bye", [line("Fortune walk with you.", monk, unreal.TravelerEmotion.HAPPY)]),
 ])
-problems = talk.validate() if hasattr(talk, "validate") else []
 eal.save_loaded_asset(talk)
+
+# A staged scene: the camera blends to a close shot while the elder walks to her mark, then they face each other.
+elder = fresh_asset("CHR_DevElder", DEV + "/Characters", unreal.TravelerCharacterDefinition)
+elder.set_editor_property("display_name", "Village Elder")
+eal.save_loaded_asset(elder)
+
+Cue = unreal.TravelerCueType
+scene = fresh_asset("DLG_DevElderScene", DEV + "/Dialogue", unreal.TravelerDialogue)
+scene.set_editor_property("notes", "Dev test of staging cues; not game content.")
+scene.set_editor_property("start_node", "scene")
+scene.set_editor_property("nodes", [
+    node("scene", [
+        staged("(An old woman makes her way over, leaning on her stick.)", cues=[
+            cue(Cue.CAMERA, target="CloseCam", duration=1.0, wait=True),
+            cue(Cue.MOVE_TO, actor="Elder", target="Mark_A", wait=True),
+        ]),
+        staged("So you're the one the crows spoke of.", elder, cues=[
+            cue(Cue.LOOK_AT, actor="Elder", target="Player"),
+            cue(Cue.LOOK_AT, actor="Player", target="Elder"),
+        ]),
+        staged("Come. There's a story you should hear, and this road is no place for it.", elder, unreal.TravelerEmotion.WORRIED,
+               cues=[cue(Cue.WAIT, duration=0.5)]),
+    ]),
+])
+eal.save_loaded_asset(scene)
 
 # -------------------------------------------------------------------------------------------- level
 
@@ -130,6 +181,14 @@ east.set_editor_property("player_start_tag", "East")
 npc = spawn(unreal.TravelerNPC, (200, 0, 100), (0, 180, 0), "Monk")
 npc.set_editor_property("dialogue", talk)
 npc.set_editor_property("character", monk)
+
+grandmother = spawn(unreal.TravelerNPC, (-200, -900, 100), (0, 90, 0), "Elder", tags=["Elder"])
+grandmother.set_editor_property("dialogue", scene)
+grandmother.set_editor_property("character", elder)
+spawn(unreal.TargetPoint, (-200, -260, 10), label="Mark_A", tags=["Mark_A"])
+# Low and close, on the field camera's side of the scene so a blend to it doesn't swing round: it looks along +X at
+# the player and the elder's mark. (Blending between cameras facing opposite ways sweeps the view through the level.)
+spawn(unreal.CameraActor, (-950, -130, 260), (-12, 0, 0), "CloseCam", tags=["CloseCam"])
 
 door = spawn(unreal.TravelerDoor, (-1500, 1500, 120), label="WarpToEast")
 door.set_editor_property("target_spawn", "East")

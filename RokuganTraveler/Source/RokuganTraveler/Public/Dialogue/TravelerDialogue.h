@@ -5,6 +5,8 @@
 #include "Data/TravelerEmotion.h"
 #include "TravelerDialogue.generated.h"
 
+class UAnimMontage;
+class USoundBase;
 class UTravelerCharacterDefinition;
 class UTravelerItemDefinition;
 class UTravelerSession;
@@ -117,21 +119,25 @@ struct ROKUGANTRAVELER_API FTravelerEffect
 UENUM(BlueprintType)
 enum class ETravelerCueType : uint8
 {
-	/** Cut or blend the camera to the camera actor tagged Target, over Duration seconds. */
+	/** Cut (Duration 0) or blend over Duration seconds to the camera actor tagged Target. */
 	Camera,
-	/** Play the animation (montage or emote) named Target on the actor tagged Actor. */
+	/** Play Montage on the actor tagged Actor. */
 	Animation,
-	/** Walk Actor to the marker tagged Target. */
+	/** Walk the actor tagged Actor to the actor or marker tagged Target. */
 	MoveTo,
-	/** Turn Actor to face the actor or marker tagged Target. */
+	/** Turn the actor tagged Actor to face the actor or marker tagged Target. */
 	LookAt,
-	/** Pause for Duration seconds before the line shows. */
+	/** Pause for Duration seconds. */
 	Wait,
-	/** Play the sound named Target. */
+	/** Play Sound. */
 	Sound,
 };
 
-/** Staging for a line: what the scene does while it plays. Carried out by the level's dialogue stage. */
+/**
+ * Staging for a line: what the scene does as it plays, carried out by UTravelerStageSubsystem. Actors are found by
+ * actor tag; "Player" means the player's character. Cues with bWait hold the line back until they finish; the rest
+ * run alongside it.
+ */
 USTRUCT(BlueprintType)
 struct ROKUGANTRAVELER_API FTravelerStageCue
 {
@@ -144,8 +150,15 @@ struct ROKUGANTRAVELER_API FTravelerStageCue
 		meta = (EditCondition = "Type == ETravelerCueType::Animation || Type == ETravelerCueType::MoveTo || Type == ETravelerCueType::LookAt", EditConditionHides))
 	FName Actor;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Type != ETravelerCueType::Wait", EditConditionHides))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue",
+		meta = (EditCondition = "Type == ETravelerCueType::Camera || Type == ETravelerCueType::MoveTo || Type == ETravelerCueType::LookAt", EditConditionHides))
 	FName Target;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Type == ETravelerCueType::Animation", EditConditionHides))
+	TSoftObjectPtr<UAnimMontage> Montage;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Type == ETravelerCueType::Sound", EditConditionHides))
+	TSoftObjectPtr<USoundBase> Sound;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (ClampMin = 0, EditCondition = "Type == ETravelerCueType::Camera || Type == ETravelerCueType::Wait", EditConditionHides))
 	float Duration = 0.f;

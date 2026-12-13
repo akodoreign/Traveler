@@ -73,7 +73,17 @@ public:
 
 	/** Whether the window should be on screen. */
 	UFUNCTION(BlueprintPure, Category = "Traveler|Message")
-	bool IsVisible() const { return bVisible; }
+	bool IsVisible() const { return bVisible && !bHeld; }
+
+	/**
+	 * Holds the current line back (hidden, not typing, ignoring input) while staging plays before it, such as a
+	 * camera move or a walk. Releasing shows it.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Traveler|Message")
+	void SetHeld(bool bInHeld) { bHeld = bInHeld; }
+
+	UFUNCTION(BlueprintPure, Category = "Traveler|Message")
+	bool IsHeld() const { return bHeld; }
 
 	UFUNCTION(BlueprintPure, Category = "Traveler|Message")
 	FTravelerMessageView GetView() const { return View; }
@@ -115,4 +125,5 @@ private:
 	float Revealed = 0.f;
 	int32 VisibleCharacters = 0;
 	bool bVisible = false;
+	bool bHeld = false;
 };
