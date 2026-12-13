@@ -5550,7 +5550,8 @@ def crane_coast_road():
     fill(m, 56, 4, 0, 1, 2, 9, DARKWOOD)
     fill(m, 63, 4, 0, 1, 2, 9, DARKWOOD)
     for x in range(0, 120):
-        m.rect(x, 26, 1, 14, T(2, 0), 4 + (x * 5) % 3)
+        m.rect(x, 26, 1, 14, T(2, 0), 4 + int(round(1 + np.sin(x / 6.5))))     # a rolling ridge (user 2026-12-12
+                                                                            # homogenize: the every-column 4/5/6 saw drew a comb)
     for x in range(4, 116, 8):
         m.tree(x, 30 + (x * 3) % 5, (TREE_L, TREE_M)[x % 2])
     for x in (20, 64, 100):
@@ -5594,8 +5595,11 @@ def garden_port():
     shrine(m, 70, 28)                                                       # Suitengu's shrine
     building(m, 84, 21, 10, 6, wall=WOOD)                                   # the harbour office
     m.rect(0, 36, 110, 12, STONE, 12)                                       # the castle's wall at the back
-    fill(m, 46, 13, 36, 10, 9, 2, DARKWOOD)                                 # the castle gate
-    fill(m, 48, 13, 36, 6, 6, 1, VOID)
+    # (user 2026-12-12: "no walkway to castle door here and blocked by house") the gate stood on the 6 m wall top
+    # with no way up, half behind the Daidoji armoury; it is now in the wall face at street level, clear of the
+    # armoury (x 40-52), with its portal in the opening and the guard beside it.
+    fill(m, 50, 4, 35, 10, 9, 2, DARKWOOD)                                  # the castle gate
+    fill(m, 52, 4, 35, 6, 6, 1, VOID)
     for x in (2, 20, 38, 56, 74, 92):
         fb(m, x, 19, 2, LAMP_STREET)
     ev = Events(m)
@@ -5604,13 +5608,13 @@ def garden_port():
     ev.ev["#%d#" % south]["reqs0"] = [flag("G347")]
     ev.talk(106, 16, "CE000", [(None, [narrate("The road to the land-bridge. Tomorrow, at low tide."),
                                        step_back(-2.0, 0)]), ([flag("G347")], [])], trigger=5)
-    ev.talk(51, 34, SC["townguard"], [
+    ev.talk(51, 33, SC["townguard"], [
         (None, [say("Gate guard", "The castle is closed to wanderers. The Daidoji are hosting a dinner.")]),
         ([flag("G321"), flag("G346", False)], GS_GATE),
         ([flag("G346")], [say("Gate guard", "Up you go, Kakita-sama. Mind the generals: they bite."),
                           go("M211", 35, 6)])])                     # (tester 2026-11-11: the gate portal sits on the
                                                                     # 12-high wall top, unreachable - the guard lets you in)
-    garden = ev.portal(51, 36, "M211", 1, d=0)                              # the castle gate (after the chapter icon)
+    garden = ev.portal(55, 35, "M211", 1, d=0)                              # the castle gate (after the chapter icon)
     assert garden == 5                                                      # M211's way out returns here
     ev.ev["#%d#" % garden]["reqs0"] = [flag("G346")]
     ev.scene(6, 16, "G1243", [narrate(OBJ_CR2_GATE)], after=[flag("G321"), flag("G346", False)])  # (after event 5)
@@ -6630,8 +6634,10 @@ def kyuden_doji():
     shrine(m, 91, 20)                                                       # Amaterasu's shrine
     building(m, 101, 20, 8, 7, wall=WOOD)                                   # the rehearsal hall (disused)
     m.rect(0, 32, 110, 12, STONE, 12)                                       # the castle wall at the back
-    fill(m, 52, 13, 31, 10, 9, 2, DARKWOOD)                                 # the castle gate
-    fill(m, 54, 13, 31, 6, 6, 1, VOID)
+    # (user 2026-12-12: "no walkway to castle door") the gate stood on the 6 m wall top over its street-level
+    # portal; it is now in the wall face at street level, the portal (57, 31) in its opening.
+    fill(m, 52, 4, 31, 10, 9, 2, DARKWOOD)                                  # the castle gate
+    fill(m, 54, 4, 31, 6, 6, 1, VOID)
     for x in (2, 18, 34, 48, 60, 76, 100):
         fb(m, x, 18, 2, LAMP_STREET)
     ev = Events(m)
@@ -7203,7 +7209,11 @@ def hiruto_courtyard():
     m = MapSpec("M242", "Lord Hiruto's castle", 70, 40, base=SAND, y=3)
     m.rect(0, 0, 70, 4, STONEW, 3)
     m.rect(0, 34, 70, 6, STONE, 10)                                         # the keep wall at the back
-    building(m, 24, 26, 22, 8, two_storey=True)                             # the hall
+    hall_y = building(m, 24, 26, 22, 8, two_storey=True)                    # the hall
+    # (2026-12-12, user: "spread the portals out") a second doorway in the hall's front, in the shoji bay between
+    # the posts at x 27 and 30: the Phoenix chapter enters here, the Lion story by the main door (they had been
+    # stacked on one doorway)
+    fill(m, 28, hall_y + 2, 26, 2, 4, 1, VOID)
     building(m, 4, 24, 10, 6, wall=WOOD)                                    # the chapel
     building(m, 4, 12, 10, 6, wall=WOOD)                                    # the bathhouse
     building(m, 56, 12, 12, 6, wall=WOOD)                                   # the barracks
@@ -9125,7 +9135,7 @@ def phoenix_courtyard(ev):
     tower = DOOR_EV[("M242", "tower")] = ev.portal(18, 26, "M278", 1, d=0)
     ev.ev["#%d#" % tower]["reqs0"] = [PHX, flag("G600")]
     _dilate_event_trigger(ev, tower)
-    hall = ev.portal(35, 24, "M248", 1, d=0)
+    hall = ev.portal(29, 24, "M248", 1, d=0)                                # the hall's side doorway
     ev.ev["#%d#" % hall]["reqs0"] = [PHX, flag("G601")]
 
 
@@ -15145,8 +15155,10 @@ def valley_road_autumn():
     fill(m, 0, 4, 28, 124, 9, 6, STONE)                                     # the valley wall behind
     for x in range(6, 120, 14):
         m.rect(x, 4, 7, 5, SL_GROUND, 3)                                    # burned fields
-    for x, z in ((20, 22), (70, 23), (100, 22)):
-        fill(m, x, 4, z, 4, 2, 3, WOOD)                                     # shacks of sticks
+    # (2026-12-12, user: "that building, is it for ants?") the valley's three shacks at human scale - timber
+    # cottages like the Crab towns' houses; the east one sits clear of the path to Shiro Iuchi's north gate
+    for x in (16, 66, 102):
+        building(m, x, 21, 10, 6, wall=WOOD, wall_h=3)                      # the valley shacks
     ev = Events(m)
     ev.portal(122, 15, "M387", 3, d=3)                                      # event 1: east, the town
     ev.portal(96, 21, IUCHI["reception"], 1, d=0)                           # event 2: north, the gate of Shiro Iuchi
@@ -27969,7 +27981,25 @@ def make(i):
                 (None, AKURO_STUDENT),
                 ([flag("G1804")], [say("Yosai", "Half an answer is still more than I expected.")]),
             ], reqs=[flag("G1801")])
+    if ev is not None and i in HIDDEN_FINDS:
+        hidden_finds(i, ev)
     return m, ev
+
+
+# (user 2026-12-12: "spread out on various vendor shelves, various barrels, under some rocks, etc some helpful items
+# such as a heal item, etc. one or two weapons or armor per route") one-time "Check" finds tucked into the props the
+# player sees; spots and items chosen by _art/sources/environment3d/route-style/hidden_finds.py (flags G2400-G2499)
+_HF = os.path.join(HERE, "hidden_finds.json")
+HIDDEN_FINDS = json.load(open(_HF, encoding="utf-8")) if os.path.exists(_HF) else {}
+
+
+def hidden_finds(i, ev):
+    for f in HIDDEN_FINDS[i]:
+        where = f["where"]
+        ev.talk(f["x"], f["z"], "CE000", [
+            (None, [narrate("Something is tucked %s." % where)] + got(f["item"], f["label"], f["num"]) + [setf(f["flag"])]),
+            ([flag(f["flag"])], [narrate("Nothing else %s." % where.replace("a ", "the ", 1))]),
+        ], trigger=1)
 
 
 def rebuild_hoshi_teahouse(m, ev):

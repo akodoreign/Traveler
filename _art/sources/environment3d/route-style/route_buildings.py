@@ -73,10 +73,38 @@ THEMES = {
     "dragon": dict(stone=(60, 74, 104), wood=(44, 36, 32), plaster=(214, 198, 162), roof=(20, 82, 60),
                    paper=(226, 196, 132), floor=(104, 62, 44), accent=(196, 150, 48),
                    cloth=((24, 92, 64), (214, 172, 72)), mon="tomoe"),
+    # Lion (Akodo, Matsu, Hiruto): deep bronze kawara over warm sandstone, dark cedar, gold.
+    "lion": dict(stone=(112, 88, 60), wood=(52, 34, 22), plaster=(222, 196, 146), roof=(92, 54, 18),
+                 paper=(230, 196, 128), floor=(116, 70, 40), accent=(198, 146, 42),
+                 cloth=((150, 98, 22), (64, 34, 14)), mon="lion"),
     # Tamori's volcano: dark jade roofs, ember accents, basalt.
     "volcanic": dict(stone=(72, 48, 46), wood=(40, 28, 26), plaster=(204, 172, 132), roof=(26, 60, 48),
                      paper=(222, 186, 120), floor=(100, 56, 40), accent=(186, 70, 32),
                      cloth=((30, 70, 52), (206, 96, 42)), mon="tomoe"),
+    # homogenize_route.py clans.  Crane (Doji, Kakita, Daidoji): blue-black kawara, silver-grey stone, white plaster.
+    "crane": dict(stone=(78, 90, 112), wood=(40, 38, 46), plaster=(230, 228, 220), roof=(26, 50, 92),
+                  paper=(232, 222, 196), floor=(108, 70, 52), accent=(176, 186, 204),
+                  cloth=((30, 72, 136), (232, 234, 240)), mon="crane"),
+    # Phoenix (Isawa, Shiba, Kamatori): vermilion kawara, dark cedar, gold.
+    "phoenix": dict(stone=(104, 72, 60), wood=(48, 28, 22), plaster=(226, 196, 150), roof=(142, 42, 22),
+                    paper=(232, 196, 128), floor=(116, 64, 40), accent=(214, 158, 40),
+                    cloth=((168, 48, 18), (230, 182, 60)), mon="phoenix"),
+    # Mantis (Yoritomo, the Isle of Silk, Tortoise Island): deep green kawara, dark teak, gold.
+    "mantis": dict(stone=(66, 78, 68), wood=(46, 32, 22), plaster=(220, 200, 156), roof=(22, 84, 44),
+                   paper=(228, 200, 136), floor=(110, 70, 42), accent=(206, 162, 44),
+                   cloth=((26, 96, 50), (214, 176, 60)), mon="mantis"),
+    # Crab (Hida reference): navy kawara, granite, dark cedar, red lacquer.
+    "crab": dict(stone=(41, 61, 93), wood=(43, 34, 43), plaster=(215, 173, 116), roof=(17, 46, 93),
+                 paper=(226, 177, 106), floor=(107, 58, 43), accent=(155, 29, 43),
+                 cloth=((24, 62, 131), (159, 29, 47)), mon="crab"),
+    # Otosan Uchi (the Imperial city, the year 400): gold-bronze kawara, vermilion lacquer, cream plaster.
+    "imperial": dict(stone=(112, 98, 84), wood=(58, 30, 24), plaster=(232, 212, 168), roof=(96, 70, 26),
+                     paper=(234, 208, 148), floor=(118, 70, 44), accent=(176, 40, 30),
+                     cloth=((126, 24, 34), (226, 186, 72)), mon="chrysanthemum"),
+    # Ronin roads (Cakon, the eta quarters, river villages): weathered slate kawara, umber cedar, indigo cloth.
+    "ronin": dict(stone=(84, 80, 78), wood=(54, 38, 28), plaster=(210, 188, 150), roof=(46, 52, 72),
+                  paper=(226, 196, 140), floor=(108, 68, 44), accent=(150, 46, 36),
+                  cloth=((34, 50, 96), (220, 200, 160)), mon="wave"),
 }
 
 
@@ -128,6 +156,41 @@ def draw_mon(draw, kind, c, mark):
         draw.ellipse((cx - 40, cy - 40, cx + 40, cy + 40), fill=mark)
         draw.ellipse((cx - 22, cy - 50, cx + 50, cy + 28), fill=c)
         draw.line((cx - 40, cy + 46, cx + 40, cy + 46), fill=mark, width=8)
+    elif kind == "lion":                         # a sun-mane: a disc ringed by flame-like rays
+        for k in range(12):
+            a = k * 2 * pi / 12
+            draw.polygon([(cx + 24 * np.cos(a - .2), cy + 24 * np.sin(a - .2)),
+                          (cx + 46 * np.cos(a), cy + 46 * np.sin(a)),
+                          (cx + 24 * np.cos(a + .2), cy + 24 * np.sin(a + .2))], fill=mark)
+        draw.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), fill=mark)
+        draw.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), fill=c)
+    elif kind == "crane":                        # a crane in flight: body, two raised wings, a long neck
+        draw.ellipse((cx - 14, cy - 4, cx + 14, cy + 22), fill=mark)
+        draw.polygon([(cx - 8, cy + 2), (cx - 50, cy - 30), (cx - 38, cy + 4)], fill=mark)
+        draw.polygon([(cx + 8, cy + 2), (cx + 50, cy - 30), (cx + 38, cy + 4)], fill=mark)
+        draw.line((cx, cy, cx + 4, cy - 38), fill=mark, width=7)
+        draw.ellipse((cx - 3, cy - 46, cx + 11, cy - 32), fill=mark)
+    elif kind == "phoenix":                      # three rising flame feathers over a disc
+        for dx, h in ((-22, 34), (0, 48), (22, 34)):
+            draw.polygon([(cx + dx - 12, cy + 18), (cx + dx, cy + 18 - h - 10), (cx + dx + 12, cy + 18)], fill=mark)
+        draw.ellipse((cx - 24, cy + 6, cx + 24, cy + 36), fill=mark)
+    elif kind == "mantis":                       # two raised forelegs crossed over a triangular head
+        draw.line((cx - 40, cy + 30, cx + 18, cy - 36), fill=mark, width=10)
+        draw.line((cx + 40, cy + 30, cx - 18, cy - 36), fill=mark, width=10)
+        draw.polygon([(cx - 20, cy - 6), (cx + 20, cy - 6), (cx, cy + 26)], fill=mark)
+    elif kind == "crab":                         # a shell and two raised claws
+        draw.ellipse((cx - 30, cy - 8, cx + 30, cy + 32), fill=mark)
+        for s in (-1, 1):
+            draw.arc((cx + s * 26 - 20, cy - 48, cx + s * 26 + 20, cy - 8), 0, 360, fill=mark, width=9)
+    elif kind == "chrysanthemum":                # twelve rounded petals about a disc
+        for k in range(12):
+            a = k * 2 * pi / 12
+            draw.ellipse((cx + 34 * np.cos(a) - 12, cy + 34 * np.sin(a) - 12,
+                          cx + 34 * np.cos(a) + 12, cy + 34 * np.sin(a) + 12), fill=mark)
+        draw.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), fill=mark)
+    elif kind == "wave":                         # three nested river arcs
+        for r in (16, 30, 44):
+            draw.arc((cx - r, cy - r + 14, cx + r, cy + r + 14), 180, 360, fill=mark, width=8)
     else:                                        # three commas (mitsudomoe-like)
         for k in range(3):
             a = -pi / 2 + k * 2 * pi / 3
@@ -171,6 +234,23 @@ def hall_blocks(world, clusters):
         posts = [o for o in fills if o is not h and o["w"] == 1 and o["d"] == 1 and o["blk"] == gm.DARKWOOD
                  and h["x"] - 1 <= o["x"] <= h["x"] + h["w"] and h["z"] - 1 <= o["z"] <= h["z"] + h["d"]]
         out.append((h, posts))
+    return out
+
+
+def stray_caps(world, clusters):
+    """Ridge caps left floating: a one-voxel dark-wood or roof bar that no cluster claimed, resting on the top of a
+    cluster with no kawara (a stall roofed in dark-wood slabs).  The conversion stands a Comfy piece on that cluster,
+    lower than the voxel roof, so the cap hung in the air behind it (homogenize_route, Cakon's River Market)."""
+    plain = [c for c in clusters if not any(o["blk"] == gm.ROOF for o in c[5])]
+    tops = [o for c in plain for o in c[5] if o["t"] == "fill"]
+    claimed = {id(o) for c in clusters for o in c[5]}
+    out = []
+    for o in world.objs:
+        if (o["t"] != "fill" or id(o) in claimed or o["h"] != 1 or o["blk"] not in (gm.DARKWOOD, gm.ROOF)):
+            continue
+        if any(t["y"] + t["h"] == o["y"] and t["x"] - 2 <= o["x"] and o["x"] + o["w"] <= t["x"] + t["w"] + 2
+               and t["z"] <= o["z"] < t["z"] + t["d"] for t in tops):
+            out.append(o)
     return out
 
 
@@ -229,8 +309,9 @@ def build_town(mid):
     # (user 2026-12-12: the purple Comfy castle "looked like blurred shit") - in the castle districts the roofless
     # halls and keeps are built the Crab way too: stone plinth, plaster between dark posts, fitted kawara, and tiers
     # for a keep.  Keep floors, towers, stairs and rooms keep what they have.
-    yard = (name.startswith(("Shiro ", "Kyuden ")) and not re.search(r"\b\dF\b", name)
-            and not any(k in name.lower() for k in ("tower", "stair", "room")))
+    indoors = mid in getattr(gm, "INTERIORS", {}) or mid in getattr(gm, "ROOM_OFS", {})
+    yard = ((name.startswith(("Shiro ", "Kyuden ")) or "castle" in name.lower()) and not indoors
+            and not re.search(r"\b\dF\b", name) and not any(k in name.lower() for k in ("tower", "stair", "room")))
     # keep floors: the conversion stood a x5.8 Comfy pagoda inside the rooms; their walls are drawn instead (no roof)
     keep_floor = bool(re.search(r"\b\dF\b", name)) and name.startswith(("Shiro ", "Kyuden "))
     roofless = [c for c in clusters if c not in roofed] if (yard or keep_floor) else []
@@ -306,7 +387,11 @@ def build_town(mid):
         ground = (int(world.hgt[b - 1, min(cx, world.w - 1)]) + 1) * .5
         for x in (a * .5 + .75, (a + width) * .5 - .53):
             added.append([cloth, round(x, 3), round(ground + 2.72 + .022, 3), round(b * .5 - .32, 3), .85, 0., .062])
-    doors = find_facades(gm, world, catalog[mid]["event"])
+    try:
+        doors = find_facades(gm, world, catalog[mid]["event"])
+    except ValueError as e:                        # e.g. a doorway two portals claim: no fitted leaves, all else
+        print("  doors skipped:", e)               # unchanged (the voxel doorway stays open as before)
+        doors = []
     for door in doors:
         if door.get("event") is not None:
             door["swing"] = 47.0

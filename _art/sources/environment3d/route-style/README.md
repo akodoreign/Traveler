@@ -117,6 +117,64 @@ are in `receipts/town-*.json`.
   Before this, the Togashi crosses took the indigo rock colour. Dragon paving is warm dressed stone (142,130,114) and
   Dragon earth is warm loam (112,86,64) rather than grey.
 
+## Lion lands (`lion_route.py`)
+
+36 Lion-path maps had never had a native environment pass and drew raw engine voxels: Hiruto's castle town,
+castle, towers and rooms; Goroso's castle; Shiro Akodo with its dojos and halls; the Lion roads and the ford camp;
+and their shops and inns. The user asked for them to be remade and homogenized, including the castle gate and
+yard (2026-12-12).
+
+Each map goes through four steps:
+
+1. `voxel_to_parts.convert` with the clan set to `lion`.
+2. A check that every placed model exists. A missing model crashes the map, so each one is remapped to its
+   converted copy or dropped (`receipts/lion-missing-models.json`).
+3. `route_ground` with the Lion palette: golden plains turf, ochre roads and sandstone.
+4. `route_buildings` with the Lion theme: bronze kawara, dark cedar, gold and an original sun-mane mon.
+
+Castle gates get Hida's granite gatehouse recoloured in Lion sandstone (`scorp2_lion_gatehouse`). Castle yards are
+recognised by name; the interior registry (`INTERIORS`/`ROOM_OFS`) keeps halls and rooms from being roofed. Sculpted
+backdrop cliffs and their tree lines are never applied indoors.
+
+On M242, Lord Hiruto's hall had both the Lion and the Phoenix chapter portals stacked on one doorway. The user asked
+to spread them, so the hall now has a second doorway in its shoji bay (`gen_maps.py`, `.bw` recompiled, one event
+position patched). Both paths walked into the hall in the game.
+
+## The remaining raw-voxel maps (`homogenize_route.py`)
+
+The user asked for every map that was not yet homogenized to get the same treatment (2026-12-12).
+`homogenize_route.py --find` compares `data/map.json` with the index and writes `homogenize-candidates.json`
+(map, name, traveler path, region, why, action). 118 maps on the traveler paths, their towns, shops and inns were
+converted with the Lion recipe (convert, `fix_missing`, `route_ground`, `route_buildings`, gatehouses). Six regions
+are new:
+
+| Region | Maps | Roof | Accent | Mon |
+| --- | --- | --- | --- | --- |
+| Crane | Garden Under Shadow, Kyuden Doji, the Crane port and coast, Pleasant Eaves, the islets | blue-black | silver | crane in flight |
+| Phoenix | the shrine road, Shiro no Kamatori, Zumiki, Honored Treaty City, the coast temple town | vermilion | gold | flame feathers |
+| Mantis | the Isle of Silk, Tortoise Island, the Mantis council | deep green | gold | crossed forelegs |
+| Crab | Yasuki Yashiki, Hoshi-no-Ichi's ward inn | Hida navy | red lacquer | shell and claws |
+| Imperial | Otosan Uchi (the year 400), Shiro Izumida | gold-bronze | vermilion | chrysanthemum |
+| Ronin | Cakon, the eta village and quarter, Floating Flowers, the Wounded Lion, the Oracle's town | slate | vermilion | river arcs |
+
+Left alone: engine templates, the empty gen_maps stubs (Kyuden Hida floors, Kyuden Doji rooms and others whose
+content moved to the clan castles), the island towns Codex is rebuilding (M223, M225, M750-M752), the Isawa court
+(M653) and the battle backdrops (M8xx, lowest priority).
+
+- **Castle gates at street level.** On M228 and M210 the castle gate stood on the 6 m wall top with no way up, and
+  M210's armoury half covered it (user: "no walkway to castle door here and blocked by house"). `gen_maps.py` now
+  cuts both gates into the wall face at street level (M210's moved east), `homogenize_gates.py` recompiled only those
+  worlds and patched the changed event positions, and the test player walked both from the street into the castle.
+- **Gate approaches.** Cliff dressing skips 3.5 m either side of a portal and 7 m in front of it, and
+  `clear_gate_approaches` removes converter rocks and trees from every portal and gatehouse approach
+  (`rows/<MID>.gateclear.json`).
+- **Floating caps.** A ridge cap left over a dark-wood stall that the conversion replaced with a Comfy piece is not
+  drawn (`route_buildings.stray_caps`).
+- **M216 ridge.** The coast road's backdrop hill alternated heights every column and drew a comb; it is now a
+  rolling ridge (`.bw` recompiled).
+
+Receipts: `receipts/homogenize-*.json`, `receipts/homogenize-gates/` (gen_maps, map.json and `.bw` before-images).
+
 ## Rules for later passes
 
 1. Take colours from the regional palette and keep them deep and saturated. If a material reads grey or pastel in

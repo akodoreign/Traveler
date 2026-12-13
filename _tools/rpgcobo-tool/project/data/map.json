@@ -5312,6 +5312,101 @@
       }
     ],
     "event": {
+      "#97#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          100,
+          4,
+          23,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2461",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2461",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-97"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -14377,6 +14472,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#77#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          74,
+          4,
+          20,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2422",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2422",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-77"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -16944,6 +17134,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#84#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          44,
+          4,
+          48,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A174",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Scorpion Cloth Mask.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2440",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2440",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-84"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -30623,6 +30908,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#4#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          7,
+          2,
+          12,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked on the back of a shelf.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W112",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Aiguchi.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2439",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2439",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else on the back of the shelf.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-4"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -43770,6 +44150,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#76#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          47,
+          4,
+          13,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked between the sacks.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W105",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Oak Bo.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2455",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2455",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else between the sacks.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-76"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -93728,6 +94203,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#84#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          102,
+          4,
+          19,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2434",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2434",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-84"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -146498,6 +147068,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#82#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          47,
+          4,
+          23,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W110",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Clan Katana.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2408",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2408",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-82"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -156586,6 +157251,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#85#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          90,
+          4,
+          51,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked inside a barrel.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2402",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2402",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else inside the barrel.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-85"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -169574,6 +170334,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#5#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          20,
+          2,
+          10,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2445",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2445",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-5"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -227064,6 +227919,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#90#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          44,
+          4,
+          25,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2411",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2411",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-90"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -311161,7 +312111,7 @@
         "pos": [
           77,
           4,
-          38,
+          37,
           2
         ],
         "reqs0": null,
@@ -311468,9 +312418,9 @@
         },
         "name": "*portal-5",
         "pos": [
-          77,
-          13,
-          40,
+          81,
+          4,
+          39,
           0
         ],
         "remap": true,
@@ -335911,6 +336861,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#86#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          53,
+          4,
+          13,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2444",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2444",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-86"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -348581,6 +349626,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#503#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          101,
+          3,
+          17,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked inside a barrel.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I019",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Panacea.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2407",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2407",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else inside the barrel.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-503"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -378811,6 +379951,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#75#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          35,
+          4,
+          23,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2421",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2421",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-75"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -415557,6 +416792,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#82#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          54,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I019",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Panacea.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2446",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2446",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-82"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -433721,6 +435051,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#77#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          113,
+          4,
+          33,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2452",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2452",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-77"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -485985,7 +487410,7 @@
         ],
         "pos": [
           86,
-          5,
+          6,
           42,
           0
         ],
@@ -508863,6 +510288,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#78#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          38,
+          4,
+          23,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2418",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2418",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-78"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -513704,7 +515224,7 @@
         },
         "name": "*portal-23",
         "pos": [
-          61,
+          55,
           4,
           28,
           0
@@ -559641,6 +561161,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#85#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          53,
+          4,
+          13,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2449",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2449",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-85"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -565011,6 +566626,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#83#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          48,
+          4,
+          50,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2405",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2405",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-83"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -570066,6 +571776,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#91#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          70,
+          10,
+          48,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2437",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2437",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-91"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -596293,6 +598098,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#97#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          48,
+          4,
+          24,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked inside a barrel.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2459",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2459",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else inside the barrel.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-97"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -626407,6 +628307,101 @@
       }
     ],
     "event": {
+      "#115#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          110,
+          4,
+          27,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked in an old jar.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A172",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Hachimaki.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2456",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2456",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else in an old jar.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-115"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -648418,6 +650413,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#92#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          29,
+          2,
+          21,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked on the back of a shelf.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I019",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Panacea.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2454",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2454",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else on the back of the shelf.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-92"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -660920,6 +663010,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#85#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          107,
+          4,
+          24,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked between the sacks.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2450",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2450",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else between the sacks.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-85"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -668665,6 +670850,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#107#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          23,
+          10,
+          29,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I019",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Panacea.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2430",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2430",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-107"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -691646,6 +693926,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#82#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          42,
+          4,
+          21,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2442",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2442",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-82"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -722586,6 +724961,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#84#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          102,
+          4,
+          24,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2414",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2414",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-84"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -734300,6 +736770,101 @@
       "type": "tex"
     },
     "event": {
+      "#134#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          73,
+          4,
+          15,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked on the back of a shelf.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I019",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Panacea.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2438",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2438",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else on the back of the shelf.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-134"
+      },
       "#11#": {
         "col": 0,
         "flags": 1,
@@ -741085,6 +743650,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#89#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          52,
+          4,
+          25,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2427",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2427",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-89"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -743738,6 +746398,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#79#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          65,
+          4,
+          54,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2410",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2410",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-79"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -809619,6 +812374,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#4#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          7,
+          2,
+          12,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked on the back of a shelf.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A101",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Ashigaru Lamellar.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2424",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2424",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else on the back of the shelf.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-4"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -809744,6 +812594,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#92#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          40,
+          4,
+          27,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked between the sacks.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W115",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Ironwood Bo.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2416",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2416",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else between the sacks.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-92"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -822012,6 +824957,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#82#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          108,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I019",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Panacea.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2415",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2415",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-82"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -827283,6 +830323,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#85#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          28,
+          2,
+          15,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W114",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Rattan Yumi.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2447",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2447",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-85"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -868459,6 +871594,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#86#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          49,
+          4,
+          24,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2425",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2425",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-86"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -916671,6 +919901,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#82#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          108,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A111",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Shugenja's Haori.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2432",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2432",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-82"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -934511,6 +937836,101 @@
       }
     ],
     "event": {
+      "#119#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          54,
+          4,
+          36,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2433",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2433",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-119"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -954749,6 +958169,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#83#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          58,
+          3,
+          14,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A125",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Sailor's Oilskin.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2417",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2417",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-83"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -998485,6 +1002000,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#89#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          104,
+          4,
+          25,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2406",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2406",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-89"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1048699,6 +1052309,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#83#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          88,
+          4,
+          25,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2419",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2419",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-83"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1053587,6 +1057292,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#91#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          99,
+          4,
+          51,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2403",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2403",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-91"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1062792,6 +1066592,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#82#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          98,
+          4,
+          21,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2436",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2436",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-82"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -1065156,6 +1069051,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#105#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          56,
+          4,
+          11,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked between the sacks.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2458",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2458",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else between the sacks.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-105"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1090779,6 +1094769,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#115#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          129,
+          4,
+          30,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2451",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2451",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-115"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1211659,6 +1215744,101 @@
       }
     ],
     "event": {
+      "#90#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          147,
+          4,
+          26,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W113",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Iron-studded Tetsubo.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2400",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2400",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-90"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1283492,6 +1287672,101 @@
       }
     ],
     "event": {
+      "#119#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          115,
+          7,
+          29,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2443",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2443",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-119"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1291042,6 +1295317,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#81#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          83,
+          4,
+          25,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A173",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Crab Scout Light Armor.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2401",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2401",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-81"
+      },
       "#1#": {
         "col": 0,
         "flags": 1,
@@ -1293629,6 +1297999,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#85#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          40,
+          4,
+          13,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2429",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2429",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-85"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1310821,6 +1315286,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#83#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          41,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2428",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2428",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-83"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1324350,6 +1328910,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#86#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          40,
+          4,
+          13,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W161",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Shiba Naginata.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2431",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2431",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-86"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1331829,6 +1336484,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#78#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          52,
+          4,
+          10,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2435",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2435",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-78"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1334512,6 +1339262,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#88#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          47,
+          4,
+          48,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W111",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Lacquered Yari.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2423",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2423",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-88"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1339241,6 +1344086,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#86#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          108,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2441",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2441",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-86"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1422221,6 +1427161,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#501#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          119,
+          4,
+          26,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked inside a barrel.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I001",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Healing Herbs x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2457",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2457",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else inside the barrel.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-501"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1454298,6 +1459333,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#5#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          20,
+          2,
+          10,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I010",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2426",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2426",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-5"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1460699,6 +1465829,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#105#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          23,
+          10,
+          51,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A110",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Kabuto.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2409",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2409",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-105"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1472039,6 +1477264,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#5#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          20,
+          2,
+          10,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked behind a crate.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I011",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Strong Tonic.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2453",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2453",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else behind the crate.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-5"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1472196,6 +1477516,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#103#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          73,
+          10,
+          29,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked on the back of a shelf.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2413",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2413",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else on the back of the shelf.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-103"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1481444,6 +1486859,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#84#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          44,
+          4,
+          48,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2412",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2412",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-84"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1489362,6 +1494872,101 @@
       }
     ],
     "event": {
+      "#109#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          74,
+          2,
+          6,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked on the back of a shelf.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I018",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got an Antidote.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2460",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2460",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else on the back of the shelf.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-109"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1559391,6 +1564996,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#114#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          103,
+          4,
+          13,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked in an old jar.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I019",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Panacea.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2462",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2462",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else in an old jar.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-114"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1563238,6 +1568938,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#169#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          74,
+          4,
+          13,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked on the back of a shelf.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2420",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2420",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else on the back of the shelf.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-169"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1633816,7 +1639611,8 @@
   },
   "M000": {
     "bg": {
-      "type": "skybox"
+      "tex": "/resource/mapbg/title_harbour_dusk.webp",
+      "type": "tex"
     },
     "bgmid": "MU124",
     "camwork": {
@@ -1633894,19 +1639690,73 @@
                 "cmd": "cmd_cammot",
                 "easing": 1,
                 "hpb": [
-                  0,
-                  -10,
+                  -14,
+                  -9,
                   0
                 ],
                 "playtype": 1,
                 "pos": [
                   0.0,
-                  8.0,
+                  0.0,
+                  -40.0
+                ],
+                "time": 14000,
+                "type": 1,
+                "zoom": 0
+              },
+              {
+                "cmd": "cmd_cammot",
+                "easing": 3,
+                "hpb": [
+                  17,
+                  0,
+                  0
+                ],
+                "playtype": 2,
+                "pos": [
+                  0.0,
+                  0.0,
                   0.0
                 ],
-                "time": 5938,
-                "type": 2,
+                "time": 30000,
+                "type": 1,
                 "zoom": 0
+              },
+              {
+                "cmd": "cmd_cammot",
+                "easing": 3,
+                "hpb": [
+                  0,
+                  0,
+                  0
+                ],
+                "playtype": 2,
+                "pos": [
+                  -26.0,
+                  0.0,
+                  16.0
+                ],
+                "time": 26000,
+                "type": 1,
+                "zoom": 0
+              },
+              {
+                "cmd": "cmd_cammot",
+                "easing": 3,
+                "hpb": [
+                  0,
+                  4,
+                  0
+                ],
+                "playtype": 2,
+                "pos": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "time": 21000,
+                "type": 1,
+                "zoom": -10
               },
               {
                 "cmd": "cmd_compute",
@@ -1634343,27 +1640193,27 @@
       "#2000001#": {
         "col": 0,
         "flags": 1,
-        "fovy": 50,
+        "fovy": 40,
         "hpb": [
-          -26,
-          2,
+          12,
+          23,
           0
         ],
         "name": "*camera-1",
         "pos": [
-          88,
-          7,
-          63,
+          -16,
+          0,
+          204,
           2
         ],
         "type": "camera",
-        "viewport": 20.0,
-        "yoffs": 2.5
+        "viewport": 196.0,
+        "yoffs": 0.0
       }
     },
     "name": "タイトル画面マップ",
     "reverbid": "plain",
-    "rsetid": "rt_hd2d_field",
+    "rsetid": "rt_title_harbour_dusk",
     "size": [
       128,
       64,
@@ -1634580,6 +1640430,101 @@
       }
     ],
     "event": {
+      "#88#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          33,
+          4,
+          31,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "A155",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Unicorn Riding Armour.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2448",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2448",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-88"
+      },
       "#1#": {
         "back": false,
         "col": 0,
@@ -1637223,6 +1643168,101 @@
     "encntrate": 0.0,
     "encount": [],
     "event": {
+      "#91#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          96,
+          4,
+          48,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Something is tucked under a loose stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "op": 0,
+                "num": 2,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Rice Balls x2.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2404",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2404",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Nothing else under the loose stone.",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-91"
+      },
       "#1#": {
         "back": false,
         "col": 0,

@@ -75,9 +75,31 @@ REGION = {
     # Unicorn plains: golden steppe grass, pale dust roads.
     "unicorn": {"meadow": (92, 126, 44), "meadow_lit": (136, 150, 58), "earth": (138, 100, 58),
                 "path": (172, 128, 76), "rock": (146, 112, 74), "paving": (160, 140, 112)},
+    # Lion lands: golden plains turf, warm ochre roads, sandstone rock, honey paving.
+    "lion": {"meadow": (88, 122, 40), "meadow_lit": (160, 146, 52), "earth": (136, 96, 54),
+             "path": (176, 128, 70), "rock": (150, 108, 70), "paving": (164, 136, 98)},
     # Tamori's volcano: burnt umber ground, oxblood basalt.
     "volcanic": {"meadow": (84, 60, 40), "meadow_lit": (108, 74, 44), "earth": (92, 52, 40),
                  "path": (152, 90, 52), "rock": (84, 48, 48), "mud": (60, 40, 34), "paving": (120, 96, 88)},
+    # homogenize_route.py (user 2026-12-12: "look for non homogenized maps and do what we have been doing"):
+    # Crane coast: blue-green turf, silvered gravel, blue-grey granite, pale shore sand, cool dressed paving.
+    "crane": {"meadow": (52, 108, 62), "meadow_lit": (84, 136, 70), "earth": (116, 90, 70),
+              "path": (150, 144, 136), "rock": (84, 98, 126), "sand": (206, 186, 140), "paving": (146, 144, 150)},
+    # Phoenix: green turf going gold, red-ochre roads, rust sandstone, warm vermilion-grey paving.
+    "phoenix": {"meadow": (66, 110, 38), "meadow_lit": (152, 122, 42), "earth": (130, 76, 46),
+                "path": (172, 104, 58), "rock": (122, 72, 58), "paving": (156, 122, 102)},
+    # Mantis isles: deep tropical green, coral-sand roads, dark green-black basalt, bright shore sand.
+    "mantis": {"meadow": (40, 112, 50), "meadow_lit": (92, 148, 44), "earth": (116, 82, 52),
+               "path": (180, 150, 98), "rock": (70, 84, 74), "sand": (214, 188, 128), "paving": (148, 138, 110)},
+    # Crab (Yasuki, Hoshi-no-Ichi): Hida's turf, slate gravel, dark granite.
+    "crab": {"meadow": (67, 110, 42), "meadow_lit": (92, 132, 48), "earth": (104, 82, 62),
+             "path": (134, 141, 163), "rock": (60, 72, 100), "paving": (122, 128, 148)},
+    # Otosan Uchi and the year-400 houses: imperial gold-green lawns, honey roads, warm grey stone.
+    "imperial": {"meadow": (58, 108, 42), "meadow_lit": (112, 140, 50), "earth": (126, 88, 54),
+                 "path": (176, 138, 88), "rock": (116, 98, 90), "paving": (168, 146, 116)},
+    # Ronin roads (Cakon, the eta quarters, Floating Flowers, the Wounded Lion): river green, umber mud lanes.
+    "ronin": {"meadow": (58, 102, 44), "meadow_lit": (100, 124, 50), "earth": (110, 78, 54),
+              "path": (148, 112, 76), "rock": (92, 84, 80), "mud": (56, 76, 40), "paving": (136, 122, 108)},
 }
 FAMILY_COLOUR = {"paving": "paving", "stone": "paving", "grass": "meadow", "grass2": "meadow", "grass3": "meadow", "dirt": "earth", "road": "path",
                  "mud": "mud", "sand": "sand", "snow": "snow", "cliff": "rock", "bed": "bed", "shadow": "taint"}
@@ -228,9 +250,15 @@ def build_ground(mid):
     import re
     for h, posts in ([] if re.search(r"\b\dF\b", name) else rb.hall_blocks(world, clusters)):   # drawn by route_buildings
         skip.update(id(o) for o in [h, *posts])
+    skip.update(id(o) for o in rb.stray_caps(world, clusters))   # caps over a Comfy-replaced stall: not drawn
     sculpt, _boxes = backdrop_cliffs(world)
+    if mid in getattr(gm, "INTERIORS", {}) or mid in getattr(gm, "ROOM_OFS", {}):
+        sculpt = []                                    # indoors, thick walls are walls: no rock, no tree line
     skip.update(id(o) for o in sculpt)                 # drawn by sculpted_cliff instead
-    geom = v2p.ground_mesh(world, FamilyMats(), skip)
+    # walls meet the floor: tops are seated under every standing wall and step faces reach the real floor corners
+    # (wall_floor_audit.py); furniture and sculpted cliffs do not seat the ground
+    no_seat = {id(o) for o in sculpt} | {id(o) for _, _, fills in getattr(world, "furniture", []) for o in fills}
+    geom = v2p.ground_mesh(world, FamilyMats(), skip, seat_walls=True, no_seat=no_seat)
     families = [[v2p.tile_family(int(world.blk[z, x])) for x in range(world.blk.shape[1])]
                 for z in range(world.blk.shape[0])]
     if mid in MAP_COLOUR and "taint" in MAP_COLOUR[mid]:
@@ -573,12 +601,18 @@ def sculpted_cliff(o, pal, rng):
     return (np.asarray(quads, float), np.asarray(uvs, float), np.clip(np.asarray(cols, float), 0, 255), mats)
 
 
-CLIFF_TREES = {"scorpion": (("tortoise_prop_cedar", 1.0), ("castle_diorama_matsu", 1.0)),
+CLIFF_TREES = {"lion": (("castle_diorama_matsu", 1.0), ("castle_snow_pine", .9)),"scorpion": (("tortoise_prop_cedar", 1.0), ("castle_diorama_matsu", 1.0)),
                "kamen": (("tortoise_prop_cedar", .95), ("castle_diorama_matsu", .95)),
                "autumn": (("traveler_diorama_maple", 1.1), ("iuchi_diorama_autumn_maple", 1.0)),
                "dragon": (("castle_snow_pine_clear_root", 1.0), ("akodo_winter_pass_pine", 1.0)),
                "unicorn": (("iuchi_diorama_birch", 1.0), ("castle_diorama_matsu", .9)),
-               "volcanic": (("castle_diorama_matsu", .9),)}
+               "volcanic": (("castle_diorama_matsu", .9),),
+               "crane": (("castle_diorama_matsu", 1.0), ("shutai_ward_willow", .9)),
+               "phoenix": (("traveler_diorama_maple", 1.05), ("castle_diorama_matsu", 1.0)),
+               "mantis": (("tortoise_prop_cedar", 1.0), ("castle_diorama_matsu", .95)),
+               "crab": (("castle_diorama_matsu", 1.0), ("tortoise_prop_cedar", .95)),
+               "imperial": (("castle_diorama_matsu", 1.0), ("capital_cherry", .9)),
+               "ronin": (("shutai_ward_willow", .9), ("tortoise_prop_cedar", .95))}
 BUTTRESS = ("rokugan_cliff_fold_buttress", "lion_west_road_rock_folds", "rokugan_cliff_fold_buttress")
 
 
@@ -587,6 +621,11 @@ def cliff_dressing(boxes, region, events, rng):
     import env_io
     tone = "cool" if region == "dragon" else "warm"
     clear = [(e["pos"][0] * .5 + .25, e["pos"][2] * .5 + .25) for e in events.ev.values() if "pos" in e]
+    # (user 2026-12-12: "no walkway to castle door") nothing on a doorway's approach: 3.5 m either side of a portal
+    # and 7 m in front of it (doors face the low-z camera side)
+    doors = [(x, z) for (x, z), e in zip(clear, [e for e in events.ev.values() if "pos" in e])
+             if e.get("role") == "portal"]
+    on_approach = lambda x, z: any(abs(x - dx) < 3.5 and dz - 7. < z < dz + 1.5 for dx, dz in doors)
     out = []
     for o in boxes:
         x0, x1 = o["x"] * .5, (o["x"] + o["w"]) * .5
@@ -601,7 +640,7 @@ def cliff_dressing(boxes, region, events, rng):
             size = pos.max(0) - pos.min(0)
             s_ = float(np.clip(H * rng.uniform(.55, .95) / float(size[1]), .4, 1.8))
             z = z0 + float(size[2]) * s_ * .32
-            if all(abs(x - cx) > 2.2 or abs(z - cz) > 2.6 for cx, cz in clear):
+            if all(abs(x - cx) > 2.2 or abs(z - cz) > 2.6 for cx, cz in clear) and not on_approach(x, z):
                 out.append([name, round(x, 3), round(y0 - .08, 3), round(z, 3), round(s_, 3),
                             round(float(rng.uniform(-.4, .4)), 3)])
             x += rng.uniform(6.5, 11.)
@@ -611,8 +650,10 @@ def cliff_dressing(boxes, region, events, rng):
         while x < x1 - .8:
             model, s_ = trees[int(rng.integers(len(trees)))]
             z = z0 + min(1.6, (z1 - z0) * .5) + rng.uniform(0, max(.1, (z1 - z0) - 2.2))
-            out.append([model, round(x, 3), round(y1 - .05, 3), round(float(z), 3),
-                        round(s_ * float(rng.uniform(.8, 1.25)), 3), round(float(rng.uniform(0, 2 * pi)), 3)])
+            tree = [model, round(x, 3), round(y1 - .05, 3), round(float(z), 3),
+                    round(s_ * float(rng.uniform(.8, 1.25)), 3), round(float(rng.uniform(0, 2 * pi)), 3)]
+            if not on_approach(x, z):
+                out.append(tree)
             x += rng.uniform(2.6, 5.5)
     return out
 

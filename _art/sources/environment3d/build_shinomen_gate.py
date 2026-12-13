@@ -53,7 +53,9 @@ def gate_joinery():
 
 def forge_shell():
     room=Geometry()
-    for index in range(29):
+    # The boards run on under both side walls (x 1.94-2.39 and 14.80-15.25): 29 boards stopped 0.10 m short of
+    # the east wall, a dark slit along its foot (route-style/wall_floor_audit.py).
+    for index in range(30):
         x=2.30+index*.428
         middle=7.2+(index%6)*.31
         for z,limit in ((3.55,middle),(middle+.014,12.75)):

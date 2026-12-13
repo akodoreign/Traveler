@@ -29,3 +29,9 @@ The optional `prepare` command rebuilds resources from the live baseline before 
 
 The offline profile verified all 43 story and world pairs, 53 unchanged mesh references, and 42 texture dimensions and alpha planes. The geometry, event data, instance transforms, portcullis, water, light, and animation parameters stay in place. `material-review.jpg` shows the revised material swatches. Initial native daylight review approved Iuchi and the Soshi hall. The revised Shadowlands floor avoids pastel pink by deepening the plum and taint colors and adding seamless mottling. The ochre route material and all other textures match the previewed bundle. See `dried-material-review.jpg` for the two revised swatches.
 
+
+## Vivid pass (2026-12-12)
+
+`washout_audit.py` measures every index row: the area-weighted effective colour (texture mean x basecol x vertex colour) of each material, flagged grey, pastel or dull by HSV. The main cause was `ambient_buildings.py`, which stamped the raw ambientCG scans over clan textures. As a result, every castle's timber was the same grey-brown (89,79,70) and every plaster was grey-white. `build_clan_castles.py` skipped its clan colours for those finishes.
+
+`vivid_pass.py` stains 42 shared textures to deep targets: Doji blue, Akodo gold, Isawa indigo granite with vermilion timber, Kitsuki jade, Kaiu cedar and Crab slate, Cakon amber timber, slate setts and umber silt, Kamen amber and red lacquer, volcanic umber ash, Hiruma indigo slate and buff quarry stone. It keeps each scan's pattern about its median and refuses textures used outside their cleared maps. The previous bytes and the receipt are in `vivid-undo/`, and `vivid_pass.py undo` reverts the pass. Both builders call `vivid_pass.stain`, so a rerun keeps the colour. Kyuden Hida is unchanged because it is the reference. Before and after captures are in `_art/preview/vivid-pass/`.

@@ -10,6 +10,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from ambient_buildings import FINISHES, render_finish
+sys.path.insert(0, str(Path(__file__).resolve().parent / "color-audit"))
+from vivid_pass import stain  # noqa: E402
 from build_hoshi_stall import box
 from build_kaiu_kit import MATS, world_mesh
 from comfy_surface_pass import OUT as SCANS
@@ -21,11 +23,12 @@ HERE = Path(__file__).resolve().parent
 WATER = "cakon_river"
 THEMES = {
     "Kyuden Hida": ("hida", (27, 46, 66), (141, 54, 42), (102, 108, 110), (201, 189, 166)),
-    "Kyuden Doji": ("doji", (61, 98, 130), (209, 218, 216), (128, 131, 124), (222, 216, 193)),
-    "Shiro Akodo": ("akodo", (85, 66, 51), (187, 133, 51), (120, 118, 109), (209, 197, 169)),
-    "Kyuden Isawa": ("isawa", (96, 54, 41), (199, 112, 44), (117, 104, 92), (212, 194, 161)),
+    # stone deepened 2026-12-12 (color-audit/vivid_pass.py): the grey ishigaki read washed out in the game's haze
+    "Kyuden Doji": ("doji", (61, 98, 130), (209, 218, 216), (50, 74, 116), (222, 216, 193)),
+    "Shiro Akodo": ("akodo", (85, 66, 51), (187, 133, 51), (118, 82, 40), (209, 197, 169)),
+    "Kyuden Isawa": ("isawa", (96, 54, 41), (199, 112, 44), (40, 60, 108), (212, 194, 161)),
     "Kyuden Bayushi": ("bayushi", (40, 31, 41), (170, 53, 62), (112, 94, 101), (142, 105, 91)),
-    "Shiro Kitsuki": ("kitsuki", (49, 74, 59), (179, 149, 66), (108, 119, 111), (200, 190, 160)),
+    "Shiro Kitsuki": ("kitsuki", (49, 74, 59), (179, 149, 66), (40, 84, 62), (200, 190, 160)),
     "Shiro Iuchi": ("iuchi", (65, 54, 85), (172, 117, 153), (122, 115, 121), (203, 190, 174)),
     "Kyuden Togashi": ("togashi", (54, 71, 61), (172, 123, 56), (104, 115, 103), (185, 174, 144)),
 }
@@ -85,7 +88,7 @@ def material_files(theme):
         if material in FINISHES:
             key = f"castle_{slug}_{material}"
             file = key + ".png"
-            render_finish(material, (512, 512)).save(STAGE / "tex" / file)
+            stain(file, render_finish(material, (512, 512))).save(STAGE / "tex" / file)   # clan stain (vivid_pass)
             mats[key] = file, .87 if material in {"wood", "roof"} else .94
             continue
         source = Image.open(image).convert("RGB")
@@ -354,7 +357,10 @@ def interior_features(geom, gm, world, level, theme, put):
     # The audience dais stays in its original collision footprint.
     x,z=(38+ox)*.5,(49+oz)*.5
     for dx in (0.26,9.50):
-        box(geom,(x+dx,z+1.48,5.56),(.24,.24,1.15),style("wood"))
+        # The posts stand on the dais (its top is the voxel top under them); they used to start at 5.56 and
+        # hovered 4 cm over it (route-style/wall_floor_audit.py). The cap stays at 6.71.
+        foot=(int(world.hgt[int((z+1.6)/.5),int((x+dx+.12)/.5)])+1)*.5
+        box(geom,(x+dx,z+1.48,foot),(.24,.24,6.71-foot),style("wood"))
     box(geom,(x+.28,z+1.56,6.66),(9.48,.10,.13),style("wood"),1.35)
     for dx in (1.05,3.77,6.49):
         box(geom,(x+dx,z+1.62,5.73),(2.38,.10,.92),style("paper"),1.55)
@@ -388,6 +394,26 @@ def authored_small(mats):
         box(swords,(.28,z-.025,y-.012),(.021,.105,.075),"steel")
         box(swords,(.32,z+.003,y+.001),(.21,.056,.041),"wood")
     export("castle_sword_rest",swords,common)
+
+
+def seat_screens(gm,w,objs):
+    """Indoors, a wall or screen fill (1 m or taller) whose foot hovers exactly one empty voxel over the floor under
+    its whole footprint is drawn down to the floor. The visible shell only: collision keeps the stock fill (nobody fits
+    through half a metre). Case: the Hida hall's stage screen (M501) left a 0.5 m slit of floor under it."""
+    walls={gm.SHOJI,gm.PLASTER,gm.WOOD,gm.DARKWOOD,gm.STONE,gm.STONEW,gm.KAIU,gm.PLANK}
+    solid=[o for o in objs if o["t"]=="fill" and o["blk"]!=gm.VOID]
+    out=[]
+    for o in objs:
+        if o["t"]=="fill" and o["blk"] in walls and o["h"]>=2 and o["y"]>=2:
+            under=o["y"]-1
+            cells=[(z,x) for z in range(o["z"],o["z"]+o["d"]) for x in range(o["x"],o["x"]+o["w"])]
+            ground=all(0<=z<w.d and 0<=x<w.w and int(w.hgt[z,x])==under-1 for z,x in cells)
+            free=not any(s is not o and s["y"]<=under<s["y"]+s["h"] and s["x"]<o["x"]+o["w"] and o["x"]<s["x"]+s["w"]
+                         and s["z"]<o["z"]+o["d"] and o["z"]<s["z"]+s["d"] for s in solid)
+            if ground and free:
+                o=dict(o,y=under,h=o["h"]+1)
+        out.append(o)
+    return out
 
 
 def map_row(gm,w,ev,theme,layout,old_map):
@@ -477,6 +503,8 @@ def map_row(gm,w,ev,theme,layout,old_map):
                 gm.GRASS3:"cakon_river_grass",gm.DIRT:"cakon_silt",gm.SAND:style("gravel"),
                 gm.WATER:style("stone"),gm.ROAD:style("gravel")}
     shell.objs=[o for o in shell.objs if not (o["t"]=="blk" and (o["blk"]&31)==11)]
+    if inner:
+        shell.objs=seat_screens(gm,w,shell.objs)
     geom=world_mesh(gm,shell,tile_style)
     for k,mat in enumerate(roofmesh.materials):
         geom.quad(roofmesh.vertices[4*k:4*k+4],roofmesh.uvs[k],mat)

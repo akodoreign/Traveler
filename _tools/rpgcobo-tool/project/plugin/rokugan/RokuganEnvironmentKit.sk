@@ -27,6 +27,8 @@ class RokuganEnvironmentKit {
     leafDrift = null;
     portcullises = null;
     storyPlacements = null;
+    boats = null;
+    cameraRange = null;
 
     constructor(target, def) {
         stage = target;
@@ -132,6 +134,16 @@ class RokuganEnvironmentKit {
             if(row[0]=="quarry_tent_flap")
                 vegetation.append([obj,row[5],row[1],row[3],.083]);
         }
+        //  (2026-12-12, the title harbour M000) boats that ride the swell: [model,x,y,z,scale,yaw, bob m, roll rad,
+        //  period s, phase] - and with an 11th field [cx,cz,rx,rz,seconds,phase] the boat sails a slow ellipse
+        //  round (cx,cz), bow along its course (negative seconds: the other way round). Models' bows point +x.
+        //  row "camera": [near,far] - a wide vista's clip range (the camerawork default is 0.1-100 m).
+        boats = [];
+        foreach(row in def["boats"] || []){
+            local obj=add(row[0],row[1],row[2],row[3],row[4],row[5]);
+            boats.append([obj,row]);
+        }
+        cameraRange = def["camera"];
         foreach(seat in def["seats"] || []){
             local ref = ::getResource(environmentRoot .. seat.motion .. ".mot");
             patronSeats.append([seat.event,::getMotionData(ref),null]);
@@ -190,6 +202,21 @@ class RokuganEnvironmentKit {
         obj.rot.setHPB(yaw,0,0);
         stage.scn.addObject(obj);
         return obj;
+    }
+
+    function rideSwell(obj,row) {
+        local a=seconds*6.2832/row[8]+row[9];
+        local x=row[1], z=row[3], yaw=row[5];
+        if(length(row)>10){
+            local orbit=row[10];
+            local w=6.2832/orbit[4], t=seconds*w+orbit[5];
+            x=orbit[0]+orbit[2]*Math.cos(t);
+            z=orbit[1]+orbit[3]*Math.sin(t);
+            yaw+=Math.atan2(-orbit[3]*Math.cos(t)*w,-orbit[2]*Math.sin(t)*w);
+        }
+        obj.pos(x,row[2]+row[6]*Math.sin(a),z);
+        obj.rot.setHPB(yaw+.025*Math.sin(a*.53+1.0),row[7]*.5*Math.sin(a*.81+.4),row[7]*Math.sin(a+1.7));
+        obj.matdirty=true;
     }
 
     function syncDoors(ms) {
@@ -339,6 +366,11 @@ class RokuganEnvironmentKit {
             fish.pos(row[1]+Math.cos(a)*row[5],row[2]+.012*sway,row[3]+Math.sin(a)*row[6]);
             fish.rot.setHPB(a+.09*sway,0.,.025*sway);
             fish.matdirty=true;
+        }
+        foreach(pair in boats) rideSwell(pair[0],pair[1]);
+        if(cameraRange && stage["camwork"]){
+            stage.camwork.znear=cameraRange[0];
+            stage.camwork.zfar=cameraRange[1];
         }
         accumulator += dt;
         if(accumulator<38) return;

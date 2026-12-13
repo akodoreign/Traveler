@@ -332,8 +332,63 @@ def building_clusters(world):
     return out
 
 
-def ground_mesh(world, mats, skip_fills, smooth=.55):
-    """Cell tops (smoothed where neighbours differ by a step or less), cliff faces, remaining fills as boxes."""
+def seated_corners(world, top_draw, smooth, no_seat=()):
+    """Corner heights of every cell top, smoothed as ground_mesh smooths them, then seated under walls.
+
+    Smoothing averages a corner with neighbours up to a step away, so a floor dips by up to a quarter metre where it
+    meets a lower cell. A wall standing on that floor then hovers over the dip (a slit of light under its foot). Rule:
+    a wall (a solid fill column at least 1 m tall whose foot is at most a step above its cell, VOID carves removed)
+    seats every corner it touches; any cell within a step of that foot lifts the shared corner to the foot. All cells
+    sharing a corner agree on its height, so no crack opens between tops.
+    """
+    D, Wd = top_draw.shape
+    pad = np.pad(top_draw, 1, mode="edge")
+    C = np.empty((D, Wd, 4))
+    for z in range(D):
+        for x in range(Wd):
+            own = top_draw[z, x]
+            for k, (cz, cx) in enumerate(((0, 0), (0, 1), (1, 1), (1, 0))):
+                nb = pad[z + cz:z + cz + 2, x + cx:x + cx + 2].ravel()
+                near = nb[np.abs(nb - own) <= smooth]
+                C[z, x, k] = near.mean() if len(near) else own
+    ny = int(max(world.hgt.max(), max((o["y"] + o["h"] for o in world.objs if o["t"] == "fill"), default=0))) + 2
+    solid = np.zeros((D, Wd, ny), bool)
+    for carve in (False, True):
+        for o in world.objs:
+            if o["t"] != "fill" or id(o) in no_seat or (o["blk"] == gm.VOID) != carve:
+                continue
+            x0, z0, y0 = max(int(o["x"]), 0), max(int(o["z"]), 0), max(int(o["y"]), 0)
+            solid[z0:int(o["z"] + o["d"]), x0:int(o["x"] + o["w"]), y0:int(o["y"] + o["h"])] = not carve
+    seat = np.full((D + 1, Wd + 1), -np.inf)
+    for z, x in zip(*np.nonzero(solid.any(2))):
+        col = solid[z, x]
+        lo = int(np.argmax(col))
+        if not col[lo:lo + 2].all():
+            continue                                           # thinner than 1 m: trim, sill, beam
+        foot = lo * .5
+        if not -.01 <= foot - top_draw[z, x] <= smooth + .01:
+            continue                                           # a lintel or a raised piece, not standing here
+        seat[z:z + 2, x:x + 2] = np.maximum(seat[z:z + 2, x:x + 2], foot)
+    water = world.blk == gm.WATER                              # a pond bed never rises to a wall's foot
+    for z in range(D):
+        for x in range(Wd):
+            for k, (cz, cx) in enumerate(((0, 0), (0, 1), (1, 1), (1, 0))):
+                s_ = seat[z + cz, x + cx]
+                if s_ > C[z, x, k] and s_ - top_draw[z, x] <= smooth + .01 and not water[z, x]:
+                    C[z, x, k] = s_
+    return C
+
+
+# edge -> (own corner, neighbour's matching corner) for the four sides of a cell (corners 0..3 = x0z0, x1z0, x1z1, x0z1)
+EDGE_MATCH = {(-1, 0): ((0, 3), (1, 2)), (1, 0): ((2, 1), (3, 0)), (0, -1): ((3, 2), (0, 1)), (0, 1): ((1, 0), (2, 3))}
+
+
+def ground_mesh(world, mats, skip_fills, smooth=.55, seat_walls=False, no_seat=()):
+    """Cell tops (smoothed where neighbours differ by a step or less), cliff faces, remaining fills as boxes.
+
+    seat_walls: tops are seated under walls (seated_corners) and every face down to a neighbour reaches that
+    neighbour's actual corner heights, so walls and step faces meet the floor with no slit.
+    """
     g = Geometry()
     hgt = world.hgt.astype(float)
     top = (hgt + 1) * .5
@@ -351,6 +406,7 @@ def ground_mesh(world, mats, skip_fills, smooth=.55):
     hpad = np.pad(hedge, 1, mode="edge")
     bump = .09 * np.sin(xx * 1.7 + zz * .9) + .07 * np.cos(xx * .8 - zz * 1.9)
     bpad = np.pad(bump, 1, mode="edge")
+    seated = seated_corners(world, top_draw, smooth, no_seat) if seat_walls else None
     for z in range(D):
         for x in range(Wd):
             if world.blk[z, x] == 0 and hgt[z, x] <= 0:
@@ -388,6 +444,8 @@ def ground_mesh(world, mats, skip_fills, smooth=.55):
                 nb = pad[z + cz:z + cz + 2, x + cx:x + cx + 2].ravel()
                 near = nb[np.abs(nb - own) <= smooth]
                 corners.append(near.mean() if len(near) else own)
+            if seated is not None:
+                corners = [float(v) for v in seated[z, x]]
             x0, x1, z0, z1 = x * .5, x * .5 + .5, z * .5, z * .5 + .5
             pts = [(x0, z0, corners[0]), (x1, z0, corners[1]), (x1, z1, corners[2]), (x0, z1, corners[3])]
             fam = tile_family(int(world.blk[z, x]))
@@ -420,14 +478,25 @@ def ground_mesh(world, mats, skip_fills, smooth=.55):
             # faces down to lower neighbours (cliffs, walls, terraces)
             for dz, dx, edge in ((-1, 0, (0, 1)), (1, 0, (2, 3)), (0, -1, (3, 0)), (0, 1, (1, 2))):
                 nz, nx = z + dz, x + dx
-                lower = top_draw[nz, nx] if 0 <= nz < D and 0 <= nx < Wd else 0.
-                if own - lower <= smooth:
+                inside = 0 <= nz < D and 0 <= nx < Wd
+                lower = top_draw[nz, nx] if inside else 0.
+                la = lb = lower
+                if seated is not None:
+                    # reach the neighbour's real corners (smoothed or seated), never stop above them
+                    (_, na), (_, nb_) = EDGE_MATCH[(dz, dx)]
+                    if inside:
+                        la, lb = min(lower, seated[nz, nx, na]), min(lower, seated[nz, nx, nb_])
+                    a_, b_ = pts[edge[0]], pts[edge[1]]
+                    if own - lower <= smooth and a_[2] - la <= .01 and b_[2] - lb <= .01:
+                        continue
+                    la, lb = min(la, a_[2]), min(lb, b_[2])
+                elif own - lower <= smooth:
                     continue
                 a, b = pts[edge[0]], pts[edge[1]]
                 side = "cliff" if fam in ("grass", "grass2", "dirt", "sand", "snow", "road", "shadow", "mud") else fam
-                quad = [(a[0], a[1], lower), (b[0], b[1], lower), (b[0], b[1], b[2]), (a[0], a[1], a[2])]
+                quad = [(a[0], a[1], la), (b[0], b[1], lb), (b[0], b[1], b[2]), (a[0], a[1], a[2])]
                 along = abs(b[0] - a[0]) + abs(b[1] - a[1])
-                g.quad(quad, [(0, lower / 2), (along / 2, lower / 2), (along / 2, b[2] / 2), (0, a[2] / 2)],
+                g.quad(quad, [(0, la / 2), (along / 2, lb / 2), (along / 2, b[2] / 2), (0, a[2] / 2)],
                        mats(side))
     for o in world.objs:
         if o["t"] != "fill" or id(o) in skip_fills or o["blk"] == gm.VOID:
