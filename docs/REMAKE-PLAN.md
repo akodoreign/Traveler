@@ -117,6 +117,19 @@ level (`/Game/Dev/Maps/Dev_Field`, built by `tools/build_dev_field.py`):
 
 Not yet: level-to-level travel checked in-game, and the HD-2D look (that comes with real art).
 
+**Phase 5, in progress.** The battle rules, without visuals, with 6 tests (`Traveler.Battle.*`; 26 in all):
+
+- `UTravelerBattle`: rounds in speed order with this round's and next round's order exposed; defenders act first
+  next round. Enemy shields wear down on weakness hits and break (no actions, x1.5 damage) until the start of the
+  round after next. Void Points start at 1, +1 a round (not after boosting), cap 5, boost up to 3 (extra attack hits
+  or multiplied skill power). Damage, evasion, criticals and variance follow the formula in the class comment, all
+  seeded so battles repeat exactly.
+- Data: skill and enemy definitions; characters gain base stats, growth per level and learned skills; equipment gives
+  stat bonuses and weapons set the damage type.
+
+Not yet: items and fleeing in battle, status effects, the battle scene (3D stage, command menu, turn bar, effects),
+and experience and level-ups after battle.
+
 ## Working rules
 
 - Temporary output and exports go to `E:\TravelerUnreal` (not committed). Source, config, assets and docs go in this

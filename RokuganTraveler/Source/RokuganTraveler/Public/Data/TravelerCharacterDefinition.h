@@ -19,7 +19,19 @@ struct ROKUGANTRAVELER_API FTravelerPortraitSet
 	TMap<ETravelerEmotion, TSoftObjectPtr<UTexture2D>> ByEmotion;
 };
 
-/** A character who can join the party. Battle stats and level curves are added with the battle system. */
+class UTravelerSkillDefinition;
+
+/** A skill learned on reaching a level. */
+USTRUCT(BlueprintType)
+struct ROKUGANTRAVELER_API FTravelerLearnedSkill
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill", meta = (ClampMin = 1)) int32 Level = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill") TObjectPtr<UTravelerSkillDefinition> Skill;
+};
+
+/** A character who can join the party. */
 UCLASS(BlueprintType)
 class ROKUGANTRAVELER_API UTravelerCharacterDefinition : public UPrimaryDataAsset
 {
@@ -54,6 +66,23 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Progression", meta = (ClampMin = 1))
 	int32 MaxLevel = 99;
+
+	/** Stats at level 1, before equipment. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Battle")
+	FTravelerStats BaseStats;
+
+	/** Added for each level after the first. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Battle")
+	FTravelerStats GrowthPerLevel;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Battle")
+	TArray<FTravelerLearnedSkill> Skills;
+
+	/** Stats at Level before equipment: base plus growth for every level after the first. */
+	FTravelerStats StatsAtLevel(int32 Level) const;
+
+	/** The skills known at Level, in the order listed. */
+	TArray<UTravelerSkillDefinition*> SkillsAtLevel(int32 Level) const;
 
 	/** Equipment types this character can wear. Empty means every type. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Equipment")

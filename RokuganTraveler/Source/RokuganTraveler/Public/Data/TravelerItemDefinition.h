@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Battle/TravelerBattleTypes.h"
 #include "TravelerItemDefinition.generated.h"
 
 class UTexture2D;
@@ -55,6 +56,9 @@ enum class ETravelerEquipSlot : uint8
 	Count UMETA(Hidden),
 };
 
+/** The damage a weapon of this type deals (Sword for anything that isn't a weapon). */
+ROKUGANTRAVELER_API ETravelerDamageType TravelerDamageTypeFor(ETravelerEquipType Type);
+
 /** Where an equip type goes: Weapon, Head or Body, or Accessory1 for every accessory (see the accessory rule). */
 ROKUGANTRAVELER_API ETravelerEquipSlot TravelerBaseSlotFor(ETravelerEquipType Type);
 
@@ -93,6 +97,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Equipment", meta = (EditCondition = "Category == ETravelerItemCategory::Equipment"))
 	ETravelerEquipType EquipType = ETravelerEquipType::None;
+
+	/** Added to the wearer's stats. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Equipment", meta = (EditCondition = "Category == ETravelerItemCategory::Equipment"))
+	FTravelerStats Bonus;
 
 	/** The most of this item one inventory entry can hold: 1 for equipment, otherwise MaxStack. */
 	UFUNCTION(BlueprintPure, Category = "Item")

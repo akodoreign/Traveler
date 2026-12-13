@@ -36,6 +36,21 @@ ETravelerEquipSlot TravelerBaseSlotFor(ETravelerEquipType Type)
 	}
 }
 
+ETravelerDamageType TravelerDamageTypeFor(ETravelerEquipType Type)
+{
+	switch (Type)
+	{
+	case ETravelerEquipType::Tanto:   return ETravelerDamageType::Dagger;
+	case ETravelerEquipType::Yari:    return ETravelerDamageType::Spear;
+	case ETravelerEquipType::Axe:
+	case ETravelerEquipType::Tetsubo: return ETravelerDamageType::Club;
+	case ETravelerEquipType::Unarmed:
+	case ETravelerEquipType::Bo:      return ETravelerDamageType::Staff;
+	case ETravelerEquipType::Yumi:    return ETravelerDamageType::Bow;
+	default:                          return ETravelerDamageType::Sword;
+	}
+}
+
 int32 UTravelerItemDefinition::GetStackLimit() const
 {
 	return Category == ETravelerItemCategory::Equipment ? 1 : FMath::Max(1, MaxStack);
@@ -72,6 +87,35 @@ TSoftObjectPtr<UTexture2D> UTravelerCharacterDefinition::GetPortrait(ETravelerEm
 		}
 	}
 	return TSoftObjectPtr<UTexture2D>();
+}
+
+FTravelerStats UTravelerCharacterDefinition::StatsAtLevel(int32 Level) const
+{
+	FTravelerStats Stats = BaseStats;
+	const int32 Steps = FMath::Max(0, Level - 1);
+	Stats.MaxHP += GrowthPerLevel.MaxHP * Steps;
+	Stats.MaxMP += GrowthPerLevel.MaxMP * Steps;
+	Stats.Attack += GrowthPerLevel.Attack * Steps;
+	Stats.Defense += GrowthPerLevel.Defense * Steps;
+	Stats.Spirit += GrowthPerLevel.Spirit * Steps;
+	Stats.Resistance += GrowthPerLevel.Resistance * Steps;
+	Stats.Speed += GrowthPerLevel.Speed * Steps;
+	Stats.Evasion += GrowthPerLevel.Evasion * Steps;
+	Stats.Critical += GrowthPerLevel.Critical * Steps;
+	return Stats;
+}
+
+TArray<UTravelerSkillDefinition*> UTravelerCharacterDefinition::SkillsAtLevel(int32 Level) const
+{
+	TArray<UTravelerSkillDefinition*> Known;
+	for (const FTravelerLearnedSkill& Learned : Skills)
+	{
+		if (Learned.Skill && Learned.Level <= Level)
+		{
+			Known.Add(Learned.Skill);
+		}
+	}
+	return Known;
 }
 
 FPrimaryAssetId UTravelerCharacterDefinition::GetPrimaryAssetId() const
