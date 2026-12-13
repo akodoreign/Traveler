@@ -30,6 +30,9 @@ struct ROKUGANTRAVELER_API FTravelerMessageView
 
 	UPROPERTY(BlueprintReadOnly, Category = "Message")
 	bool bNarration = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Message")
+	bool bTitleCard = false;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTravelerMessageChanged);

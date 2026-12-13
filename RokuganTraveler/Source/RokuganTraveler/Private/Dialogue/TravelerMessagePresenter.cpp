@@ -84,6 +84,7 @@ void UTravelerMessagePresenter::HandleLine(const FTravelerDialogueLine& Line)
 	View = FTravelerMessageView();
 	View.Text = Line.Text.ToString();
 	View.Emotion = Line.Emotion;
+	View.bTitleCard = Line.bTitleCard;
 	View.bNarration = !Line.Speaker && Line.SpeakerName.IsEmpty();
 	View.SpeakerName = !Line.SpeakerName.IsEmpty() ? Line.SpeakerName : (Line.Speaker ? Line.Speaker->DisplayName : FText());
 	if (Line.Speaker)

@@ -1,10 +1,11 @@
 # Build the editor target and run the Traveler automation tests headless.
-# Usage: powershell -File tools/run_tests.ps1 [-Filter Traveler.Phase1] [-NoBuild] [-MaxParallel 2]
+# Usage: powershell -File tools/run_tests.ps1 [-Filter Traveler.Phase1] [-NoBuild] [-MaxParallel 2] [-NoUBA]
 # Exit code 0 only if the build succeeds and every test passes. The Unreal editor must be closed (Live Coding blocks builds).
 param(
     [string]$Filter = "Traveler",
     [switch]$NoBuild,
     [int]$MaxParallel = 0,
+    [switch]$NoUBA,
     [string]$Engine = "C:\Users\akodo\Epic Games\UE_5.9",
     [string]$LogDir = "E:\TravelerUnreal\testlogs"
 )
@@ -14,6 +15,7 @@ $project = Join-Path $PSScriptRoot "..\RokuganTraveler\RokuganTraveler.uproject"
 if (-not $NoBuild) {
     $buildArgs = @("RokuganTravelerEditor", "Win64", "Development", "-project=$project", "-waitmutex")
     if ($MaxParallel -gt 0) { $buildArgs += "-MaxParallelActions=$MaxParallel" }   # fewer compilers when memory is short
+    if ($NoUBA) { $buildArgs += "-NoUBA" }   # plain local executor; UBA's shared state can hang when other builds use it
     & "$Engine\Engine\Build\BatchFiles\Build.bat" @buildArgs
     if ($LASTEXITCODE -ne 0) { Write-Error "build failed ($LASTEXITCODE)"; exit 1 }
 }

@@ -2,6 +2,7 @@
 
 #include "Dialogue/TravelerMessagePresenter.h"
 #include "EnhancedInputComponent.h"
+#include "Engine/GameInstance.h"
 #include "EnhancedInputSubsystems.h"
 #include "Game/TravelerGameSubsystem.h"
 #include "InputAction.h"
@@ -38,11 +39,6 @@ namespace
 		}
 	}
 
-	UTravelerGameSubsystem* GameSubsystem(const APlayerController* Controller)
-	{
-		const UGameInstance* GameInstance = Controller ? Controller->GetGameInstance() : nullptr;
-		return GameInstance ? GameInstance->GetSubsystem<UTravelerGameSubsystem>() : nullptr;
-	}
 }
 
 ATravelerPlayerController::ATravelerPlayerController()
@@ -121,7 +117,7 @@ void ATravelerPlayerController::BeginPlay()
 		Input->AddMappingContext(FieldMapping, 0);
 	}
 
-	if (UTravelerGameSubsystem* Game = GameSubsystem(this))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this))
 	{
 		MessageWidget = CreateWidget<UTravelerMessageWidget>(this, UTravelerMessageWidget::StaticClass());
 		if (MessageWidget)
@@ -173,10 +169,22 @@ void ATravelerPlayerController::PlayerTick(float DeltaTime)
 void ATravelerPlayerController::TravelerAfter(float Seconds, const FString& Command)
 {
 #if !UE_BUILD_SHIPPING
+	// The timer lives on the game instance so a script keeps running across level changes; it runs on whichever
+	// player controller exists when it fires.
 	const FString Line = Command.Replace(TEXT("+"), TEXT(" "));
+	UGameInstance* GameInstance = GetGameInstance();
+	if (!GameInstance)
+	{
+		return;
+	}
 	FTimerHandle Handle;
-	GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, Line]() { ConsoleCommand(Line); }),
-		FMath::Max(Seconds, 0.01f), false);
+	GameInstance->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(GameInstance, [GameInstance, Line]()
+	{
+		if (APlayerController* Controller = GameInstance->GetFirstLocalPlayerController())
+		{
+			Controller->ConsoleCommand(Line);
+		}
+	}), FMath::Max(Seconds, 0.01f), false);
 #endif
 }
 
@@ -243,7 +251,7 @@ void ATravelerPlayerController::TravelerCursor(int32 Delta)
 		Battle->GetMenu()->MoveCursor(Delta);
 		return;
 	}
-	if (UTravelerGameSubsystem* Game = GameSubsystem(this); Game && Game->IsInConversation())
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this); Game && Game->IsInConversation())
 	{
 		Game->GetMessagePresenter()->MoveSelection(Delta);
 	}
@@ -266,7 +274,7 @@ void ATravelerPlayerController::TravelerReport()
 	const APawn* Traveler = GetPawn();
 	const ATravelerPlayerCharacter* Field = Cast<ATravelerPlayerCharacter>(Traveler);
 	const AActor* Target = Field ? Field->FindInteractTarget() : nullptr;
-	const UTravelerGameSubsystem* Game = GameSubsystem(this);
+	const UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	UE_LOG(LogTemp, Display, TEXT("TravelerReport: at %s facing %.0f; target %s; conversation %s; line \"%s\""),
 		Traveler ? *Traveler->GetActorLocation().ToCompactString() : TEXT("(no pawn)"),
 		Traveler ? Traveler->GetActorRotation().Yaw : 0.f,
@@ -278,7 +286,7 @@ void ATravelerPlayerController::TravelerReport()
 
 bool ATravelerPlayerController::InConversation() const
 {
-	const UTravelerGameSubsystem* Game = GameSubsystem(this);
+	const UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	const UTravelerBattleSubsystem* Battle = BattleSystem();
 	return (Game && Game->IsInConversation()) || (Battle && Battle->IsInBattle());
 }
@@ -331,7 +339,7 @@ void ATravelerPlayerController::OnConfirm(const FInputActionValue& Value)
 		}
 		return;
 	}
-	UTravelerGameSubsystem* Game = GameSubsystem(this);
+	UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	if (Game && Game->IsInConversation())
 	{
 		UTravelerMessagePresenter* Presenter = Game->GetMessagePresenter();
@@ -383,7 +391,7 @@ void ATravelerPlayerController::OnCursorUp(const FInputActionValue& Value)
 		Battle->GetMenu()->MoveCursor(-1);
 		return;
 	}
-	UTravelerGameSubsystem* Game = GameSubsystem(this);
+	UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	if (Game && Game->IsInConversation())
 	{
 		Game->GetMessagePresenter()->MoveSelection(-1);
@@ -397,7 +405,7 @@ void ATravelerPlayerController::OnCursorDown(const FInputActionValue& Value)
 		Battle->GetMenu()->MoveCursor(1);
 		return;
 	}
-	UTravelerGameSubsystem* Game = GameSubsystem(this);
+	UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	if (Game && Game->IsInConversation())
 	{
 		Game->GetMessagePresenter()->MoveSelection(1);

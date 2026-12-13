@@ -20,8 +20,9 @@ class ROKUGANTRAVELER_API ATravelerDoor : public AActor, public ITravelerInterac
 public:
 	ATravelerDoor();
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
-	TSoftObjectPtr<UWorld> TargetLevel;
+	/** The level to go to; empty means a spot in this level. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (AllowedClasses = "/Script/Engine.World"))
+	FSoftObjectPath TargetLevel;
 
 	/** The PlayerStartTag of the player start to arrive at. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")

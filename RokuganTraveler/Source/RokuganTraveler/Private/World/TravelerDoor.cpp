@@ -32,7 +32,7 @@ bool ATravelerDoor::Travel(APawn* Traveler)
 	}
 	if (!TargetLevel.IsNull())
 	{
-		UGameplayStatics::OpenLevelBySoftObjectPtr(this, TargetLevel, true, SpawnOption(TargetSpawn));
+		UGameplayStatics::OpenLevel(this, FName(*TargetLevel.GetLongPackageName()), true, SpawnOption(TargetSpawn));
 		return true;
 	}
 	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)

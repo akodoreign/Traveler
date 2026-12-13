@@ -84,6 +84,19 @@ void UTravelerMessageWidget::BuildTree()
 
 	ChoiceList = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("Choices"));
 	Column->AddChildToVerticalBox(ChoiceList)->SetPadding(FMargin(16.f, 10.f, 0.f, 0.f));
+
+	TitleText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("Title"));
+	FSlateFontInfo TitleFont = TitleText->GetFont();
+	TitleFont.Size = 34;
+	TitleText->SetFont(TitleFont);
+	TitleText->SetColorAndOpacity(FSlateColor(TextColor));
+	TitleText->SetJustification(ETextJustify::Center);
+	TitleText->SetShadowOffset(FVector2D(2.f, 2.f));
+	TitleText->SetShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.8f));
+	UCanvasPanelSlot* TitleSlot = Root->AddChildToCanvas(TitleText);
+	TitleSlot->SetAnchors(FAnchors(0.5f, 0.42f));
+	TitleSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+	TitleSlot->SetAutoSize(true);
 }
 
 void UTravelerMessageWidget::SetPresenter(UTravelerMessagePresenter* InPresenter)
@@ -111,11 +124,20 @@ void UTravelerMessageWidget::Refresh()
 	if (!Presenter || !Presenter->IsVisible())
 	{
 		Window->SetVisibility(ESlateVisibility::Collapsed);
+		TitleText->SetVisibility(ESlateVisibility::Collapsed);
 		return;
 	}
+	const FTravelerMessageView View = Presenter->GetView();
+	if (View.bTitleCard)
+	{
+		Window->SetVisibility(ESlateVisibility::Collapsed);
+		TitleText->SetVisibility(ESlateVisibility::HitTestInvisible);
+		TitleText->SetText(FText::FromString(Presenter->GetVisibleText()));
+		return;
+	}
+	TitleText->SetVisibility(ESlateVisibility::Collapsed);
 	Window->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 
-	const FTravelerMessageView View = Presenter->GetView();
 	NameText->SetText(View.SpeakerName);
 	NameText->SetVisibility(View.SpeakerName.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	BodyText->SetText(FText::FromString(Presenter->GetVisibleText()));

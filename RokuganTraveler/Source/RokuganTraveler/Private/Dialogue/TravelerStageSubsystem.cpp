@@ -17,11 +17,6 @@ const FName UTravelerStageSubsystem::PlayerTag(TEXT("Player"));
 
 namespace
 {
-	UTravelerGameSubsystem* GameSubsystem(const UWorld* World)
-	{
-		const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
-		return GameInstance ? GameInstance->GetSubsystem<UTravelerGameSubsystem>() : nullptr;
-	}
 
 	/** Seconds a walk may take before it's abandoned: twice the straight-line time, plus a second. */
 	float WalkTimeLimit(const AActor& Actor, const FVector& Destination)
@@ -45,7 +40,7 @@ TStatId UTravelerStageSubsystem::GetStatId() const
 void UTravelerStageSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
-	if (UTravelerGameSubsystem* Game = GameSubsystem(&InWorld))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(&InWorld))
 	{
 		Game->GetDialogueRunner()->OnLine.AddDynamic(this, &UTravelerStageSubsystem::HandleLine);
 		Game->GetDialogueRunner()->OnFinished.AddDynamic(this, &UTravelerStageSubsystem::HandleFinished);
@@ -54,7 +49,7 @@ void UTravelerStageSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 void UTravelerStageSubsystem::Deinitialize()
 {
-	if (UTravelerGameSubsystem* Game = GameSubsystem(GetWorld()))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld()))
 	{
 		Game->GetDialogueRunner()->OnLine.RemoveDynamic(this, &UTravelerStageSubsystem::HandleLine);
 		Game->GetDialogueRunner()->OnFinished.RemoveDynamic(this, &UTravelerStageSubsystem::HandleFinished);
@@ -211,7 +206,7 @@ void UTravelerStageSubsystem::Tick(float DeltaTime)
 
 void UTravelerStageSubsystem::ReleaseLine()
 {
-	if (UTravelerGameSubsystem* Game = GameSubsystem(GetWorld()))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld()))
 	{
 		Game->GetMessagePresenter()->SetHeld(false);
 	}
@@ -221,7 +216,7 @@ void UTravelerStageSubsystem::HandleLine(const FTravelerDialogueLine& Line)
 {
 	if (Play(Line.Cues))
 	{
-		if (UTravelerGameSubsystem* Game = GameSubsystem(GetWorld()))
+		if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld()))
 		{
 			Game->GetMessagePresenter()->SetHeld(true);
 		}

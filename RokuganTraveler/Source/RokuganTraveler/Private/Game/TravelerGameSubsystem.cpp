@@ -9,6 +9,13 @@ namespace
 	constexpr int32 UserIndex = 0;
 }
 
+UTravelerGameSubsystem* UTravelerGameSubsystem::Get(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
+	return GameInstance ? GameInstance->GetSubsystem<UTravelerGameSubsystem>() : nullptr;
+}
+
 void UTravelerGameSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);

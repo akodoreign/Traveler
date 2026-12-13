@@ -194,6 +194,10 @@ struct ROKUGANTRAVELER_API FTravelerDialogueLine
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Line", meta = (MultiLine = true))
 	FText Text;
 
+	/** Shown as a title card: large, centred, over the scene, with no window. The first line of Text is the title. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Line")
+	bool bTitleCard = false;
+
 	/** The line is skipped unless all of these hold. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Line")
 	TArray<FTravelerCondition> Conditions;

@@ -7,15 +7,6 @@
 #include "Engine/World.h"
 #include "Game/TravelerGameSubsystem.h"
 
-namespace
-{
-	UTravelerGameSubsystem* GameSubsystem(const UWorld* World)
-	{
-		const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
-		return GameInstance ? GameInstance->GetSubsystem<UTravelerGameSubsystem>() : nullptr;
-	}
-}
-
 bool UTravelerBattleSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
@@ -24,7 +15,7 @@ bool UTravelerBattleSubsystem::DoesSupportWorldType(const EWorldType::Type World
 void UTravelerBattleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
-	if (UTravelerGameSubsystem* Game = GameSubsystem(&InWorld))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(&InWorld))
 	{
 		Game->GetDialogueRunner()->OnBattle.AddDynamic(this, &UTravelerBattleSubsystem::HandleDialogueBattle);
 	}
@@ -32,7 +23,7 @@ void UTravelerBattleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 void UTravelerBattleSubsystem::Deinitialize()
 {
-	if (UTravelerGameSubsystem* Game = GameSubsystem(GetWorld()))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld()))
 	{
 		Game->GetDialogueRunner()->OnBattle.RemoveDynamic(this, &UTravelerBattleSubsystem::HandleDialogueBattle);
 	}
@@ -46,7 +37,7 @@ void UTravelerBattleSubsystem::HandleDialogueBattle(UTravelerEncounterDefinition
 	{
 		// Nothing to fight with: count it as won so the story can't stall.
 		bFromDialogue = false;
-		if (UTravelerGameSubsystem* Game = GameSubsystem(GetWorld()))
+		if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld()))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("A story battle couldn't start; continuing as if won"));
 			Game->GetDialogueRunner()->FinishBattle(true);
@@ -56,7 +47,7 @@ void UTravelerBattleSubsystem::HandleDialogueBattle(UTravelerEncounterDefinition
 
 bool UTravelerBattleSubsystem::StartBattle(UTravelerEncounterDefinition* Encounter)
 {
-	UTravelerGameSubsystem* Game = GameSubsystem(GetWorld());
+	UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld());
 	if (Battle || !Game || !Encounter || Encounter->Enemies.Num() == 0)
 	{
 		return false;
@@ -100,7 +91,7 @@ void UTravelerBattleSubsystem::CheckFinished()
 	}
 	bEnded = true;
 	bWon = Battle->GetState() == ETravelerBattleState::Won;
-	if (UTravelerGameSubsystem* Game = GameSubsystem(GetWorld()); Game && bWon)
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld()); Game && bWon)
 	{
 		Game->GetSession()->AddMoney(Battle->GetMoneyWon());
 		Game->GetSession()->AwardExperience(Battle->GetExperienceWon());
@@ -118,7 +109,7 @@ void UTravelerBattleSubsystem::Dismiss()
 	Battle = nullptr;
 	Menu = nullptr;
 	OnBattleEnded.Broadcast(bResult);
-	UTravelerGameSubsystem* Game = GameSubsystem(GetWorld());
+	UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld());
 	if (bFromDialogue && Game)
 	{
 		bFromDialogue = false;

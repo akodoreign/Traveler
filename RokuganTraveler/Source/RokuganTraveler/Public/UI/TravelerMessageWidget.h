@@ -53,6 +53,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<UVerticalBox> ChoiceList;
 
+	UPROPERTY()
+	TObjectPtr<UTextBlock> TitleText;
+
 	/** The portrait texture being shown, kept loaded. */
 	UPROPERTY()
 	TObjectPtr<UTexture2D> ShownPortrait;

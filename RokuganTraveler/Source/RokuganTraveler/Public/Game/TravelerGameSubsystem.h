@@ -38,6 +38,9 @@ class ROKUGANTRAVELER_API UTravelerGameSubsystem : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
+	/** The game subsystem of WorldContext's game instance, or null (no world, or not a game world). */
+	static UTravelerGameSubsystem* Get(const UObject* WorldContext);
+
 	UFUNCTION(BlueprintPure, Category = "Traveler")
 	UTravelerSession* GetSession() const { return Session; }
 

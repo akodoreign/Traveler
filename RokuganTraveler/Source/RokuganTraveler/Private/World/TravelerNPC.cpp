@@ -6,15 +6,6 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "World/TravelerPlaceholder.h"
 
-namespace
-{
-	UTravelerGameSubsystem* GameSubsystem(const AActor* Actor)
-	{
-		const UGameInstance* GameInstance = Actor ? Actor->GetGameInstance() : nullptr;
-		return GameInstance ? GameInstance->GetSubsystem<UTravelerGameSubsystem>() : nullptr;
-	}
-}
-
 ATravelerNPC::ATravelerNPC()
 {
 	GetCapsuleComponent()->InitCapsuleSize(34.f, 88.f);
@@ -30,7 +21,7 @@ void ATravelerNPC::BeginPlay()
 {
 	Super::BeginPlay();
 	TravelerPlaceholder::Refresh(this, PlaceholderBody, FLinearColor(0.9f, 0.45f, 0.1f));
-	if (UTravelerGameSubsystem* Game = GameSubsystem(this))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this))
 	{
 		Game->GetSession()->OnPartyChanged.AddDynamic(this, &ATravelerNPC::RefreshPresence);
 	}
@@ -39,7 +30,7 @@ void ATravelerNPC::BeginPlay()
 
 void ATravelerNPC::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (UTravelerGameSubsystem* Game = GameSubsystem(this))
+	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this))
 	{
 		Game->GetSession()->OnPartyChanged.RemoveDynamic(this, &ATravelerNPC::RefreshPresence);
 	}
@@ -48,7 +39,7 @@ void ATravelerNPC::EndPlay(const EEndPlayReason::Type Reason)
 
 void ATravelerNPC::RefreshPresence()
 {
-	const UTravelerGameSubsystem* Game = GameSubsystem(this);
+	const UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	const bool bHide = bHideWhileInParty && Character && Game && Game->GetSession()->IsInParty(Character);
 	SetActorHiddenInGame(bHide);
 	SetActorEnableCollision(!bHide);
@@ -61,7 +52,7 @@ bool ATravelerNPC::CanInteract_Implementation(APawn* User) const
 
 bool ATravelerNPC::Interact_Implementation(APawn* User)
 {
-	UTravelerGameSubsystem* Game = GameSubsystem(this);
+	UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	if (!Game || !CanInteract_Implementation(User) || !Game->StartConversation(Dialogue))
 	{
 		return false;

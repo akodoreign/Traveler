@@ -143,6 +143,23 @@ Not yet: level-to-level travel checked in-game, and the HD-2D look (that comes w
 
 Not yet: status effects, a 3D battle stage (needs art), and a game-over screen for lost field battles.
 
+**Phase 4, in progress (Natsuko's road, Chapter 1).**
+
+- Dialogue: S01 and S02 written new with the exposition pass, plus the new Lamplight scene
+  (`docs/dialogue/crab-ch1.md`; structure approved, new wording awaiting the user's look).
+- `tools/build_crab_ch1.py` builds the opening: the cast (Natsuko, Ryoichi, Sachiko, Tomoe) with stats, weapons and a
+  skill each; the goblin raid (raiders and the goblin in a straw hat, no fleeing); S01 and S02 as dialogue assets
+  with camera cuts, look-ats, party joins for the raid and a retry if it's lost; and greybox levels: the Kaiu Wall
+  watchtower at night (torch pools, moonlight) and Tomoe's lamplit office.
+- `ATravelerSceneTrigger` plays a scene on level start or on walking in, once (done flag), when its required flag is
+  set, and can move the story to another level. Title-card lines show over the scene.
+- Checked by a hands-free play-through: title card, the Wall dialogue, the raid fought with the three of them, the
+  aftermath, travel to the office, and S02 to the end.
+- Planned cinematics: `docs/cinematics.md`.
+
+Not yet: portraits and 3D characters (waiting on the user's assets), rain, Lamplight and the rest of the chapter
+(Hoshi-no-Ichi, the coast road, the egg caves), and a "play sequence" cue for cinematics.
+
 ## Working rules
 
 - Temporary output and exports go to `E:\TravelerUnreal` (not committed). Source, config, assets and docs go in this
