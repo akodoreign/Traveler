@@ -77,7 +77,8 @@ namespace TravelerCoreTests
 	};
 }
 
-using namespace TravelerCoreTests;
+namespace TravelerCoreTests
+{
 
 // ------------------------------------------------------------------------------------------------ flags and money
 
@@ -386,8 +387,6 @@ bool FTravelerNewGameTest::RunTest(const FString& Parameters)
 
 // ------------------------------------------------------------------------------------------------ saving
 
-namespace TravelerCoreTests
-{
 	/** A save run through the real serializer, as written to disk. */
 	UTravelerSaveGame* RoundTrip(FAutomationTestBase& Test, const UTravelerSession& Session)
 	{
@@ -396,7 +395,6 @@ namespace TravelerCoreTests
 		Test.TestTrue(TEXT("serialized bytes"), Bytes.Num() > 0);
 		return Cast<UTravelerSaveGame>(UGameplayStatics::LoadGameFromMemory(Bytes));
 	}
-}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTravelerSaveTest, "Traveler.Core.Save.RoundTrip", Flags)
 bool FTravelerSaveTest::RunTest(const FString& Parameters)
@@ -547,5 +545,7 @@ bool FTravelerSaveSlotTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("cleaned up"), UTravelerGameSubsystem::DoesSaveExist(Slot));
 	return true;
 }
+
+} // namespace TravelerCoreTests
 
 #endif

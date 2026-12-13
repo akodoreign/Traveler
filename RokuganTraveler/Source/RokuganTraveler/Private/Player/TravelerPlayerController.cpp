@@ -1,0 +1,206 @@
+#include "Player/TravelerPlayerController.h"
+
+#include "Dialogue/TravelerMessagePresenter.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Game/TravelerGameSubsystem.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "InputModifiers.h"
+#include "Player/TravelerPlayerCharacter.h"
+#include "UI/TravelerMessageWidget.h"
+
+namespace
+{
+	/** Maps Key to a 2D move action: Swizzle turns X input into Y (forward), Negate flips the direction. */
+	void MapMoveKey(UInputMappingContext* Context, UInputAction* Action, FKey Key, bool bSwizzle, bool bNegate)
+	{
+		FEnhancedActionKeyMapping& Mapping = Context->MapKey(Action, Key);
+		UObject* Outer = Context;
+		if (bSwizzle)
+		{
+			Mapping.Modifiers.Add(NewObject<UInputModifierSwizzleAxis>(Outer));
+		}
+		if (bNegate)
+		{
+			Mapping.Modifiers.Add(NewObject<UInputModifierNegate>(Outer));
+		}
+	}
+
+	UTravelerGameSubsystem* GameSubsystem(const APlayerController* Controller)
+	{
+		const UGameInstance* GameInstance = Controller ? Controller->GetGameInstance() : nullptr;
+		return GameInstance ? GameInstance->GetSubsystem<UTravelerGameSubsystem>() : nullptr;
+	}
+}
+
+ATravelerPlayerController::ATravelerPlayerController()
+{
+	BuildInput();
+}
+
+void ATravelerPlayerController::BuildInput()
+{
+	FieldMapping = CreateDefaultSubobject<UInputMappingContext>(TEXT("FieldMapping"));
+	MoveAction = CreateDefaultSubobject<UInputAction>(TEXT("Move"));
+	MoveAction->ValueType = EInputActionValueType::Axis2D;
+	ConfirmAction = CreateDefaultSubobject<UInputAction>(TEXT("Confirm"));
+	BackAction = CreateDefaultSubobject<UInputAction>(TEXT("Back"));
+	CursorUpAction = CreateDefaultSubobject<UInputAction>(TEXT("CursorUp"));
+	CursorDownAction = CreateDefaultSubobject<UInputAction>(TEXT("CursorDown"));
+}
+
+void ATravelerPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+	if (!IsLocalController())
+	{
+		return;
+	}
+
+	// Key mappings are added at runtime: modifier objects can't be default subobjects of a mapping's array.
+	FieldMapping->UnmapAll();
+	for (const FKey& Key : {EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right})
+	{
+		MapMoveKey(FieldMapping, MoveAction, Key, false, false);
+	}
+	for (const FKey& Key : {EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left})
+	{
+		MapMoveKey(FieldMapping, MoveAction, Key, false, true);
+	}
+	for (const FKey& Key : {EKeys::Up, EKeys::W, EKeys::Gamepad_DPad_Up})
+	{
+		MapMoveKey(FieldMapping, MoveAction, Key, true, false);
+	}
+	for (const FKey& Key : {EKeys::Down, EKeys::S, EKeys::Gamepad_DPad_Down})
+	{
+		MapMoveKey(FieldMapping, MoveAction, Key, true, true);
+	}
+	FieldMapping->MapKey(MoveAction, EKeys::Gamepad_Left2D);
+	for (const FKey& Key : {EKeys::Z, EKeys::Enter, EKeys::E, EKeys::Gamepad_FaceButton_Bottom})
+	{
+		FieldMapping->MapKey(ConfirmAction, Key);
+	}
+	for (const FKey& Key : {EKeys::X, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Right})
+	{
+		FieldMapping->MapKey(BackAction, Key);
+	}
+	for (const FKey& Key : {EKeys::Up, EKeys::W, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up})
+	{
+		FieldMapping->MapKey(CursorUpAction, Key);
+	}
+	for (const FKey& Key : {EKeys::Down, EKeys::S, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_LeftStick_Down})
+	{
+		FieldMapping->MapKey(CursorDownAction, Key);
+	}
+
+	if (UEnhancedInputLocalPlayerSubsystem* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		Input->AddMappingContext(FieldMapping, 0);
+	}
+
+	if (UTravelerGameSubsystem* Game = GameSubsystem(this))
+	{
+		MessageWidget = CreateWidget<UTravelerMessageWidget>(this, UTravelerMessageWidget::StaticClass());
+		if (MessageWidget)
+		{
+			MessageWidget->SetPresenter(Game->GetMessagePresenter());
+			MessageWidget->AddToViewport(10);
+		}
+	}
+}
+
+void ATravelerPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent);
+	if (!Input)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Traveler needs the Enhanced Input component (Project Settings > Input)"));
+		return;
+	}
+	Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ATravelerPlayerController::OnMove);
+	Input->BindAction(ConfirmAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnConfirm);
+	Input->BindAction(BackAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnBackPressed);
+	Input->BindAction(BackAction, ETriggerEvent::Completed, this, &ATravelerPlayerController::OnBackReleased);
+	Input->BindAction(CursorUpAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnCursorUp);
+	Input->BindAction(CursorDownAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnCursorDown);
+}
+
+bool ATravelerPlayerController::InConversation() const
+{
+	const UTravelerGameSubsystem* Game = GameSubsystem(this);
+	return Game && Game->IsInConversation();
+}
+
+void ATravelerPlayerController::OnMove(const FInputActionValue& Value)
+{
+	if (InConversation())
+	{
+		return;
+	}
+	if (ATravelerPlayerCharacter* Traveler = Cast<ATravelerPlayerCharacter>(GetPawn()))
+	{
+		Traveler->MoveInput(Value.Get<FVector2D>());
+	}
+}
+
+void ATravelerPlayerController::OnConfirm(const FInputActionValue& Value)
+{
+	UTravelerGameSubsystem* Game = GameSubsystem(this);
+	if (Game && Game->IsInConversation())
+	{
+		UTravelerMessagePresenter* Presenter = Game->GetMessagePresenter();
+		if (Presenter->GetChoices().Num() > 0)
+		{
+			Presenter->Confirm();
+		}
+		else
+		{
+			Presenter->Continue();
+		}
+		return;
+	}
+	if (ATravelerPlayerCharacter* Traveler = Cast<ATravelerPlayerCharacter>(GetPawn()))
+	{
+		Traveler->TryInteract();
+	}
+}
+
+void ATravelerPlayerController::OnBackPressed(const FInputActionValue& Value)
+{
+	if (InConversation())
+	{
+		return;
+	}
+	if (ACharacter* Traveler = Cast<ACharacter>(GetPawn()))
+	{
+		Traveler->Jump();
+	}
+}
+
+void ATravelerPlayerController::OnBackReleased(const FInputActionValue& Value)
+{
+	if (ACharacter* Traveler = Cast<ACharacter>(GetPawn()))
+	{
+		Traveler->StopJumping();
+	}
+}
+
+void ATravelerPlayerController::OnCursorUp(const FInputActionValue& Value)
+{
+	UTravelerGameSubsystem* Game = GameSubsystem(this);
+	if (Game && Game->IsInConversation())
+	{
+		Game->GetMessagePresenter()->MoveSelection(-1);
+	}
+}
+
+void ATravelerPlayerController::OnCursorDown(const FInputActionValue& Value)
+{
+	UTravelerGameSubsystem* Game = GameSubsystem(this);
+	if (Game && Game->IsInConversation())
+	{
+		Game->GetMessagePresenter()->MoveSelection(1);
+	}
+}

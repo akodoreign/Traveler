@@ -1,0 +1,126 @@
+"""Build /Game/Dev/Maps/Dev_Field: a small test level for the field systems (walking, camera, talking, doors).
+
+Run inside the editor (headless is fine):
+    UnrealEditor-Cmd.exe RokuganTraveler.uproject -run=pythonscript -script="D:/TravelerUnreal/tools/build_dev_field.py"
+
+Re-running replaces the level and its dev assets. Nothing here is game content: it exists to check systems.
+"""
+import unreal
+
+DEV = "/Game/Dev"
+MAP = DEV + "/Maps/Dev_Field"
+
+assets = unreal.AssetToolsHelpers.get_asset_tools()
+eal = unreal.EditorAssetLibrary
+actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+
+
+def fresh_asset(name, path, cls):
+    full = f"{path}/{name}"
+    if eal.does_asset_exist(full):
+        eal.delete_asset(full)
+    asset = assets.create_asset(name, path, cls, unreal.DataAssetFactory())
+    if asset is None:
+        raise RuntimeError(f"could not create {full}")
+    return asset
+
+
+def line(text, speaker=None, emotion=unreal.TravelerEmotion.NEUTRAL, name=None):
+    l = unreal.TravelerDialogueLine()
+    l.set_editor_property("text", text)
+    l.set_editor_property("emotion", emotion)
+    if speaker:
+        l.set_editor_property("speaker", speaker)
+    if name:
+        l.set_editor_property("speaker_name", name)
+    return l
+
+
+def choice(text, next_node):
+    c = unreal.TravelerDialogueChoice()
+    c.set_editor_property("text", text)
+    c.set_editor_property("next", next_node)
+    return c
+
+
+def node(node_id, lines, choices=(), next_node="None"):
+    n = unreal.TravelerDialogueNode()
+    n.set_editor_property("id", node_id)
+    n.set_editor_property("lines", list(lines))
+    n.set_editor_property("choices", list(choices))
+    n.set_editor_property("next", next_node)
+    return n
+
+
+def spawn(cls, location, rotation=(0, 0, 0), label=None):
+    actor = actors.spawn_actor_from_class(cls, unreal.Vector(*location), unreal.Rotator(*rotation))
+    if label:
+        actor.set_actor_label(label)
+    return actor
+
+
+def mesh_actor(mesh_path, location, scale, label, rotation=(0, 0, 0)):
+    actor = spawn(unreal.StaticMeshActor, location, rotation, label)
+    actor.static_mesh_component.set_static_mesh(unreal.load_asset(mesh_path))
+    actor.set_actor_scale3d(unreal.Vector(*scale))
+    return actor
+
+
+# -------------------------------------------------------------------------------------------- dev assets
+
+monk = fresh_asset("CHR_DevMonk", DEV + "/Characters", unreal.TravelerCharacterDefinition)
+monk.set_editor_property("display_name", "Wandering Monk")
+eal.save_loaded_asset(monk)
+
+talk = fresh_asset("DLG_DevMonk", DEV + "/Dialogue", unreal.TravelerDialogue)
+talk.set_editor_property("notes", "Dev test conversation; not game content.")
+talk.set_editor_property("start_node", "greet")
+talk.set_editor_property("nodes", [
+    node("greet", [
+        line("The road east is long, traveler. Rest a while?", monk, unreal.TravelerEmotion.HAPPY),
+        line("(The monk sets down his staff and waits.)"),
+    ], [choice("Ask about the road", "road"), choice("Ask his name", "name"), choice("Walk on", "None")]),
+    node("road", [line("Bandits watch the pass at dusk. Travel by day.", monk, unreal.TravelerEmotion.WORRIED)], next_node="bye"),
+    node("name", [line("A name is a heavy thing to carry. I set mine down years ago.", monk)], next_node="bye"),
+    node("bye", [line("Fortune walk with you.", monk, unreal.TravelerEmotion.HAPPY)]),
+])
+problems = talk.validate() if hasattr(talk, "validate") else []
+eal.save_loaded_asset(talk)
+
+# -------------------------------------------------------------------------------------------- level
+
+if eal.does_asset_exist(MAP):
+    eal.delete_asset(MAP)
+if not levels.new_level(MAP):
+    raise RuntimeError("could not create " + MAP)
+
+mesh_actor("/Engine/BasicShapes/Plane", (0, 0, 0), (40, 40, 1), "Ground")
+for i, (x, y, h) in enumerate([(600, -500, 2), (-400, 700, 3), (900, 600, 1), (-800, -700, 4)]):
+    mesh_actor("/Engine/BasicShapes/Cube", (x, y, h * 50), (2, 2, h), f"Block{i}")
+# A 0.5 m step and a 1 m ledge, to check the step-up rule (one should climb, one shouldn't).
+mesh_actor("/Engine/BasicShapes/Cube", (300, 400, 25), (3, 3, 0.5), "Step50cm")
+mesh_actor("/Engine/BasicShapes/Cube", (300, 800, 50), (3, 3, 1), "Ledge100cm")
+
+sun = spawn(unreal.DirectionalLight, (0, 0, 800), (-50, -30, 0), "Sun")
+sun.light_component.set_editor_property("atmosphere_sun_light", True)
+sky = spawn(unreal.SkyLight, (0, 0, 600), label="SkyLight")
+sky.light_component.set_editor_property("real_time_capture", True)
+spawn(unreal.SkyAtmosphere, (0, 0, 0), label="SkyAtmosphere")
+spawn(unreal.ExponentialHeightFog, (0, 0, 0), label="Fog")
+
+spawn(unreal.TravelerLevelSettings, (0, 0, 200), label="LevelSettings")
+spawn(unreal.PlayerStart, (-200, 0, 100), label="PlayerStart")
+east = spawn(unreal.PlayerStart, (1400, -1400, 100), (0, 180, 0), "PlayerStart_East")
+east.set_editor_property("player_start_tag", "East")
+
+npc = spawn(unreal.TravelerNPC, (200, 0, 100), (0, 180, 0), "Monk")
+npc.set_editor_property("dialogue", talk)
+npc.set_editor_property("character", monk)
+
+door = spawn(unreal.TravelerDoor, (-1500, 1500, 120), label="WarpToEast")
+door.set_editor_property("target_spawn", "East")
+mesh_actor("/Engine/BasicShapes/Cylinder", (-1500, 1500, 5), (2.4, 2.4, 0.1), "WarpPad")
+
+levels.save_current_level()
+unreal.log(f"Dev_Field built: {MAP}")

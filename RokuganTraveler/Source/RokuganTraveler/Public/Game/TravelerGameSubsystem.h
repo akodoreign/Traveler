@@ -6,6 +6,10 @@
 #include "Game/TravelerSession.h"
 #include "TravelerGameSubsystem.generated.h"
 
+class UTravelerDialogue;
+class UTravelerDialogueRunner;
+class UTravelerMessagePresenter;
+
 /** A save file. Version rises whenever FTravelerSessionSave changes in a way old saves need converting for. */
 UCLASS()
 class ROKUGANTRAVELER_API UTravelerSaveGame : public USaveGame
@@ -37,6 +41,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Traveler")
 	UTravelerSession* GetSession() const { return Session; }
 
+	/** Starts a conversation unless one is already running. */
+	UFUNCTION(BlueprintCallable, Category = "Traveler|Dialogue")
+	bool StartConversation(UTravelerDialogue* Dialogue);
+
+	UFUNCTION(BlueprintPure, Category = "Traveler|Dialogue")
+	bool IsInConversation() const;
+
+	UFUNCTION(BlueprintPure, Category = "Traveler|Dialogue")
+	UTravelerDialogueRunner* GetDialogueRunner() const { return DialogueRunner; }
+
+	UFUNCTION(BlueprintPure, Category = "Traveler|Dialogue")
+	UTravelerMessagePresenter* GetMessagePresenter() const { return MessagePresenter; }
+
 	UFUNCTION(BlueprintCallable, Category = "Traveler")
 	bool StartNewGame(const UTravelerNewGameDefinition* Definition, TArray<FString>& OutErrors);
 
@@ -59,4 +76,10 @@ public:
 private:
 	UPROPERTY()
 	TObjectPtr<UTravelerSession> Session;
+
+	UPROPERTY()
+	TObjectPtr<UTravelerDialogueRunner> DialogueRunner;
+
+	UPROPERTY()
+	TObjectPtr<UTravelerMessagePresenter> MessagePresenter;
 };

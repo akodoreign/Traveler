@@ -58,7 +58,8 @@ namespace TravelerMessageTests
 	}
 }
 
-using namespace TravelerMessageTests;
+namespace TravelerMessageTests
+{
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTravelerPortraitTest, "Traveler.Dialogue.Portraits", Flags)
 bool FTravelerPortraitTest::RunTest(const FString& Parameters)
@@ -194,5 +195,7 @@ bool FTravelerMessagePresenterTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("the old runner no longer drives the window"), P->IsVisible());
 	return true;
 }
+
+} // namespace TravelerMessageTests
 
 #endif

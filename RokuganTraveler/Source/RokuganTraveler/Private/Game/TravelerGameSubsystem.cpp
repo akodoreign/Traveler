@@ -1,5 +1,7 @@
 #include "Game/TravelerGameSubsystem.h"
 
+#include "Dialogue/TravelerDialogueRunner.h"
+#include "Dialogue/TravelerMessagePresenter.h"
 #include "Kismet/GameplayStatics.h"
 
 namespace
@@ -11,10 +13,24 @@ void UTravelerGameSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	Session = NewObject<UTravelerSession>(this);
+	DialogueRunner = NewObject<UTravelerDialogueRunner>(this);
+	MessagePresenter = NewObject<UTravelerMessagePresenter>(this);
+	MessagePresenter->Bind(DialogueRunner);
+}
+
+bool UTravelerGameSubsystem::StartConversation(UTravelerDialogue* Dialogue)
+{
+	return !IsInConversation() && DialogueRunner->Start(Dialogue, Session);
+}
+
+bool UTravelerGameSubsystem::IsInConversation() const
+{
+	return DialogueRunner->GetState() != ETravelerDialogueState::Idle;
 }
 
 bool UTravelerGameSubsystem::StartNewGame(const UTravelerNewGameDefinition* Definition, TArray<FString>& OutErrors)
 {
+	DialogueRunner->Stop();
 	return Session->StartNewGame(Definition, OutErrors);
 }
 
@@ -65,7 +81,13 @@ bool UTravelerGameSubsystem::LoadFromSlot(const FString& SlotName, TArray<FStrin
 		OutErrors.Add(FString::Printf(TEXT("Save slot %s doesn't exist"), *SlotName));
 		return false;
 	}
-	return ApplySave(Cast<UTravelerSaveGame>(UGameplayStatics::LoadGameFromSlot(SlotName, UserIndex)), *Session, OutErrors);
+	UTravelerSaveGame* Save = Cast<UTravelerSaveGame>(UGameplayStatics::LoadGameFromSlot(SlotName, UserIndex));
+	if (!ApplySave(Save, *Session, OutErrors))
+	{
+		return false;
+	}
+	DialogueRunner->Stop();
+	return true;
 }
 
 bool UTravelerGameSubsystem::DoesSaveExist(const FString& SlotName)

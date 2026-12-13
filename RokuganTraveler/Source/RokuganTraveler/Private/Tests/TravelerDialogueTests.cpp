@@ -84,7 +84,8 @@ namespace TravelerDialogueTests
 	}
 }
 
-using namespace TravelerDialogueTests;
+namespace TravelerDialogueTests
+{
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTravelerConditionTest, "Traveler.Dialogue.Conditions", Flags)
 bool FTravelerConditionTest::RunTest(const FString& Parameters)
@@ -385,5 +386,7 @@ bool FTravelerDialogueErrorsTest::RunTest(const FString& Parameters)
 		Problems.Num(), 11);
 	return true;
 }
+
+} // namespace TravelerDialogueTests
 
 #endif
