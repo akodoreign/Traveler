@@ -178,5 +178,5 @@ without a cut.
 2. Lamplight (4) and the rooftop chase (5): the inn and the town.
 3. The shaman's entrance (7) and the dawn (8): the egg caves and the cave mouth.
 
-What the system still needs for these: a "play sequence" staging cue (or node step) so dialogue can hand off to a
-Level Sequence and resume after it; skip support; and letterboxing.
+The `Sequence` staging cue now hands dialogue to a Level Sequence and resumes after it; confirm skips. The cold open
+(1) exists in greybox as `SEQ_ColdOpen_Wall`. Still to add: letterboxing.

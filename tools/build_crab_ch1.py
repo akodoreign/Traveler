@@ -212,6 +212,54 @@ raid = asset("ENC_GoblinRaid", ROOT + "/Foes", unreal.TravelerEncounterDefinitio
 props(raid, enemies=[raider, hat, raider], can_flee=False)
 save(raid)
 
+# -------------------------------------------------------------------------------------------- cinematics
+
+def crane_sequence(name, frames, start, end, fps=30):
+    """A Level Sequence with one spawned cine camera moving from start to end ((x, y, z), (pitch, yaw)).
+    Returns None (and logs why) if the Sequencer scripting API refuses, so the chapter still builds."""
+    try:
+        path = ROOT + "/Cinematics"
+        full = f"{path}/{name}"
+        if eal.does_asset_exist(full):
+            eal.delete_asset(full)
+            unreal.SystemLibrary.collect_garbage()
+        seq = assets.create_asset(name, path, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+        seq.set_display_rate(unreal.FrameRate(fps, 1))
+        seq.set_playback_start(0)
+        seq.set_playback_end(frames)
+        cam = seq.add_spawnable_from_class(unreal.CineCameraActor)
+        cut = seq.add_track(unreal.MovieSceneCameraCutTrack).add_section()
+        cut.set_range(0, frames)
+        binding_id = seq.get_binding_id(cam) if hasattr(seq, "get_binding_id") else seq.make_binding_id(cam, unreal.MovieSceneObjectBindingSpace.LOCAL)
+        cut.set_camera_binding_id(binding_id)
+        move = cam.add_track(unreal.MovieScene3DTransformTrack).add_section()
+        move.set_range(0, frames)
+        channels = move.get_all_channels()
+        # Channels: location x y z, rotation roll pitch yaw, scale x y z.
+        for frame, (loc, (pitch, yaw)) in ((0, start), (frames, end)):
+            values = [loc[0], loc[1], loc[2], 0.0, pitch, yaw]
+            for channel, value in zip(channels[:6], values):
+                channel.add_key(unreal.FrameNumber(frame), value)
+        eal.save_loaded_asset(seq)
+        return seq
+    except Exception as error:  # noqa: BLE001 - authoring must not stop the chapter build
+        unreal.log_error(f"Cinematic {name} not built: {error}")
+        return None
+
+
+H = 1200
+cold_open = crane_sequence("SEQ_ColdOpen_Wall", 240,
+                           ((-150, -1500, H + 150), (-4, 90)),     # low by a torch, looking along the walkway
+                           ((-1900, -2700, H + 1150), (-22, 55)))  # up and back: the Wall receding into the night
+
+
+def sequence_cue(seq):
+    c = unreal.TravelerStageCue()
+    props(c, type=Cue.SEQUENCE)
+    c.set_editor_property("sequence", seq)
+    return c
+
+
 # -------------------------------------------------------------------------------------------- dialogue
 
 J, L = unreal.TravelerEffectType.JOIN_PARTY, unreal.TravelerEffectType.LEAVE_PARTY
@@ -221,7 +269,7 @@ props(s01, notes="Crab Ch1 S01 (main M100). New script: docs/dialogue/crab-ch1.m
 s01.set_editor_property("nodes", [
     node("open", [
         line("The Kaiu Wall\n\nIt has never once been quiet for a whole night.", title=True,
-             cues=[cue(Cue.CAMERA, target="CamWall")]),
+             cues=[sequence_cue(cold_open)] if cold_open else [cue(Cue.CAMERA, target="CamWall")]),
         line("Hiruma! Company on the north stair!", sachiko,
              cues=[cue(Cue.CAMERA, target="CamTrio", duration=1.2, wait=True), cue(Cue.LOOK_AT, "Player", "Sachiko")]),
         line("Count?", natsuko),
@@ -282,8 +330,7 @@ save(new_game)
 # -------------------------------------------------------------------------------------------- the Wall (night)
 
 fresh_level(WALL_MAP)
-# The walkway runs along Y; the Shadowlands side is +X (dark), the Empire side -X. 50 m long, 6 m wide, 12 m up.
-H = 1200
+# The walkway runs along Y; the Shadowlands side is +X (dark), the Empire side -X. 50 m long, 6 m wide, 12 m up (H).
 box("Walkway", (0, 0, H - 50), (600, 5000, 100))
 box("WallBody", (0, 0, (H - 100) / 2), (900, 5000, H - 100))
 for side, x in (("Outer", 330), ("Inner", -330)):

@@ -15,6 +15,7 @@
 #include "TimerManager.h"
 #include "UI/TravelerMessageWidget.h"
 #include "UI/TravelerBattleWidget.h"
+#include "Dialogue/TravelerStageSubsystem.h"
 #include "Battle/TravelerBattleMenu.h"
 #include "Battle/TravelerBattleSubsystem.h"
 #include "Battle/TravelerBattleTypes.h"
@@ -342,6 +343,11 @@ void ATravelerPlayerController::OnConfirm(const FInputActionValue& Value)
 	UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(this);
 	if (Game && Game->IsInConversation())
 	{
+		// Confirm skips a cinematic first.
+		if (UTravelerStageSubsystem* Stage = GetWorld()->GetSubsystem<UTravelerStageSubsystem>(); Stage && Stage->SkipSequence())
+		{
+			return;
+		}
 		UTravelerMessagePresenter* Presenter = Game->GetMessagePresenter();
 		if (Presenter->GetChoices().Num() > 0)
 		{

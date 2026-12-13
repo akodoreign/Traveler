@@ -37,6 +37,12 @@ public:
 	/** Every cue still running, waiting or not. */
 	int32 GetRunningCueCount() const { return Tasks.Num(); }
 
+	/** Whether a cinematic is playing. */
+	bool IsPlayingSequence() const { return ActiveSequence != nullptr; }
+
+	/** Skips the cinematic playing, if any (it jumps to its end). True if one was skipped. */
+	bool SkipSequence();
+
 	/** The actor a cue means by Tag: the player for "Player", otherwise the first actor with that tag. */
 	AActor* FindStageActor(FName Tag) const;
 
@@ -60,4 +66,10 @@ private:
 
 	TArray<FTask> Tasks;
 	bool bCameraMoved = false;
+
+	UPROPERTY()
+	TObjectPtr<class ULevelSequencePlayer> ActiveSequence;
+
+	UFUNCTION()
+	void HandleSequenceFinished();
 };

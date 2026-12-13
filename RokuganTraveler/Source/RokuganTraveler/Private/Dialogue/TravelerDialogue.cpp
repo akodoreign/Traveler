@@ -148,6 +148,8 @@ FString FTravelerStageCue::Validate() const
 		return Actor.IsNone() || Target.IsNone() ? TEXT("cue without an actor or target") : FString();
 	case ETravelerCueType::Wait:
 		return Duration > 0.f ? FString() : TEXT("wait cue without a duration");
+	case ETravelerCueType::Sequence:
+		return Sequence.IsNull() ? TEXT("sequence cue without a sequence") : FString();
 	}
 	return FString();
 }

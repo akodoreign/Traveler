@@ -157,8 +157,12 @@ Not yet: status effects, a 3D battle stage (needs art), and a game-over screen f
   aftermath, travel to the office, and S02 to the end.
 - Planned cinematics: `docs/cinematics.md`.
 
+- Cinematics: a `Sequence` staging cue plays a Level Sequence (holding its last frame, or holding the line back when
+  it waits); confirm skips it. The first one, the cold open's crane along the Wall (`SEQ_ColdOpen_Wall`), is authored
+  by the chapter builder and plays under the title card.
+
 Not yet: portraits and 3D characters (waiting on the user's assets), rain, Lamplight and the rest of the chapter
-(Hoshi-no-Ichi, the coast road, the egg caves), and a "play sequence" cue for cinematics.
+(Hoshi-no-Ichi, the coast road, the egg caves).
 
 ## Working rules
 

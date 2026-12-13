@@ -6,6 +6,7 @@
 #include "TravelerDialogue.generated.h"
 
 class UAnimMontage;
+class ULevelSequence;
 class USoundBase;
 class UTravelerCharacterDefinition;
 class UTravelerItemDefinition;
@@ -132,6 +133,8 @@ enum class ETravelerCueType : uint8
 	Wait,
 	/** Play Sound. */
 	Sound,
+	/** Play the cinematic Sequence (a Level Sequence); confirm skips it. Usually with bWait. */
+	Sequence,
 };
 
 /**
@@ -160,6 +163,9 @@ struct ROKUGANTRAVELER_API FTravelerStageCue
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Type == ETravelerCueType::Sound", EditConditionHides))
 	TSoftObjectPtr<USoundBase> Sound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Type == ETravelerCueType::Sequence", EditConditionHides))
+	TSoftObjectPtr<ULevelSequence> Sequence;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (ClampMin = 0, EditCondition = "Type == ETravelerCueType::Camera || Type == ETravelerCueType::Wait", EditConditionHides))
 	float Duration = 0.f;

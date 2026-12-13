@@ -11,6 +11,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "LevelSequence.h"
+#include "LevelSequenceActor.h"
+#include "LevelSequencePlayer.h"
 #include "Sound/SoundBase.h"
 
 const FName UTravelerStageSubsystem::PlayerTag(TEXT("Player"));
@@ -131,6 +134,27 @@ bool UTravelerStageSubsystem::Play(const TArray<FTravelerStageCue>& Cues)
 			Task.TimeLeft = Cue.Duration;
 			bRuns = Cue.Duration > 0.f;
 			break;
+		case ETravelerCueType::Sequence:
+			if (ULevelSequence* Sequence = Cue.Sequence.LoadSynchronous())
+			{
+				ALevelSequenceActor* SequenceActor = nullptr;
+				FMovieSceneSequencePlaybackSettings Settings;
+				Settings.bDisableMovementInput = true;
+				Settings.bDisableLookAtInput = true;
+				Settings.bHideHud = false;
+				// Hold the last frame until the line moves on (confirm skips to here, then continues).
+				Settings.bPauseAtEnd = !Cue.bWait;
+				ActiveSequence = ULevelSequencePlayer::CreateLevelSequencePlayer(World, Sequence, Settings, SequenceActor);
+				if (ActiveSequence)
+				{
+					ActiveSequence->OnFinished.AddDynamic(this, &UTravelerStageSubsystem::HandleSequenceFinished);
+					ActiveSequence->Play();
+					// Runs until the sequence finishes or is skipped; the time limit is a safety net.
+					Task.TimeLeft = ActiveSequence->GetDuration().AsSeconds() + 1.f;
+					bRuns = true;
+				}
+			}
+			break;
 		case ETravelerCueType::Sound:
 			if (USoundBase* Sound = Cue.Sound.LoadSynchronous())
 			{
@@ -204,6 +228,33 @@ void UTravelerStageSubsystem::Tick(float DeltaTime)
 	}
 }
 
+void UTravelerStageSubsystem::HandleSequenceFinished()
+{
+	ActiveSequence = nullptr;
+	const bool bWasHolding = IsHoldingLine();
+	Tasks.RemoveAll([](const FTask& Task) { return Task.Type == ETravelerCueType::Sequence; });
+	if (bWasHolding && !IsHoldingLine())
+	{
+		ReleaseLine();
+	}
+}
+
+bool UTravelerStageSubsystem::SkipSequence()
+{
+	if (!ActiveSequence)
+	{
+		return false;
+	}
+	ULevelSequencePlayer* Player = ActiveSequence;
+	// Jumping to the end applies the sequence's final state; stopping fires OnFinished, which clears it.
+	Player->GoToEndAndStop();
+	if (ActiveSequence == Player)
+	{
+		HandleSequenceFinished();
+	}
+	return true;
+}
+
 void UTravelerStageSubsystem::ReleaseLine()
 {
 	if (UTravelerGameSubsystem* Game = UTravelerGameSubsystem::Get(GetWorld()))
@@ -225,6 +276,7 @@ void UTravelerStageSubsystem::HandleLine(const FTravelerDialogueLine& Line)
 
 void UTravelerStageSubsystem::HandleFinished(bool bCompleted)
 {
+	SkipSequence();
 	Tasks.Reset();
 	ReleaseLine();
 	if (bCameraMoved)
