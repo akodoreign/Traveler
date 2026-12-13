@@ -78,6 +78,38 @@ TArray<FString> FTravelerDatabase::GetRecordIds(const FString& Table) const
 	return Ids;
 }
 
+FString FTravelerDatabase::GetDataType(const FString& DataId)
+{
+	// RPGData.typemap (src/rpg/RPGSystem.sk).
+	static const TMap<TCHAR, FString> TypeMap = {
+		{TEXT('P'), TEXT("player")}, {TEXT('E'), TEXT("enemy")}, {TEXT('I'), TEXT("item")},
+		{TEXT('W'), TEXT("weapon")}, {TEXT('A'), TEXT("armor")}, {TEXT('J'), TEXT("job")},
+		{TEXT('K'), TEXT("cond")}, {TEXT('S'), TEXT("skill")}, {TEXT('Q'), TEXT("quest")},
+		{TEXT('M'), TEXT("map")}, {TEXT('X'), TEXT("macro")}, {TEXT('R'), TEXT("store")},
+		{TEXT('N'), TEXT("point")},
+	};
+	if (DataId.Len() != 4)
+	{
+		return FString();
+	}
+	// ASCII-only checks, as the original's `alnums.contains` / `nums.contains` (FChar::IsDigit would accept other scripts' digits).
+	auto IsAsciiDigit = [](TCHAR C) { return C >= TEXT('0') && C <= TEXT('9'); };
+	const TCHAR C1 = DataId[1];
+	const bool bAlnum = IsAsciiDigit(C1) || (C1 >= TEXT('a') && C1 <= TEXT('z'));
+	if (!bAlnum || !IsAsciiDigit(DataId[2]) || !IsAsciiDigit(DataId[3]))
+	{
+		return FString();
+	}
+	const FString* Type = TypeMap.Find(DataId[0]);
+	return Type ? *Type : FString();
+}
+
+const FTravelerValue* FTravelerDatabase::GetData(const FString& DataId) const
+{
+	const FString Type = GetDataType(DataId);
+	return Type.IsEmpty() ? nullptr : GetRecord(Type, DataId);
+}
+
 int32 FTravelerDatabase::GetRecordCount(const FString& Table) const
 {
 	const FTravelerValue* T = Tables.Find(Table);

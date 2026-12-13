@@ -69,10 +69,20 @@ passes). Refresh game data first with `python -E tools/sync_gamedata.py <main ch
   - Global variables (`G…`), with exact bool and int conversion on read and write.
   - System variables `MONEY` (including the original's "setting 0 is ignored" behaviour), `MAPID` and the stored
     system variables (`REMAPID`, `ENCOUNTER`, timers and so on).
-  - `NUM_E…` defeat counts.
-- Not yet: the inventory (items, weapons, armour, key items, storage) and `NUM_I…`, player stats (`AVELV`,
-  `MAXLV`), the random-number generator (`RND99`), input (`BTN_*`) and `G[i]` index access. Each of these reports
-  `NotPorted` instead of guessing a value.
+  - The inventory (`RPGState` item functions): bags chosen by id (key items by `itemtype == 1`), stacking with the
+    stacknum cap on merge only, separate objects for non-stacking copies, the `(n + 5) / 3 * 3` list sizing,
+    reduce rules (costumes can't be removed; equipped copies don't count), swap, and money points (`N000`).
+  - Players' status properties (jobs, equipment, lock bits, formation) from `player.json`, and the discover map
+    (`discover`, `countup`, `discover1`, `discoverPlayer`). `NUM_I…` and `NUM_E…` read from them.
+- Not yet: player stats (levels, experience, every score), ported with battle; `AVELV`/`MAXLV`; `RND99`; input
+  (`BTN_*`); `G[i]`-style index access; the cross-save shared state (`::sharedstat`); saving and loading. Each
+  unported variable reports `NotPorted` instead of guessing a value.
+- Decisions and findings:
+  - Item seeds come from Unreal's `FRandomStream`. The original seeds its generator from the clock, so exact
+    random sequences were never reproducible anyway.
+  - This engine ignores surplus call arguments (`discoverPlayer` calls the one-parameter `discover1` with two
+    arguments on every new game). So writing a `NUM_…` variable is a silent no-op, not an error.
+  - No record in version 175 has `MAXLV` above 1, so equipment upgrade levels are effectively unused.
 
 ## 4. Known hard problems
 

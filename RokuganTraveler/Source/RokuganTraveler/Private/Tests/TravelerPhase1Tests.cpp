@@ -258,15 +258,17 @@ bool FTravelerNewGameTest::RunTest(const FString& Parameters)
 	for (int32 I = 0; I < State.GetMembers().Num(); ++I)
 	{
 		const FString Expected = IniMembers.IsValidIndex(I) ? IniMembers[I].AsString() : FString();
-		TestEqual(*FString::Printf(TEXT("slot %d"), I), State.GetMembers()[I], Expected);
+		const TSharedPtr<FTravelerPlayer>& Member = State.GetMembers()[I];
+		TestEqual(*FString::Printf(TEXT("slot %d"), I), Member ? Member->DataId : FString(), Expected);
 		if (!Expected.IsEmpty())
 		{
-			TestTrue(TEXT("starting member is discovered"), State.IsPlayerDiscovered(Expected));
+			TestEqual(TEXT("starting member is discovered once"), State.GetDiscoverMap().Get(Expected, TEXT("num")), static_cast<int64>(1));
+			TestTrue(TEXT("member is the playermap object"), Member == State.GetPlayer(Expected));
 		}
 	}
 	TestEqual(TEXT("money = inimoney"), State.GetMoney(), Setting->Find(TEXT("inimoney"))->AsInt());
 	TestEqual(TEXT("map = inimap.mapid"), State.GetMapId(), Setting->Find(TEXT("inimap"))->Find(TEXT("mapid"))->AsString());
-	TestEqual(TEXT("player ids"), State.GetPlayerIds().Num(), Db->GetRecordCount(TEXT("player")));
+	TestEqual(TEXT("playermap has every player"), State.GetPlayerCount(), Db->GetRecordCount(TEXT("player")));
 	return true;
 }
 
@@ -418,14 +420,17 @@ bool FTravelerSystemVarsTest::RunTest(const FString& Parameters)
 	const FString ItemId = Db->GetRecordIds(TEXT("item"))[0];
 	TestEqual(TEXT("NUM_E reads"), static_cast<int32>(State.GetVar(TEXT("NUM_") + EnemyId, Got)), static_cast<int32>(ETravelerVarResult::Ok));
 	TestTrue(TEXT("no defeats yet"), Got.IsInt() && Got.AsInt() == 0);
-	State.AddEnemyDefeat(EnemyId);
-	State.AddEnemyDefeat(EnemyId);
+	State.CountUp(EnemyId, TEXT("defeat"));
+	State.CountUp(EnemyId, TEXT("defeat"));
 	State.GetVar(TEXT("NUM_") + EnemyId, Got);
 	TestTrue(TEXT("two defeats"), Got.AsInt() == 2);
 	TestEqual(TEXT("NUM_E unknown enemy"), static_cast<int32>(State.GetVar(TEXT("NUM_E99999"), Got)), static_cast<int32>(ETravelerVarResult::Undefined));
-	TestEqual(TEXT("NUM_I not ported yet"), static_cast<int32>(State.GetVar(TEXT("NUM_") + ItemId, Got)), static_cast<int32>(ETravelerVarResult::NotPorted));
+	TestEqual(TEXT("NUM_I reads"), static_cast<int32>(State.GetVar(TEXT("NUM_") + ItemId, Got)), static_cast<int32>(ETravelerVarResult::Ok));
+	TestTrue(TEXT("NUM_I counts owned items"), Got.IsInt() && Got.AsInt() == State.CountItems(ItemId, true));
 	TestEqual(TEXT("NUM_I unknown item"), static_cast<int32>(State.GetVar(TEXT("NUM_I99999"), Got)), static_cast<int32>(ETravelerVarResult::Undefined));
-	TestEqual(TEXT("NUM_ write is a script error in the original"), static_cast<int32>(State.SetVar(TEXT("NUM_") + EnemyId, Got)), static_cast<int32>(ETravelerVarResult::BadValue));
+	TestEqual(TEXT("NUM_ write is accepted and ignored"), static_cast<int32>(State.SetVar(TEXT("NUM_") + EnemyId, FTravelerValue::MakeInt(50))), static_cast<int32>(ETravelerVarResult::Ok));
+	State.GetVar(TEXT("NUM_") + EnemyId, Got);
+	TestTrue(TEXT("NUM_ write changed nothing"), Got.AsInt() == 2);
 	TestEqual(TEXT("unknown key"), static_cast<int32>(State.GetVar(TEXT("NOPE"), Got)), static_cast<int32>(ETravelerVarResult::Undefined));
 	return true;
 }

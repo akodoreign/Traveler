@@ -38,6 +38,15 @@ public:
 
 	static bool IsMetadataKey(const FString& Key) { return Key.StartsWith(TEXT("_")); }
 
+	/**
+	 * Port of RPGData.getDataType: the table a data id belongs to ("I010" -> "item"), or an empty string.
+	 * A data id is exactly 4 characters: a type letter, then 0-9/a-z, then two digits.
+	 */
+	static FString GetDataType(const FString& DataId);
+
+	/** Port of RPGData.getData (::rpgdata[id]): the record for any data id, or nullptr. */
+	const FTravelerValue* GetData(const FString& DataId) const;
+
 private:
 	TMap<FString, FTravelerValue> Tables;
 };

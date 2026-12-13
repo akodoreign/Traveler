@@ -145,18 +145,31 @@ ETravelerVarResult FTravelerGameState::WriteTyped(FTravelerValue::FTable& Store,
 
 // ---------------------------------------------------------------------------------------------- new game
 
-void FTravelerGameState::NewGame(const FTravelerDatabase& InDatabase)
+void FTravelerGameState::NewGame(const FTravelerDatabase& InDatabase, int32 RandomSeed)
 {
 	Database = &InDatabase;
+	Random.Initialize(RandomSeed);
 
 	GlobalVars.Reset();
 	SystemVars.Reset();
-	DiscoveredPlayers.Reset();
-	EnemyDefeats.Reset();
+	DiscoverMap.Reset();
 	Members.Reset();
-	PlayerIds = InDatabase.GetRecordIds(TEXT("player"));
 	Money = 0;
 	MapId.Reset();
+
+	// playermap: every player in player.json, set up from its data.
+	Players.Reset();
+	for (const FString& PlayerId : InDatabase.GetRecordIds(TEXT("player")))
+	{
+		Players.Add(PlayerId, FTravelerPlayer::Create(InDatabase, PlayerId));
+	}
+
+	// items = array(3) ... storage = array(3): three empty slots each.
+	for (FTravelerItemList* List : {&Items, &Weapons, &Armors, &KeyItems, &Storage})
+	{
+		List->Reset();
+		List->SetNum(3);
+	}
 
 	// gvar.json definitions (GlobalVarAccessor.makevar reads ::conf.gvar[key]).
 	GlobalDefs.Reset();
@@ -215,13 +228,14 @@ void FTravelerGameState::NewGame(const FTravelerDatabase& InDatabase)
 			{
 				continue; // `if( i in members)`
 			}
-			const FString Id = Ini[I].IsString() ? Ini[I].AsString() : FString();
-			// `members[i] = dataid && playermap[dataid]`: an id with no player record leaves the slot empty.
-			Members[I] = (!Id.IsEmpty() && PlayerIds.Contains(Id)) ? Id : FString();
-			if (!Id.IsEmpty())
+			if (!Ini[I].IsString())
 			{
-				DiscoveredPlayers.Add(Id);
+				continue; // a null slot in inimembers
 			}
+			const FString& Id = Ini[I].AsString();
+			// `members[i] = dataid && playermap[dataid]`: an id with no player record leaves the slot empty.
+			Members[I] = Players.FindRef(Id);
+			DiscoverPlayer(Id);
 		}
 	}
 	Money = (IniMoney && IniMoney->IsInt()) ? IniMoney->AsInt() : 0;
@@ -275,7 +289,13 @@ ETravelerVarResult FTravelerGameState::GetVar(const FString& Key, FTravelerValue
 		{
 			return ETravelerVarResult::NotPorted; // index access
 		}
-		return Database->GetRecord(TEXT("item"), Key.Mid(4)) ? ETravelerVarResult::NotPorted : ETravelerVarResult::Undefined;
+		const FString ItemId = Key.Mid(4);
+		if (!Database->GetRecord(TEXT("item"), ItemId))
+		{
+			return ETravelerVarResult::Undefined;
+		}
+		OutValue = FTravelerValue::MakeInt(CountItems(ItemId, true)); // countItems(dataid, true): equipped ones too
+		return ETravelerVarResult::Ok;
 	}
 	if (Database && Key.StartsWith(TEXT("NUM_E"), ESearchCase::CaseSensitive))
 	{
@@ -288,7 +308,7 @@ ETravelerVarResult FTravelerGameState::GetVar(const FString& Key, FTravelerValue
 		{
 			return ETravelerVarResult::Undefined;
 		}
-		OutValue = FTravelerValue::MakeInt(GetEnemyDefeats(EnemyId)); // `v["defeat"] || 0`
+		OutValue = FTravelerValue::MakeInt(DiscoverMap.Get(EnemyId, TEXT("defeat"))); // `discovermap[id]["defeat"] || 0`
 		return ETravelerVarResult::Ok;
 	}
 	return ETravelerVarResult::Undefined;
@@ -328,14 +348,335 @@ ETravelerVarResult FTravelerGameState::SetVar(const FString& Key, const FTravele
 	}
 	if (Key.StartsWith(TEXT("NUM_I"), ESearchCase::CaseSensitive) || Key.StartsWith(TEXT("NUM_E"), ESearchCase::CaseSensitive))
 	{
-		// The query getfunc takes one parameter; the original's write call passes two and raises a script error.
-		return ETravelerVarResult::BadValue;
+		// The query getfunc takes one parameter and the write call passes two. This engine ignores surplus arguments
+		// (RPGState.discoverPlayer calls the one-parameter discover1 with two on every new game), so the write is a
+		// no-op for a valid id. An invalid id has no accessor: undefined.
+		const FString DataId = Key.Mid(4);
+		const TCHAR* Table = Key[4] == TEXT('I') ? TEXT("item") : TEXT("enemy");
+		if (Key.Len() == 5)
+		{
+			return ETravelerVarResult::NotPorted; // NUM_I / NUM_E index access
+		}
+		return (Database && Database->GetRecord(Table, DataId)) ? ETravelerVarResult::Ok : ETravelerVarResult::Undefined;
 	}
 	return ETravelerVarResult::Undefined;
 }
 
-int32 FTravelerGameState::GetEnemyDefeats(const FString& EnemyId) const
+// ---------------------------------------------------------------------------------------------- inventory
+
+ETravelerItemList FTravelerGameState::ItemListOf(const FString& ItemId) const
 {
-	const int32* N = EnemyDefeats.Find(EnemyId);
-	return N ? *N : 0;
+	if (ItemId.IsEmpty())
+	{
+		return ETravelerItemList::None;
+	}
+	switch (ItemId[0])
+	{
+	case TEXT('I'):
+	{
+		// ::conf.item[itemid]["itemtype"]==1 ? keyitems : items
+		const FTravelerValue* Data = Database ? Database->GetRecord(TEXT("item"), ItemId) : nullptr;
+		const FTravelerValue* Type = Data ? Data->Find(TEXT("itemtype")) : nullptr;
+		const bool bKey = Type && Type->IsNumber() && Type->AsNumber() == 1.0;
+		return bKey ? ETravelerItemList::KeyItems : ETravelerItemList::Items;
+	}
+	case TEXT('W'):
+		return ETravelerItemList::Weapons;
+	case TEXT('A'):
+		return ETravelerItemList::Armors;
+	default:
+		return ETravelerItemList::None;
+	}
+}
+
+const FTravelerItemList& FTravelerGameState::GetList(ETravelerItemList List) const
+{
+	static const FTravelerItemList Empty;
+	switch (List)
+	{
+	case ETravelerItemList::Items:
+		return Items;
+	case ETravelerItemList::KeyItems:
+		return KeyItems;
+	case ETravelerItemList::Weapons:
+		return Weapons;
+	case ETravelerItemList::Armors:
+		return Armors;
+	case ETravelerItemList::Storage:
+		return Storage;
+	default:
+		return Empty;
+	}
+}
+
+FTravelerItemList* FTravelerGameState::MutableList(ETravelerItemList List)
+{
+	return List == ETravelerItemList::None ? nullptr : const_cast<FTravelerItemList*>(&GetList(List));
+}
+
+namespace
+{
+	/** _countItems: the sum of num over the list's items with this id. */
+	int64 CountIn(const FTravelerItemList& List, const FString& ItemId)
+	{
+		int64 N = 0;
+		for (const TSharedPtr<FTravelerItem>& Item : List)
+		{
+			if (Item && Item->DataId == ItemId)
+			{
+				N += Item->Num;
+			}
+		}
+		return N;
+	}
+}
+
+int64 FTravelerGameState::CountItems(const FString& ItemId, bool bCountEquipped) const
+{
+	int64 N = CountIn(GetList(ItemListOf(ItemId)), ItemId);
+	if (bCountEquipped)
+	{
+		for (const TSharedPtr<FTravelerPlayer>& Member : Members)
+		{
+			if (Member)
+			{
+				N += CountIn(Member->Equips, ItemId);
+			}
+		}
+	}
+	return N;
+}
+
+void FTravelerGameState::ResizeItemList(FTravelerItemList& List)
+{
+	// while( length( list) && !list.last()) list.pop(); list.resize( (length( list)+5)/3*3);
+	while (List.Num() > 0 && !List.Last())
+	{
+		List.Pop(EAllowShrinking::No);
+	}
+	List.SetNum((List.Num() + 5) / 3 * 3);
+}
+
+FTravelerValue FTravelerGameState::StackNum(const FString& ItemId) const
+{
+	const FTravelerValue* Data = Database ? Database->GetData(ItemId) : nullptr;
+	const FTravelerValue* V = Data ? Data->Find(TEXT("stacknum")) : nullptr;
+	return V ? *V : FTravelerValue();
+}
+
+void FTravelerGameState::AddPointId(const FString& PointId, int64 N)
+{
+	if (PointId == TEXT("N000"))
+	{
+		Money = FMath::Clamp<int64>(Money + N, 0, MaxMoney); // money
+	}
+	// N001 (experience) and N002 (job experience) do nothing in the original.
+}
+
+TSharedPtr<FTravelerItem> FTravelerGameState::AddItemId(const FString& ItemId, int64 N, int64 LV)
+{
+	if (N <= 0)
+	{
+		return nullptr;
+	}
+	if (!ItemId.IsEmpty() && ItemId[0] == TEXT('N'))
+	{
+		AddPointId(ItemId, N);
+		return nullptr;
+	}
+	TSharedRef<FTravelerItem> Item = MakeShared<FTravelerItem>();
+	Item->DataId = ItemId;
+	// item.seed = rnd.nexti(): any non-negative random integer (the original's generator isn't reproduced).
+	Item->Seed = Random.RandHelper(MAX_int32);
+	if (LV != 0)
+	{
+		Item->SetLV(*Database, LV);
+	}
+	return AddItem(Item, N);
+}
+
+TSharedPtr<FTravelerItem> FTravelerGameState::AddItem(TSharedRef<FTravelerItem> Item, int64 N)
+{
+	FTravelerItemList* List = MutableList(ItemListOf(Item->DataId));
+	if (!List)
+	{
+		UE_LOG(LogTravelerState, Error, TEXT("addItem: %s has no item list (the original raises a script error)"), *Item->DataId);
+		return nullptr;
+	}
+	// a_add: into the first empty slot, else appended.
+	auto AddToList = [List](const TSharedRef<FTravelerItem>& Added)
+	{
+		const int32 Free = List->IndexOfByPredicate([](const TSharedPtr<FTravelerItem>& V) { return !V; });
+		if (Free != INDEX_NONE)
+		{
+			(*List)[Free] = Added;
+		}
+		else
+		{
+			List->Add(Added);
+		}
+	};
+
+	const FTravelerValue Stack = StackNum(Item->DataId);
+	if (Stack.IsTruthy())
+	{
+		Item->Num = N;
+		const TSharedPtr<FTravelerItem>* Existing = List->FindByPredicate([&Item](const TSharedPtr<FTravelerItem>& V) { return V && V->DataId == Item->DataId; });
+		if (Existing)
+		{
+			// _item.num = Math.min( _item.num + item.num, item.data.stacknum); no resize on this path
+			const int64 Cap = Stack.IsInt() ? Stack.AsInt() : static_cast<int64>(Stack.AsNumber());
+			(*Existing)->Num = FMath::Min<int64>((*Existing)->Num + Item->Num, Cap);
+			return *Existing;
+		}
+		AddToList(Item);
+	}
+	else
+	{
+		TSharedRef<FTravelerItem> Current = Item;
+		for (int64 L = 0; L < N; ++L)
+		{
+			AddToList(Current);
+			Current = Current->Clone();
+		}
+		ResizeItemList(*List);
+		return Current; // the original returns the last clone, which was never added
+	}
+	ResizeItemList(*List);
+	return Item;
+}
+
+bool FTravelerGameState::ReduceItemId(const FString& ItemId, int64 N)
+{
+	if (const FTravelerValue* Data = Database ? Database->GetData(ItemId) : nullptr)
+	{
+		const FTravelerValue* Costume = Data->Find(TEXT("rt_costume"));
+		const FTravelerValue* CostumeHead = Data->Find(TEXT("rt_costume_head"));
+		if ((Costume && Costume->IsTruthy()) || (CostumeHead && CostumeHead->IsTruthy()))
+		{
+			return false;
+		}
+	}
+	if (N <= 0 || CountItems(ItemId, false) < N)
+	{
+		return false;
+	}
+	FTravelerItemList* List = MutableList(ItemListOf(ItemId));
+	if (!List)
+	{
+		return false;
+	}
+	// (rpgdata[itemid]["stacknum"] ?? 1) > 1
+	const FTravelerValue Stack = StackNum(ItemId);
+	const double StackSize = Stack.IsNull() ? 1.0 : (Stack.IsNumber() ? Stack.AsNumber() : 0.0);
+	if (StackSize > 1.0)
+	{
+		const int32 I = List->IndexOfByPredicate([&ItemId](const TSharedPtr<FTravelerItem>& V) { return V && V->DataId == ItemId; });
+		if (I != INDEX_NONE)
+		{
+			(*List)[I]->Num -= N;
+			if ((*List)[I]->Num <= 0)
+			{
+				(*List)[I] = nullptr;
+			}
+		}
+	}
+	else
+	{
+		for (TSharedPtr<FTravelerItem>& V : *List)
+		{
+			if (V && V->DataId == ItemId)
+			{
+				V = nullptr;
+				if (--N <= 0)
+				{
+					break;
+				}
+			}
+		}
+	}
+	return true; // no resize, as in the original
+}
+
+bool FTravelerGameState::ReduceItem(const TSharedRef<FTravelerItem>& Item, int64 N)
+{
+	if (const FTravelerValue* Data = Database ? Database->GetData(Item->DataId) : nullptr)
+	{
+		const FTravelerValue* Costume = Data->Find(TEXT("rt_costume"));
+		const FTravelerValue* CostumeHead = Data->Find(TEXT("rt_costume_head"));
+		if ((Costume && Costume->IsTruthy()) || (CostumeHead && CostumeHead->IsTruthy()))
+		{
+			return false;
+		}
+	}
+	FTravelerItemList* List = MutableList(ItemListOf(Item->DataId));
+	const int32 I = List ? List->IndexOfByKey(TSharedPtr<FTravelerItem>(Item)) : INDEX_NONE;
+	if (I == INDEX_NONE)
+	{
+		return false;
+	}
+	(*List)[I]->Num -= N;
+	if ((*List)[I]->Num <= 0)
+	{
+		(*List)[I] = nullptr;
+	}
+	return true;
+}
+
+bool FTravelerGameState::SwapItem(const TSharedPtr<FTravelerItem>& OldItem, const TSharedPtr<FTravelerItem>& NewItem)
+{
+	const TSharedPtr<FTravelerItem>& Any = OldItem ? OldItem : NewItem;
+	FTravelerItemList* List = Any ? MutableList(ItemListOf(Any->DataId)) : nullptr;
+	if (!List)
+	{
+		return false;
+	}
+	// list.indexOf(null) finds the first empty slot, so a null OldItem means "put NewItem in a free slot".
+	const int32 I0 = List->IndexOfByKey(OldItem);
+	const int32 I1 = NewItem ? List->IndexOfByKey(NewItem) : INDEX_NONE;
+	if (I0 != INDEX_NONE)
+	{
+		(*List)[I0] = NewItem;
+	}
+	if (I1 != INDEX_NONE)
+	{
+		(*List)[I1] = OldItem;
+	}
+	ResizeItemList(*List);
+	return true;
+}
+
+// ---------------------------------------------------------------------------------------------- discovery
+
+void FTravelerGameState::Discover1(const FString& Id)
+{
+	if (DiscoverMap.Get(Id, TEXT("num")) != 0)
+	{
+		return; // already discovered
+	}
+	DiscoverMap.Discover(Id, 1);
+}
+
+void FTravelerGameState::DiscoverPlayer(const FString& PlayerId)
+{
+	Discover1(PlayerId);
+	const TSharedPtr<FTravelerPlayer> P = Players.FindRef(PlayerId);
+	if (!P)
+	{
+		return;
+	}
+	for (const TSharedPtr<FTravelerJob>& Job : P->OwnJobs)
+	{
+		if (Job)
+		{
+			Discover1(Job->DataId);
+		}
+	}
+	for (const TSharedPtr<FTravelerItem>& Equip : P->Equips)
+	{
+		if (Equip)
+		{
+			Discover1(Equip->DataId);
+		}
+	}
 }

@@ -203,6 +203,12 @@ const TCHAR* FTravelerValue::KindName(EKind InKind)
 
 namespace
 {
+	/** JSON digits are ASCII only (FChar::IsDigit would accept other scripts' digits). */
+	bool IsAsciiDigit(TCHAR C)
+	{
+		return C >= TEXT('0') && C <= TEXT('9');
+	}
+
 	/** Recursive-descent parser over a TCHAR buffer (UTF-16 on Windows). */
 	class FParser
 	{
@@ -539,7 +545,7 @@ namespace
 			}
 			else if (Text[Pos] >= TEXT('1') && Text[Pos] <= TEXT('9'))
 			{
-				while (Pos < Length && FChar::IsDigit(Text[Pos]))
+				while (Pos < Length && IsAsciiDigit(Text[Pos]))
 				{
 					++Pos;
 				}
@@ -552,11 +558,11 @@ namespace
 			{
 				bFloat = true;
 				++Pos;
-				if (Pos >= Length || !FChar::IsDigit(Text[Pos]))
+				if (Pos >= Length || !IsAsciiDigit(Text[Pos]))
 				{
 					return Fail(TEXT("bad fraction"));
 				}
-				while (Pos < Length && FChar::IsDigit(Text[Pos]))
+				while (Pos < Length && IsAsciiDigit(Text[Pos]))
 				{
 					++Pos;
 				}
@@ -569,11 +575,11 @@ namespace
 				{
 					++Pos;
 				}
-				if (Pos >= Length || !FChar::IsDigit(Text[Pos]))
+				if (Pos >= Length || !IsAsciiDigit(Text[Pos]))
 				{
 					return Fail(TEXT("bad exponent"));
 				}
-				while (Pos < Length && FChar::IsDigit(Text[Pos]))
+				while (Pos < Length && IsAsciiDigit(Text[Pos]))
 				{
 					++Pos;
 				}
