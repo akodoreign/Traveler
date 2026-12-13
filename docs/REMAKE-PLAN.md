@@ -43,17 +43,32 @@ approach was dropped on 2026-12-13 and its code removed; it stays in this branch
 | 3 | **Exploration**: third-person movement, interaction, NPCs, doors and level travel, HD-2D-style camera and lighting | Walk the opening area, talk to NPCs, travel between two levels. |
 | 4 | **Vertical slice: the opening chapter** with its levels, NPCs and rebuilt dialogue (with the exposition pass), plus its first fights | The opening plays start to finish, and its dialogue change log is reviewed by the user. |
 | 5 | **Battle**: turn order, shields and weaknesses (break), Void Points, jobs and traits, enemy AI, encounters | Damage, break and turn-order tests reproduce the original numbers; the slice's fights use it. |
-| 6 | **Traveler systems**: journal and quest markers, paths, companions, guests and hirelings, shops, shrines, world travel | Each system is tested and used in the slice. |
+| 6 | **Traveler systems**: journal and quest markers, paths, companions, guests and hirelings, shops, shrines, world travel, and the special equipment rules (Mitsue's costumes and masks, clan-only gear, second-row damage) | Each system is tested and used in the slice. |
 | 7 | **The rest of the story**, chapter by chapter: levels, dialogue rebuild with the exposition pass, quests | Each chapter playable, and its dialogue log reviewed. |
 | 8 | **Mini-games, remade in 3D**: archery, horse race, Memory, kabuki, miko dance, chase, castle games, arena. Each is rebuilt as a full 3D game with Unreal assets (meshes, animation, VFX, UI), not a port of the 2D/RPG-Cobo version | Each playable in 3D, with rules and scoring that match the original. |
 | 9 | **Polish and parity run**: play every road start to finish against the original | No missing content or blocking differences. |
 
 ## Status
 
-**Phase 0, in progress (2026-12-13).** The interpreter code, the vendored Squirrel VM, the game data sync and their
-tests are gone, leaving an empty `RokuganTraveler` module, which builds. The test runner is confirmed with the
-first Phase 1 test (it reports failure when there are no tests). Uncommitted Squirrel VM work from the old approach was
-archived to `E:\TravelerUnreal\archive\` before it was removed.
+**Phase 0, done 2026-12-13.** The interpreter code, the vendored Squirrel VM, the game data sync and their tests
+are gone. Uncommitted Squirrel VM work from the old approach was archived to `E:\TravelerUnreal\archive\` first.
+
+**Phase 1, in progress.** Done, with 10 passing tests (`Traveler.Core.*`):
+
+- Content types, edited in the Unreal editor and checked by data validation: `UTravelerItemDefinition` (category,
+  stack limit, price in zeni, removable or not, equip type), `UTravelerCharacterDefinition` (wearable types,
+  starting equipment, start and max level) and `UTravelerNewGameDefinition` (starting party, 100 zeni, items, cap 4,
+  starting level).
+- `UTravelerSession`, the play-through state, with main's rules: flags; money clamped to 0..99,999,999; an 8-slot
+  party (front row 0-3, second row 4-7) capped at 4 until the finale, joiners taking the first free slot and slot 0
+  always leading; one stack per item with overflow lost, gear one per entry, costumes unremovable; five equipment
+  slots with the accessory rule (Accessory2, then Accessory1, then replace Accessory2).
+- Saving: `UTravelerSaveGame` (versioned) through `UTravelerGameSubsystem`. Loading is all or nothing: a save with
+  a missing or wrong-type asset, a bad party or a different version is refused and the session is left as it was.
+- One deliberate difference from the original: the last party member can't leave, so there is always a leader.
+
+Not yet in Phase 1: character stats and levelling (they come with battle in Phase 5) and real content assets (the
+first characters and items are authored with the opening chapter in Phase 4).
 
 ## Working rules
 
