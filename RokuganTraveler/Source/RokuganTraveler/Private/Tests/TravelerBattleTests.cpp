@@ -168,6 +168,7 @@ bool FTravelerBattleEndTest::RunTest(const FString& Parameters)
 	GoblinDef->Shields = 2;
 	GoblinDef->Experience = 12;
 	GoblinDef->Money = 7;
+	GoblinDef->Weaknesses = {ETravelerDamageType::Spear};
 
 	UTravelerBattle* B = NewBattle();
 	B->Start({Fighter(TEXT("Hero"), 100, 50, 0, 10)}, {UTravelerBattle::MakeEnemy(GoblinDef), UTravelerBattle::MakeEnemy(GoblinDef)}, 9, false);
@@ -175,6 +176,8 @@ bool FTravelerBattleEndTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("can't attack an ally"), B->CommandAttack(0));
 	B->CommandAttack(1);
 	TestEqual(TEXT("first goblin down"), B->GetCombatant(1).HP, 0);
+	TestTrue(TEXT("the weakness found on one goblin is known for the other"),
+		B->GetCombatant(2).RevealedWeaknesses.Contains(ETravelerDamageType::Spear));
 	TestFalse(TEXT("can't attack the fallen"), B->CommandAttack(1));
 	TestEqual(TEXT("still fighting"), B->GetState(), ETravelerBattleState::AwaitingCommand);
 	B->CommandAttack(2);

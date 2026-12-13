@@ -91,6 +91,17 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (ClampMin = 0))
 	int32 Price = 0;
 
+	/** Consumables: HP restored when used in battle (0 for none). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Use", meta = (ClampMin = 0, EditCondition = "Category == ETravelerItemCategory::Consumable"))
+	int32 RestoreHP = 0;
+
+	/** Consumables: MP restored when used in battle (0 for none). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Use", meta = (ClampMin = 0, EditCondition = "Category == ETravelerItemCategory::Consumable"))
+	int32 RestoreMP = 0;
+
+	UFUNCTION(BlueprintPure, Category = "Item")
+	bool IsUsableInBattle() const { return Category == ETravelerItemCategory::Consumable && (RestoreHP > 0 || RestoreMP > 0); }
+
 	/** False for items the player may never lose by selling, using or story removal (Mitsue's costumes). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 	bool bCanBeRemoved = true;

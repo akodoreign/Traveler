@@ -145,6 +145,61 @@ scene.set_editor_property("nodes", [
 ])
 eal.save_loaded_asset(scene)
 
+# A party and a battle to test with: a scout with a yari, and goblins weak to spears.
+def stats(**values):
+    st = unreal.TravelerStats()
+    for key, value in values.items():
+        st.set_editor_property(key, value)
+    return st
+
+yari = fresh_asset("ITM_DevYari", DEV + "/Battle", unreal.TravelerItemDefinition)
+yari.set_editor_property("display_name", "Training Yari")
+yari.set_editor_property("category", unreal.TravelerItemCategory.EQUIPMENT)
+yari.set_editor_property("equip_type", unreal.TravelerEquipType.YARI)
+yari.set_editor_property("bonus", stats(attack=12))
+eal.save_loaded_asset(yari)
+
+herb = fresh_asset("ITM_DevHerb", DEV + "/Battle", unreal.TravelerItemDefinition)
+herb.set_editor_property("display_name", "Field Herb")
+herb.set_editor_property("restore_hp", 40)
+eal.save_loaded_asset(herb)
+
+lunge = fresh_asset("SKL_DevLunge", DEV + "/Battle", unreal.TravelerSkillDefinition)
+lunge.set_editor_property("display_name", "Long Lunge")
+lunge.set_editor_property("mp_cost", 4)
+lunge.set_editor_property("power", 160)
+lunge.set_editor_property("damage_type", unreal.TravelerDamageType.SPEAR)
+eal.save_loaded_asset(lunge)
+
+scout = fresh_asset("CHR_DevScout", DEV + "/Characters", unreal.TravelerCharacterDefinition)
+scout.set_editor_property("display_name", "Dev Scout")
+scout.set_editor_property("base_stats", stats(max_hp=120, max_mp=20, attack=18, defense=8, spirit=6, resistance=6, speed=14, evasion=8, critical=5))
+scout.set_editor_property("growth_per_level", stats(max_hp=12, max_mp=2, attack=2, defense=1, spirit=1, resistance=1, speed=1))
+learned = unreal.TravelerLearnedSkill()
+learned.set_editor_property("level", 1)
+learned.set_editor_property("skill", lunge)
+scout.set_editor_property("skills", [learned])
+scout.set_editor_property("starting_equipment", {unreal.TravelerEquipSlot.WEAPON: yari})
+eal.save_loaded_asset(scout)
+
+goblin = fresh_asset("ENM_DevGoblin", DEV + "/Battle", unreal.TravelerEnemyDefinition)
+goblin.set_editor_property("display_name", "Goblin")
+goblin.set_editor_property("stats", stats(max_hp=60, attack=14, defense=4, speed=9))
+goblin.set_editor_property("shields", 2)
+goblin.set_editor_property("weaknesses", {unreal.TravelerDamageType.SPEAR, unreal.TravelerDamageType.FIRE})
+goblin.set_editor_property("experience", 12)
+goblin.set_editor_property("money", 20)
+eal.save_loaded_asset(goblin)
+
+raid = fresh_asset("ENC_DevGoblins", DEV + "/Battle", unreal.TravelerEncounterDefinition)
+raid.set_editor_property("enemies", [goblin, goblin])
+eal.save_loaded_asset(raid)
+
+new_game = fresh_asset("NG_Dev", DEV, unreal.TravelerNewGameDefinition)
+new_game.set_editor_property("starting_party", [scout])
+new_game.set_editor_property("starting_items", {herb: 3})
+eal.save_loaded_asset(new_game)
+
 # -------------------------------------------------------------------------------------------- level
 
 if eal.does_asset_exist(MAP):
@@ -173,7 +228,8 @@ sky.light_component.set_editor_property("real_time_capture", True)
 spawn(unreal.SkyAtmosphere, (0, 0, 0), label="SkyAtmosphere")
 spawn(unreal.ExponentialHeightFog, (0, 0, 0), label="Fog")
 
-spawn(unreal.TravelerLevelSettings, (0, 0, 200), label="LevelSettings")
+settings = spawn(unreal.TravelerLevelSettings, (0, 0, 200), label="LevelSettings")
+settings.set_editor_property("new_game_for_testing", new_game)
 spawn(unreal.PlayerStart, (-200, 0, 100), label="PlayerStart")
 east = spawn(unreal.PlayerStart, (1400, -1400, 100), (0, 180, 0), "PlayerStart_East")
 east.set_editor_property("player_start_tag", "East")

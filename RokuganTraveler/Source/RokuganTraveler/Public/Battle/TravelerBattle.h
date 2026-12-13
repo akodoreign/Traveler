@@ -7,6 +7,7 @@
 #include "TravelerBattle.generated.h"
 
 class UTravelerCharacterDefinition;
+class UTravelerItemDefinition;
 class UTravelerSession;
 
 /** One fighter in a battle. */
@@ -39,8 +40,8 @@ struct ROKUGANTRAVELER_API FTravelerCombatant
 	/** Boosted this round, so no VP next round. */
 	UPROPERTY(BlueprintReadOnly, Category = "Battle") bool bBoostedThisRound = false;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Battle") TObjectPtr<UTravelerCharacterDefinition> Character;
-	UPROPERTY(BlueprintReadOnly, Category = "Battle") TObjectPtr<UTravelerEnemyDefinition> Enemy;
+	UPROPERTY(BlueprintReadOnly, Category = "Battle") TObjectPtr<UTravelerCharacterDefinition> CharacterDefinition;
+	UPROPERTY(BlueprintReadOnly, Category = "Battle") TObjectPtr<UTravelerEnemyDefinition> EnemyDefinition;
 
 	bool IsAlive() const { return HP > 0; }
 };
@@ -53,6 +54,7 @@ enum class ETravelerBattleState : uint8
 	AwaitingCommand,
 	Won,
 	Lost,
+	Fled,
 };
 
 UENUM(BlueprintType)
@@ -70,6 +72,9 @@ enum class ETravelerBattleEventType : uint8
 	Defend,
 	Won,
 	Lost,
+	ItemUsed,
+	FleeFailed,
+	Fled,
 };
 
 /** Something that happened, for the battle scene to show. */
@@ -115,6 +120,17 @@ public:
 	/** Starts a battle. Seed makes it repeatable. bVariance false removes the +/- 5% (for tests). */
 	void Start(const TArray<FTravelerCombatant>& Party, const TArray<FTravelerCombatant>& Enemies, int32 Seed, bool bVariance = true);
 
+	/** Items used in battle come out of this session's inventory. Without one, the item command is refused. */
+	void SetSession(UTravelerSession* InSession) { Session = InSession; }
+
+	/** Whether fleeing is allowed (story battles usually say no). */
+	void SetCanFlee(bool bInCanFlee) { bCanFlee = bInCanFlee; }
+
+	UFUNCTION(BlueprintPure, Category = "Traveler|Battle") bool CanFlee() const { return bCanFlee; }
+
+	/** Chance to get away, in percent: 50, plus 2 per point the party's fastest member outpaces the fastest enemy, 10..90. */
+	int32 GetFleeChance() const;
+
 	UFUNCTION(BlueprintPure, Category = "Traveler|Battle") ETravelerBattleState GetState() const { return State; }
 	UFUNCTION(BlueprintPure, Category = "Traveler|Battle") int32 GetRound() const { return Round; }
 	/** Index of the party member waiting for a command, or INDEX_NONE. */
@@ -131,6 +147,10 @@ public:
 	bool CommandAttack(int32 Target, int32 Boost = 0);
 	bool CommandSkill(UTravelerSkillDefinition* Skill, int32 Target, int32 Boost = 0);
 	bool CommandDefend();
+	/** Uses one of Item from the session's inventory on the ally Target. */
+	bool CommandItem(UTravelerItemDefinition* Item, int32 Target);
+	/** Tries to run. On a failure the turn is spent. */
+	bool CommandFlee();
 
 	/** Events since the last call. */
 	TArray<FTravelerBattleEvent> TakeEvents();
@@ -164,6 +184,9 @@ private:
 	TArray<FTravelerBattleEvent> Events;
 	FRandomStream Random;
 	ETravelerBattleState State = ETravelerBattleState::NotStarted;
+	UPROPERTY()
+	TObjectPtr<UTravelerSession> Session;
+	bool bCanFlee = true;
 	int32 Round = 0;
 	bool bUseVariance = true;
 };

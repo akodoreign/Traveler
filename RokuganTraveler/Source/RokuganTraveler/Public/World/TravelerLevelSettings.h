@@ -4,6 +4,8 @@
 #include "GameFramework/Info.h"
 #include "TravelerLevelSettings.generated.h"
 
+class UTravelerNewGameDefinition;
+
 /**
  * Per-level presentation settings. Place one in each level; without one the defaults apply.
  *
@@ -36,6 +38,10 @@ public:
 	/** The camera aims this far above the player's feet, in cm (camwork yoffs). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Camera")
 	float AimHeight = 50.f;
+
+	/** Started when this level is opened with no game in progress (playing it straight from the editor or a test). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Testing")
+	TObjectPtr<UTravelerNewGameDefinition> NewGameForTesting;
 
 	/** The settings actor in World, or null. */
 	static const ATravelerLevelSettings* Find(const UWorld* World);

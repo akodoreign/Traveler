@@ -7,6 +7,8 @@
 class UInputAction;
 class UInputMappingContext;
 class UTravelerMessageWidget;
+class UTravelerBattleWidget;
+class UTravelerBattleSubsystem;
 struct FInputActionValue;
 
 /**
@@ -44,9 +46,21 @@ public:
 	UFUNCTION(Exec)
 	void TravelerConfirm();
 
-	/** Moves the choice cursor by Delta. */
+	/** Moves the choice or battle-menu cursor by Delta. */
 	UFUNCTION(Exec)
 	void TravelerCursor(int32 Delta);
+
+	/** Starts a battle against the encounter asset at Path (e.g. /Game/Dev/Battle/ENC_DevGoblins). */
+	UFUNCTION(Exec)
+	void TravelerBattle(const FString& Path);
+
+	/** Raises (1) or lowers (-1) the battle boost. */
+	UFUNCTION(Exec)
+	void TravelerBoost(int32 Delta);
+
+	/** Presses back once. */
+	UFUNCTION(Exec)
+	void TravelerBack();
 
 	/** Saves a screenshot, UI included, to Saved/Screenshots/Traveler/Name.png. */
 	UFUNCTION(Exec)
@@ -70,6 +84,9 @@ private:
 	void OnBackReleased(const FInputActionValue& Value);
 	void OnCursorUp(const FInputActionValue& Value);
 	void OnCursorDown(const FInputActionValue& Value);
+	void OnBoostUp(const FInputActionValue& Value);
+	void OnBoostDown(const FInputActionValue& Value);
+	UTravelerBattleSubsystem* BattleSystem() const;
 	bool InConversation() const;
 
 	UPROPERTY()
@@ -89,6 +106,15 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UInputAction> CursorDownAction;
+
+	UPROPERTY()
+	TObjectPtr<UInputAction> BoostUpAction;
+
+	UPROPERTY()
+	TObjectPtr<UInputAction> BoostDownAction;
+
+	UPROPERTY()
+	TObjectPtr<UTravelerBattleWidget> BattleWidget;
 
 	UPROPERTY()
 	TObjectPtr<UTravelerMessageWidget> MessageWidget;

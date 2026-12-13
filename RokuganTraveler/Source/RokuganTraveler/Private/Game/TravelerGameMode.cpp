@@ -6,6 +6,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Player/TravelerPlayerCharacter.h"
 #include "Player/TravelerPlayerController.h"
+#include "World/TravelerLevelSettings.h"
 
 ATravelerGameMode::ATravelerGameMode()
 {
@@ -19,10 +20,12 @@ void ATravelerGameMode::InitGame(const FString& MapName, const FString& Options,
 	RequestedSpawn = FName(*UGameplayStatics::ParseOption(Options, TEXT("Spawn")));
 
 	UTravelerGameSubsystem* Game = GetGameInstance() ? GetGameInstance()->GetSubsystem<UTravelerGameSubsystem>() : nullptr;
-	if (Game && NewGameForTesting && Game->GetSession()->GetPartySize() == 0)
+	const ATravelerLevelSettings* Settings = ATravelerLevelSettings::Find(GetWorld());
+	UTravelerNewGameDefinition* TestGame = Settings && Settings->NewGameForTesting ? Settings->NewGameForTesting.Get() : NewGameForTesting.Get();
+	if (Game && TestGame && Game->GetSession()->GetPartySize() == 0)
 	{
 		TArray<FString> Errors;
-		if (!Game->StartNewGame(NewGameForTesting, Errors))
+		if (!Game->StartNewGame(TestGame, Errors))
 		{
 			for (const FString& Error : Errors)
 			{

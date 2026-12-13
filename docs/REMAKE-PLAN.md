@@ -132,8 +132,16 @@ Not yet: level-to-level travel checked in-game, and the HD-2D look (that comes w
 - Experience: party members gain it together and level up at 10 x (L - 1) x L total (20 for level 2, 900 for 10),
   capped at each character's max level. 2 more tests; 28 in all.
 
-Not yet: items and fleeing in battle, status effects, the battle scene (3D stage, command menu, turn bar, effects),
-and wiring a battle's rewards into experience and money when it ends.
+- Items (consumables restore HP/MP from the session's inventory) and fleeing (50% + 2 per point of speed lead,
+  10-90%; story encounters can forbid it).
+- `UTravelerBattleSubsystem` runs battles in the level (from dialogue or directly), pays a win's experience and
+  money once, shows the result until dismissed, then hands the result back to the conversation.
+- `UTravelerBattleMenu` (command, skill, item, target; boost with left/right; back) and the battle screen widget:
+  log, this and next round's order, enemies' guard and discovered weaknesses (shared by foes of the same kind),
+  the menu with greyed-out choices, and the party's HP, MP and Void Points. Checked in-game: a boosted Long Lunge
+  broke and felled a goblin. 2 more tests; 30 in all.
+
+Not yet: status effects, a 3D battle stage (needs art), and a game-over screen for lost field battles.
 
 ## Working rules
 

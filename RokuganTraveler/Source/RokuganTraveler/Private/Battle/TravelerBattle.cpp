@@ -61,7 +61,7 @@ FTravelerCombatant UTravelerBattle::MakePartyMember(const UTravelerSession& Sess
 	const FTravelerCharacterState* State = Session.FindCharacter(Character);
 	const int32 Level = State ? State->Level : Character->StartLevel;
 	C.Name = Character->DisplayName;
-	C.Character = Character;
+	C.CharacterDefinition = Character;
 	C.Stats = Character->StatsAtLevel(Level);
 	C.AttackType = ETravelerDamageType::Staff;
 	if (State)
@@ -96,7 +96,7 @@ FTravelerCombatant UTravelerBattle::MakeEnemy(UTravelerEnemyDefinition* Enemy)
 	}
 	C.Name = Enemy->DisplayName;
 	C.bEnemy = true;
-	C.Enemy = Enemy;
+	C.EnemyDefinition = Enemy;
 	C.Stats = Enemy->Stats;
 	C.AttackType = Enemy->AttackType;
 	C.Skills = Enemy->Skills;
@@ -367,6 +367,56 @@ bool UTravelerBattle::CommandDefend()
 	return true;
 }
 
+bool UTravelerBattle::CommandItem(UTravelerItemDefinition* Item, int32 Target)
+{
+	const int32 Actor = GetCurrentActor();
+	if (Actor == INDEX_NONE || !Session || !Item || !Item->IsUsableInBattle() || !Combatants.IsValidIndex(Target)
+		|| Combatants[Target].bEnemy || !Combatants[Target].IsAlive() || !Session->RemoveItem(Item, 1))
+	{
+		return false;
+	}
+	FTravelerCombatant& T = Combatants[Target];
+	const int32 Healed = FMath::Min(T.Stats.MaxHP - T.HP, Item->RestoreHP);
+	T.HP += Healed;
+	T.MP = FMath::Min(T.Stats.MaxMP, T.MP + Item->RestoreMP);
+	Emit(ETravelerBattleEventType::ItemUsed, Actor, Target, Healed);
+	EndTurn();
+	return true;
+}
+
+int32 UTravelerBattle::GetFleeChance() const
+{
+	int32 PartySpeed = 0;
+	int32 EnemySpeed = 0;
+	for (const FTravelerCombatant& C : Combatants)
+	{
+		if (C.IsAlive())
+		{
+			int32& Fastest = C.bEnemy ? EnemySpeed : PartySpeed;
+			Fastest = FMath::Max(Fastest, C.Stats.Speed);
+		}
+	}
+	return FMath::Clamp(50 + 2 * (PartySpeed - EnemySpeed), 10, 90);
+}
+
+bool UTravelerBattle::CommandFlee()
+{
+	const int32 Actor = GetCurrentActor();
+	if (Actor == INDEX_NONE || !bCanFlee)
+	{
+		return false;
+	}
+	if (Random.RandHelper(100) < GetFleeChance())
+	{
+		State = ETravelerBattleState::Fled;
+		Emit(ETravelerBattleEventType::Fled, Actor);
+		return true;
+	}
+	Emit(ETravelerBattleEventType::FleeFailed, Actor);
+	EndTurn();
+	return true;
+}
+
 TArray<int32> UTravelerBattle::TargetsFor(int32 Source, ETravelerSkillTarget TargetKind, int32 Chosen) const
 {
 	const bool bSourceEnemy = Combatants[Source].bEnemy;
@@ -499,7 +549,14 @@ void UTravelerBattle::Hit(int32 Source, int32 Target, ETravelerDamageType Type, 
 
 	if (bWeak)
 	{
-		T.RevealedWeaknesses.Add(Type);
+		// A weakness found on one foe is known for every foe of its kind.
+		for (FTravelerCombatant& Other : Combatants)
+		{
+			if (Other.bEnemy && (&Other == &T || (T.EnemyDefinition && Other.EnemyDefinition == T.EnemyDefinition)))
+			{
+				Other.RevealedWeaknesses.Add(Type);
+			}
+		}
 		if (!T.bBroken && T.Shields > 0)
 		{
 			--T.Shields;
@@ -557,7 +614,7 @@ int32 UTravelerBattle::GetExperienceWon() const
 	int32 Total = 0;
 	for (const FTravelerCombatant& C : Combatants)
 	{
-		Total += C.bEnemy && !C.IsAlive() && C.Enemy ? C.Enemy->Experience : 0;
+		Total += C.bEnemy && !C.IsAlive() && C.EnemyDefinition ? C.EnemyDefinition->Experience : 0;
 	}
 	return Total;
 }
@@ -567,7 +624,7 @@ int32 UTravelerBattle::GetMoneyWon() const
 	int32 Total = 0;
 	for (const FTravelerCombatant& C : Combatants)
 	{
-		Total += C.bEnemy && !C.IsAlive() && C.Enemy ? C.Enemy->Money : 0;
+		Total += C.bEnemy && !C.IsAlive() && C.EnemyDefinition ? C.EnemyDefinition->Money : 0;
 	}
 	return Total;
 }

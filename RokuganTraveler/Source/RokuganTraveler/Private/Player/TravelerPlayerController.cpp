@@ -13,6 +13,10 @@
 #include "Misc/Paths.h"
 #include "TimerManager.h"
 #include "UI/TravelerMessageWidget.h"
+#include "UI/TravelerBattleWidget.h"
+#include "Battle/TravelerBattleMenu.h"
+#include "Battle/TravelerBattleSubsystem.h"
+#include "Battle/TravelerBattleTypes.h"
 #include "World/TravelerNPC.h"
 #include "EngineUtils.h"
 #include "UnrealClient.h"
@@ -55,6 +59,8 @@ void ATravelerPlayerController::BuildInput()
 	BackAction = CreateDefaultSubobject<UInputAction>(TEXT("Back"));
 	CursorUpAction = CreateDefaultSubobject<UInputAction>(TEXT("CursorUp"));
 	CursorDownAction = CreateDefaultSubobject<UInputAction>(TEXT("CursorDown"));
+	BoostUpAction = CreateDefaultSubobject<UInputAction>(TEXT("BoostUp"));
+	BoostDownAction = CreateDefaultSubobject<UInputAction>(TEXT("BoostDown"));
 }
 
 void ATravelerPlayerController::BeginPlay()
@@ -101,6 +107,15 @@ void ATravelerPlayerController::BeginPlay()
 		FieldMapping->MapKey(CursorDownAction, Key);
 	}
 
+	for (const FKey& Key : {EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_RightShoulder})
+	{
+		FieldMapping->MapKey(BoostUpAction, Key);
+	}
+	for (const FKey& Key : {EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftShoulder})
+	{
+		FieldMapping->MapKey(BoostDownAction, Key);
+	}
+
 	if (UEnhancedInputLocalPlayerSubsystem* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
 	{
 		Input->AddMappingContext(FieldMapping, 0);
@@ -113,6 +128,12 @@ void ATravelerPlayerController::BeginPlay()
 		{
 			MessageWidget->SetPresenter(Game->GetMessagePresenter());
 			MessageWidget->AddToViewport(10);
+		}
+		BattleWidget = CreateWidget<UTravelerBattleWidget>(this, UTravelerBattleWidget::StaticClass());
+		if (BattleWidget)
+		{
+			BattleWidget->SetBattleSystem(BattleSystem());
+			BattleWidget->AddToViewport(20);
 		}
 	}
 }
@@ -132,6 +153,8 @@ void ATravelerPlayerController::SetupInputComponent()
 	Input->BindAction(BackAction, ETriggerEvent::Completed, this, &ATravelerPlayerController::OnBackReleased);
 	Input->BindAction(CursorUpAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnCursorUp);
 	Input->BindAction(CursorDownAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnCursorDown);
+	Input->BindAction(BoostUpAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnBoostUp);
+	Input->BindAction(BoostDownAction, ETriggerEvent::Started, this, &ATravelerPlayerController::OnBoostDown);
 }
 
 void ATravelerPlayerController::PlayerTick(float DeltaTime)
@@ -188,9 +211,38 @@ void ATravelerPlayerController::TravelerConfirm()
 #endif
 }
 
+void ATravelerPlayerController::TravelerBattle(const FString& Path)
+{
+#if !UE_BUILD_SHIPPING
+	UTravelerEncounterDefinition* Encounter = LoadObject<UTravelerEncounterDefinition>(nullptr, *Path);
+	UTravelerBattleSubsystem* Battle = BattleSystem();
+	const bool bStarted = Encounter && Battle && Battle->StartBattle(Encounter);
+	UE_LOG(LogTemp, Display, TEXT("TravelerBattle %s: %s"), *Path, bStarted ? TEXT("started") : TEXT("refused"));
+#endif
+}
+
+void ATravelerPlayerController::TravelerBoost(int32 Delta)
+{
+#if !UE_BUILD_SHIPPING
+	Delta > 0 ? OnBoostUp(FInputActionValue(true)) : OnBoostDown(FInputActionValue(true));
+#endif
+}
+
+void ATravelerPlayerController::TravelerBack()
+{
+#if !UE_BUILD_SHIPPING
+	OnBackPressed(FInputActionValue(true));
+#endif
+}
+
 void ATravelerPlayerController::TravelerCursor(int32 Delta)
 {
 #if !UE_BUILD_SHIPPING
+	if (UTravelerBattleSubsystem* Battle = BattleSystem(); Battle && Battle->GetMenu())
+	{
+		Battle->GetMenu()->MoveCursor(Delta);
+		return;
+	}
 	if (UTravelerGameSubsystem* Game = GameSubsystem(this); Game && Game->IsInConversation())
 	{
 		Game->GetMessagePresenter()->MoveSelection(Delta);
@@ -227,7 +279,29 @@ void ATravelerPlayerController::TravelerReport()
 bool ATravelerPlayerController::InConversation() const
 {
 	const UTravelerGameSubsystem* Game = GameSubsystem(this);
-	return Game && Game->IsInConversation();
+	const UTravelerBattleSubsystem* Battle = BattleSystem();
+	return (Game && Game->IsInConversation()) || (Battle && Battle->IsInBattle());
+}
+
+UTravelerBattleSubsystem* ATravelerPlayerController::BattleSystem() const
+{
+	return GetWorld() ? GetWorld()->GetSubsystem<UTravelerBattleSubsystem>() : nullptr;
+}
+
+void ATravelerPlayerController::OnBoostUp(const FInputActionValue& Value)
+{
+	if (UTravelerBattleSubsystem* Battle = BattleSystem(); Battle && Battle->GetMenu())
+	{
+		Battle->GetMenu()->AdjustBoost(1);
+	}
+}
+
+void ATravelerPlayerController::OnBoostDown(const FInputActionValue& Value)
+{
+	if (UTravelerBattleSubsystem* Battle = BattleSystem(); Battle && Battle->GetMenu())
+	{
+		Battle->GetMenu()->AdjustBoost(-1);
+	}
 }
 
 void ATravelerPlayerController::OnMove(const FInputActionValue& Value)
@@ -244,6 +318,19 @@ void ATravelerPlayerController::OnMove(const FInputActionValue& Value)
 
 void ATravelerPlayerController::OnConfirm(const FInputActionValue& Value)
 {
+	if (UTravelerBattleSubsystem* Battle = BattleSystem(); Battle && Battle->IsInBattle())
+	{
+		if (Battle->IsShowingResult())
+		{
+			Battle->Dismiss();
+		}
+		else if (Battle->GetMenu())
+		{
+			Battle->GetMenu()->Confirm();
+			Battle->CheckFinished();
+		}
+		return;
+	}
 	UTravelerGameSubsystem* Game = GameSubsystem(this);
 	if (Game && Game->IsInConversation())
 	{
@@ -266,6 +353,11 @@ void ATravelerPlayerController::OnConfirm(const FInputActionValue& Value)
 
 void ATravelerPlayerController::OnBackPressed(const FInputActionValue& Value)
 {
+	if (UTravelerBattleSubsystem* Battle = BattleSystem(); Battle && Battle->GetMenu() && !Battle->IsShowingResult())
+	{
+		Battle->GetMenu()->Back();
+		return;
+	}
 	if (InConversation())
 	{
 		return;
@@ -286,6 +378,11 @@ void ATravelerPlayerController::OnBackReleased(const FInputActionValue& Value)
 
 void ATravelerPlayerController::OnCursorUp(const FInputActionValue& Value)
 {
+	if (UTravelerBattleSubsystem* Battle = BattleSystem(); Battle && Battle->GetMenu())
+	{
+		Battle->GetMenu()->MoveCursor(-1);
+		return;
+	}
 	UTravelerGameSubsystem* Game = GameSubsystem(this);
 	if (Game && Game->IsInConversation())
 	{
@@ -295,6 +392,11 @@ void ATravelerPlayerController::OnCursorUp(const FInputActionValue& Value)
 
 void ATravelerPlayerController::OnCursorDown(const FInputActionValue& Value)
 {
+	if (UTravelerBattleSubsystem* Battle = BattleSystem(); Battle && Battle->GetMenu())
+	{
+		Battle->GetMenu()->MoveCursor(1);
+		return;
+	}
 	UTravelerGameSubsystem* Game = GameSubsystem(this);
 	if (Game && Game->IsInConversation())
 	{
