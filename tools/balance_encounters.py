@@ -18,6 +18,13 @@ sys.path.insert(0, HERE)
 import gen_maps as gm  # noqa: E402
 import testbattle as tb  # noqa: E402
 
+# Watch mode (user 2026-12-19: "i love to watch the different fights play out as you balance them"): fights run at
+# normal speed in a visible window by default; --fast restores the old -rtfast sweep. --csv PATH appends one row per
+# fight.
+FAST = "--fast" in sys.argv
+CSV = sys.argv[sys.argv.index("--csv") + 1] if "--csv" in sys.argv else ""
+sys.argv = [a for i, a in enumerate(sys.argv) if a not in ("--fast", "--csv") and sys.argv[i - 1] != "--csv"]
+
 # map -> (Natsuko's expected level, companions present) - the join/leave points in gen_maps
 PARTY = {"M102": (2, ""), "M130": (5, ""), "M131": (6, ""), "M132": (7, ""),
          "M140": (18, "P123"), "M148": (21, "P123,P124,P120"), "M149": (22, "P123,P124,P120"),
@@ -93,9 +100,10 @@ PARTY = {"M102": (2, ""), "M130": (5, ""), "M131": (6, ""), "M132": (7, ""),
 
 def fight(mid, gid, lv, party, rtvar=""):
     engine_lock.wait_free()                                              # (single-instance engine: never kill one this script did not start)
+    os.makedirs(os.path.join(HERE, "..", "_art", "preview"), exist_ok=True)          # (sparse checkouts omit _art/)
     log = os.path.join(HERE, "..", "_art", "preview", "bal_%s_%d.log" % (mid, gid))
     args = [os.path.join(TOOL, "rpgcobo.exe"), "-testplay", "-battle", mid, str(gid), "-debuglv", str(lv),
-            "-rtauto", "-rtfast"]
+            "-rtauto"] + (["-rtfast"] if FAST else [])
     if rtvar:
         args += ["-rtvar", rtvar]
     if party:
@@ -103,7 +111,7 @@ def fight(mid, gid, lv, party, rtvar=""):
     with open(log, "w") as lf:
         p = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT)
     t0 = time.time()
-    while p.poll() is None and time.time() - t0 < 300:
+    while p.poll() is None and time.time() - t0 < (300 if FAST else 1800):
         time.sleep(1)
     if p.poll() is None:
         subprocess.run(["taskkill", "/PID", str(p.pid), "/F"], capture_output=True)
@@ -133,6 +141,13 @@ def main():
             flag = "LOST" if lost else ("hard" if tot < 0.45 or r > 6 else "easy" if tot > 0.92 and r <= 2 else "ok")
             print("%s Lv%-2d %-26s %-34s %2d rounds  low %3d%%  total %3d%%  %s" % (
                 mid, lv, party or "solo", name, r, low * 100, tot * 100, flag))
+            if CSV:
+                new = not os.path.exists(CSV)
+                with open(CSV, "a", encoding="utf-8") as f:
+                    if new:
+                        f.write("map,key,lv,party,group,name,rounds,low,total,flag,time\n")
+                    f.write('%s,%s,%d,"%s",%d,"%s",%d,%.3f,%.3f,%s,%s\n' % (
+                        mid, key, lv, party, i + 1, name, r, low, tot, flag, time.strftime("%Y-%m-%d %H:%M:%S")))
 
 
 if __name__ == "__main__":

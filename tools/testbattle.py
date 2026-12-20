@@ -42,9 +42,10 @@ def main():
             a = a[:i] + a[i + 2:]
     gid = a[0]
     engine_lock.wait_free()                                              # (single-instance engine: never kill one this script did not start)
+    os.makedirs(os.path.join(HERE, "..", "_art", "preview"), exist_ok=True)          # (sparse checkouts omit _art/)
     log = os.path.join(HERE, "..", "_art", "preview", "battle_%s.log" % gid)
     args = [os.path.join(TOOL, "rpgcobo.exe"), "-testplay", "-battle", opts["--map"], gid, "-debuglv", opts["--lv"],
-            "-rtauto", "-rtfast"]
+            "-rtauto"] + (["-rtfast"] if "--fast" in sys.argv else [])     # watch mode by default
     if opts["--vars"]:
         args += ["-rtvar", opts["--vars"]]
     if opts["--rt"]:
