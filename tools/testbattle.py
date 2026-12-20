@@ -32,6 +32,32 @@ def party_hp(txt):
     return hp
 
 
+# Watch mode: the engine stays on the "Won the Battle!" / defeat screen; once the log shows the fight ended, keep
+# the result screen up briefly, then close it and move on (user 2026-12-19: "shut the window and go into the next one
+# when you hit this screen").
+END_MARKS = ("[RT] victory bonus", "rt_victory.ogg", "DEFEATED")
+RESULT_HOLD = 5.0
+
+
+def wait_end(p, log, limit):
+    """Wait for the engine to exit, the fight to end (then close it after RESULT_HOLD s), or the time limit."""
+    t0, seen = time.time(), None
+    while p.poll() is None and time.time() - t0 < limit:
+        time.sleep(1)
+        if seen is None:
+            try:
+                txt = open(log, errors="replace").read()
+            except OSError:
+                continue
+            if any(m in txt for m in END_MARKS):
+                seen = time.time()
+        elif time.time() - seen >= RESULT_HOLD:
+            break
+    if p.poll() is None:
+        subprocess.run(["taskkill", "/PID", str(p.pid), "/F"], capture_output=True)
+        p.wait(timeout=30)
+
+
 def main():
     a = sys.argv[1:]
     opts = {"--lv": "30", "--rt": "", "--vars": "", "--grep": "", "--wait": "420", "--map": "M001"}
@@ -52,11 +78,7 @@ def main():
         args += ["-rt", opts["--rt"]]
     with open(log, "w") as lf:
         proc = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT)
-    t0 = time.time()
-    while proc.poll() is None and time.time() - t0 < float(opts["--wait"]):
-        time.sleep(2)
-    if proc.poll() is None:
-        subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"], capture_output=True)
+    wait_end(proc, log, float(opts["--wait"]))
     txt = open(log, errors="replace").read()
     rounds = txt.count("[RT] order now")
     lost = "DEFEATED" in txt

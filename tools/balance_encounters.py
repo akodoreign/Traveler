@@ -110,11 +110,7 @@ def fight(mid, gid, lv, party, rtvar=""):
         args += ["-rt", party if ";" in party or party.startswith("lead") else "party " + party]
     with open(log, "w") as lf:
         p = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT)
-    t0 = time.time()
-    while p.poll() is None and time.time() - t0 < (300 if FAST else 1800):
-        time.sleep(1)
-    if p.poll() is None:
-        subprocess.run(["taskkill", "/PID", str(p.pid), "/F"], capture_output=True)
+    tb.wait_end(p, log, 300 if FAST else 1800)
     txt = open(log, errors="replace").read()
     rounds = txt.count("[RT] order now")
     lost = "DEFEATED" in txt
