@@ -1,0 +1,101 @@
+//
+//	The seamstresses (user 2026-12-21): Mitsue's disguises, gained on her Shosuro road, are reinforced through quests.
+//	The people, their lines and the quest data come from tools/seamstresses.py (RokuganSeamstressData.sk).
+//
+::Rokugan.seamOwns <- function( id){
+	local stat = ::rpgstat, p = stat.playermap["P105"];
+	if( p && p.equips[3] && p.equips[3].dataid == id) return true;
+	return !!stat.armors.find( @( a) a && a.dataid == id);
+};
+//	a stop = [item, count, name, where, map, x, z, found flag or null]
+::Rokugan.seamHave <- function( st){
+	return ::rpgstat.countItems( st[0], false) >= st[1];
+};
+::Rokugan.seamMissing <- function( q){
+	return q.stops.filter( @( st) !::Rokugan.seamHave( st));
+};
+//	0 Mitsue is away, 1 no garment, 2 not asked yet, 3 still looking, 4 ready to sew, 5 done
+::Rokugan.seamState <- function( role){
+	local q = this.SEAM[role], stat = ::rpgstat, p = stat.playermap["P105"];
+	if( !p || !stat.members.contains( p)) return 0;
+	this.seamSync();
+	if( ::rpgvar[q.flags[3]]) return 5;
+	if( !this.seamOwns( q.base)) return 1;
+	if( !::rpgvar[q.flags[1]]) return 2;
+	return length( this.seamMissing( q)) ? 3 : 4;
+};
+::Rokugan.seamSew <- function( role){
+	local q = this.SEAM[role];
+	if( length( this.seamMissing( q))) return false;
+	local ok = this.tailorCostume( q.base, q.better, q.stops[0][0], q.stops[0][1]);
+	if( ok){
+		foreach( i, st in q.stops) if( i > 0) ::rpgstat.reduceItemID( st[0], st[1]);
+		this.refreshDisguise( ::rpgstat.playermap["P105"]);
+	}
+	this.seamSync();
+	return ok;
+};
+//	Someone on the road has a thing for this quest: Mitsue is here, the quest is on, and it hasn't been given yet
+::Rokugan.seamWants <- function( role, found){
+	local p = ::rpgstat.playermap["P105"], q = this.SEAM[role];
+	return !!p && ::rpgstat.members.contains( p) && !!::rpgvar[q.flags[1]] && !::rpgvar[q.flags[3]] && !::rpgvar[found];
+};
+::Rokugan.seamLeft <- function( q, first){
+	local text = "";
+	foreach( pass in [true, false]) foreach( st in this.seamMissing( q)){
+		if( (st == first) != pass) continue;							//	(the stop the marker points at comes first)
+		local n = st[1] > 1 ? " " .. ::rpgstat.countItems( st[0], false) .. "/" .. st[1] : "";
+		text = text .. (text == "" ? "" : "\n") .. st[2] .. n .. ", " .. st[3];
+	}
+	return text;
+};
+//	"Still to find", one line for each thing
+::Rokugan.seamNeed <- function( runner, role){
+	local q = this.SEAM[role], left = this.seamMissing( q);
+	this.seamSync();
+	if( !length( left)){
+		runner.showMessage( { key = "message_talk", name = "", uiclose = 2, text = "That's everything. " .. q.back });
+		return;
+	}
+	foreach( st in left){
+		local n = st[1] > 1 ? " (" .. ::rpgstat.countItems( st[0], false) .. " of " .. st[1] .. ")" : "";
+		runner.showMessage( { key = "message_talk", name = "", uiclose = 2, text = "Still to find: " .. st[2] .. n .. ", " .. st[3] .. "." });
+	}
+};
+//	The Journal and the markers read flags: owned, taken, everything in hand, done. (Also right for older saves.) The
+//	Journal lists what is still missing, and the marker points at the next stop in a place she has already been to.
+::Rokugan.seamSync <- function(){
+	local stat = ::rpgstat, p = stat ? stat.playermap["P105"] : null;
+	if( !p || !stat.members.contains( p)) return;
+	foreach( role, q in this.SEAM){
+		local done = this.seamOwns( q.better), own = done || this.seamOwns( q.base), left = this.seamMissing( q);
+		local now = [own, null, !length( left), done];
+		foreach( i in [0, 2, 3]) if( !!::rpgvar[q.flags[i]] != now[i] && !(i == 3 && !now[i])) ::rpgvar[q.flags[i]] = now[i];
+		if( !length( left)) continue;
+		local st = left.find( @( v) stat.stagemap && (v[4] in stat.stagemap)) || left[0], mk = this.MK_QUEST[q.id];
+		mk[3] = st[4]; mk[4] = st[5]; mk[5] = st[6];
+		q.entry.hunt = this.seamLeft( q, st);					//	one thing a line: the Journal's box doesn't wrap
+	}
+};
+//	The things to find are small: each sparkles every two seconds, as chests do for Squeak (darkwaysGlint)
+::Rokugan.seamTick <- 0;
+::Rokugan.seamGlint <- function( st){
+	this.seamTick++;
+	if( this.seamTick % 2 || !st["events"]) return;
+	foreach( er in st.events) if( er.data["rt_glint"] && er["rp3d"]) er.rp3d.effect( { id = "FX020", pos = [0.0, 0.5, 0.0] });
+};
+::Rokugan.seamT <- 0.0;
+::RPGStage._rt_body_seam <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	this._rt_body_seam( dt);
+	::Rokugan.seamT -= dt;
+	if( ::Rokugan.seamT > 0.0 || this["battle"]) return;
+	::Rokugan.seamT = 1000.0;
+	try{ ::Rokugan.seamSync(); ::Rokugan.seamGlint( this); }catch( ex){ printexception( ex); }
+};
+foreach( role, q in ::Rokugan.SEAM){
+	local e = ::Rokugan.JOURNAL_QUESTS.filter( @( v) v.id == q.id)[0];
+	q.entry <- e;
+	q.back <- e.back;
+}
+printf( "Rokugan seamstress plugin loaded\n");

@@ -1,15 +1,29 @@
 """Mitsue's story costumes. Costume identity survives tailoring."""
 from copy import deepcopy
 
-# Item, tailored item, identity, name, defence, lining, quest material, count, clue.
+# Item, tailored item, identity, name, defence, lining. The quests for the lining: tools/seamstresses.py.
 COSTUMES = (
-    ("A180", "A184", "shinobi", "Shosuro Shinobi Costume", 10, 21, "I244", 2, "Steal two Shells from Tide Crabs on the Crab coast."),
-    ("A181", "A185", "maid", "Willow Teahouse Maid Uniform", 14, 26, "I571", 1, "Find the Cave Spider Silk in the Egg Caves, near the first nests."),
-    ("A182", "A186", "fox", "Fox Household Kimono", 16, 31, "I572", 1, "Find the Sea-glass Clasp on the Crane coast road, beside the dock."),
-    ("A189", "A191", "clerk", "Castle Records Clerk Robe", 18, 30, "I244", 3, "Steal three Shells from Tide Crabs on the Crab coast."),
-    ("A190", "A192", "pilgrim", "Mountain Pilgrim Habit", 26, 41, "I244", 4, "Steal four Shells from Tide Crabs on the Crab coast."),
-    ("A183", "A187", "soldier", "Iuchi Camp Uniform", 23, 38, "I244", 4, "Steal four Shells from Tide Crabs on the Crab coast."),
+    ("A180", "A184", "shinobi", "Shosuro Shinobi Costume", 10, 21),
+    ("A181", "A185", "maid", "Willow Teahouse Maid Uniform", 14, 26),
+    ("A182", "A186", "fox", "Fox Household Kimono", 16, 31),
+    ("A189", "A191", "clerk", "Castle Records Clerk Robe", 18, 30),
+    ("A190", "A192", "pilgrim", "Mountain Pilgrim Habit", 26, 41),
+    ("A183", "A187", "soldier", "Iuchi Camp Uniform", 23, 38),
 )
+# What a seamstress asks for that no foe carries (each is given once, for her quest).
+MATERIALS = {
+    "I571": ("Cave Spider Silk", "A skein from the Crab caves. Doesn't rustle. For Onui, in Kyuden Bayushi's castle town."),
+    "I572": ("Sea-glass Clasp", "Green, with the light still in it. For Granny Kinu, in Hisatu Kensu."),
+    "I578": ("Onui's Silver Needle", "Kept bright for eleven years. For Onui, in Kyuden Bayushi's castle town."),
+    "I579": ("White Marsh Reed", "Half a flute, for very small hands. For Granny Kinu, in Hisatu Kensu."),
+    "I580": ("Blank Mask Lining", "Cut for a face nobody measured. For the masked seamstress, in Kamen no Toshi."),
+    "I581": ("Nameless Stone Chip", "From a stone with nothing on it. For the masked seamstress, in Kamen no Toshi."),
+    "I582": ("Shioden Bell Bronze", "From a bell that cracked. For Ohari, in the Town of Buried Leaves."),
+    "I583": ("Caravan Horsehair", "Grey, long and very strong. For Ohari, in the Town of Buried Leaves."),
+    "I584": ("Archive Sealing Wax", "The real thing, eaten by mice on paper. For Ohari, in the Town of Buried Leaves."),
+    "I585": ("Perfumer's Gum", "Holds till you die. Smells faintly of sandalwood. For Ohari, in the Town of Buried Leaves."),
+    "I586": ("Warm Ash-stone", "As warm as a hand. For Old Ito, in the Dragon mountain town."),
+}
 ARTS = {"shinobi": "Steal and Copy", "maid": "herbal tea and a healing poultice",
         "clerk": "Deduce", "pilgrim": "Elemental Ward", "fox": "Trickster", "soldier": "Cover and Heavy Slash"}
 
@@ -27,8 +41,8 @@ def armor(table):
 
 
 def materials(table):
-    for item, name in (("I571", "Cave Spider Silk"), ("I572", "Sea-glass Clasp")):
-        table[item] = dict(deepcopy(table["I244"]), name=name, price=0, desc="Bring this material to a Scorpion shrine tailor.")
+    for item, (name, desc) in MATERIALS.items():
+        table[item] = dict(deepcopy(table["I244"]), name=name, price=0, desc=desc)
 
 
 def skills(table):

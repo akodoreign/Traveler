@@ -12968,26 +12968,12 @@ def mask_vendor(aid, name, f):
                                      ("Keep it for later.", []))]
 
 
-def tailor_menu():
-    from mitsue_costumes import COSTUMES
-    offers = []
-    for base, improved, _, name, _, defense, material, count, clue in COSTUMES:
-        offers.append((name, [say("Scorpion tailor", f"I can reinforce your {name} to {defense} defence. {clue} Bring the original garment too."),
-                              choices(("Hand over the garment and materials.", [
-                                  script(f'W = ::Rokugan.tailorCostume("{base}", "{improved}", "{material}", {count});'),
-                                  if_([flag("W")], [say("Scorpion tailor", "Try the seams. Same cut, stronger lining.")],
-                                      [say("Scorpion tailor", "I need Mitsue here with the original garment and all the materials.")])]),
-                                      ("Keep them.", []))]))
-    return choices(*offers, ("Leave.", []))
-
-
 def mask_shrine(ev, x, z, mid):
     """A district shrine (production S03 [SAVE]): take the masks off (MP restored), rest and save."""
     fb(ev.m, x, z + 1, 3, 14)
     ev.talk(x, z - 1, "CE000", [(None, [
         narrate("A district shrine. Masked citizens bow to it on the way past, and never stop."),
-        choices(("Speak to the Scorpion tailor.", [tailor_menu()]),
-                ("Remove masks, rest and save.", [script("W = ::Rokugan.removeMasks();")] + REST + [
+        choices(("Remove masks, rest and save.", [script("W = ::Rokugan.removeMasks();")] + REST + [
             narrate("(Masks off. Mitsue's own face, cold in the air. HP and MP restored.)"),
             {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]),
                 ("Rest and save, masks on.", REST + [narrate("(Rested.)"),
@@ -22550,6 +22536,9 @@ def register(specs, events):
     resume_pass(mp)
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)
+    import seamstresses                                                     # Mitsue's disguise upgrades: five
+    seamstresses.apply(mp, sys.modules[__name__])                           # people in shops, not the shrines
+    seamstresses.write_plugin_data()
     quest_marker_pass(mp)
     gesture_pass(mp)
     scene_pre_pass(mp)
@@ -27726,7 +27715,7 @@ def make(i):
             if len(r) == 6 and max(r[3], r[5]) >= 2.0 and e.get("spawndist", 1) == 1 and e.get("role") != "villager":
                 e["spawndist"] = 5
     if i in ("M130", "M216"):
-        x, z, item = (34, 18, "I571") if i == "M130" else (60, 10, "I572")
+        x, z, item = (34, 18, "I104") if i == "M130" else (60, 10, "I257")
         if i not in INTERIORS and i not in ROOM_OFS:
             x, z = x + PAD_X, z + PAD_BOTTOM
         ev.chest(x, z, item)

@@ -220,9 +220,11 @@ Costume arts use TP (8 by default, retaining a higher existing TP cost). Trickst
 its random borrowed art bypasses weapon, ingredient, learning, Void, and limited-use requirements,
 not the TP cost. Neither manual selection nor Auto can use an art without enough TP.
 
-Scorpion district-shrine tailors exchange an owned original (equipped or carried) plus the requested
-materials for its reinforced version, preserving the disguise's arts and appearance. Silk is found
-in the Egg Caves, a clasp on the Crane coast, and Shells can be stolen from Tide Crabs. Each road keeps
+Five seamstresses in towns on Mitsue's own road reinforce the disguises; each outfit can only be done by its own
+seamstress (`tools\seamstresses.py`: people, lines, quests; `RokuganSeamstress.sk`: the logic; the Journal and map data
+are generated into `RokuganSeamstressData.sk`). Each quest has three stops in different regions: loot from foes, things
+people give, and things to find. The reinforced version keeps the disguise's arts and appearance.
+`tools\test_seamstresses.py` plays all six quests in the game. Keep every stop on her own road: each road keeps
 its own bag and equipment; switching travelers starts an unvisited road with a fresh bag. The finale
 merges the saved bags once, retaining costumes without duplicating them.
 

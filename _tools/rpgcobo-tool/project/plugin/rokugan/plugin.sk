@@ -90,6 +90,8 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganRatlings.sk");		//	Squeak and the other story ratlings in 3D (wraps createNativeChara and createNativeFoe)
 	runsk( srcdir .. "/RokuganBustGeneric.sk");	//	stand-in busts for speakers without one
 	runsk( srcdir .. "/RokuganBustData.sk");	//	dialog busts: name -> images (tools/gen_busts.py)
+	runsk( srcdir .. "/RokuganSeamstressData.sk");	//	Mitsue's disguise upgrades as quests (tools/seamstresses.py)
+	runsk( srcdir .. "/RokuganSeamstress.sk");
 	runsk( srcdir .. "/RokuganBust.sk");		//	dialog busts behind the message box (after RokuganField: wraps showMessage)
 	runsk( srcdir .. "/RokuganCloseup.sk");	//	conversation emotes + close-ups (act / zoom on a line; after RokuganBust: wraps showMessage)
 	runsk( srcdir .. "/RokuganMini.sk");		//	Winter Court mini-games: the Yumi contest, Takeo's horse race
