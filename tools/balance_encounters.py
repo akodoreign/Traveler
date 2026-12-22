@@ -105,10 +105,10 @@ PARTY = {"M102": (2, ""), "M130": (5, ""), "M131": (6, ""), "M132": (7, ""),
          "M289": (30, "lead P104;party P131"), "M292": (32, "lead P104;party P131")}
 
 
-def fight(mid, gid, lv, party, rtvar=""):
+def fight(mid, gid, lv, party, rtvar="", tag=""):
     engine_lock.wait_free()                                              # (single-instance engine: never kill one this script did not start)
     os.makedirs(os.path.join(HERE, "..", "_art", "preview"), exist_ok=True)          # (sparse checkouts omit _art/)
-    log = os.path.join(HERE, "..", "_art", "preview", "bal_%s_%d.log" % (mid, gid))
+    log = os.path.join(HERE, "..", "_art", "preview", "bal_%s_%d%s.log" % (mid, gid, tag))
     args = [os.path.join(TOOL, "rpgcobo.exe"), "-testplay", "-battle", mid, str(gid), "-debuglv", str(lv),
             "-rtauto"] + (["-rtfast"] if FAST else [])
     if rtvar:
@@ -163,6 +163,8 @@ def main():
     ap.add_argument("--csv", default="")
     ap.add_argument("--kind", default="", help="only these kinds, in this order: story,sea,cave,route,ladder,postgame")
     ap.add_argument("--resume", action="store_true", help="skip the fights --csv already holds")
+    ap.add_argument("--sample", type=int, default=1, help="only every Nth planned fight (after --kind)")
+    ap.add_argument("--offset", type=int, default=0, help="which one --sample starts at")
     opt = ap.parse_intermixed_args()
     FAST, CSV = opt.fast, opt.csv
 
@@ -183,6 +185,8 @@ def main():
     if opt.kind:
         order = opt.kind.split(",")
         todo = sorted((c for c in todo if c["kind"] in order), key=lambda c: order.index(c["kind"]))
+    if opt.sample > 1:                                   # every Nth fight: a cross-section of all levels and maps
+        todo = todo[opt.offset % opt.sample::opt.sample]
     if opt.resume and CSV and os.path.exists(CSV):
         with open(CSV, encoding="utf-8", newline="") as f:
             done = {(r["key"], r["group"], r["lv"], r["party"], r["yosai"]) for r in csv.DictReader(f) if r["flag"] != "ERROR"}
@@ -199,7 +203,7 @@ def main():
                 c["key"], gid, lv, c["kind"], c["yosai"], name, party or "solo", flags or "-",
                 "PARTY" if c["covered"] else "guess" if ec.is_guess(c) else "derived"))
             continue
-        r, lost, low, tot = fight(mid, gid, lv, party, flags)
+        r, lost, low, tot = fight(mid, gid, lv, party, flags, "_with" if c["yosai"] == "with" else "")
         #   no round = the fight never started (engine or script fault): a fault, not an easy win
         flag = "ERROR" if not r else "LOST" if lost else ("hard" if tot < 0.45 or r > 6 else "easy" if tot > 0.92 and r <= 2 else "ok")
         print("%s Lv%-2d %-26s %-34s %2d rounds  low %3d%%  total %3d%%  %s" % (

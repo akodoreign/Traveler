@@ -67,6 +67,9 @@ CONDS = {
     "K195": ("Air Kami", 3, "K059", "An Air kami strikes an enemy every turn. 3 turns.", {}),
     "K196": ("Earth Kami", 3, "K027", "An Earth kami strikes an enemy every turn. 3 turns.", {}),
     "K197": ("Earth Kami's Shelter", 3, "K126", "Damage taken -25%. 3 turns.", {"rt_dmgtaken": 0.75}),
+    # Tamotsu's Rank 1 technique, The Heart Speaks (RokuganSpells.sk worriedWords)
+    "K198": ("Worried Words", 1, "K126", "Someone is worried about them. Damage taken -20% until the end of the next "
+             "turn.", {"rt_dmgtaken": 0.8}),
 }
 
 # skill: (condition it puts or None, extra fields). rt_spell: the plugin does the rest when it is cast.
@@ -132,6 +135,14 @@ SKILLS = {
                     "desc": "Fraying of Ningen-do (Earth 6). Huge Earth damage to all enemies; the caster's Earth "
                             "spells do half damage for the rest of the battle."}),
 }
+# new skills: (the skill they are a copy of, changed fields)
+NEW_SKILLS = {
+    "S688": ("S300", {"name": "Worried Words", "desc": "\"Look at me. You're not allowed to fall here.\" (Heals a "
+                      "little)", "atkform": "dst.MAXHP*0.12", "consume": [0, 0], "addlist": False, "rt_heal": None}),
+    "S689": ("S724", {"name": "Insight Rank 1: The Heart Speaks", "desc": "School technique (Rank 1). When an enemy "
+                      "leaves an ally under a third of their HP, he calls out to them: they heal a little and take 20% "
+                      "less damage until the end of the next turn. Once per ally each battle. (Always active.)"}),
+}
 FRAY_LOOK = "S342"     # an all-enemy attack spell: Fraying takes its action fields, with Earthquake's hit effect
 FRAY_HIT = "S380"
 
@@ -148,6 +159,10 @@ def add_conds(c):
 
 
 def patch_skills(s):
+    for sid, (base, fields) in NEW_SKILLS.items():
+        x = copy.deepcopy(s[base])
+        x.update(copy.deepcopy(fields))
+        s[sid] = {k: v for k, v in x.items() if v is not None or k not in fields}
     for sid, (cid, extra) in SKILLS.items():
         k = s[sid]
         if sid == "S383":
@@ -171,8 +186,9 @@ def main(check=False):
         d = json.loads(raw)
         fn(d)
         if name == "skill":                                    # the built file is sorted; keep new fields in place
-            for sid in SKILLS:
+            for sid in (*SKILLS, *NEW_SKILLS):
                 d[sid] = dict(sorted(d[sid].items()))
+            d = dict(sorted(d.items()))
         out = json.dumps(d, ensure_ascii=False, **dump)
         if "\r\n" in raw:
             out = out.replace("\n", "\r\n")

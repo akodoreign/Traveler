@@ -273,6 +273,8 @@ def rank_options(pid):
               for sid, (p_, lv, _n, _d) in sorted(COMP_RANK_SKILLS.items()) if p_ == pid]
         return o                               # (shugenja companions' spells: rank_spells, added with their kit)
     o = [{"LV": lv, "opttype": "opt_getskill", "skillid": "S%03d" % (base + i)} for i, lv in enumerate(RANK_LEVELS)]
+    if pid == "P106":                          # Tamotsu R1 The Heart Speaks (tools/spell_effects.py NEW_SKILLS)
+        o.insert(0, {"LV": 1, "opttype": "opt_getskill", "skillid": "S689"})
     if pid == "P102":                          # Gendo R2 Wisdom the Wind Brings: confuse, fear, charm can't take hold
         o.append({"LV": RANK_LEVELS[0], "opttype": "opt_conddef", "CDR.4": 100, "CDR.7": 100, "CDR.8": 100})
     o += [{"LV": lv, "opttype": "opt_getskill", "skillid": sid} for sid, (p_, lv, _n, _d) in sorted(ADV_SKILLS.items())
@@ -406,6 +408,20 @@ def haruki_spells():
 SHUGENJA_ELEM = {"P104": "Water", "P124": "Fire", "P135": "Earth", "P137": "Air", "P139": "Fire"}
 
 
+# Spells beyond the rank picks (2026-12-22: eighteen spells had no one to learn them). Haruki's two early Water ones are
+# school gifts below Rank 2; the rest come with the sixth mastery, at the advanced-school levels.
+MASTER_SPELLS = {
+    "P104": ((8, "S309"), (12, "S308"), (75, "S315"), (75, "S320"), (90, "S345"), (90, "S360"), (100, "S317"),
+             (100, "S384")),
+    "P124": ((75, "S344"), (75, "S346")),
+    "P135": ((10, "S370"), (75, "S382"), (75, "S383"), (90, "S374"), (90, "S375")),
+    "P137": ((75, "S359"), (75, "S361"), (90, "S355"), (90, "S360")),
+    "P139": ((75, "S345"), (75, "S346")),
+}
+# Haku took the very same Fire spells as Michio: two others of each mastery instead.
+OTHER_PICKS = {"P139": ("S327", "S331", "S325", "S334", "S339", "S336", "S340", "S342")}
+
+
 def rank_spells(pid, known):
     """Rank 2-5 spells (3e core: two new spells per Insight Rank, Mastery up to the rank): two of the shugenja's
     element - the highest mastery they can now cast first - and for Haruki one Void spell more."""
@@ -414,6 +430,10 @@ def rank_spells(pid, known):
         return []
     spells = json.load(open(mpath, encoding="utf-8"))
     known, opts = set(known), []
+    more = [{"LV": lv, "opttype": "opt_getskill", "skillid": k} for lv, k in MASTER_SPELLS.get(pid, ())]
+    if pid in OTHER_PICKS:
+        return [{"LV": RANK_LEVELS[i // 2], "opttype": "opt_getskill", "skillid": k}
+                for i, k in enumerate(OTHER_PICKS[pid])] + more
     for i, lv in enumerate(RANK_LEVELS):
         rank = i + 2
         for elem, n in ((SHUGENJA_ELEM[pid], 2),) + ((("Void", 1),) if pid == "P104" else ()):
@@ -424,7 +444,7 @@ def rank_spells(pid, known):
             for sp in pool[:n]:
                 known.add(sp["skill"])
                 opts.append({"LV": lv, "opttype": "opt_getskill", "skillid": sp["skill"]})
-    return opts
+    return opts + more
 
 
 def crab_items(it):
@@ -2659,6 +2679,8 @@ def main():
         k.update({"remconds": 1, "dmgform": 2, "atkform": "50", "flags": s["S043"].get("flags", k.get("flags"))})
     import spell_effects                        # the spells that used to do nothing (RokuganSpells.sk)
     spell_effects.patch_skills(s)
+    import foe_abilities                        # the random foes' own abilities (given out below, before enemy.json)
+    print("foe skills: %d" % foe_abilities.add_skills(s))
     # Hireables (tools/hirelings.py): one powered-up action each, called by a traveler ("Call"). Power follows the
     # area's expected level (hirelings.py lv), not the caller's. The skill also carries the roster for the plugin.
     def hire_skill(h, src, desc, **kw):
@@ -5203,6 +5225,10 @@ def main():
     journey_tiger.add_guardian(e)
     import foe_looks                                    # higher-level clones look different (size, build, colour)
     print("foe looks: %d clones" % foe_looks.apply(e))
+    import foe_abilities
+    import foe_tuning                                   # health and attack from watched fights: last word on both
+    print("foe abilities: %d, tuned: %d" % (
+        foe_abilities.apply(e, foe_abilities.random_foes(load_built("map"))), foe_tuning.apply(e)))
     save("enemy", e)
     print("bestiary drops:", n_drops, "enemies")
 

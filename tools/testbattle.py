@@ -1,6 +1,7 @@
 """Run one M001 battle group on auto, unattended, and summarise it (rounds, outcome, key plugin log lines).
 python -E tools/testbattle.py GID [--map M102] [--lv 34] [--rt "party P120,P123;equip P100+0+W128"] [--vars G281] [--grep a|b]
 A -battle test exits when the fight ends; the log is _art/preview/battle_<gid>.log."""
+import json
 import os
 import re
 import subprocess
@@ -12,8 +13,9 @@ import engine_lock  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.normpath(os.path.join(HERE, "..", "_tools", "rpgcobo-tool"))
-PARTY_NAMES = ("Hiruma", "Hida", "Isawa", "Squeak", "Gonta", "Kakita", "Matsu", "Kitsuki", "Akodo", "Lion", "Shiba",
-               "Doji", "Togashi", "Shosuro", "Yoritomo", "Seppun", "Tamori", "Ide", "Shinjo", "Sayo")
+with open(os.path.join(TOOL, "project", "data", "player.json"), encoding="utf-8") as _f:
+    # whole names: a clan name alone also matched foes (a dead Shosuro Renegade counted as a fallen member)
+    PARTY_NAMES = tuple(x["name"] for x in json.load(_f).values() if isinstance(x, dict) and x.get("name"))
 
 
 def party_hp(txt):

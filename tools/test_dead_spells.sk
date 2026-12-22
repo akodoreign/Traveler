@@ -16,6 +16,7 @@ local BLOW = @() FAKE( "S003", { name = "Test Blow", hitrate = 9.0, cmdtgt = 1 }
 local MANY = @( sk) [0, 1, 2, 0, 1].map( @( n) C( F( n), sk, P( 1)));	//	several: the ally may dodge one by themself
 //	each case: id, then rounds; a round is a function returning the commands (in order)
 local CASES = [
+	["S689", @(){ P( 1).HP = 200; return [C( F( 0), BLOW(), P( 1)), C( F( 1), BLOW(), P( 1))]; }, @(){ P( 1).HP = 200; return [C( F( 0), BLOW(), P( 1))]; }],
 	["S307", @(){ P( 1).putCondition( "K021"); return [C( P( 0), "S307", P( 1))]; },
 		@(){ P( 0).removeCondition( "K021"); P( 0).putCondition( "K022"); return [C( P( 0), "S307", P( 1))]; }],
 	["S308", @() [C( P( 0), "S308", P( 1))], @() [HIT( P( 1), F( 0)), HIT( P( 1), F( 1)), HIT( P( 1), F( 2)), HIT( P( 1), F( 0))]],

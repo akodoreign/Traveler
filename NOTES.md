@@ -5676,3 +5676,15 @@ responsible for repacking (new generation with the new map assets, old supersede
 - Set models missing from the packs are back as loose files (M153, M362, M410, M501-M503; the same bytes as commits
   5cfcc3ac / b34b7676). A gate model that was never packed no longer stops the rest of a set loading (M101, whose
   `m101_kaiu_lifting_gate` still doesn't exist).
+
+## 2026-12-22: Encounter tuning from watched fights, foe abilities, worried words, spell lists
+- **Foe numbers** (`tools/foe_tuning.py`, `_foe_tuning.json`): MAXHP and PATK of 562 random-encounter foes, from 2,038
+  watched fights with the party that really meets each foe, its jobs and that level's gear. Aim: about three rounds and
+  a third of the party's health. Damage = (2.1 x PATK - PDEF) x skill power. Yosai makes any fight about a round shorter.
+- **Foe abilities** (`tools/foe_abilities.py`): 41 skills S647-S687 for 254 foes: human foes fight in their school's
+  way, beasts and spirits get moves of their own. gen_data calls both tools last; both patch the built files and have --check.
+- **Tamotsu, Rank 1 "The Heart Speaks"** (`::Rokugan.worriedWords`, S688/S689/K198): when a foe leaves an ally under a
+  third of their health he calls to them: a light heal (12%) and 20% less damage until the end of the next turn. Once
+  per ally each battle; not while silenced.
+- Every working spell in S300-S385 that had no learner now has one (gen_data MASTER_SPELLS / OTHER_PICKS, Lv 8-100).
+- `testbattle.py` tells party from foes by exact name (a "Shosuro Renegade" had counted as a party member).

@@ -27,7 +27,7 @@ local _alive = @( c) c && !c.isDead() && !c["escaped"];
 //	per-battle state of this file
 local _sp = function( chr){
 	local st = ::Rokugan.state( chr);
-	if( !("sp" in st)) st.sp <- { mist = null, unseen = null, walked = null, lashed = null, veil = 0, soul = null, conc = null,
+	if( !("sp" in st)) st.sp <- { mist = null, unseen = null, walked = null, lashed = null, veil = 0, soul = null, conc = null, worded = false,
 		will = 0, fore = [], hurry = null };
 	return st.sp;
 };
@@ -365,7 +365,7 @@ local CAST = {
 	local src = cmd.src, sk = cmd.skill, b = ::rpgstage["battle"];
 	if( !b || !sk) return;
 	foreach( m in b.members) if( m && _sp( m).walked == cmd){ _sp( m).walked = null; _drop( m, "K176"); }
-	if( src instanceof ::RPGEnemy) this.silentWaters( b);
+	if( src instanceof ::RPGEnemy){ this.silentWaters( b); this.worriedWords( b); }
 	if( !(src instanceof ::RPGPlayer) || src.isDead()) return;
 	if( _offensive( sk) && cmd.dsts && (cmd.dsts[0] instanceof ::RPGEnemy)){
 		_drop( src, "K182");
@@ -401,6 +401,26 @@ local CAST = {
 	b.cmdqueue = [SkillCommand( pc, sk, [low]), ...b.cmdqueue];
 	this.pop( pc, "SILENT WATERS", 0xa0d0ffff);
 	log( "Silent Waters: %S's stored spell answers for %S (HP %d/%d)" % (pc.name, low.name, low.HP, low.MAXHP));
+};
+
+//	The Heart Speaks (Tamotsu, Rank 1; user 2026-12-21: "Ide's worried words probably should confer a bonus", "can be a
+//	light heal on top"): an enemy leaves an ally under a third of their HP and he calls out to them. They heal a little
+//	(S688) and take less damage until the end of the next turn (K198). Once per ally each battle; not while he is
+//	silenced or can't act. An ally Silent Waters already answers for keeps their call for later.
+::Rokugan.worriedWords <- function( b){
+	local pc = b.members.find( @( m) _alive( m) && (m instanceof ::RPGPlayer) && this.given( m.name) == "Tamotsu"
+		&& m.isCommandable() && !m.hasCondition( "K003"));
+	if( !pc || b.cmdqueue.find( @( c) c && c.skill && c.skill["rt_free"] && c.skill["skilltype"] == "heal")) return;
+	local low = null;
+	foreach( m in b.members) if( m != pc && _alive( m) && m.HP > 0 && m.HP * 3 < m.MAXHP && !_sp( m).worded
+			&& (!low || float( m.HP) / m.MAXHP < float( low.HP) / low.MAXHP)) low = m;
+	if( !low) return;
+	_sp( low).worded = true;
+	low.putCondition( "K198");
+	local sk = clone ::conf.skill["S688"];
+	sk["rt_free"] <- true;
+	b.cmdqueue = [SkillCommand( pc, sk, [low]), ...b.cmdqueue];
+	log( "Worried words: %S calls to %S (HP %d/%d)" % (pc.name, low.name, low.HP, low.MAXHP));
 };
 
 ///////////////////////////////////////////////////////////////////////////////

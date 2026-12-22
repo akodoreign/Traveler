@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.normpath(os.path.join(HERE, "..", "_tools", "rpgcobo-tool"))
 OUT = os.path.normpath(os.path.join(HERE, "..", "_art", "preview"))
 BATCHES = ("S307+S308+S309+S311+S313+S325+S327+S328+S329+S331", "S338+S340+S343+S344+S349+S350+S351",
-           "S353+S355+S370+S373+S374+S375+S381+S382+S383", "S315+S320+S345+S360+S384")
+           "S353+S355+S370+S373+S374+S375+S381+S382+S383", "S315+S320+S345+S360+S384",
+           "S689")
 # what each spell's part of the log must show, in this order
 WANT = {
     "S307": ["ATK Down goes from Shiba Ashimita to Isawa Haruki", "DEF Up goes from Isawa Haruki to Shiba Ashimita"],
@@ -27,7 +28,7 @@ WANT = {
     "S311": ["Haruki is bonded to Shiba Ashimita", r"Path to Inner Peace reaches Shiba Ashimita at x1\.",
              "already bonded to P131", "Haruki is bonded to Isawa Haruki"],
     "S313": ["Near to Ice clears ATK Down", r"Fear refused \(Near", r"DEF Down refused \(Near"],
-    "S315": [r"stored spell answers for Shiba Ashimita \(HP (200|19\d)/", r"-> Shiba Ashimita Path to Inner Peace -[1-9]"],
+    "S315": [r"stored spell answers for Shiba Ashimita \(HP (200|1\d\d)/", r"-> Shiba Ashimita Path to Inner Peace -[1-9]"],
     "S320": ["Haruki calls Water Kami", r"-> Shiba Ashimita Water Kami -[1-9]"],
     "S345": ["Haruki calls Fire Kami", r"Fire Kami [1-9]", r"Fire Kami [1-9]", r"Fire Kami [1-9]", "K191"],
     "S360": ["Haruki calls Air Kami", r"Air Kami [1-9]", "WALL OF AIR"],
@@ -58,6 +59,9 @@ WANT = {
     "S381": ["Prison of Earth: no effect on", "Prison of Earth: Test Kansen is sealed", r"Test Kansen\{0"],
     "S382": ["KAMI'S STRENGTH: .*Test Blow", "Kami's Strength: Test Flare halved", "KAMI spent, useable: no"],
     "S383": [r"Fraying of Ningen-do [1-9]", r"Fraying of Ningen-do [1-9]", "K190", "Test Quake at half damage"],
+    # Tamotsu's worried words: once per ally, so the second time nobody calls
+    "S689": ["Worried words: Ide Tamotsu calls to Shiba Ashimita", r"-> Shiba Ashimita Worried Words -[1-9]",
+             r"SPELL round 2 of S689(?![\s\S]*Worried words: )"],
 }
 
 
@@ -97,9 +101,9 @@ def main(argv):
         print("\n".join(re.findall(r"PROBE (S\d+ [^\n]*)", text)))
         return 0
     bad = 0
-    assert set(WANT) == set(spell_effects.SKILLS), "every changed spell needs a case"
+    assert set(WANT) == {*spell_effects.SKILLS, "S689"}, "every changed spell needs a case"
     for n, ids in enumerate(argv or BATCHES):
-        text = run("test_dead_spells.sk", "lead P104;party P131;spell " + ids, "SPELL TEST COMPLETE",
+        text = run("test_dead_spells.sk", ("lead P106;party P131;spell " if ids == "S689" else "lead P104;party P131;spell ") + ids, "SPELL TEST COMPLETE",
                    os.path.join(OUT, "dead_spells_%d.log" % (n + 1)), 120)
         for sid in ids.split("+"):
             why = judge(text, sid)
