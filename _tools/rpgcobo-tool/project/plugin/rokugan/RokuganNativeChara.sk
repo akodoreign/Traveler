@@ -700,6 +700,8 @@ class RokuganNativePicture extends RPG3DPicture
 			motion = ::Rokugan.danceMotion();				//	the dance contest (RokuganDance.sk)
 		}else if( ("KABUKI_CLIPS" in ::Rokugan) && (request.id in ::Rokugan.KABUKI_CLIPS)){
 			motion = ::Rokugan.kabukiMotion();				//	the kabuki rehearsal (RokuganKabuki.sk)
+		}else if( ("SUMAI_CLIPS" in ::Rokugan) && (request.id in ::Rokugan.SUMAI_CLIPS)){
+			motion = ::Rokugan.sumaiMotion();				//	the Grand Sumai (RokuganSumai.sk)
 		}else if( request.id == "heart_listens"){
 			motion = ::Rokugan.idePerformanceMotion( request.id );
 		}else if( request.id == "void_critical_yari"){

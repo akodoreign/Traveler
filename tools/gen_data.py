@@ -3636,7 +3636,7 @@ def main():
         "W134": "Excellent steel from the Kakita smiths. No story yet.",
         "W135": "A Mantis great bow, sold in a Crane gallery with an apology.",
         "W136": "Matsu Nagai's training sword. He wants you to have it. He wants never to see it again.",
-        "W137": "The bokken tournament's prize: a miniature jade-bladed tanto. Every prize at this court is jade. "
+        "W137": "The Grand Sumai's prize: a miniature jade-bladed tanto. Every prize at this court is jade. "
                 "(Tanto, Jade)",
         "W122": "A long Hida yari with a heavy cross-blade.",
         "W123": "A Hida War Yari with jade set in the blade. (Jade)",

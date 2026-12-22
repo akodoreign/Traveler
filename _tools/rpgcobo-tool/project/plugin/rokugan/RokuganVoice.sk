@@ -1,0 +1,94 @@
+//	RokuganVoice.sk : spoken dialogue (user 2026-12-21: "inventory and set voices for each character that has lines ...
+//	The narator should be some calm old japanese man, with infiniate patients telling a story").
+//	The recordings are in resource/voice_en: voiceNN.pak (Ogg files end to end) and index.json, both written by
+//	tools/pack_voices.py. A line is found by the CRC32 of "speaker|text", so a line whose text has changed since the
+//	recording is simply silent. One voice at a time; closing the box or opening the next one ends it.
+//	Options > Voice volume (clientconf.sound.vovol); 0 turns them off.
+local root = "/resource/voice_en/";
+local idx = null;
+try{
+	local r = ::getResource( root .. "index.json");
+	if( r) idx = decodeJSON( r.getContent());
+}catch( ex){ printf( "[RT] voice index: %S\n", string( ex)); }
+local dir = skGetCodebase() .. root;
+
+class RokuganVoiceRes extends Resource {
+	entry = null;
+	constructor( k, e){
+		name = k .. ".ogg";
+		pres = null;
+		isdir = false;
+		entry = e;
+	}
+	function refresh(){ return false; }
+	function loadData(){
+		local f = FileRef( dir .. sprintf( "voice%02d.pak", entry[0])), out;
+		if( !f.exists() || entry[1] + entry[2] > f.size) throw "voice pack missing or short";
+		local s = f.open( "rb");
+		try{
+			s.seek( entry[1], 0);
+			out = s.readfor( entry[2]);
+		}catch( ex){ s.close(); throw ex; }
+		s.close();
+		out.pos = 0;
+		return out;
+	}
+};
+
+//	"Shosuro Mitsue (thinking)" speaks with Mitsue's voice: the index holds the name as the box shows it, cue removed
+local plain = function( n){
+	n = n || "";
+	local i = n.indexOf( " (");
+	return i > 0 ? n.substring( 0, i) : n;
+};
+::Rokugan.voiceKey <- function( name, text){
+	local bb = ByteBuffer();
+	bb.putt( plain( name) .. "|" .. text);
+	return "" .. bb.crc32( 0);
+};
+
+::Rokugan.voiceNow <- null;
+::Rokugan.voiceStop <- function(){
+	local sp = this.voiceNow;
+	this.voiceNow = null;
+	if( sp) sp.stop();
+};
+
+//	Plays the recording of this line. Returns its SoundPlayable, or null when there is none.
+::Rokugan.voiceSay <- function( name, text, gain = 1.0){
+	this.voiceStop();
+	if( !idx || !text || this.rtfast) return null;
+	local vol = "vovol" in ::clientconf.sound ? ::clientconf.sound.vovol : 90;
+	if( vol <= 0) return null;
+	local k = this.voiceKey( name, text), e = idx.lines[k];
+	if( !e) return null;
+	local sp = SoundPlayable();
+	sp.res = RokuganVoiceRes( k, e);
+	sp.memcache = 0;
+	sp.mixer = ::soundmanager.drymixer;
+	//	SoundPlayable multiplies by the effects volume: take that out, so the two sliders are separate
+	sp.gain = gain * vol * 0.013 / Math.max( 0.01, ::soundmanager.sevol);
+	this.voiceNow = sp;
+	try{
+		if( sp.needthread()) newthread().start( sp.play, sp);
+		else sp.play();
+	}catch( ex){ printf( "[RT] voice %S: %S\n", k, string( ex)); return null; }
+	printf( "[RT] voice %S %S\n", k, plain( name));
+	return sp;
+};
+
+local voiceShowMessage = function( cmd){
+	if( cmd["key"] != "message_talk" || cmd["op"] || !idx) return this._rt_voice_showMessage( cmd);
+	try{
+		local c = this.replaceTemplate( cmd);
+		::Rokugan.voiceSay( c["name"], c["text"]);
+	}catch( ex){ printf( "[RT] voice: %S\n", string( ex)); }
+	local r = this._rt_voice_showMessage( cmd);
+	::Rokugan.voiceStop();
+	return r;
+};
+if( idx) foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]){
+	cls._rt_voice_showMessage <- cls.showMessage;
+	cls.showMessage <- voiceShowMessage;
+}
+printf( "[RT] voices: %d lines\n", idx ? length( idx.lines) : 0);

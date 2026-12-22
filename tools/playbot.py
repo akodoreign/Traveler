@@ -90,7 +90,11 @@ def launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs
     t0 = time.time()
     while time.time() - t0 < secs:
         time.sleep(1.0)
-        if "[RT] BOT finished" in open(log, errors="replace").read():
+        text = open(log, errors="replace").read()
+        if "compile error in /plugin" in text:                            # (a broken plugin: the bot never loads)
+            print([ln for ln in text.splitlines() if "compile error" in ln][:3])
+            break
+        if "[RT] BOT finished" in text:
             time.sleep(1.5)
             break
     timed_out = time.time() - t0 >= secs

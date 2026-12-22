@@ -1,0 +1,95 @@
+//	RokuganChatter.sk : what the party calls out in battle and says when it wins (user 2026-12-21: "no speach bubble, just
+//	have it in the chatter"; "you can add chatter during combat as well. so long as its just occasionally, like remarks of
+//	encouragment or even desperation"). Sound only: RokuganVoice.sk plays the recording, nothing is drawn. The lines are
+//	RokuganChatterData.sk (tools/chatter_lines.py).
+//	One voice at a time, long gaps, no line twice in a battle. The exception to the gap: a yojimbo whose charge falls.
+local log( s){ printf( "[RT] %S\n", s); }
+local GAP = 15000, S = { st = null, last = null, cheerAt = 0 };		//	(a captured local cannot be assigned: a table)
+local chance = @( p) ::rnd.nextf( 0.0, 1.0) < p;
+local given = function( n){ local i = n.lastIndexOf( " "); return i >= 0 ? n.substring( i + 1) : n; };
+local up = @( m) m && !m.isDead() && m.HP > 0;
+
+local say = function( who, when, urgent = false){
+	local t = ::Rokugan.CHATTER[who.name], l = t ? t[when] : null, now = skGetTime(), st = S.st;
+	if( !l) return false;
+	if( now - st.at < (urgent ? 1500 : GAP)) return false;
+	if( !urgent && ::Rokugan.voiceNow && ::Rokugan.voiceNow.isPlaying()) return false;
+	l = l.filter( @( x) !(x in st.used) && x != S.last);
+	if( !length( l)) return false;
+	local x = l[int( ::rnd.nextf( 0.0, length( l) * 1.0)) % length( l)];
+	if( !::Rokugan.voiceSay( who.name, x, urgent ? 1.0 : 0.85)) return false;
+	st.used[x] <- true; st.at = now; S.last = x;
+	log( "chatter %S (%S): %S" % [who.name, when, x]);
+	return true;
+};
+
+local look = function( b){
+	local h = {};
+	foreach( m in b.members) if( m && (m instanceof ::RPGPlayer)) h[m.name] <- up( m) ? m.HP * 1.0 / Math.max( 1, m.MAXHP) : 0.0;
+	return h;
+};
+
+::Rokugan._rt_post_chat <- ::Rokugan.onPostCommand;
+::Rokugan.onPostCommand <- function( cmd){
+	this._rt_post_chat( cmd);
+	try{
+		local b = ::rpgstage["battle"];
+		if( !b || this.rtfast || !("CHATTER" in this)) return;
+		if( !S.st || S.st.b != b){
+			S.st = { b = b, hp = look( b), foes = 0, used = {}, at = skGetTime() - GAP + 4000, n = 0 };
+			S.st.foes = length( b.enemies.filter( up));
+		}
+		local st = S.st, was = st.hp, hp = look( b), src = cmd.src, foes = length( b.enemies.filter( up)), fell = null, hurt = null;
+		local pals = b.members.filter( @( m) up( m) && (m instanceof ::RPGPlayer) && m.name in ::Rokugan.CHATTER);
+		local killed = foes < st.foes;
+		st.hp = hp; st.foes = foes; st.n++;
+		if( !length( pals)) return;
+		foreach( n, v in hp){
+			local o = n in was ? was[n] : 1.0;
+			if( v <= 0.0 && o > 0.0) fell = n;
+			else if( v > 0.0 && v < 0.33 && o >= 0.33) hurt = n;
+		}
+		local any = @() pals[int( ::rnd.nextf( 0.0, length( pals) * 1.0)) % length( pals)];
+		if( fell){
+			local w = "down:" .. given( fell);
+			foreach( m in pals) if( (w in ::Rokugan.CHATTER[m.name]) && chance( 0.95) && say( m, w, true)) return;
+			if( length( pals) == 1 && length( hp) > 2 && chance( 0.8) && say( pals[0], "last", true)) return;
+			if( chance( 0.55)) say( any(), "down", true);
+			return;
+		}
+		if( hurt){
+			local w = "low:" .. given( hurt), self = pals.find( @( m) m.name == hurt);
+			foreach( m in pals) if( (w in ::Rokugan.CHATTER[m.name]) && chance( 0.6) && say( m, w)) return;
+			if( self && chance( 0.45) && say( self, "low")) return;
+			local o = pals.filter( @( m) m.name != hurt);
+			if( length( o) && chance( 0.3)) say( o[int( ::rnd.nextf( 0.0, length( o) * 1.0)) % length( o)], "ally");
+			return;
+		}
+		if( st.n == 1){ if( chance( 0.3)) say( any(), "start"); return; }
+		if( !src || pals.indexOf( src) < 0){ return; }
+		if( killed && foes > 0){ if( chance( 0.22)) say( src, "foe"); return; }
+		if( ("crit" in cmd) && cmd.crit && chance( 0.4)){ say( src, "crit"); return; }
+		local d = cmd["dsts"] && length( cmd.dsts) ? cmd.dsts[0] : null;
+		if( d && d != src && (d instanceof ::RPGPlayer) && d.name in was && hp[d.name] > was[d.name] + 0.15 && pals.indexOf( d) >= 0 && chance( 0.3)) say( d, "healed");
+	}catch( ex){ printexception( ex); }
+};
+
+//	Victory: the first to celebrate who has a line for that variant speaks, about two wins in three.
+::Rokugan.onCelebration <- function( key, variant){
+	try{
+		if( this.rtfast || !("CHEERS" in this) || !(key in this.CHEERS)) return;
+		local now = skGetTime();
+		if( now < S.cheerAt || !chance( 0.5)) return;
+		local c = this.CHEERS[key], l = c.lines.filter( @( x) (x[0] == null || x[0] == variant) && x[2] != S.last);
+		if( !length( l)) return;
+		S.cheerAt = now + 9000;
+		local x = l[int( ::rnd.nextf( 0.0, length( l) * 1.0)) % length( l)], stage = ::rpgstage;
+		S.last = x[2];
+		newthread().start( function(){
+			sleep( x[1]);
+			if( ::rpgstage != stage) return;
+			if( ::Rokugan.voiceNow && ::Rokugan.voiceNow.isPlaying()) return;
+			if( ::Rokugan.voiceSay( c.name, x[2])) log( "cheer %S: %S" % [c.name, x[2]]);
+		});
+	}catch( ex){ printexception( ex); }
+};

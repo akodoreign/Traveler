@@ -107169,7 +107169,7 @@
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Hostess",
-                "text": "The court's first contests: painting in the garden, then the bokken tournament.",
+                "text": "The court's first contests: painting in the garden, then the Grand Sumai.",
                 "uiclose": 2
               },
               {
@@ -107313,14 +107313,14 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "The Central Dojo. The hostess: \"The bokken tournament! Every samurai of the court may enter.\"",
+                      "text": "The great hall, cleared to the walls, with a clay ring in the middle. The hostess: \"The Ikoma school's Grand Sumai! Every samurai of the court may enter. Please keep your sandals on.\"",
                       "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "A Duel: first blood, no seconds. Losing a bout only ends your tournament.",
+                      "text": "Wrestling: three bouts, no weapons. Losing a bout only ends your tournament.",
                       "uiclose": 2
                     },
                     {
@@ -107331,81 +107331,20 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p);",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_bard\");",
                       "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G609",
-                            "op": "=",
-                            "rvar": true
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "W",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 58,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G609",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G609",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Matsu bushi",
-                            "text": "RAAH!",
-                            "uiclose": 2
-                          },
                           {
                             "cmd": "cmd_script",
                             "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p);",
@@ -107438,9 +107377,14 @@
                             ]
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "",
+                            "desc": "SUMAI"
+                          },
+                          {
                             "bgmid": null,
                             "cmd": "cmd_battle1",
-                            "gid": 59,
+                            "gid": 58,
                             "keeprset": false,
                             "losefunc": 1,
                             "mapid": "M001"
@@ -107476,19 +107420,57 @@
                             "cmdblocks": [
                               [
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "The final: Kaiu Yutaka, who hasn't moved his feet once.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(He wants you to come to him. Every Crab does. Patience, or a feint.)",
-                                  "uiclose": 2
-                                },
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1231",
+                                  "op": "=",
+                                  "rvar": 1
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Matsu bushi",
+                            "text": "RAAH!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_matsu\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
                                 {
                                   "cmd": "cmd_script",
                                   "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p);",
@@ -107521,9 +107503,14 @@
                                   ]
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "",
+                                  "desc": "SUMAI"
+                                },
+                                {
                                   "bgmid": null,
                                   "cmd": "cmd_battle1",
-                                  "gid": 60,
+                                  "gid": 59,
                                   "keeprset": false,
                                   "losefunc": 1,
                                   "mapid": "M001"
@@ -107551,6 +107538,169 @@
                                       "lvar": "G609",
                                       "op": "==",
                                       "rvar": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1231",
+                                        "op": "=",
+                                        "rvar": 1
+                                      }
+                                    ]
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "RESULT",
+                                      "op": "==",
+                                      "rvar": 1
+                                    }
+                                  ]
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The final: Kaiu Yutaka, who hasn't moved his feet once.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(He wants you to come to him. Every Crab does. Break his holds until his foot moves.)",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1231",
+                                  "op": "=",
+                                  "rvar": 0
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_wall\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p);",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_memberop",
+                                              "op": 0,
+                                              "playerid": "P132",
+                                              "slot": null
+                                            },
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G609",
+                                              "op": "=",
+                                              "rvar": true
+                                            }
+                                          ]
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "W",
+                                            "op": "==",
+                                            "rvar": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "",
+                                        "desc": "SUMAI"
+                                      },
+                                      {
+                                        "bgmid": null,
+                                        "cmd": "cmd_battle1",
+                                        "gid": 60,
+                                        "keeprset": false,
+                                        "losefunc": 1,
+                                        "mapid": "M001"
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_memberop",
+                                              "op": 0,
+                                              "playerid": "P132",
+                                              "slot": -1
+                                            },
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G609",
+                                              "op": "=",
+                                              "rvar": false
+                                            }
+                                          ]
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "G609",
+                                            "op": "==",
+                                            "rvar": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1231",
+                                              "op": "=",
+                                              "rvar": 1
+                                            }
+                                          ]
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "RESULT",
+                                            "op": "==",
+                                            "rvar": 1
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
                                     }
                                   ]
                                 },
@@ -107598,7 +107748,7 @@
                                   ],
                                   "reqs": [
                                     {
-                                      "lvar": "RESULT",
+                                      "lvar": "G1231",
                                       "op": "==",
                                       "rvar": 1
                                     }
@@ -107624,7 +107774,7 @@
                             ],
                             "reqs": [
                               {
-                                "lvar": "RESULT",
+                                "lvar": "G1231",
                                 "op": "==",
                                 "rvar": 1
                               }
@@ -107650,7 +107800,7 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "G1231",
                           "op": "==",
                           "rvar": 1
                         }

@@ -111,12 +111,16 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganSadane.sk");
 	runsk( srcdir .. "/RokuganCastleGames.sk");
 	runsk( srcdir .. "/RokuganTrial.sk");		//	the Phoenix trial of Isawa Mieko (::Rokugan.miniGame( "trial"); needs RTMini)
+	runsk( srcdir .. "/RokuganSumai.sk");		//	the Ikoma Grand Sumai at Shiro Akodo (::Rokugan.miniGame( "sumai_bard" ..); needs RTMini)
 	runsk( srcdir .. "/RokuganNav.sk");		//	walking round things (the marker chaser's paths)
 	runsk( srcdir .. "/RokuganChase.sk");		//	the marker chaser (only with -rtchase: tools/markerchase.py)	//	the castles' clan games: ink, kitsuki, rings, yabusame (needs RTMini)		//	the Game of Masks at Kyuden Bayushi (needs RTMini, RokuganCloseup)
 	runsk( srcdir .. "/RokuganUpdate.sk");		//	the title screen's Update / Verify (against GitHub)
 	runsk( srcdir .. "/RokuganBackdrop.sk");		//	painted panoramas behind the maps (bg type tex)
 	runsk( srcdir .. "/RokuganEnvironmentKit.sk");
 	runsk( srcdir .. "/RokuganSpells.sk");		//	the spells that used to do nothing (tools/spell_effects.py); wraps the hooks above
+	runsk( srcdir .. "/RokuganVoice.sk");		//	recorded dialogue (after RokuganCloseup: wraps showMessage; tools/pack_voices.py)
+	runsk( srcdir .. "/RokuganChatterData.sk");	//	battle and victory lines, spoken only (tools/chatter_lines.py)
+	runsk( srcdir .. "/RokuganChatter.sk");		//	(after RokuganSpells: wraps onPostCommand)
 	runsk( srcdir .. "/RokuganBot.sk");			//	test player for tools/playbot.py (only with -rtbot)
 	return true;
 }

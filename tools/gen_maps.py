@@ -7885,14 +7885,25 @@ BRACKET_END_WIN = [setf("G494", 1), narrate("Prize: a miniature jade-bladed tant
                    say("Yutaka", "You moved me. Nobody moves me.")]
 BRACKET_END_LOSE = [narrate("Prize: still awarded, \"for spirit\": the jade tanto."),
                     say("Yutaka", "You made me move my left foot. Take it.")]
-BRACKET = [narrate("The Central Dojo. The hostess: \"The bokken tournament! Every samurai of the court may enter.\""),
-           narrate("A Duel: first blood, no seconds. Losing a bout only ends your tournament."),
-           say("Ikoma bard", "Did you know my grandfather-"), dict(battle("M001", 58), losefunc=1),
-           if_([WON], [say("Matsu bushi", "RAAH!"), dict(battle("M001", 59), losefunc=1),
-                       if_([WON], [narrate("The final: Kaiu Yutaka, who hasn't moved his feet once."),
-                                   narrate("(He wants you to come to him. Every Crab does. Patience, or a feint.)"),
-                                   dict(battle("M001", 60), losefunc=1),
-                                   if_([WON], BRACKET_END_WIN, BRACKET_END_LOSE)], BRACKET_END_LOSE)],
+BOUT_WON = [{"lvar": MINI_RES, "op": "==", "rvar": 1}]
+
+
+def sumai_bout(kind, gid):
+    """(user 2026-12-22) One bout of the Ikoma Grand Sumai (RokuganSumai.sk); the old bokken fight if it cannot start."""
+    return [setf(MINI_RES, 0), script('::rpgvar["%s"] = ::Rokugan.miniGame( "%s");' % (MINI_RES, kind)),
+            if_([{"lvar": MINI_RES, "op": "==", "rvar": 0}],
+                [dict(battle("M001", gid), losefunc=1), if_([WON], [setf(MINI_RES, 1)])])]
+
+
+BRACKET = [narrate("The great hall, cleared to the walls, with a clay ring in the middle. The hostess: \"The Ikoma school's "
+                   "Grand Sumai! Every samurai of the court may enter. Please keep your sandals on.\""),
+           narrate("Wrestling: three bouts, no weapons. Losing a bout only ends your tournament."),
+           say("Ikoma bard", "Did you know my grandfather-")] + sumai_bout("sumai_bard", 58) + [
+           if_(BOUT_WON, [say("Matsu bushi", "RAAH!")] + sumai_bout("sumai_matsu", 59) + [
+                       if_(BOUT_WON, [narrate("The final: Kaiu Yutaka, who hasn't moved his feet once."),
+                                   narrate("(He wants you to come to him. Every Crab does. Break his holds until his foot moves.)")]
+                                   + sumai_bout("sumai_wall", 60) + [
+                                   if_(BOUT_WON, BRACKET_END_WIN, BRACKET_END_LOSE)], BRACKET_END_LOSE)],
                BRACKET_END_LOSE)] + got("W137", "the Jade Tanto") + [
     narrate("Up in the high seats, Akodo Toturi says two words to his karo. The karo writes something down.")]
 BEAT1 = PAINT + BRACKET + [setf("G491"), SAVE_CHOICE]
@@ -7931,7 +7942,7 @@ SEAL = [narrate("The next morning. Akodo Toturi strides into the hall, his karo 
 BEAT4 = DANCE + SEAL + [setf("G503"), SAVE_CHOICE]
 HOSTESS = [(None, [say("Hostess", "Welcome to Winter Court, Akodo-san.")]),
            ([flag("G489"), flag("G491", False)], [say("Hostess", "The court's first contests: painting in the garden, "
-                                                                  "then the bokken tournament."),
+                                                                  "then the Grand Sumai."),
                                                    choices(("Begin.", BEAT1), ("Not yet.", []))]),
            ([flag("G493"), flag("G495", False)], [narrate("Tonight: the history dinner."),
                                                    choices(("Begin.", BEAT2), ("Not yet.", []))]),

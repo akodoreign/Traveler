@@ -5695,3 +5695,11 @@ responsible for repacking (new generation with the new map assets, old supersede
   after any rebuild of map.json, last of the text passes. The readable list is docs/SCRIPT_CHANGES.md.
 - They add short explanations (karo, eta, maho, Iuchiban, who someone is), right slips, and reword what cannot be read
   aloud ("Kakita Rensei (Crane)", "On the tsuba"). Item pickups keep the "x2" style: they are not voiced.
+
+## 2026-12-22: the Ikoma Grand Sumai (wrestling mini-game at Shiro Akodo)
+User: "ikomo castle needs a good brawling game (they have a famous wrestling school) right now i think it just forces some encounters ... wwe'd or something silly like that".
+- M511's hostess (#11#) used to force three battles; they are now `::Rokugan.miniGame( "sumai_bard" | "sumai_matsu" | "sumai_wall")`, with the old battle kept as the fallback when a bout cannot start (result 0). `tools/apply_sumai.py [--check]` patches the built map.json / weapon.json; `gen_maps.py` (sumai_bout, BRACKET) and `gen_data.py` (W137) carry the same.
+- `RokuganSumai.sk`: RTSumai on RTMini, live 3D in the hall: ring, crowd with signs, referee, two commentators (Ikoma Kenmaro, Matsu Oboro). Charge on the drum, tap Fire to push, answer the shown arrow, Up shows off for the crowd; a roaring crowd unlocks the finisher (four arrows).
+- Moves: `tools/blender/sumai_moves.py` -> `native_chara/sumai.mot` (its printed frames are mirrored in SUMAI_CLIPS). Ring and signs: `tools/build_sumai_ring.py`.
+- Tests: whole bracket through the hostess, and lose then win, both unattended (`-rtmini win`, `lose,win`).
+- `RokuganVoice.sk`, `RokuganChatter.sk`, `RokuganChatterData.sk` (tools/chatter_lines.py) are loaded but silent until `resource/voice_en` holds recordings (`tools/pack_voices.py`).
