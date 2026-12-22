@@ -5661,3 +5661,18 @@ responsible for repacking (new generation with the new map assets, old supersede
   (x=3 mod 6, z=5 mod 6 walls; landings mid-corridor; events nudged off hedges). Reaching the keep approach (or the
   reception guard's "household way" escort) sets G1767, which opens the Keep approach's north link to the North
   garden. Hedges are tile LABYRINTH_HEDGE (GRASS3) 5 blocks high, drawn as rounded leaf masses by voxel_to_parts.
+
+## 2026-12-22: The Shadowlands mazes (user: "to much of the shadowlands maps are not useds, make it more maze like and open up that top half of the map")
+- **March maps M171-M177** (`gen_maps.shadowlands_maze`): 12 blocks deeper, the ground runs north where the cliff
+  backdrop was, cut into red-rock mazes with loops and dead ends. A story trigger that must catch the party keeps a
+  full-depth wall with one 4-cell gap where it stands (SL_MAZE_GATES). Chests and optional finds sit in dead ends.
+- **Deep maps M458-M460, M465-M469** (`gen_maps.deep_maze`): everything away from the trails is rock; new side trails
+  (DEEP_SPURS). The six shifting-waste copies differ. Edges are open only at the road mouths.
+- Encounter rate on them 3.5 / 4.0 instead of 5.0 (`ENC_RATES`): the walks are longer.
+- Rebuild with `tools/build_shadowlands_mazes.py [dry] MID...` (worlds + terrain meshes + map.json/index.json rows).
+- Checked: every chest and event reachable, no wall top reachable, no story gate can be walked round (M171-M177);
+  M177 walked in the engine from the west edge through the false patrol to the Hida road. `exittour` reports M177 #6#
+  as an exit to M001: that is the scene's battle map, not a door.
+- Set models missing from the packs are back as loose files (M153, M362, M410, M501-M503; the same bytes as commits
+  5cfcc3ac / b34b7676). A gate model that was never packed no longer stops the rest of a set loading (M101, whose
+  `m101_kaiu_lifting_gate` still doesn't exist).

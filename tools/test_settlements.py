@@ -52,7 +52,8 @@ class ScorpionRouteTests(unittest.TestCase):
 
     def test_teahouse_disguise_has_a_single_mandatory_many_faces_choice(self):
         maps = json.loads((Path(gm.PROJ) / "data" / "map.json").read_text(encoding="utf-8"))
-        shipped = maps["M346"]["event"]["#4#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
+        # (the castle rework of 2026-11-23 moved the teahouse to M588)
+        shipped = maps["M588"]["event"]["#10#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
         for commands in (gm.S02_SCP1, shipped):
             with self.subTest(scene="generator" if commands is gm.S02_SCP1 else "shipped"):
                 disguise = next(index for index, command in enumerate(commands)
@@ -92,7 +93,12 @@ class ScorpionRouteTests(unittest.TestCase):
         generated = {"M352": {"event": {"#5#": events.ev["#5#"]}}}
         with patch.dict(gm.MAP_PATH, {"M352": "P105"}):
             gm.gesture_pass(generated)
-        self.assertEqual(generated["M352"]["event"]["#5#"]["page"], pages)
+        # map.json then gets the build's later text passes: bust moods (apply_bust_emotions) and dialog fixes
+        import apply_dialog_fixes as fixes
+        text = json.dumps(generated["M352"]["event"]["#5#"]["page"])
+        for old, new in fixes.EAVES:
+            text = text.replace(json.dumps(old)[1:-1], json.dumps(new)[1:-1])
+        self.assertEqual(fixes._strip_dir(json.loads(text)), fixes._strip_dir(pages))
 
     def test_story_road_from_bayushi_leads_to_traitors_grove(self):
         project = Path(gm.PROJ)
@@ -129,7 +135,8 @@ class ScorpionRouteTests(unittest.TestCase):
             with self.subTest(conversation=done):
                 event = next(event for event in maps[mid]["event"].values()
                              if json.dumps(gm.setf(done)) in json.dumps(event))
-                beat = next(beat for beat in beats if beat[3][0] == [done, "==", False])
+                # (not the "opener" fallbacks: those point at the gated door, only when no story beat applies)
+                beat = next(beat for beat in beats if beat[3][0] == [done, "==", False] and "opener" not in beat)
                 self.assertIn(beat, shipped_beats)
                 self.assertEqual(beat[:3], [mid, event["pos"][0] / 2.0, event["pos"][2] / 2.0])
                 for prerequisite in (["G845", "==", True], ["G876", "==", True], ["G853", "==", False]):
@@ -140,6 +147,12 @@ class ScorpionRouteTests(unittest.TestCase):
 
 
 class SettlementExpansionTests(unittest.TestCase):
+    # half-width, half-height, half-depth
+    FITTED_EXITS = {("M297", "M638"): [1.4, 3.0, 0.8],      # the coast road to the Tide Shrine Ward
+                    ("M430", "M650"): [1.4, 1.5, 0.8],      # the Wounded Lion's south trail
+                    ("M304", "M753"): [0.75, 6.0, 0.5],     # three silk-dock roads side by side
+                    ("M315", "M754"): [1.4, 1.5, 0.8]}      # the Tortoise beach path
+
     @classmethod
     def setUpClass(cls):
         cls.regions = gm.TOWN_WARDS + gm.ISLAND_WARDS
@@ -177,8 +190,16 @@ class SettlementExpansionTests(unittest.TestCase):
                                     and event.get("dest", {}).get("mapid") == area_mid), None)
                     self.assertIsNotNone(trigger, (source, area_mid))
                     radius = trigger["mdl"]["r"]
-                    self.assertGreaterEqual(radius[3], 1.5)
-                    self.assertGreaterEqual(radius[4], 3.0)
+                    fitted = self.FITTED_EXITS.get((source, area_mid))
+                    if fitted:
+                        # exits since refitted to their own road or trail: exactly these, in the generator and map.json
+                        self.assertEqual(radius[3:6], fitted)
+                        self.assertEqual([event["mdl"]["r"][3:6] for event in self.maps[source]["event"].values()
+                                          if event.get("role") == "portal" and event["dest"]["mapid"] == area_mid],
+                                         [fitted])
+                    else:
+                        self.assertGreaterEqual(radius[3], 1.5)
+                        self.assertGreaterEqual(radius[4], 3.0)
                     # (2026-11-22) the ward opens from the town's edge, beside it, not from a portal mid-town
                     side = region["town_side"][source_index]
                     if side:

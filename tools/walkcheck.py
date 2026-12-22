@@ -41,6 +41,9 @@ def floors(m):
         elif o["t"] == "blk" and (o["blk"] & 31) not in PLANT and 0 <= o["z"] < d and 0 <= o["x"] < w:
             if 0 <= o["y"] < H:
                 solid[o["z"], o["x"], o["y"]] = True
+    for z, x in zip(*np.nonzero(water)):                   # a bridge or pier over water: the engine raises no
+        if solid[z, x, max(0, int(m.hgt[z, x])) + 1:].any():   # barrier there (RokuganMapGen.sk)
+            water[z, x] = False
     fl = np.full((d, w), -1, np.int32)
     for z in range(d):
         for x in range(w):

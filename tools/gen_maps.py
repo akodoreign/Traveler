@@ -2017,9 +2017,9 @@ def interior_doorway(m, event):
     # Reach the foot of the frame without reaching the arrival point 1 m inside.
     radius = event["mdl"]["r"]
     radius[5] = max(radius[5], 0.9)
-    if x == 2:
-        # The post beside the left wall pushes approaching players toward the room.
-        radius[3] = max(radius[3], 1.25)
+    # (v119) every building exit in map.json is 1.4 x 1.5: a walk-in from either side of the opening fires it.
+    radius[3] = max(radius[3], 1.4)
+    radius[4] = max(radius[4], 1.5)
 
 
 def castle_floor(mid, name, w, d, layout, up=None, down=None, wall=PLASTER, extra=None):
@@ -3364,7 +3364,9 @@ def edge_triggers(m, ev):
     by_side = {}
     for key, side in getattr(m, "exits", []):
         by_side.setdefault(side, []).append(key)
-        pave_exit(m, ev.ev[key]["pos"][0], ev.ev[key]["pos"][2], side)
+        ex, ez = ev.ev[key]["pos"][0], ev.ev[key]["pos"][2]
+        if not ((m.mid in MAZE or m.mid in ("M458", "M460")) and int(m.blk[ez, ex]) == T(0, None)):   # (no road on a wall)
+            pave_exit(m, ex, ez, side)
     for side, keys in by_side.items():
         along = 2 if side in ("w", "e") else 0                               # pos index of the along-edge coordinate
         length = m.d if side in ("w", "e") else m.w
@@ -20340,6 +20342,231 @@ def rebuild_shadowlands_march(m, ev):
         m.blk[ridge]=STONE
 
 
+# ---- The Shadowlands mazes (user, 2026-12-22: "to much of the shadowlands maps are not useds, make it more maze like
+# and open up that top half of the map"). The seven march maps are deeper (the ground runs on north where the cliff
+# backdrop was) and cut into rock mazes: branches, loops and dead ends. A story trigger that must catch the party
+# keeps a full-depth wall with one 4-cell gap where the trigger stands, so it can't be walked round. Chests and
+# optional finds sit in dead ends. Features stay (chasm, tar, lava, poppies, Taint ground, watchpost, coliseum, Wall).
+SL_MAZE_DEPTH = {"M171": 52, "M172": 52, "M173": 52, "M174": 52, "M175": 56, "M176": 52, "M177": 52}
+SL_MAZE_GATES = {"M171": (), "M172": ((12, 16), (58, 16)), "M173": ((50, 14), (96, 16)), "M174": (),
+                 "M175": ((31, 20),), "M176": ((56, 16),), "M177": ((78, 16),)}
+SL_MAZE_BLOCKS = {"M171": ((48, 61),), "M172": (), "M173": (), "M174": (), "M175": (), "M176": (),
+                  "M177": ((112, 121),)}                                  # x spans that are already a barrier
+SL_MAZE_ROOMS = {"M171": ((38, 12, 47, 20), (62, 12, 70, 20)),             # the bridge heads stay open
+                 "M172": (), "M173": ((90, 8, 110, 24),), "M174": ((23, 17, 47, 31),),
+                 "M175": ((28, 8, 57, 33),), "M176": ((56, 17, 65, 24),), "M177": ((76, 10, 92, 23),)}
+# event -> the dead end it moves to: (the chest or find, the x it should be nearest)
+SL_MAZE_FINDS = {"M171": (("#4#", 75),), "M172": (("#9#", 36), ("#10#", 100)), "M173": (("#9#", 30), ("#8#", 74)),
+                 "M174": (("#5#", 60),), "M175": (), "M176": (("#4#", 95),), "M177": (("#2#", 40),)}
+SL_MAZE_SEED = {"M171": 3, "M172": 11, "M173": 5, "M174": 7, "M175": 13, "M176": 2, "M177": 9}
+
+
+def shadowlands_maze(m, ev):
+    mid, w, d0 = m.mid, m.w, m.d
+    d = SL_MAZE_DEPTH[mid]
+    edge = d - 3                                                            # three rows of cliff stay at the back
+    grow = d - d0
+    m.blk = np.pad(m.blk, ((0, grow), (0, 0)), mode="edge")
+    m.hgt = np.pad(m.hgt, ((0, grow), (0, 0)), mode="edge")
+    m.d = d
+    z, x = np.indices((d, w))
+    rough = np.sin(x * .41 + z * .23) + .6 * np.cos(z * .57 - x * .19) + .3 * np.sin(x * .83 + z * .71)
+    floor = np.full((d, w), 3)
+    if mid == "M173":                                                       # the ridge runs the full depth now
+        for i, rx in enumerate(range(86, 92)):
+            floor[:, rx] = 3 + (i + 1) // 2
+        floor[:, 92:] = 6
+    keep = (m.blk == TAR) | (m.blk == LAVA) | (m.blk == KAIU)
+    ground = ~keep & ~((m.blk == TARSTAIN) | (m.blk == EMBER) | (m.blk == POPPYF))
+    ash = np.where(rough > .35, SL_ASH, SL_GROUND) if m.blk[0, 0] == SL_GROUND else \
+        np.where(rough > .35, SL_GROUND, SL_ASH)
+    m.blk[ground] = ash[ground]
+    m.hgt[~keep] = floor[~keep]
+    if mid == "M171":                                                       # the chasm runs on to the back cliff
+        m.rect(45, 30, 3, edge - 30, TARSTAIN), m.rect(62, 30, 3, edge - 30, TARSTAIN)
+        m.rect(48, 0, 14, d, TAR, 1)
+        keep[:, 48:62] = True
+    if mid == "M177":
+        m.rect(112, 0, 10, d, KAIU, 16)
+        keep[:, 112:] = True
+    wall = np.zeros((d, w), bool)
+    gates = sorted(SL_MAZE_GATES[mid])
+    cuts = [-1] + [gx for gx, _gz in gates] + [w]
+    spans = []
+    for a, b in zip(cuts, cuts[1:]):
+        lo, hi = a + 2 if a >= 0 else 0, b - 2 if b < w else w - 1
+        for ba, bb in SL_MAZE_BLOCKS[mid]:
+            if lo <= ba <= hi:
+                spans.append((lo, ba - 1))
+                lo = bb + 1
+        if hi - lo >= 4:
+            spans.append((lo, hi))
+    rng = np.random.default_rng(SL_MAZE_SEED[mid])
+    wx = x + np.rint(1.3 * np.sin(z * .43 + SL_MAZE_SEED[mid])).astype(int)          # wavy, not a grid
+    wz = z + np.rint(1.1 * np.sin(x * .37 + SL_MAZE_SEED[mid] * 2)).astype(int)
+    ends = []                                                               # (x, z) centres of dead-end cells
+    for lo, hi in spans:
+        cols = max(1, int(round((hi - lo + 1) / 11.0)))
+        rows = 5
+        xs = [int(round(lo + (hi + 1 - lo) * i / cols)) for i in range(cols + 1)]
+        zs = [int(round(edge * j / rows)) for j in range(rows + 1)]
+        cells = [(i, j) for i in range(cols) for j in range(rows)]
+        openings, seen, stack = set(), {(0, 1)}, [(0, 1)]
+        while stack:                                                        # a spanning tree: every cell reachable
+            i, j = stack[-1]
+            nxt = [c for c in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)) if c in cells and c not in seen]
+            if not nxt:
+                stack.pop()
+                continue
+            c = nxt[int(rng.integers(len(nxt)))]
+            seen.add(c)
+            openings.add(frozenset(((i, j), c)))
+            stack.append(c)
+        shut = [frozenset((c, n)) for c in cells for n in ((c[0] + 1, c[1]), (c[0], c[1] + 1)) if n in cells]
+        shut = [e for e in shut if e not in openings]
+        for k in rng.permutation(len(shut))[:max(1, len(shut) // 8)]:       # and a few loops
+            openings.add(shut[int(k)])
+        part = (x >= lo) & (x <= hi) & (z < edge)
+        for i, j in cells:
+            if i + 1 < cols and frozenset(((i, j), (i + 1, j))) not in openings:
+                wall |= part & (abs(wx - xs[i + 1]) <= 1) & (z >= zs[j] - 1) & (z <= zs[j + 1] + 1)
+            if j + 1 < rows and frozenset(((i, j), (i, j + 1))) not in openings:
+                wall |= part & (abs(wz - zs[j + 1]) <= 1) & (x >= xs[i] - 1) & (x <= xs[i + 1] + 1)
+        for i, j in cells:
+            if sum((i, j) in e for e in openings) == 1:
+                ends.append(((xs[i] + xs[i + 1]) // 2, (zs[j] + zs[j + 1]) // 2))
+    for a, b, c, e in SL_MAZE_ROOMS[mid]:
+        wall[b:e, a:c] = False
+    for o in m.objs:                                                        # (a low ruin or outcrop beside a wall
+        if o["t"] == "fill" and o["blk"] != VOID:                             # would be a step up onto it)
+            wall[max(0, o["z"] - 2):o["z"] + o.get("d", 1) + 2, max(0, o["x"] - 2):o["x"] + o.get("w", 1) + 2] = False
+    for key, ent in ev.ev.items():                                          # room round every event
+        ex, ez = ent["pos"][0], ent["pos"][2]
+        if ez < 4 or any(k == key for k, _ in SL_MAZE_FINDS[mid]):
+            continue
+        wall[max(0, ez - 3):ez + 4, max(0, ex - 4):ex + 5] = False
+    for ex in (0, w - 1):                                                   # the way in and out
+        ez = 20 if mid == "M175" else 16
+        wall[ez - 3:ez + 4, max(0, ex - 8):ex + 9] = False
+    gate_mask = np.zeros((d, w), bool)
+    for gx, gz in gates:
+        wall[gz - 3:gz + 3, gx - 6:gx + 7] = False
+        gate_mask[:, gx - 1:gx + 2] = True
+        gate_mask[gz - 2:gz + 2, gx - 1:gx + 2] = False
+    side = np.zeros((d, w), bool)                                          # each edge is an exit along its whole length:
+    side[:, :3], side[:, -3:] = True, True                                  # open only where the road goes through
+    door = 20 if mid == "M175" else 16
+    side[door - 3:door + 4, :] = False
+    side[:4, :] = False                                                     # (hirelings wait parked at 2,2)
+    wall |= side | gate_mask
+    wall &= ~keep
+    top = floor + 3 + (rough > .55)
+    if mid == "M173":
+        top[:, 78:] = 10                                                    # nothing to step onto from the ridge
+    top[gate_mask] = floor[gate_mask] + 9                                   # a gate wall is never climbed
+    top[side] += np.rint(1.6 + 1.6 * np.sin(z * .53) + np.sin(z * 1.31)).astype(int).clip(0)[side]     # crags, not a slab
+    m.hgt[wall] = top[wall]
+    m.blk[wall] = T(0, None)                                                # the Shadowlands' own red-rock cliffs
+    cliff = np.maximum((7 + np.rint(3 * np.sin(x * .17) + 2 * np.sin(x * .41)).astype(int)).clip(6, 12), floor + 6)
+    cliff[gate_mask] = floor[gate_mask] + 9
+    m.hgt[edge:, :][~keep[edge:, :]] = cliff[edge:, :][~keep[edge:, :]]
+    m.blk[edge:, :][~keep[edge:, :]] = T(0, None)
+    used = []
+    for key, want in SL_MAZE_FINDS[mid]:                                    # finds go to the farthest dead ends
+        spots = [p for p in ends if p not in used and not wall[p[1], p[0]] and not keep[p[1], p[0]]
+                 and all(abs(p[0] - u[0]) + abs(p[1] - u[1]) > 20 for u in used)]
+        px, pz = min(spots, key=lambda p: abs(p[0] - want) * 1.0 - p[1] * 1.5)
+        used.append((px, pz))
+        wall_free = (slice(pz - 1, pz + 2), slice(px - 1, px + 2))
+        m.hgt[wall_free] = floor[wall_free]
+        ev.ev[key]["pos"] = [px, int(floor[pz, px]) + 1, pz, ev.ev[key]["pos"][3]]
+        if mid == "M171":                                                   # the chest was a deliberate Taint risk
+            m.rect(px - 3, pz - 2, 7, 5, TARSTAIN)
+    for key, ent in ev.ev.items():                                          # events stand on the floor
+        ex, ez = ent["pos"][0], ent["pos"][2]
+        if ez >= 4 and not keep[ez, ex]:
+            ent["pos"][1] = int(m.hgt[ez, ex]) + 1
+    m.objs = [o for o in m.objs if not (o["t"] == "fb" and o["fbtype"] == 20)]
+    m.sl_wall = wall
+
+
+# The deep maps (same request): their trails already run into the north half, but the ground round them lay open, so
+# nothing made anyone follow them. Everything more than a corridor's width from a trail is now rock, and new side
+# trails branch off into dead ends and loops. Entries, exits and events are all on the trails.
+DEEP_SPURS = {
+    "M458": (((12,16),(8,30),(10,43),(22,45)), ((62,38),(72,46),(86,45)), ((92,10),(102,26),(98,40),(108,45)),
+             ((21,12),(48,13),(58,22),(69,25)), ((79,12),(60,5),(40,7))),
+    "M459": (((16,31),(8,40),(10,43)), ((55,19),(63,9),(67,6)), ((16,31),(14,14),(23,6)), ((55,32),(64,42))),
+    "M460": (((11,16),(6,32),(12,46),(28,48)), ((34,10),(52,6),(64,12)), ((57,44),(46,48),(30,40)),
+             ((88,15),(104,8),(106,20))),
+}
+
+
+def deep_maze(m, ev):
+    mid = m.mid
+    z, x = np.indices((m.d, m.w))
+    if mid in MAZE:
+        k = MAZE.index(mid) + 1
+        dx, dz = (-2,2,0,3,-3,1)[k-1], (1,-1,3,-2,0,2)[k-1]
+        # the middle of every side trail wanders from copy to copy; its mouth moves with the trail it leaves
+        paths = list(shifting_waste_paths(k)) + [
+            tuple((px + (dx if j else 0), min(44, max(3, pz + (dz if j else 0)))) for j, (px, pz) in enumerate(p))
+            for n, p in enumerate(DEEP_SPURS["M459"]) if (n + k) % 4]
+        join = shifting_waste_paths(k)
+        for n, p in enumerate(paths[len(join):], len(join)):
+            near = min((pt for q in join for pt in q), key=lambda pt: (pt[0]-p[0][0])**2 + (pt[1]-p[0][1])**2)
+            paths[n] = (near,) + p
+    elif mid == "M458":
+        paths = [FALLEN_TRAIL, *FALLEN_SPURS, *DEEP_SPURS[mid]]
+    else:
+        paths = [tuple((a, b) for a, b, _h in p) for p in (HIRUMA_TRAIL, *HIRUMA_SPURS)] + list(DEEP_SPURS[mid])
+    dist = np.full((m.d, m.w), 9999.)
+    for p in paths:
+        for (ax,az),(bx,bz) in zip(p, p[1:]):
+            ux, uz = bx-ax, bz-az
+            t = np.clip(((x-ax)*ux+(z-az)*uz)/max(1, ux*ux+uz*uz), 0., 1.)
+            dist = np.minimum(dist, (x-ax-ux*t)**2 + (z-az-uz*t)**2)
+    main = np.full((m.d, m.w), 9999.)                       # the through trails alone
+    spurs = len(DEEP_SPURS["M459" if mid in MAZE else mid]) - (1 if mid in MAZE else 0)
+    for p in paths[:len(paths) - spurs]:
+        for (ax,az),(bx,bz) in zip(p, p[1:]):
+            ux, uz = bx-ax, bz-az
+            t = np.clip(((x-ax)*ux+(z-az)*uz)/max(1, ux*ux+uz*uz), 0., 1.)
+            main = np.minimum(main, (x-ax-ux*t)**2 + (z-az-uz*t)**2)
+    for ent in ev.ev.values():
+        ex, ez = ent["pos"][0], ent["pos"][2]
+        if ez >= 3:
+            dist = np.minimum(dist, ((x-ex)**2 + (z-ez)**2) * .8)
+    rough = np.sin(x*.41+z*.23) + .6*np.cos(z*.57-x*.19)
+    wall = dist > 21 + 5*np.sin(x*.31-z*.27)
+    rim = (x < 4) | (x > m.w-5) | (z < 4) | (z > m.d-5)      # an edge is an exit along its whole length: side trails
+    wall |= rim & (main > 21)                               # stop short of it
+    wall[:5, :5] = False                                    # (hirelings wait parked at 2,2)
+    if mid != "M460":                                       # level ground: no bank high enough to step up from
+        m.hgt[~wall] = 3
+    floor = np.where(wall, 0, m.hgt)
+    near = floor.copy()
+    for _ in range(3):
+        g = np.pad(near, 1)
+        near = np.maximum.reduce([g[1:-1,1:-1], g[:-2,1:-1], g[2:,1:-1], g[1:-1,:-2], g[1:-1,2:]])
+    top = np.maximum(near, 3) + 3 + (rough > .7)
+    top = np.where(near > 0, top, np.maximum(m.hgt, 6 + (rough > .2) + (rough > .9)))
+    far = dist > 90                                          # crags further back from the trails, not one flat top
+    top[far] += np.rint(1.4 + 1.4*np.sin(z*.53 + x*.09) + np.sin(z*1.31 - x*.17)).astype(int).clip(0)[far]
+    m.hgt[wall] = top[wall]
+    m.blk[wall] = T(0, None)                                 # red-rock cliffs
+    m.objs = [o for o in m.objs if not (o["t"] == "fb" and o["fbtype"] == 20 and wall[o["z"], o["x"]])]
+    taint = POPPYF if mid == "M460" else (TARSTAIN if mid == "M458" else (TARSTAIN, EMBER, POPPYF)[(MAZE.index(mid)+1) % 3])
+    for p in DEEP_SPURS["M459" if mid in MAZE else mid]:     # a side trail's end is foul ground
+        ex, ez = p[-1]
+        m.blk[((x-ex)**2 + (z-ez)**2 < 14) & ~wall & (m.blk != ROAD)] = taint
+    for ent in ev.ev.values():
+        ex, ez = ent["pos"][0], ent["pos"][2]
+        if ez >= 3:
+            ent["pos"][1] = int(m.hgt[ez, ex]) + 1
+    m.sl_wall = wall
+
+
 def shifting_waste_paths(k):
     dx = (-2,2,0,3,-3,1)[k-1]
     dz = (1,-1,3,-2,0,2)[k-1]
@@ -22373,6 +22600,9 @@ def route_pass():
 # fight per ~100 m: the user walked the whole Coast Road escort without one. 4.0 is a fight every ~25 m on average,
 # about every 20-30 steps as in most JRPGs.
 ENC_RATE = 5.0
+# (2026-12-22) the Shadowlands mazes are far longer walks: about as many fights per crossing as before
+ENC_RATES = {**dict.fromkeys(("M171", "M172", "M173", "M176"), 3.5),
+             **dict.fromkeys(("M458", "M459", "M460", "M465", "M466", "M467", "M468", "M469"), 4.0)}
 
 
 def fit_walk_in_doorways(events):
@@ -22526,7 +22756,7 @@ def register(specs, events):
                           "enemies": [{"id": f, "x": spots[k][0], "z": spots[k][1]} for k, f in enumerate(foes)]})
                 g.update(row[3] if len(row) > 3 else {})                    # rt_if / rt_ifnot (plugin RokuganField)
                 groups.append(g)
-            e["encount"], e["encntrate"] = groups, ENC_RATE
+            e["encount"], e["encntrate"] = groups, ENC_RATES.get(sp.mid, ENC_RATE)
         mp[sp.mid] = e
     ladder_hint_pass(mp)
     chapter_end_pass(mp)
@@ -26613,7 +26843,7 @@ def fit_phoenix_coast_west(m, ev):
         # Extend the jetty by one cell to pass the sailor on its west side.
         m.rect(105, 0, 5, 13, PLANK, 3)
         ward["pos"] = [107, 4, 2, 2]
-        ward["mdl"]["r"] = [0, 1.0, 0, 1.0, 3.0, 0.5]
+        ward["mdl"]["r"] = [0, 1.0, 0, 1.4, 3.0, 0.8]                     # (v119 size)
         fence = {(x, z) for x0, z0, x1, z1 in PHOENIX_COAST_COTTAGE_FENCE
                  for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
         m.walls.extend(sorted(fence))
@@ -26724,7 +26954,7 @@ def fit_tortoise_island(gm,w):
         w.rect(119,38,29,5,gm.ROAD,3)
 
 
-MANTIS_TORTOISE_EDGE_PATCHES = {'M315': {'#110#': {'before': [160, 2, 30, 1], 'pos': [160, 4, 30, 1], 'r': [0, 1.0, 0, 1.25, 1.5, 0.55], 'before_extent': [15.0, 6.0, 0.5], 'dest': 'M318'}, '#111#': {'before': [1, 2, 30, 3], 'pos': [1, 4, 30, 3], 'r': [0, 1.0, 0, 1.35, 1.5, 0.55], 'before_extent': [15.0, 6.0, 0.5], 'dest': 'M754'}}, 'M754': {'#82#': {'before': [146, 2, 40, 1], 'pos': [146, 4, 40, 1], 'r': [0, 1.0, 0, 1.25, 1.5, 0.55], 'before_extent': [20.0, 6.0, 1.5], 'dest': 'M315'}}, 'M304': {'#163#': {'before': [1, 2, 30, 3], 'pos': [1, 4, 20, 3], 'r': [0, 1.0, 0, 0.93, 1.5, 0.55], 'before_extent': [15.0, 6.0, 0.5], 'dest': 'M307'}}, 'M314': {'#78#': {'before': [1, 2, 23, 3], 'pos': [1, 4, 24, 3], 'r': [0, 1.0, 0, 0.93, 1.5, 0.55], 'before_extent': [11.5, 6.0, 0.5], 'dest': 'M304'}}}
+MANTIS_TORTOISE_EDGE_PATCHES = {'M315': {'#110#': {'before': [160, 2, 30, 1], 'pos': [160, 4, 30, 1], 'r': [0, 1.0, 0, 1.25, 1.5, 0.55], 'before_extent': [15.0, 6.0, 0.5], 'dest': 'M318'}, '#111#': {'before': [1, 2, 30, 3], 'pos': [1, 4, 30, 3], 'r': [0, 1.0, 0, 1.4, 1.5, 0.8], 'before_extent': [15.0, 6.0, 0.5], 'dest': 'M754'}}, 'M754': {'#82#': {'before': [146, 2, 40, 1], 'pos': [146, 4, 40, 1], 'r': [0, 1.0, 0, 1.25, 1.5, 0.55], 'before_extent': [20.0, 6.0, 1.5], 'dest': 'M315'}}, 'M304': {'#163#': {'before': [1, 2, 30, 3], 'pos': [1, 4, 20, 3], 'r': [0, 1.0, 0, 0.93, 1.5, 0.55], 'before_extent': [15.0, 6.0, 0.5], 'dest': 'M307'}}, 'M314': {'#78#': {'before': [1, 2, 23, 3], 'pos': [1, 4, 24, 3], 'r': [0, 1.0, 0, 0.93, 1.5, 0.55], 'before_extent': [11.5, 6.0, 0.5], 'dest': 'M304'}}}
 
 
 MANTIS_TORTOISE_LANDING_PATCHES = {'M315': {'#3#': {'before': [134, 4, 17, 1], 'pos': [158, 4, 30, 1], 'flag': 'G741'}}}
@@ -27016,7 +27246,7 @@ WLS_PORTALS={
                  "dest":{"mapid":"M429","evid":1}},
         "#140#":{"before":[156,4,30,1],"prior_extent":[15.,6.,.5],"r":[0,1.,0,1.24,1.5,.55],
                  "dest":{"mapid":"M431","pos":[15.,None,9.5,0.]}},
-        "#141#":{"before":[28,4,2,2],"prior_extent":[14.,6.,.5],"r":[0,1.,0,1.24,1.5,.55],
+        "#141#":{"before":[28,4,2,2],"prior_extent":[14.,6.,.5],"r":[0,1.,0,1.4,1.5,.8],     # (v119 size)
                  "dest":{"mapid":"M650","evid":1}},
         "#142#":{"before":[107,4,2,2],"prior_extent":[25.5,6.,.5],"r":[0,1.,0,1.24,1.5,.55],
                  "dest":{"mapid":"M472","evid":2}},
@@ -27622,8 +27852,11 @@ def make(i):
         rebuild_fallen_road(m)
     if i in MAZE:
         rebuild_shifting_waste(m, MAZE.index(i)+1)
+    if i in MAZE or i in ("M458", "M460"):
+        deep_maze(m, ev)
     if i in SHADOWLANDS_MARCH_ROUTES:
         rebuild_shadowlands_march(m, ev)
+        shadowlands_maze(m, ev)
     if ev is not None:
         _castle_town_access(i, m, ev)
         _region_access(i, m, ev)

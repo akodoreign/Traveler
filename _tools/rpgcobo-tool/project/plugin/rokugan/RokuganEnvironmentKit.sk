@@ -73,6 +73,12 @@ class RokuganEnvironmentKit {
         if(length(gateRows) && !gateBitmap)
             gateBitmap=Bitmap(stage.bw.w,stage.bw.d);
         foreach(row in gateRows){
+            //  (2026-12-22) a gate model that was never packed must not stop the rest of the set from loading
+            //  (M101 lost its terrain and every placement this way)
+            if(!row["leaves"] && !::getResource(environmentRoot .. row.model .. ".pm")){
+                printf("[RT] environment: missing gate model %S\n",row.model);
+                continue;
+            }
             local gate;
             if(row["leaves"]){
                 gate=[];
