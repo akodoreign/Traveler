@@ -78,6 +78,14 @@ SKILLS = {
     "S685": ("A Hundred Spears", "S447", .7, None, 0, {}, "One body, and a hundred men remember how to stab. (all)"),
     "S686": ("Black River Lash", "S642", .75, None, 0, {}, "The tail, and the black water behind it. (Water, all)"),
     "S687": ("Shell Bash", "S514", 1.15, DEF_DOWN, .4, {}, "All that carapace, moving. (DEF down chance)"),
+    # the waste after Shiro Hiruma (tools/deep_foes.py)
+    "S691": ("Roll Call of the Dead", "S447", .55, FEAR, .2, {}, "He reads out names. One of them is yours. (all; Fear "
+                                                                  "chance)"),
+    "S692": ("River Under the Stone", "S410", .65, SLOWED, .3, {}, "The ground was only ever a lid. (Water, all; Slowed "
+                                                                    "chance)"),
+    "S693": ("Nine Faces at Once", "S447", .5, CONFUSE, .2, {}, "It wears all of you, and one that isn't here. (all; "
+                                                                 "Confuse chance)"),
+    "S694": ("Red Hooves", "S402", 1.3, BLEEDING, .35, {}, "It doesn't go round you. (Bleeding chance)"),
 }
 
 KEEP_PLAIN = ("E100", "E101")                              # the first goblins of the game: a tutorial fight

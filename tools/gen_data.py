@@ -5183,6 +5183,8 @@ def main():
         e[nid] = x
     if lad:
         print("ladder foes: %d" % len(lad))
+    import deep_foes                                    # the shifting waste after Shiro Hiruma, Lv 76-96
+    deep_foes.add(e, foe_stats)
     # Sparring foes for testing (user 2026-11-12: "you will need a lot tougher enemies to test that stuff"): a debug
     # party kills ordinary foes before a Void critical, a stance or Stand Against the Waves shows. Lv 60, huge HP, they
     # hit back, weak to every weapon and element (Suki breaks); no EXP or money. M001 group 199 (TEST: sparring).

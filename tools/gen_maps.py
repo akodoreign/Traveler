@@ -22072,6 +22072,8 @@ for _mid, _rows in _nfoes.PLACE.items():
     for _k in [k for k, v in ENCOUNTERS.items() if _old is not None and v is _old] or [_mid]:
         ENCOUNTERS[_k] = _new
         ENCOUNTER_MAPS.add(_k)
+import deep_foes as _deep                                                   # noqa: E402
+_deep.encounters(ENCOUNTERS)                                                # the waste after Shiro Hiruma, Lv 76-96
 
 
 _NEGATE = {"==": "!=", "!=": "==", ">=": "<", "<": ">=", ">": "<=", "<=": ">"}

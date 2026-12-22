@@ -304,6 +304,8 @@ def _base(mid, gid, row):
                      "fJoinAll puts all 8 travelers in members (G1363)", "G1162 as PARTY")]
     if mid in POSTGAME or mid in MAZE:
         level = POSTGAME.get(mid, POSTGAME["M459"])
+        if "G1218" in required(row):                             # deep_foes.py: after the castle, at the foes' level
+            level = max(foe_level(e) for e in row[1])
         why = "PARTY table level (post-game card Lv 61+)" if mid in POSTGAME else "shared table with M459 (PARTY level)"
         return [_ctx(mid, gid, row, "postgame", mid, "P100", ALL8[1:], level, {"G1162": 1, "G1363": 1}, why,
                      "clear save: fJoinAll, all 8 travelers", "G1162 as PARTY")]
