@@ -114,7 +114,7 @@ def fight(mid, gid, lv, party, rtvar=""):
     if rtvar:
         args += ["-rtvar", rtvar]
     if party:
-        args += ["-rt", party if ";" in party or party.startswith(("lead", "party", "equip")) else "party " + party]
+        args += ["-rt", party if ";" in party or party.startswith(("lead", "party", "equip", "job")) else "party " + party]
     with open(log, "w") as lf:
         p = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT)
     tb.wait_end(p, log, 300 if FAST else 1800)
@@ -159,11 +159,15 @@ def main():
     ap.add_argument("--yosai", choices=("with", "without", "both"))
     ap.add_argument("--list", action="store_true", help="print the planned fights, do not start the engine")
     ap.add_argument("--fast", action="store_true")
+    ap.add_argument("--no-jobs", action="store_true", help="everyone keeps the starting Traveler / Strike First")
     ap.add_argument("--csv", default="")
     ap.add_argument("--kind", default="", help="only these kinds, in this order: story,sea,cave,route,ladder,postgame")
     ap.add_argument("--resume", action="store_true", help="skip the fights --csv already holds")
     opt = ap.parse_intermixed_args()
     FAST, CSV = opt.fast, opt.csv
+
+    def spec(c):
+        return ec.spec(c, opt.build) if opt.no_jobs else ec.jobs_spec(ec.spec(c, opt.build), c["level"])
 
     contexts = ec.plan(PARTY)
     keys = list(dict.fromkeys(c["key"] for c in contexts))
@@ -182,14 +186,14 @@ def main():
     if opt.resume and CSV and os.path.exists(CSV):
         with open(CSV, encoding="utf-8", newline="") as f:
             done = {(r["key"], r["group"], r["lv"], r["party"], r["yosai"]) for r in csv.DictReader(f) if r["flag"] != "ERROR"}
-        todo = [c for c in todo if (c["key"], str(c["gid"]), str(c["level"]), ec.spec(c, opt.build), c["yosai"]) not in done]
+        todo = [c for c in todo if (c["key"], str(c["gid"]), str(c["level"]), spec(c), c["yosai"]) not in done]
         print("%d fights left" % len(todo), flush=True)
     if CSV and not opt.list:
         CSV = csv_target(CSV)
 
     for c in todo:
         mid, gid, lv, name, flags = c["map"], c["gid"], c["level"], c["name"], ec.rtvar(c)
-        party = ec.spec(c, opt.build)
+        party = spec(c)
         if opt.list:
             print("%s g%-2d Lv%-2d %-8s yosai=%-7s %-42s %s | rtvar %s | %s" % (
                 c["key"], gid, lv, c["kind"], c["yosai"], name, party or "solo", flags or "-",

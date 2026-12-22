@@ -394,6 +394,36 @@ def format_spec(lead, party, equip):
     return ";".join(parts)
 
 
+# Jobs (user 2026-12-21: the fights were "not considering job and traits from jobs in combat, everyone is just getting
+# fast strike and extra exp"): a traveler wears their own job (job.json rt_owner) at the level that job has by then, and
+# the trait it teaches at job Lv 10 beside Strike First. Companions without a job of their own keep Traveler, as in the
+# game. JOB_LEVELS: the character level each job level is reached at, from the engine's EXP curves and the EXP / job EXP
+# of the encounter groups around each level (own job worn from the start; bosses and quest EXP not counted).
+JOB_LEVELS = [(50, 10), (39, 9), (30, 8), (23, 7), (17, 6), (13, 5), (10, 4), (6, 3), (4, 2), (1, 1)]
+JOB = json.load(open(os.path.join(DATA, "job.json"), encoding="utf-8"))
+OWN_JOB = {pid: jid for jid, j in JOB.items() if jid[0] == "J" for pid in j.get("rt_owner") or []}
+
+
+def job_level(level):
+    return next(jl for lv, jl in JOB_LEVELS if level >= lv)
+
+
+def jobs_spec(spec, level):
+    """The -rt party spec with the party's jobs and traits added: '...;job P100+J010+6'."""
+    lead, party, _equip = parse_spec(spec)
+    jl, out = job_level(level), []
+    for pid in [lead] + party:
+        jid = OWN_JOB.get(pid)
+        if not jid:
+            continue
+        out.append("%s+%s+%d" % (pid, jid, jl))
+        trait = [o["jobid"] for o in JOB[jid]["lvoption"] if o["opttype"] == "opt_getjob" and jl >= int(o["LV"])]
+        out += ["%s+%s+1+2" % (pid, t) for t in trait]
+    if party and not spec.startswith(("lead", "party", "equip")):
+        spec = "party " + spec
+    return ";".join(filter(None, [spec, "job " + ",".join(out) if out else ""]))
+
+
 # Story gear the existing PARTY entries already give a lead: (from level, slot, item).
 STORY_GEAR = {"P101": [(30, 0, "W130")], "P103": [(22, 0, "W137"), (27, 4, "A119"), (41, 0, "W138")],
               "P107": [(41, 0, "W134")]}

@@ -299,6 +299,28 @@ class RTFollowAction extends EventMoveAction
 			printf( "[RT] party + %S LV%d\n", p.name, p.LV);
 		}
 	}
+	//	-rtjob P100+J010+6,P100+J110+1+2: PID+job+job level[+slot] (slot 0 = Job, 1-4 = Traits; default 0), as if the
+	//	player had worn it that long. A trait learned on the way (job Lv 10) joins the list as it does in the game.
+	i = args.indexOf( "-rtjob");
+	if( i >= 0 && i + 1 < length( args) && !("rtjob_done" in ::Rokugan)){
+		::Rokugan.rtjob_done <- true;
+		::Rokugan.fitJobSlots();
+		foreach( e in args[i+1].split( ",")){
+			local a = e.split( "+"), p = ::rpgstat.playermap[a[0]], jd = ::conf.job[a[1]];
+			if( !p || !jd){ printf( "[RT] job ? %S\n", e); continue; }
+			::Rokugan.ensureJobs( p);
+			local jid = a[1], j = p.ownjobs.find( @( v) v && v.dataid == jid);
+			if( !j){ printf( "[RT] job %S does not have %S\n", p.name, jid); continue; }		//	(only what the game gives)
+			j.JOBLV = int( a[2]);
+			j.jxp = ::RPGSystem.getExpByLV( j.JOBLV, j.data.expcurv);
+			p.setJob( length( a) > 3 ? int( a[3]) : 0, j);
+			::Rokugan.ensureJobs( p);
+			p.HP = p.MAXHP; p.MP = p.MAXMP;
+			local worn = "";
+			foreach( v in p.jobs) if( v) worn = worn .. " " .. v.data.name .. " " .. v.JOBLV;
+			printf( "[RT] job %S:%S | HP%d ATK%d DEF%d\n", p.name, worn, p.MAXHP, p.PATK, p.PDEF);
+		}
+	}
 	//	-rtanim facepalm[,dir]: playtest helper - the player plays that animation about a second after arriving
 	//	(checks the HD sheets' conversation gestures without walking to a scene)
 	i = args.indexOf( "-rtanim");
