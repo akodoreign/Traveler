@@ -164,7 +164,7 @@ class RokuganNativePicture extends RPG3DPicture
 
 	function enableFieldFidgets(){
 		if( !nativeBodyTemplate || !fieldFidgetData ) return;
-		fieldFidget = { delay=fidgetRandom( 20000.0, 60000.0), layer=null, motion=null,
+		fieldFidget = { delay=fidgetRandom( 8000.0, 20000.0), layer=null, motion=null,
 			phase=null, fan=null, hold=0.0, last=null, idle="stand" };
 	}
 
@@ -186,7 +186,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( !fieldFidget ) return;
 		if( fieldFidget.fan ) fieldFidget.fan.setVisible( false );
 		fieldFidget.layer = fieldFidget.phase = null;
-		fieldFidget.delay = fidgetRandom( 30000.0, 90000.0 );
+		fieldFidget.delay = fidgetRandom( 12000.0, 35000.0 );
 	}
 
 	function updateFieldFidget( dt ){
@@ -221,7 +221,7 @@ class RokuganNativePicture extends RPG3DPicture
 				}
 			}else if( !layer.animating ){
 				if( state.phase == "fan_up" ){
-					state.hold = fidgetRandom( 120000.0, 180000.0 );
+					state.hold = fidgetRandom( 25000.0, 50000.0 );
 					if( !fieldFidgetClip( "fan_hold", true ) ){
 						finishFieldFidget();
 						anime2( #{id=state.idle} );
