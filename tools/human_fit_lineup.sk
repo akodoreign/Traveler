@@ -1,0 +1,46 @@
+// Run by tools/human_fit_game.py (evalf): stands people side by side in the running game, plays clips, takes pictures.
+local job = decodeJSON( FileRef( "tmp/human_fit.json").load().asText());
+local stage = ::rpgstage, me = stage.player3d;
+local c0 = Vector3D( me.pos);
+foreach( e in stage.events){ local o = e["rp3d"]; if( o && o["visible"]) o.setVisible( false); }
+try{ foreach( o in ::Rokugan.pfol.objs) if( o) o.setVisible( false); }catch( ex){}
+me.setVisible( false);
+local old = stage.camwork, cam = ::RTSumaiCam( stage.camwork);
+cam.foc0 = c0;
+cam.head0 = ::aimdir( c0, Vector3D( c0.x, c0.y, c0.z - 10.0)) + Math.PI;
+stage.camfade = null;
+stage.camwork = cam;
+foreach( n, row in job.rows){
+	local cast = [], count = length( row);
+	foreach( i, who in row){
+		local actor = null, id = who.id;
+		try{
+			if( who["player"]){
+				local pc = RPGObject.create( who.player);
+				foreach( item in (who["wear"] || [])) pc.setEquip( pc.getEquipableSlot( item), RPGObject.create( item));
+				actor = RPG3DObject.create3DObject( { mdlid=pc.data.mdlid, rt_wearer=pc });
+			}else actor = ::Rokugan.createNativeChara( { mdlid=id });
+		}catch( ex){ printexception( ex); }
+		if( !actor){ printf( "[HUMAN FIT] no model for %S\n", id); continue; }
+		actor.pos( c0.x + (i - (count - 1) * 0.5) * job.gap, c0.y, c0.z); actor.matdirty = true;
+		stage.scn.addObject( actor);
+		cast.append( actor);
+		local face = actor["nativeFace"], hat = actor["nativeHead"] || actor["nativeHat"];
+		printf( "[HUMAN FIT] %d.%d %S key=%S outfit=%S hat=%S\n", n, i, id, "" .. actor["nativeKey"], "" .. actor["nativeTailoring"],
+			hat ? "yes" : "no");
+	}
+	foreach( s, shot in job.shots){
+		foreach( actor in cast){
+			actor.dir = shot.dir; actor.matdirty = true;
+			foreach( k, c in ::Rokugan.SUMAI_CLIPS)
+				if( !(k in actor.animemap)) actor.animemap[k] <- { st = c[0], en = c[1], spd = 30.0, loop = c[2], replay = true };
+			try{ ::Rokugan.closeupPlay( actor, shot.clip); }catch( ex){ printexception( ex); }
+		}
+		cam.fd = cam.fdTo = shot.dist; cam.pit = cam.pitTo = shot.pitch; cam.lift = cam.liftTo = shot.lift;
+		sleep( int( shot.wait));
+		::Rokugan.rtshot( "tmp/rt_shot/bot_" .. job.name .. ("_%02d_%s.raw" % [n, shot.name]));
+	}
+	foreach( actor in cast) try{ actor.setVisible( false); actor.kill(); }catch( ex){}
+}
+stage.camwork = old;
+printf( "[HUMAN FIT] finished\n");

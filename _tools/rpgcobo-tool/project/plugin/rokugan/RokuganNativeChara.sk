@@ -627,7 +627,9 @@ class RokuganNativePicture extends RPG3DPicture
 	function addTailoredPart( record, clan){
 		local dye = ("commonerDye" in ::Rokugan) ? ::Rokugan.commonerDye( record, clan) : null;	//	RokuganCommonerDyes.sk
 		local texture = record["dyed"] ? TAILOR .. "tex/" .. clan .. "/" .. (dye || record["palette"] || record.mesh) .. ".png" : null;
-		local part = addNativePart( TAILOR .. record.mesh, texture && ::getResource(texture) ? texture : null, record["lighting"] ?? 3);
+		local repaired = tailor["repaired"] || {};	//	same outfit, mended geometry (tools/human_fit_repair.py)
+		local model = repaired[record.mesh] || record.mesh, crest = repaired[record.mesh .. "_decal"] || (record.mesh .. "_decal");
+		local part = addNativePart( TAILOR .. model, texture && ::getResource(texture) ? texture : null, record["lighting"] ?? 3);
 		local layers = record["layerPalette"];
 		if( layers && part){
 			local secondary = TAILOR .. "tex/" .. clan .. "/" .. layers .. ".png";
@@ -636,8 +638,8 @@ class RokuganNativePicture extends RPG3DPicture
 		local decalItem = record["decal"];
 		local sheet = record["sheet"] ? TAILOR .. record.sheet :
 			decalItem ? GEAR .. "decal/" .. clan .. "/" .. decalItem .. ".png" : null;
-		if( sheet && ::getResource(sheet) && ::getResource(TAILOR .. record.mesh .. "_decal.pm"))
-			nativeDecals .. addNativePart( TAILOR .. record.mesh .. "_decal", sheet);
+		if( sheet && ::getResource(sheet) && ::getResource(TAILOR .. crest .. ".pm"))
+			nativeDecals .. addNativePart( TAILOR .. crest, sheet);
 		return part;
 	}
 
