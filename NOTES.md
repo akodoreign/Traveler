@@ -5688,3 +5688,10 @@ responsible for repacking (new generation with the new map assets, old supersede
   per ally each battle; not while silenced.
 - Every working spell in S300-S385 that had no learner now has one (gen_data MASTER_SPELLS / OTHER_PICKS, Lv 8-100).
 - `testbattle.py` tells party from foes by exact name (a "Shosuro Renegade" had counted as a party member).
+
+
+## 2026-12-22: Read-through of the whole script
+- 193 edits (201 boxes) in `tools/_script_edits.json`, put into map.json by `tools/apply_script_edits.py` (--check). Run it
+  after any rebuild of map.json, last of the text passes. The readable list is docs/SCRIPT_CHANGES.md.
+- They add short explanations (karo, eta, maho, Iuchiban, who someone is), right slips, and reword what cannot be read
+  aloud ("Kakita Rensei (Crane)", "On the tsuba"). Item pickups keep the "x2" style: they are not voiced.
