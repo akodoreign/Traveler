@@ -40,14 +40,268 @@ local log( s){ printf( "[RT] %S\n", s); }
 	return out;
 };
 
+//	---- Full-kit auto battle (balance 2026-12-21): Void, kata/kiho, buffs/debuffs, real damage estimates.
+//	`-rtoldai` = the old behaviour, for comparison. Traits and advanced schools are passive / level-gated (rt_passive
+//	rank skills, hasSkill checks in onAttack), so there is nothing to choose for them here.
+::Rokugan.oldAI <- function(){ return ::arguments.indexOf( "-rtoldai") >= 0; };
+
+//	VP a skill costs to cast (Haruki R3: 1 less, min 1)
+::Rokugan.vpCost <- function( pc, sk){
+	local v = sk["rt_vp"];
+	if( !v || sk["rt_borrowed"]) return 0;
+	return (v > 1 && this.ranked( pc, "Haruki", 3)) ? v - 1 : v;
+};
+
+//	Auto Battle spends every VP of a full gauge on whatever non-noop action comes next (RokuganBattle onPreCommand):
+//	at the cap, don't hand it a buff or a taunt - attack, so the Void does something
+::Rokugan.vpWasted <- function( pc){
+	local cap = this.vpMax( pc);
+	return cap > 0 && this.getBP( pc) >= cap;
+};
+
+//	Extra hits the plugin adds to a plain attack (ranks, advanced school, companion school, ronin R3, Gendo's Mirumoto)
+::Rokugan.plainHits <- function( pc, hits){
+	local g = this.given( pc.name), r = this.insight( pc), f = this.compFx( pc);
+	if( (g == "Natsuko" && r >= 4) || (g == "Shizue" && r >= 3) || (g == "Mitsue" && r >= 4) || (g == "Sayo" && r >= 3) ||
+			this.advTier( pc) >= 3) hits += 1;
+	if( f && f.hit > 0) hits += f.hit;
+	if( g == "Sayo" && (this.ronin( 7) || this.ronin( 8))) hits = (hits + 1) * (this.ronin( 7) ? 0.75 : 0.7);
+	if( g == "Gendo" && pc.LV >= 22) hits = (hits + 1) * 0.65;
+	return hits;
+};
+
+//	Expected damage of one use of sk on e, from the skill's own data through the engine's damage formula.
+//	{ dmg, hits, bits } or null when the data can't say.
+::Rokugan.estimate <- function( pc, sk, e){
+	try{
+		local mul = 1.0, s = sk;
+		if( sk["rt_kata"]){
+			s = pc.getAttackSkill();
+			mul = sk["rt_kmul"] || 1.0;
+		}
+		if( s["dmgform"] == null || !s["dmgrate"]) return null;
+		if( !(s["dmgtype"] | 0)) return { dmg = 0.0, hits = 1, bits = 0 };		//	Steal and the like: no damage
+		local d = ::Damage( { src = pc, skill = s }, e);
+		local rate = (s["dmgrate"][0] + s["dmgrate"][1]) * 0.5;
+		local na = s["atknum"] || [1, 1], hits = (na[0] + na[1]) * 0.5;
+		if( s["flags"] == 255) hits = this.plainHits( pc, hits);
+		local hitp = Math.max( 0.0, Math.min( 100.0, d.hitrate * 1.0)) / 100.0;
+		local v = Math.max( 0.0, (d.atk - d.def) * 1.0) * d.edr * rate * mul * hits * hitp;
+		if( this.state( e).broken) v *= 1.5;
+		return { dmg = v, hits = hits, bits = s["elembits"] | 0 };
+	}catch( ex){
+		if( !("estfail" in this)){ this.estfail <- true; log( "auto: no damage estimate (%S)" % ex); }
+		return null;
+	}
+};
+
+//	What a condition is worth to its bearer (foe = true: what it is worth to us when it sits on an enemy)
+::Rokugan.condValue <- function( pc, cid, foe){
+	local c = ::conf.cond[cid];
+	if( !c) return 0.0;
+	local magic = pc.MATK > pc.PATK;
+	local w = { PATK = magic ? 0.3 : 1.0, MATK = magic ? 1.0 : 0.2, PDEF = 0.4, MDEF = 0.2, PHIT = 0.3, PEVA = 0.5,
+		CRI = 0.5, AGI = 0.15 };
+	if( foe) w = { PATK = -0.8, MATK = -0.5, PDEF = -1.0, MDEF = -0.5, PHIT = -0.5, PEVA = -0.4, CRI = -0.2, AGI = -0.15 };
+	local v = 0.0;
+	foreach( o in (c["option"] || [])){
+		local t = o["opttype"];
+		if( o["LV"] && o["LV"] > 1) continue;						//	one row per condition level: count level 1
+		if( t == "opt_status"){
+			local p = o["propid"];
+			if( p in w) v += w[p] * o["val"];
+		}else if( t == "opt_turndmg"){
+			if( foe && o["dmgtype"] == 1) v += o["dmgval"] * 2.0;
+			else if( !foe && o["dmgtype"] == 2) v += o["dmgval"] * 2.0;
+		}else if( foe){
+			if( t == "opt_skillseal" || t == "opt_skillflagseal") v += 20.0;
+		}else if( t == "opt_counter") v += 25.0 * (o["rate"] || 0.0);
+		else if( t == "opt_reflect") v += 20.0;
+		else if( t == "opt_dyingskill") v += 15.0;
+		else if( t == "opt_elemdef" || t == "opt_autocond") v += 6.0;
+	}
+	if( foe && c["rt_skip"]) v += 35.0;
+	if( !foe && c["rt_dmgtaken"]) v += (1.0 - c["rt_dmgtaken"]) * 50.0;
+	return v;
+};
+
+//	Rounds the fight should still last: foes' HP over the party's plain-attack damage per round.
+::Rokugan.fightLength <- function( party, foes){
+	local hp = 0.0, dpr = 0.0;
+	foreach( e in foes) hp += e.HP;
+	foreach( m in party){
+		local est = this.estimate( m, m.getAttackSkill(), foes[0]);
+		if( est) dpr += est.dmg;
+	}
+	return dpr > 0 ? hp / dpr : 0.0;
+};
+
+//	the putcond options of a skill: [ { cid, rate } ]
+::Rokugan.putsOf <- function( sk){
+	local out = [];
+	foreach( o in (sk["option"] || [])) if( o["opttype"] == "opt_putcond" && o["condid"]) out.append( { cid = o["condid"],
+		rate = o["rate"] ?? 1.0 });
+	return out;
+};
+
+//	One setup action (stance, buff, debuff) when the fight will pay it back. Returns a SkillCommand or null.
+::Rokugan.setupCommand <- function( b, pc, party, foes, skills, len){
+	if( len < 2.0) return null;
+	local bp = this.getBP( pc);
+	//	kata / kiho: one stance at a time, only when none is up
+	if( !pc.conds.find( @( c) c && c.data["rt_kata"])){
+		local best = null, bv = 8.0;
+		foreach( sk in skills){
+			if( !sk["rt_kata"] || sk["rt_guest"] || sk["rt_hire"] || sk.name == "Heaven's Wing") continue;
+			if( !sk["rt_borrowed"] && !this.kataWeaponOk( pc, sk)) continue;
+			if( sk["rt_knostrike"] && len < 4.0) continue;
+			local v = this.condValue( pc, sk["rt_kata"], false) + ((sk["rt_kmul"] || 1.0) - 1.0) * 30.0;
+			if( (sk.name == "Self No Self" || sk.name == "Deeper Reflection" || sk.name == "Void Fist") &&
+					bp < this.vpMax( pc)) v += 15.0;
+			v -= 0.1 * (sk["consume"] ? sk["consume"][1] : 0);
+			if( v > bv){ bv = v; best = sk; }
+		}
+		if( best){
+			local tgt = pc;
+			if( !best["rt_knostrike"]){									//	the strike: the most wounded foe it can hurt
+				tgt = null;
+				foreach( e in foes) if( !(e in this.immune) && (!tgt || e.HP < tgt.HP)) tgt = e;
+			}
+			local dsts = tgt ? (best["rt_knostrike"] ? [pc] : b.getCommandTargets( pc, tgt, best.cmdtgt, false)) : null;
+			if( dsts && length( dsts)){
+				log( "auto: %S takes the %S %S (stance %S)" % (pc.name, best["rt_kkind"] || "kata", best.name,
+					best["rt_kata"]));
+				return SkillCommand( pc, best, dsts);
+			}
+		}
+	}
+	//	buffs and debuffs: a long fight, at most one every 3 turns a character, never one that is already up
+	if( len < 3.0 || this.vpWasted( pc)) return null;
+	local st = this.state( pc);
+	if( ("setupturn" in st) && b.turn - st.setupturn < 3) return null;
+	local best = null, bt = null, bv = 0.0, bcid = null, kind = null;
+	foreach( sk in skills){
+		local type = sk["skilltype"];
+		if( type == "attack" && !sk["rt_kata"] && sk["dmgrate"] && sk["dmgrate"][1] <= 0) type = "debuff";	//	Words of Peace
+		if( (type != "buff" && type != "debuff") || sk["rt_guest"] || sk["rt_hire"] || sk["rt_exploit"] ||
+				sk["rt_recipe"] || sk["rt_guard"] || sk["rt_passive"] || this.vpCost( pc, sk) > bp) continue;
+		foreach( put in this.putsOf( sk)){
+			local cid = put.cid;
+			if( (cid in this.claimed) && this.claimed[cid] == b.turn) continue;
+			local cost = 0.1 * (sk["consume"] ? sk["consume"][1] : 0);
+			if( type == "debuff"){
+				foreach( e in foes){
+					if( e.hasCondition( cid) || e.HP < e.MAXHP / 3) continue;
+					local v = this.condValue( pc, cid, true) * put.rate * (sk.cmdtgt == 7 ? length( foes) : 1) - cost;
+					if( v > bv && v >= 12.0){ bv = v; best = sk; bt = e; bcid = cid; kind = "debuffs"; }
+				}
+			}else{
+				local allies = sk.cmdtgt == 13 ? [pc] : party;
+				if( sk.cmdtgt == 11 && party.find( @( m) m.hasCondition( cid))) continue;
+				foreach( m in allies){
+					if( m.hasCondition( cid)) continue;
+					local v = this.condValue( m, cid, false) * put.rate * (sk.cmdtgt == 11 ? length( party) : 1) - cost;
+					if( v > bv && v >= 15.0){ bv = v; best = sk; bt = m; bcid = cid; kind = "buffs"; }
+				}
+			}
+		}
+	}
+	if( !best) return null;
+	local dsts = b.getCommandTargets( pc, bt, best.cmdtgt, false);
+	if( !length( dsts)) return null;
+	this.claimed[bcid] <- b.turn;
+	st.setupturn <- b.turn;
+	log( "auto: %S %S %S with %S (%S)" % (pc.name, kind, bt.name, best.name, bcid));
+	return SkillCommand( pc, best, dsts);
+};
+
+//	Score every (skill, target) by expected damage, with what a weakness hit, a kill or a condition adds.
+::Rokugan.pickAttack <- function( pc, party, foes, cands, basic, skills){
+	local healCost = 0;
+	foreach( sk in skills) if( sk["skilltype"] == "heal" && sk["consume"] && sk["consume"][0] == 0)
+		healCost = healCost ? Math.min( healCost, sk["consume"][1]) : sk["consume"][1];
+	local bp = this.getBP( pc), best = null, bt = null, bs = -1.0;
+	foreach( sk in cands){
+		if( sk["rt_knostrike"] || this.vpCost( pc, sk) > bp) continue;		//	a kiho stance does no damage; no VP, no spell
+		if( (sk["option"] || []).find( @( o) o["opttype"] == "opt_steal")) continue;	//	a steal is the player's call
+		if( sk["rt_kata"] && sk != basic){									//	a kata only as a stronger strike
+			if( (sk["rt_kmul"] || 1.0) <= 1.05) continue;
+			local up = pc.conds.find( @( c) c && c.data["rt_kata"]);
+			if( up && up.dataid != sk["rt_kata"]) continue;
+		}
+		local jade = (sk["elembits"] | 0) & (1 << 11);
+		foreach( e in foes){
+			if( (e in this.immune) && !jade) continue;
+			local total = 0.0;
+			foreach( t in (sk.cmdtgt == 7 ? foes : [e])){
+				if( (t in this.immune) && !jade) continue;
+				local base = this.estimate( pc, basic, t);
+				local unit = base ? Math.max( 1.0, base.dmg) : Math.max( 1.0, t.MAXHP * 0.05);
+				local est = this.estimate( pc, sk, t), bits = est ? est.bits : sk["elembits"] | 0;
+				local weak = bits & this.weakbits( t), st = this.state( t);
+				local v = 0.0;
+				if( est) v = Math.min( est.dmg, t.HP * 1.0);
+				else{												//	no data: the old weights
+					v = unit * (sk == basic ? 1.0 : 1.3) * (weak ? 2.0 : 1.0) * (st.broken ? 1.5 : 1.0);
+				}
+				if( est && est.dmg >= t.HP) v += unit * 0.25;						//	a kill
+				if( weak && !st.broken && st.res > 0){
+					local n = est ? est.hits : 1.0;
+					v += unit * (n >= st.res ? 1.2 : 0.6 * n / st.res);				//	chips / breaks Resolve
+				}
+				foreach( put in this.putsOf( sk)){									//	a condition it leaves behind
+					if( t.hasCondition( put.cid) || t.HP < unit * 2 * length( party)) continue;
+					v += unit * Math.min( 0.5, this.condValue( pc, put.cid, true) / 60.0) * put.rate;
+				}
+				v *= 1.0 + 0.2 * (1.0 - float( t.HP) / Math.max( 1, t.MAXHP));
+				if( t.HP <= 1 && t.MAXHP > 20 && !weak) v *= 0.05;
+				total += v;
+			}
+			if( jade) total *= 1.08;
+			local c = sk["consume"];
+			if( c && c[1] > 0){
+				total *= 0.97;														//	a tie goes to the free one
+				if( c[0] == 0 && healCost && pc.MP - c[1] < healCost) total *= 0.7;	//	keep MP for a heal
+			}
+			if( total > bs){ bs = total; best = sk; bt = e; }
+		}
+	}
+	return best ? { sk = best, tgt = bt } : null;
+};
+
+//	Void: x2 / x3 / x5 for 1 / 2 / 3 VP. Spend on an open (Suki) foe, a hit that breaks Resolve or a kill it makes
+//	possible, or at the cap; never on a foe the plain hit already finishes. Trimmed to what a kill needs.
+::Rokugan.boostFor <- function( pc, sk, e){
+	local bp = this.getBP( pc) - this.vpCost( pc, sk), st = this.state( e);
+	local max = Math.min( 3, bp);
+	if( max <= 0) return null;
+	local est = this.estimate( pc, sk, e);
+	if( !est || est.dmg <= 0 || est.dmg >= e.HP) return null;
+	local why = null;
+	if( st.broken) why = "open foe";
+	else if( (est.bits & this.weakbits( e)) && st.res > 0 && est.hits >= st.res) why = "breaks Resolve";
+	else if( est.dmg * this.voidMul( max) >= e.HP) why = "kill";
+	else if( this.getBP( pc) >= this.vpMax( pc)) why = "VP full";
+	if( !why) return null;
+	local n = max;
+	for( local i = 1; i < max; i++) if( est.dmg * this.voidMul( i) >= e.HP * 1.1){ n = i; break; }
+	return { n = n, why = why };
+};
+
 ::Rokugan.smartCommand <- function( runner, pc){
 	local b = runner;
-	if( this.attbattle != b){ this.attbattle = b; this.attention = {}; this.immune = {}; this.dustround = -1; this.crystalround = -1; }
+	if( this.attbattle != b){ this.attbattle = b; this.attention = {}; this.immune = {}; this.dustround = -1; this.crystalround = -1; this.claimed <- {}; }
+	local old = this.oldAI();
+	if( !("claimed" in this)) this.claimed <- {};
+	local mine = this.state( pc);											//	drop a boost we set that never got used
+	if( ("aiboost" in mine) && mine.aiboost){ mine.boostsel = 0; mine.aiboost = 0; }
 	local party = b.members.filter( @( v) v && !v.isDead());
 	local foes = b.enemies.filter( @( v) v && !v.isDead() && !v.escaped && !v.data["rt_watcher"] && !v.data["rt_keg"] &&
 		!v.data["rt_untouchable"]);															//	(Akuro: hits do nothing)
 	if( !length( foes)) return null;
 	local skills = this.knownSkills( pc);
+	//	Yosai: Dragon's Breath / Arrowroot cost him HP (rt_selfburn): not once that would leave him under 30%
+	if( !old) skills = skills.filter( @( sk) !sk["rt_selfburn"] || pc.HP > pc.MAXHP * (sk["rt_selfburn"] + 0.3));
 	if( "spearThrowUsers" in this && pc.dataid in this.spearThrowUsers ){
 		local spear = this.makeSpearThrow( pc, ::conf.skill["S592"], true );
 		if( pc.canConsumeForSkill( spear )) skills.append( spear );
@@ -149,7 +403,33 @@ local log( s){ printf( "[RT] %S\n", s); }
 			local dsts = b.getCommandTargets( pc, low, best.cmdtgt, false);
 			if( length( dsts)){
 				log( "auto: %S heals %S (%d%%) with %S" % (pc.name, low.name, int( lr * 100), best.name));
+				if( !old && lr < 0.25 && this.getBP( pc) - this.vpCost( pc, best) > 0 && !(best["rt_heal"] > 0.6)){
+					mine.boostsel = 1;
+					mine.aiboost <- 1;
+					log( "auto: %S boosts 1 (heal in danger)" % pc.name);
+				}
 				return SkillCommand( pc, best, dsts);
+			}
+		}
+	}
+	//	bodyguards: cover whoever is in trouble. Shiba Ashimita (P131): Defend readies A Single Life (she takes one
+	//	attack aimed at an ally). Shinjo Ryuko (P140): Guardian's Vow draws single-target attacks to her for 2 turns.
+	if( !old && (pc.dataid == "P131" || pc.dataid == "P140")){
+		local mr = float( pc.HP) / Math.max( 1, pc.MAXHP), ward = null, wr = 1.0;
+		foreach( m in party){
+			local r = float( m.HP) / Math.max( 1, m.MAXHP);
+			if( m != pc && r < wr){ wr = r; ward = m; }
+		}
+		if( ward && mr > 0.35){
+			if( pc.dataid == "P131" && wr < 0.75 && mr > wr && !(("guardturn" in mine) && b.turn - mine.guardturn < 2)){
+				mine.guardturn <- b.turn;						//	never two turns running: she still fights
+				log( "auto: %S guards %S (%d%%) (A Single Life)" % (pc.name, ward.name, int( wr * 100)));
+				return SkillCommand( pc, ::conf.skill["S001"], [pc]);
+			}
+			local vow = pc.dataid == "P140" ? skills.find( @( sk) sk.name == "Guardian's Vow") : null;
+			if( vow && !this.vpWasted( pc) && this.state( pc).taunt <= 0 && (wr < 0.75 || foes.find( @( e) e.MAXHP >= pc.MAXHP * 4))){
+				log( "auto: %S vows to guard %S (Guardian's Vow)" % (pc.name, ward.name));
+				return SkillCommand( pc, vow, [pc]);
 			}
 		}
 	}
@@ -234,8 +514,17 @@ local log( s){ printf( "[RT] %S\n", s); }
 				return SkillCommand( pc, it, dsts);
 			}
 	}
+	//	full kit: set up (stance / buff / debuff) first, then the hit with the best expected damage, boosted if worth it
+	if( !old && !length( pinned) && !ush){
+		local len = this.fightLength( party, foes);
+		local cmd = this.setupCommand( b, pc, party, foes, skills, len);
+		if( cmd) return cmd;
+	}
+	local pick = old ? null : this.pickAttack( pc, party, foes, cands, basic, skills);
 	local best = null, bt = null, bs = -1.0;
-	foreach( sk in cands){
+	if( pick){ best = pick.sk; bt = pick.tgt; }
+	foreach( sk in (pick ? [] : cands)){
+		if( !old && (sk["rt_knostrike"] || this.vpCost( pc, sk) > this.getBP( pc))) continue;
 		local bits = sk["elembits"] | 0, jade = bits & (1 << 11);
 		foreach( e in foes){
 			if( (e in this.immune) && !jade) continue;
@@ -254,6 +543,14 @@ local log( s){ printf( "[RT] %S\n", s); }
 	local dsts = b.getCommandTargets( pc, bt, best.cmdtgt, false);
 	if( !length( dsts)) return null;
 	if( best != basic) log( "auto: %S casts %S at %S" % (pc.name, best.name, bt.name));
+	if( !old){
+		local bo = this.boostFor( pc, best, bt);
+		if( bo){
+			mine.boostsel = bo.n;
+			mine.aiboost <- bo.n;
+			log( "auto: %S boosts %d with %S at %S (%S)" % (pc.name, bo.n, best.name, bt.name, bo.why));
+		}
+	}
 	return SkillCommand( pc, best, dsts);
 };
 
