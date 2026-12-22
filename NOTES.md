@@ -5703,3 +5703,12 @@ User: "ikomo castle needs a good brawling game (they have a famous wrestling sch
 - Moves: `tools/blender/sumai_moves.py` -> `native_chara/sumai.mot` (its printed frames are mirrored in SUMAI_CLIPS). Ring and signs: `tools/build_sumai_ring.py`.
 - Tests: whole bracket through the hostess, and lose then win, both unattended (`-rtmini win`, `lose,win`).
 - `RokuganVoice.sk`, `RokuganChatter.sk`, `RokuganChatterData.sk` (tools/chatter_lines.py) are loaded but silent until `resource/voice_en` holds recordings (`tools/pack_voices.py`).
+
+
+## Shiro Hiruma: a standing castle (2026-12-22)
+Player: "I think according to lore Shiro Hiruma is still pretty together, not ruins, i mean some big holes but its fortifiable" and "may need its own map with layers and stairs". Six maps, all built by `tools/build_shiro_hiruma.py` + the `hiruma_*` builders in gen_maps.py: M461 outer bailey -> M462 keep -> M185 war room -> M463 lord's hall (Oni no Okura, M808), with M184 wall towers and M186 undercroft as side ways (loops, a hole in the floor, two winched gates G1298 / G1299).
+- Sky: the Shadowlands painting (M459.webp) on M458, M460-M463, M184, M185 (`gen_map_backgrounds.MAP_BACKDROPS`), never farmland.
+- Random fights: M184 a light watch (Lv 69-71), M186 the heaviest (Lv 69-72), M185 and M463 none. Chests: two on M184, one on M185, two on M186.
+- Fixed for every map: a raised portcullis stayed solid when its flag was already set (RokuganEnvironmentKit.sk).
+- Checked: walkcheck 0 unreachable; the story walked from M460 to the fight in the lord's hall.
+- No year count anywhere: the script's "fifteen generations" stands.

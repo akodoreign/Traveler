@@ -21107,6 +21107,9 @@ def hiruma_extras(mid, m, ev):
         ev.light(x, z, col=col, lr=lr)
     if mid == "M462":                                        # (after the lights: the older ids stay)
         hc_way(ev, 10, 32, hgo("M186", 16, 30), 0.5, 2.0)                    # the stairwell, down
+    for x, z, item, num in {"M184": ((86, 30, "I131", 3), (48, 13, "N000", 6000)), "M185": ((10, 14, "I130", 3),),
+                            "M186": ((74, 10, "I104", 5), (12, 12, "I131", 2))}.get(mid, ()):
+        ev.chest(x, z, item, num)
 
 
 def battle_hiruma_hall():
@@ -21488,6 +21491,10 @@ ENCOUNTERS.update({
                       ("Hiruma: the troll in the well", ["E605"], 8)]),
     "M462": ("M817", [("Keep: Okura's court", ["E603", "E600", "E600"], 30), ("Keep: a rider and the dead", ["E602", "E600"], 26),
                       ("Keep: oni brood", ["E604", "E600"], 24), ("Keep: an ogre", ["E601", "E601"], 20)]),
+    "M184": ("M817", [("Towers: the dead watch", ["E600", "E600"], 40), ("Towers: a rider on the wall walk", ["E602", "E600"], 34),
+                      ("Towers: an ogre on the stair", ["E601"], 26)]),
+    "M186": ("M817", [("Undercroft: oni brood", ["E604", "E604"], 34), ("Undercroft: what the Taint kept", ["E603", "E604", "E600"], 28),
+                      ("Undercroft: an ogre in the stores", ["E601", "E601", "E600"], 24), ("Undercroft: the troll in the well", ["E605", "E600"], 14)]),
     "M458": ("M817", [("Deep: fallen goblins", ["E591", "E591", "E591"], 30), ("Deep: an ogre", ["E592", "E591"], 22),
                       ("Deep: onikage", ["E593", "E593"], 22), ("Deep: kansen", ["E595", "E595"], 16),
                       ("Deep: a troll elder", ["E598"], 7), ("Deep: an orochi-spawn", ["E599"], 3)]),

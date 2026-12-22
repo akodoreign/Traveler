@@ -28,6 +28,9 @@ WORKFLOW = os.path.join(HERE, "comfy", "map_bg_api.json")
 COMFY = "http://127.0.0.1:8188"
 LOG = os.path.join(ROOT, "_art", "preview", "mapbg", "paint_log.txt")
 MAP_BACKDROPS = {
+    # the Shadowlands past the Wall and Shiro Hiruma: red cloud over the dead plain, never green farmland
+    **{m: "/resource/mapbg/M459.webp" for m in ("M458", "M460", "M461", "M462", "M463", "M184", "M185")},
+    "M186": "/resource/mapbg/M130.webp",          # the undercroft: cave dark
     "M335": "/resource/native_environment/tex/m335_ambientcg_pavilion.png",
     "M364": "/resource/mapbg/M384.webp",          # the mask market cave: Tamori's painted lava-tube dark
     "M452": "/resource/mapbg/M452.webp",          # (its own night painting; the plan would reuse M451's)
@@ -36,7 +39,7 @@ MAP_BACKDROPS = {
 KEEP_BG = {"M110", "M111", "M112", "M113", "M120", "M121", "M122", "M123", "M124", "M125",
            "M160", "M161", "M162", "M163", "M164", "M165", "M180", "M181",
            "M310", "M311", "M312", "M318", "M319", "M320", "M321", "M464",
-           "M822", "M826", "M848", "M849", "M850", "M851", "M895"}
+           "M797", "M799", "M822", "M826", "M848", "M849", "M850", "M851", "M895"}
 
 # the land each road runs through (MK_PATH: map -> the traveler whose road it is)
 CLAN_LAND = {
