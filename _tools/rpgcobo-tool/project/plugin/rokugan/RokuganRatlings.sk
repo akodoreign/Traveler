@@ -1,0 +1,63 @@
+//
+//	Ratlings in 3D (user 2026-12-21: "give squeak a new body even if it has to be just the ratling 3d body, he really
+//	sticks out"). Squeak, the young nezumi and Stich'Kik were the last flat sprites among 3D people. They wear the
+//	Nezumi Warrior's rig (native_foe/EP101), each in its own size and colours, in the field, as a follower and in battle.
+//	The rig has fewer motions than a person: the missing ids play its nearest one.
+//
+local RIG = "EP101";
+local SKINS = "/resource/native_foe/tex/";							//	painted by tools/gen_ratling_skins.py
+local RATLINGS = {
+	EP351 = { name = "Squeak", rt_scale = [0.90, 0.86, 0.90], skin = "ep351_squeak.png" },
+	EP354 = { name = "Young nezumi", rt_scale = [0.74, 0.68, 0.74], skin = "ep354_young_nezumi.png" },
+	EP357 = { name = "Stich'Kik", rt_scale = [0.86, 1.04, 0.86], skin = "ep357_stichkik.png" }
+};
+//	motion id -> the rig's own motion, and how fast
+local ALIAS = { run = ["walk", 1.6], dash = ["walk", 1.6], idle = ["stand", 1.0], sick = ["stand", 0.7], jump = ["guard", 1.0],
+	aim = ["fight", 1.0], aimw = ["fight", 1.0], aimp = ["fight", 1.0], aimb = ["fight", 1.0],
+	chant = ["magic", 0.7], item = ["magic", 1.0], cast_bolt = ["magic", 1.0], cast_area = ["magic", 1.0],
+	cast_heal = ["magic", 1.0], cast_ward = ["magic", 1.0], cast_summon = ["magic", 1.0], cast_void = ["magic", 1.0],
+	avoid = ["guard", 1.4], shield = ["guard", 1.0], die = ["dead", 1.0], collapse = ["dead", 1.0],
+	critical = ["attack", 1.0], void_critical = ["attack", 0.9], atk_slash = ["attack", 1.0], atk_thrust = ["attack", 1.0],
+	atk_overhead = ["attack", 1.0], atk_draw = ["attack", 1.0], atk_main = ["attack", 1.0], surprise = ["damage", 1.0] };
+local CHEER = ["victory", "victory2", "victory_in", "celebration", "laugh"];
+
+::Rokugan.ratling <- function( key, look){
+	local model = this.createNativeFoe( { mdlid = RIG, name = look.name, LV = 0, rt_scale = look.rt_scale });
+	if( !model) return null;
+	local skin = ::getResource( SKINS .. look.skin);
+	if( skin) model.nativeBody.mesh.face[0].m.tex0 = ::getTexture( skin);
+	local am = model.animemap;
+	foreach( id, a in ALIAS) if( !am[id] && am[a[0]]){
+		local clip = clone am[a[0]];
+		clip.id = id;
+		clip.spd = clip.spd * a[1];
+		am[id] <- clip;
+	}
+	foreach( id in CHEER) if( !am[id] && am["magic"]){			//	paws up, over and over
+		local clip = clone am.magic;
+		clip.id = id; clip.loop = true; clip.spd = clip.spd * 0.8;
+		am[id] <- clip;
+	}
+	foreach( id in ["stand", "walk", "run", "dash"]) foreach( side in ["_f", "_b"]) if( !am[id + side] && am[id]){
+		local clip = clone am[id];
+		clip.id = id + side;
+		am[id + side] <- clip;
+	}
+	model.ratling = key;
+	return model;
+};
+
+::Rokugan._rt_ratling_chara <- ::Rokugan.createNativeChara;
+::Rokugan.createNativeChara <- function( v, player = null){
+	local key = v["mdlid"];
+	if( !key && v["mdl"]) foreach( id, look in RATLINGS) if( v.mdl == ::rpgres[id]) key = id;
+	if( key && (key in RATLINGS)){
+		try{
+			local model = this.ratling( key, RATLINGS[key]);
+			if( model) return model;
+		}catch( ex){ printf( "[RT] ratling %S skipped: %S\n", key, ex); }
+	}
+	return this._rt_ratling_chara( v, player);
+};
+
+printf( "Rokugan ratlings plugin loaded\n");
