@@ -218,7 +218,7 @@ class RTStage3D extends ::RTMini
 			l = { v = label( 0, 0, 420, 44, size, col, 1), t = 0.0, x = 0.0, y = 0.0, size = size };
 			pops.append( l);
 		}
-		l.t = 950.0; l.x = q[0]; l.y = q[1];
+		l.t = 950.0; l.x = q[0]; l.y = Math.max( 215.0, q[1]);			//	(clear of the plates along the top)
 		l.v.setText( s); l.v.setColor( col); l.v.setVisible( true);
 		l.v.setRect( l.x - 210, l.y - 40, 420, 44);
 	}

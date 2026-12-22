@@ -1,0 +1,286 @@
+//	RokuganMasks3D.sk : the Game of Masks on its own stage (user 2026-12-22: "mask game definately could use an upgrade").
+//	The masks are the creatures: each one floats over the Scorpion theatre as a spirit of its material, throws its barbs
+//	at the other, reels, and falls when it loses face. The rules stay in RokuganSadane.sk (SadaneDuel); this is what the
+//	duel sees and touches: the HUD, the spirits, and the ring that closes as a barb lands - press on it for a sharper
+//	barb, or to keep your own mask's face.
+//	Models: tools/build_masks3d.py.
+local log( s){ printf( "[RT] %S\n", s); }
+local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
+local fabs = @( v) v < 0 ? -v : v;
+local PI = 3.14159265;
+local FLY = 1000.0;				//	a barb's flight; the ring closes as it lands
+local GUESTS = ["EP541", "EP574", "EP462", "EP549", "EP340", "EP853"];
+local hexcol = function( c){ return (c[0] << 24) | (c[1] << 16) | (c[2] << 8) | 0xff; };
+
+class RTSadane3D extends ::RTStage3D
+{
+	presses = null; meActor = null; foeActor = null; was = null;
+	lFoeName = null; lFoeMask = null; foeChip = null; foeBar = null; lMeMask = null; lMeComp = null; meChip = null; meBar = null; meXpBar = null;
+	lSpk = null; lCap = null; lCmd = null; lHint = null; lDesc = null; hi = null; pips = null;
+	foeShown = 1.0; foeWant = 1.0; meShown = 1.0; meWant = 1.0; BARW = 372.0;
+	mine3 = null; his3 = null;										//	the two spirits
+	mine3d = true; needles = null; fl = null; ringv = null; ringt = null; grade = 0; struck = true;
+	tellBg = null; tellL = null; matchBg = null; matchL = null;
+	favBar = null; favL = null; fav = 0.0; favShown = 0.0; okd = false;
+
+	constructor( r){
+		super( r, "sadane");
+		presses = []; needles = {}; pips = [[], []];
+	}
+	//	a = Mitsue, b = the rival: the map's own two actors walk onto the stage and are put back by close()
+	function build( a, b){
+		open();
+		prop( "mini_masks_stage");
+		was = [];
+		foreach( o in [a, b]){
+			was.append( { o = o, x = o.pos.x, y = o.pos.y, z = o.pos.z, dir = o.dir });
+			o.setVisible( true);
+			hidden = hidden.filter( @( h) h != o);
+			actors.append( o);
+		}
+		if( hidden.indexOf( a) < 0) hidden.append( a);
+		meActor = a; foeActor = b;
+		stand( a, -3.0, -2.5, 1.0, 0.8); stand( b, 3.2, 2.7, -1.0, -0.8);
+		foreach( i, q in [[-5.9, 0.4], [-6.0, 2.2], [-5.0, 3.9], [5.9, 0.2], [6.1, 1.9], [5.3, 4.3]]) try{	//	the hall looks on
+			local g = person( GUESTS[i]);
+			at( g, q[0], 0.0, q[1]); face( g, -q[0], 0.6 - q[1]); play( g, "sit_table");
+		}catch( ex){}
+		view( 0.15, 1.42, 0.0, 9.6, 9.0, 0.0, true);
+		cam.sway = 0.018;
+		hud();
+	}
+	function stand( o, x, z, dx, dz){
+		at( o, x, 0.0, z);
+		try{ o.prevpos << o.pos; }catch( ex){}
+		face( o, dx, dz);
+	}
+	function hud(){
+		plate( W - 480, 20, 456, 100); plate( 24, 20, 456, 100);
+		lMeMask = label( 46, 28, 416, 30, 22, 0xfff1ccff); lMeComp = label( 46, 58, 300, 26, 17, 0xc9d4f0ff);
+		lFoeName = label( W - 458, 28, 416, 30, 22, 0xfff1ccff); lFoeMask = label( W - 458, 58, 416, 26, 17, 0xc9d4f0ff);
+		art( "track", 42, 85, BARW + 44, 22); art( "track", W - 462, 85, BARW + 44, 22);
+		meChip = art( "gem", 46, 82, 28, 28); foeChip = art( "gem", W - 458, 82, 28, 28);
+		meBar = art( "fillw", 80, 91, BARW, 10); foeBar = art( "fillw", W - 424, 91, BARW, 10);
+		meXpBar = rect( 80, 104, 1, 3, 0x8fc8ffff);
+		//	the hall's favour, between the two
+		label( W / 2 - 130, 20, 260, 22, 15, 0xffe6b0ff, 1).setText( "THE HALL");
+		art( "track", W / 2 - 124, 44, 248, 20);
+		favBar = art( "fill", W / 2 - 119, 49, 1, 10);
+		favL = label( W / 2 - 160, 66, 320, 24, 15, 0xffffffff, 1);
+		matchBg = art( "tag", W / 2 - 110, 92, 220, 40); matchL = label( W / 2 - 110, 101, 220, 24, 16, 0xffffffff, 1);
+		tellBg = art( "tag", 0, 0, 300, 40); tellL = label( 0, 0, 300, 24, 16, 0xffd8a0ff, 1);
+		tell( null);
+		plate( 24, H - 146, W - 530, 122);
+		lSpk = label( 46, H - 138, W - 580, 28, 19, 0xffe08aff);
+		lCap = [];
+		for( local i = 0; i < 3; i++) lCap.append( label( 46, H - 109 + i * 27, W - 580, 28, 20, 0xffffffff));
+		plate( W - 480, H - 206, 456, 182);
+		hi = art( "btn_on", 0, 0, 10, 10); hi.setVisible( false);
+		lCmd = [];
+		for( local i = 0; i < 5; i++) lCmd.append( label( W - 410, H - 196 + i * 29, 372, 28, 19, 0xffffffff));
+		lHint = label( W - 480, H - 50, 456, 24, 15, 0xb9c6ecff, 1);
+		ringt = art( "ring", 0, 0, 10, 10, 0xffffffff); ringv = art( "ring", 0, 0, 10, 10, 0xffd84aff);
+		ringt.setVisible( false); ringv.setVisible( false);
+		buildPanel();
+		refreshHints();
+	}
+	function refreshHints(){ if( lHint) lHint.setText( ctl( "fire") .. ": choose, and press on the ring     " .. ctl( "back") .. ": back"); }
+
+	//	---- what the duel calls
+	function caption( who, text){
+		lSpk.setText( who);
+		local ls = ::Rokugan.sadaneWrap( text, 66);
+		foreach( i, v in lCap) v.setText( i < length( ls) ? ls[i] : "");
+	}
+	function desc( t){
+		local ls = ::Rokugan.sadaneWrap( t, 66);
+		foreach( i, v in lCap) v.setText( i < length( ls) ? ls[i] : "");
+	}
+	function menu( items, sel){
+		hi.setVisible( length( items) > 0);
+		if( length( items)) hi.setRect( W - 474, H - 203 + sel * 29 - 4, 444, 48);
+		foreach( i, v in lCmd){
+			if( i >= length( items)){ v.setText( ""); continue; }
+			v.setText( items[i].text);
+			v.setColor( i == sel ? 0x3a1c14ff : items[i]["off"] ? 0x7f86a4ff : items[i]["gold"] ? 0xffd84aff : 0xffffffff);
+		}
+	}
+	//	info = { name, mask, type, lv, comp, max, xp, xpmax, pips = [comp > 0, ...] }
+	function side( mineSide, q){
+		local col = hexcol( ::Rokugan.sadaneData().colour[q.type]);
+		if( mineSide){
+			lMeMask.setText( q.mask .. "   Lv " .. q.lv); lMeComp.setText( q.type .. "    composure " .. q.comp .. " / " .. q.max);
+			meChip.setColor( col); meWant = q.comp * 1.0 / q.max;
+			meXpBar.setRect( 80, 104, Math.max( 1.0, BARW * Math.min( 1.0, q.xp * 1.0 / q.xpmax)), 3);
+		}else{
+			lFoeName.setText( q.name); lFoeMask.setText( q.mask .. "   Lv " .. q.lv .. "    " .. q.type);
+			foeChip.setColor( col); foeWant = q.comp * 1.0 / q.max;
+		}
+		local ps = pips[mineSide ? 0 : 1], n = length( q.pips);
+		if( n > 1) foreach( i, up in q.pips){							//	one gem a mask, grey once it has fallen
+			if( i >= length( ps)) ps.append( art( "gem", (mineSide ? 462 : W - 42) - (n - i) * 22, 60, 20, 20));
+			ps[i].setColor( up ? 0xffd84aff : 0x50587cff);
+		}
+	}
+	function matchup( mu){
+		local on = mu != null;
+		matchBg.setVisible( on); matchL.setVisible( on);
+		if( !on) return;
+		matchL.setText( mu > 1.0 ? "Your barbs cut deep" : mu < 1.0 ? "Your barbs glance off" : "An even match");
+		matchL.setColor( mu > 1.0 ? 0x9dff9aff : mu < 1.0 ? 0xffa08aff : 0xffffffff);
+	}
+	function tell( t){
+		local on = t != null;
+		tellBg.setVisible( on); tellL.setVisible( on);
+		if( on) tellL.setText( t);
+	}
+	function favour( v){
+		fav = Math.max( 0.0, Math.min( 100.0, v * 1.0));
+		favL.setText( fav >= 100.0 ? "hangs on your next word" : fav >= 60.0 ? "leans in" : fav >= 25.0 ? "is listening" : "");
+	}
+	//	a mask comes on: it spins up out of a puff of its own colour
+	function spirit( mineSide, key, type){
+		local old = mineSide ? mine3 : his3, t = type.toLowerCase();
+		if( old){ old.o.setVisible( false); old.tail.setVisible( false); }
+		local s = { mine = mineSide, type = t, act = "in", t = 0.0, x = mineSide ? -1.45 : 1.75, y = mineSide ? 1.72 : 2.25, z = mineSide ? -0.9 : 1.9,
+			h = mineSide ? -0.80 : 0.34, sc = mineSide ? 0.80 : 0.86, ph = mineSide ? 0.0 : 2.0, lag = 0.0 };
+		s.o <- prop( "mini_mask_" .. key, s.x, s.y, s.z); s.tail <- prop( "mini_spirit_" .. t, s.x, s.y, s.z);
+		if( mineSide) mine3 = s; else his3 = s;
+		pose( s, 0.0);
+		sfx( "SE111");
+		burst( "mini_orb_" .. t, s.x, s.y, s.z, 8, 2.0, 2.4);
+	}
+	function mood( mineSide, a){ local s = mineSide ? mine3 : his3; if( s && s.act != "fall"){ s.act = a; s.t = 0.0; } }
+	//	a barb flies from one side; the ring closes on the other. The duel waits for `struck`, then reads `grade`
+	function strike( fromMine, last){
+		local a = fromMine ? mine3 : his3, b = fromMine ? his3 : mine3;
+		grade = 0; struck = false;
+		fl = { from = a, to = b, t = -340.0, mine = fromMine, done = false, n = last ? 9 : 5, last = last };
+		a.act = "lunge"; a.t = 0.0;
+		if( !(a.type in needles)) needles[a.type] <- [];
+		local q = needles[a.type];
+		while( length( q) < 9) q.append( prop( "mini_orb_" .. a.type));
+		foreach( o in q) o.setVisible( false);
+	}
+	function damage( onMine, n, col){
+		local s = onMine ? mine3 : his3;
+		pop( s.x, s.y + 0.75, s.z - 0.3, "" .. n, col, 38);
+	}
+	function howTo(){
+		okd = false;
+		showPanel( true, "The Game of Masks", ["Each mask is a creature. Its barbs wound the other mask's composure.",
+			"A ring closes as every barb lands. Press " .. ctl( "fire") .. " as it meets the white one:",
+			"your barb cuts deeper, or your own mask keeps its face.",
+			"The rival's manner gives the next move away. Scorpions lie, now and then.",
+			"Win the hall's favour, and the Last Word is yours."], ["Play"]);
+	}
+	function chosen( i){ okd = true; showPanel( false); presses = []; }
+
+	//	---- every frame
+	function pose( s, dt){
+		s.t += dt;
+		local t = s.t, x = s.x, y = s.y + 0.09 * Math.sin( st * 0.0021 + s.ph), z = s.z, h = s.h, p = 0.05 * Math.sin( st * 0.0016 + s.ph), b = 0.05 * Math.sin( st * 0.0013 + s.ph);
+		local sc = s.sc, d = s.mine ? 1.0 : -1.0;
+		if( s.act == "in"){
+			local k = Math.min( 1.0, t / 520.0), e = 1.0 - (1.0 - k) * (1.0 - k);
+			sc = sc * (0.05 + 0.95 * e + 0.18 * Math.sin( k * PI)); h += (1.0 - e) * 6.2832;
+			if( k >= 1.0) s.act = "";
+		}else if( s.act == "lunge"){							//	back, then at them
+			local k = t / 340.0;
+			if( k < 1.0){ x -= d * 0.45 * Math.sin( k * PI * 0.5); p -= 0.25 * k; }
+			else{
+				local q = Math.min( 1.0, (t - 340.0) / 460.0), f = Math.sin( q * PI);
+				x += d * (0.95 * f - 0.45 * (1.0 - q)); z += d * 0.8 * f; p += 0.30 * f; sc *= 1.0 + 0.12 * f;
+				if( q >= 1.0) s.act = "";
+			}
+		}else if( s.act == "hit"){
+			local k = Math.min( 1.0, t / 620.0), f = (1.0 - k) * (1.0 - k);
+			x -= d * 0.55 * f; z -= d * 0.3 * f; b += Math.sin( t * 0.045) * 0.42 * f; p -= 0.35 * f;
+			if( k >= 1.0) s.act = "";
+		}else if( s.act == "glance"){							//	turned aside: a small toss of the head
+			local k = Math.min( 1.0, t / 480.0);
+			h += 0.5 * Math.sin( k * PI); if( k >= 1.0) s.act = "";
+		}else if( s.act == "glow"){								//	it gathers itself, or sharpens
+			local k = Math.min( 1.0, t / 760.0);
+			y += 0.28 * Math.sin( k * PI); h += k * 2.0 * PI; sc *= 1.0 + 0.14 * Math.sin( k * PI);
+			if( k >= 1.0) s.act = "";
+		}else if( s.act == "fall"){
+			local k = Math.min( 1.0, t / 900.0);
+			y = y + (0.16 - y) * k * k; p += 1.35 * k; b += 0.8 * k;
+			if( k >= 1.0 && s.o.visible){ s.o.setVisible( false); s.tail.setVisible( false); burst( "mini_orb_" .. s.type, x, 0.4, z, 14, 3.0, 3.6); sfx( "SE111"); }
+		}
+		s.o.rot.setHPB( h, p, b); s.o.scale << Vector3D( sc, sc, sc); at( s.o, x, y, z);
+		s.lag += (b - s.lag) * 0.08;
+		local ts = sc * (s.act == "fall" ? Math.max( 0.05, 1.0 - t / 700.0) : 1.0);
+		s.tail.rot.setHPB( h + 0.10 * Math.sin( st * 0.0011 + s.ph), p * 0.5 + 0.07 * Math.sin( st * 0.0027), s.lag);
+		s.tail.scale << Vector3D( ts, ts * (1.0 + 0.06 * Math.sin( st * 0.004)), ts);
+		at( s.tail, x, y, z);
+	}
+	function flight( dt){
+		local f0 = fl.t;
+		fl.t += dt;
+		local a = fl.from, b = fl.to, q = needles[a.type], land = FLY;
+		if( fl.t < 0.0) return;
+		if( f0 < 0.0) sfx( "SE001");
+		foreach( i, o in q){
+			if( i >= fl.n) break;
+			local k = (fl.t - i * 26.0) / (land - fl.n * 26.0);
+			if( k <= 0.0 || k >= 1.0){ if( o.visible) o.setVisible( false); continue; }
+			local e = k * k * (3.0 - 2.0 * k), up = Math.sin( k * PI) * (0.55 + 0.12 * i), sw = Math.sin( k * PI) * (i % 2 ? 0.35 : -0.35) * (0.4 + 0.2 * i);
+			if( !o.visible) o.setVisible( true);
+			o.rot.setHPB( dirTo( b.x - a.x, b.z - a.z), k * 9.0 + i, 0.0);
+			at( o, a.x + (b.x - a.x) * e + sw * 0.4, a.y + (b.y - a.y) * e + up, a.z + (b.z - a.z) * e + sw);
+		}
+		//	the ring
+		local c = project( b.x, b.y, b.z), k = fl.t / land, R = 74.0, r = R + (1.0 - k) * 210.0;
+		if( !fl.done){
+			ringt.setVisible( true); ringv.setVisible( true);
+			ringt.setRect( c[0] - R, c[1] - R, R * 2, R * 2);
+			ringv.setRect( c[0] - r, c[1] - r, r * 2, r * 2);
+			local m = aiMode(), off = fl.t - land;
+			if( hit.fire || (m == "win" && off > -20.0)){
+				fl.done = true;
+				grade = fabs( off) < 75.0 ? 2 : fabs( off) < 170.0 ? 1 : 0;
+				ringv.setColor( grade == 2 ? 0x8affa0ff : grade ? 0xffffffff : 0xff6a5aff);
+				sfx( grade == 2 ? "SE011" : grade ? "SE003" : "SE004");
+				pop( b.x, b.y + 1.05, b.z, grade == 2 ? (fl.mine ? "Cutting!" : "Not a flicker!") : grade ? (fl.mine ? "Sharp." : "Steady.") : "Too soon",
+					grade == 2 ? 0x9dffb0ff : grade ? 0xffffffff : 0xffa08aff, 34);
+			}
+		}
+		if( fl.t >= land && b.act != "hit" && !("landed" in fl)){ fl.landed <- true; cam.shake = fl.last ? 420.0 : 170.0; burst( "mini_orb_" .. a.type, b.x, b.y, b.z - 0.3, fl.last ? 16 : 7, 2.2, 2.2); }
+		if( fl.t >= land + 170.0){
+			ringt.setVisible( false); ringv.setVisible( false); ringv.setColor( 0xffd84aff);
+			foreach( o in q) o.setVisible( false);
+			fl = null; struck = true; presses = [];
+		}
+	}
+	function step( dt){
+		stageStep( dt);
+		if( !pon) foreach( k in ["up", "down", "left", "right", "fire", "back"]) if( hit[k]) presses.append( k);
+		foreach( s in [mine3, his3]) if( s) pose( s, dt);
+		if( fl) flight( dt);
+		local k = Math.min( 1.0, dt / 260.0), bar = @( v) v > 0.5 ? 0x74e08aff : v > 0.2 ? 0xffc84aff : 0xff5a4aff;
+		foeShown += (foeWant - foeShown) * k; meShown += (meWant - meShown) * k; favShown += (fav - favShown) * k;
+		if( foeBar){
+			foeBar.setRect( W - 424, 91, Math.max( 1.0, BARW * foeShown), 10); foeBar.setColor( bar( foeShown));
+			meBar.setRect( 80, 91, Math.max( 1.0, BARW * meShown), 10); meBar.setColor( bar( meShown));
+			favBar.setRect( W / 2 - 119, 49, Math.max( 1.0, 238.0 * favShown / 100.0), 10);
+			favBar.setColor( fav >= 100.0 && (int( skGetTime() / 220) & 1) ? 0xffffffff : 0xffd070ff);
+			if( his3 && tellL.visible){
+				local c = project( his3.x, his3.y + 1.25, his3.z);
+				local tx = Math.min( W - 330.0, c[0] + 96.0), ty = Math.max( 150.0, c[1] + 24.0);	//	(beside the mask, clear of the plates)
+				tellBg.setRect( tx, ty, 320, 42); tellL.setRect( tx, ty + 10, 320, 24);
+			}
+		}
+	}
+	function close(){
+		if( was) foreach( w in was) try{
+			w.o.pos( w.x, w.y, w.z); w.o.prevpos << w.o.pos; w.o.dir = w.dir; w.o.matdirty = true; w.o.setVisible( true);
+		}catch( ex){ printexception( ex); }
+		was = null; mine3 = null; his3 = null; fl = null;
+		super.close();
+	}
+}
+::RTSadane3D <- RTSadane3D;
+
+printf( "Rokugan Game of Masks stage loaded\n");

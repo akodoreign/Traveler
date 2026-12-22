@@ -5730,3 +5730,8 @@ Player: "there are mini games that are very flat 2d and simple, 3d quality them 
 - 153 + 40 fights watched at normal speed with jobs, traits and the usual gear. After pass 3 the party keeps 70-90% of its health over 2-4 rounds nearly everywhere and has lost none. Numbers: tools/_foe_tuning.json (289 foes) -> tools/foe_tuning.py. The Orochi (E607) is level 99.
 - `balance_encounters.py --groups M212:10,M299:1` runs only those groups.
 - Togashi Yosai beside a party adds foes to random fights (RokuganBattle.sk `extraFoes`): 2-3 travelers +1, 4-5 +2, 6 +3. Player: "2 or 3 travlers they get 1 more enemy, but if you have 4 you get 2 more, and 6 3 total more"; "so yosei triggers it". Not in story fights (encounter rate 0) and not beside Gendo, whose roads were tuned with him.
+
+## The Game of Masks on its own stage (2026-12-22)
+Player: "mask game definately could use an upgrade".
+- RokuganMasks3D.sk (`RTSadane3D`): the two duelists walk onto a Scorpion theatre and their masks float over it as creatures: 21 face models, ribbon tails and barbs in the seven materials (tools/build_masks3d.py -> native_environment/mini_mask_*, mini_spirit_*, mini_orb_*, mini_masks_stage; mask shapes are one line each in `MASKS`). The rules stay in RokuganSadane.sk; the old view over Mitsue's shoulder is the fallback (`::Rokugan.sadaneFlat <- true` forces it).
+- New play, all of it optional: a ring closes as a barb lands; pressing on it gives x1.12 / x1.25 to her own barb, x0.82 / x0.65 to the rival's. The rival's manner shows the next kind of move (rivals from Lv 8 lie one time in five). The hall's favour fills with strong barbs and good presses; when full, The Last Word is one sure barb at x1.6. A short how-to shows once (G1650.taught).
