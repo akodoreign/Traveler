@@ -1148,6 +1148,8 @@ def solve(c):
         if isinstance(spec, str):
             return mouth - sheath * 5 if spec == "hilt" else mouth + sheath * 3
         if isinstance(spec, dict):
+            if "at" in spec:                                   # a spot in character space
+                return np.array(spec["at"], float)
             if "plant" in spec:
                 return np.array((-3., POLE_LEN["tail"], REST["grip"][2] + 6 + spec["plant"][1] * L))
             return face + R @ np.asarray(spec["face"], float)

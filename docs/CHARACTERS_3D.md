@@ -44,6 +44,8 @@ py -3.12 -E tools\chara3d_victory_all.py                     # build inventory m
 py -3.12 -E tools\chara3d_victory_all.py --check             # verify the weapon and dance catalog
 py -3.12 -E tools\chara3d_victory_all.py --tetsubo-only       # rebuild only clubs, not bodies or animations
 py -3.12 -E tools\test_native_victory.py                     # exercise weapon changes and victory playback
+py -3.12 -E tools\chara3d_celebrate_all.py                   # build the ten personal celebrations
+py -3.12 -E tools\chara3d_celebrate_all.py --check           # verify them
 py -3.12 -E tools\test_chara3d_native.py                      # export and play the native Natsuko test in Pleasant Eaves
 ```
 
@@ -130,8 +132,22 @@ the musket and weapons that cannot be sheathed.
 
 Each native actor has a victory clip for their authored weapon, and playable native actors have
 clips for the weapon types they can equip. Weapon-specific grips and flourishes are combined with
-character footwork and finishes in `tools/victory_poses.py`. The eight travelers have authored styles.
+character footwork and finishes in `tools/victory_poses.py`. The eight travelers, Sachiko and Yosai have personal celebrations instead (below).
 The victory sequence uses the currently equipped weapon and the same body rig as combat.
+
+### Personal celebrations
+
+P100-P107, Sachiko (P120) and Yosai (P132) do not use the shared victory clips. Each has their own
+celebration, one or two rarer variants and two battle fidgets, authored as keyframes in
+`tools/celebrations.py` for every weapon group (pole, heavy, bow, sword, blade, empty-handed).
+`tools/blender/chara3d_celebrate.py` bakes them, with their props, into `resource/native_celebrate/`
+(loose files under new names; they must be added to a pack for a release).
+
+A variant is a chain of clips; the last one loops while the result screen is up.
+`::Rokugan.pickCelebration( key)` chooses it by weight. Tests force one with
+`::Rokugan.celebrationForce` (a variant name, or `{ trav_natsuko = "drop" }`). Define
+`::Rokugan.onCelebration( key, variant)` to hook sound onto it; the lines to record are in
+`docs/CELEBRATION_LINES.md`. Everyone else keeps the shared clips.
 
 ## Known gaps
 

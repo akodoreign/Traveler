@@ -9,6 +9,29 @@ local fidgetRoot = ROOT .. "fidget/";
 local fidgetIndex = ::getResource( fidgetRoot .. "index.json");
 local fidgetData = fidgetIndex ? decodeJSON( fidgetIndex.loadData()) : null;
 local fidgetRandom = Random( skGetTime() ^ 5330899);
+//	The companions' authored victory celebrations and personal battle fidgets (tools/celebrations.py).
+local celebRoot = "/resource/native_celebrate/";
+local celebIndex = ::getResource( celebRoot .. "index.json");
+local celebData = celebIndex ? decodeJSON( celebIndex.loadData()) : null;
+
+//	THE ONE PLACE a victory celebration variant is chosen: `key` is the actor ("trav_natsuko", "side_yosai", ...).
+//	Voice work: set ::Rokugan.onCelebration <- function( key, variant){ } to be told which one is starting; lines and
+//	their timing are in docs/CELEBRATION_LINES.md. A test can force one: ::Rokugan.celebrationForce <- "drop",
+//	or per person: { trav_natsuko = "drop", side_yosai = "crane" }.
+::Rokugan.celebrationForce <- null;
+::Rokugan.pickCelebration <- function( key){
+	local variants = celebData.actors[key].variants, force = ::Rokugan.celebrationForce;
+	if( typeof( force) == SS_TABLE) force = key in force ? force[key] : null;
+	if( force && (force in variants)) return force;
+	local total = 0.0;
+	foreach( v in variants) total += v.weight;
+	local roll = fidgetRandom( 0.0, total), last = null;
+	foreach( name, v in variants){
+		last = name;
+		if( (roll -= v.weight) < 0.0) return name;
+	}
+	return last;
+};
 local fieldFidgetRoot = ROOT .. "field_fidget/";
 local fieldFidgetIndex = ::getResource( fieldFidgetRoot .. "index.json");
 local fieldFidgetData = fieldFidgetIndex ? decodeJSON( fieldFidgetIndex.loadData()) : null;
@@ -118,6 +141,11 @@ local widthStretchJoints = {
 };
 local widthTranslation = Vector3D();
 
+//	The asset of a celebration prop: things held in the free hand come in an N and an F copy.
+::Rokugan.celebPropId <- function( actor, name){
+	return celebData.handProps.indexOf( name) >= 0 ? name .. "_" .. celebData.free[actor.celebration.group] : name;
+};
+
 class RokuganNativePicture extends RPG3DPicture
 {
 	nativeBody = null;
@@ -144,6 +172,10 @@ class RokuganNativePicture extends RPG3DPicture
 	nativeWeaponKind = null;
 	nativeCombatMotion = null;
 	nativeVictoryKind = null;
+	celebration = null;				//	{ key, group, segments, variants } for the ten companions
+	celebrationRun = null;			//	{ variant, chain, i, layer } while one is playing
+	celebrationProps = null;
+	nativeFidgetOwn = false;
 	nativeDefeatFamily = null;
 	nativeDefeatMotion = null;
 	nativeRiseLayer = null;
@@ -393,6 +425,7 @@ class RokuganNativePicture extends RPG3DPicture
 			local start = dances[key];
 			animemap["_native_victory"] <- { st=start, en=start + arms.frames, spd=arms.speed, loop=true, replay=false };
 		}
+		setCelebration( key, kind);
 		nativeGear = wear;
 		nativeDecals = [];
 		nativeOrnaments = [];
@@ -629,7 +662,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( palette) part.mesh.face[0].m.tex0 = ::getTexture( ::getResource( palette));
 		nativeBody.assignBonesToPolygonMesh( part.mesh);
 		nativeBody.addChild( part);
-		bindTravelerWidth( part, path.startsWith( fidgetRoot));
+		bindTravelerWidth( part, path.startsWith( fidgetRoot) || path.startsWith( celebRoot));
 		return part;
 	}
 
@@ -647,6 +680,10 @@ class RokuganNativePicture extends RPG3DPicture
 			motion = kneelMotion;
 		}else if( nativeDefeatMotion && defeatClip){
 			motion = nativeDefeatMotion;
+		}else if( celebration && (t.id == "victory" || t.id == "victory2" || t.id == "celebration" || t.id == "victory_in")){
+			return startCelebration();
+		}else if( celebration && request.id.startsWith( "_native_victory_")){
+			motion = celebrationMotion();
 		}else if( nativeVictoryKind && (t.id == "victory" || t.id == "victory2" || t.id == "celebration" || t.id == "victory_in")){
 			request = clone t;
 			request.id = "_native_victory";
@@ -672,7 +709,7 @@ class RokuganNativePicture extends RPG3DPicture
 		}else if( request.id == "void_critical_kakita"){
 			motion = ::getMotionData( ::getResource( kakitaVoidPath));
 		}else if( request.id == "_battle_fidget"){
-			motion = fidgetMotion;
+			motion = nativeFidgetOwn ? celebrationMotion() : fidgetMotion;
 		}else if( request.id == "_field_fidget" && fieldFidget){
 			motion = fieldFidget.motion;
 		}else if( battleReadyMotion && request.id == battleIdleClip){
@@ -696,6 +733,86 @@ class RokuganNativePicture extends RPG3DPicture
 		return layer;
 	}
 
+	//	Celebrations: a variant is a chain of clips ("_native_victory_<segment>"), the last one looping.
+	function setCelebration( key, kind){
+		celebration = celebrationRun = celebrationProps = null;
+		if( !celebData || !(key in celebData.actors) || !(kind in celebData.kinds)) return;
+		local actor = celebData.actors[key], group = celebData.kinds[kind];
+		celebration = { key=key, group=group, segments=actor.groups[group], variants=actor.variants };
+		foreach( name, seg in celebration.segments)
+			animemap["_native_victory_" .. name] <- { st=seg.st, en=seg.en, spd=celebData.fps, loop=seg.loop, replay=false };
+		local choices = fidgetChoices ? clone fidgetChoices : [];
+		foreach( name in actor.fidgets){
+			local seg = celebration.segments[name];
+			choices .. { own=true, props=seg.props, st=seg.st, en=seg.en, spd=celebData.fps, show=null, stow=null };
+		}
+		fidgetChoices = choices;
+	}
+
+	function celebrationMotion(){
+		return ::getMotionData( ::getResource( celebRoot .. celebration.group .. ".mot"));
+	}
+
+	function startCelebration(){
+		//	asked again while it is playing: carry on with the one that was picked
+		if( celebrationRun && animlayers.layers[0] == celebrationRun.layer) return celebrationRun.layer;
+		local variant = ::Rokugan.pickCelebration( celebration.key);
+		celebrationRun = { variant=variant, chain=celebration.variants[variant].chain, i=0, layer=null };
+		if( "onCelebration" in ::Rokugan) ::Rokugan.onCelebration( celebration.key, variant);
+		return playCelebration();
+	}
+
+	function playCelebration(){
+		local run = celebrationRun;
+		local aid = "_native_victory_" .. run.chain[run.i];
+		local layer = anime2( { id=aid });		//	(not #{}: that literal keeps the first id it was given)
+		if( !layer){
+			endCelebration();
+			return null;
+		}
+		run.layer = layer;
+		showCelebrationProps( celebration.segments[run.chain[run.i]].props, 0.0);
+		return layer;
+	}
+
+	function endCelebration(){
+		celebrationRun = null;
+		showCelebrationProps( [], 0.0);
+	}
+
+	function updateCelebration(){
+		local run = celebrationRun;
+		if( !run) return;
+		if( animlayers.layers[0] != run.layer){
+			endCelebration();
+			return;
+		}
+		local name = run.chain[run.i], seg = celebration.segments[name];
+		if( !seg.loop && !run.layer.animating){
+			run.i++;
+			playCelebration();
+			return;
+		}
+		showCelebrationProps( seg.props, (run.layer.frametime - seg.st) * 1000.0 / celebData.fps);
+	}
+
+	//	Show the props ([name, from ms, to ms]) that are out at this moment; hand props take the free hand's side.
+	function showCelebrationProps( list, ms){
+		local on = {};
+		foreach( p in list){
+			if( ms < p[1] || ms >= p[2]) continue;
+			local id = ::Rokugan.celebPropId( this, p[0]);
+			if( !celebrationProps) celebrationProps = {};
+			if( !(id in celebrationProps)){
+				if( !::getResource( celebRoot .. id .. ".pm")) continue;
+				//	the result camera sees the shaded side: held things are lit like faces, so white rice stays white
+				celebrationProps[id] <- addNativePart( celebRoot .. id, null, celebData.handProps.indexOf( p[0]) >= 0 ? 0 : 3);
+			}
+			on[id] <- true;
+		}
+		if( celebrationProps) foreach( id, part in celebrationProps) part.setVisible( visible && (id in on));
+	}
+
 	function prepareBattleFidgets(){
 		local res = ::getResource( fidgetSource);
 		if( !res){
@@ -707,6 +824,10 @@ class RokuganNativePicture extends RPG3DPicture
 	}
 
 	function setBattleFidgetProps( phase){
+		if( fidgetSpec && ("own" in fidgetSpec)){
+			showCelebrationProps( fidgetSpec.props, phase < 0.0 ? -1.0 : phase * (fidgetSpec.en - fidgetSpec.st) * 1000.0 / fidgetSpec.spd);
+			return;
+		}
 		local show = fidgetSpec["show"], stow = fidgetSpec["stow"];
 		if( fidgetProps) foreach( id, part in fidgetProps){
 			local on = id == "satchel" || (id == fidgetSpec["prop"] && show && phase >= show[0] && phase < show[1]);
@@ -749,6 +870,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( fidgetLast >= 0 && i >= fidgetLast) i++;
 		local spec = fidgetChoices[i];
 		animemap["_battle_fidget"] <- { st=spec.st, en=spec.en, spd=spec.spd, loop=false, replay=true };
+		nativeFidgetOwn = "own" in spec;
 		local layer = anime2( #{id="_battle_fidget"});
 		if( !layer) return;
 		fidgetLast = i;
@@ -770,6 +892,7 @@ class RokuganNativePicture extends RPG3DPicture
 			nativeRiseLayer = null;
 			if( rpgobj && !rpgobj.isDead()) anime2( #{id="stand"});
 		}
+		updateCelebration();
 		updateBattleFidget( dt);
 		updateFieldFidget( dt);
 		return super.update( dt, pmatdirty);
@@ -796,6 +919,7 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 		if( nativeDecals) foreach( decal in nativeDecals) decal.setVisible( b);
 		if( nativeOrnaments) foreach( piece in nativeOrnaments) piece.setVisible( b);
+		if( !b && celebrationProps) foreach( part in celebrationProps) part.setVisible( false);
 		if( fidgetSpec || fidgetProps) setBattleFidgetProps( fidgetLayer ? (fidgetLayer.frametime - fidgetSpec.st) / (fidgetSpec.en - fidgetSpec.st) : -1.0);
 		if( !b && fieldFidget && fieldFidget.layer ){
 			local restore = animlayers.layers[0] == fieldFidget.layer;

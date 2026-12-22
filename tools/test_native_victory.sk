@@ -6,6 +6,7 @@ local phase = ::Rokugan["victoryTestPhase"] ?? 0;
 ::Rokugan.victoryTestPhase <- phase + 1;
 local verify = @( test, message){ if( !test) throw Exception( message); };
 local equip = @( player, id) player.setEquip( player.getEquipableSlot( id), RPGObject.create( id));
+local current = @( actor) actor.animlayers.layers[0];
 
 if( phase == 0){
 	verify( stage.player3d.nativeWeaponKind == "yari", "Starting spear did not resolve");
@@ -13,12 +14,16 @@ if( phase == 0){
 	local crab = RPG3DObject.create3DObject( lead.data);
 	local phoenix = RPG3DObject.create3DObject( haruki.data);
 	verify( phoenix.nativeWeaponKind == "yari", "Haruki did not pick up the equipped spear");
+	::Rokugan.celebrationForce <- { trav_natsuko="cool", trav_haruki="elements" };
 	local a = crab.anime2( #{id="victory"}), b = phoenix.anime2( #{id="victory"});
-	verify( a && b && a.id == "_native_victory" && b.id == a.id, "Battle victory ID did not start both native dances");
-	verify( crab.nativeBody.motion != crab.nativeCombatMotion && phoenix.nativeBody.motion != phoenix.nativeCombatMotion,
-		"Victory did not switch to the dance motion");
-	verify( crab.animemap["_native_victory"].st != phoenix.animemap["_native_victory"].st,
-		"Two spearmen did not use distinct clips in the same weapon bank");
+	verify( a && b && a.id == "_native_victory_flourish" && b.id == "_native_victory_five",
+		"Battle victory ID did not start both personal celebrations");
+	verify( crab.celebration.group == "pole" && phoenix.celebration.group == "pole", "Spears did not use the pole bank");
+	verify( a.partsmap == crab.celebrationMotion().partsmap && a.partsmap != crab.nativeCombatMotion.partsmap,
+		"Victory did not switch to the celebration motion");
+	verify( crab.animemap[a.id].st != phoenix.animemap[b.id].st, "Two spearmen did not play distinct clips");
+	//	asked again mid-clip (another victory ID) it carries on instead of picking again
+	verify( crab.anime2( #{id="celebration"}) == a, "A second victory request restarted the celebration");
 	::Rokugan.victoryInitialFrame <- a.frametime;
 	foreach( i, actor in [crab, phoenix]){
 		stage.scn.addObject( actor);
@@ -26,34 +31,84 @@ if( phase == 0){
 		actor.setDir( stage.player3d.dir + Math.PI);
 	}
 	::Rokugan.victoryActors <- [crab, phoenix];
-	printf( "[NATIVE VICTORY] two characters, distinct spear dances\n");
+	printf( "[NATIVE VICTORY] two characters, two personal spear celebrations\n");
 }else if( phase == 1){
 	local crab = ::Rokugan.victoryActors[0];
-	verify( crab.animlayers.layers[0].frametime != ::Rokugan.victoryInitialFrame,
-		"Victory playback did not advance");
-	verify( crab.anime2( #{id="stand"}) && crab.nativeBody.motion == crab.nativeCombatMotion,
-		"Normal movement did not restore the combat motion");
+	verify( current( crab).id == "_native_victory_hold", "The opening clip did not hand over to the held pose");
+	verify( current( crab).frametime != ::Rokugan.victoryInitialFrame, "Victory playback did not advance");
+	local stand = crab.anime2( #{id="stand"});
+	verify( stand && stand.partsmap == crab.nativeCombatMotion.partsmap, "Normal movement did not restore the combat motion");
+	crab.updateCelebration();
+	verify( !crab.celebrationRun, "Leaving the celebration did not end it");
 	equip( lead, "W100");
-	printf( "[NATIVE VICTORY] looping dance advances and restores idle\n");
+	printf( "[NATIVE VICTORY] celebration chains into its loop and restores idle\n");
 }else if( phase == 2){
 	local actor = stage.player3d;
 	verify( actor.nativeWeaponKind == "katana" && actor.nativeWeapon.mesh.res.name == "W100.pm",
 		"Spear to katana did not refresh the field weapon");
-	verify( actor.anime2( #{id="victory"}) && actor.nativeVictoryKind == "katana" &&
-		actor.nativeBody.motion != ::Rokugan.victoryActors[1].nativeBody.motion, "Katana selected a spear dance");
+	local layer = actor.anime2( #{id="victory"});
+	verify( layer && actor.celebration.group == "sword" &&
+		layer.partsmap != ::Rokugan.victoryActors[1].celebrationMotion().partsmap, "Katana selected the spear bank");
 	equip( lead, "W151");
-	printf( "[NATIVE VICTORY] changing weapon family changes dance\n");
-}else{
+	printf( "[NATIVE VICTORY] changing weapon family changes the bank\n");
+}else if( phase == 3){
 	verify( stage.player3d.nativeWeapon.mesh.res.name == "W151.pm", "Same-family item swap left the old weapon mesh");
 	equip( gendo, "W142");
 	local musketeer = RPG3DObject.create3DObject( gendo.data);
 	verify( musketeer.nativeWeaponKind == "musket" && musketeer.anime2( #{id="atk_slash"}),
 		"Musket did not play its own combat animation");
-	verify( musketeer.anime2( #{id="victory"}) && musketeer.nativeVictoryKind == "musket",
-		"Musket did not select its victory clip");
+	verify( musketeer.anime2( #{id="victory"}) && musketeer.celebration.group == "heavy",
+		"Musket did not select the heavy celebration");
 	equip( lead, "W159");
 	local claws = RPG3DObject.create3DObject( lead.data);
 	verify( claws.nativeWeaponKind == "claws" && claws.nativeWeapon.mesh.bones[0],
 		"Hand weapons did not bind to the rig");
+	verify( claws.celebration.group == "empty", "Claws did not select the empty-hand bank");
 	printf( "[NATIVE VICTORY] item meshes, musket action and hand weapons verified\n");
+}else{
+	//	every variant and fidget of all ten, every segment of every chain, props included
+	local variants = 0, clips = 0;
+	foreach( id in ["P100", "P101", "P102", "P103", "P104", "P105", "P106", "P107", "P120", "P132"]){
+		local actor = RPG3DObject.create3DObject( ::rpgstat.playermap[id].data);
+		verify( !!actor.celebration, "No celebration for " + id);
+		local own = 0;
+		foreach( spec in actor.fidgetChoices) if( "own" in spec) own++;
+		verify( own == 2, "Personal fidgets missing for " + id);
+		local key = actor.celebration.key, seen = {};
+		for( local i = 0; i < 600; i++){
+			::Rokugan.celebrationForce <- null;
+			local pick = ::Rokugan.pickCelebration( key);
+			verify( pick in actor.celebration.variants, "Unknown variant for " + id);
+			seen[pick] <- true;
+		}
+		verify( length( seen) == length( actor.celebration.variants), "A variant is never picked for " + id);
+		foreach( name, variant in actor.celebration.variants){
+			::Rokugan.celebrationForce <- name;
+			actor.anime2( #{id="stand"});
+			actor.celebrationRun = null;
+			local layer = actor.anime2( #{id="victory"});
+			foreach( i, segment in variant.chain){
+				if( i > 0){
+					actor.celebrationRun.i = i;
+					layer = actor.playCelebration();
+				}
+				verify( layer && layer.id == "_native_victory_" + segment, "Wrong clip " + id + " " + name + " " + segment);
+				verify( actor.celebration.segments[segment].loop == (i == variant.chain.len() - 1),
+					"Only the last clip may loop: " + id + " " + name);
+				foreach( p in actor.celebration.segments[segment].props){
+					actor.showCelebrationProps( [p], p[1]);
+					local prop = ::Rokugan.celebPropId( actor, p[0]);
+					verify( prop in actor.celebrationProps, "Missing prop " + prop);
+				}
+				clips++;
+			}
+			variants++;
+		}
+	}
+	::Rokugan.celebrationForce <- null;
+	local other = RPG3DObject.create3DObject( ::rpgstat.playermap.P121.data);
+	verify( !other.celebration && other.anime2( #{id="victory"}).id == "_native_victory",
+		"A character outside the ten lost the shared victory dance");
+	verify( variants == 22, "Expected 22 variants, played " + variants);
+	printf( "[NATIVE VICTORY] ten performers, %d variants, %d clips, fidgets and props verified\n", variants, clips);
 }
