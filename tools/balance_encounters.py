@@ -165,6 +165,7 @@ def main():
     ap.add_argument("--resume", action="store_true", help="skip the fights --csv already holds")
     ap.add_argument("--sample", type=int, default=1, help="only every Nth planned fight (after --kind)")
     ap.add_argument("--offset", type=int, default=0, help="which one --sample starts at")
+    ap.add_argument("--groups", default="", help="only these groups: M212:10,M299:1")
     opt = ap.parse_intermixed_args()
     FAST, CSV = opt.fast, opt.csv
 
@@ -185,6 +186,9 @@ def main():
     if opt.kind:
         order = opt.kind.split(",")
         todo = sorted((c for c in todo if c["kind"] in order), key=lambda c: order.index(c["kind"]))
+    if opt.groups:
+        only = {tuple(g.split(":")) for g in opt.groups.split(",")}
+        todo = [c for c in todo if (c["map"], str(c["gid"])) in only]
     if opt.sample > 1:                                   # every Nth fight: a cross-section of all levels and maps
         todo = todo[opt.offset % opt.sample::opt.sample]
     if opt.resume and CSV and os.path.exists(CSV):

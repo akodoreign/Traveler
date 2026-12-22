@@ -5725,3 +5725,8 @@ Player: "there are mini games that are very flat 2d and simple, 3d quality them 
 - Wrestling: the ring is only drawn, so the map's gravity pulled Shizue through it; a manual action holds the player during a bout.
 - A128 (Elemental Master's Mantle) is drawn as the wearer's own outfit or the Isawa robe, like the banned A100 (RokuganNativeChara.sk BANNED_ROBES). Both outfits are to be redone.
 - `tools/engine_lock.py`: the engine is one instance per folder, so checkouts can test side by side (at most three windows).
+
+## Fight tuning, second and third pass (2026-12-22)
+- 153 + 40 fights watched at normal speed with jobs, traits and the usual gear. After pass 3 the party keeps 70-90% of its health over 2-4 rounds nearly everywhere and has lost none. Numbers: tools/_foe_tuning.json (289 foes) -> tools/foe_tuning.py. The Orochi (E607) is level 99.
+- `balance_encounters.py --groups M212:10,M299:1` runs only those groups.
+- Togashi Yosai beside a party adds foes to random fights (RokuganBattle.sk `extraFoes`): 2-3 travelers +1, 4-5 +2, 6 +3. Player: "2 or 3 travlers they get 1 more enemy, but if you have 4 you get 2 more, and 6 3 total more"; "so yosei triggers it". Not in story fights (encounter rate 0) and not beside Gendo, whose roads were tuned with him.

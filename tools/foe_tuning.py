@@ -5,6 +5,8 @@ _foe_tuning.json holds {foe id: {"MAXHP": n, "PATK": n}}, worked out from 2,038 
 (balance_encounters.py) with the parties that really meet each foe, wearing their jobs and the gear of that level.
 Aim: about three rounds, costing the party about a third of its health; less in the first levels.
 Damage is (2.1 x PATK - PDEF) x the skill's power.
+E607, the Orochi, is the one boss here: level 99, for a full party at 95-99. A balanced party with a healer
+needs about 8-12 rounds; four attackers can end it in 4 and lose someone doing it.
 
 gen_data.py calls apply() last, before it saves enemy.json. To patch the built enemy.json alone:
 python -E tools/foe_tuning.py [--check]"""
