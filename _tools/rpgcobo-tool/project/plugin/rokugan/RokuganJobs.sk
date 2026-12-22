@@ -64,8 +64,15 @@ local _chance = @( pct) ::rnd.nextf( 0.0, 100.0) < pct;
 //	The traveler's own job, the jobs of the other travelers in the party with them (user: "once they are all together
 //	they can each level up the different jobs ... mix and match"), and the traits learned join their job list.
 local TRAVELERS = { P100 = 1, P101 = 1, P102 = 1, P103 = 1, P104 = 1, P105 = 1, P106 = 1, P107 = 1, P122 = 1, P132 = 1 };
-::Rokugan.ensureJobs <- function( pc){
+//	(user 2026-12-21: "Give them jobs") a companion (anyone but the eight) wears their own job when it comes and their
+//	trait when it is learned, as long as that place still holds the starting Traveler / is empty; what the player picks
+//	later is left alone.
+::Rokugan.isCompanion <- function( pc){ return pc && pc.dataid > "P107" && pc.dataid[0] == 'P'; };
+//	(find gives undefined, not null, when nothing matches: test with !!)
+::Rokugan.isOwnJob <- function( jd, pid){ return !!(jd && jd["rt_owner"] && jd.rt_owner.find( @( o) o == pid)); };
+::Rokugan.ensureJobs <- function( pc, wear = null){
 	if( !pc || !pc["ownjobs"]) return [];
+	if( wear == null) wear = this.isCompanion( pc);
 	local pid = pc.dataid, added = [], owners = {};
 	owners[pid] <- true;
 	//	(user 2026-11-14: "special jobs like Monk, Scout, Ishiken-do should be locked to their chars untill everyone joins
@@ -89,8 +96,11 @@ local TRAVELERS = { P100 = 1, P101 = 1, P102 = 1, P103 = 1, P104 = 1, P105 = 1, 
 		//	(user 2026-11-14) a side quest's job (rt_unlock = its done flag): every traveler, once it is learned
 		if( jd && jd["rt_unlock"] && ::rpgvar[jd.rt_unlock] && (pid in TRAVELERS)) mine = true;
 		if( jid[0] == 'J' && mine && !pc.ownjobs.find( @( v) v && v.dataid == jid)){
-			pc.ownjobs .. ::RPGObject.create( jid);
+			local nj = ::RPGObject.create( jid);
+			pc.ownjobs .. nj;
 			log( "job %S gets %S" % (pc.name, jid));
+			if( wear && this.isOwnJob( jd, pid) && pc["jobs"] && (!pc.jobs[0] || pc.jobs[0].dataid == "J000"))
+				pc.setJob( 0, nj);
 		}
 	}
 	foreach( j in clone pc.ownjobs){
@@ -99,13 +109,42 @@ local TRAVELERS = { P100 = 1, P101 = 1, P102 = 1, P103 = 1, P104 = 1, P105 = 1, 
 			if( o["opttype"] != "opt_getjob" || j.JOBLV < int( o["LV"])) continue;
 			local tid = o["jobid"];
 			if( pc.ownjobs.find( @( v) v && v.dataid == tid)) continue;
-			pc.ownjobs .. ::RPGObject.create( tid);
+			local nt = ::RPGObject.create( tid);
+			pc.ownjobs .. nt;
+			if( wear && this.isOwnJob( j.data, pid) && pc["jobs"]) for( local k = 1; k < length( pc.jobs); k++) if( !pc.jobs[k]){ pc.setJob( k, nt); break; }
 			::rpgstat.discover( tid, 1);
 			added .. ::conf.job[tid].name;
 			log( "trait %S learns %S (%S Lv %d)" % (pc.name, tid, j.data.name, j.JOBLV));
 		}
 	}
 	return added;
+};
+
+//	The job level a traveler of that level has by then with the job worn from the start (tools/encounter_context.py
+//	JOB_LEVELS). A companion's own job is never behind it: they didn't start training the day they joined. Called when
+//	they join and on every map; a cross-road guest whose own road isn't walked gets it with the arrival kit.
+::Rokugan.JOB_AT <- [1, 4, 6, 10, 13, 17, 23, 30, 39, 50];
+::Rokugan.companionJob <- function( pc){
+	if( !pc || !pc["ownjobs"]) return;
+	this.fitJobSlots();
+	this.ensureJobs( pc, true);
+	local pid = pc.dataid, own = pc.ownjobs.find( @( v) v && ::Rokugan.isOwnJob( v.data, pid));
+	if( !own) return;
+	local jl = 0;
+	foreach( lv in this.JOB_AT) if( pc.LV >= lv) jl++;
+	if( own.JOBLV >= jl) return;
+	own.JOBLV = jl;
+	own.jxp = ::RPGSystem.getExpByLV( jl, own.data.expcurv);
+	this.ensureJobs( pc, true);
+	pc.updateOptions();
+	pc.updateScoreMap();
+	log( "job %S: %S Lv %d" % (pc.name, own.data.name, jl));
+};
+::RPGStage._rt_launch_cjobs <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	try{ foreach( p in ::rpgstat.members) if( ::Rokugan.isCompanion( p)) ::Rokugan.companionJob( p); }
+	catch( ex){ printexception( ex); }
+	return this._rt_launch_cjobs( opt);
 };
 
 local _sel = ::RPGPlayer.getSelectableJobs;

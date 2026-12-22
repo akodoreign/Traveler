@@ -85,6 +85,31 @@ JOBS = [
 ]
 TRAVELER_TRAIT = "J134"
 
+# (user 2026-12-21: "Give them jobs") Every companion has one job of their own, from who they are, and joins wearing it
+# at a job level that fits their level (RokuganJobs.sk companionJob). They keep Traveler and Strike First to pick from.
+COMPANION_JOBS = {
+    "P120": "J022",     # Hida Sachiko, a loud Wall veteran: Sergeant (first in, last out)
+    "P121": "J010",     # Hiruma Ryoichi: Scout, the Hiruma craft
+    "P123": "J020",     # Hiruma Goro, Kage's bodyguard: Yojimbo
+    "P124": "J012",     # Isawa Michio, a Phoenix Inquisitor: Magistrate
+    "P125": "J020",     # Gonta, big and patient: Yojimbo
+    "P126": "J001",     # Hiruma Kage, the Hiruma daimyo: Champion
+    "P127": "J022",     # Akodo Gusai, war-hungry: Sergeant
+    "P128": "J022",     # a Lion rider: Sergeant
+    "P129": "J013",     # Akodo Kafu, Toturi's advisor: Tactician
+    "P130": "J013",     # Akodo Hiruto, calm as a go board: Tactician
+    "P131": "J020",     # Shiba Ashimita, a yojimbo by school: Yojimbo
+    "P133": "J012",     # Doji Hayato, a Crane yoriki: Magistrate
+    "P134": "J011",     # Seppun Ushimo, whose own technique is the Seppun Draw: Duelist
+    "P135": "J017",     # Isawa Sanro, a boy who tends the ward-fire: Herbalist
+    "P136": "J012",     # Yoritomo Rui, a yoriki running a magistracy alone: Magistrate
+    "P137": "J012",     # Isawa Kasiko, an Emerald Magistrate: Magistrate
+    "P138": "J020",     # Akodo Rin, the tribunal's escort: Yojimbo
+    "P139": "J023",     # Tamori Haku, a young temple monk: Sohei
+    "P140": "J020",     # Shinjo Ryuko, who stands in front of things: Yojimbo
+    "P141": "J001",     # Matsu Hanae, granddaughter of a legend: Champion
+}
+
 # (user 2026-11-14: side quests "for generic jobs similar to Traveler") Jobs anyone in the travelers' party can wear,
 # learned from a side quest (tools/gen_maps.py SIDE_QUESTS): (job id, done flag, name, description, perks, trait).
 GENERIC_JOBS = [
@@ -131,7 +156,8 @@ def build(jobs, template_job, template_trait):
                 lvo.append(dict(o, LV=lv))
         j.update({"name": name, "MAXLV": 10, "expcurv": list(JOB_CURVE), "jobflag": -1, "jobslotbits": 1,
                   "option": [], "learn": [], "lvoption": lvo,
-                  "rt_owner": [] if pid is None else pid if isinstance(pid, list) else [pid],
+                  "rt_owner": ([] if pid is None else pid if isinstance(pid, list) else [pid]) +
+                  sorted(p for p, own in COMPANION_JOBS.items() if own == jid),
                   "rt_unlock": next((g[1] for g in GENERIC_JOBS if g[0] == jid), None),
                   "rt_perks": [[tid, lv] for lv, tid in zip(PERK_LEVELS, perks)],
                   "desc": desc + " " + " ".join(_perk_line(t_, lv) for lv, t_ in zip(PERK_LEVELS, perks)) +

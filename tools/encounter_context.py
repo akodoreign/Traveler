@@ -396,8 +396,8 @@ def format_spec(lead, party, equip):
 
 # Jobs (user 2026-12-21: the fights were "not considering job and traits from jobs in combat, everyone is just getting
 # fast strike and extra exp"): a traveler wears their own job (job.json rt_owner) at the level that job has by then, and
-# the trait it teaches at job Lv 10 beside Strike First. Companions without a job of their own keep Traveler, as in the
-# game. JOB_LEVELS: the character level each job level is reached at, from the engine's EXP curves and the EXP / job EXP
+# the trait it teaches at job Lv 10 beside Strike First. Companions join wearing theirs at the same levels
+# (RokuganJobs.sk companionJob, JOB_AT = JOB_LEVELS). JOB_LEVELS: the character level each job level is reached at, from the engine's EXP curves and the EXP / job EXP
 # of the encounter groups around each level (own job worn from the start; bosses and quest EXP not counted).
 JOB_LEVELS = [(50, 10), (39, 9), (30, 8), (23, 7), (17, 6), (13, 5), (10, 4), (6, 3), (4, 2), (1, 1)]
 JOB = json.load(open(os.path.join(DATA, "job.json"), encoding="utf-8"))

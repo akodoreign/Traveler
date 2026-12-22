@@ -296,6 +296,7 @@ class RTFollowAction extends EventMoveAction
 			if( !p || k < 0 || ::rpgstat.members.indexOf( p) >= 0) continue;
 			::rpgstat.members[k] = p;
 			if( lead && p.LV < lead.LV) p.setLV( lead.LV);
+			if( ::Rokugan.isCompanion( p)) ::Rokugan.companionJob( p);
 			printf( "[RT] party + %S LV%d\n", p.name, p.LV);
 		}
 	}
@@ -966,7 +967,10 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	local p = cmd.playerid ? (cmd.playerid["player"] || ::rpgstat.playermap[cmd.playerid]) : null;
 	local was = p ? ::rpgstat.members.indexOf( p) >= 0 : true;
 	local r = this._rt_memberop( cmd);
-	if( p && !was && ::rpgstat.members.indexOf( p) >= 0){ p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP; }
+	if( p && !was && ::rpgstat.members.indexOf( p) >= 0){
+		if( ::Rokugan.isCompanion( p)) ::Rokugan.companionJob( p);
+		p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP;
+	}
 	::Rokugan.compactParty();
 	return r;
 };
@@ -1234,6 +1238,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	if( !p) return;
 	foreach( m in ::rpgstat.members) if( m && m != p && m.LV > lv) lv = m.LV;
 	if( p.LV < lv) p.setLV( lv);
+	if( this.isCompanion( p)) this.companionJob( p);
 	p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP;
 	printf( "[RT] join %S LV%d HP%d/%d TP%d\n", p.name, p.LV, p.HP, p.MAXHP, p.TP);
 };
@@ -1357,6 +1362,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	if( !this.pathWalked( pid)){
 		local lv = lead ? lead.LV : 1;
 		if( p.LV != lv) p.setLV( lv);
+		this.companionJob( p);
 		local w = p.equips[0], kit = this.FKIT[pid];
 		if( kit && (!w || w.dataid <= "W106")){
 			p.setEquip( 0, RPGObject.create( kit[0]));
@@ -1666,6 +1672,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	if( this.pathWalked( p.dataid)) return;
 	local lv = this.fTopLV();
 	if( p.LV < lv){ p.setLV( lv); p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP; }
+	this.companionJob( p);
 	local w = p.equips[0], kit = this.FKIT[p.dataid];		//	a traveler whose own road wasn't walked in this save
 	if( kit && (!w || w.dataid <= "W106")){					//	arrives with road-worn gear of their own school
 		p.setEquip( 0, RPGObject.create( kit[0]));
