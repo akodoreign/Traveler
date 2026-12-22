@@ -2,7 +2,14 @@
 each map, fought on auto by the party that is actually there at the chapter's expected level. Prints rounds, the
 outcome and the party's HP left (lowest member and total). Target for a random battle: won in 2-5 rounds, the party
 keeps roughly 50-90% of its HP.
-python -E tools/balance_encounters.py [MAP ...]"""
+python -E tools/balance_encounters.py [MAP ...] [--build min|typical] [--yosai with|without|both] [--list]
+                                      [--fast] [--csv PATH]
+No MAP = every encounter map. Rows and maps the PARTY table does not cover (ladder, route, flag-gated) get their
+lead, companions, level and flags from tools/encounter_context.py. Togashi Yosai: by default those are fought both
+with and without him (where the game allows both) and PARTY entries as written; --yosai picks for all. Rows where he
+cannot vary always run. --list prints the planned fights without starting the engine."""
+import argparse
+import csv
 import os
 import re
 import subprocess
@@ -15,15 +22,15 @@ import engine_lock  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.normpath(os.path.join(HERE, "..", "_tools", "rpgcobo-tool"))
 sys.path.insert(0, HERE)
-import gen_maps as gm  # noqa: E402
+import encounter_context as ec  # noqa: E402
 import testbattle as tb  # noqa: E402
 
 # Watch mode (user 2026-12-19: "i love to watch the different fights play out as you balance them"): fights run at
 # normal speed in a visible window by default; --fast restores the old -rtfast sweep. --csv PATH appends one row per
 # fight.
-FAST = "--fast" in sys.argv
-CSV = sys.argv[sys.argv.index("--csv") + 1] if "--csv" in sys.argv else ""
-sys.argv = [a for i, a in enumerate(sys.argv) if a not in ("--fast", "--csv") and sys.argv[i - 1] != "--csv"]
+FAST = False
+CSV = ""
+
 
 # map -> (Natsuko's expected level, companions present) - the join/leave points in gen_maps
 PARTY = {"M102": (2, ""), "M130": (5, ""), "M131": (6, ""), "M132": (7, ""),
@@ -107,7 +114,7 @@ def fight(mid, gid, lv, party, rtvar=""):
     if rtvar:
         args += ["-rtvar", rtvar]
     if party:
-        args += ["-rt", party if ";" in party or party.startswith("lead") else "party " + party]
+        args += ["-rt", party if ";" in party or party.startswith(("lead", "party", "equip")) else "party " + party]
     with open(log, "w") as lf:
         p = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT)
     tb.wait_end(p, log, 300 if FAST else 1800)
@@ -121,29 +128,84 @@ def fight(mid, gid, lv, party, rtvar=""):
     return rounds, lost, (min(left) if left else 1.0), tot
 
 
+CSV_COLS = ["map", "key", "lv", "party", "group", "name", "rounds", "low", "total", "flag", "time", "build", "yosai"]
+
+
+def csv_target(path):
+    """A CSV written before the build and yosai columns is left alone: append to PATH.v2.csv beside it."""
+    if os.path.exists(path) and os.path.getsize(path):
+        with open(path, encoding="utf-8", newline="") as f:
+            if next(csv.reader(f)) != CSV_COLS:
+                new = os.path.splitext(path)[0] + ".v2.csv"
+                print("%s has older columns: appending to %s" % (path, new))
+                return new
+    return path
+
+
+def append_csv(path, fields):
+    new = not os.path.exists(path) or not os.path.getsize(path)
+    with open(path, "a", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if new:
+            w.writerow(CSV_COLS)
+        w.writerow([fields[c] for c in CSV_COLS])
+
+
 def main():
-    mids = sys.argv[1:] or list(PARTY)
-    for key in mids:
-        lv, party, *rtvar = PARTY[key]
-        mid = key.split(":")[0]                   # "M251:phx": the same map on another path (ENCOUNTERS rt_if)
-        on = set(v.split("=")[0] for v in (rtvar[0].split(",") if rtvar else []))
-        groups = gm.ENCOUNTERS[mid][1]
-        for i, row in enumerate(groups):
-            name = row[0]
-            cond = row[3] if len(row) > 3 else {}
-            if ("rt_if" in cond and cond["rt_if"] not in on) or ("rt_ifnot" in cond and cond["rt_ifnot"] in on):
-                continue
-            r, lost, low, tot = fight(mid, i + 1, lv, party, *rtvar)
-            flag = "LOST" if lost else ("hard" if tot < 0.45 or r > 6 else "easy" if tot > 0.92 and r <= 2 else "ok")
-            print("%s Lv%-2d %-26s %-34s %2d rounds  low %3d%%  total %3d%%  %s" % (
-                mid, lv, party or "solo", name, r, low * 100, tot * 100, flag))
-            if CSV:
-                new = not os.path.exists(CSV)
-                with open(CSV, "a", encoding="utf-8") as f:
-                    if new:
-                        f.write("map,key,lv,party,group,name,rounds,low,total,flag,time\n")
-                    f.write('%s,%s,%d,"%s",%d,"%s",%d,%.3f,%.3f,%s,%s\n' % (
-                        mid, key, lv, party, i + 1, name, r, low, tot, flag, time.strftime("%Y-%m-%d %H:%M:%S")))
+    global FAST, CSV
+    ap = argparse.ArgumentParser(description="Sim the random encounters.")
+    ap.add_argument("maps", nargs="*", help="map keys: M140, M251:phx, M333:solo")
+    ap.add_argument("--build", choices=("min", "typical"), default="min")
+    ap.add_argument("--yosai", choices=("with", "without", "both"))
+    ap.add_argument("--list", action="store_true", help="print the planned fights, do not start the engine")
+    ap.add_argument("--fast", action="store_true")
+    ap.add_argument("--csv", default="")
+    ap.add_argument("--kind", default="", help="only these kinds, in this order: story,sea,cave,route,ladder,postgame")
+    ap.add_argument("--resume", action="store_true", help="skip the fights --csv already holds")
+    opt = ap.parse_intermixed_args()
+    FAST, CSV = opt.fast, opt.csv
+
+    contexts = ec.plan(PARTY)
+    keys = list(dict.fromkeys(c["key"] for c in contexts))
+    for key in opt.maps:
+        if key not in keys:
+            ap.error("no encounter rows for %s" % key)
+    if opt.yosai is None:
+        contexts = [c for c in contexts if "party_spec" in c or not c["covered"]]
+    elif opt.yosai != "both":
+        contexts = [c for c in contexts if c["yosai"] in (opt.yosai, "n/a")
+                    or ec.yosai_rule(c)[0] == ("with",)]
+    todo = [c for key in (opt.maps or keys) for c in contexts if c["key"] == key]
+    if opt.kind:
+        order = opt.kind.split(",")
+        todo = sorted((c for c in todo if c["kind"] in order), key=lambda c: order.index(c["kind"]))
+    if opt.resume and CSV and os.path.exists(CSV):
+        with open(CSV, encoding="utf-8", newline="") as f:
+            done = {(r["key"], r["group"], r["lv"], r["party"], r["yosai"]) for r in csv.DictReader(f) if r["flag"] != "ERROR"}
+        todo = [c for c in todo if (c["key"], str(c["gid"]), str(c["level"]), ec.spec(c, opt.build), c["yosai"]) not in done]
+        print("%d fights left" % len(todo), flush=True)
+    if CSV and not opt.list:
+        CSV = csv_target(CSV)
+
+    for c in todo:
+        mid, gid, lv, name, flags = c["map"], c["gid"], c["level"], c["name"], ec.rtvar(c)
+        party = ec.spec(c, opt.build)
+        if opt.list:
+            print("%s g%-2d Lv%-2d %-8s yosai=%-7s %-42s %s | rtvar %s | %s" % (
+                c["key"], gid, lv, c["kind"], c["yosai"], name, party or "solo", flags or "-",
+                "PARTY" if c["covered"] else "guess" if ec.is_guess(c) else "derived"))
+            continue
+        r, lost, low, tot = fight(mid, gid, lv, party, flags)
+        #   no round = the fight never started (engine or script fault): a fault, not an easy win
+        flag = "ERROR" if not r else "LOST" if lost else ("hard" if tot < 0.45 or r > 6 else "easy" if tot > 0.92 and r <= 2 else "ok")
+        print("%s Lv%-2d %-26s %-34s %2d rounds  low %3d%%  total %3d%%  %s" % (
+            mid, lv, party or "solo", name, r, low * 100, tot * 100, flag), flush=True)
+        if CSV:
+            append_csv(CSV, {"map": mid, "key": c["key"], "lv": lv, "party": party, "group": gid, "name": name,
+                             "rounds": r, "low": "%.3f" % low, "total": "%.3f" % tot, "flag": flag,
+                             "time": time.strftime("%Y-%m-%d %H:%M:%S"), "build": opt.build, "yosai": c["yosai"]})
+    if opt.list:
+        print("%d fights, %d maps (%s build)" % (len(todo), len({c["map"] for c in todo}), opt.build))
 
 
 if __name__ == "__main__":
