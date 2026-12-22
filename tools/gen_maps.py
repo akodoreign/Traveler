@@ -20780,64 +20780,333 @@ OKURA = [narrate("The lord's hall of Shiro Hiruma. On the dais, in the lord's ow
              [say("Oni no Okura", "Run home, little Hiruma. Oh - you can't. You haven't got one.")])]
 
 
+# ---- Shiro Hiruma rebuilt as a standing Crab castle (user 2026-12-22: "still pretty together, not ruins ... fortifiable
+# ... may need its own map with layers and stairs"). Six maps: M461 the outer bailey (lower court, north curtain wall
+# walk, breach, keep terrace, barred gate), M184 the wall towers, M462 the keep's ground floor, M185 the war room,
+# M463 the lord's hall, M186 the undercroft. These maps are NOT padded: coordinates are built block coordinates.
+# The .bw is only collision (heights + barrier); what is seen comes from tools/build_shiro_hiruma.py, which reads
+# m.kind (the surface of every cell). Events #1.. of M461-M463 keep their old ids; new ones are appended in make().
+HIRUMA_CASTLE = ("M461", "M462", "M463", "M184", "M185", "M186")
+HIRUMA_ARRIVE = {"M461": (10, 24), "M462": (46, 12), "M463": (38, 11), "M184": (12, 21), "M185": (66, 31), "M186": (58, 16)}
+
+
+def hc_map(mid, name, w, d, out_h=0, out_kind="rock"):
+    m = MapSpec(mid, name, w, d, base=STONEW, y=out_h)
+    m.kind = np.full((d, w), out_kind, dtype=object)
+    m.open = np.zeros((d, w), bool)
+    return m
+
+
+def hc(m, x0, x1, z0, z1, h=None, kind=None, walk=None):
+    """Cells x0..x1, z0..z1 (inclusive): height, surface kind, walkable or not."""
+    s = (slice(z0, z1 + 1), slice(x0, x1 + 1))
+    if h is not None:
+        m.hgt[s] = h
+    if kind is not None:
+        m.kind[s] = kind
+    if walk is not None:
+        m.open[s] = walk
+
+
+def hc_flight(m, x0, x1, z0, z1, h0, step, axis="x", kind="stair", run=2):
+    """A stair: one block up (step=1) or down (-1) every `run` cells along +x or +z, starting at h0."""
+    for k, c in enumerate(range(x0, x1 + 1) if axis == "x" else range(z0, z1 + 1)):
+        h = h0 + step * (k // run)
+        if axis == "x":
+            hc(m, c, c, z0, z1, h, kind, True)
+        else:
+            hc(m, x0, x1, c, c, h, kind, True)
+
+
+def hc_close(m):
+    m.walls = [(int(x), int(z)) for z, x in zip(*np.nonzero(~m.open))]
+
+
+def hc_taint(m, x, z, rx, rz):
+    """A ragged patch of fouled ground (rt_taint tiles) with its centre at x, z."""
+    for zz in range(max(0, z - rz - 1), min(m.d, z + rz + 2)):
+        for xx in range(max(0, x - rx - 1), min(m.w, x + rx + 2)):
+            a = math.atan2(zz - z, xx - x)
+            edge = 1 + .28 * math.sin(a * 3 + x) + .18 * math.sin(a * 7 + z)
+            if ((xx - x) / rx) ** 2 + ((zz - z) / rz) ** 2 <= edge and m.open[zz, xx]:
+                m.blk[zz, xx] = TARSTAIN
+
+
+def hgo(mid, x, z):
+    return {"cmd": "cmd_mapmove", "dest": {"mapid": mid, "pos": [x / 2.0, None, z / 2.0, 0.0]}, "wipe": 1,
+            "remap": True}
+
+
+def hc_way(ev, x, z, dest, half_x=1.0, half_z=0.5, text=None, yes="Go.", reqs=None):
+    """A walk-on way out (with a choice when `text` is given)."""
+    cmds = [dest] if text is None else [narrate(text), choices((yes, [dest]), ("Not yet.", [step_back(0, -1.5)]))]
+    n = ev.talk(x, z, "CE000", [(None, cmds)], trigger=5, reqs=reqs)
+    ev.ev["#%d#" % n]["mdl"] = {"r": [0, 1.0, 0, half_x, 3.0, half_z]}
+    return n
+
+
+def hc_look(ev, x, z, *lines, mdl="CE000", trigger=1):
+    return ev.talk(x, z, mdl, [(None, [narrate(t) for t in lines])], trigger=trigger)
+
+
 def hiruma_bailey():
-    m = MapSpec("M461", "Shiro Hiruma - the outer bailey", 110, 40, base=SL_GROUND, y=3)
-    sl_ground(m, 461, back_z=32)
-    for x in range(0, 110, 1):                                              # the outer wall behind, broken
-        if not (50 <= x <= 56) and (x * 7) % 11:
-            fill(m, x, 4, 28, 1, 6 + (x * 5) % 4, 3, STONEW)
-    for (x, z, w, d, h) in ((20, 6, 8, 1, 3), (40, 22, 1, 5, 4), (70, 5, 10, 1, 2), (88, 20, 6, 1, 3)):
-        fill(m, x, 4, z, w, h, d, STONEW)                                   # fallen walls in the bailey
-    for (x, z, w, d) in ((28, 18, 8, 4), (76, 9, 7, 4)):
-        m.rect(x, z, w, d, TARSTAIN)
+    m = hc_map("M461", "Shiro Hiruma - the outer bailey", 124, 62, out_h=2)
+    hc(m, 0, 123, 48, 61, 3)                                                # the hill behind the castle
+    hc(m, 0, 123, 10, 13, 10, "wall")                                       # the low south wall
+    hc(m, 6, 9, 14, 20, 11, "wall"), hc(m, 6, 9, 29, 47, 17, "wall")        # the west curtain and its gate
+    hc(m, 0, 5, 14, 20, 6), hc(m, 0, 5, 29, 47, 6)
+    hc(m, 0, 9, 21, 28, 8, "path", True)                                    # the outer gate, a hole
+    hc(m, 10, 81, 14, 35, 8, "court", True)                                 # the lower court
+    hc(m, 10, 81, 36, 39, 8, "court", True)
+    # the north curtain wall and its walk (4 m above the court)
+    hc(m, 8, 99, 40, 40, 16, "rail")
+    hc(m, 8, 99, 41, 45, 16, "walk", True)
+    hc(m, 8, 99, 46, 47, 16, "wall")
+    hc_flight(m, 22, 37, 36, 39, 9, 1)                                      # stair A, up to the west walk
+    hc(m, 38, 41, 36, 40, 16, "stair", True)
+    # the breach: a ledge below the broken west walk, then the fallen wall down to the court (no way back up)
+    hc(m, 48, 51, 41, 45, 12, "rubble", True)
+    hc(m, 52, 59, 36, 45, 8, "rubble", True)
+    hc(m, 52, 59, 46, 47, 9, "rubble", False)
+    hc(m, 60, 63, 40, 47, 11, "rubble", False)
+    for k, c in enumerate(range(79, 63, -1)):                               # stair B, up westward to the east walk
+        hc(m, c, c, 36, 39, 9 + k // 2, "stair", True)
+    hc(m, 64, 65, 40, 40, 16, "stair", True)
+    hc(m, 86, 89, 40, 40, 16, "stair", True)                                # down from the east walk to the terrace
+    hc(m, 86, 89, 38, 39, 15, "stair", True)
+    hc(m, 86, 89, 36, 37, 14, "stair", True)
+    # the keep terrace (3 m up): retaining wall, the great stair and its barred gate
+    hc(m, 82, 121, 14, 35, 14, "court", True)
+    hc(m, 82, 83, 14, 21, 17, "wall", False), hc(m, 82, 83, 30, 35, 17, "wall", False)
+    hc_flight(m, 70, 81, 22, 29, 9, 1)
+    hc(m, 82, 83, 22, 29, 14, "court", True)
+    hc(m, 90, 121, 36, 47, 18, "base")                                      # the keep's stone base
+    hc(m, 101, 106, 36, 37, 14, "court", True)                              # the doorway under the gatehouse
+    hc(m, 122, 123, 10, 47, 17, "wall")
+    # the hole in the court floor (down to the undercroft)
+    hc(m, 28, 33, 16, 20, 2, "hole", False)
+    for x, z, rx, rz in ((48, 16, 5, 3), (14, 33, 3, 3), (100, 16, 4, 2), (63, 18, 2, 2)):   # the Taint creeping in
+        hc_taint(m, x, z, rx, rz)
+    for x, z, w, d in ((17, 27, 3, 3), (55, 22, 4, 3), (93, 28, 3, 2)):      # fallen masonry standing in the courts
+        hc(m, x, x + w - 1, z, z + d - 1, walk=False)
+    hc_close(m)
     ev = Events(m)
-    ev.talk(1, 16, "CE000", [(None, [go("M460", 104, 41)])], trigger=5)
-    ev.scene(10, 16, "G1216", BAILEY)
-    ev.talk(108, 16, "CE000", [(None, [narrate("The keep's gate, a black mouth."),
-                                       choices(("In.", [go("M462", 5, 16)]), ("Not yet.", [step_back(-2.0, 0)]))])],
-            trigger=5)
-    ev.chest(24, 24, "I130", 3)
-    ev.chest(80, 6, "N000", 5000)
+    n = ev.talk(1, 24, "CE000", [(None, [go("M460", 104, 41)])], trigger=5)
+    ev.ev["#%d#" % n]["mdl"] = {"r": [0, 1.0, 0, 0.5, 3.0, 4.0]}
+    ev.scene(14, 24, "G1216", BAILEY)
+    hc_way(ev, 103, 37, hgo("M462", 48, 13), 1.5, 0.5, "The keep's gate, a black mouth.", "In.")
+    ev.chest(12, 38, "I130", 3)
+    ev.chest(75, 16, "N000", 5000)
     return m, ev
 
 
 def hiruma_keep():
-    m = MapSpec("M462", "Shiro Hiruma - the keep", 96, 36, base=STONEW, y=3)
-    m.rect(0, 26, 96, 10, STONE, 14)                                        # the keep's inner wall
-    for x in range(6, 96, 10):
-        fill(m, x, 4, 24, 2, 8, 2, DARKWOOD)                                # charred pillars
-    for (x, z, w, d) in ((18, 6, 6, 4), (60, 18, 8, 4)):
-        m.rect(x, z, w, d, TARSTAIN)
-    # The fitted timber altar replaces the former freestanding shrine.
-    m.walls.extend((x, z) for x in range(44, 50) for z in range(20, 22))
+    m = hc_map("M462", "Shiro Hiruma - the keep", 96, 48, out_h=4, out_kind="void")
+    hc(m, 4, 91, 6, 39, 18, "wall")                                         # the walls
+    hc(m, 6, 89, 6, 7, 9, "wall")                                           # (the front sill: low, we look over it)
+    for x in (4, 5, 90, 91):
+        for z in range(6, 24):
+            hc(m, x, x, z, z, 9 + max(0, (z - 6) // 6 * 6 - 4) * 9 // 14, "wall")
+    hc(m, 6, 89, 8, 35, 8, "floor", True)
+    hc(m, 45, 50, 6, 7, 8, "floor", True)                                   # the doorway, south
+    hc(m, 40, 55, 30, 35, 9, "dais", True)                                  # the ancestors' dais
+    hc_flight(m, 68, 83, 31, 35, 9, 1)                                      # the great stair, up to the war room
+    hc(m, 84, 89, 31, 35, 16, "stair", True)
+    hc(m, 68, 89, 30, 30, 8, "floor", False)                                # (its balustrade)
+    for k, x in enumerate(range(23, 17, -1)):                               # the stairwell down, back left
+        hc(m, x, x, 28, 35, 7 - k // 2, "stair", True)
+    hc(m, 8, 17, 28, 35, 5, "stair", True)
+    hc(m, 8, 23, 27, 27, 8, "floor", False), hc(m, 6, 7, 27, 35, 8, "floor", False)
+    hc(m, 57, 62, 18, 24, walk=False)                                       # the fallen roof beams
+    for x in (26, 37, 63):
+        for z in (15, 26):
+            hc(m, x, x + 1, z, z + 1, walk=False)                           # pillars
+    hc_taint(m, 17, 12, 4, 2), hc_taint(m, 73, 14, 4, 3)
+    hc_close(m)
     ev = Events(m)
-    ev.talk(1, 16, "CE000", [(None, [go("M461", 104, 16)])], trigger=5)
-    ev.talk(47, 17, "CE000", [(None, KEEP_ANCESTORS + [setf("G1219")]),
+    hc_way(ev, 48, 7, hgo("M461", 103, 32), 1.5, 0.5)
+    ev.talk(48, 32, "CE000", [(None, KEEP_ANCESTORS + [setf("G1219")]),
                               ([flag("G1219")], [narrate("The Hiruma tablets stand in their rows again.")])], trigger=1)
-    waystone(m, ev, 80, 12)
-    ev.talk(94, 16, "CE000", [(None, [narrate("The lord's hall. Something on the throne is waiting."),
-                                      choices(("Go in.", [go("M463", 6, 12)]), ("Not yet.", [step_back(-2.0, 0)]))])],
-            trigger=5)
-    ev.chest(30, 22, "I131", 3)
-    ev.chest(70, 6, "I104", 4)
+    waystone_hc(m, ev, 74, 20)
+    hc_way(ev, 88, 33, hgo("M185", 66, 33), 0.5, 2.0)
+    ev.chest(10, 11, "I131", 3)
+    ev.chest(84, 11, "I104", 4)
     return m, ev
+
+
+def waystone_hc(m, ev, x, z):
+    """waystone() without its voxel stone (the builder draws one)."""
+    keep = len(m.objs)
+    waystone(m, ev, x, z)
+    del m.objs[keep:]
+    hc(m, x, x, z + 1, z + 1, walk=False)
 
 
 def hiruma_hall():
-    m = MapSpec("M463", "Shiro Hiruma - the lord's hall", 48, 26, base=PLANK, y=3)
-    m.rect(0, 20, 48, 6, STONE, 12)
-    m.rect(18, 15, 12, 4, DARKWOOD, 4)                                      # the dais
-    for x in (8, 16, 32, 40):
-        fill(m, x, 4, 8, 1, 7, 1, DARKWOOD), fill(m, x, 4, 17, 1, 7, 1, DARKWOOD)
+    m = hc_map("M463", "Shiro Hiruma - the lord's hall", 80, 46, out_h=4, out_kind="void")
+    hc(m, 4, 75, 6, 39, 20, "wall")
+    hc(m, 6, 73, 6, 7, 9, "wall")
+    for x in (4, 5, 74, 75):
+        for z in range(6, 24):
+            hc(m, x, x, z, z, 9 + max(0, (z - 6) // 6 * 6 - 4) * 11 // 14, "wall")
+    hc(m, 6, 73, 8, 35, 8, "floor", True)
+    hc(m, 37, 42, 6, 7, 8, "floor", True)
+    hc(m, 28, 51, 27, 35, 9, "dais", True)
+    hc(m, 32, 47, 29, 35, 10, "dais", True)
+    for x in (18, 60):
+        for z in (15, 26):
+            hc(m, x, x + 1, z, z + 1, walk=False)
+    hc(m, 8, 13, 26, 31, walk=False), hc(m, 64, 70, 11, 15, walk=False)     # what came through the roof
+    hc_close(m)
     ev = Events(m)
-    ev.talk(1, 12, "CE000", [(None, [go("M462", 90, 16)])], trigger=5)
-    ev.prop(24, 16, "EP196", reqs=[flag("G1218", False)], d=0)
-    ev.scene(12, 12, "G1217", OKURA)
-    ev.talk(24, 13, "CE000", [([flag("G1217"), flag("G1218", False)], OKURA[-2:]),
+    hc_way(ev, 40, 7, hgo("M185", 48, 27), 1.5, 0.5)
+    ev.prop(40, 32, "EP196", reqs=[flag("G1218", False)], d=0)
+    ev.scene(40, 15, "G1217", OKURA)
+    ev.talk(40, 29, "CE000", [([flag("G1217"), flag("G1218", False)], OKURA[-2:]),
                               ([flag("G1218")], [narrate("The Hiruma throne, empty. Somebody should sit in it. Not "
                                                          "yet.")])], trigger=1)
-    ev.light(24, 15, col=0xFF6080C0, lr=6.0)
+    ev.light(40, 30, col=0xFF9070E0, lr=6.0)
     return m, ev
+
+
+def hiruma_towers():
+    m = hc_map("M184", "Shiro Hiruma - the wall towers", 100, 48, out_h=0)
+    hc(m, 0, 99, 40, 47, 3)
+    hc(m, 4, 95, 14, 39, 8, "wall")                                         # the masonry everything stands on
+    hc(m, 24, 71, 8, 9, 9, "wall")
+    hc(m, 6, 23, 19, 25, 12, "walk", True)                                  # west walk, from the bailey's wall
+    hc(m, 6, 23, 26, 27, 14, "wall"), hc(m, 6, 23, 17, 18, 12, "rail")
+    hc(m, 24, 39, 17, 35, 12, "floor", True)                                # the first tower
+    hc(m, 24, 39, 36, 39, 22, "wall")
+    hc(m, 40, 55, 20, 24, 12, "walk", True)                                 # the straight walk: barred
+    hc(m, 40, 55, 17, 19, 12, "rail"), hc(m, 40, 55, 25, 35, 13, "wall")
+    for k, x in enumerate(range(32, 40)):                                   # the long way: down, along, up
+        hc(m, x, x, 10, 16, 12 - k // 2, "stair", True)                     # (in front of the walk, in plain view)
+    hc(m, 40, 55, 10, 16, 8, "rubble", True)
+    for k, x in enumerate(range(56, 64)):
+        hc(m, x, x, 10, 16, 9 + k // 2, "stair", True)
+    hc(m, 56, 71, 17, 35, 12, "floor", True)                                # the second tower
+    hc(m, 56, 71, 36, 39, 22, "wall")
+    hc_flight(m, 72, 83, 29, 35, 13, 1)                                     # up to the watch platform
+    hc(m, 84, 92, 29, 35, 18, "walk", True)
+    hc(m, 72, 92, 26, 28, 14, "wall")
+    hc(m, 72, 93, 19, 25, 12, "walk", True)                                 # the covered bridge to the keep
+    hc(m, 72, 93, 17, 18, 12, "rail")
+    hc(m, 46, 49, 10, 11, walk=False)                                       # fallen stone in the gallery
+    hc_close(m)
+    ev = Events(m)
+    hc_way(ev, 7, 22, hgo("M461", 94, 43), 0.5, 2.5)
+    hc_way(ev, 92, 22, hgo("M185", 12, 21), 0.5, 2.5)
+    return m, ev
+
+
+def hiruma_war_room():
+    m = hc_map("M185", "Shiro Hiruma - the war room", 92, 46, out_h=1, out_kind="void")
+    hc(m, 4, 87, 6, 39, 18, "wall")
+    hc(m, 6, 85, 6, 7, 9, "wall")
+    for x in (4, 5, 86, 87):
+        for z in range(6, 24):
+            hc(m, x, x, z, z, 9 + max(0, (z - 6) // 6 * 6 - 4) * 9 // 14, "wall")
+    hc(m, 6, 85, 8, 35, 8, "floor", True)
+    hc(m, 4, 5, 18, 25, 8, "floor", True)                                   # the bridge door, west
+    for k, x in enumerate(range(70, 76)):                                   # the stair down, back right
+        hc(m, x, x, 29, 35, 7 - k // 2, "stair", True)
+    hc(m, 76, 85, 29, 35, 5, "stair", True)
+    hc(m, 70, 85, 28, 28, 8, "floor", False)
+    hc(m, 40, 55, 32, 35, 9, "dais", True)                                  # before the hall doors
+    hc(m, 22, 35, 15, 25, 1, "hole", False)                                 # the floor has gone through
+    hc(m, 48, 57, 19, 23, walk=False)                                       # the war table
+    for x in (18, 64):
+        for z in (14, 26):
+            hc(m, x, x + 1, z, z + 1, walk=False)
+    hc_close(m)
+    ev = Events(m)
+    hc_way(ev, 82, 32, hgo("M462", 80, 33), 0.5, 2.0)
+    hc_way(ev, 6, 21, hgo("M184", 86, 22), 0.5, 2.0)
+    hc_way(ev, 48, 35, hgo("M463", 40, 12), 1.5, 0.5, "The lord's hall. Something on the throne is waiting.", "Go in.")
+    ev.talk(38, 20, "CE000", [(None, [
+        narrate("The floor has given way here. Below, the keep's ground floor, and a heap of tile and timber."),
+        choices(("Climb down.", [hgo("M462", 60, 27)]), ("Leave it.", []))])], trigger=1)
+    hc_look(ev, 52, 18, "A campaign table. The painted map shows the Kaiu Wall, and every watch-post between it and "
+                        "here. The pieces are still where someone left them.")
+    hc_look(ev, 11, 11, "Arrow racks, full. Whoever held this floor last meant to come back to it.")
+    return m, ev
+
+
+def hiruma_undercroft():
+    m = hc_map("M186", "Shiro Hiruma - the undercroft", 88, 44, out_h=2, out_kind="void")
+    hc(m, 4, 83, 6, 37, 14, "wall")
+    hc(m, 6, 81, 6, 7, 5, "wall")
+    for x in (4, 5, 82, 83):
+        for z in range(6, 22):
+            hc(m, x, x, z, z, 5 + max(0, (z - 6) // 5 * 5 - 4) * 9 // 12, "wall")
+    hc(m, 6, 81, 8, 33, 4, "cellar", True)
+    for k, x in enumerate(range(23, 17, -1)):                               # the stair up to the keep
+        hc(m, x, x, 27, 33, 5 + k // 2, "stair", True)
+    hc(m, 8, 17, 27, 33, 8, "stair", True)
+    hc(m, 6, 23, 26, 26, 4, "cellar", False), hc(m, 6, 7, 26, 33, 4, "cellar", False)
+    hc(m, 56, 65, 14, 21, 5, "rubble", True)                                # under the broken court
+    hc(m, 42, 47, 18, 23, walk=False)                                       # the well
+    hc(m, 28, 33, 24, 33, walk=False), hc(m, 34, 39, 30, 33, walk=False)    # rice stores
+    hc(m, 70, 81, 22, 33, walk=False)                                       # fallen vault, gone to Taint
+    hc_taint(m, 66, 28, 5, 4), hc_taint(m, 75, 18, 5, 4)
+    hc_close(m)
+    ev = Events(m)
+    hc_way(ev, 10, 30, hgo("M462", 26, 31), 0.5, 2.0)
+    hc_look(ev, 45, 16, "The castle well, under its own roof. The water is still clear. The Hiruma built to sit out a "
+                        "siege.")
+    hc_look(ev, 31, 22, "Rice bales, gone to dust and husk. The jars beside them are still sealed.")
+    hc_look(ev, 52, 30, "Racks of spears and crab-shell armour, oiled and wrapped in straw. Some of the straw has not "
+                        "even turned grey.")
+    return m, ev
+
+
+def hiruma_extras(mid, m, ev):
+    """Events added after the followers, so the older events of M461-M463 keep their ids (see make())."""
+    if mid == "M461":
+        ev.talk(86, 20, "CE000", [
+            (None, [narrate("A windlass, and a gate bar as thick as a man's waist. It was dropped from this side."),
+                    choices(("Haul the bar up.", [setf("G1298"), narrate("The great stair is open.")]),
+                            ("Leave it.", []))]),
+            ([flag("G1298")], [narrate("The bar hangs from its chains. The great stair is open.")])], trigger=1)
+        ev.talk(80, 23, "CE000", [(None, [narrate("The gate at the head of the stair is barred from the far side. "
+                                                  "There will be another way round - by the wall.")])],
+                trigger=1, reqs=[flag("G1298", False)])
+        hc_way(ev, 98, 43, hgo("M184", 12, 22), 0.5, 1.5)
+        ev.talk(30, 22, "CE000", [(None, [
+            narrate("The court has fallen in. Cold air comes up, and the smell of old rice straw."),
+            choices(("Climb down.", [hgo("M186", 60, 17)]), ("Leave it.", []))])], trigger=1)
+        hc_look(ev, 12, 42, "The west tower's stair has come down inside it. The door beam is sound; the Hiruma cut "
+                            "their timber to last.")
+        hc_look(ev, 46, 43, "The wall is broken clean through. Beyond it the Shadowlands run to the sky. A scout could "
+                            "watch a day's march from here.")
+        hc_look(ev, 26, 15, "Dead ivy, grey and brittle, and under it dressed stone without a crack in it.")
+    elif mid == "M184":
+        ev.talk(60, 22, "CE000", [
+            (None, [narrate("The winch for the wall-walk gate. The chains are stiff, not rusted through."),
+                    choices(("Wind it up.", [setf("G1299"), narrate("The gate grinds up. The wall walk is open.")]),
+                            ("Leave it.", []))]),
+            ([flag("G1299")], [narrate("The gate is wound up and pinned.")])], trigger=1)
+        ev.talk(53, 22, "CE000", [(None, [narrate("An iron-bound gate across the wall walk, lowered from the far tower. "
+                                                  "The stair inside this tower still goes down.")])],
+                trigger=1, reqs=[flag("G1299", False)])
+        hc_look(ev, 90, 32, "From the watch platform the whole bailey lies open: the gate, the great stair, the roof "
+                            "of the keep. To the north there is nothing the Hiruma would call home.",
+                "Far south, very small, a thread of smoke. Somebody is still keeping a watch.")
+        hc_look(ev, 27, 26, "A quiver on a peg, a straw cape, a bowl. The tower's watch left in the middle of a meal.")
+    elif mid == "M463":
+        pass
+    gate = {"M461": ("G1298", 86, 26), "M184": ("G1299", 60, 24)}.get(mid)    # the condition a lowered gate waits on
+    if gate:                                                                 # (builder: a portcullis row)
+        n = ev.talk(gate[1], gate[2], "CE000", [(None, [])], trigger=0, reqs=[flag(gate[0])])
+        ev.ev["#%d#" % n]["spawndist"] = 5
+        ev.ev["#%d#" % n]["name"] = "*gate-%s" % gate[0]
+    for x, z, lr, col in {"M462": ((48, 34, 6.0, 0xFFFFC080), (20, 20, 8.0, 0xFFFFB070), (76, 16, 8.0, 0xFFFFB070)),
+                          "M185": ((48, 34, 6.0, 0xFFFFC080),), "M186": ((60, 17, 6.0, 0xFF90C8FF),
+                          (14, 22, 7.0, 0xFFFFB060), (48, 28, 8.0, 0xFFFFB060))}.get(mid, ()):
+        ev.light(x, z, col=col, lr=lr)
+    if mid == "M462":                                        # (after the lights: the older ids stay)
+        hc_way(ev, 10, 32, hgo("M186", 16, 30), 0.5, 2.0)                    # the stairwell, down
 
 
 def battle_hiruma_hall():
@@ -20849,10 +21118,11 @@ def battle_hiruma_hall():
     return m
 
 
-MAPS.update({"M461": hiruma_bailey, "M462": hiruma_keep, "M463": hiruma_hall, "M808": battle_hiruma_hall})
+MAPS.update({"M461": hiruma_bailey, "M462": hiruma_keep, "M463": hiruma_hall, "M808": battle_hiruma_hall,
+             "M184": hiruma_towers, "M185": hiruma_war_room, "M186": hiruma_undercroft})
 BATTLE_SPECS.update({"M808": battle_hiruma_hall})
-RSET.update({"M462": "rt_hd2d_cave", "M463": "rt_hd2d_night", "M808": "rt_hd2d_battle"})
-TAINT_TILES.update({"M461": ([TARSTAIN], 6), "M462": ([TARSTAIN], 6)})
+RSET.update({"M808": "rt_hd2d_battle"})
+TAINT_TILES.update({"M461": ([TARSTAIN], 6), "M462": ([TARSTAIN], 6), "M186": ([TARSTAIN], 6)})
 
 
 # ---- The post-game, P3 "the Orochi" (finale.md post-game: the Orochi superboss, Crane coast; crane-ch3 S05: sailors
@@ -24480,6 +24750,9 @@ def register_quest_items():
 def _register_expansion_gvars():
     path = os.path.join(PROJ, "data", "gvar.json")
     variables = json.load(open(path, encoding="utf-8"))
+    for flag_name, what in (("G1298", "Shiro Hiruma: the great stair unbarred"),
+                            ("G1299", "Shiro Hiruma: the wall-walk gate raised")):
+        variables.setdefault(flag_name, {"defval": False, "name": what, "type": 1})
     for key, *_ in FETCH_QUESTS[-len(_EXPANSION_QUESTS) - len(SEA_ISLETS):]:
         for flag_name, state in zip(FQ_FLAGS[key], ("taken", "found", "done")):
             variables.setdefault(flag_name, {"defval": False, "name": "%s: %s" % (key, state), "type": 1})
@@ -25393,16 +25666,6 @@ REBUILD_NARROWS_GATE_CURTAINS = {'M410': ((122, 4, 22, 2, 10, 2, 'STONEW'), (128
 
 def rebuild_narrows_gate_curtains(m):
     for x, y, z, w, h, d, material in REBUILD_NARROWS_GATE_CURTAINS[m.mid]:
-        assert 0 <= x < x+w <= m.w and 0 <= z < z+d <= m.d, (m.mid, x, z)
-        tile = STONEW if material == "STONEW" else ROOF
-        fill(m, x, y, z, w, h, d, tile)
-
-
-REBUILD_HIRUMA_GATE_CURTAINS = {'M461': ((156, 4, 0, 2, 7, 26, 'STONEW'), (156, 4, 31, 2, 7, 25, 'STONEW'), (156, 11, 0, 2, 1, 3, 'STONEW'), (156, 11, 4, 2, 3, 3, 'STONEW'), (156, 11, 8, 2, 2, 3, 'STONEW'), (156, 11, 12, 2, 1, 3, 'STONEW'), (156, 11, 16, 2, 3, 3, 'STONEW'), (156, 11, 20, 2, 2, 3, 'STONEW'), (156, 11, 24, 2, 1, 2, 'STONEW'), (156, 11, 31, 2, 3, 3, 'STONEW'), (156, 11, 35, 2, 2, 3, 'STONEW'), (156, 11, 39, 2, 1, 3, 'STONEW'), (156, 11, 43, 2, 3, 3, 'STONEW'), (156, 11, 47, 2, 2, 3, 'STONEW'), (156, 11, 51, 2, 1, 3, 'STONEW'), (156, 11, 55, 2, 3, 1, 'STONEW')), 'M462': ((142, 4, 0, 2, 7, 24, 'STONEW'), (142, 4, 29, 2, 7, 23, 'STONEW'), (142, 11, 0, 2, 2, 3, 'STONEW'), (142, 11, 4, 2, 1, 3, 'STONEW'), (142, 11, 8, 2, 3, 3, 'STONEW'), (142, 11, 12, 2, 2, 3, 'STONEW'), (142, 11, 16, 2, 1, 3, 'STONEW'), (142, 11, 20, 2, 3, 3, 'STONEW'), (142, 11, 29, 2, 3, 3, 'STONEW'), (142, 11, 33, 2, 2, 3, 'STONEW'), (142, 11, 37, 2, 1, 3, 'STONEW'), (142, 11, 41, 2, 3, 3, 'STONEW'), (142, 11, 45, 2, 2, 3, 'STONEW'), (142, 11, 49, 2, 1, 3, 'STONEW'))}
-
-
-def rebuild_hiruma_gate_curtains(m):
-    for x, y, z, w, h, d, material in REBUILD_HIRUMA_GATE_CURTAINS[m.mid]:
         assert 0 <= x < x+w <= m.w and 0 <= z < z+d <= m.d, (m.mid, x, z)
         tile = STONEW if material == "STONEW" else ROOF
         fill(m, x, y, z, w, h, d, tile)
@@ -27846,6 +28109,15 @@ def make(i):
     if i in {"M794", "M795", "M796"}:
         spec = MAPS[i]()
         return spec if isinstance(spec, tuple) else (spec, None)
+    if i in HIRUMA_CASTLE:                                                 # Shiro Hiruma: built block coordinates,
+        m, ev = MAPS[i]()                                                  # no padding or edge passes
+        hire_followers(ev)
+        for k, e in ev.ev.items():                                         # followers start beside the way in
+            if e.get("moveaction") == "rt_follow":
+                e["pos"] = ev.pos(*HIRUMA_ARRIVE[i], d=2)
+        hiruma_extras(i, m, ev)
+        party_npc_pass(ev)
+        return m, ev
     if not DOOR_EV or ("M141", "castle") not in DOOR_EV:   # portals reference other maps' door ids
         wall_garrison()
         hoshi_town()
@@ -28062,8 +28334,6 @@ def make(i):
         rebuild_cakon_hamlet(m)
     if i in ('M410',):
         rebuild_narrows_gate_curtains(m)
-    if i in ('M461', 'M462'):
-        rebuild_hiruma_gate_curtains(m)
     if i in ('M362',):
         rebuild_kamen_gate_curtains(m)
     if i in ('M414', 'M418'):
