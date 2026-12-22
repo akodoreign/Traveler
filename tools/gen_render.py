@@ -188,6 +188,10 @@ def main():
         if k in m:
             m[k]["rsetid"] = "rt_hd2d_shadow"
             m[k]["weather"] = weather(ASH_WEATHER)
+    import arena_light                                     # battle arenas: brighter twins of the dim presets
+    print("arena light: %d arenas" % len(arena_light.apply(rs, m)))
+    with open(rpath, "w", encoding="utf-8") as output:
+        json.dump(rs, output, ensure_ascii=False, indent="\t")
     with open(mpath, "w", encoding="utf-8") as output:
         json.dump(m, output, ensure_ascii=False, indent=chr(9))
     print("render presets + cameras written")
