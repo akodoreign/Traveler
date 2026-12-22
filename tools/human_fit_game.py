@@ -1,6 +1,6 @@
 """Pictures of chosen people in the running game, side by side: does the headwear sit, do the sleeves follow?
 
-    python tools/human_fit_game.py NAME "EP854,P103:A101+A102;side_x,..." [--clips stand,walk,...] [--map M511 30 20]
+    python tools/human_fit_game.py NAME "EP854,P103:A101+A102;side_hojiki,..." [--clips stand,walk,...] [--map M511 30 20]
 ; starts a new row, P103:A101+A102 is a traveler wearing those items. Pictures: _art/preview/bot/NAME/."""
 import json
 import os
@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import engine_lock  # noqa: E402
 import playbot  # noqa: E402
 
-SHOTS = {"stand": ("stand", 3.4), "walk": ("walk", 4.0), "back": ("stand", 0.3), "fight": ("fight", 3.8),
-         "cast": ("cast", 0.4), "victory": ("victory", 0.3), "slash": ("slash1", 0.8), "clinch": ("sumai_clinch", 1.9), "clinchback": ("sumai_clinch", 0.7),
+SHOTS = {"stand": ("stand", 3.4), "raise": ("cast", 3.0), "walk": ("walk", 4.0), "back": ("stand", 0.3), "fight": ("fight", 3.8),
+         "victory": ("victory", 0.3), "slash": ("slash1", 0.8), "clinch": ("sumai_clinch", 1.9), "clinchback": ("sumai_clinch", 0.7),
          "shove": ("sumai_shove", 2.4), "crouch": ("sumai_crouch", 0.8), "taunt": ("sumai_brag", 0.2)}
 WAIT = {"shove": 420, "slash": 260, "victory": 900}
 
@@ -30,14 +30,19 @@ def option(args, name, count, default):
 def main():
     args = sys.argv[1:]
     clips = option(args, "--clips", 1, ["stand,back,walk,fight,clinch"])[0].split(",")
-    mid, x, z = option(args, "--map", 3, ["M511", "30", "20"])
+    mid, x, z = option(args, "--map", 3, ["M202", "49", "15"])
     gap, dist, lift = map(float, option(args, "--view", 3, ["1.1", "9", "0.75"]))
     name, rows = args[0], []
+    pictures = json.load(open(os.path.join(playbot.TOOL, "project", "resource", "enemy_pic.json"), encoding="utf8"))
+    model = {}
+    for number, picture in pictures.items():
+        if picture.get("pic3d"):
+            model.setdefault(os.path.basename(picture["pic3d"])[:-4].split("__")[0], number)
     for row in args[1].split(";"):
         cast = []
         for who in filter(None, row.split(",")):
             key, _, wear = who.partition(":")
-            cast.append({"id": key, "player": key, "wear": wear.split("+") if wear else []} if key[0] == "P" else {"id": key})
+            cast.append({"id": key, "player": key, "wear": wear.split("+") if wear else []} if key[0] == "P" else {"id": model.get(key, key)})
         rows.append(cast)
     shots = [{"name": c, "clip": SHOTS[c][0], "dir": SHOTS[c][1], "dist": dist, "pitch": 6.0, "lift": lift,
               "wait": WAIT.get(c, 650)} for c in clips]
