@@ -1,0 +1,142 @@
+// Executed only by tools/test_dead_spells.py (bot evalf): every spell of tools/spell_effects.py, cast in a real battle.
+// Each case takes the round over (cmdqueue): the lead casts, then allies and foes act as the case says, and the log lines
+// of RokuganSpells.sk / the engine are judged by the Python side between "CASE <id>" marks.
+local T = { i = -1, round = -1, at = 0, done = false };
+local P = function( n){ return ::rpgstage.battle.members.filter( @( m) m)[n]; };
+local F = function( n){ local a = ::rpgstage.battle.enemies.filter( @( e) e && !e.isDead()); return a[n % length( a)]; };
+local C = function( who, id, d){
+	local sk = typeof( id) == SS_STRING ? ::conf.skill[id] : id;
+	return SkillCommand( who, sk, ::rpgstage.battle.getCommandTargets( who, d, sk.cmdtgt, false));
+};
+local HIT = @( who, d) C( who, who.getAttackSkill(), d);			//	a plain attack
+local FAKE = function( base, t){ local s = clone ::conf.skill[base]; foreach( k, v in t) s[k] <- v; return s; };
+local ARROW = @() FAKE( "S491", { name = "Test Arrow", hitrate = 9.0 });
+local FLARE = @() FAKE( "S420", { name = "Test Flare", hitrate = 9.0 });
+local BLOW = @() FAKE( "S003", { name = "Test Blow", hitrate = 9.0, cmdtgt = 1 });
+local MANY = @( sk) [0, 1, 2, 0, 1].map( @( n) C( F( n), sk, P( 1)));	//	several: the ally may dodge one by themself
+//	each case: id, then rounds; a round is a function returning the commands (in order)
+local CASES = [
+	["S307", @(){ P( 1).putCondition( "K021"); return [C( P( 0), "S307", P( 1))]; },
+		@(){ P( 0).removeCondition( "K021"); P( 0).putCondition( "K022"); return [C( P( 0), "S307", P( 1))]; }],
+	["S308", @() [C( P( 0), "S308", P( 1))], @() [HIT( P( 1), F( 0)), HIT( P( 1), F( 1)), HIT( P( 1), F( 2)), HIT( P( 1), F( 0))]],
+	["S309", @() [C( P( 0), "S309", P( 0))], @() [C( F( 0), BLOW(), P( 0)), C( F( 1), BLOW(), P( 0)), C( F( 2), BLOW(), P( 0)), C( F( 0), BLOW(), P( 0))]],
+	["S311", @() [C( P( 0), "S311", P( 1))], @(){ ::rpgvar["G588"] = 1; P( 1).HP = 100; return [C( P( 0), "S300", P( 1)), C( P( 0), "S311", P( 0))]; },
+		@(){ ::rpgvar["G588"] = 0; P( 0).clearConditions(); return [C( P( 0), "S311", P( 0))]; }],
+	["S313", @(){ P( 1).putCondition( "K021"); return [C( P( 0), "S313", P( 1))]; }, @(){ P( 1).putCondition( "K007"); P( 1).putCondition( "K023"); return []; }],
+	["S325", @() [C( P( 0), "S325", P( 1))], @() [HIT( P( 1), F( 0)), C( F( 1), BLOW(), P( 1)), C( F( 1), BLOW(), P( 1)), C( F( 1), BLOW(), P( 1)), C( F( 1), BLOW(), P( 1))]],
+	["S327", @() [C( P( 0), "S327", P( 1))], @() []],
+	["S328", @(){ ::Rokugan.hurryWith( P( 0), C( P( 0), "S326", F( 0))); return [C( P( 0), "S328", P( 0)), HIT( P( 1), F( 1))]; }],
+	["S328", "ui"],
+	["S329", @() [C( P( 0), "S329", P( 0))], @() [C( F( 0), BLOW(), P( 0))]],
+	["S331", @() [C( P( 0), "S331", P( 0))], @() [HIT( P( 0), F( 0))]],
+	["S338", @() [C( P( 0), "S338", P( 1))], @() [C( F( 0), FLARE(), P( 1)), ...MANY( FLARE())]],
+	["S340", @() [C( P( 0), "S340", P( 0))], null, null],
+	["S343", @(){ ::rpgvar["G060"] = 2; return [C( P( 0), "S343", F( 0))]; }, @() [], @() [],
+		@() [C( F( 1), FAKE( "S003", { name = "Heavy Blow", hitrate = 9.0, cmdtgt = 1, atkform = "src.PATK*2+600" }), P( 0))], @() [],
+		@() [C( P( 0), "S343", F( 2))], @() [C( P( 0), "S326", F( 1))]],
+	["S344", @() [C( P( 0), "S344", P( 0))], null, @() [C( F( 2), ARROW(), P( 0))]],
+	["S349", @() [C( P( 0), "S349", P( 0))], @() [C( F( 0), BLOW(), P( 0)), C( F( 1), BLOW(), P( 0)), C( F( 2), BLOW(), P( 0)), C( F( 0), BLOW(), P( 0)),
+		C( F( 1), BLOW(), P( 0)), HIT( P( 0), F( 0)), HIT( P( 0), F( 0))]],
+	["S350", @() [C( P( 0), "S350", P( 0))], @() [C( F( 0), BLOW(), P( 1)), ...MANY( BLOW())]],
+	["S351", @() [C( P( 0), "S351", P( 0))], @() [C( F( 0), BLOW(), P( 0)), HIT( P( 0), F( 0)), C( F( 1), BLOW(), P( 0))]],
+	["S353", @() [C( P( 0), "S353", F( 0))], @(){ ::Rokugan.rtshot( "tmp/rt_shot/bot_spells_know.raw"); return null; }, null],
+	["S355", @() [C( P( 0), "S355", P( 0))], @() [C( F( 0), ARROW(), P( 1)), ...MANY( BLOW())]],
+	["S370", @(){ P( 1).putCondition( "K029"); return [C( P( 0), "S370", P( 1))]; }, @(){ foreach( k in ["K029", "K006", "K028"]) P( 1).putCondition( k); return []; }],
+	["S373", @() [C( P( 0), "S373", F( 0))], @() [C( F( 0), BLOW(), P( 1)), C( F( 1), BLOW(), P( 1)), C( F( 2), BLOW(), P( 1)), C( F( 0), BLOW(), P( 1))]],
+	["S374", @() [C( P( 0), "S374", P( 0))], @() [C( F( 0), FLARE(), P( 1))]],
+	["S375", @() [C( P( 0), "S375", P( 0))], @(){ P( 1).putCondition( "K026"); return []; }],
+	["S381", @(){ F( 1).name = "Test Kansen"; return [C( P( 0), "S381", F( 0)), C( P( 0), "S381", F( 1))]; }],
+	["S382", @() [C( P( 0), "S382", P( 1))], @() [C( F( 0), BLOW(), P( 1)), C( F( 0), FLARE(), P( 1))],
+		@(){ printf( "[RT] KAMI spent, useable: %S\n", P( 0).isSkillUseable( "S382") ? "yes" : "no"); return []; }],
+	//	the map side and the inn: the tile rules are swapped for a line in the log, then the conditions are cleared
+	["S374", @() [C( P( 0), "S374", P( 0)), C( P( 0), "S375", P( 0))], @(){
+		local st = ::rpgstage;
+		foreach( k in ["heat", "gale", "taint"]) ::Rokugan["_rt_" .. k .. "_sp"] = @( s) printf( "[RT] TILE rule runs\n");
+		local steps = @(){ ::Rokugan.heatStep( st); ::Rokugan.galeStep( st); ::Rokugan.taintStep( st); };
+		foreach( m in ::rpgstat.members) if( m) printf( "[RT] TILE %S keeps %S after a battle: %S\n", m.name, "K187",
+			::conf.cond["K187"].rem_battle ? "no" : "yes");
+		printf( "[RT] TILE warded\n"); steps();
+		foreach( m in ::rpgstat.members) if( m) m.clearConditions();
+		printf( "[RT] TILE after an inn\n"); steps();
+		return [];
+	}],
+	["S383", @() [C( P( 0), "S383", F( 0))], @() [C( P( 0), "S305", F( 0)), C( P( 0), FAKE( "S342", { name = "Test Quake", elembits = 512 }), F( 0))]],
+];
+local only = ::arguments.indexOf( "-rtspell");
+if( only >= 0) CASES = CASES.filter( @( c) ::arguments[only + 1].split( "+").indexOf( c[0]) >= 0);
+local say = function(){
+	local b = ::rpgstage.battle, s = "";
+	foreach( ch in [ ...b.members, ...b.enemies]) if( ch){
+		s += " " .. ch.name .. "{" .. ch.HP .. " MP" .. ch.MP;
+		foreach( c in ch.conds) s += " " .. c.dataid;
+		s += "}";
+	}
+	printf( "[RT] SPELL state%S honor%d\n", s, int( ::rpgvar["G060"] || 0));
+};
+//	test only: foes too tough to fall
+::conf.cond["K199"] <- { ...::conf.cond["K022"], name = "Test Tough", rem_turn = [99, 99], showpop = false, showstat = false,
+	option = [{ opttype = "opt_status", propid = "MAXHP", val = 4000, valtype = "totalrate", LV = 1 }] };
+local heal = function( clear){
+	local b = ::rpgstage.battle;
+	foreach( ch in [ ...b.members, ...b.enemies]) if( ch){
+		if( clear) foreach( c in clone ch.conds) if( c.dataid != "K000") ch.removeCondition( c.dataid);
+		if( (ch instanceof ::RPGEnemy) && !ch.isDead() && !ch.hasCondition( "K199")) ch.putCondition( "K199");
+		if( !ch.isDead()){ ch.HP = ch.MAXHP; ch.MP = ch.MAXMP; }
+	}
+};
+//	A round played through the battle menu: each menu loop gets its next answer. Hurried Steps, then a plain attack
+//	(refused), then a Fire spell; the ally attacks.
+local menus = function( b){
+	b.isauto = false;
+	local cmd = @( pc, key) @() pc.getBattleCommandList().find( @( v) v.cmddef && v.cmddef.key == key);
+	local val = @( id) @() ({ val = ::conf.skill[id] });
+	local a = P( 0), d = P( 1);
+	T.ui <- [cmd( a, "spell"), val( "S328"), @() a, cmd( a, "attack"), @() F( 0), cmd( a, "spell"), val( "S326"),
+		@(){ ::Rokugan.rtshot( "tmp/rt_shot/bot_spells_hurry.raw"); return F( 0); }, cmd( d, "attack"), @() F( 1)];
+	if( "_ts_loop" in ::Rokugan) return;
+	::Rokugan._ts_loop <- ::RPGMain.uiLoop;
+	::RPGMain.uiLoop <- function( map){
+		if( !T["ui"] || !length( T.ui)) return ::Rokugan._ts_loop( map);
+		local f = T.ui[0];
+		T.ui = T.ui.slice( 1);
+		sleep( 150);
+		local v = f();
+		printf( "[RT] MENU answer: %S (MP %d)\n", ("val" in v) ? v.val.name : ("cmddef" in v) ? v.cmddef.key : v.name, P( 0).MP);
+		return v;
+	};
+};
+::Rokugan._ts_pre <- ::Rokugan.onPreTurn;
+::Rokugan.onPreTurn <- function( chr){
+	this._ts_pre( chr);
+	local b = ::rpgstage["battle"];
+	if( !b || b.turn == T.round || T.done) return;
+	T.round = b.turn;
+	if( T.i >= 0) say();
+	b.isauto = true;
+	if( T.i < 0 || ++T.at >= length( CASES[T.i])){
+		++T.i; T.at = 1;
+		if( T.i >= length( CASES)){ T.done = true; printf( "[RT] SPELL TEST COMPLETE\n"); return; }
+		heal( true);
+		printf( "[RT] CASE %S %S\n", CASES[T.i][0], ::conf.skill[CASES[T.i][0]].name);
+	}else heal( false);
+	printf( "[RT] SPELL round %d of %S\n", T.at, CASES[T.i][0]);
+	if( CASES[T.i][T.at] == "ui") menus( b);
+};
+::Rokugan._ts_inject <- ::Rokugan.supportInject;
+::Rokugan.supportInject <- function( b){
+	if( !T.done && T.i >= 0 && T["ran"] != b.turn){
+		T.ran <- b.turn;
+		foreach( m in b.members) if( m) this.state( m).boostsel = 0;
+		local f = CASES[T.i][T.at];
+		local was = b.cmdqueue;
+		if( f == "ui"){ this._ts_inject( b); return; }
+		if( f) try{ b.cmdqueue = f(); }catch( ex){ printf( "[RT] SPELL CASE THREW %S\n", "" .. ex); printexception( ex); b.cmdqueue = []; }
+		//	null: the round as the engine chose it, enemies only (the free flames join it)
+		if( !f || !b.cmdqueue) b.cmdqueue = was.filter( @( c) c.src instanceof ::RPGEnemy);
+	}
+	this._ts_inject( b);
+};
+printf( "[RT] SPELL TEST armed\n");
+local b = ::rpgstage["battle"];
+if( b) heal( false);
+if( b && "setAutoBattle" in b) b.setAutoBattle( true);

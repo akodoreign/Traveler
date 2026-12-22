@@ -1,0 +1,47 @@
+// Executed only by tools/test_dead_spells.py --probe (bot evalf). The lead casts each listed skill, one a round, while
+// every other fighter waits: whatever differs between two round starts is the spell's own doing.
+local IDS = "S307 S308 S309 S311 S313 S315 S320 S325 S327 S328 S329 S331 S338 S340 S343 S344 S345 S349 S350 S351 S353 S355 S360 S370 S373 S374 S375 S381 S382 S383 S384 S361".split( " ");
+local T = { i = -1, snap = null, last = null, round = -1 };
+local snapshot = function(){
+	local b = ::rpgstage["battle"], s = "";
+	foreach( ch in [ ...b.members, ...b.enemies]){
+		if( !ch) continue;
+		s += " " .. ch.name .. "{HP" .. ch.HP .. " VP" .. ::Rokugan.state( ch).bp;
+		foreach( c in ch.conds) s += " " .. c.dataid;
+		s += "}";
+	}
+	return s .. " honor" .. (::rpgvar["G060"] || 0);
+};
+printf( "[RT] PROBE armed\n");
+::Rokugan._pb_pre <- ::Rokugan.onPreTurn;
+::Rokugan.onPreTurn <- function( chr){
+	this._pb_pre( chr);
+	local b = ::rpgstage["battle"];
+	if( !b || b.turn == T.round) return;
+	T.round = b.turn;
+	foreach( ch in b.members) if( ch) this.state( ch).bp = 0;
+	local now = snapshot();
+	if( T.last) printf( "[RT] PROBE %S %S: %S\n", T.last, ::conf.skill[T.last].name, now == T.snap ? "NOTHING CHANGED" : "CHANGED ->" .. now);
+	foreach( ch in [ ...b.members, ...b.enemies]) if( ch){
+		foreach( c in clone ch.conds) ch.removeCondition( c.dataid);
+		ch.HP = ch.MAXHP; ch.MP = ch.MAXMP;
+	}
+	T.snap = snapshot();
+	T.last = null;
+	if( ++T.i >= length( IDS)){ printf( "[RT] PROBE COMPLETE\n"); return; }
+};
+//	the round's queue is replaced here (the running battle keeps its own chooseAutoCommands): only the probe acts
+::Rokugan._pb_inject <- ::Rokugan.supportInject;
+::Rokugan.supportInject <- function( b){
+	this._pb_inject( b);
+	local pc = b.members.find( @( m) m && !m.isDead());
+	b.cmdqueue = [];
+	if( T.i < 0 || T.i >= length( IDS) || !pc) return;
+	local id = IDS[T.i], sk = ::conf.skill[id];
+	local ally = b.members.filter( @( m) m && m != pc)[0] || pc, foe = b.enemies.find( @( e) e && !e.isDead());
+	local dsts = b.getCommandTargets( pc, sk.cmdtgt == 1 || sk.cmdtgt == 7 ? foe : sk.cmdtgt == 13 ? pc : ally, sk.cmdtgt, false);
+	T.last = id;
+	b.cmdqueue = [SkillCommand( pc, sk, dsts)];
+};
+local b = ::rpgstage["battle"];
+if( b && "setAutoBattle" in b) b.setAutoBattle( true);

@@ -1,0 +1,557 @@
+//	RokuganSpells.sk : the spells that used to do nothing (docs/rules/haruki-spells.md). Data side: tools/spell_effects.py
+//	(conditions K169-K191, skill field rt_spell). Loaded late, so its wrappers run around the other files' hooks.
+//	Not here, because they need systems the game doesn't have: Silent Waters, Rise Water / Flame / Air / Earth.
+
+local log( s){ printf( "[RT] %S\n", s); }
+local FIRE = 1 << 6, WATER = 1 << 7, AIR = 1 << 8, EARTH = 1 << 9, YUMI = 1 << 4;
+local MAGIC = FIRE | WATER | AIR | EARTH | (1 << 10);
+local THROWN = ["Spear Throw", "Amber Resin Volley"];				//	ranged attacks without the Yumi element
+local PLAINFIRE = ["Flames on the Ford", "Powder Bomb"];			//	Fire that isn't magical (oil, gunpowder)
+//	Prison of Earth's spirits (the enemy table has no tribes): words in the name. Bosses are never sealed.
+local SPIRITS = ["Oni", "Kami", "Kansen", "Yurei", "Gaki", "Shade", "Spirit", "spirit", "Shadow", "Will-o'-wisp", "Elemental",
+	"Ghost", "Bakeneko", "Mujina", "Tsumunagi", "Aka-name", "Nukekubi", "Kappa", "Tengu", "Hanemuri", "Guardian-stone",
+	"Tree Dryad", "Orochi-spawn", "Fallen Kansen"];
+local HOLY = ["Temple", "temple", "Shrine", "shrine", "Monastery", "monastery"];
+
+local _chance = @( pct) ::rnd.nextf( 0.0, 100.0) < pct;
+local _bits = @( sk) (sk ? sk["elembits"] : 0) | 0;
+local _hits = @( sk) sk && sk["skilltype"] == "attack";
+local _offensive = @( sk) sk && (sk["skilltype"] == "attack" || sk["skilltype"] == "debuff") && !sk["rt_free"];
+local _magic = @( sk) sk["dmgform"] == 1 || sk["dmgform"] == 3 || !!(_bits( sk) & MAGIC);
+local _ranged = @( sk) !!(_bits( sk) & YUMI) || !!sk["rt_spear_throw"] || THROWN.indexOf( sk.name) >= 0;
+local _melee = @( sk) !_magic( sk) && !_ranged( sk);
+local _boss = @( e) !!::Rokugan.bossTitleFor( e);
+local _anyIn = @( s, words) !!words.find( @( w) s.indexOf( w) >= 0);
+local _alive = @( c) c && !c.isDead() && !c["escaped"];
+
+//	per-battle state of this file
+local _sp = function( chr){
+	local st = ::Rokugan.state( chr);
+	if( !("sp" in st)) st.sp <- { mist = null, unseen = null, walked = null, lashed = null, veil = 0, soul = null, conc = null,
+		will = 0, fore = [], hurry = null };
+	return st.sp;
+};
+//	Fire (or Water) damage from a sheath, thorns or a burn: caster's MATK x k, the target's resistance applied. A boss
+//	keeps its last HP (its scripts wait for a real blow), and a foe that only jade can hurt takes nothing.
+local _scorch = function( src, dst, k, bits){
+	if( !_alive( dst) || (dst in ::Rokugan.immune)) return 0;
+	local n = int( src.MATK * k * ::defenseRate( dst.EDR, bits) * ::rnd.nextf( 0.9, 1.1));
+	if( (dst instanceof ::RPGEnemy) && _boss( dst)) n = Math.min( n, dst.HP - 1);
+	return Math.max( n, 0);
+};
+local _lash = function( dmg, who, by, k, bits, efx, why){
+	local n = _scorch( by, who, k, bits);
+	if( n <= 0) return;
+	dmg.addEvent( { chr = who, id = "pid", pid = "HP", val = -n, efx = efx });
+	log( "%S: %S takes %d" % (why, who.name, n));
+};
+local _drop = function( chr, condid){
+	if( !chr.hasCondition( condid)) return;
+	chr.removeCondition( condid);
+	log( "%S ends on %S" % (::conf.cond[condid].name, chr.name));
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Conditions that keep others off (cond field rt_refuse, a list of ids; rt_cures: it also clears them when it lands):
+//	Near to Ice, The Mountain's Feet, Strength of the Crow.
+::Rokugan.refuses <- function( chr, condid){
+	foreach( c in chr.conds) if( c && c.data["rt_refuse"] && c.data.rt_refuse.indexOf( condid) >= 0) return c.data.name;
+	return null;
+};
+foreach( cls in [::RPGPlayer, ::RPGEnemy]){
+	cls._rt_canput_sp <- cls.canPutCondition;
+	cls.canPutCondition <- function( condid){
+		return !::Rokugan.refuses( this, condid) && this._rt_canput_sp( condid);
+	};
+	cls._rt_put_sp <- cls.putCondition;
+	cls.putCondition <- function( condid){
+		local by = ::Rokugan.refuses( this, condid);
+		if( by){
+			log( "%S: %S refused (%S)" % (this.name, ::conf.cond[condid].name, by));
+			if( ::rpgstage && ::rpgstage["battle"]) ::Rokugan.pop( this, by, 0xc0e0c0ff);
+			return;
+		}
+		local r = this._rt_put_sp( condid), d = ::conf.cond[condid];
+		if( d["rt_cures"]) foreach( id in d.rt_refuse) if( this.hasCondition( id)){
+			this.removeCondition( id);
+			log( "%S: %S clears %S" % (this.name, d.name, ::conf.cond[id].name));
+		}
+		return r;
+	};
+}
+
+///////////////////////////////////////////////////////////////////////////////
+//	Heart of Mortality. The bond (caster's etc.rt_bond = the ally's id) is saved with the game; a rest at an inn, which
+//	clears every condition, lets the caster choose someone else. K171 only shows it: it is put back every battle.
+::RPGPlayer._rt_clear_sp <- ::RPGPlayer.clearConditions;
+::RPGPlayer.clearConditions <- function(){
+	if( this.etc["rt_bond"]) this.etc.rt_bondfree <- true;
+	return this._rt_clear_sp();
+};
+::Rokugan.bonded <- function( src, dst){
+	return (src instanceof ::RPGPlayer) && (dst instanceof ::RPGPlayer) && src.etc["rt_bond"] == dst.dataid;
+};
+::Rokugan.bondcast <- false;
+::Rokugan._rt_sealed_sp <- ::Rokugan.windSealed;
+::Rokugan.windSealed <- function(){ return !this.bondcast && this._rt_sealed_sp(); };
+
+///////////////////////////////////////////////////////////////////////////////
+//	Hits
+::Rokugan._rt_attack_sp <- ::Rokugan.onAttack;
+::Rokugan.onAttack <- function( dmg){
+	local src = dmg.src, dst = dmg.dst, sk = dmg.skill;
+	if( dmg.skip || !sk) return this._rt_attack_sp( dmg);
+	//	the bond: this ally's spells always get through
+	if( this.bonded( src, dst) && this.isSpell( sk)){
+		dmg.miss = false;
+		if( ::rpgvar["G588"] && !this._rt_sealed_sp()) dmg.cval.baserate /= 0.75;		//	(undoes the wasteland's x0.75)
+		this.bondcast = true;
+		try{ this._rt_attack_sp( dmg); }catch( ex){ this.bondcast = false; throw ex; }
+		this.bondcast = false;
+		log( "Heart of Mortality: %S reaches %S at x%.2f" % (sk.name, dst.name, float( dmg.cval.baserate)));
+		return;
+	}
+	if( sk["rt_spell"] == "prison" && (dst instanceof ::RPGEnemy)){
+		if( _boss( dst) || !_anyIn( dst.name, SPIRITS)){
+			this.pop( dst, _boss( dst) ? "TOO STRONG TO SEAL" : "NOT A SPIRIT", 0xc0c0c0ff);
+			log( "Prison of Earth: no effect on %S" % dst.name);
+		}else{
+			dmg.addEvent( { chr = dst, id = "pid", pid = "HP", val = -dst.HP, efx = null });
+			this.pop( dst, "SEALED IN DIAMOND", 0xc0e0ffff);
+			log( "Prison of Earth: %S is sealed (HP %d)" % (dst.name, dst.HP));
+		}
+		return this._rt_attack_sp( dmg);
+	}
+	if( !_hits( sk) || dmg.heal) return this._rt_attack_sp( dmg);
+	local foe = (src instanceof ::RPGEnemy) && (dst instanceof ::RPGPlayer);
+	if( foe) this.spellWard( dmg);
+	else if( src instanceof ::RPGPlayer){
+		if( src.hasCondition( "K169")) this.reroll( dmg);
+		if( src.hasCondition( "K190") && (_bits( sk) & EARTH) && this.isSpell( sk) && sk["rt_spell"] != "fray"){
+			dmg.cval.baserate *= 0.5;
+			log( "Frayed Earth: %S at half damage" % sk.name);
+		}
+	}
+	this._rt_attack_sp( dmg);
+	if( dmg.skip) return;
+	if( foe){
+		if( dst.hasCondition( "K170") && _melee( sk) && _sp( src).lashed != dmg.cmd){		//	even a failed attack is lashed
+			_sp( src).lashed = dmg.cmd;
+			_lash( dmg, src, dst, 0.25, WATER, "FX452", "Castle of Water");
+		}
+		if( dmg.miss) return;
+		if( dst.hasCondition( "K174") && _sp( src).lashed != dmg.cmd){
+			_sp( src).lashed = dmg.cmd;
+			_lash( dmg, src, dst, 0.6, FIRE, "FX422", "Aura of Flame");
+		}
+		if( dst.hasCondition( "K173")) _lash( dmg, src, dst, 0.3, FIRE, "FX422", "Fires of Purity");
+	}else if( !dmg.miss && (src instanceof ::RPGPlayer) && (dst instanceof ::RPGEnemy) && src.hasCondition( "K173"))
+		_lash( dmg, dst, src, 0.3, FIRE, "FX422", "Fires of Purity");
+};
+//	A foe's attack on a warded traveler: the first ward that stops it says so.
+::Rokugan.spellWard <- function( dmg){
+	local src = dmg.src, dst = dmg.dst, sk = dmg.skill, why = null;
+	if( _sp( src).mist == dmg.cmd) why = "ILLUSION";
+	else if( _sp( src).unseen == dmg.cmd || (dst.hasCondition( "K182") && ::SkillCommand.israndomtgt[sk.cmdtgt])) why = "UNSEEN";
+	else if( dst.hasCondition( "K176") && (_bits( sk) & FIRE)){
+		why = "FIRE WALKING";
+		if( PLAINFIRE.indexOf( sk.name) < 0) _sp( dst).walked = dmg.cmd;			//	magical: the ward ends with this action
+	}else if( _ranged( sk) && (dst.hasCondition( "K184") || dst.hasCondition( "K179"))) why = dst.hasCondition( "K184") ? "WALL OF AIR" : "BURNT UP";
+	else if( dst.hasCondition( "K189") && !_magic( sk)) why = "KAMI'S STRENGTH";
+	else if( dst.hasCondition( "K170") && _melee( sk)){
+		local mine = float( dst.PDEF + dst.MDEF), theirs = float( src.PDEF + src.MDEF);
+		local pct = Math.clamp( 40.0 * mine / Math.max( 1.0, theirs), 20.0, 60.0);
+		if( _chance( pct)) why = "WALL OF WATER";
+	}
+	if( !why && dst.hasCondition( "K180") && _chance( _sp( dst).veil)) why = "MIRAGE";
+	if( why){
+		dmg.miss = true;
+		this.pop( dst, why, 0xb0d8ffff);
+		log( "%S: %S's %S does nothing to %S" % (why, src.name, sk.name, dst.name));
+		return;
+	}
+	if( dst.hasCondition( "K189")){ dmg.cval.baserate *= 0.5; log( "Kami's Strength: %S halved" % sk.name); }
+	if( dst.hasCondition( "K187") && (_bits( sk) & (FIRE | AIR))){
+		dmg.cval.baserate *= 0.75;
+		log( "Earth's Protection: %S -25%%" % sk.name);
+	}
+};
+//	Reversal of Fortunes: a miss is rolled again once; a damage roll in the lower half is rolled again in the upper half.
+::Rokugan.reroll <- function( dmg){
+	local rg = dmg.skill["dmgrate"], r = dmg.dmgrate;
+	if( dmg.miss && ::rnd.nextf( 0.0, 100.0) <= dmg.hitrate){
+		dmg.miss = false;
+		log( "Reversal of Fortunes: %S's miss becomes a hit" % dmg.src.name);
+	}
+	if( !rg || rg[1] <= rg[0]) return;
+	local mid = (rg[0] + rg[1]) * 0.5;
+	if( r < rg[0] || r >= mid) return;
+	local n = ::rnd.nextf( mid, rg[1]);
+	dmg.cval.baserate *= n / r;
+	log( "Reversal of Fortunes: %S's roll %.2f -> %.2f" % (dmg.src.name, r, n));
+};
+
+//	A heavy blow (10% of max HP), or casting any other spell, breaks the concentration Burn the Soul needs.
+::Rokugan._rt_recoil_sp <- ::Rokugan.onRecoil;
+::Rokugan.onRecoil <- function( dmg){
+	local r = this._rt_recoil_sp( dmg), dst = dmg.dst;
+	if( (dst instanceof ::RPGPlayer) && dmg.val * 10 >= dst.MAXHP && _sp( dst).conc){
+		this.pop( dst, "CONCENTRATION BROKEN", 0xc0c0c0ff);
+		this.soulEnd( dst);
+	}
+	return r;
+};
+::Rokugan.soulEnd <- function( pc){
+	local e = _sp( pc).conc;
+	_sp( pc).conc = null;
+	if( !e) return;
+	_sp( e).soul = null;
+	_drop( e, "K178");
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Before an action
+local _whip = function( pc, plain){
+	local w = clone ::conf.skill["S326"];
+	w["name"] <- "Fire Whip";
+	w["desc"] <- "Tail of the Fire Dragon";
+	w["consume"] <- [0, 0];
+	w["atkform"] <- "src.MATK*1.5+30";
+	w["atknum"] <- plain["atknum"] || [1, 1];
+	return w;
+};
+::Rokugan._rt_pre_sp <- ::Rokugan.onPreCommand;
+::Rokugan.onPreCommand <- function( cmd){
+	local src = cmd.src, sk = cmd.skill, b = ::rpgstage["battle"];
+	if( (src instanceof ::RPGPlayer) && sk){
+		if( sk["rt_spell"] == "hurry" || sk["rt_free"]){		//	a Void boost waits for the spell that follows
+			local st = this.state( src), sel = st.boostsel, bp = st.bp;	//	(bp too: auto battle boosts by itself)
+			st.boostsel = st.bp = 0;
+			this._rt_pre_sp( cmd);
+			st.boostsel = sel;
+			st.bp = bp;
+			return;
+		}
+		if( src.hasCondition( "K175") && sk == src.getAttackSkill()) cmd.skill = _whip( src, sk);
+	}
+	this._rt_pre_sp( cmd);
+	sk = cmd.skill;
+	if( !b || !(src instanceof ::RPGEnemy) || !_offensive( sk) || !cmd.dsts || !(cmd.dsts[0] instanceof ::RPGPlayer)) return;
+	if( src.hasCondition( "K186")){								//	Sanctuary: one test of will each
+		_drop( src, "K186");
+		if( !_chance( _sp( src).will)){
+			this.pop( src, "SANCTUARY", 0xfff0a0ff);
+			log( "Sanctuary: %S fails the test of will (%d%%) and does not attack" % (src.name, int( _sp( src).will)));
+			cmd.skill = ::conf.skill["S000"];
+			return;
+		}
+		log( "Sanctuary: %S passes the test of will (%d%%)" % (src.name, int( _sp( src).will)));
+	}
+	if( sk.cmdtgt != 1 || length( cmd.dsts) != 1) return;		//	below: attacks on one traveler
+	if( cmd.dsts[0].hasCondition( "K182")){
+		local others = b.members.filter( @( m) _alive( m) && !m.hasCondition( "K182"));
+		if( length( others)){
+			local m = others[int( ::rnd.nextf( length( others))) % length( others)];
+			log( "Unseen: %S turns from %S to %S" % (src.name, cmd.dsts[0].name, m.name));
+			cmd.dsts = [m];
+		}else _sp( src).unseen = cmd;							//	nobody else to hit
+	}
+	if( cmd.dsts[0].hasCondition( "K181")){
+		_sp( src).mist = cmd;
+		foreach( m in b.members) if( m) _drop( m, "K181");
+	}
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	After an action: what the scripted spells do
+local BAD = ["K007", "K008", "K009", "K010", "K011"];			//	harmful conditions the table files as buffs (condtype 0)
+local KEEP = ["K000", "K026", "K030", "K178", "K186", "K190"];	//	Down, Taint, Suki and marks tied to one person stay put
+local _debuff = @( c) KEEP.indexOf( c.dataid) < 0 && (c.data.condtype == 1 || BAD.indexOf( c.dataid) >= 0);
+local _buff = @( c) c.data.condtype == 0 && BAD.indexOf( c.dataid) < 0 && c.data["showstat"] && !c.data["rt_kata"]
+	&& c.data.rem_turn[1] > 0 && c.dataid != "K171" && c.dataid != "K180";
+local _move = function( c, from, to){
+	local id = c.dataid, turn = c.turn;
+	from.removeCondition( id);
+	if( to.canPutCondition( id)) to.putCondition( id);
+	local n = to.conds.find( @( x) x && x.dataid == id);
+	if( n) n.turn = turn;										//	the time left goes along
+};
+local CAST = {
+	sympathy = function( pc, d, cmd){
+		if( d == pc){ this.pop( pc, "NOTHING TO SHARE", 0xc0c0c0ff); return; }
+		local c = d.conds.find( @( x) x && _debuff( x)), out = !c;
+		if( out) c = pc.conds.find( @( x) x && _buff( x) && d.canPutCondition( x.dataid));
+		if( !c){ this.pop( d, "NOTHING TO SHARE", 0xc0c0c0ff); return; }
+		_move( c, out ? pc : d, out ? d : pc);
+		this.pop( out ? d : pc, c.data.name, out ? 0xa0ffa0ff : 0xffb0b0ff);
+		log( "Sympathetic Energies: %S goes from %S to %S" % (c.data.name, (out ? pc : d).name, (out ? d : pc).name));
+	}
+	bond = function( pc, d, cmd){
+		local old = pc.etc["rt_bond"];
+		if( old && old != d.dataid && !pc.etc["rt_bondfree"]){
+			this.pop( pc, "THE BOND HOLDS UNTIL AN INN", 0xc0c0c0ff);
+			log( "Heart of Mortality: already bonded to %S" % old);
+			return;
+		}
+		pc.etc.rt_bond <- d.dataid;
+		pc.etc.rt_bondfree <- false;
+		foreach( m in ::rpgstage.battle.members) if( m && m != d) _drop( m, "K171");
+		d.putCondition( "K171");
+		this.pop( d, "BONDED", 0xffc0e0ff);
+		log( "Heart of Mortality: %S is bonded to %S" % (pc.name, d.name));
+	}
+	speed = function( pc, d, cmd){
+		this.nextf[d] <- 100.0;									//	(turn order is Speed x this factor)
+		this.pop( d, "FIRST NEXT TURN", 0xffd040ff);
+		log( "Speed of Flame: %S acts first next turn" % d.name);
+	}
+	hurry = function( pc, d, cmd){
+		local c = _sp( pc).hurry, b = ::rpgstage.battle;
+		_sp( pc).hurry = null;
+		if( !c) return;
+		if( !c.dsts.find( @( t) t && !t.isDead())){				//	its target fell first: another one
+			local t = b.chooseRandomTarget( pc, c.skill.cmdtgt);
+			if( !t) return;
+			c.dsts = b.getCommandTargets( pc, t, c.skill.cmdtgt, false);
+		}
+		b.cmdqueue = [c, ...b.cmdqueue];
+		log( "Hurried Steps: %S casts %S at once (%d MP)" % (pc.name, c.skill.name, c.skill["consume"] ? c.skill.consume[1] : 0));
+	}
+	soul = function( pc, d, cmd){
+		if( _boss( d) && d.HP <= 1) return;
+		this.soulEnd( pc);
+		_sp( d).soul = { src = pc, n = 0 };
+		_sp( pc).conc = d;
+		local h = int( ::rpgvar["G060"] || 0);
+		if( h > 0) ::rpgvar["G060"] = h - 1;
+		this.pop( pc, h > 0 ? "HONOR -1" : "AN UNSPEAKABLE HORROR", 0xff6060ff);
+		log( "Burn the Soul: %S burns, party Honor %d -> %d" % (d.name, h, Math.max( 0, h - 1)));
+	}
+	deception = function( pc, d, cmd){ _sp( pc).veil = 50; }
+	know = function( pc, d, cmd){ if( d instanceof ::RPGEnemy) this.foresee( d); }
+	sanctuary = function( pc, d, cmd){
+		local w = 50.0 + 100.0 * (d.MDEF - pc.MATK) / Math.max( 1.0, float( d.MDEF + pc.MATK)) + (_boss( d) ? 25 : 0);
+		local m = ::rpgstage.map ? "" .. (::rpgstage.map["name"] || "") : "";
+		if( _anyIn( m, HOLY)) w -= 20;
+		_sp( d).will = Math.clamp( w, 25.0, 90.0);
+		log( "Sanctuary: %S needs a test of will (%d%%)" % (d.name, int( _sp( d).will)));
+	}
+	fray = function( pc, d, cmd){ if( !pc.hasCondition( "K190")) pc.putCondition( "K190"); }
+};
+::Rokugan._rt_post_sp <- ::Rokugan.onPostCommand;
+::Rokugan.onPostCommand <- function( cmd){
+	this._rt_post_sp( cmd);
+	local src = cmd.src, sk = cmd.skill, b = ::rpgstage["battle"];
+	if( !b || !sk) return;
+	foreach( m in b.members) if( m && _sp( m).walked == cmd){ _sp( m).walked = null; _drop( m, "K176"); }
+	if( !(src instanceof ::RPGPlayer) || src.isDead()) return;
+	if( _offensive( sk) && cmd.dsts && (cmd.dsts[0] instanceof ::RPGEnemy)){
+		_drop( src, "K182");
+		if( src.hasCondition( "K180")){
+			local s = _sp( src);
+			s.veil = Math.max( 0, s.veil - 30);
+			log( "Way of Deception: the mirage thins to %d%%" % s.veil);
+			if( !s.veil) _drop( src, "K180");
+		}
+	}
+	local id = sk["rt_spell"];
+	if( _sp( src).conc && id != "soul" && this.hurrySpell( src, sk) && sk.consume[1] > 0){
+		this.pop( src, "CONCENTRATION BROKEN", 0xc0c0c0ff);			//	one great working at a time
+		log( "Burn the Soul: %S turns to %S" % (src.name, sk.name));
+		this.soulEnd( src);
+	}
+	if( id && (id in CAST)) foreach( d in cmd.dsts || []) if( d && !d.isDead()) CAST[id].call( this, src, d, cmd);
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Know the Mind: the enemy's next two actions. What it still has queued this round counts; the rest is chosen now and
+//	kept until its turn comes (a scripted boss may still change its mind when it acts).
+::Rokugan.nextActs <- function( e){
+	local b = ::rpgstage["battle"], a = [];
+	if( !b || !_sp( e).fore) return a;
+	foreach( c in b.cmdqueue || []) if( c && c.src == e) a .. c.skill;
+	foreach( l in _sp( e).fore) foreach( c in l) a .. c.skill;
+	return a.slice( 0, Math.min( 2, length( a)));
+};
+::Rokugan.nextText <- function( e){
+	local t = "";
+	foreach( i, k in this.nextActs( e)) t += (i ? ", then " : "") .. (k["name"] == "" ? "Attack" : k.name);
+	if( t != "") this.pop( e, "NEXT: " .. t, 0xffe080ff);
+	return t;
+};
+::Rokugan.foresee <- function( e){
+	local b = ::rpgstage.battle, s = _sp( e);
+	for( local i = 0; i < 2 && length( this.nextActs( e)) < 2; i++){
+		local l = b._rt_auto_sp( e);							//	(the plain choice, not one already foreseen)
+		if( !l || !length( l)) break;
+		s.fore .. l;
+	}
+	local t = this.nextText( e);
+	::RPGMain.showUI({ key = "info_top", time = 3500, text = "%S: %S" % (e.name, t) });
+	log( "Know the Mind: %S will use %S" % (e.name, t));
+};
+::TurnBattleRunner._rt_auto_sp <- ::TurnBattleRunner.chooseAutoCommands;
+::TurnBattleRunner.chooseAutoCommands <- function( pc){
+	if( !(pc instanceof ::RPGEnemy) || !pc.isCommandable() || !length( _sp( pc).fore)) return this._rt_auto_sp( pc);
+	local s = _sp( pc), l = s.fore[0], out = [];
+	s.fore = s.fore.slice( 1);
+	foreach( c in l){
+		local ds = c.dsts;
+		if( !ds.find( _alive)){									//	the one it had in mind is gone
+			local t = this.chooseRandomTarget( pc, c.skill.cmdtgt);
+			ds = t ? this.getCommandTargets( pc, t, c.skill.cmdtgt, false) : [];
+		}
+		if( length( ds)) out .. SkillCommand( pc, c.skill, ds);
+	}
+	if( !length( out)) return this._rt_auto_sp( pc);
+	log( "Know the Mind: %S does as foreseen (%S)" % (pc.name, out[0].skill.name));
+	return out;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Follow the Flame / Hochiu's Call of Heaven: a free Fire hit right after the caster's own action, every turn.
+local _flare = function( b, pc, all, own){
+	local sk = clone ::conf.skill[all ? "S342" : "S326"];
+	sk["name"] <- all ? "Call of Heaven" : "Follow the Flame";
+	sk["consume"] <- [0, 0];
+	sk["rt_free"] <- true;
+	sk["atkform"] <- all ? "src.MATK*1.0+40" : "src.MATK*1.0+30";
+	if( !all) sk["option"] <- [{ condid = "K191", efx_start = null, opttype = "opt_putcond", rate = 1.0, showmiss = false,
+		when = 0, whom = 0 }];
+	local foes = b.enemies.filter( @( e) _alive( e) && !(e in ::Rokugan.immune));
+	if( !length( foes)) return null;
+	local t = own && own.dsts && foes.indexOf( own.dsts[0]) >= 0 ? own.dsts[0] : foes[0];
+	return SkillCommand( pc, sk, all ? foes : [t]);
+};
+::Rokugan._rt_inject_sp <- ::Rokugan.supportInject;
+::Rokugan.supportInject <- function( b){
+	this._rt_inject_sp( b);
+	if( _sp( b.members.find( @( m) m))["flared"] == b.turn) return;	//	("turn" is emitted once per fighter)
+	_sp( b.members.find( @( m) m)).flared <- b.turn;
+	foreach( pc in b.members){
+		if( !_alive( pc) || !pc.isCommandable()) continue;
+		foreach( id in ["K177", "K179"]){
+			if( !pc.hasCondition( id)) continue;
+			local at = -1;
+			foreach( i, c in b.cmdqueue) if( c.src == pc) at = i;
+			local x = _flare( b, pc, id == "K179", at >= 0 ? b.cmdqueue[at] : null);
+			if( x) b.cmdqueue = [ ...b.cmdqueue.slice( 0, at + 1), x, ...b.cmdqueue.slice( at + 1)];
+		}
+	}
+};
+
+//	Kami's Strength, once per battle: greyed out in the list once it is spent.
+::RPGPlayer._rt_useable_sp <- ::RPGPlayer.isSkillUseable;
+::RPGPlayer.isSkillUseable <- function( id){
+	if( id == "S382" && ::rpgstage && ::rpgstage["battle"] && ::Rokugan.usesLeft( this, ::conf.skill[id]) <= 0) return false;
+	return this._rt_useable_sp( id);
+};
+
+//	Tail of the Fire Dragon reaches from the second column.
+::Rokugan._rt_form_sp <- ::Rokugan.formationSkillAllowed;
+::Rokugan.formationSkillAllowed <- function( pc, sk){
+	if( sk && (pc instanceof ::RPGPlayer) && ::rpgstage && ::rpgstage["battle"] && pc.hasCondition( "K175")
+			&& sk == pc.getAttackSkill()) return true;
+	return this._rt_form_sp( pc, sk);
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Hurried Steps: after it is chosen the same character picks a spell too, and casts it right after.
+::TurnBattleRunner._rt_choose_sp <- ::TurnBattleRunner.chooseCommand;
+::TurnBattleRunner.chooseCommand <- function( pc){
+	for( ;;){
+		_sp( pc).hurry = null;
+		local first = this._rt_choose_sp( pc);
+		if( !first || first.skill["rt_spell"] != "hurry") return first;
+		local mp = first.skill.consume[1];
+		pc.setSkill( null);
+		pc.MP -= mp;											//	the second choice sees what will be left
+		local cmd = null, ex0 = null;
+		try{
+			for( ;;){
+				::RPGMain.showUI({ key = "info_top", time = 2500, text = "Hurried Steps: choose a spell" });
+				cmd = this._rt_choose_sp( pc);
+				if( !cmd || ::Rokugan.hurrySpell( pc, cmd.skill)) break;
+				playSound( "SE002");
+				pc.setSkill( null);
+			}
+		}catch( ex){ ex0 = ex; }
+		pc.MP += mp;
+		if( ex0) throw ex0;
+		if( !cmd){												//	backed out: choose again from the start
+			if( this.isauto || !pc.isCommandable()) return null;
+			continue;
+		}
+		::Rokugan.hurryWith( pc, cmd);
+		pc.setSkill( first.skill);
+		return first;
+	}
+};
+::Rokugan.hurrySpell <- function( pc, sk){
+	return sk && sk["rt_spell"] != "hurry" && !sk["rt_school"] && !sk["rt_guest"] && !sk["rt_hire"] && sk != pc.getAttackSkill()
+		&& !sk["rt_free"] && typeof( sk["consume"]) == SS_ARRAY && (_bits( sk) & MAGIC) && !!sk["addlist"];
+};
+::Rokugan.hurryWith <- function( pc, cmd){
+	local c = cmd.skill.consume;
+	if( (_bits( cmd.skill) & FIRE) && c[0] == 0){
+		local nsk = clone cmd.skill;
+		nsk["consume"] <- [0, int( c[1] * 0.75 + 0.5)];
+		cmd.skill = nsk;
+	}
+	_sp( pc).hurry = cmd;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Turn ends and starts
+::Rokugan.soulTick <- function( e){
+	local s = _sp( e).soul;
+	if( !s || !e.hasCondition( "K178")) return;
+	if( s.src.isDead()){ this.soulEnd( s.src); return; }
+	local k = [0.5, 1.0, 2.0, 4.0][Math.min( s.n, 3)], n = _scorch( s.src, e, k, FIRE);
+	s.n++;
+	log( "Burn the Soul: %S takes %d (x%.1f)" % (e.name, n, k));
+	if( n <= 0) return;
+	::rpgstage.battle.getChara3D( e).manuaction.act( @(){
+		efx( "FX422");
+		wait( EFX);
+		popdamage( n, 0xff9040ff);
+		e.addPoint( "HP", -n);									//	(the round's own death check follows)
+	});
+};
+::RPGSystem.option .. {
+	category = -1,				//	not addable in the editor
+	key = "opt_rokugan_spells",
+	name = { "ja":"ロクガン呪文", "en":"Rokugan spells" },
+	icon = "",
+	order = 51,
+	desc = "",
+	action = @( opd, id, arg, self){ if( id == "postturn" && ::rpgstage["battle"]) ::Rokugan.soulTick( self); }
+};
+local spopd = { opttype = "opt_rokugan_spells", order = 51 };
+local _ebase = ::RPGEnemy.getBaseOptions;
+::RPGEnemy.getBaseOptions <- @(){
+	local o = [ ...(_ebase() || []) ];
+	o .. ::RPGOption( spopd);
+	return o;
+};
+::Rokugan._rt_preturn_sp <- ::Rokugan.onPreTurn;
+::Rokugan.onPreTurn <- function( chr){
+	this._rt_preturn_sp( chr);
+	local b = ::rpgstage["battle"];
+	if( b && (chr instanceof ::RPGEnemy) && length( _sp( chr).fore)) this.nextText( chr);		//	shown again while choosing
+	if( !b || !(chr instanceof ::RPGPlayer) || ("bondshown" in _sp( chr))) return;
+	_sp( chr).bondshown <- true;								//	each battle's first turn: show the bond again
+	foreach( m in b.members) if( m && m.etc["rt_bond"] == chr.dataid && !chr.hasCondition( "K171")) chr.putCondition( "K171");
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	On the map: Earth's Protection (heat and gale tiles), Strength of the Crow (Taint tiles)
+local _allHave = @( id) !::rpgstat.members.find( @( m) m && !m.isDead() && !m.hasCondition( id));
+::Rokugan._rt_heat_sp <- ::Rokugan.heatStep;
+::Rokugan.heatStep <- function( st){ if( !_allHave( "K187")) this._rt_heat_sp( st); };
+::Rokugan._rt_gale_sp <- ::Rokugan.galeStep;
+::Rokugan.galeStep <- function( st){ if( !_allHave( "K187")) this._rt_gale_sp( st); };
+::Rokugan._rt_taint_sp <- ::Rokugan.taintStep;
+::Rokugan.taintStep <- function( st){ if( !_allHave( "K188")) this._rt_taint_sp( st); };
+
+printf( "Rokugan spells loaded\n");

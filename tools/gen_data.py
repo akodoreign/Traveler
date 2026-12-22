@@ -1710,6 +1710,8 @@ def main():
                               for p_, v_, t_ in opts]})
         vb.update(extra)
         c[cid] = vb
+    import spell_effects                        # K169-K191: the spells that used to do nothing (RokuganSpells.sk)
+    spell_effects.add_conds(c)
     localise("cond", c)
     save("cond", c)
     import gen_status_icons                     # each effect's own icon (usericon atlas), not the stock fist / shield
@@ -2655,6 +2657,8 @@ def main():
     if "Return the Soul" in sp_ids:                                                # the revive: the engine's Raise
         k = s[sp_ids["Return the Soul"]]                                           # (S043: cures Down, % of max HP)
         k.update({"remconds": 1, "dmgform": 2, "atkform": "50", "flags": s["S043"].get("flags", k.get("flags"))})
+    import spell_effects                        # the spells that used to do nothing (RokuganSpells.sk)
+    spell_effects.patch_skills(s)
     # Hireables (tools/hirelings.py): one powered-up action each, called by a traveler ("Call"). Power follows the
     # area's expected level (hirelings.py lv), not the caller's. The skill also carries the roster for the plugin.
     def hire_skill(h, src, desc, **kw):

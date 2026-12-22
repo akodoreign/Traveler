@@ -26,6 +26,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 
+import spell_effects
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.normpath(os.path.join(HERE, "..", "_tools", "rpgcobo-tool", "project"))
 ICONDIR = os.path.join(PROJ, "resource", "icon")
@@ -577,6 +579,9 @@ KEEP_STOCK = {"K000", "K001", "K002", "K003", "K004", "K005", "K006", "K007", "K
 
 
 def spec_for(cid, c):
+    if cid in spell_effects.CONDS:          # the spell conditions share an existing icon
+        like = spell_effects.CONDS[cid][2]
+        return spec_for(like, json.load(open(CONDS, encoding="utf-8"))[like])
     fr = "kata" if c.get("rt_kata") else ("void" if cid in VOID_GIFTS else None)
     if cid in SPECIAL:
         s = SPECIAL[cid]

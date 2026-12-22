@@ -5015,8 +5015,8 @@ User's 2026-11-12 lists done (lead), pushed 514a03d, data regenerated 14:05 (spa
 - Lose-an-action conditions (rt_skip: Scandalized, Netted, Shocked, Everburning Rage): RokuganDurations.sk ends them
   after exactly one lost action, whether they land before or after the victim acts. Terror immunity = rt_fearless.
 - Test: tools/test_durations.py (all OK). Spells whose stated effects still aren't implemented at all: Wall of Fire,
-  Follow the Flame, Tail/Breath of the Fire Dragon, Wall of Air, Kami's Strength, Void Release/Suppression, Reversal of
-  Fortunes, Rise Water, Words of the Kami's deafen.
+  Breath of the Fire Dragon, Void Release/Suppression, Words of the Kami's deafen, the four Rise spells, Silent Waters
+  (the rest of the old list: 2026-12-21 below).
 - Status icons: tools/gen_status_icons.py -> resource/icon/usericon.bin/json (engine user atlas, U+E400..), 66 icons
   for 129 conditions (pictogram = effect, green/red badge = buff/debuff, gold frame = kata, violet = Void gift).
   gen_data re-applies them after saving cond.json. Stock poison/sleep/etc. tiles kept. Preview _art/preview/status_icons*.png
@@ -5488,6 +5488,20 @@ User's 2026-11-12 lists done (lead), pushed 514a03d, data regenerated 14:05 (spa
 - Every party member has jobs ["J000","J105"]: J105 "Strike First" (demo leftover) = K020 ATK Up +30% on turn 1 of every battle. Intended: the user says it is the free starting trait everyone gets (keep it).
 - 2026-11-23 chaser find (story_4_dragon): the Tortoise Island new-house arrival beat (M316 4,7, G768) had no gate, so the marker pulled Gendo to the Ferryman on M304 from the chapter start (ferry needs G727 + I179 token). gen_maps `BEAT_GATES` adds G727==true; RokuganMarkerData.sk line patched by hand. Also: the chaser treats the Ferryman (MK_EXITS M304->M492 at 22.5,7.5) as an exit box, not a talk. Rerun story_4_dragon after the run.
 - 2026-11-23 chaser (story_5_scorpion): stuck in Kudo (M351) east of the stream - the straight line from the Dreaming Carp door to the west exit strip centre (0.5,16) grazes the south edge of the bridge (x~38-41, z 9.3-13.3). Answered goto 41 11.3. Chaser idea for later: for a long exit strip aim at the strip point level with the road, and try the nearest bridge/road tile when blocked by water.
+
+## 2026-12-21: The spells that did nothing
+- 31 buff/debuff spells had no condition, option or plugin hook: they cost MP and changed nothing (seen in battle:
+  tools/test_dead_spells.py --probe). 26 now do what their text says. tools/spell_effects.py holds their conditions
+  (K169-K191, no K183) and skill fields; gen_data.py calls it, and run as a script it patches the built cond.json /
+  skill.json the same way (--check compares). Effects: plugin/rokugan/RokuganSpells.sk (skill field rt_spell; cond
+  fields rt_refuse = ids this condition keeps off, rt_cures = it also clears them when it lands).
+- Not built, they need new systems: Silent Waters (a stored spell), Rise Water / Flame / Air / Earth (summons).
+- Learned by a traveler (player.json): S307 S311 S313 (Haruki), S328 S329 S338 S343 (Michio, Haku), S349 S350 S351 S353
+  (Kasiko), S373 S381 (Sanro). Nobody can learn the others yet: they are only in rt_spells.json.
+- Auto battle doesn't cast them: RokuganAI.sk condValue only scores stat options, and these have none.
+- Heart of Mortality: the bond is saved in the caster's etc.rt_bond; clearConditions (an inn) sets rt_bondfree.
+  Prison of Earth picks spirits by words in the enemy's name (SPIRITS): the enemy table has no tribes.
+- Test: tools/test_dead_spells.py (three one-minute battles, every spell judged from the log).
 
 ## 2026-11-23 squirrels report, Claude fixes; map backdrops
 

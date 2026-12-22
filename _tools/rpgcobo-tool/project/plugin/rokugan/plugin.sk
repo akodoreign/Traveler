@@ -116,6 +116,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganUpdate.sk");		//	the title screen's Update / Verify (against GitHub)
 	runsk( srcdir .. "/RokuganBackdrop.sk");		//	painted panoramas behind the maps (bg type tex)
 	runsk( srcdir .. "/RokuganEnvironmentKit.sk");
+	runsk( srcdir .. "/RokuganSpells.sk");		//	the spells that used to do nothing (tools/spell_effects.py); wraps the hooks above
 	runsk( srcdir .. "/RokuganBot.sk");			//	test player for tools/playbot.py (only with -rtbot)
 	return true;
 }
