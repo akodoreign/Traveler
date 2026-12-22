@@ -1,0 +1,47 @@
+//
+//	Foe variants (user 2026-12-19: "diffrentiate higher level critters by changing their color or using a resize",
+//	"just using x,y,z scaling ... adds a ton more criters to the gallery"). Enemy data fields, written by
+//	tools/foe_looks.py:
+//	  rt_scale : [x, y, z]	body proportions, times the model's own scale
+//	  rt_hsv   : [h, s, v]	hue in degrees (-180..180), saturation and value in % (-100..100)
+//	Applied when the battle body is made, so Suki's tint (RokuganBattle tintBroken) saves and restores it.
+//	-rtnolook switches the variants off (before / after screenshots).
+//
+::Rokugan._rt_look_foe <- ::Rokugan.createNativeFoe;
+::Rokugan.createNativeFoe <- function( data){
+	local model = this._rt_look_foe( data);
+	local size = data["rt_scale"], hsv = data["rt_hsv"];
+	if( !model || (!size && !hsv) || ::arguments.indexOf( "-rtnolook") >= 0) return model;
+	try{
+		local body = model.nativeBody;
+		if( size){
+			local s = body.scale;
+			body.scale << Vector3D( s.x * size[0], s.y * size[1], s.z * size[2]);
+			body.matdirty = true;
+		}
+		if( hsv) foreach( m in model.getMaterials()){			//	one matrix per material: mult44 results are never shared
+			local cm = Matrix.fromHSV( Math.lerp( -Math.PI, Math.PI, hsv[0] / 360.0 + 0.5),
+				Math.lerp( 0.0, 2.0, hsv[1] / 200.0 + 0.5), Math.lerp( 0.0, 2.0, hsv[2] / 200.0 + 0.5));
+			m.colormat = m.colormat ? cm.mult44( m.colormat) : cm;
+		}
+		printf( "[RT] look %S LV%d\n", data["name"], data["LV"]);
+	}catch( ex){
+		printf( "[RT] look skipped for %S: %S\n", data["name"], ex);
+	}
+	return model;
+};
+
+//	Suki's grey tint on a recoloured foe: setHSV multiplies one shared matrix in place, so a body with several coloured
+//	materials would have each colour piled on the last. Give every material its own tint over its own saved colour.
+::Rokugan._rt_look_tint <- ::Rokugan.tintBroken;
+::Rokugan.tintBroken <- function( e, on){
+	this._rt_look_tint( e, on);
+	if( !on || !e.data["rt_hsv"]) return;
+	local battle = ::rpgstage["battle"], p3 = battle ? battle.getChara3D( e) : null;
+	local saved = p3 ? this.savedcm[p3] : null;
+	if( !saved) return;
+	foreach( i, m in p3.getMaterials()) if( saved[i]){
+		local cm = Matrix.fromHSV( 0.0, 0.25, 0.6);			//	(the same [0, -75, -40] as RokuganBattle)
+		m.colormat = cm.mult44( saved[i]);
+	}
+};

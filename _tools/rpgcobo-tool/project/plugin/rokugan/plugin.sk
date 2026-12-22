@@ -84,6 +84,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganQuestData.sk");	//	yellow/blue markers over fetch-quest and side-quest givers
 	runsk( srcdir .. "/RokuganQuestItems.sk");	//	key-item pickup/turn-in support and NPC quest markers
 	runsk( srcdir .. "/RokuganLook.sk");		//	equipment you can see (after RokuganField: wraps updateStageBody)
+	runsk( srcdir .. "/RokuganFoeLook.sk");	//	higher-level foes: size, build and colour (after RokuganLook: wraps createNativeFoe)
 	runsk( srcdir .. "/RokuganEscortTransports.sk");
 	runsk( srcdir .. "/RokuganCommonerDyes.sk");	//	townsfolk in A100: their region's everyday dyes (tools/gen_commoner_dyes.py; after RokuganLook)
 	runsk( srcdir .. "/RokuganBustGeneric.sk");	//	stand-in busts for speakers without one

@@ -398,6 +398,16 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 //	that share: it leaves the fight alive (escaped; counted back in for exp on victory, RokuganBattle) and fades into
 //	the dark. A blow that would kill one is stayed (1 HP, surrender) unless it is a signature killing strike: a full
 //	Iaijutsu Strike or Kiku's Battle-Joy. Killing one sets rpgvar G336, so the village is not spared.
+//
+//	Whoever yields goes down on their knees and stays there, like Chihaya's escorts at the cove (user 2026-12-21: "not
+//	just stand there leaning backwards": the dissolve froze them in the pose of the last hit). Bodies without the
+//	kneeling motion (creatures, naga) still dissolve into the dark.
+::Rokugan.yieldPose <- function( b, e){
+	local rp = b ? b.getChara3D( e) : null;
+	if( !rp) return;
+	if( ("yieldKneeling" in rp) && rp.yieldKneeling()) return;
+	rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015;
+};
 ::Rokugan.surrender <- function( b, e){
 	local st = this.state( e);
 	e.escaped = true;
@@ -409,8 +419,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		this.bark( "sticks", this.member( "Rensei"), "...Then put the sticks down.");
 	}
 	this.pop( e, "SURRENDERS", 0xffffc0ff);
-	local rp = b.getChara3D( e);
-	if( rp){ rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015; }			//	the dissolve: off into the dark
+	this.yieldPose( b, e);
 	log( "%S surrenders" % e.name);
 };
 ::Rokugan.KILLING_BLOWS <- ["Iaijutsu: Strike", "Battle-Joy"];
@@ -739,8 +748,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		if( !e || e == cap || e.escaped || e.isDead()) continue;
 		e.escaped = true;
 		this.state( e).surrendered <- true;
-		local rp = b.getChara3D( e);
-		if( rp){ rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015; }
+		this.yieldPose( b, e);
 		any = true;
 	}
 	if( any){
@@ -866,8 +874,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( !e || !this.masanoriDuel().blood) return;
 	e.escaped = true;
 	this.state( e).surrendered <- true;
-	local rp = b.getChara3D( e);
-	if( rp){ rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015; }
+	this.yieldPose( b, e);
 	log( "Masanori yields");
 };
 
@@ -880,8 +887,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		e.escaped = true;
 		this.state( e).surrendered <- true;
 		this.pop( e, "YIELDS", 0xffffc0ff);
-		local b = ::rpgstage["battle"], rp = b ? b.getChara3D( e) : null;
-		if( rp){ rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015; }
+		this.yieldPose( ::rpgstage["battle"], e);
 		log( "%S yields the duel" % e.name);
 		return true;
 	}
@@ -1319,12 +1325,11 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 };
 ::Rokugan.ushimoYield <- function( e, why){
 	if( e.escaped) return;
-	local b = ::rpgstage["battle"], rp = b ? b.getChara3D( e) : null;
 	e.escaped = true;
 	this.state( e).surrendered <- true;
 	this.pop( e, "SUBDUED", 0xffffc0ff);
 	this.bark( "sentence", this.member( "Gendo"), "That's not your sentence, Ushimo. Someone put it in your mouth.");
-	if( rp){ rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015; }
+	this.yieldPose( ::rpgstage["battle"], e);
 	::rpgvar["G749"] = true;
 	log( "Ushimo yields (%S)" % why);
 };
@@ -1333,6 +1338,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( d.kneel) return;
 	d.kneel = true;
 	if( !st.broken && st.res > 1) st.res = 1;							//	he drops his guard
+	this.yieldPose( ::rpgstage["battle"], e);
 	this.pop( e, "KNEELS", 0xffffc0ff);
 	this.bark( "rope", e, "Please. Finish it. I'm at the end of my rope.");
 	log( "Ushimo kneels (HP %d/%d)" % (e.HP, e.MAXHP));
@@ -2024,9 +2030,13 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 ::Rokugan.onAttack <- function( dmg){
 	this._rt_attack_surrender( dmg);
 	local e = dmg.dst;
-	if( !(e instanceof ::RPGEnemy) || !e.data["rt_surrender"] || e.escaped || e.isDead() || dmg.miss || dmg.heal) return;
+	//	true = these guerrillas; a number is that foe's own % (surrender, above). Without this check every foe that can
+	//	surrender did so here at 40%, the Orochi (10%) included, with the farmers' line.
+	if( !(e instanceof ::RPGEnemy) || e.data["rt_surrender"] != true || e.escaped || e.isDead() || dmg.miss || dmg.heal) return;
 	if( e.HP - dmg.cval.fix() > e.MAXHP * 2 / 5) return;
-	this.fade( e);
+	e.escaped = true;
+	this.state( e).surrendered <- true;								//	counted back in for exp, like every other surrender
+	this.yieldPose( ::rpgstage["battle"], e);
 	this.pop( e, "SURRENDERS", 0xffe080ff);
 	this.bark( "farmers", e, "We're farmers! He taught us to make the powder! We just want them to stop!");
 	log( "%S surrenders" % e.name);
@@ -3104,7 +3114,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
     this.state(e).surrendered <- true;
     b.cancelCommand(e);
     local actor = b.getChara3D(e);
-    if( actor) actor.yieldAtCove();
+    if( actor) actor.yieldKneeling();
     this.pop(e,"YIELDS",0xffffc0ff);
     sleep(430);
     log("%S kneels in surrender" % e.name);

@@ -5060,6 +5060,7 @@ def main():
         "It has no sense of humour at all.", atkx=1.3)
     e["E607"]["ai"][0]["actnum"] = [2, 2]
     e["E607"]["rt_surrender"] = 10
+    e["E607"]["rt_mercy"] = "(the great head sinks to the swell; the gold eyes do not blink) ...Enough. The water will remember you."
     e["E607"]["rt_killflag"] = "G1222"                                         # (not Crane Ch1's G336)
     base = e["E607"]["ai"][0]["cmds"][0]
     e["E607"]["ai"][0]["cmds"] = [dict(base, skillid=sk, rate=w) for sk, w in
@@ -5196,6 +5197,8 @@ def main():
     rebalance_random_foes(e)
     import journey_tiger
     journey_tiger.add_guardian(e)
+    import foe_looks                                    # higher-level clones look different (size, build, colour)
+    print("foe looks: %d clones" % foe_looks.apply(e))
     save("enemy", e)
     print("bestiary drops:", n_drops, "enemies")
 
