@@ -83,7 +83,7 @@ fs tex_pano
 		highp float half_view_y = abs( (invpmat * vec4( 0.0, 1.0, v_wvpp.z, 1.0)).y);
 		highp float pano_v = clamp( 0.5 - 0.495 * v_vd.y / max( half_view_y, 0.0001), 0.002, 0.998);
 		mediump vec4 pix = textureLod( coltex1, vec2( pano_u, pano_v), 0.0);
-		pix.xyz = toLinear( mix( pix.xyz, vec3( 0.80, 0.84, 0.88), 0.06)) * dirlit[2].y * dirlit[3].xyz;
+		pix.xyz = toLinear( mix( pix.xyz, vec3( 0.80, 0.84, 0.88), 0.06)) * 3.6 * dirlit[2].y * dirlit[3].xyz;	//	(2026-12-22: x 3.6; a painted day sky reached the screen at 40% of its brightness)
 		pix.w = 1.0;
 		FRAGOUT
 	}

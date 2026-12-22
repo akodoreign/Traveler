@@ -133,6 +133,7 @@ class RokuganEnvironmentKit {
         }
         foreach(row in def.placements){
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
+            castShade(obj);
             if(length(row)>6 && row[6]>0.0)
                 vegetation.append([obj,row[5],row[1],row[3],row[6]]);
             else if(row[0]=="wind_grass" || row[0]=="coast_flowers")
@@ -208,6 +209,17 @@ class RokuganEnvironmentKit {
         obj.rot.setHPB(yaw,0,0);
         stage.scn.addObject(obj);
         return obj;
+    }
+
+    //  (2026-12-22) Props cast shadows. Nothing in the kit did: with the block map hidden the sun's shadow map had no
+    //  caster to fit, and laid a long false shade over the ground of every arena and most maps (user: "battel arenas
+    //  should never be that dark"). Ground and water stay out of it: an open sheet only shades itself.
+    function castShade(obj) {
+        try{
+            foreach(f in obj.mesh.face)
+                if(f.m.visiblemask & SK_VISIBLE_OPAQUE) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+            obj.updateSortOffset();
+        }catch(ex){ printexception(ex); }
     }
 
     function rideSwell(obj,row) {
@@ -456,21 +468,30 @@ local EnvironmentKit = RokuganEnvironmentKit;
 };
 ::RPGStage.rtEnvironmentKit <- null;
 ::RPGStage._rt_environment_launch <- ::RPGStage.launch;
-::RPGStage.launch <- function(opt=null){
-    local out = this._rt_environment_launch(opt);
-    local def = this["mapid"] ? environmentMaps[this.mapid] : null;
-    if(!def && this["mapid"]){
+local environmentRow = function(mapid){
+    local def = environmentMaps[mapid];
+    if(!def){
         //  (2026-11-28) a map built for the story after the index was packed (the Council court M653): its row is
         //  its own file, rows/<map>.json, so adding it never rewrites the shared index other environment work owns.
-        if(!(this.mapid in environmentRows)){
-            local ref = ::getResource(environmentRoot .. "rows/" .. this.mapid .. ".json");
-            environmentRows[this.mapid] <- ref ? decodeJSON(ref.loadData()) : null;
+        if(!(mapid in environmentRows)){
+            local ref = ::getResource(environmentRoot .. "rows/" .. mapid .. ".json");
+            environmentRows[mapid] <- ref ? decodeJSON(ref.loadData()) : null;
         }
-        def = environmentRows[this.mapid];
+        def = environmentRows[mapid];
     }
     if(def && def["siege"] && ::rpgvar["G1644"]) def=def["siege"];
+    return def;
+};
+::RPGStage.launch <- function(opt=null){
+    //  (2026-12-22) the map starts in its own light. It used to start in the map's and change to the kit's a moment
+    //  later, and that second change left the whole scene black about one time in ten (M826, M841, M895, M425).
+    local def = this["mapid"] ? environmentRow(this.mapid) : null;
+    local st = def && def["renderPreset"] ? ::rpgstat.stagemap[this.mapid] : null;
+    if(st && st["statmap"]) st.statmap.rsetid <- def["renderPreset"];
+    local out = this._rt_environment_launch(opt);
+    def = this["mapid"] ? environmentRow(this.mapid) : null;
     rtEnvironmentKit = def && this["scn"] ? EnvironmentKit(this,def) : null;
-    if(rtEnvironmentKit && def["renderPreset"])
+    if(rtEnvironmentKit && def["renderPreset"] && this.view3d.renderer.env["id"] != def["renderPreset"])
         this.changeRenderSetting(def["renderPreset"]);
     return out;
 };

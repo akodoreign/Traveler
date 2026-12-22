@@ -103,7 +103,7 @@ def make(base, rid, name, spec):
     return r
 
 
-VIGNETTE = dict(strength=0.72, inner=0.48, topbottom=0.34, color=(18, 12, 10))
+VIGNETTE = dict(strength=0.30, inner=0.55, topbottom=0.08, color=(18, 12, 10))  # (2026-12-22: was .72/.34, it dimmed every fight's sky by two thirds)
 
 
 def make_vignette():
