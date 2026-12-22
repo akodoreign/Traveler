@@ -5015,8 +5015,8 @@ User's 2026-11-12 lists done (lead), pushed 514a03d, data regenerated 14:05 (spa
 - Lose-an-action conditions (rt_skip: Scandalized, Netted, Shocked, Everburning Rage): RokuganDurations.sk ends them
   after exactly one lost action, whether they land before or after the victim acts. Terror immunity = rt_fearless.
 - Test: tools/test_durations.py (all OK). Spells whose stated effects still aren't implemented at all: Wall of Fire,
-  Breath of the Fire Dragon, Void Release/Suppression, Words of the Kami's deafen, the four Rise spells, Silent Waters
-  (the rest of the old list: 2026-12-21 below).
+  Breath of the Fire Dragon, Void Release/Suppression, Words of the Kami's deafen (the rest of
+  the old list: 2026-12-21 below).
 - Status icons: tools/gen_status_icons.py -> resource/icon/usericon.bin/json (engine user atlas, U+E400..), 66 icons
   for 129 conditions (pictogram = effect, green/red badge = buff/debuff, gold frame = kata, violet = Void gift).
   gen_data re-applies them after saving cond.json. Stock poison/sleep/etc. tiles kept. Preview _art/preview/status_icons*.png
@@ -5491,17 +5491,19 @@ User's 2026-11-12 lists done (lead), pushed 514a03d, data regenerated 14:05 (spa
 
 ## 2026-12-21: The spells that did nothing
 - 31 buff/debuff spells had no condition, option or plugin hook: they cost MP and changed nothing (seen in battle:
-  tools/test_dead_spells.py --probe). 26 now do what their text says. tools/spell_effects.py holds their conditions
-  (K169-K191, no K183) and skill fields; gen_data.py calls it, and run as a script it patches the built cond.json /
+  tools/test_dead_spells.py --probe). They all work now. tools/spell_effects.py holds their conditions
+  (K169-K197, no K183) and skill fields; gen_data.py calls it, and run as a script it patches the built cond.json /
   skill.json the same way (--check compares). Effects: plugin/rokugan/RokuganSpells.sk (skill field rt_spell; cond
   fields rt_refuse = ids this condition keeps off, rt_cures = it also clears them when it lands).
-- Not built, they need new systems: Silent Waters (a stored spell), Rise Water / Flame / Air / Earth (summons).
+- Simple versions (user 2026-12-21: "if i don't answer tonight use recommended"): Silent Waters holds one Path to Inner
+  Peace for the first ally under a third of their HP (no menu to store another spell); Rise Water / Flame / Air / Earth
+  call a kami for 3 turns that acts through its caster (FREE table), one at a time, no summoned fighter.
 - Learned by a traveler (player.json): S307 S311 S313 (Haruki), S328 S329 S338 S343 (Michio, Haku), S349 S350 S351 S353
   (Kasiko), S373 S381 (Sanro). Nobody can learn the others yet: they are only in rt_spells.json.
 - Auto battle doesn't cast them: RokuganAI.sk condValue only scores stat options, and these have none.
 - Heart of Mortality: the bond is saved in the caster's etc.rt_bond; clearConditions (an inn) sets rt_bondfree.
   Prison of Earth picks spirits by words in the enemy's name (SPIRITS): the enemy table has no tribes.
-- Test: tools/test_dead_spells.py (three one-minute battles, every spell judged from the log).
+- Test: tools/test_dead_spells.py (four one-minute battles, every spell judged from the log).
 
 ## 2026-11-23 squirrels report, Claude fixes; map backdrops
 

@@ -1,4 +1,4 @@
-"""Rokugan spells that used to do nothing (no condition, no plugin hook): their conditions (K169-K191) and skill fields.
+"""Rokugan spells that used to do nothing (no condition, no plugin hook): their conditions (K169-K197) and skill fields.
 
 gen_data.py calls add_conds() / patch_skills() while it builds the tables, and this file run as a script writes the same
 result into the built data/cond.json and data/skill.json, so the two agree without a rebuild:
@@ -8,7 +8,7 @@ result into the built data/cond.json and data/skill.json, so the two agree witho
 
 The effects themselves are in project/plugin/rokugan/RokuganSpells.sk: it reads the skill field rt_spell and the
 conditions below. Durations: "for N turns" is rem_turn [N + 1, N + 1] (gen_data.py "Duration audit").
-Left out on purpose (they need a system the game doesn't have): Silent Waters, Rise Water / Flame / Air / Earth.
+Silent Waters and the four Rise spells are simple versions: no menu to store a spell, no summoned fighter.
 """
 import copy
 import json
@@ -60,6 +60,13 @@ CONDS = {
     "K191": ("Burning", 2, "K055", "On fire: loses a little HP each turn. 2 turns.",
              {"condtype": 1, "option": [{"LV": 1, "dmgtype": 1, "dmgval": 3.0, "efx": "FX098",
                                          "opttype": "opt_turndmg", "relative": True, "when": "postturn"}]}),
+    "K192": ("Silent Waters", BATTLE, "K136", "A Path to Inner Peace waits: it heals the first ally an enemy leaves "
+             "under a third of their HP.", {}),
+    "K193": ("Water Kami", 3, "K136", "A Water kami heals the party every turn. 3 turns.", {}),
+    "K194": ("Fire Kami", 3, "K168", "A Fire kami burns every enemy each turn. 3 turns.", {}),
+    "K195": ("Air Kami", 3, "K059", "An Air kami strikes an enemy every turn. 3 turns.", {}),
+    "K196": ("Earth Kami", 3, "K027", "An Earth kami strikes an enemy every turn. 3 turns.", {}),
+    "K197": ("Earth Kami's Shelter", 3, "K126", "Damage taken -25%. 3 turns.", {"rt_dmgtaken": 0.75}),
 }
 
 # skill: (condition it puts or None, extra fields). rt_spell: the plugin does the rest when it is cast.
@@ -75,6 +82,16 @@ SKILLS = {
              "inn."}),
     "S313": ("K172", {"desc": "Near to Ice (Water 3). 3 turns: clears Fear, ATK Down, DEF Down and Slowed from an "
              "ally and keeps them off."}),
+    "S315": ("K192", {"desc": "Silent Waters (Water 3). Holds a Path to Inner Peace ready: it heals the first ally an "
+             "enemy leaves under a third of their HP. Once per casting."}),
+    "S320": ("K193", {"rt_spell": "rise", "desc": "Rise, Water (Water 6). Calls a Water kami for 3 turns: it heals the "
+             "whole party every turn. One kami at a time."}),
+    "S345": ("K194", {"rt_spell": "rise", "desc": "Rise, Flame (Fire 6). Calls a Fire kami for 3 turns: it burns all "
+             "enemies every turn. One kami at a time."}),
+    "S360": ("K195", {"rt_spell": "rise", "desc": "Rise, Air (Air 6). Calls an Air kami for 3 turns: it strikes an enemy "
+             "every turn, and no arrow can reach the party. One kami at a time."}),
+    "S384": ("K196", {"rt_spell": "rise", "desc": "Rise, Earth (Earth 6). Calls an Earth kami for 3 turns: it strikes an "
+             "enemy every turn, and the party takes 25% less damage. One kami at a time."}),
     "S325": ("K173", {"desc": "Fires of Purity (Fire 1). 3 turns: whoever the ally hits, or is hit by, takes Fire "
              "damage."}),
     "S327": (None, {"rt_spell": "speed", "desc": "Speed of Flame (Fire 2). The ally acts first next turn."}),

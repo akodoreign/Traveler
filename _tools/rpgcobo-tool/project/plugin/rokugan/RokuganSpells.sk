@@ -1,6 +1,6 @@
 //	RokuganSpells.sk : the spells that used to do nothing (docs/rules/haruki-spells.md). Data side: tools/spell_effects.py
 //	(conditions K169-K191, skill field rt_spell). Loaded late, so its wrappers run around the other files' hooks.
-//	Not here, because they need systems the game doesn't have: Silent Waters, Rise Water / Flame / Air / Earth.
+//	Silent Waters and Rise Water / Flame / Air / Earth are simple versions: no stored-spell menu, no summoned fighter.
 
 local log( s){ printf( "[RT] %S\n", s); }
 local FIRE = 1 << 6, WATER = 1 << 7, AIR = 1 << 8, EARTH = 1 << 9, YUMI = 1 << 4;
@@ -276,6 +276,19 @@ local _move = function( c, from, to){
 	local n = to.conds.find( @( x) x && x.dataid == id);
 	if( n) n.turn = turn;										//	the time left goes along
 };
+//	Free actions, right after the caster's own, every turn a condition lasts: Follow the Flame, Hochiu's Call of Heaven,
+//	and the kami the four Rise spells call (no fighter of its own: it acts through its caster).
+//	condition: base (the skill whose looks it borrows), name, atkform, put (a condition the hit leaves)
+local FREE = {
+	K177 = { base = "S326", name = "Follow the Flame", atkform = "src.MATK*1.0+30", put = "K191" },
+	K179 = { base = "S342", name = "Call of Heaven", atkform = "src.MATK*1.0+40" },
+	K193 = { base = "S392", name = "Water Kami", atkform = "src.MATK*0.5+40+dst.MAXHP*0.05" },
+	K194 = { base = "S342", name = "Fire Kami", atkform = "src.MATK*0.7+30", put = "K191" },
+	K195 = { base = "S347", name = "Air Kami", atkform = "src.MATK*1.3+30" },
+	K196 = { base = "S362", name = "Earth Kami", atkform = "src.MATK*1.3+30" },
+};
+local KAMI = ["K193", "K194", "K195", "K196"];
+
 local CAST = {
 	sympathy = function( pc, d, cmd){
 		if( d == pc){ this.pop( pc, "NOTHING TO SHARE", 0xc0c0c0ff); return; }
@@ -336,6 +349,14 @@ local CAST = {
 		_sp( d).will = Math.clamp( w, 25.0, 90.0);
 		log( "Sanctuary: %S needs a test of will (%d%%)" % (d.name, int( _sp( d).will)));
 	}
+	rise = function( pc, d, cmd){								//	one kami at a time; Air and Earth also shelter the party
+		local mine = cmd.skill["option"][0].condid, aura = { K195 = "K184", K196 = "K197" }[mine];
+		local gone = KAMI.filter( @( k) k != mine), names = gone.map( @( k) FREE[k].name), b = ::rpgstage.battle;
+		foreach( k in gone) _drop( pc, k);
+		b.cmdqueue = b.cmdqueue.filter( @( c) !(c.src == pc && c.skill && c.skill["rt_free"] && names.indexOf( c.skill.name) >= 0));
+		if( aura) foreach( m in ::rpgstage.battle.members) if( _alive( m) && m.canPutCondition( aura)) m.putCondition( aura);
+		log( "Rise: %S calls %S" % (pc.name, ::conf.cond[mine].name));
+	}
 	fray = function( pc, d, cmd){ if( !pc.hasCondition( "K190")) pc.putCondition( "K190"); }
 };
 ::Rokugan._rt_post_sp <- ::Rokugan.onPostCommand;
@@ -344,6 +365,7 @@ local CAST = {
 	local src = cmd.src, sk = cmd.skill, b = ::rpgstage["battle"];
 	if( !b || !sk) return;
 	foreach( m in b.members) if( m && _sp( m).walked == cmd){ _sp( m).walked = null; _drop( m, "K176"); }
+	if( src instanceof ::RPGEnemy) this.silentWaters( b);
 	if( !(src instanceof ::RPGPlayer) || src.isDead()) return;
 	if( _offensive( sk) && cmd.dsts && (cmd.dsts[0] instanceof ::RPGEnemy)){
 		_drop( src, "K182");
@@ -361,6 +383,24 @@ local CAST = {
 		this.soulEnd( src);
 	}
 	if( id && (id in CAST)) foreach( d in cmd.dsts || []) if( d && !d.isDead()) CAST[id].call( this, src, d, cmd);
+};
+
+//	Silent Waters: a Path to Inner Peace held back until an enemy leaves someone under a third of their HP; it goes off
+//	right then, before the next action.
+::Rokugan.silentWaters <- function( b){
+	local pc = b.members.find( @( m) _alive( m) && m.hasCondition( "K192") && m.isCommandable());
+	if( !pc) return;
+	local low = null;
+	foreach( m in b.members) if( _alive( m) && m.HP > 0 && m.HP * 3 < m.MAXHP
+			&& (!low || float( m.HP) / m.MAXHP < float( low.HP) / low.MAXHP)) low = m;
+	if( !low) return;
+	_drop( pc, "K192");
+	local sk = clone ::conf.skill["S300"];
+	sk["consume"] <- [0, 0];
+	sk["rt_free"] <- true;
+	b.cmdqueue = [SkillCommand( pc, sk, [low]), ...b.cmdqueue];
+	this.pop( pc, "SILENT WATERS", 0xa0d0ffff);
+	log( "Silent Waters: %S's stored spell answers for %S (HP %d/%d)" % (pc.name, low.name, low.HP, low.MAXHP));
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -409,19 +449,23 @@ local CAST = {
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-//	Follow the Flame / Hochiu's Call of Heaven: a free Fire hit right after the caster's own action, every turn.
-local _flare = function( b, pc, all, own){
-	local sk = clone ::conf.skill[all ? "S342" : "S326"];
-	sk["name"] <- all ? "Call of Heaven" : "Follow the Flame";
+//	The free action itself (FREE, above).
+local _free = function( b, pc, f, own){
+	local sk = clone ::conf.skill[f.base];
+	sk["name"] <- f.name;
 	sk["consume"] <- [0, 0];
 	sk["rt_free"] <- true;
-	sk["atkform"] <- all ? "src.MATK*1.0+40" : "src.MATK*1.0+30";
-	if( !all) sk["option"] <- [{ condid = "K191", efx_start = null, opttype = "opt_putcond", rate = 1.0, showmiss = false,
-		when = 0, whom = 0 }];
+	sk["atkform"] <- f.atkform;
+	sk["option"] <- f["put"] ? [{ condid = f.put, efx_start = null, opttype = "opt_putcond", rate = 1.0, showmiss = false,
+		when = 0, whom = 0 }] : [];
+	if( sk["skilltype"] == "heal"){							//	a healer rests while nobody is hurt
+		local hurt = b.members.filter( @( m) _alive( m) && m.HP < m.MAXHP);
+		return length( hurt) ? SkillCommand( pc, sk, b.members.filter( _alive)) : null;
+	}
 	local foes = b.enemies.filter( @( e) _alive( e) && !(e in ::Rokugan.immune));
 	if( !length( foes)) return null;
 	local t = own && own.dsts && foes.indexOf( own.dsts[0]) >= 0 ? own.dsts[0] : foes[0];
-	return SkillCommand( pc, sk, all ? foes : [t]);
+	return SkillCommand( pc, sk, sk.cmdtgt == 7 ? foes : [t]);
 };
 ::Rokugan._rt_inject_sp <- ::Rokugan.supportInject;
 ::Rokugan.supportInject <- function( b){
@@ -430,11 +474,11 @@ local _flare = function( b, pc, all, own){
 	_sp( b.members.find( @( m) m)).flared <- b.turn;
 	foreach( pc in b.members){
 		if( !_alive( pc) || !pc.isCommandable()) continue;
-		foreach( id in ["K177", "K179"]){
+		foreach( id in ["K177", "K179", ...KAMI]){
 			if( !pc.hasCondition( id)) continue;
 			local at = -1;
 			foreach( i, c in b.cmdqueue) if( c.src == pc) at = i;
-			local x = _flare( b, pc, id == "K179", at >= 0 ? b.cmdqueue[at] : null);
+			local x = _free( b, pc, FREE[id], at >= 0 ? b.cmdqueue[at] : null);
 			if( x) b.cmdqueue = [ ...b.cmdqueue.slice( 0, at + 1), x, ...b.cmdqueue.slice( at + 1)];
 		}
 	}
