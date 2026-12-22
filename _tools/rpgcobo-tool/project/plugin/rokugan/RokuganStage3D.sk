@@ -1,0 +1,292 @@
+//	RokuganStage3D.sk : the shared 3D stage of the mini-games (user 2026-12-22: "there are mini games that are very flat 2d
+//	and simple, 3d quality them up ... and upgrade their play"). A game builds its own bright set far away from the map,
+//	with real characters, horses and props, its own camera, and the HUD on top; close() puts everything back.
+//	- class RTStage3D extends RTMini: open( cfg) / add / prop / person / steed / view / project / ray / burst / play.
+//	- ::Rokugan.createNativeSteed( coat) (RokuganNativeChara.sk): a riding horse, "bay" | "gold" | "dun".
+//	Models: tools/build_mini3d.py, tools/blender/mini_horse.py. Moves: tools/blender/mini_moves.py -> native_chara/mini.mot.
+local log( s){ printf( "[RT] %S\n", s); }
+local fabs = @( v) v < 0 ? -v : v;
+local frand = @( a, b) ::rnd.nextf( a, b);
+local PI = 3.14159265;
+local ENV = "/resource/native_environment/";
+local BANK = "/resource/native_chara/mini.mot";
+
+//	(frame ranges printed by mini_moves.py)
+::Rokugan.MINI3D_CLIPS <- {
+	ride_stand = [0, 59, true], ride_canter = [60, 77, true], ride_gallop = [78, 91, true], ride_whip = [92, 106, false],
+	ride_ready = [107, 120, true], ride_aim = [121, 134, true], ride_loose = [135, 149, false], ride_cheer = [150, 167, true],
+	ride_jump = [168, 198, false], ride_rear = [199, 247, false], yumi_ready = [248, 287, true], yumi_draw = [288, 300, false],
+	yumi_aim = [301, 340, true], yumi_loose = [341, 357, false], sit_table = [358, 417, true], place_stone = [418, 444, false],
+	brush = [445, 471, false], ponder = [472, 521, true], touch = [522, 548, false] };
+local MOT = { m = null };
+::Rokugan.mini3dMotion <- function(){				//	RokuganNativeChara.sk anime2
+	if( !MOT.m){
+		local r = ::getResource( BANK);
+		if( r) MOT.m = ::getMotionData( r);
+	}
+	return MOT.m;
+};
+//	Play a clip on a character or a steed from its first frame; the old one fades out.
+::Rokugan.mini3dPlay <- function( a, id, spd = 1.0, fade = 0.08){
+	if( !a || !("animemap" in a)) return null;
+	if( id in ::Rokugan.MINI3D_CLIPS && !(id in a.animemap)){
+		local c = ::Rokugan.MINI3D_CLIPS[id];
+		a.animemap[id] <- { st = c[0], en = c[1], spd = 30.0, loop = c[2], replay = true };
+	}
+	try{
+		local layers = a.animlayers.layers, prev = layers[0];
+		if( prev) prev.locked = 0;
+		local al = a.anime2( { id = id, spd = spd });
+		if( !al) return null;
+		al.locked = 1;
+		if( prev && prev != al && prev.weight > 0.0){
+			prev.wfunc = SK3DObject._fadeoutfunc( fade);
+			layers[1] = prev;
+		}
+		return al;
+	}catch( ex){ printexception( ex); }
+	return null;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	The camera: a focus point, a distance, a pitch (degrees, + looks down) and a yaw (radians), each easing to its goal
+class RTStageCam extends ::RPGCamerawork
+{
+	foc = null; focTo = null; fd = 7.0; fdTo = 7.0; pit = 10.0; pitTo = 10.0; yaw = 0.0; yawTo = 0.0; ease = 0.004; shake = 0.0; t = 0.0;
+	sway = 0.0;
+	constructor( cur){
+		data = {};
+		fovy = 36.0; znear = cur.znear; zfar = cur.zfar; zoom = 10.0;
+		foc = Vector3D( 0, 0, 0); focTo = Vector3D( 0, 0, 0);
+	}
+	function updateBody( stage, dt){
+		t += dt;
+		local k = 1.0 - Math.pow( 1.0 - ease, dt);
+		foc.x += (focTo.x - foc.x) * k; foc.y += (focTo.y - foc.y) * k; foc.z += (focTo.z - foc.z) * k;
+		fd += (fdTo - fd) * k; pit += (pitTo - pit) * k; yaw += (yawTo - yaw) * k;
+		apply();
+	}
+	function apply(){
+		local sx = 0.0, sy = 0.0;
+		if( shake > 0.0){
+			shake = Math.max( 0.0, shake - 16.0);
+			local s = 0.07 * Math.min( 1.0, shake / 300.0);
+			sx = Math.sin( t * 0.091) * s; sy = Math.cos( t * 0.113) * s;
+		}
+		to( Vector3D( foc.x + sx, foc.y + sy, foc.z));
+		hpb( yaw + Math.sin( t * 0.0005) * sway, pit * Math.DTOR, 0.0);
+		zoom = focaldistToZoom( fd);
+	}
+	function recover( stage){ apply(); }
+}
+::RTStageCam <- RTStageCam;
+
+///////////////////////////////////////////////////////////////////////////////
+class RTStage3D extends ::RTMini
+{
+	stg = null; cam = null; mine = null; hidden = null; oldHelp = null; helped = false; staged = false; rp = null; o0 = null;
+	bits = null; pops = null; actors = null; bwWas = false; timers = null; lit = false; rsWas = null;
+
+	constructor( r, name){
+		super( r, 0x00000000);
+		game = name;
+		mine = []; hidden = []; bits = []; pops = []; actors = []; timers = [];
+	}
+	//	the empty stage, far off to the side of the map
+	function open(){
+		stg = ::rpgstage;
+		rp = stg ? stg["player3d"] : null;
+		if( !rp || stg["battle"]) throw game .. ": no field stage";
+		if( !::getResource( BANK) || !::getResource( ENV + "mini_range.pm")) throw game .. ": the 3D set is missing";
+		o0 = Vector3D( rp.pos.x + 700.0, rp.pos.y, rp.pos.z);
+		hide( rp);
+		try{ foreach( o in ::Rokugan.pfol.objs) hide( o); }catch( ex){}
+		foreach( e in stg.events) try{ hide( e["rp3d"]); }catch( ex){}
+		try{ if( stg.bw3d) hide( stg.bw3d); }catch( ex){}
+		try{ oldHelp = ::RPGMain.buttonhelp( null); helped = true; }catch( ex){ printexception( ex); }
+		cam = ::RTStageCam( stg.camwork);
+		stg.camfade = null;
+		stg.camwork = cam;
+		staged = true;
+		try{													//	clear sun: no lens blur, no dark corners
+			stg.changeRenderSetting( "rt_mini_bright"); lit = true;
+			hide( stg.view.findChild( "rt_vignette"));
+		}catch( ex){ printexception( ex); }
+	}
+	function hide( o){ if( o && o["visible"]){ o.setVisible( false); hidden.append( o); } }
+	function at( o, x, y, z){ o.pos( o0.x + x, o0.y + y, o0.z + z); o.matdirty = true; return o; }
+	function add( node, x = 0.0, y = 0.0, z = 0.0){
+		at( node, x, y, z);
+		stg.scn.addObject( node);
+		mine.append( node);
+		return node;
+	}
+	function prop( name, x = 0.0, y = 0.0, z = 0.0, h = 0.0, s = 1.0){
+		local r = ::getResource( ENV + name + ".pm");
+		if( !r) throw game .. ": no model " .. name;
+		local n = SK3DObject( r);
+		if( h != 0.0) n.rot.setHPB( h, 0.0, 0.0);
+		if( s != 1.0) n.scale << Vector3D( s, s, s);
+		return add( n, x, y, z);
+	}
+	function tryProp( name, x, y, z, h = 0.0, s = 1.0){		//	(set dressing that may be missing)
+		try{ return prop( name, x, y, z, h, s); }catch( ex){}
+		return null;
+	}
+	//	the hero as they are dressed now (or a named traveler), unarmed unless a weapon part is asked for
+	function hero( pid = null, weapon = null){
+		local p = pid && ::rpgstat ? ::rpgstat.playermap[pid] : null;
+		if( !p) p = rp["rpgobj"];
+		if( !p) p = ::rpgstat.playermap["P100"];
+		local a = ::Rokugan.createNativeChara( p.data, p);
+		if( !a) throw game .. ": no model for the hero";
+		a.rpgobj = p;
+		return arm( a, weapon);
+	}
+	function person( mdlid, weapon = null){
+		local a = ::Rokugan.createNativeChara( { mdlid = mdlid });
+		if( !a) throw game .. ": no model for " .. mdlid;
+		return arm( a, weapon);
+	}
+	function arm( a, weapon){
+		try{ if( a["nativeWeapon"]) a.nativeWeapon.setVisible( false); }catch( ex){ printexception( ex); }
+		if( weapon) try{ a.addNativePart( "/resource/native_weapons/" .. weapon); }catch( ex){ printexception( ex); }
+		add( a);
+		actors.append( a);
+		return a;
+	}
+	function steed( coat){
+		local h = ::Rokugan.createNativeSteed( coat);
+		if( !h) throw game .. ": no horse " .. coat;
+		add( h);
+		return h;
+	}
+	function dirTo( dx, dz){ return ::aimdir( Vector3D( 0, 0, 0), Vector3D( dx, 0, dz)); }
+	function face( a, dx, dz){ a.dir = dirTo( dx, dz); a.matdirty = true; }
+	function play( a, id, spd = 1.0, fade = 0.08){ return ::Rokugan.mini3dPlay( a, id, spd, fade); }
+	function clipMs( id){ local c = ::Rokugan.MINI3D_CLIPS[id]; return (c[1] - c[0]) * 1000.0 / 30.0; }
+	function later( ms, fn){ timers.append( { t = ms, fn = fn }); }
+
+	//	the camera, in stage units
+	function view( x, y, z, d, p = 10.0, yw = 0.0, now = false){
+		cam.focTo( o0.x + x, o0.y + y, o0.z + z); cam.fdTo = d; cam.pitTo = p; cam.yawTo = yw;
+		if( now){
+			cam.foc( cam.focTo.x, cam.focTo.y, cam.focTo.z); cam.fd = d; cam.pit = p; cam.yaw = yw;
+			cam.apply(); stg.updateCamerawork( 1);
+		}
+	}
+	function basis(){
+		local h = Vector3D( cam.yaw, cam.pit * Math.DTOR, 0.0), f = Vector3D( 0, 0, 1).rotate( h);
+		return { f = f, r = Vector3D( 1, 0, 0).rotate( h), u = Vector3D( 0, 1, 0).rotate( h),
+			k = H * 0.5 / Math.tan( cam.fovy * 0.5 * Math.DTOR),
+			e = Vector3D( cam.foc.x - f.x * cam.fd - o0.x, cam.foc.y - f.y * cam.fd - o0.y, cam.foc.z - f.z * cam.fd - o0.z) };
+	}
+	//	a stage point on the screen: [x, y, depth]
+	function project( x, y, z, b = null){
+		if( !b) b = basis();
+		local dx = x - b.e.x, dy = y - b.e.y, dz = z - b.e.z, d = Math.max( 0.05, dx * b.f.x + dy * b.f.y + dz * b.f.z);
+		return [W * 0.5 + (dx * b.r.x + dy * b.r.y + dz * b.r.z) * b.k / d, H * 0.5 - (dx * b.u.x + dy * b.u.y + dz * b.u.z) * b.k / d, d];
+	}
+	//	the direction under a screen point (length 1 along the view axis)
+	function ray( sx, sy, b = null){
+		if( !b) b = basis();
+		local u = (sx - W * 0.5) / b.k, v = (H * 0.5 - sy) / b.k;
+		return Vector3D( b.f.x + b.r.x * u + b.u.x * v, b.f.y + b.r.y * u + b.u.y * v, b.f.z + b.r.z * u + b.u.z * v);
+	}
+
+	//	little pieces that fly apart
+	function burst( name, x, y, z, n = 8, v = 2.4, up = 2.6){
+		for( local i = 0; i < n; i++){
+			local b = null;
+			foreach( q in bits) if( !q.on && q.name == name){ b = q; break; }
+			if( !b){
+				if( length( bits) >= 60) return;
+				b = { name = name, o = prop( name), on = false, t = 0.0, x = 0.0, y = 0.0, z = 0.0, vx = 0.0, vy = 0.0, vz = 0.0, r = 0.0 };
+				bits.append( b);
+			}
+			b.on = true; b.t = frand( 650.0, 1050.0); b.x = x; b.y = y; b.z = z; b.r = frand( -9.0, 9.0);
+			b.vx = frand( -v, v); b.vz = frand( -v, v); b.vy = frand( up * 0.3, up);
+			b.o.setVisible( true); at( b.o, x, y, z);
+		}
+	}
+	//	points and shouts that rise from a stage point
+	function pop( x, y, z, s, col = 0xffe08aff, size = 30){
+		local q = project( x, y, z), l = null;
+		foreach( p in pops) if( p.t <= 0.0 && p.size == size){ l = p; break; }
+		if( !l){
+			if( length( pops) >= 10) return;
+			l = { v = label( 0, 0, 420, 44, size, col, 1), t = 0.0, x = 0.0, y = 0.0, size = size };
+			pops.append( l);
+		}
+		l.t = 950.0; l.x = q[0]; l.y = q[1];
+		l.v.setText( s); l.v.setColor( col); l.v.setVisible( true);
+		l.v.setRect( l.x - 210, l.y - 40, 420, 44);
+	}
+	function stageStep( dt){									//	(each game calls it first in step())
+		local s = dt / 1000.0;
+		foreach( b in bits){
+			if( !b.on) continue;
+			b.t -= dt; b.vy -= 7.5 * s; b.x += b.vx * s; b.y = Math.max( 0.13, b.y + b.vy * s); b.z += b.vz * s;
+			if( b.t <= 0.0){ b.on = false; b.o.setVisible( false); continue; }
+			b.o.rot.setHPB( b.r * b.t * 0.002, b.r * b.t * 0.001, b.r * b.t * 0.003);
+			at( b.o, b.x, b.y, b.z);
+		}
+		foreach( p in pops){
+			if( p.t <= 0.0) continue;
+			p.t -= dt;
+			p.v.setRect( p.x - 210, p.y - 40 - (950.0 - p.t) * 0.055, 420, 44);
+			if( p.t <= 0.0) p.v.setVisible( false);
+		}
+		if( length( timers)){
+			local due = [];
+			foreach( q in timers) q.t -= dt;
+			foreach( q in timers) if( q.t <= 0.0) due.append( q);
+			timers = timers.filter( @( q) q.t > 0.0);
+			foreach( q in due) q.fn();
+		}
+	}
+	function stageOut(){
+		if( !stg) return;
+		if( helped) try{ ::RPGMain.buttonhelp( oldHelp); }catch( ex){}
+		helped = false;
+		foreach( o in mine) try{ o.setVisible( false); o.kill(); }catch( ex){}
+		mine = []; bits = []; actors = []; timers = [];
+		foreach( o in hidden) try{ o.setVisible( true); }catch( ex){}
+		hidden = [];
+		if( lit) try{ stg.changeRenderSetting( rsWas || stg.map["rsetid"]); }catch( ex){ printexception( ex); }
+		lit = false;
+		if( staged) try{ stg.camfade = null; stg.resetCamerawork( { type = 1, target = 0 }); }catch( ex){ printexception( ex); }
+		staged = false; stg = null;
+	}
+	function close(){
+		stageOut();
+		super.close();
+	}
+}
+::RTStage3D <- RTStage3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	A rider and a horse that move as one
+class RTRider
+{
+	g = null; horse = null; man = null; x = 0.0; y = 0.0; z = 0.0; dx = 1.0; gait = ""; seat = 0.2705;
+	constructor( game, coat, who, way = 1.0){
+		g = game; dx = way;
+		horse = g.steed( coat); man = who;
+		g.face( horse, dx, 0.0); g.face( man, dx, 0.0);
+	}
+	function place( px, pz, py = 0.0){
+		x = px; y = py; z = pz;
+		g.at( horse, x, y, z); g.at( man, x, y + seat, z);
+	}
+	//	the horse's gait and what the rider does on it (both start on the same frame: they stay in step)
+	function go( h, r = null, spd = 1.0, fade = 0.12){
+		local id = h .. "/" .. r .. "/" .. int( spd * 10.0);
+		if( gait == id) return;
+		gait = id;
+		g.play( horse, h, spd, fade); g.play( man, r || "ride_" .. h, spd, fade);
+	}
+}
+::RTRider <- RTRider;
+
+printf( "Rokugan 3D mini-game stage loaded\n");

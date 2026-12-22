@@ -145,7 +145,7 @@ class RTSumaiCam extends ::RPGCamerawork
 class RTSumai extends ::RTMini
 {
 	cfg = null; kind = ""; stg = null; cam = null; camSaved = null; ring = null; foe = null; me = null; ref = null;
-	mine = null; hidden = null; arms = []; oldHelp = null; helped = false; home = null; homeDir = 0.0; crowd = null; props = null; c0 = null; gy = 0.0; staged = false;
+	mine = null; hidden = null; arms = []; oldHelp = null; helped = false; home = null; homeDir = 0.0; crowd = null; props = null; c0 = null; gy = 0.0; hold = null; staged = false;
 	spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; tellT = 0.0; tellMax = 1.0; nextTell = 0.0; runN = 0; feetN = 0; story = 0.0; storyT = 0.0;
 	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; midT = 0.0; edgeT = 0.0;
 	lastLine = null; fromX = 0.0; stag = 0.0; elapsed = 0.0; aiT = 0.0; bouncing = 0.0; jump = null;
@@ -237,6 +237,9 @@ class RTSumai extends ::RTMini
 		camSaved = stg.camwork;
 		cam = ::RTSumaiCam( stg.camwork);
 		cam.foc0 = c0;
+		hold = { updateAction = @( dt) null };						//	(user 2026-12-22: "shizu 's feet were through the botom of
+		me.manuaction = hold;											//	the stage": the ring is only drawn, so the map's gravity
+																		//	pulled the player through it; a manual action stops that)
 		cam.head0 = ::aimdir( c0, Vector3D( c0.x, c0.y, c0.z - 10.0)) + PI;
 		stg.camfade = null;
 		stg.camwork = cam;
@@ -271,6 +274,8 @@ class RTSumai extends ::RTMini
 		mine = [];
 		foreach( o in hidden) try{ o.setVisible( true); }catch( ex){}
 		hidden = [];
+		if( me && hold && me.manuaction == hold) me.manuaction = null;
+		hold = null;
 		if( me && home) try{
 			local al = me.animlayers.layers[0];
 			if( al) al.locked = 0;
@@ -289,30 +294,30 @@ class RTSumai extends ::RTMini
 	//	the screen
 	function buildHud(){
 		local bw = 560.0, bx = (W - bw) / 2;
-		rect( bx - 4, 26, bw + 8, 26, 0x0b0a12e0);
-		gBarM = rect( bx, 30, bw / 2, 18, 0xe8b23aff);
-		gBarF = rect( bx + bw / 2, 30, bw / 2, 18, 0xc23a34ff);
-		gBar = rect( bx + bw / 2 - 3, 22, 6, 34, 0xffffffff);
-		gNameL = label( bx - 330, 22, 316, 34, 24, 0xffe08aff, 2); gNameL.setText( "Akodo Shizue");
-		gNameR = label( bx + bw + 14, 22, 340, 34, 24, 0xff9a8aff, 0); gNameR.setText( cfg.name);
-		gHypeBg = rect( bx + 120, 62, bw - 240, 12, 0x0b0a12e0);
-		gHype = rect( bx + 122, 64, 1, 8, 0x52c8f0ff);
+		plate( bx - 356, 14, 340, 50); plate( bx + bw + 16, 14, 340, 50); art( "track", bx - 5, 25, bw + 10, 28);
+		gBarM = art( "fill", bx, 30, bw / 2, 18);
+		gBarF = art( "fillw", bx + bw / 2, 30, bw / 2, 18, 0xe2453cff);
+		gBar = art( "gem", bx + bw / 2 - 20, 19, 40, 40, 0xffffffff);
+		gNameL = label( bx - 356, 22, 340, 34, 24, 0xffe08aff, 1); gNameL.setText( "Akodo Shizue");
+		gNameR = label( bx + bw + 16, 22, 340, 34, 24, 0xffa898ff, 1); gNameR.setText( cfg.name);
+		gHypeBg = art( "track", bx + 118, 62, bw - 236, 13);
+		gHype = art( "fillw", bx + 122, 64, 1, 9, 0x52c8f0ff);
 		gHypeL = label( bx, 76, bw, 26, 17, 0xf4f0e6ff, 1);
-		gTellBg = [rect( W / 2 - 150, 118, 300, 132, 0x0b0a12d8), rect( W / 2 - 150, 118, 300, 3, 0xffe08aff)];
+		gTellBg = [plate( W / 2 - 150, 118, 300, 132)];
 		gArrow = [];
 		for( local i = 0; i < 6; i++) gArrow.append( rect( 0, 0, 1, 1, 0xffffffff));
 		gTellW = label( W / 2 - 60, 132, 200, 40, 26, 0xffffffff, 1);
 		gTellD = label( W / 2 - 60, 172, 200, 34, 21, 0xf4e2b0ff, 1);
-		gTime = rect( W / 2 - 140, 236, 280, 7, 0xffe08aff);
+		gTime = art( "fill", W / 2 - 140, 236, 280, 7);
 		gBig = label( 0, H * 0.33, W, 90, 64, 0xffe08aff, 1);
 		gBig2 = label( 0, H * 0.33 + 74, W, 40, 27, 0xffffffff, 1);
-		gTalkBg = [rect( W / 2 - 480, H - 116, 960, 64, 0x0b0a12d8), rect( W / 2 - 480, H - 116, 6, 64, 0xe8b23aff)];
+		gTalkBg = [plate( W / 2 - 480, H - 118, 960, 64)];
 		gTalkN = label( W / 2 - 462, H - 112, 300, 24, 17, 0xe8b23aff, 0);
 		gTalk = label( W / 2 - 462, H - 90, 930, 34, 23, 0xffffffff, 0);
-		gHint = label( 0, H - 46, W, 30, 18, 0xf4f0e6ff, 1);
+		gHint = label( 0, H - 44, W, 30, 18, 0xffffffff, 1);
 		gSeq = [];
 		for( local i = 0; i < 4; i++){
-			local bg = rect( W / 2 - 190 + i * 98, 132, 86, 86, 0x0b0a12e0), rs = [];
+			local bg = plate( W / 2 - 190 + i * 98, 132, 86, 86), rs = [];
 			for( local j = 0; j < 6; j++) rs.append( rect( 0, 0, 1, 1, 0xffffffff));
 			gSeq.append( { bg = bg, rs = rs });
 		}
@@ -335,7 +340,7 @@ class RTSumai extends ::RTMini
 			s.bg.setVisible( on);
 			foreach( v in s.rs) v.setVisible( false);
 			if( !on) continue;
-			s.bg.setColor( i < finI ? 0x2f7a3ae8 : i == finI ? 0x5a4a18f0 : 0x0b0a12e0);
+			s.bg.setColor( i < finI ? 0x9cffa0ff : i == finI ? 0xffffffff : 0xa8a8b8ff);
 			drawArrow( s.rs, finSeq[i], W / 2 - 190 + i * 98 + 11, 143, 1.0, i < finI ? 0xc8f0c8ff : ACOL[finSeq[i]]);
 		}
 	}
@@ -557,7 +562,7 @@ class RTSumai extends ::RTMini
 	function drawBars(){
 		local bw = 560.0, bx = (W - bw) / 2, m = Math.clamp( (spos + 1.0) / 2.0, 0.0, 1.0) * bw;
 		gBarM.setRect( bx, 30, Math.max( 1.0, m), 18); gBarF.setRect( bx + m, 30, Math.max( 1.0, bw - m), 18);
-		gBar.setRect( bx + m - 3, 22, 6, 34);
+		gBar.setRect( bx + m - 20, 19, 40, 40);
 		gHype.setRect( bx + 122, 64, Math.max( 1.0, (bw - 244) * hype / 100.0), 8);
 		gHype.setColor( hype >= 100.0 ? (int( skGetTime() / 120) % 2 ? 0xffffffff : 0xff6a4aff) : 0x52c8f0ff);
 		gHypeL.setText( hype >= 100.0 ? "The crowd is roaring!" : hype >= 50.0 ? "The crowd is warming up" : "The crowd");

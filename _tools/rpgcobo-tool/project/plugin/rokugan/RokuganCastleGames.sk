@@ -152,6 +152,7 @@ local CASES = [
 		3, "Jade is heavy. That stone was never jade."],
 ];
 
+::Rokugan.KITSUKI_CASES <- CASES;				//	(RokuganTable3D.sk lays the same cases on a real table)
 class RTKitsuki extends ::RTMini
 {
 	gOrder = null; gIdx = 0; gSel = 0; gRight = 0; gWrong = 0; gWho = null; gSays = null; gOpts = null; gMsg = null; gTop = null;
@@ -614,6 +615,7 @@ local goChoose = function( b, c, ko, moveNo, oppPassed, weak){
 	return best;
 };
 
+::Rokugan.GO_RULES <- { play = goPlay, score = goScore, choose = goChoose, group = goGroup };	//	(RokuganTable3D.sk)
 class RTGo extends ::RTMini
 {
 	gBoard = null; gKo = -1; gTurn = 1; gMoveNo = 0; gCur = 40; gLast = -1; gPassed = 0; gCapB = 0; gCapW = 0;

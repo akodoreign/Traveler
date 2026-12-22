@@ -1,0 +1,718 @@
+//	RokuganMini3D.sk : the archery contest, the horse race and the mounted archery in 3D (on RokuganStage3D.sk). Same
+//	stakes and return values as the flat versions they replace (RokuganMini.sk RTYumi / RTRace, RokuganCastleGames.sk
+//	RTYabusame stay in the game and step in if the 3D set can't be built):
+//	- yumi: hold to draw, release to loose. A full draw flies true, a quick one wobbles. Hits in a row are worth more.
+//	- race: left, right, left, right to gallop, and Fire jumps the straw hurdles. A well-timed jump gains ground.
+//	- yabusame: hold to draw as a board comes up (time slows), release when the ring closes on it.
+//	Test hooks as before: -rtmini "win" / "lose", -rtminishot NAME.
+import GamepadButtonCode;
+
+local log( s){ printf( "[RT] %S\n", s); }
+local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
+local fabs = @( v) v < 0 ? -v : v;
+local frand = @( a, b) ::rnd.nextf( a, b);
+local clamp = @( v, a, b) v < a ? a : (v > b ? b : v);
+local PI = 3.14159265;
+
+///////////////////////////////////////////////////////////////////////////////
+//	The Yumi contest at Kyuden Hida
+local YKIND = {
+	butt = { pts = 1, r = 0.74, model = "mini_butt", bit = "mini_bit_straw" },
+	goblin = { pts = 2, r = 0.62, model = "mini_goblin", bit = "mini_bit_straw" },
+	lantern = { pts = 2, r = 0.56, model = "mini_lantern", bit = "mini_bit_paper" },
+	crow = { pts = 3, r = 0.58, model = "mini_crow", bit = null } };
+local YODDS = [["butt", 34], ["goblin", 30], ["lantern", 20], ["crow", 16]];
+local DRAW_MS = 520.0;
+
+class RTYumi3D extends ::RTStage3D
+{
+	cx = 640.0; cy = 330.0; arrows = 24; timeleft = 45000.0; score = 0; goal = 16; cool = 0.0; spawnt = 0.0; streak = 0; bestStreak = 0;
+	pool = null; me = null; pose = ""; draw = 0.0; held = 0.0; shaft = null; flying = null; mlast = null; aiHold = 0.0; crowd = null; tt = 0.0;
+	cross = null; lscore = null; larrows = null; ltime = null; lhint = null; ltitle = null; lstreak = null; gbar = null;
+
+	constructor( r){
+		super( r, "yumi");
+		try{
+			open();
+			set();
+			hud();
+			buildPanel();
+			reset();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function set(){
+		prop( "mini_range"); prop( "mini_rail", 0.0, 0.1, 0.35);
+		foreach( q in [[-17.0, 9.0, 1.1], [-20.5, 17.0, 1.35], [17.5, 12.0, 1.2], [21.0, 21.0, 1.4], [-16.0, 26.0, 1.0], [16.8, 29.0, 1.1]])
+			tryProp( "castle_snow_pine", q[0], 0.05, q[1], q[0] * 0.3, q[2]);
+		foreach( x in [-8.4, 8.4]) tryProp( "court_brazier", x, 0.1, 0.6);
+		me = hero( "P100", "W104");
+		at( me, -0.85, 0.12, -0.55); face( me, 0.05, 1.0);
+		stance( "yumi_ready");
+		//	the court watches from both sides of the range
+		crowd = [];
+		foreach( i, q in [["EP541", -14.6, 7.0], ["EP574", -14.9, 8.3], ["EP462", -14.5, 9.6], ["EP549", 14.6, 7.6], ["EP463", 14.9, 8.9], ["EP340", 14.5, 10.2]]){
+			local a = null;
+			try{ a = person( q[0]); }catch( ex){}
+			if( !a) continue;
+			at( a, q[1], 0.12, q[2]); face( a, -q[1], 1.5);
+			crowd.append( { o = a, x = q[1], z = q[2], ph = i * 1.3, hop = 0.0 });
+		}
+		pool = [];
+		flying = [];
+		view( 0.0, 1.15, 6.0, 9.0, 8.0, 0.0, true);
+		cam.fovy = 40.0; cam.sway = 0.006;
+	}
+	function stance( id, spd = 1.0){ if( pose != id){ pose = id; play( me, id, spd); } }
+	function hud(){
+		cross = [art( "ring", 0, 0, 10, 10, 0xffe08aff), art( "dot", 0, 0, 20, 20, 0xff4a3aff)];
+		ribbon( "The Yumi Contest at Kyuden Hida");
+		chips( ["SCORE", "ARROWS", "TIME", "STREAK"], 12.0, 136.0);
+		keys( [["move", "aim"], ["fire", "hold to draw, let go to loose"]], W * 0.62, H - 58);
+		refreshHints();
+	}
+	function reset(){
+		arrows = 24; timeleft = 45000.0; score = 0; cool = 0.0; spawnt = 300.0; streak = 0; bestStreak = 0; draw = 0.0; held = 0.0; aiHold = 0.0;
+		cx = W / 2; cy = 330.0; aidown = {};
+		foreach( t in pool) off( t);
+		stance( "yumi_ready");
+		board(); aimAt();
+	}
+	function intro(){
+		state = "intro";
+		showPanel( true, "Yumi of the Winter Court", [
+			"Hold to draw the bow, release to loose. A full draw flies true.",
+			"Straw butts 1 (bullseye 2). Goblins and lanterns 2. Crows 3.",
+			"Three hits in a row: every hit after that is worth one more.",
+			"Score " .. goal .. " with 24 arrows in 45 seconds. No pressure."], ["Draw the bow"]);
+		shot( "intro");
+	}
+	function chosen( i){
+		if( state == "intro"){ state = "play"; st = 0.0; log( "yumi: round %d starts (%S)" % [round + 1, aiMode() || "player"]); return; }
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){
+			if( i == 0){ round++; reset(); intro(); }
+			else{ result = 2; done = true; }
+		}
+	}
+	function board(){
+		setChip( 0, score .. " / " .. goal, score >= goal ? 0x8ff08cff : 0xffffffff);
+		setChip( 1, arrows, arrows <= 4 ? 0xff9a7aff : 0xffffffff);
+		setChip( 3, streak >= 3 ? "x" .. streak .. "  +1" : "" .. streak, streak >= 3 ? 0xffb05aff : 0xffffffff);
+		setChip( 2, int( (timeleft + 999.0) / 1000.0), timeleft < 10000.0 ? 0xff7a6aff : 0xffffffff);
+	}
+	//	the reticle: a ring of beads that closes as the bow is drawn; the archer turns with it
+	function aimAt(){
+		local r = 52.0 - 30.0 * draw, full = draw >= 1.0;
+		cross[0].setRect( cx - r * 1.16, cy - r * 1.16, r * 2.32, r * 2.32); cross[0].setColor( full ? 0x9cff7aff : 0xffe08aff);
+		cross[1].setRect( cx - 9, cy - 9, 18, 18);
+		local d = ray( cx, cy);
+		me.dir = dirTo( d.x * 14.0 + 0.85, d.z * 14.0); me.matdirty = true;
+		cam.yawTo = (cx / W - 0.5) * 0.10; cam.pitTo = 8.0 + (cy / H - 0.5) * 3.0;
+	}
+
+	//	targets
+	function off( t){ t.on = false; foreach( o in t.o) o.setVisible( false); }
+	function spawn(){
+		local n = frand( 0.0, 100.0), kind = "butt", t = null;
+		foreach( o in YODDS){ if( n < o[1]){ kind = o[0]; break; } n -= o[1]; }
+		foreach( q in pool) if( !q.on && q.kind == kind){ t = q; break; }
+		if( !t){
+			t = { kind = kind, on = false, o = [prop( YKIND[kind].model)], x = 0.0, y = 0.0, z = 0.0, vx = 0.0, by = 0.0, age = 0.0, life = 0.0, fall = 0.0, spin = 0.0, doomed = false };
+			if( kind == "crow") foreach( w in ["mini_crow_wing_l", "mini_crow_wing_r"]) t.o.append( prop( w));
+			pool.append( t);
+		}
+		local side = frand( 0.0, 1.0) < 0.5 ? 1.0 : -1.0;
+		t.on = true; t.age = 0.0; t.fall = 0.0; t.spin = 0.0; t.doomed = false;
+		switch( kind){
+		case "butt": t.z = frand( 9.0, 19.0); t.x = frand( -5.5, 5.5); t.y = t.by = 1.28; t.vx = frand( 0.6, 1.7) * side; t.life = frand( 5200.0, 7200.0); break;
+		case "goblin": t.z = frand( 6.5, 15.0); t.x = frand( -0.42, 0.42) * (t.z + 2.0); t.by = 1.55; t.y = -1.2; t.vx = 0.0; t.life = frand( 2200.0, 3000.0); break;
+		case "lantern": t.z = frand( 9.0, 17.0); t.x = -side * (t.z * 0.62 + 3.0); t.by = t.y = frand( 3.0, 4.6); t.vx = frand( 1.3, 2.2) * side; t.life = 99999.0; break;
+		case "crow": t.z = frand( 8.0, 15.0); t.x = -side * (t.z * 0.62 + 3.0); t.by = t.y = frand( 2.6, 5.0); t.vx = frand( 3.4, 4.8) * side; t.life = 99999.0; break;
+		}
+		foreach( o in t.o) o.setVisible( true);
+		put( t);
+	}
+	function put( t){
+		local h = t.kind == "crow" ? (t.vx > 0.0 ? 0.0 : PI) : t.spin;
+		foreach( i, o in t.o){
+			local roll = 0.0;
+			if( t.kind == "crow" && i > 0) roll = Math.sin( t.age * 0.022) * 0.75 * (i == 1 ? 1.0 : -1.0) + (i == 1 ? 0.15 : -0.15);
+			o.rot.setHPB( h, t.kind == "crow" ? 0.0 : t.fall * 1.4, 0.0);
+			if( i > 0) o.rot.setHPB( h, roll, 0.0);
+			at( o, t.x, t.y, t.z);
+		}
+	}
+	function moveTargets( dt){
+		local s = dt / 1000.0, live = 0;
+		foreach( t in pool){
+			if( !t.on) continue;
+			t.age += dt;
+			if( t.fall > 0.0){									//	hit: over it goes
+				t.fall += s * 2.2; t.spin += s * 9.0;
+				t.y += (t.kind == "crow" ? 5.0 : -2.6 * t.fall) * s; t.z += s * 2.0; if( t.kind == "crow") t.x += t.vx * s * 1.6;
+				if( t.fall > 1.5) off( t); else put( t);
+				continue;
+			}
+			live++;
+			t.x += t.vx * s;
+			switch( t.kind){
+			case "butt": if( fabs( t.x) > 6.6 && t.x * t.vx > 0.0) t.vx = -t.vx; if( t.age > t.life - 400.0) t.y = t.by - 2.6 * (t.age - t.life + 400.0) / 400.0; break;
+			case "goblin": {
+				local up = Math.min( 1.0, t.age / 260.0), dn = clamp( (t.age - t.life + 260.0) / 260.0, 0.0, 1.0);
+				t.y = -1.2 + (t.by + 1.2) * (up - dn); t.spin = Math.sin( t.age * 0.006) * 0.35;
+				break;
+			}
+			case "lantern": t.y = t.by + Math.sin( t.age / 420.0) * 0.18; break;
+			case "crow": t.y = t.by + Math.sin( t.age / 260.0) * 0.28; break;
+			}
+			if( t.age > t.life || fabs( t.x) > t.z * 0.62 + 4.5){ if( !t.doomed) off( t); }
+			else put( t);
+		}
+		return live;
+	}
+	//	the target under a sight line: the nearest miss distance in metres at the target's depth
+	function under( b, d, grow = 0.0){
+		local best = null, bp = -1, bd = 0.0;
+		foreach( t in pool){
+			if( !t.on || t.fall > 0.0 || t.doomed || t.y < 0.2) continue;
+			local k = (t.z - b.e.z) / d.z, ex = b.e.x + d.x * k - t.x, ey = b.e.y + d.y * k - (t.kind == "goblin" ? t.y + 0.05 : t.y);
+			local m = Math.sqrt( ex * ex + ey * ey);
+			if( m <= YKIND[t.kind].r + grow && YKIND[t.kind].pts > bp){ best = t; bp = YKIND[t.kind].pts; bd = m; }
+		}
+		return best ? { t = best, m = bd } : null;
+	}
+	function loose(){
+		arrows--; cool = 300.0;
+		sfx( "SE204");
+		local w = (1.0 - draw) * 46.0, b = basis();
+		local sx = cx + frand( -w, w), sy = cy + frand( -w, w), d = ray( sx, sy, b), h = under( b, d);
+		if( h) h.t.doomed = true;
+		local a = null;
+		foreach( q in flying) if( !q.on){ a = q; break; }
+		if( !a){ a = { o = prop( "mini_arrow", 0.0, 0.0, 0.0, 0.0, 1.5), on = false, t = 0.0, T = 1.0, h = null, d = null, b = null }; flying.append( a); }
+		local far = h ? h.t.z : 24.0, k = (far - b.e.z) / d.z;
+		a.on = true; a.t = 0.0; a.h = h; a.T = Math.max( 90.0, far * 16.0);
+		a.b = Vector3D( -0.45, 1.62, 0.3); a.d = Vector3D( b.e.x + d.x * k, b.e.y + d.y * k, far);
+		a.o.setVisible( true);
+		stance( "yumi_loose"); later( 380.0, function(){ if( pose == "yumi_loose") stance( "yumi_ready"); }.bindenv( this));
+		draw = 0.0; held = 0.0;
+		board();
+	}
+	function fly( dt){
+		foreach( a in flying){
+			if( !a.on) continue;
+			a.t += dt;
+			local k = Math.min( 1.0, a.t / a.T);
+			if( a.h){ a.d.x = a.h.t.x; a.d.y = a.h.t.y; }
+			local dx = a.d.x - a.b.x, dy = a.d.y - a.b.y, dz = a.d.z - a.b.z;
+			a.o.rot.setHPB( dirTo( dx, dz) - dirTo( 0.0, 1.0), -Math.atan2( dy, dz), 0.0);
+			at( a.o, a.b.x + dx * k, a.b.y + dy * k + Math.sin( k * PI) * 0.12, a.b.z + dz * k);
+			if( k < 1.0) continue;
+			a.on = false; a.o.setVisible( false);
+			if( a.h) hitTarget( a.h);
+			else{
+				streak = 0; board();
+				pop( a.d.x, a.d.y, a.d.z, "miss", 0xe0e0e8ff, 24); sfx( "SE210");
+			}
+		}
+	}
+	function hitTarget( h){
+		local t = h.t, spec = YKIND[t.kind], pts = spec.pts, txt = "";
+		if( t.kind == "butt" && h.m <= 0.17){ pts++; txt = "Bullseye! "; }
+		streak++; bestStreak = Math.max( bestStreak, streak);
+		if( streak > 3) pts++;
+		local was = score;
+		score += pts;
+		t.fall = 0.01;
+		pop( t.x, t.y + 0.7, t.z, txt .. "+" .. pts, streak > 3 ? 0xffa04aff : 0xffe08aff, 34);
+		if( spec.bit) burst( spec.bit, t.x, t.y, t.z - 0.3, 9);
+		if( streak % 3 == 0 || txt != "") burst( "mini_bit_gold", t.x, t.y, t.z - 0.4, 7, 3.0, 3.6);
+		sfx( t.kind == "crow" ? "SE208" : "SE207");
+		if( streak == 3) foreach( c in crowd) c.hop = 1400.0;
+		if( score >= goal && was < goal){ foreach( c in crowd) c.hop = 2600.0; pop( 0.0, 3.4, 9.0, "The goal! Keep shooting for glory.", 0x8fe388ff, 34); }
+		board();
+	}
+	//	self-play: "win" swings to the most valuable reachable target, draws and looses; "lose" waits out the clock
+	function aiStep( dt){
+		local fire = "fire" in aidown;
+		aidown = {};
+		if( aiMode() != "win") return;
+		local tgt = null, bs = -99999.0, bp = null, b = basis();
+		foreach( t in pool){
+			if( !t.on || t.fall > 0.0 || t.doomed || t.y < 0.5) continue;
+			local p = project( t.x + t.vx * 0.05, t.y, t.z, b);
+			if( p[0] < 30.0 || p[0] > W - 30.0 || p[1] < 30.0) continue;
+			local s = YKIND[t.kind].pts * 300.0 - Math.sqrt( (p[0] - cx) * (p[0] - cx) + (p[1] - cy) * (p[1] - cy));
+			if( s > bs){ bs = s; tgt = t; bp = p; }
+		}
+		if( !tgt) return;
+		local dx = bp[0] - cx, dy = bp[1] - cy;
+		if( dx < -6) aidown.left <- true; else if( dx > 6) aidown.right <- true;
+		if( dy < -6) aidown.up <- true; else if( dy > 6) aidown.down <- true;
+		if( cool <= 0.0 && !(draw >= 1.0 && fabs( dx) < 12 && fabs( dy) < 12)) aidown.fire <- true;
+	}
+	function aim( dt){
+		local sp = 0.60 * dt * (1.0 - 0.35 * draw), mx = (prev.right ? 1 : 0) - (prev.left ? 1 : 0), my = (prev.down ? 1 : 0) - (prev.up ? 1 : 0);
+		if( mx && my) sp *= 0.7071;
+		local am = Math.sqrt( ax * ax + ay * ay);
+		if( am > 0.2){
+			local k = (Math.min( am, 1.0) - 0.2) / 0.8, s = sp * (0.25 + 1.15 * k * k) / am;
+			cx += ax * s; cy += ay * s;
+		}else{ cx += mx * sp; cy += my * sp; }
+		try{
+			local m = ::rootview.mouses[0], k = root.bnd.w / (::rootview.bnd.w * ::rootview.scale.x), p = [m.mousex * k, m.mousey * k];
+			if( mlast && (fabs( p[0] - mlast[0]) + fabs( p[1] - mlast[1]) > 1.5)){ cx = p[0]; cy = p[1]; }
+			mlast = p;
+		}catch( ex){}
+		cx = clamp( cx, 24.0, W - 24.0); cy = clamp( cy, 40.0, H - 130.0);
+	}
+	function step( dt){
+		stageStep( dt); tt += dt;
+		foreach( c in crowd){
+			c.hop = Math.max( 0.0, c.hop - dt);
+			at( c.o, c.x, 0.12 + (c.hop > 0.0 ? fabs( Math.sin( tt * 0.011 + c.ph)) * 0.22 : 0.0), c.z);
+		}
+		fly( dt);
+		local live = moveTargets( dt);
+		if( state != "play") return;
+		aiStep( dt);
+		if( shotname && st > 9000.0 && st - dt <= 9000.0) shot( "play");
+		if( shotname && st > 16000.0 && st - dt <= 16000.0) shot( "play2");
+		timeleft -= dt; cool -= dt; spawnt -= dt;
+		aim( dt);
+		if( prev.fire && cool <= 0.0 && arrows > 0){
+			if( held <= 0.0) stance( "yumi_draw", 0.8);
+			held += dt; draw = Math.min( 1.0, held / DRAW_MS);
+			if( draw >= 1.0) stance( "yumi_aim");
+			if( held > 2600.0){ local w = Math.min( 9.0, (held - 2600.0) * 0.006); cx += Math.sin( tt * 0.013) * w * 0.4; cy += Math.cos( tt * 0.017) * w * 0.4; }	//	(nobody holds a full draw for ever)
+		}else if( held > 0.0 && cool <= 0.0) loose();
+		aimAt();
+		if( spawnt <= 0.0 && live < 5){ spawn(); spawnt = frand( 600.0, 1050.0); }
+		if( int( (timeleft + 999.0) / 1000.0) != int( (timeleft + dt + 999.0) / 1000.0)) board();
+		if( timeleft <= 0.0 || (arrows <= 0 && cool <= -500.0)) finish();
+	}
+	function finish(){
+		timeleft = Math.max( 0.0, timeleft); board(); aidown = {}; draw = 0.0; held = 0.0;
+		log( "yumi: round %d over, score %d of %d (best streak %d)" % [round + 1, score, goal, bestStreak]);
+		stance( "yumi_ready");
+		if( score >= goal){
+			state = "won"; sfx( "SE018");
+			foreach( c in crowd) c.hop = 99999.0;
+			showPanel( true, "The court applauds!", ["Score " .. score .. ". The goal was " .. goal .. ". Best streak: " .. bestStreak .. ".",
+				score >= goal + 12 ? "Even the Crane judges stop whispering." : "A Crab who can shoot. They'll talk about it.", "", ""], ["Bow to the court"]);
+		}else{
+			state = "lost"; sfx( "SE012");
+			showPanel( true, "Not quite.", ["Score " .. score .. ". The goal is " .. goal .. ".",
+				"Yasuki Kurako waves another quiver over. \"Again, Hiruma-san?\"", "", "Try again?"], ["Yes", "No"]);
+		}
+		shot( state);
+	}
+}
+::RTYumi3D <- RTYumi3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	A straight course of 24 m pieces that follows the riders for ever
+local TILE = 24.0;
+class RTCourse
+{
+	g = null; parts = null; trees = null; way = 1.0;
+	constructor( game, model, n = 8){
+		g = game; parts = [];
+		for( local i = 0; i < n; i++) parts.append( g.prop( model));
+		trees = [];
+	}
+	function tree( name, z, every, s, off = 0.0){
+		for( local i = 0; i < 7; i++){
+			local o = g.tryProp( name, 0.0, 0.0, z, i * 1.7, s);
+			if( o) trees.append( { o = o, i = i, z = z, every = every, off = off });
+		}
+	}
+	function follow( x){
+		local n = length( parts), k = Math.floor( x / TILE) - n / 2;
+		foreach( i, p in parts) g.at( p, (k + i) * TILE, 0.0, 0.0);
+		foreach( t in trees){
+			local m = Math.floor( x / t.every) - 3;
+			g.at( t.o, (m + t.i) * t.every + t.off, 0.0, t.z);
+		}
+	}
+}
+::RTCourse <- RTCourse;
+
+//	Takeo's race: three laps of the yard against the Matsu rider
+local RLEN = 180.0, RLAP = 60.0, HURDLES = [27.0, 51.0, 78.0, 102.0, 129.0, 153.0], JUMP_MS = 1000.0;
+class RTRace3D extends ::RTStage3D
+{
+	me = 0.0; mv = 0.0; rd = 0.0; rv = 0.0; last = null; stumble = 0.0; taps = 0; stumbles = 0; jumps = 0; perfect = 0;
+	A = null; B = null; course = null; hz = null; count = 0.0; air = 0.0; rair = 0.0; aitap = 0.0; aiside = 0; frames = 0; msgt = 0.0; over = false; tt = 0.0; nextH = 0; nextR = 0; perfectAt = false;
+	llap = null; lmsg = null; keyL = null; keyR = null; keyJ = null; lkeyL = null; lkeyR = null; lkeyJ = null; barme = null; barrv = null; lme = null; lrv = null; tagme = null; tagrv = null; keyon = null;
+
+	constructor( r){
+		super( r, "race");
+		try{
+			open();
+			course = ::RTCourse( this, "mini_track_snow");
+			course.tree( "castle_snow_pine", 13.0, 17.0, 1.15);
+			course.tree( "castle_snow_pine", 20.0, 23.0, 1.5, 7.0);
+			A = ::RTRider( this, "bay", hero( "P100"));
+			B = ::RTRider( this, "gold", person( "EP854"));
+			hz = [];
+			foreach( x in HURDLES) foreach( z in [0.8, 3.95]) hz.append( { o = prop( "mini_hurdle", x, 0.03, z), x = x, z = z, hit = 0.0 });
+			prop( "mini_finish", RLEN);
+			hud();
+			buildPanel();
+			reset();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function hud(){
+		ribbon( "Three Laps of the Yard");
+		chips( ["LAP", "LEAD"], 12.0, 150.0);
+		art( "track", 160, H - 104, 960, 18);
+		for( local i = 1; i < 3; i++) rect( 160 + 960 * i / 3.0 - 1, H - 104, 2, 18, 0xffffffb0);
+		foreach( x in HURDLES) art( "gem", 160 + 960 * x / RLEN - 8, H - 103, 16, 16, 0xffb05aff);
+		art( "gem", 1104, H - 111, 32, 32, 0xffffffff);
+		barrv = art( "dot", 0, 0, 34, 34, 0xffb42aff); barme = art( "dot", 0, 0, 34, 34, 0x5ac8ffff);
+		keyL = art( "key_l", W / 2 - 290, H - 76, 180, 60); keyR = art( "key_l", W / 2 - 90, H - 76, 180, 60); keyJ = art( "key_l", W / 2 + 110, H - 76, 180, 60);
+		lkeyL = label( W / 2 - 290, H - 64, 180, 36, 22, 0x1c2038ff, 1); lkeyR = label( W / 2 - 90, H - 64, 180, 36, 22, 0x1c2038ff, 1); lkeyJ = label( W / 2 + 110, H - 64, 180, 36, 22, 0x1c2038ff, 1);
+		lmsg = label( 0, 112, W, 70, 50, 0xffe08aff, 1);
+		tagme = art( "tag", 0, 0, 190, 40); tagrv = art( "tag", 0, 0, 190, 40);
+		lme = label( 0, 0, 240, 26, 18, 0x9adcffff, 1); lme.setText( "Hiruma Natsuko");
+		lrv = label( 0, 0, 240, 26, 18, 0xffd27aff, 1); lrv.setText( "Matsu rider");
+		refreshHints();
+	}
+	function refreshHints(){
+		if( !lkeyL) return;
+		lkeyL.setText( haspad ? ::buttonicon( BTN_LEFT) .. ::buttonicon( BTN_LB) : "< LEFT");
+		lkeyR.setText( haspad ? ::buttonicon( BTN_RB) .. ::buttonicon( BTN_RIGHT) : "RIGHT >");
+		lkeyJ.setText( (haspad ? ctl( "fire") : "Space") .. "  JUMP");
+	}
+	function reset(){
+		me = 0.0; mv = 0.0; rd = 0.0; rv = 0.0; last = null; stumble = 0.0; taps = 0; stumbles = 0; jumps = 0; perfect = 0; air = 0.0; rair = 0.0;
+		aitap = 0.0; aiside = 0; frames = 0; msgt = 0.0; over = false; nextH = 0; nextR = 0; aidown = {};
+		foreach( h in hz){ h.hit = 0.0; h.o.rot.setHPB( 0.0, 0.0, 0.0); at( h.o, h.x, 0.03, h.z); }
+		A.gait = ""; B.gait = "";
+		lmsg.setText( "");
+		A.go( "stand", "ride_stand"); B.go( "stand", "ride_stand");
+		draw( 0.0, true);
+	}
+	function intro(){
+		state = "intro";
+		showPanel( true, "Three Laps of the Yard", [
+			"Kitsu Takeo's saddle rides on this. Beat the Matsu rider.",
+			"Tap " .. ctl( "lr") .. " in turn to gallop: left, right, left...",
+			"Jump the straw with " .. ctl( "fire") .. ". A late, brave jump gains ground.",
+			"Hitting the same side twice makes the horse stumble."], ["Mount up"]);
+		shot( "intro");
+	}
+	function chosen( i){
+		if( state == "intro"){ state = "count"; count = 3000.0; st = 0.0; log( "race: round %d starts (%S)" % [round + 1, aiMode() || "player"]); return; }
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){
+			if( i == 0){ round++; reset(); intro(); }
+			else{ result = 2; done = true; }
+		}
+	}
+	function say( s, ms = 900.0){ lmsg.setText( s); msgt = ms; }
+	function gait( r, v, inair){
+		if( inair) return;
+		if( v < 0.6) r.go( "stand", "ride_stand");
+		else if( v < 6.0) r.go( "canter", "ride_canter", v < 3.0 ? 0.7 : 1.0);
+		else r.go( "gallop", "ride_gallop", v < 9.0 ? 1.0 : 1.25);
+	}
+	function draw( dt, now = false){
+		A.place( me, 0.8); B.place( rd, 3.95);
+		course.follow( me);
+		local lead = clamp( rd - me, -5.0, 6.0), fast = clamp( mv / 12.0, 0.0, 1.0);
+		view( me + 2.2 + lead * 0.35, 1.25, 2.0, 9.6 + fabs( lead) * 0.35 + fast * 0.8, 9.0, 0.32 + fast * 0.10, now);
+		local b = basis(), p = project( me, 2.75, 0.8, b), q = project( rd, 2.75, 3.95, b);
+		lme.setRect( p[0] - 120, p[1] - 13, 240, 26); lrv.setRect( clamp( q[0] - 120, 0.0, W - 240.0), q[1] - 13, 240, 26);
+		lme.setVisible( state == "run" || state == "count"); lrv.setVisible( (state == "run" || state == "count") && q[0] > 60.0 && q[0] < W - 60.0 && q[1] < H - 130.0);
+		tagme.setRect( p[0] - 95, p[1] - 20, 190, 40); tagme.setVisible( lme.visible);
+		tagrv.setRect( clamp( q[0] - 120, 0.0, W - 240.0) + 25, q[1] - 20, 190, 40); tagrv.setVisible( lrv.visible);
+		barme.setRect( 143 + 960 * Math.min( 1.0, me / RLEN), H - 112, 34, 34); barrv.setRect( 143 + 960 * Math.min( 1.0, rd / RLEN), H - 112, 34, 34);
+		setChip( 0, Math.min( 3, 1 + int( me / RLAP)) .. " / 3");
+		local ahead = int( fabs( me - rd) + 0.5);
+		setChip( 1, ahead == 0 ? "level" : (me > rd ? "+" : "-") .. ahead .. " m", ahead == 0 ? 0xffffffff : me > rd ? 0x8ff08cff : 0xff9a7aff);
+		local run = state == "run", near = nextH < length( HURDLES) && HURDLES[nextH] - me < 2.2 + mv * 0.55;
+		lit3( [run && last != "left", run && last != "right", run && near && air <= 0.0], [prev.left, prev.right, prev.fire]);
+	}
+	function lit3( want, down){										//	a key glows when it is the one to press, and sinks when held
+		if( !keyon) keyon = [null, null, null];
+		foreach( i, v in [keyL, keyR, keyJ]){
+			if( keyon[i] != want[i]){ keyon[i] = want[i]; v.setSprite( ::Rokugan.miniArt( want[i] ? "key_l_on" : "key_l")); v.setColor( 0xffffffff); }
+			local dy = down[i] ? 4 : 0, x = W / 2 - 290 + i * 200;
+			v.setRect( x, H - 76 + dy, 180, 60); [lkeyL, lkeyR, lkeyJ][i].setRect( x, H - 64 + dy, 180, 36);
+		}
+	}
+	function aiStep( dt){
+		aidown = {};
+		local m = aiMode();
+		if( !m || state != "run") return;
+		if( m == "win" && nextH < length( HURDLES) && air <= 0.0 && HURDLES[nextH] - me < mv * 0.42){ aidown.fire <- true; return; }
+		aitap -= dt;
+		if( aitap <= 0.0){
+			aitap = m == "win" ? 215.0 : 800.0;
+			if( aiside == 1) aidown.right <- true; else aidown.left <- true;
+			aiside = 1 - aiside;
+		}
+	}
+	function knock( i, lane){									//	the bales go flying
+		local h = hz[i * 2 + lane];
+		h.hit = 1.0;
+		burst( "mini_bit_straw", h.x, 0.5, h.z, 14, 3.2, 3.8);
+	}
+	function step( dt){
+		stageStep( dt); tt += dt;
+		local s = dt / 1000.0;
+		if( msgt > 0.0){ msgt -= dt; if( msgt <= 0.0) lmsg.setText( ""); }
+		foreach( h in hz) if( h.hit > 0.0 && h.hit < 2.6){ h.hit += s * 3.0; h.o.rot.setHPB( h.hit * 0.5, 0.0, -h.hit * 0.6); at( h.o, h.x + h.hit * 0.8, 0.03, h.z); }
+		if( state == "count"){
+			local before = count;
+			count -= dt;
+			foreach( n in [3000.0, 2000.0, 1000.0]) if( before >= n && count < n){ say( "" .. int( n / 1000.0), 1000.0); sfx( "SE001"); }
+			if( count <= 0.0){ state = "run"; st = 0.0; say( "GO!", 800.0); sfx( "SE003"); }
+			draw( dt);
+			return;
+		}
+		if( over){												//	past the post: both horses pull up
+			mv = Math.max( 0.0, mv - 5.0 * s); rv = Math.max( 0.0, rv - 5.0 * s); me += mv * s; rd += rv * s;
+			gait( A, mv, false); gait( B, rv, false);
+			draw( dt);
+			return;
+		}
+		if( state != "run"){ draw( dt); return; }
+		frames++;
+		aiStep( dt);
+		if( shotname) foreach( ms in [3400.0, 9000.0]) if( st > ms && st - dt <= ms) shot( "run");
+		//	left, right, left, right
+		local k = null;
+		if( hit.left && hit.right) k = "both"; else if( hit.left) k = "left"; else if( hit.right) k = "right";
+		if( k && stumble <= 0.0 && air <= 0.0){
+			if( k == "both" || k == last){
+				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); sfx( "SE210"); stumbles++; cam.shake = 260.0;
+			}else{
+				mv = Math.min( 15.0, mv + 2.4); last = k; taps++;
+				if( taps % 2 == 0) sfx( "SE000");
+			}
+		}
+		//	the jump
+		if( hit.fire && air <= 0.0 && mv > 1.5){
+			air = JUMP_MS; jumps++;
+			local gap = nextH < length( HURDLES) ? HURDLES[nextH] - me : 99.0;
+			perfectAt = gap > 0.0 && gap < mv * 0.45;
+			A.go( "jump", "ride_jump", 1.0, 0.06); sfx( "SE002");
+			if( shotname && jumps == 1) later( 420.0, function(){ shot( "jump"); }.bindenv( this));
+		}
+		if( air > 0.0){
+			air -= dt;
+			if( air <= 0.0){ A.gait = ""; burst( "mini_bit_paper", me, 0.1, 0.8, 0); }
+		}
+		stumble -= dt;
+		mv -= mv * (air > 0.0 ? 0.25 : 0.9) * s;
+		local was = me;
+		me += mv * s;
+		if( nextH < length( HURDLES) && me + 0.7 >= HURDLES[nextH]){
+			local up = JUMP_MS - air;
+			if( air > 0.0 && up > 60.0 && air > 130.0){
+				if( perfectAt){ mv = Math.min( 16.0, mv + 2.6); perfect++; say( "Beautiful!", 700.0); burst( "mini_bit_gold", me, 1.6, 0.8, 8, 3.0, 3.6); sfx( "SE207"); }
+			}else{
+				mv *= 0.5; stumble = 320.0; last = null; say( "Through the straw!", 800.0); sfx( "SE210"); cam.shake = 320.0; knock( nextH, 0);
+			}
+			nextH++;
+		}
+		//	the Matsu: steady, with surges; eases off when far ahead; she does not go round things
+		local want = 6.3 + Math.sin( st / 1700.0) * 0.8;
+		if( rd - me > 15.0) want *= 0.8;
+		else if( me - rd > 5.0) want = Math.min( 10.4, want + (me - rd - 5.0) * 0.35);			//	(she hates being behind)
+		rv += (want - rv) * Math.min( 1.0, 1.1 * s);
+		rd += rv * s;
+		if( nextR < length( HURDLES)){
+			local gap = HURDLES[nextR] - rd;
+			if( rair <= 0.0 && gap < rv * 0.42 && nextR != 2){ rair = JUMP_MS; B.go( "jump", "ride_jump", 1.0, 0.06); }
+			if( gap < 0.7){ if( nextR == 2){ knock( nextR, 1); rv *= 0.62; pop( rd, 2.9, 3.95, "RAAH!", 0xff8a5aff, 30); } nextR++; }
+		}
+		if( rair > 0.0){ rair -= dt; if( rair <= 0.0) B.gait = ""; }
+		gait( A, mv, air > 0.0); gait( B, rv, rair > 0.0);
+		local lap = int( me / RLAP);
+		if( lap != int( was / RLAP) && lap < 3) say( lap == 2 ? "Final lap!" : "Lap " .. (lap + 1), 900.0);
+		draw( dt);
+		if( me >= RLEN || rd >= RLEN) finish();
+	}
+	function finish(){
+		aidown = {}; over = true;
+		local won = me >= rd;
+		log( "race: round %d over, %S (Natsuko %.1f m, Matsu %.1f m, %.1f s, %d taps, %d stumbles, %d jumps, %d perfect, %d frames)" % [round + 1, won ? "won" : "lost", me, rd, st / 1000.0, taps, stumbles, jumps, perfect, frames]);
+		lmsg.setText( "");
+		air = 0.0; A.gait = ""; B.gait = "";
+		if( won){
+			state = "won"; sfx( "SE018");
+			burst( "mini_bit_gold", me + 1.0, 2.6, 1.0, 16, 4.0, 4.6);
+			local by = (me - rd) / Math.max( 1.0, mv);
+			showPanel( true, "First across the line!", ["By " .. (by >= 1.0 ? ("%.1f seconds" % [by]) : "a nose") .. ". Kitsu Takeo whoops.",
+				"The Matsu rider glares. Then his hand drifts to his sword.", "", ""], ["Rein in"]);
+		}else{
+			state = "lost"; sfx( "SE012");
+			showPanel( true, "The Matsu wins.", ["He crows. The horses don't care. Takeo laughs anyway.",
+				"\"Again, Hiruma? Steady: left, right, left, right.\"", "", "Try again?"], ["Yes", "No"]);
+		}
+		shot( state);
+	}
+}
+::RTRace3D <- RTRace3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	Yabusame at Shiro Iuchi: three runs past three boards. The rider goes to the left, so the bow hand is on the boards' side.
+local BZ = 5.0, BSPD = [8.6, 9.6, 10.6];
+class RTYabusame3D extends ::RTStage3D
+{
+	A = null; course = null; tg = null; run = 0; x = 0.0; score = 0; shots = 0; held = 0.0; slow = 1.0; arrow = null; fly = null; aiDone = null; tt = 0.0; pose = "";
+	ltop = null; lmsg = null; ringv = null; lhint = null; cheer = 0.0;
+
+	constructor( r){
+		super( r, "yabusame");
+		try{
+			open();
+			course = ::RTCourse( this, "mini_track_green");
+			course.tree( "capital_cherry", 13.5, 15.0, 1.0);
+			course.tree( "capital_cherry", 22.0, 21.0, 1.35, 6.0);
+			A = ::RTRider( this, "dun", hero( null, "W104"), -1.0);
+			tg = [];
+			for( local i = 0; i < 3; i++) tg.append( { o = prop( "mini_board"), x = 0.0, done = false, fall = 0.0 });
+			arrow = prop( "mini_arrow", 0.0, 0.0, 0.0, 0.0, 1.6); arrow.setVisible( false);
+			ringv = art( "ring", 0, 0, 10, 10); ringv.setVisible( false);
+			ribbon( "Yabusame at Shiro Iuchi");
+			chips( ["RUN", "POINTS"], 12.0, 150.0);
+			lmsg = msgbar( H - 118);
+			keys( [["fire", "hold to draw, let go on the board"]], W / 2, H - 56);
+			buildPanel();
+			ready();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function intro(){
+		state = "intro";
+		showPanel( true, "Yabusame", [
+			"\"The Unicorn rode across the world. Show me you can ride past a target.\"",
+			"Hold " .. ctl( "fire") .. " to draw: the world slows down.",
+			"Release as the ring closes on the board. Centre 2, the board 1.",
+			"Three runs, three boards each. Twelve to win."], ["Mount up"]);
+		shot( "intro");
+	}
+	function ready(){
+		x = 14.0; held = 0.0; slow = 1.0; aiDone = {}; fly = null; arrow.setVisible( false);
+		local at0 = -frand( 6.0, 9.0);
+		foreach( i, t in tg){
+			t.x = at0; at0 -= frand( 12.5, 16.5) + run; t.done = false; t.fall = 0.0;
+			t.o.setVisible( true); t.o.rot.setHPB( 0.0, 0.0, 0.0); at( t.o, t.x, 0.0, BZ);
+		}
+		A.gait = ""; ride( "ride_gallop");
+		draw( true);
+	}
+	function ride( id){ if( pose != id || A.gait == ""){ pose = id; A.go( "gallop", id, 1.0, 0.08); } }
+	function newRun(){ ready(); state = "play"; st = 0.0; lmsg.setText( "Run " .. (run + 1) .. " of 3."); }
+	function draw( now = false){
+		A.place( x, 1.1);
+		course.follow( x);
+		view( x - 2.6, 1.22, 2.6, 8.4 - (1.0 - slow) * 3.0, 8.0, -0.38, now);
+		setChip( 0, Math.min( 3, run + 1) .. " / 3"); setChip( 1, score .. " / 12", score >= 12 ? 0x8ff08cff : 0xffffffff);
+		local n = next(), on = state == "play" && n && x - n.x < 9.0 && x - n.x > -1.6;
+		local p = on ? project( n.x, 1.97, BZ - 0.1) : null, r = on ? 34.0 + fabs( x - n.x) * 22.0 : 0.0;
+		ringv.setVisible( !!on);
+		if( on){
+			ringv.setRect( p[0] - r * 1.16, p[1] - r * 1.16, r * 2.32, r * 2.32);
+			ringv.setColor( fabs( x - n.x) < 0.6 ? 0x9cff7aff : fabs( x - n.x) < 1.35 ? 0xffe08aff : 0xffffffd0);
+		}
+	}
+	function next(){ foreach( t in tg) if( !t.done) return t; return null; }
+	function loose(){
+		shots++; held = 0.0; sfx( "SE204"); ride( "ride_loose");
+		later( 420.0, function(){ if( pose == "ride_loose") ride( "ride_gallop"); }.bindenv( this));
+		local t = next(), d = t ? fabs( t.x - x) : 99.0;
+		fly = { t = 0.0, x0 = x - 0.3, x1 = t && d <= 1.35 ? t.x : x - 1.4, hit = null };
+		if( t && d <= 0.6) fly.hit = { t = t, pts = 2 }; else if( t && d <= 1.35) fly.hit = { t = t, pts = 1 };
+		if( fly.hit) t.done = true;
+		arrow.setVisible( true);
+	}
+	function land(){
+		arrow.setVisible( false);
+		local h = fly.hit;
+		fly = null;
+		if( !h){ lmsg.setText( "The arrow sails past."); sfx( "SE210"); return; }
+		score += h.pts; h.t.fall = 0.01;
+		burst( h.pts == 2 ? "mini_bit_gold" : "mini_bit_straw", h.t.x, 2.0, BZ - 0.2, h.pts == 2 ? 14 : 8, 3.0, 3.4);
+		pop( h.t.x, 2.9, BZ, h.pts == 2 ? "Centre! +2" : "+1", h.pts == 2 ? 0x9cff7aff : 0xffe08aff, 36);
+		lmsg.setText( h.pts == 2 ? "Centre! The crowd roars." : "On the board."); sfx( h.pts == 2 ? "SE207" : "SE003");
+	}
+	function step( dt){
+		stageStep( dt); tt += dt;
+		foreach( t in tg) if( t.fall > 0.0 && t.fall < 1.5){ t.fall += dt * 0.004; t.o.rot.setHPB( 0.0, t.fall, 0.0); t.o.matdirty = true; }
+		if( state != "play"){
+			if( state == "won" || state == "lost"){ x -= 7.0 * dt / 1000.0; }
+			draw();
+			return;
+		}
+		if( hit.back){ finish(); return; }
+		if( shotname && st > 1900.0 && st - dt <= 1900.0) shot( "run");
+		local m = aiMode(), t = next(), gap = t ? x - t.x : 99.0;
+		aidown = {};
+		if( m == "win" && t && gap < 5.5 && gap > 0.12) aidown.fire <- true;
+		else if( m == "lose" && t && gap < 9.0 && gap > 3.0) aidown.fire <- true;
+		if( prev.fire && !fly){
+			if( held <= 0.0) ride( "ride_aim");
+			held += dt;
+		}else if( held > 0.0) loose();
+		local want = held > 0.0 && t && gap < 6.0 && gap > -1.4 ? 0.42 : 1.0;
+		slow += (want - slow) * Math.min( 1.0, dt * 0.012);
+		x -= BSPD[Math.min( run, 2)] * slow * dt / 1000.0;
+		if( fly){
+			fly.t += dt;
+			local k = Math.min( 1.0, fly.t / 130.0);
+			arrow.rot.setHPB( 0.0, 0.0, 0.0);
+			at( arrow, fly.x0 + (fly.x1 - fly.x0) * k, 2.0, 1.6 + (BZ - 1.7) * k);
+			if( k >= 1.0) land();
+		}
+		foreach( q in tg) if( !q.done && x < q.x - 1.5) q.done = true;			//	(passed: the chance is gone)
+		draw();
+		if( x < tg[2].x - 9.0){
+			run++;
+			if( run >= 3){ finish(); return; }
+			newRun();
+		}
+	}
+	function finish(){
+		local won = score >= 12;
+		aidown = {}; held = 0.0; slow = 1.0;
+		log( "yabusame: round %d over, %S (%d points, %d shots)" % [round + 1, won ? "won" : "lost", score, shots]);
+		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
+		ride( won ? "ride_cheer" : "ride_gallop");
+		if( won) showPanel( true, "The Iuchi stand and cheer.", ["Points " .. score .. " of 18.",
+			"\"You ride like you were born on the Sands.\"", "", ""], ["Done"]);
+		else showPanel( true, "The targets stand.", ["Points " .. score .. " of 18. Twelve are needed.",
+			"\"Let the horse carry you. You only have to aim.\"", "", "Try again?"], ["Yes", "No"]);
+		shot( state);
+	}
+	function chosen( i){
+		if( state == "intro"){ log( "yabusame: round %d starts (%S)" % [round + 1, aiMode() || "player"]); newRun(); return; }
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){
+			if( i == 0){ round++; run = 0; score = 0; shots = 0; ready(); intro(); }
+			else{ result = 2; done = true; }
+		}
+	}
+}
+::RTYabusame3D <- RTYabusame3D;
+
+//	The 3D game first; the flat one if its stage can't be built.
+local with3d = function( name, neu, old){
+	return function( r){
+		try{ return neu( r); }catch( ex){ printexception( ex); log( name .. ": no 3D stage, the flat board instead"); }
+		return old( r);
+	};
+};
+::Rokugan.with3d <- with3d;
+if( !("MINI_CLASSES" in ::Rokugan)) ::Rokugan.MINI_CLASSES <- {};
+::Rokugan.MINI_CLASSES.yumi <- with3d( "yumi", @( r) ::RTYumi3D( r), @( r) ::RTYumi( r));
+::Rokugan.MINI_CLASSES.race <- with3d( "race", @( r) ::RTRace3D( r), @( r) ::RTRace( r));
+::Rokugan.MINI_CLASSES.yabusame <- with3d( "yabusame", @( r) ::RTYabusame3D( r), @( r) ::RTYabusame( r));
+printf( "Rokugan 3D mini-games loaded\n");

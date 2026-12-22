@@ -29,6 +29,27 @@ local miniSprite = function(){
 	sp.blend = SK_PMAMIX;
 	return sp;
 };
+//	The interface pictures (tools/build_mini_ui.py -> resource/efx/mini_ui). Unknown or missing: the white square.
+local miniArt = function( name){
+	if( !("art" in MINI)) MINI.art <- {};
+	if( !(name in MINI.art)){
+		local tex = null, r = null;
+		try{ r = ::getResource( "/resource/efx/mini_ui/" .. name .. ".png"); }catch( ex){}
+		if( r){
+			local img = r.getContent();
+			img.premultAlpha();
+			tex = Texture();
+			tex.load( img, 0);
+		}
+		MINI.art[name] <- tex;
+	}
+	if( !MINI.art[name]) return miniSprite();
+	local sp = Sprite( MINI.art[name]);
+	sp.blend = SK_PMAMIX;
+	return sp;
+};
+::Rokugan.miniArt <- miniArt;
+::Rokugan.miniNow <- null;									//	the mini-game on screen (the map's HUD and compass hide under it)
 ::Rokugan.miniSpriteWhite <- miniSprite;						//	(RokuganDance.sk draws its arrows with it)
 local KEYMAP = { left = [VK_LEFT, VK_A], right = [VK_RIGHT, VK_D], up = [VK_UP, VK_W], down = [VK_DOWN, VK_S],
 	fire = [VK_Z, VK_SPACE, VK_ENTER], back = [VK_X, VK_ESCAPE] };
@@ -44,6 +65,9 @@ local BOTMAP = { left = ["left"], right = ["right"], up = ["up"], down = ["down"
 local KEYNAMES = ["left", "right", "up", "down", "fire", "back"];
 local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
 local fabs = @( v) v < 0 ? -v : v;
+local PI_ = 3.14159265;
+local PLATES = [["a", 124, 142], ["b", 300, 132], ["c", 452, 170], ["d", 452, 104], ["e", 780, 122], ["f", 960, 64]];	//	(tools/build_mini_ui.py)
+local KEYCAPS = { fire = "Space", back = "Esc", move = "Arrows", lr = "< >" };
 local frand = @( a, b) ::rnd.nextf( a, b);
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -57,8 +81,9 @@ class RTMini extends SKImageView
 	prev = null; hit = null; aidown = null;
 	ai = null; aiq = null; round = 0; shotname = null; shotn = 0; game = "mini";
 	state = "intro"; st = 0.0;
-	pbg = null; pline = null; ptitle = null; plines = null; popts = null; psel = 0; pn = 0; pon = false; popt = null;
+	pbg = null; pline = null; ptitle = null; plines = null; popts = null; psel = 0; pn = 0; pon = false; popt = null; pstep = 32;
 	ppx = 0.0; ppy = 0.0; ppw = 0.0; pph = 0.0; pall = null;
+	pease = 1.0; pbase = null; pbtn = null; pdim = null; chipv = null; keyrow = null; keydefs = null; keyy = 0.0; keycx = 0.0;
 	mouse = null;
 
 	constructor( r, bg){
@@ -70,6 +95,7 @@ class RTMini extends SKImageView
 		setRect( 0, 0, W, H);
 		setColor( bg);
 		root.addChild( this);
+		::Rokugan.miniNow = this;
 		lastTick = skGetTime();
 		local i = ::arguments.indexOf( "-rtmini");
 		if( i >= 0 && i + 1 < length( ::arguments)) aiq = ::arguments[i+1].split( ",").filter( @( v) v != "");
@@ -92,6 +118,79 @@ class RTMini extends SKImageView
 		v.enabled = false; v.setRect( x, y, w, h); v.setColor( col);
 		root.addChild( v); views.append( v);
 		return v;
+	}
+	function art( name, x, y, w, h, col = 0xffffffff){
+		local v = ::SKImageView( miniArt( name));
+		v.enabled = false; v.setRect( x, y, w, h); v.setColor( col);
+		root.addChild( v); views.append( v);
+		return v;
+	}
+	//	a glass plate with a gold rim, in the painted shape nearest to w x h
+	function plate( x, y, w, h){
+		local best = "a", bd = 99.0;
+		foreach( q in PLATES){
+			local d = fabs( Math.log( (w * 1.0 / h) / (q[1] * 1.0 / q[2])));
+			if( d < bd){ bd = d; best = q; }
+		}
+		local mx = 8.0 * w / best[1], my = 8.0 * h / best[2];
+		return art( "plate_" .. best[0], x - mx, y - my, w + 2 * mx, h + 2 * my);
+	}
+	//	---- the shared look: a title ribbon at the top left, value plates at the top right, a message bar at the bottom
+	//	and a row of key caps under it
+	function ribbon( title, sub = null){
+		art( "ribbon", 0, 14, 760, 78);
+		label( 62, 23, 620, 44, 30, 0xfff1ccff).setText( title);
+		if( sub) label( 62, 82, 620, 28, 18, 0xffffffff).setText( sub);
+	}
+	function chips( names, y = 12.0, wide = 156.0){			//	[caption, ...] from the left; setChip( i, text, colour)
+		chipv = [];
+		local n = length( names), x0 = W - 18.0 - n * wide;
+		foreach( i, nm in names){
+			local x = x0 + i * wide, bg = art( "chip", x - 5, y, wide + 6, 84);
+			local cap = label( x, y + 15, wide - 4, 22, 15, 0xa9bbe4ff, 1); cap.setText( nm);
+			chipv.append( { bg = bg, val = label( x, y + 32, wide - 4, 40, 27, 0xffffffff, 1), txt = "", col = 0, pop = 0.0, x = x, y = y, w = wide });
+		}
+	}
+	function setChip( i, txt, col = 0xffffffff){
+		local c = chipv[i];
+		txt = "" .. txt;
+		if( c.txt == txt && c.col == col) return;
+		if( c.txt != "" && c.txt != txt) c.pop = 1.0;
+		c.txt = txt; c.col = col;
+		c.val.setText( txt); c.val.setColor( col);
+	}
+	function chipStep( dt){
+		foreach( c in chipv) if( c.pop > 0.0){							//	a changed value gives a small hop and a flash
+			c.pop = Math.max( 0.0, c.pop - dt / 260.0);
+			c.val.setRect( c.x, c.y + 32 - 7.0 * Math.sin( c.pop * PI_), c.w - 4, 40);
+			c.val.setColor( c.pop > 0.0 ? 0xffe08aff : c.col);
+		}
+	}
+	function msgbar( y){											//	-> the label
+		art( "bar", W / 2 - 500, y, 1000, 58);
+		return label( W / 2 - 460, y + 12, 920, 38, 21, 0xffffffff, 1);
+	}
+	//	key caps: [[what, "text"], ...]; what = fire / back / move / lr, or a literal cap
+	function keys( defs, cx, y){
+		keydefs = defs; keycx = cx; keyy = y;
+		if( keyrow) foreach( v in keyrow) v.removeFromParent();
+		keyrow = [];
+		local at = 0.0, list = [], gp = haspad;
+		foreach( d in defs){
+			local k = gp || !(d[0] in KEYCAPS) ? ctl( d[0]) : KEYCAPS[d[0]], kw = (!gp && k.len() <= 2) ? 46.0 : (gp ? 60.0 : Math.max( 86.0, 26.0 + k.len() * 10.5));
+			local tw = 14.0 + d[1].len() * 10.2;
+			list.append( [at, k, kw, d[1], tw]);
+			at += kw + tw + 24.0;
+		}
+		local x0 = cx - (at - 24.0) / 2, strip = art( "bar", cx - at * 0.80, y - 5, at * 1.60, 56);
+		keyrow.append( strip);
+		foreach( q in list){
+			local x = x0 + q[0], n0 = length( views);
+			if( !gp){ art( q[2] < 50.0 ? "key_s" : "key_m", x, y, q[2], 46); label( x, y + 9, q[2], 28, 17, 0x1c2038ff, 1).setText( q[1]); }
+			else label( x, y + 5, q[2], 36, 25, 0xffffffff, 1).setText( q[1]);
+			label( x + q[2] + 8, y + 9, q[4] + 40, 30, 18, 0xffffffff).setText( q[3]);
+			for( local i = n0; i < length( views); i++) keyrow.append( views[i]);
+		}
 	}
 	function label( x, y, w, h, size, col, align = 0){
 		local v = SKLabelView( "", FontAttribute( Fonts.get( "ui"), size, col, SK_FONT_BOLD));
@@ -132,7 +231,7 @@ class RTMini extends SKImageView
 			}
 		}catch( ex){}
 		try{ mousebtn = !!(::rootview.mouses[0].modifiers & BUTTON1_MASK); }catch( ex){}
-		if( had != haspad) try{ refreshHints(); }catch( ex){ printexception( ex); }	//	(a pad plugged in / pulled)
+		if( had != haspad) try{ if( keydefs) keys( keydefs, keycx, keyy); refreshHints(); }catch( ex){ printexception( ex); }	//	(a pad plugged in / pulled)
 	}
 	//	The control prompt for a pad (the engine's glyphs: Xbox, PlayStation or the Deck, Options > Button Icons) or
 	//	for the keyboard. fire / back / move / lr / stop.
@@ -175,6 +274,8 @@ class RTMini extends SKImageView
 			readInput();
 			st += dt;
 			step( dt);
+			if( chipv) chipStep( dt);
+			if( pease < 1.0) panelEase( dt);
 			if( pon) panelStep( dt);
 		}catch( ex){
 			printexception( ex);
@@ -190,33 +291,53 @@ class RTMini extends SKImageView
 	function buildPanel(){
 		local pw = 820.0, ph = 300.0, px = (W - pw) / 2, py = (H - ph) / 2 - 20;
 		ppx = px; ppy = py; ppw = pw; pph = ph;
-		pbg = rect( px, py, pw, ph, 0x0b0a12e8);
-		pline = [rect( px, py, pw, 3, 0xc9a45cff), rect( px, py + ph - 3, pw, 3, 0xc9a45cff)];
-		ptitle = label( px, py + 22, pw, 44, 34, 0xf4e2b0ff, 1);
+		pdim = art( "dim", 0, 0, W, H);
+		pbg = art( "panel", px - 40, py - 40, 900, 380);
+		pline = [];
+		ptitle = label( px, py + 20, pw, 48, 34, 0xfff1ccff, 1);
 		plines = [];
-		for( local i = 0; i < 4; i++) plines.append( label( px + 30, py + 82 + i * 32, pw - 60, 30, 21, 0xf4f0e6ff, 1));
-		popts = [label( px, py + ph - 70, pw / 2, 40, 26, 0xf4f0e6ff, 1), label( px + pw / 2, py + ph - 70, pw / 2, 40, 26, 0xf4f0e6ff, 1)];
-		pall = [pbg, ptitle, pline[0], pline[1], popts[0], popts[1]];
+		for( local i = 0; i < 6; i++) plines.append( label( px + 30, py + 86 + i * 32, pw - 60, 30, 21, 0xffffffff, 1));
+		pbtn = [art( "btn", 0, 0, 330, 76), art( "btn", 0, 0, 330, 76)];
+		popts = [label( 0, 0, 330, 40, 23, 0xffffffff, 1), label( 0, 0, 330, 40, 23, 0xffffffff, 1)];
+		pall = [pbg, ptitle, popts[0], popts[1]];
 		foreach( v in plines) pall.append( v);
 		showPanel( false);
 	}
 	function showPanel( on, title = "", lines = [], opts = [], sel = 0){
 		pon = on; psel = sel; pn = length( opts);
 		foreach( v in pall) v.setVisible( on);
+		foreach( i, v in pbtn) v.setVisible( on && i < pn);
+		pdim.setVisible( on);
+		pease = 1.0;
 		if( !on) return;
 		ptitle.setText( title);
+		pstep = length( lines) > 5 ? 23 : length( lines) > 4 ? 27 : 32;
 		foreach( i, v in plines) v.setText( i < length( lines) ? lines[i] : "");
-		if( pn == 1){ popts[0].setRect( ppx, ppy + pph - 70, ppw, 40); popts[1].setVisible( false); }
-		else popts[0].setRect( ppx, ppy + pph - 70, ppw / 2, 40);
+		popts[1].setVisible( pn > 1);
 		popt = opts;
 		drawOpts();
 		st = 0.0;
+		pease = 0.0; panelEase( 0.0);
+	}
+	function panelEase( dt){									//	the panel glides up and fades in
+		pease = Math.min( 1.0, pease + dt / 240.0);
+		local k = 1.0 - (1.0 - pease) * (1.0 - pease), dy = 26.0 * (1.0 - k), a = int( 255 * k) & 0xff;
+		pbg.setRect( ppx - 40, ppy - 40 + dy, 900, 380); pbg.setColor( 0xffffff00 | a); pdim.setColor( 0xffffff00 | a);
+		ptitle.setRect( ppx, ppy + 20 + dy, ppw, 48); ptitle.setColor( 0xfff1cc00 | a);
+		foreach( i, v in plines){ v.setRect( ppx + 30, ppy + (pstep < 32 ? 78 : 86) + i * pstep + dy, ppw - 60, 30); v.setColor( 0xffffff00 | a); }
+		for( local i = 0; i < pn; i++){
+			local x = pn == 1 ? ppx + (ppw - 330) / 2 : ppx + ppw / 2 + (i ? 16 : -346), y = ppy + pph - 82 + dy;
+			pbtn[i].setRect( x, y, 330, 76); pbtn[i].setColor( 0xffffff00 | a);
+			popts[i].setRect( x, y + 22, 330, 36);
+		}
 	}
 	function drawOpts(){
 		foreach( i, v in popts){
 			if( i >= pn) continue;
-			v.setText( (i == psel ? "> " : "  ") .. popt[i] .. (i == psel ? " <" : "  "));
-			v.setColor( i == psel ? 0xffe08aff : 0x9a968cff);
+			v.setText( popt[i]);
+			v.setColor( i == psel ? 0x3a1c14ff : 0xd4dcf4ff);
+			pbtn[i].setSprite( miniArt( i == psel ? "btn_on" : "btn"));
+			pbtn[i].setColor( 0xffffffff);
 		}
 	}
 	function panelStep( dt){
@@ -239,6 +360,7 @@ class RTMini extends SKImageView
 		if( fakepad){ fakepad = false; ::gpui.gpdevice = null; }
 		foreach( v in views) if( v) v.removeFromParent();
 		views = [];
+		if( ::Rokugan.miniNow == this) ::Rokugan.miniNow = null;
 		removeFromParent();
 	}
 }
@@ -749,6 +871,7 @@ local MEM_HIT = ["%S! Of course. Chapter three, the tea scene.", "%S - yes! I ha
 local MEM_MISS = ["No, no - who is THAT?", "They all wear the same face at court. That's my whole problem.",
 	"Hm. My heroine has two husbands now.", "Again. Slowly. Like reading a love letter.",
 	"If I mix those two up in print, someone challenges me to a duel."];
+::Rokugan.MEMORY_LINES <- { hit = MEM_HIT, miss = MEM_MISS };					//	(RokuganTable3D.sk)
 class RTMemory extends RTMini
 {
 	cards = null; cur = 0; open = null; misses = 0; matched = 0; peek = 0.0; lmsg = null; ltries = null; cursor = null;

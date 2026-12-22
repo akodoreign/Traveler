@@ -63,14 +63,18 @@ local tailor = tailorFile ? decodeJSON( tailorFile.loadData()) : {};
 // The generic A100 robe is banned (user 2026-12-21): nobody is drawn in it. Travelling Clothes stay an item with their
 // own numbers; whoever wears them is drawn in their own everyday outfit (setNative), or in A127 without one. Rensei's
 // and Gendo's signature outfits (trav_*_A100_4k) are their own models, not this robe.
-if( tailor["items"]) tailor.items.A100 = clone tailor.items.A127;
+// A128 (the Elemental Master's Mantle) is the same shapeless robe under another name (user 2026-12-22, about the two
+// Phoenix in it: "god that a100 outfit is so bad"): drawn as the wearer's own outfit, or as the fitted Isawa robe A140.
+local BANNED_ROBES = { A100 = "A127", A128 = "A140" };
+if( tailor["items"]) foreach( old, now in BANNED_ROBES) if( tailor.items[old] && tailor.items[now]) tailor.items[old] = clone tailor.items[now];
 if( tailor["defaults"]){
 	foreach( key, record in tailor.defaults){
-		if( record.mesh.slice( 0, 4) != "A100") continue;
-		local replacement = clone tailor.items.A127;
+		local now = BANNED_ROBES[record.mesh.slice( 0, 4)];
+		if( !now) continue;
+		local replacement = clone tailor.items[now];
 		replacement["clan"] <- record["clan"] || "ronin";
 		tailor.defaults[key] = replacement;
-		printf( "[RT] A100 is banned; replaced NPC default for %S with A127\n", key);
+		printf( "[RT] %S is banned; replaced NPC default for %S with %S\n", record.mesh, key, now);
 	}
 }
 local tailored = function( category, id){
@@ -437,7 +441,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( wear){
 			local palette = gearPalette( key, wear.clan);
 			local costume = key == "trav_mitsue" ? tailored( "costumes", wear.costumeItem) : null;
-			local ownTailoring = defaultOutfit && wear.body && (defaultOutfit["starterItem"] == wear.body || wear.body == "A100");
+			local ownTailoring = defaultOutfit && wear.body && (defaultOutfit["starterItem"] == wear.body || (wear.body in BANNED_ROBES));
 			local yosaishaori = key == "side_yosai" && wear.body == "A111" && !ownTailoring;
 			local wearerFit = person && wear.body ? tailored( "wearerBodyFits", key .. ":" .. wear.body) : null;
 			local fitted = !wear.costume && !yosaishaori ? (ownTailoring ? defaultOutfit :
@@ -704,6 +708,8 @@ class RokuganNativePicture extends RPG3DPicture
 			motion = ::Rokugan.kabukiMotion();				//	the kabuki rehearsal (RokuganKabuki.sk)
 		}else if( ("SUMAI_CLIPS" in ::Rokugan) && (request.id in ::Rokugan.SUMAI_CLIPS)){
 			motion = ::Rokugan.sumaiMotion();				//	the Grand Sumai (RokuganSumai.sk)
+		}else if( ("MINI3D_CLIPS" in ::Rokugan) && (request.id in ::Rokugan.MINI3D_CLIPS)){
+			motion = ::Rokugan.mini3dMotion();				//	the 3D mini-games (RokuganStage3D.sk)
 		}else if( request.id == "heart_listens"){
 			motion = ::Rokugan.idePerformanceMotion( request.id );
 		}else if( request.id == "void_critical_yari"){
@@ -1110,6 +1116,18 @@ local nativeFoe = RokuganNativeFoe;
 	local castKey = spec["castForName"] && data["name"] ? spec.castForName[data.name] : null;
 	local model = nativeFoe();
 	model.setFoe( pic, key, spec, path .. ".pm", castKey, data["rt_cove_weapon"]);
+	return model;
+};
+
+//	A riding horse for the mini-games ("bay" | "gold" | "dun"; tools/blender/mini_horse.py prints the clip table).
+::Rokugan.createNativeSteed <- function( coat){
+	local path = "/resource/native_steed/horse_" .. coat;
+	if( !::getResource( path .. ".pm") || !::getResource( path .. ".mdl") || !::rpgres["EP116"]) return null;
+	local clip = function( id, st, en, loop){ return { id = id, st = st, en = en, spd = 30, loop = loop, replay = true }; };
+	local model = nativeFoe();
+	model.setFoe( ::rpgres["EP116"], "steed_" .. coat, { scale = 0.0155, height = 1.3, radius = 0.6, animap = [
+		clip( "stand", 0, 59, true), clip( "fight", 0, 59, true), clip( "walk", 60, 89, true), clip( "canter", 90, 107, true),
+		clip( "gallop", 108, 121, true), clip( "rear", 122, 170, false), clip( "jump", 171, 201, false)] }, path .. ".pm");
 	return model;
 };
 

@@ -165,7 +165,7 @@ class RTKabuki extends ::RTMini
 		lcall = label( 0, 262, x0 - 20, 60, 44, 0xffe08aff, 1);			//	(below the judges and the meter)		//	the audience's call, over the stage
 		foreach( i, nm in JUDGES){								//	the judges: bust, name, their live reaction
 			local x = 24.0 + i * 128.0, y = 16.0;
-			rect( x - 3, y - 3, 118, 136, 0x0b0a12cc);
+			plate( x - 3, y - 3, 118, 136);
 			local key = ("bustKey" in ::Rokugan) ? ::Rokugan.bustKey( nm) : null;
 			local tex = key ? ::Rokugan.bustTexture( "/resource/bust/" .. key .. "/neutral.png") : null;
 			if( tex){
@@ -181,13 +181,13 @@ class RTKabuki extends ::RTMini
 			rl.setText( "");
 			lreact.append( rl);
 		}
-		rect( 24, 206, 374, 14, 0x0b0a12cc);
-		meter = rect( 26, 208, 1, 10, 0xd9692aff);
+		art( "track", 22, 204, 378, 18);
+		meter = art( "fill", 26, 208, 1, 10);
 		lmeter = label( 24, 222, 374, 24, 16, 0xd9c9a0ff, 0);
 		//	(user: "you may need to write the play ... so the narations can be done at the right spots") the play's
 		//	lines (docs/story/production/crane-ch4-play.md), shown over the stage as the music reaches them
 		caps = ("lines" in chart) ? chart.lines : [];
-		capBg = rect( 24, H - 196, x0 - 60, 118, 0x0b0a12cc);
+		capBg = plate( 24, H - 196, x0 - 60, 118);
 		lspk = label( 40, H - 188, x0 - 90, 28, 20, 0xffe08aff, 0);
 		lcap = [label( 40, H - 156, x0 - 90, 30, 22, 0xf4f0e6ff, 0), label( 40, H - 124, x0 - 90, 30, 22, 0xf4f0e6ff, 0)];
 		showCaption( null);
@@ -198,7 +198,7 @@ class RTKabuki extends ::RTMini
 			"Mie fall on the tsuke's crack; stamp with the great drum.",
 			hard ? "Hard: every note of the shamisen." : "Easy: one move on the beat. (The best run needs Hard.)",
 			(haspad ? "D-pad or stick plays the lanes. " : "") .. ctl( "stop") .. " stops the run-through."], ["Begin"]);
-		else showPanel( true, ACTS[act], ["", "", "", ""], ["Begin"]);
+		else showPanel( true, ACTS[act], ["", "Act %d of 4." % act, "Meet each arrow as it reaches the top.", ""], ["Begin"]);
 		shot( "intro");
 	}
 	function fabs( v){ return v < 0 ? -v : v; }
@@ -429,7 +429,8 @@ class RTKabuki extends ::RTMini
 				scores[0] + scores[1] + scores[2]],
 			"Grade: %S   (Perfect %d, Good %d, Miss %d; best run %d)" % [GRADES[grade], nPerf, nGood, nMiss, best],
 			"Sanae: \"" .. JUDGE_SAYS[0][grade] .. "\"",
-			"Uji: \"" .. JUDGE_SAYS[1][grade] .. "\"   Yasurugi: \"" .. JUDGE_SAYS[2][grade] .. "\""],
+			"Uji: \"" .. JUDGE_SAYS[1][grade] .. "\"",
+			"Yasurugi: \"" .. JUDGE_SAYS[2][grade] .. "\""],
 			["Bow"]);
 		try{ ::rpgvar["G1645"] = grade; }catch( ex){ printexception( ex); }
 		shot( "results");

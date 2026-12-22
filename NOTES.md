@@ -5712,3 +5712,16 @@ Player: "I think according to lore Shiro Hiruma is still pretty together, not ru
 - Fixed for every map: a raised portcullis stayed solid when its flag was already set (RokuganEnvironmentKit.sk).
 - Checked: walkcheck 0 unreachable; the story walked from M460 to the fight in the lord's hall.
 - No year count anywhere: the script's "fifteen generations" stands.
+
+
+## The mini-games in 3D, and one modern look for all of them (2026-12-22)
+Player: "there are mini games that are very flat 2d and simple, 3d quality them up ... and upgrade their play"; "when doing these interfaces, try a more modern RPG look to the interfaces".
+- Eight games have a 3D version: yumi, race, yabusame (RokuganMini3D.sk), memory, ink, kitsuki, rings, go (RokuganTable3D.sk) on the stage of RokuganStage3D.sk (own bright set, real characters, horses, props, camera; light = `rt_mini_bright` in renderset.json). The flat version stays as the fallback when a set is missing or throws. Results are the same: 1 won, 2 lost and declined, 0 could not run.
+- New play: yumi = hold to draw, let go to loose, streaks (goal 16); race = hurdles to jump, late jumps gain ground, a rival who fights back; yabusame = drawing slows time, a ring closes on the board; clues, rings, stones and cards are real objects.
+- Built by `tools/build_mini3d.py` (props), `tools/blender/mini_horse.py` (three riding horses), `tools/blender/mini_moves.py` (riding, archery, table gestures -> native_chara/mini.mot).
+- The look is in the base class RTMini (RokuganMini.sk): `art()`, `plate()`, `ribbon()`, `chips()/setChip()`, `msgbar()`, `keys()`, and the centre panel; pictures from `tools/build_mini_ui.py` -> resource/efx/mini_ui, card portraits -> resource/efx/memory_faces (run it again after a new bust). Wrestling, dance, kabuki and the Game of Masks use it too. The map's story box and compass hide while `::Rokugan.miniNow` is set.
+- A class member may not be named like an engine view's (`pos`, `move`...): "attempt to modify a private/native slot" when the plugin loads.
+- Bows: chara3d takes a weapon's turn from a line nearly parallel to an upright bow; mini_moves `strung()` sets the string side ("hiruma is holding that bow backwards").
+- Wrestling: the ring is only drawn, so the map's gravity pulled Shizue through it; a manual action holds the player during a bout.
+- A128 (Elemental Master's Mantle) is drawn as the wearer's own outfit or the Isawa robe, like the banned A100 (RokuganNativeChara.sk BANNED_ROBES). Both outfits are to be redone.
+- `tools/engine_lock.py`: the engine is one instance per folder, so checkouts can test side by side (at most three windows).

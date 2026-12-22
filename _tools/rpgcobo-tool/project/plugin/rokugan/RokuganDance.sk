@@ -311,7 +311,7 @@ class RTDance extends ::RTMini
 		//	the judges, top left: bust, name, their live reaction; and a grace meter under them
 		foreach( i, j in JUDGES){
 			local x = 24.0 + i * 128.0, y = 16.0;
-			rect( x - 3, y - 3, 118, 136, 0x0b0a12cc);
+			plate( x - 3, y - 3, 118, 136);
 			local key = ("bustKey" in ::Rokugan) ? ::Rokugan.bustKey( j.name) : null;
 			local tex = key ? ::Rokugan.bustTexture( "/resource/bust/" .. key .. "/neutral.png") : null;
 			if( tex){
@@ -327,8 +327,8 @@ class RTDance extends ::RTMini
 			rl.setText( "");
 			lreact.append( rl);
 		}
-		rect( 24, 206, 374, 14, 0x0b0a12cc);
-		meter = rect( 26, 208, 1, 10, 0xc9a45cff);
+		art( "track", 22, 204, 378, 18);
+		meter = art( "fill", 26, 208, 1, 10);
 		lmeter = label( 24, 222, 374, 24, 16, 0xd9c9a0ff, 0);
 		buildPanel();
 		intro();
@@ -538,7 +538,10 @@ class RTDance extends ::RTMini
 				[GRADES[grade], accuracy * 100.0, nPerf, nGood, nMiss]];
 		if( scored && scored.first){
 			lines.append( "Yakamo: \"" .. JUDGE_SAYS[0][grade] .. "\"");
-			if( !scored.miko) lines.append( "Takakana: \"" .. JUDGE_SAYS[1][grade] .. "\"   Kurako: \"" .. JUDGE_SAYS[2][grade] .. "\"");
+			if( !scored.miko){
+				lines.append( "Takakana: \"" .. JUDGE_SAYS[1][grade] .. "\"");
+				lines.append( "Kurako: \"" .. JUDGE_SAYS[2][grade] .. "\"");
+			}
 		}
 		if( scored && scored.prize) lines.append( "Replay prize: " .. scored.prize);
 		if( scored && scored.miko) lines.append( "Hiruma can keep her Miko Attire.");

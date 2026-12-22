@@ -1,0 +1,796 @@
+//	RokuganTable3D.sk : the quiet mini-games in 3D (on RokuganStage3D.sk): Fujio's faces, the Ise Zumi's ink, the Kitsuki
+//	Method, the Five Rings and Go with Nishi. The rules, the text and the return values are the flat games' own
+//	(RokuganMini.sk, RokuganCastleGames.sk; those still step in if the 3D set can't be built); what is new in the play:
+//	- memory: real cards that turn over in the air; a found pair flies to Fujio.
+//	- ink: the brush really draws. The strokes are one line on the skin, so the shape itself helps you remember.
+//	- kitsuki: the clues lie on the table and the witness stands behind it, and squirms.
+//	- rings: the balanced rings stand and turn, the others lie tipped over; the ones a touch will turn are marked.
+//	- go: a real board and stones; your groups with one liberty left are marked, and the count is shown on the board.
+//	Test hooks as before: -rtmini "win" / "lose", -rtminishot NAME.
+local log( s){ printf( "[RT] %S\n", s); }
+local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
+local fabs = @( v) v < 0 ? -v : v;
+local frand = @( a, b) ::rnd.nextf( a, b);
+local irand = @( n) int( ::rnd.nextf( 0.0, n * 1.0)) % n;
+local clamp = @( v, a, b) v < a ? a : (v > b ? b : v);
+local smooth = function( k){ k = k < 0.0 ? 0.0 : (k > 1.0 ? 1.0 : k); return k * k * (3.0 - 2.0 * k); };
+local PI = 3.14159265, DIRS = ["up", "right", "down", "left"];
+
+///////////////////////////////////////////////////////////////////////////////
+//	What they share: the bright room, a title bar and a line of speech
+class RTTable3D extends ::RTStage3D
+{
+	ltop = null; lmsg = null; ltitle_ = null; tt = 0.0; beads = null;
+	function makeRoom(){
+		prop( "mini_room");
+		foreach( q in [[-9.5, 11.0, 1.15], [8.0, 13.0, 1.3], [0.5, 16.5, 1.2]]) tryProp( "capital_cherry", q[0], -0.35, q[1], q[0], q[2]);
+		foreach( x in [-4.6, 4.6]) tryProp( "court_stone_lantern", x, -0.35, 7.6);
+	}
+	function bars( title, names, defs = null){
+		ribbon( title);
+		chips( names, 12.0, length( names) > 2 ? 138.0 : 156.0);
+		lmsg = msgbar( defs ? H - 118 : H - 72);
+		if( defs) keys( defs, W / 2, H - 56);
+	}
+	//	a frame of gold beads round a flat rectangle on the stage (the cursor)
+	function cursorFrame( on, x = 0.0, y = 0.0, z = 0.0, w = 0.1, h = 0.1, col = 0xffe08aff){
+		if( !beads){ beads = []; for( local i = 0; i < 24; i++) beads.append( art( "dot", 0, 0, 16, 16, col)); }
+		local b = on ? basis() : null;
+		foreach( i, v in beads){
+			v.setVisible( on);
+			if( !on) continue;
+			local k = ((i / 24.0 + tt * 0.00006) % 1.0) * 4.0, s = int( k), f = (k - s) * 2.0 - 1.0;
+			local px = s == 0 ? f : s == 1 ? 1.0 : s == 2 ? -f : -1.0, pz = s == 0 ? -1.0 : s == 1 ? f : s == 2 ? 1.0 : -f;
+			local p = project( x + px * w * 0.5, y, z + pz * h * 0.5, b);
+			v.setRect( p[0] - 8, p[1] - 8, 16, 16); v.setColor( col);
+		}
+	}
+	function playShot( dt, ms = 1500.0){ if( shotname && state == "play" && st >= ms && st - dt < ms) shot( "play"); }
+}
+::RTTable3D <- RTTable3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	Fujio's faces: eight by eight cards on a red cloth
+local MC = 8, MR = 8, MPAIRS = 32, MMISS = 40, MDX = 0.345, MDZ = 0.405;
+class RTMemory3D extends ::RTTable3D
+{
+	cards = null; cur = 0; openc = null; misses = 0; matched = 0; hits = 0; flips = 0; peek = 0.0; aiT = 0.0; aiPlan = null; host = null; resumeState = null; first = true; paper = null; paperErr = false;
+
+	constructor( r){
+		super( r, "memory");
+		try{
+			open();
+			makeRoom();
+			prop( "mini_canvas", 0.0, 0.03, 0.0, 0.0, 1.0).setVisible( false);
+			host = person( "EP384"); at( host, 0.0, 0.0, 2.35); face( host, 0.0, -1.0); play( host, "sit_table");
+			bars( "Ide Fujio's Faces of the Court", ["PAIRS", "MISSES"]);
+			view( 0.0, 0.1, -0.14, 5.9, 60.0, 0.0, true);
+			deal();
+			buildPanel();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	//	a portrait on a coloured card (the busts have a clear background, which a solid card shows as black)
+	function cardFace( f, id){
+		if( !paper) paper = {};
+		local key = "" .. id;
+		if( key in paper) return paper[key];
+		local r = f.tex;
+		try{
+			r = Texture();
+			r.load( ::getResource( "/resource/efx/memory_faces/" .. ::Rokugan.bustKey( f.name) .. ".webp").getContent(), 0);
+		}catch( ex){ if( !paperErr){ paperErr = true; printexception( ex); } }
+		paper[key] <- r;
+		return r;
+	}
+	function shuffle( a){
+		for( local i = length( a) - 1; i > 0; i--){ local j = irand( i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+		return a;
+	}
+	function deal(){
+		local f = ::RTMemory.faces.call( this), deck = [];
+		paper = {};
+		foreach( i, v in f){ deck.append( i); deck.append( i); }
+		shuffle( deck);
+		if( !cards){
+			cards = [];
+			local back = ::Rokugan.bustTexture( "/resource/efx/rt_memory_back.png");
+			for( local k = 0; k < MC * MR; k++){
+				local o = prop( "mini_card");
+				if( back) o.mesh.face[2].m.tex0 = back;
+				cards.append( { o = o, id = 0, name = "", x = (k % MC - (MC - 1) * 0.5) * MDX, z = ((MR - 1) * 0.5 - k / MC) * MDZ, up = false, done = false, a = 0.0, fly = 0.0 });
+			}
+		}
+		foreach( k, c in cards){
+			c.id = deck[k]; c.name = f[c.id].name; c.up = false; c.done = false; c.a = 0.0; c.fly = 0.0;
+			c.o.mesh.face[1].m.tex0 = cardFace( f[c.id], c.id); c.o.setVisible( true);
+		}
+		cur = 0; openc = []; misses = 0; matched = 0; peek = 0.0; hits = 0; flips = 0; aiPlan = null; aiT = 0.0;
+		lmsg.setText( ""); headline();
+	}
+	function headline(){ setChip( 0, matched .. " / " .. MPAIRS); setChip( 1, misses .. " / " .. MMISS, misses > MMISS - 8 ? 0xff9a7aff : 0xffffffff); }
+	function intro(){
+		state = "intro";
+		showPanel( true, "Faces of the Court", [
+			"\"Sixty-four cards, thirty-two faces, two of each. Help me pair them up.\"",
+			"\"I'll show you every face first. Then they go face down.\"",
+			ctl( "move") .. ": move.   " .. ctl( "fire") .. ": turn a card.   " .. ctl( "back") .. ": stop.",
+			"Find all " .. MPAIRS .. " pairs before " .. MMISS .. " wrong guesses."], ["Deal the cards"]);
+		shot( "intro");
+	}
+	function flip( k){
+		local c = cards[k];
+		if( c.up || c.done || length( openc) >= 2) return;
+		c.up = true; openc.append( k); flips++; sfx( "SE000");
+		if( length( openc) == 1){ lmsg.setText( c.name .. "..."); return; }
+		local a = cards[openc[0]], b = cards[openc[1]];
+		if( a.id == b.id){
+			a.done = b.done = true; openc = []; matched++; hits++;
+			lmsg.setText( "Fujio: " .. (::Rokugan.MEMORY_LINES.hit[(hits - 1) % 4] % [a.name]));
+			later( 420.0, function(){ foreach( q in [a, b]) burst( "mini_bit_gold", q.x, 0.3, q.z, 5, 0.9, 2.2); }.bindenv( this));
+			sfx( "SE003");
+		}else{
+			peek = 1100.0;
+			lmsg.setText( a.name .. " and " .. b.name .. ".   Fujio: " .. ::Rokugan.MEMORY_LINES.miss[misses % 5]);
+		}
+		headline();
+	}
+	function aiStep( dt){
+		local m = aiMode();
+		if( !m || state != "play" || peek > 0.0) return;
+		aiT -= dt;
+		if( aiT > 0.0) return;
+		aiT = 280.0;
+		if( !aiPlan || !length( aiPlan)){
+			aiPlan = null;
+			local left = [];
+			foreach( i, c in cards) if( !c.done) left.append( i);
+			if( m != "win") shuffle( left);
+			foreach( i in left) foreach( j in left) if( !aiPlan && i != j && (cards[i].id == cards[j].id) == (m == "win")) aiPlan = [i, j];
+			if( !aiPlan) return;
+		}
+		cur = aiPlan[0]; aiPlan = aiPlan.slice( 1, length( aiPlan));
+		flip( cur);
+	}
+	function turnPieces( dt){											//	the cards turn, lift and fly
+		foreach( k, c in cards){
+			local want = c.up || c.done ? 1.0 : 0.0, d = dt / 260.0;
+			c.a = c.a < want ? Math.min( want, c.a + d) : Math.max( want, c.a - d);
+			if( c.done && c.a >= 1.0 && c.fly < 1.0) c.fly = Math.min( 1.0, c.fly + dt / 900.0);
+			if( c.fly >= 1.0){ if( c.o["visible"]) c.o.setVisible( false); continue; }
+			local sel = k == cur && state == "play", f = smooth( (c.fly - 0.35) / 0.65), lift = Math.sin( c.a * PI) * 0.26 + (sel ? 0.05 : 0.0) + (c.fly > 0.0 ? 0.25 * Math.sin( Math.min( 1.0, c.fly * 1.6) * PI * 0.5) : 0.0);
+			c.o.rot.setHPB( f * 5.0, 0.0, PI * (1.0 - smooth( c.a)));
+			at( c.o, c.x * (1.0 - f), 0.05 + lift + f * 0.35, c.z + (2.0 - c.z) * f);
+		}
+		local c = cards[cur];
+		cursorFrame( state == "play", c.x, 0.10, c.z, 0.35, 0.41);
+	}
+	function askQuit(){
+		resumeState = state; state = "quit";
+		showPanel( true, "Put the cards away?", ["\"Leaving already? The faces will keep.\"", "", "Pairs " .. matched .. " of " .. MPAIRS .. ".", ""], ["Keep playing", "Stop"]);
+	}
+	function step( dt){
+		stageStep( dt); tt += dt;
+		if( cards) turnPieces( dt);
+		if( state == "preview"){
+			lmsg.setText( "Memorize the faces...  " .. Math.max( 5 - int( st / 1000.0), 1));
+			if( shotname && st > 2500.0 && st - dt <= 2500.0) shot( "preview");
+			if( hit.back){ askQuit(); return; }
+			if( st >= 5000.0){
+				foreach( c in cards) c.up = false;
+				state = "play"; st = 0.0; sfx( "SE000");
+				lmsg.setText( "Fujio: \"Now - who was who?\"");
+				log( "memory: round %d starts (%S)" % [round + 1, aiMode() || "player"]);
+			}
+			return;
+		}
+		if( state != "play") return;
+		if( hit.back){ askQuit(); return; }
+		aiStep( dt); playShot( dt, 3000.0);
+		if( peek > 0.0){
+			peek -= dt;
+			if( peek <= 0.0){
+				foreach( k in openc) cards[k].up = false;
+				openc = []; misses++; sfx( "SE004"); headline();
+				if( misses >= MMISS) finish( false);
+			}
+			return;
+		}
+		local x = cur % MC, y = cur / MC;
+		if( hit.left){ x = (x + MC - 1) % MC; sfx( "SE001"); }
+		if( hit.right){ x = (x + 1) % MC; sfx( "SE001"); }
+		if( hit.up){ y = (y + MR - 1) % MR; sfx( "SE001"); }
+		if( hit.down){ y = (y + 1) % MR; sfx( "SE001"); }
+		cur = y * MC + x;
+		if( hit.fire) flip( cur);
+		if( matched >= MPAIRS) finish( true);
+	}
+	function finish( won){
+		log( "memory: round %d over, %S (%d pairs, %d misses, %d flips, %.1f s)" % [round + 1, won ? "won" : "lost", matched, misses, flips, st / 1000.0]);
+		aidown = {}; state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
+		if( won) showPanel( true, "Every face in its place!", ["\"Thirty-two pairs, and only " .. misses .. " stumbles!\"",
+			"\"I'll never confuse them again. Well. Rarely.\"", "Ide Fujio scribbles a note in the margin.", ""], ["Done"]);
+		else showPanel( true, "The faces win.", ["\"Even you mixed up the Kakita and the Doji. Everyone does.\"",
+			"\"Shall I shuffle them again?\"", "", "Try again?"], ["Yes", "No"]);
+		shot( state);
+	}
+	function chosen( i){
+		if( state == "intro"){ state = "preview"; st = 0.0; foreach( c in cards) c.up = true; return; }
+		if( state == "quit"){
+			if( i == 0){ state = resumeState; return; }
+			log( "memory: put away at %d pairs, %d misses" % [matched, misses]);
+			result = 2; done = true; return;
+		}
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){ if( i == 0){ round++; deal(); intro(); } else{ result = 2; done = true; } }
+	}
+}
+::RTMemory3D <- RTMemory3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	The Ise Zumi's ink: one unbroken line on a 5 x 4 grid of points
+local LENS = [3, 4, 5, 6, 7, 8], INAMES = ["the crane's wing", "the river", "the tiger's stripe", "the coiled dragon", "the burning phoenix", "Togashi's own mon"];
+local IG = 0.25, IDX = [0, 1, 0, -1], IDZ = [1, 0, -1, 0], IY = 0.47;
+class RTInk3D extends ::RTTable3D
+{
+	seq = null; sx = 0; sz = 0; at_ = 0; lives = 3; design = 0; showI = 0; brushN = null; dots = null; dn = 0; mv = null; host = null; me = null; aiT = 0.0; bx = 0.0; bz = 0.0; queue = null;
+
+	constructor( r){
+		super( r, "ink");
+		try{
+			open();
+			makeRoom();
+			prop( "mini_table", 0.0, 0.0, 0.0, 0.0, 1.05); prop( "mini_canvas", 0.0, 0.445, 0.0, 0.0, 1.02);
+			host = person( "EP678"); at( host, 0.0, 0.0, 1.35); face( host, 0.0, -1.0); play( host, "sit_table");
+			me = hero(); at( me, -1.75, 0.0, 0.1); face( me, 1.0, 0.0); play( me, "ponder");
+			brushN = prop( "mini_brush"); brushN.rot.setHPB( 0.5, 0.45, 0.0);
+			dots = [];
+			for( local i = 0; i < 130; i++){ local d = prop( "mini_dot"); d.setVisible( false); dots.append( d); }
+			bars( "The Ise Zumi's Ink", ["DESIGN", "SLIPS"], [["move", "draw a stroke"]]);
+			view( 0.0, 0.55, 0.15, 3.7, 42.0, 0.0, true);
+			brushTo( 0.0, 0.0, 0.25);
+			buildPanel();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function brushTo( x, z, up){ bx = x; bz = z; at( brushN, x, IY + up, z); }
+	function intro(){
+		state = "intro";
+		showPanel( true, "The Ise Zumi's Ink", [
+			"\"Every tattoo is a lesson the skin keeps. Watch my brush.\"",
+			"The tattooist draws a line. Draw it again, stroke by stroke.",
+			"Six designs, each one longer. Three slips and the ink dries.", ""], ["Take up the brush"]);
+		setChip( 0, "1 / 6"); setChip( 1, "0 / 3");
+		shot( "intro");
+	}
+	function wipe(){ foreach( d in dots) d.setVisible( false); dn = 0; }
+	function newRound(){
+		wipe();
+		while( true){											//	a line that stays on the skin and never doubles back
+			seq = [];
+			local x = irand( 5) - 2, z = irand( 3) - 1, last = -1, used = {};
+			sx = x; sz = z; used[x * 10 + z] <- true;
+			for( local i = 0; i < LENS[design]; i++){
+				local can = [];
+				for( local k = 0; k < 4; k++){
+					local a = x + IDX[k], b = z + IDZ[k];
+					if( a < -2 || a > 2 || b < -1 || b > 1 || ((a * 10 + b) in used)) continue;
+					can.append( k);
+				}
+				if( !length( can)) break;
+				local k = can[irand( length( can))];
+				x += IDX[k]; z += IDZ[k]; used[x * 10 + z] <- true; seq.append( k);
+			}
+			if( length( seq) == LENS[design]) break;
+		}
+		at_ = 0; showI = 0; mv = null; state = "show"; st = 0.0;
+		brushTo( sx * IG, sz * IG, 0.0);
+		play( host, "brush", 0.7);
+		lmsg.setText( "The tattooist draws " .. INAMES[design] .. "...");
+		headline();
+	}
+	function headline(){ setChip( 0, (design + 1) .. " / " .. length( LENS)); setChip( 1, (3 - lives) .. " / 3", lives < 2 ? 0xff9a7aff : 0xffffffff); }
+	function stroke( k, ms){ mv = { x = bx, z = bz, k = k, t = 0.0, T = ms, d = 0 }; }
+	function drawStroke( dt){									//	true while the brush moves
+		if( !mv) return false;
+		mv.t += dt;
+		local f = Math.min( 1.0, mv.t / mv.T), x = mv.x + IDX[mv.k] * IG * f, z = mv.z + IDZ[mv.k] * IG * f;
+		while( mv.d <= int( f * 10.0) && dn < length( dots)){
+			local g = mv.d / 10.0, o = dots[dn], s = 0.42 + 0.16 * Math.sin( g * PI);
+			o.scale << Vector3D( s, 1.0, s);
+			at( o, mv.x + IDX[mv.k] * IG * g, IY + dn * 0.00004, mv.z + IDZ[mv.k] * IG * g); o.setVisible( true);
+			mv.d++; dn++;
+		}
+		brushTo( x, z, f >= 1.0 ? 0.0 : 0.012 * Math.sin( f * PI));
+		if( f >= 1.0) mv = null;
+		return true;
+	}
+	function step( dt){
+		stageStep( dt); tt += dt; playShot( dt);
+		if( state == "pause"){ if( st > 1100.0) newRound(); return; }
+		if( state == "show"){
+			if( drawStroke( dt)) return;
+			if( showI < length( seq)){
+				if( st < 500.0) return;
+				stroke( seq[showI], Math.max( 260.0, 430.0 - design * 30.0)); sfx( "SE001"); showI++;
+				if( showI == length( seq)) st = 0.0;
+			}else if( st > 900.0 + design * 120.0){
+				if( shotname && design == 3) shot( "design");
+				wipe(); brushTo( sx * IG, sz * IG, 0.0); state = "play"; st = 0.0; at_ = 0; aiT = 300.0;
+				lmsg.setText( "Your brush. Draw it from the first stroke.");
+				play( me, "brush", 0.8);
+			}
+			return;
+		}
+		if( state != "play") return;
+		if( hit.back){ finish( false); return; }
+		if( drawStroke( dt)){									//	(an arrow pressed while the brush moves counts next)
+			for( local i = 0; i < 4; i++) if( hit[DIRS[i]]) queue = i;
+			return;
+		}
+		if( at_ >= length( seq)){
+			design++;
+			burst( "mini_bit_gold", 0.0, 0.6, 0.0, 10, 1.2, 2.4);
+			if( design >= length( LENS)){ finish( true); return; }
+			lmsg.setText( "\"Good. Again, longer.\""); sfx( "SE003"); state = "pause"; st = 0.0;
+			return;
+		}
+		local k = -1, m = aiMode();
+		if( m){
+			aiT -= dt;
+			if( aiT <= 0.0){ aiT = 220.0; k = m == "win" ? seq[at_] : (seq[at_] + 1) % 4; }
+		}else{
+			foreach( i, d in DIRS) if( hit[d]) k = i;
+			if( k < 0 && queue != null) k = queue;
+		}
+		queue = null;
+		if( k < 0) return;
+		if( k == seq[at_]){ stroke( k, 170.0); sfx( "SE000"); at_++; return; }
+		lives--; sfx( "SE004"); headline(); cam.shake = 260.0;
+		burst( "mini_bit_paper", bx, IY + 0.05, bz, 8, 0.8, 1.6);
+		if( lives <= 0){ finish( false); return; }
+		lmsg.setText( "The brush slips. \"Again. Watch from the first stroke.\""); state = "pause"; st = 0.0;
+	}
+	function finish( won){
+		log( "ink: round %d over, %S (design %d, %d slips)" % [round + 1, won ? "won" : "lost", Math.min( design + 1, 6), 3 - lives]);
+		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
+		if( won) showPanel( true, "The ink takes.", ["\"Six designs. Your hand didn't argue with mine once.\"", "The tattooist bows over the last stroke.", "", ""], ["Done"]);
+		else showPanel( true, "The ink dries.", ["\"The skin remembers mistakes too. That's what makes it honest.\"", "", "", "Try again?"], ["Yes", "No"]);
+		shot( state);
+	}
+	function chosen( i){
+		if( state == "intro"){ design = 0; lives = 3; newRound(); return; }
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){ if( i == 0){ round++; design = 0; lives = 3; newRound(); } else{ result = 2; done = true; } }
+	}
+}
+::RTInk3D <- RTInk3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	The Kitsuki Method: a witness, a table, four clues
+local WITNESS = ["EP541", "EP574", "EP549", "EP462", "EP1127", "EP463"];
+class RTKitsuki3D extends ::RTTable3D
+{
+	order = null; idx = 0; sel = 0; right = 0; wrong = 0; wit = null; clue = null; tags = null; lwho = null; lsays = null; aiT = 0.0; host = null; me = null; squirm = 0.0; bg = null;
+
+	constructor( r){
+		super( r, "kitsuki");
+		try{
+			open();
+			makeRoom();
+			prop( "mini_table", 0.0, 0.0, 0.0, 0.0, 1.25);
+			host = person( "EP679"); at( host, 1.95, 0.0, 0.7); face( host, -1.0, -0.6);
+			me = hero(); at( me, -1.95, 0.0, 0.5); face( me, 1.0, 0.1);
+			wit = [];
+			foreach( w in WITNESS){ local a = null; try{ a = person( w); }catch( ex){} if( !a) a = person( "EP541"); at( a, 0.0, 0.0, 1.55); face( a, 0.0, -1.0); a.setVisible( false); wit.append( a); }
+			clue = [];
+			for( local c = 0; c < 6; c++){ local l = []; for( local k = 0; k < 4; k++){ local o = prop( "mini_ev_%d%d" % [c, k], 0.0, 0.0, 0.0, 0.0, 1.25); o.setVisible( false); l.append( o); } clue.append( l); }
+			bars( "The Kitsuki Method", ["CASE", "RIGHT", "WRONG"]);
+			bg = [art( "tag", W / 2 - 430, 98, 860, 86)];
+			lwho = label( W / 2 - 400, 108, 800, 30, 19, 0xffe08aff, 1); lsays = label( W / 2 - 400, 136, 800, 36, 24, 0xffffffff, 1);
+			tags = [];
+			for( local i = 0; i < 4; i++) {
+				local x = W / 2 - 596 + i * 300;
+				tags.append( [art( "tag", x - 4, H - 150, 300, 76), label( x, H - 142, 292, 28, 18, 0xffffffff, 1), label( x, H - 116, 292, 28, 18, 0xffffffff, 1), false]);
+			}
+			view( 0.0, 0.66, 0.25, 4.7, 24.0, 0.0, true);
+			hide_();
+			buildPanel();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function hide_(){
+		foreach( v in bg) v.setVisible( false);
+		lwho.setVisible( false); lsays.setVisible( false);
+		foreach( t in tags) foreach( v in t.slice( 0, 3)) v.setVisible( false);
+	}
+	function intro(){
+		state = "intro";
+		showPanel( true, "The Kitsuki Method", [
+			"\"Witnesses lie. Even honest ones. Evidence only lies if someone made it.\"",
+			"Hear the witness; choose the clue on the table that proves it false.",
+			"Six cases. Get five right and the magistrates will want your name.", ""], ["Open the first case"]);
+		shot( "intro");
+	}
+	function begin(){
+		order = [0, 1, 2, 3, 4, 5];
+		for( local i = 5; i > 0; i--){ local j = irand( i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
+		idx = 0; right = 0; wrong = 0; showCase();
+	}
+	function showCase(){
+		local n = order[idx], c = ::Rokugan.KITSUKI_CASES[n];
+		sel = 0; state = "play"; st = 0.0; squirm = 0.0;
+		foreach( i, w in wit) w.setVisible( i == n);
+		at( wit[n], 0.0, 0.0, 1.55); face( wit[n], 0.0, -1.0);
+		foreach( i, l in clue) foreach( o in l) o.setVisible( i == n);
+		foreach( v in bg) v.setVisible( true);
+		lwho.setVisible( true); lsays.setVisible( true);
+		lwho.setText( c[0]); lsays.setText( c[1]);
+		lmsg.setText( "Which clue makes that false? (" .. ctl( "lr") .. ", " .. ctl( "fire") .. ")");
+		foreach( i, t in tags){
+			local words = c[2][i].split( " "), one = "", two = "", wide = c[2][i].len() > 28;
+			foreach( w in words){ if( two == "" && (!wide || (one.len() + w.len()) < 27)) one = one == "" ? w : one .. " " .. w; else two = two == "" ? w : two .. " " .. w; }
+			foreach( v in t.slice( 0, 3)) v.setVisible( true);
+			t[1].setText( one); t[2].setText( two);
+		}
+		cam.fd = 6.2;
+		headline(); lay();
+	}
+	function headline(){ setChip( 0, (idx + 1) .. " / 6"); setChip( 1, right, 0x8ff08cff); setChip( 2, wrong, wrong ? 0xff9a7aff : 0xffffffff); }
+	function lay(){												//	the clues; the chosen one lifts and turns
+		if( state != "play" && state != "next") return;
+		local n = order[idx];
+		foreach( k, o in clue[n]){
+			local x = -0.93 + k * 0.62, on = k == sel;
+			o.rot.setHPB( on ? tt * 0.0012 : 0.0, 0.0, 0.0);
+			at( o, x, 0.53 + (on ? 0.10 + 0.02 * Math.sin( tt * 0.004) : 0.0), -0.12);
+			local t = tags[k];
+			if( t[3] != on){ t[3] = on; t[0].setSprite( ::Rokugan.miniArt( on ? "tag_on" : "tag")); t[0].setColor( 0xffffffff); }
+		}
+	}
+	function step( dt){
+		stageStep( dt); tt += dt; playShot( dt);
+		lay();
+		if( squirm > 0.0 && idx < 6){									//	caught: the witness shakes
+			squirm -= dt;
+			at( wit[order[idx]], Math.sin( tt * 0.05) * 0.03, 0.0, 1.55 + 0.1 * Math.min( 1.0, (2600.0 - squirm) / 500.0));
+		}
+		if( state == "next"){
+			if( st > 3200.0 || (st > 600.0 && hit.fire)){ idx++; if( idx >= 6) finish(); else showCase(); }
+			return;
+		}
+		if( state != "play") return;
+		if( hit.back){ wrong = 6; finish(); return; }
+		local m = aiMode();
+		if( m){
+			aiT -= dt;
+			if( aiT > 0.0) return;
+			aiT = 420.0;
+			local w = ::Rokugan.KITSUKI_CASES[order[idx]][3], want = m == "win" ? w : (w + 1) % 4;
+			if( sel != want) sel = (sel + 1) % 4; else answer();
+			return;
+		}
+		if( hit.left || hit.up){ sel = (sel + 3) % 4; sfx( "SE001"); }
+		if( hit.right || hit.down){ sel = (sel + 1) % 4; sfx( "SE001"); }
+		if( hit.fire) answer();
+	}
+	function answer(){
+		local c = ::Rokugan.KITSUKI_CASES[order[idx]];
+		if( sel == c[3]){
+			right++; sfx( "SE003"); lmsg.setText( "Yes. " .. c[4]); squirm = 2600.0;
+			burst( "mini_bit_gold", -0.93 + sel * 0.62, 0.8, -0.1, 10, 1.2, 2.4);
+			pop( 0.55, 1.05, 1.5, "!?", 0xff5a3aff, 54);
+		}else{ wrong++; sfx( "SE004"); cam.shake = 240.0; lmsg.setText( "No. " .. c[4]); sel = c[3]; }
+		state = "next"; st = 0.0; headline();
+	}
+	function finish(){
+		local won = right >= 5;
+		idx = Math.min( idx, 5);
+		log( "kitsuki: round %d over, %S (%d right, %d wrong)" % [round + 1, won ? "won" : "lost", right, wrong]);
+		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
+		hide_();
+		if( won) showPanel( true, "Case closed.", ["\"Evidence over testimony. You'd make a Kitsuki yet.\"", "Right " .. right .. " of 6.", "", ""], ["Done"]);
+		else showPanel( true, "The witnesses walk free.", ["\"You believed people. It's a kind fault.\"", "Right " .. right .. " of 6. Five are needed.", "", "Try again?"], ["Yes", "No"]);
+		shot( state);
+	}
+	function chosen( i){
+		if( state == "intro"){ begin(); return; }
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){ if( i == 0){ round++; begin(); } else{ result = 2; done = true; } }
+	}
+}
+::RTKitsuki3D <- RTKitsuki3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	The Five Rings: five great rings of stone around the hero
+local ELEMS = ["earth", "water", "fire", "air", "void"], ENAMES = ["Earth", "Water", "Fire", "Air", "Void"];
+local ECOLS = [0x9be05aff, 0x5ab8ffff, 0xff7a3aff, 0xe8f4ffff, 0xc07affff], PRESS = [2, 3, 4], RR = 2.55;
+class RTRings3D extends ::RTTable3D
+{
+	on = null; sel = 0; moves = 0; limit = 0; trial = 0; rings = null; tags = null; rtag = null; me = null; host = null; aiT = 0.0; aiPlan = null;
+
+	constructor( r){
+		super( r, "rings");
+		try{
+			open();
+			prop( "mini_circle");
+			foreach( q in [[-9.0, 9.0, 1.2], [9.5, 10.0, 1.3], [0.0, 14.0, 1.5], [-13.0, 3.0, 1.1], [13.5, 4.0, 1.1]]) tryProp( "capital_cherry", q[0], 0.0, q[1], q[0], q[2]);
+			rings = [];
+			for( local i = 0; i < 5; i++){
+				local a = PI * 0.5 - i * PI * 0.4;
+				prop( "mini_ring_foot", Math.cos( a) * RR, 0.17, 1.2 + Math.sin( a) * RR);
+				rings.append( { o = prop( "mini_ring_" .. ELEMS[i]), x = Math.cos( a) * RR, z = 1.2 + Math.sin( a) * RR, k = 1.0, spin = i * 1.3 });
+			}
+			me = hero(); at( me, 0.0, 0.17, 1.2); face( me, 0.0, 1.0);
+			host = person( "EP564"); at( host, 4.3, 0.15, 3.0); face( host, -1.0, -0.4);
+			bars( "The Five Rings", ["TRIAL", "MOVES"], [["lr", "choose a ring"], ["fire", "touch it"]]);
+			tags = []; rtag = [];
+			for( local i = 0; i < 5; i++){ rtag.append( art( "tag", 0, 0, 150, 40)); local l = label( 0, 0, 200, 34, 23, ECOLS[i], 1); l.setText( ENAMES[i]); tags.append( l); }
+			on = [true, true, true, true, true];
+			view( 0.0, 0.10, 0.40, 9.6, 29.0, 0.0, true);
+			cam.sway = 0.02;
+			buildPanel();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function intro(){
+		state = "intro";
+		showPanel( true, "The Five Rings", [
+			"\"The elements lean on each other. Touch one, and its neighbours move.\"",
+			ctl( "lr") .. ": choose a ring.   " .. ctl( "fire") .. ": touch it.",
+			"It turns, and so do the two beside it.",
+			"Stand all five up within the moves allowed. Three trials."], ["Begin"]);
+		setChip( 0, "1 / 3"); setChip( 1, "0");
+		shot( "intro");
+	}
+	function press( i, arr){ foreach( d in [-1, 0, 1]){ local k = (i + d + 5) % 5; arr[k] = !arr[k]; } }
+	function newTrial(){
+		local used = [];
+		while( true){
+			on = [true, true, true, true, true]; used = [];
+			for( local n = 0; n < PRESS[trial]; n++){ local k = irand( 5); used.append( k); press( k, on); }
+			local any = false;
+			foreach( v in on) if( !v) any = true;
+			if( any) break;
+		}
+		aiPlan = used; moves = 0; limit = PRESS[trial] + 3; sel = 0; state = "play"; st = 0.0; aiT = 700.0;
+		lmsg.setText( "\"Balance them.\"  (the starred rings will turn)");
+		headline();
+	}
+	function headline(){ setChip( 0, Math.min( trial + 1, 3) .. " / 3"); setChip( 1, moves .. " / " .. limit, moves >= limit - 1 ? 0xff9a7aff : 0xffffffff); }
+	function turnPieces( dt){
+		local b = basis(), live = state == "play";
+		foreach( i, r in rings){
+			local want = on[i] ? 1.0 : 0.0;
+			r.k = r.k < want ? Math.min( want, r.k + dt / 420.0) : Math.max( want, r.k - dt / 420.0);
+			local k = smooth( r.k);
+			r.spin += dt * 0.0009 * k;
+			//	balanced: upright and turning; unbalanced: tipped back and trembling
+			r.o.rot.setHPB( k * r.spin, (1.0 - k) * 1.15 + (1.0 - k) * Math.sin( tt * 0.012 + i) * 0.03, 0.0);
+			at( r.o, r.x, 0.17 + k * 0.10 + k * 0.05 * Math.sin( tt * 0.002 + i), r.z);
+			local near = live && (i == sel || i == (sel + 1) % 5 || i == (sel + 4) % 5), p = project( r.x, 0.16, r.z - 0.66, b);
+			tags[i].setText( (near ? "* " : "") .. ENAMES[i] .. (near ? " *" : ""));
+			tags[i].setRect( p[0] - 100, p[1] - 16, 200, 32); tags[i].setColor( on[i] ? ECOLS[i] : 0xffffffff);
+			tags[i].setVisible( !pon); rtag[i].setRect( p[0] - 75, p[1] - 20, 150, 40); rtag[i].setVisible( !pon);
+		}
+		local s = rings[sel];
+		cursorFrame( live, s.x, 0.18, s.z, 1.5, 1.2);
+		me.dir = dirTo( s.x, s.z - 1.2); me.matdirty = true;
+	}
+	function step( dt){
+		stageStep( dt); tt += dt; playShot( dt);
+		turnPieces( dt);
+		if( state == "pause"){ if( st > 1500.0){ trial++; if( trial >= 3) finish( true); else newTrial(); } return; }
+		if( state != "play") return;
+		if( hit.back){ finish( false); return; }
+		local m = aiMode(), k = -1;
+		if( m){
+			aiT -= dt;
+			if( aiT > 0.0) return;
+			aiT = 700.0;
+			if( m == "win" && aiPlan && length( aiPlan)){ k = aiPlan[length( aiPlan) - 1]; aiPlan = aiPlan.slice( 0, length( aiPlan) - 1); }
+			else k = 0;
+			sel = k;
+		}else{
+			if( hit.right || hit.down){ sel = (sel + 1) % 5; sfx( "SE001"); }
+			if( hit.left || hit.up){ sel = (sel + 4) % 5; sfx( "SE001"); }
+			if( hit.fire) k = sel;
+		}
+		if( k < 0) return;
+		press( k, on); moves++; sfx( "SE000"); play( me, "touch", 1.6); headline();
+		burst( "mini_bit_gold", rings[k].x, 1.2, rings[k].z, 6, 1.4, 2.4);
+		local all = true;
+		foreach( v in on) if( !v) all = false;
+		if( all){
+			sfx( "SE003"); lmsg.setText( "\"Balanced.\""); state = "pause"; st = 0.0;
+			foreach( r in rings) burst( "mini_bit_gold", r.x, 1.4, r.z, 7, 2.0, 3.4);
+			return;
+		}
+		if( moves >= limit) finish( false);
+	}
+	function finish( won){
+		log( "rings: round %d over, %S (trial %d, %d moves)" % [round + 1, won ? "won" : "lost", Math.min( trial + 1, 3), moves]);
+		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
+		if( won) showPanel( true, "The rings are still.", ["\"Earth holds Water, Water calms Fire, Fire lifts Air...\"", "\"...and the Void holds all of them. You felt it.\"", "", ""], ["Done"]);
+		else showPanel( true, "The rings tremble.", ["\"Too many hands on the elements. Start again from stillness.\"", "", "", "Try again?"], ["Yes", "No"]);
+		shot( state);
+	}
+	function chosen( i){
+		if( state == "intro"){ trial = 0; newTrial(); return; }
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){ if( i == 0){ round++; trial = 0; newTrial(); } else{ result = 2; done = true; } }
+	}
+}
+::RTRings3D <- RTRings3D;
+
+///////////////////////////////////////////////////////////////////////////////
+//	Go with Nishi: nine lines, a real board
+local GN = 9, GS = 1.5, GC = 0.1 * GS, GTOP = 0.42 + 0.30 * GS;
+class RTGo3D extends ::RTTable3D
+{
+	bd = null; ko = -1; turn = 1; moveNo = 0; cur = 40; lastM = -1; passed = 0; capB = 0; capW = 0; aiT = 0.0;
+	st1 = null; st2 = null; drop = null; me = null; nishi = null; ghost = null; side = null; marks = null; territory = null;
+
+	constructor( r){
+		super( r, "go");
+		try{
+			open();
+			makeRoom();
+			prop( "mini_table", 0.0, 0.0, 0.0, 0.0, 1.0); prop( "mini_goban", 0.0, 0.42, 0.0, 0.0, GS);
+			me = hero(); at( me, -1.62, 0.0, 0.0); face( me, 1.0, 0.0); play( me, "sit_table");
+			nishi = person( "EP566"); at( nishi, 1.62, 0.0, 0.0); face( nishi, -1.0, 0.0); play( nishi, "sit_table");
+			st1 = []; st2 = []; drop = [];
+			for( local i = 0; i < GN * GN; i++){
+				local x = sxOf( i), z = szOf( i);
+				st1.append( prop( "mini_stone_black", x, GTOP, z, 0.0, GS)); st2.append( prop( "mini_stone_white", x, GTOP, z, 0.0, GS)); drop.append( 1.0);
+				st1[i].setVisible( false); st2[i].setVisible( false);
+			}
+			bars( "Go with Nishi", ["BLACK (YOU)", "WHITE (NISHI)", "MOVE"], [["move", "aim"], ["fire", "place a stone"], ["back", "pass"]]);
+			marks = [];
+			for( local i = 0; i < 24; i++){ local v = art( "dot", 0, 0, 10, 10, 0xff4030ff); v.setVisible( false); marks.append( v); }
+			view( 0.0, 0.66, 0.0, 3.15, 54.0, 0.0, true);
+			bd = array( GN * GN, 0);
+			showStones();
+			buildPanel();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function sxOf( i){ return (i % GN - 4) * GC; }
+	function szOf( i){ return (4 - i / GN) * GC; }
+	function intro(){
+		state = "intro";
+		showPanel( true, "Go with Nishi", [
+			"\"Sit. Black, as always? Nine lines. A short game, but a whole one.\"",
+			"Red dots mark your stones with one liberty left.",
+			"Surround territory; take stones with no liberties. Two passes end it.",
+			"Area scoring: stones + surrounded points. White gets 6.5 komi."], ["Take Black"]);
+		shot( "intro");
+	}
+	function newGame(){
+		bd = array( GN * GN, 0);
+		ko = -1; turn = 1; moveNo = 0; cur = 40; lastM = -1; passed = 0; capB = 0; capW = 0; territory = null;
+		state = "play"; st = 0.0;
+		lmsg.setText( "Your move. Black.");
+		showStones();
+	}
+	function showStones(){
+		for( local i = 0; i < GN * GN; i++){
+			st1[i].setVisible( bd[i] == 1); st2[i].setVisible( bd[i] == 2);
+		}
+		setChip( 0, capB, turn == 1 ? 0xffe08aff : 0xffffffff); setChip( 1, capW .. " +6.5", turn == 2 ? 0xffe08aff : 0xffffffff); setChip( 2, moveNo + 1);
+	}
+	function moveStones( dt){
+		local b = basis(), n = 0;
+		foreach( i, d in drop) if( d < 1.0){						//	the stone comes down with a click
+			drop[i] = Math.min( 1.0, d + dt / 200.0);
+			local o = bd[i] == 1 ? st1[i] : st2[i], k = 1.0 - drop[i];
+			at( o, sxOf( i), GTOP + k * k * 0.5, szOf( i));
+		}
+		foreach( v in marks) v.setVisible( false);
+		if( pon && state != "won" && state != "lost"){ cursorFrame( false); return; }
+		if( lastM >= 0 && state != "won" && state != "lost"){
+			local p = project( sxOf( lastM), GTOP + 0.045, szOf( lastM), b);
+			marks[n].setRect( p[0] - 9, p[1] - 9, 18, 18); marks[n].setColor( 0xffc23aff); marks[n].setVisible( true); n++;
+		}
+		if( state == "play" || state == "nishi"){
+			local seen = {};
+			for( local i = 0; i < GN * GN && n < 24; i++){
+				if( bd[i] != 1 || (i in seen)) continue;
+				local g = ::Rokugan.GO_RULES.group( bd, i);
+				foreach( s in g.stones) seen[s] <- true;
+				if( g.libs != 1) continue;
+				foreach( s in g.stones) if( n < 24){
+					local p = project( sxOf( s), GTOP + 0.045, szOf( s), b), w = 22 + 6 * Math.sin( tt * 0.008);
+					marks[n].setRect( p[0] - w / 2, p[1] - w / 2, w, w); marks[n].setColor( 0xff4030ff); marks[n].setVisible( true); n++;
+				}
+			}
+		}
+		cursorFrame( state == "play" && turn == 1, sxOf( cur), GTOP + 0.01, szOf( cur), GC * 0.95, GC * 0.95, bd[cur] == 0 ? 0x40ff70ff : 0xff6a4aff);
+	}
+	function gesture( a){ play( a, "place_stone", 1.5); later( 640.0, function(){ if( stg) play( a, "sit_table"); }.bindenv( this)); }
+	function playMove( i, c){
+		if( i < 0){
+			passed++; lastM = -1; ko = -1;
+			lmsg.setText( c == 1 ? "You pass." : "Nishi passes."); sfx( "SE001");
+		}else{
+			local r = ::Rokugan.GO_RULES.play( bd, i, c, ko);
+			for( local s = 0; s < GN * GN; s++) if( bd[s] != 0 && r.board[s] == 0) burst( bd[s] == 1 ? "mini_bit_straw" : "mini_bit_gold", sxOf( s), GTOP + 0.05, szOf( s), 3, 0.5, 1.4);
+			bd = r.board; ko = r.ko; lastM = i; passed = 0; drop[i] = 0.0;
+			if( c == 1) capB += r.captured; else capW += r.captured;
+			gesture( c == 1 ? me : nishi);
+			sfx( r.captured ? "SE003" : "SE000");
+			if( c == 2 && r.captured) lmsg.setText( ["\"Mine.\"", "\"You left that one alone too long.\"", "\"Kafu always forgets those.\""][irand( 3)]);
+			else if( c == 1 && r.captured) lmsg.setText( ["\"Hm. I saw that.\"", "\"...Fine.\"", "\"Four summers, and that still works on me.\""][irand( 3)]);
+		}
+		moveNo++; turn = 3 - c;
+		if( moveNo == 30) shot( "play");
+		showStones();
+		if( passed >= 2) finish();
+	}
+	function nishiNext( ms){ if( state == "play"){ state = "nishi"; aiT = ms; showStones(); if( ms > 300.0) play( nishi, "ponder"); } }
+	function step( dt){
+		stageStep( dt); tt += dt; playShot( dt);
+		moveStones( dt);
+		if( state == "nishi"){
+			aiT -= dt;
+			if( aiT > 0.0) return;
+			playMove( ::Rokugan.GO_RULES.choose( bd, 2, ko, moveNo, passed > 0, aiMode() == "win"), 2);
+			if( state == "nishi"){ state = "play"; st = 0.0; if( !passed && lmsg) setChip( 0, capB, 0xffe08aff); }
+			return;
+		}
+		if( state != "play") return;
+		local m = aiMode();
+		if( m){
+			aiT -= dt;
+			if( aiT > 0.0) return;
+			aiT = 120.0;
+			playMove( m == "win" ? ::Rokugan.GO_RULES.choose( bd, 1, ko, moveNo, passed > 0, false) : -1, 1);
+			nishiNext( 120.0);
+			return;
+		}
+		local x = cur % GN, y = cur / GN;
+		if( hit.left){ x = (x + GN - 1) % GN; sfx( "SE001"); }
+		if( hit.right){ x = (x + 1) % GN; sfx( "SE001"); }
+		if( hit.up){ y = (y + GN - 1) % GN; sfx( "SE001"); }
+		if( hit.down){ y = (y + 1) % GN; sfx( "SE001"); }
+		cur = y * GN + x;
+		if( hit.back){
+			state = "askpass";
+			showPanel( true, "Pass?", ["\"Passing is a move too. Two in a row and we count.\"", "", "", ""], ["Pass", "Keep playing"]);
+			return;
+		}
+		if( hit.fire){
+			if( !::Rokugan.GO_RULES.play( bd, cur, 1, ko)){
+				sfx( "SE004");
+				lmsg.setText( bd[cur] ? "There's a stone there." : cur == ko ? "Ko: you can't take back at once. Play elsewhere first." : "That stone would have no liberties.");
+				return;
+			}
+			playMove( cur, 1);
+			nishiNext( 900.0);
+		}
+	}
+	function finish(){
+		local sc = ::Rokugan.GO_RULES.score( bd), won = sc[0] > sc[1];
+		log( "go: round %d over, %S (black %d, white %.1f, %d moves, captures %d / %d)" % [round + 1, won ? "won" : "lost", sc[0], sc[1], moveNo, capB, capW]);
+		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
+		local line = "Black " .. sc[0] .. ", White " .. sc[1] .. " (with komi).";
+		if( won) showPanel( true, "Black wins.", [line, "\"...Again. No - not again. I'd lose again.\"", "Nishi sweeps the stones into their bowls, smiling.", ""], ["Done"]);
+		else showPanel( true, "White wins.", [line, "\"You played the left edge like Kafu does. Don't.\"", "", "Another game?"], ["Yes", "No"]);
+		shot( state);
+	}
+	function chosen( i){
+		if( state == "intro"){ newGame(); return; }
+		if( state == "askpass"){ state = "play"; if( i == 0){ playMove( -1, 1); nishiNext( 900.0); } return; }
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){ if( i == 0){ round++; newGame(); } else{ result = 2; done = true; } }
+	}
+}
+::RTGo3D <- RTGo3D;
+
+local M = ::Rokugan.MINI_CLASSES, w = ::Rokugan.with3d;
+M.memory <- w( "memory", @( r) ::RTMemory3D( r), @( r) ::RTMemory( r));
+M.ink <- w( "ink", @( r) ::RTInk3D( r), @( r) ::RTInk( r));
+M.kitsuki <- w( "kitsuki", @( r) ::RTKitsuki3D( r), @( r) ::RTKitsuki( r));
+M.rings <- w( "rings", @( r) ::RTRings3D( r), @( r) ::RTRings( r));
+M.go <- w( "go", @( r) ::RTGo3D( r), @( r) ::RTGo( r));
+printf( "Rokugan 3D table games loaded\n");

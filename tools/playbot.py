@@ -94,6 +94,9 @@ def launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs
         if "compile error in /plugin" in text:                            # (a broken plugin: the bot never loads)
             print([ln for ln in text.splitlines() if "compile error" in ln][:3])
             break
+        if "Exception in thread" in text and "[RT] BOT" not in text:       # (a plugin that throws while it loads)
+            print([ln for ln in text.splitlines() if "Exception in thread" in ln][:3])
+            break
         if "[RT] BOT finished" in text:
             time.sleep(1.5)
             break
