@@ -7,7 +7,7 @@
 //	picture wraps round the camera, tiled mirror-wise, its rows spread over the angles the HD-2D camera looks into.
 
 local Reg = SK3DRenderer.PassRegistory;
-local cache = {};														//	path -> Texture (maps share pictures)
+::Rokugan.backdropCache <- {};										//	path -> Texture (maps share pictures)
 
 class RTPanoBackgroundPass extends Reg.SkyboxBackgroundPass
 {
@@ -24,12 +24,13 @@ class RTPanoBackgroundPass extends Reg.SkyboxBackgroundPass
 ::RTPanoBackgroundPass <- RTPanoBackgroundPass;
 
 ::Rokugan.backdropTexture <- function( path){
-	if( path in cache) return cache[path];
+	if( path in this.backdropCache) return this.backdropCache[path];
 	local img = ::getResource( path).getContent();
 	local t = Texture();
 	t.load( img, 0);
-	if( length( cache) > 24) cache.clear();							//	(a long session doesn't hoard them)
-	cache[path] <- t;
+	//	a long session doesn't hoard them. (A table has no clear(): that threw, so from the 26th picture on no map had one)
+	if( length( this.backdropCache) > 24) this.backdropCache = {};
+	this.backdropCache[path] <- t;
 	return t;
 };
 

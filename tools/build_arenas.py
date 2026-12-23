@@ -27,6 +27,10 @@ F = .5                                                                      # th
 PLAN = {}                                                                   # map -> light, sky picture, how far it moves up
 #   good sets that were looked down on from above, so that only their floor showed
 LOWER = "M794 M797 M798 M799 M810 M813 M815 M819 M821 M828 M829 M844 M846 M887 M890 M896".split()
+#   the Shadowlands had one arena for 115 groups: which map fights where (the rest stay at M817)
+SHADOWS = ["M817", "M801", "M802", "M803", "M805"]
+PLACE = {"M171": "M802", "M172": "M805", "M173": "M802", "M459": "M801", "M465": "M802", "M466": "M803", "M467": "M801", "M468": "M802", "M469": "M805",
+         "M184": "M803", "M461": "M803", "M462": "M808", "M186": "M847"}
 CAMERA = {"hpb": [0, 9.0, 0], "fovy": 29.5, "viewport": 8.88, "yoffs": 1.07}
 
 DAY, DUSK, NIGHT, HALL, CAVE = "rt_arena_day", "rt_arena_dusk", "rt_arena_night", "rt_arena_hall", "rt_arena_cave"
@@ -269,6 +273,8 @@ def pictures():
     for k, lo, hi in (("blue", (44, 110, 190), (66, 138, 216)), ("red", (170, 34, 48), (198, 52, 64)), ("purple", (104, 50, 160), (130, 72, 188))):
         B.save("ar_rug_" + k, T(64, lo, hi, 20, 512, 9))
     B.save("ar_ash", T(59, (112, 78, 92), (170, 122, 130), 9, 512, 8))
+    B.save("ar_bone", T(65, (226, 210, 170), (252, 242, 212), 8, 256, 6))
+    B.save("ar_tar", T(66, (24, 12, 44), (112, 52, 170), 4, 512, 3))
     B.save("ar_blood", T(60, (176, 62, 58), (222, 112, 84), 9, 512, 8))
     B.save("ar_basalt", T(61, (74, 66, 92), (126, 112, 142), 9, 512, 8))
     B.save("ar_ember", T(62, (198, 74, 36), (255, 152, 58), 10, 512, 10))
@@ -683,6 +689,62 @@ def arenas():
         for x in (20, 36.5):
             a.lamp("tortoise_cave_pool_lamp", x, 39.4, 1.3, 1.2, 0xff7ad0ff - (1 << 32), 5., 7.)
 
+    @arena("M801", light=DUSK, sky="blood", shift=0)
+    def _(a):                                                               # Shadowlands: the bone field
+        a.land("ar_ash", rise=2.4, wave=.8).patches("ar_blood", 22).patches("ar_court", 12, (.4, 1.)).path("ar_ember", 30.8, 33.8)
+        for cx, s in ((20, 1.), (43.5, 1.25)):                              # the ribs of something that was never small
+            for i in range(7):
+                x, h = cx - 6 * s + i * 2. * s, (2.2 + 2.2 * sin((i + 1) * pi / 8)) * s
+                for side in (-1, 1):
+                    pts = [(x + .25 * s * sin(k * .5), 45 + side * s * (.2 + 2.3 * sin(k * pi / 7)), a.h(x, 45) - .3 + h * k / 6) for k in range(7)]
+                    for k in range(6):
+                        w = .23 * s * (1 - k / 8)
+                        (x0, y0, z0), (x1, y1, z1) = pts[k], pts[k + 1]
+                        for u in range(6):
+                            c0, s0, c1, s1 = cos(u * pi / 3) * w, sin(u * pi / 3) * w, cos((u + 1) * pi / 3) * w, sin((u + 1) * pi / 3) * w
+                            a.g.quad([(x0 + c0, y0 + s0, z0), (x0 + c1, y0 + s1, z0), (x1 + c1, y1 + s1, z1), (x1 + c0, y1 + s0, z1)], [(0, 0), (1, 0), (1, 1), (0, 1)], "ar_bone")
+        a.put("hida_maw_skull", 31.4, 42.4, 1.9, pi, -.3).put("shadowlands_oni_bones", 24.6, 39.5, 1.7, .6).put("shadowlands_oni_bones", 40.6, 39.7, 1.9, 2.4).grove("dead", 9, (49, 56), s=(1.3, 2.)).low("taint", 16)
+        for x in (28, 36.6):
+            a.lamp("tortoise_cave_pool_lamp", x, 39.8, 1.3, 1.2, 0xffa040ff - (1 << 32), 5.4, 8.)
+
+    @arena("M802", light=DUSK, sky="blood", shift=0)
+    def _(a):                                                               # Shadowlands: the black river
+        a.land("ar_ash", rise=.0, back=39.6).patches("ar_taint", 18, box=(8, 56, 20, 39.4)).path("ar_blood", 30.6, 34)
+        for x in range(-14, 78, 6):                                         # tar, violet where the light catches it
+            a.g.quad([(x, 39.6, F - .25), (x + 6, 39.6, F - .25), (x + 6, 59, F - .25), (x, 59, F - .25)], [(x / 9, 0), (x / 9 + .66, 0), (x / 9 + .66, 1), (x / 9, 1)], "ar_tar")
+            a.g.quad([(x, 58.7, F - .3), (x + 6, 58.7, F - .3), (x + 6, 59, F + .2), (x, 59, F + .2)], [(x / 5, 0), (x / 5 + 1.2, 0), (x / 5 + 1.2, .2), (x / 5, .2)], "ar_taint")
+        a.h = lambda x, y: F if y < 39.6 else F + .2 + max(0., y - 59) * .22
+        B.ground(a.g, -14, 78, 59, 61, "ar_ash", F + .2, 5., 6.)
+        xs = np.arange(-14, 79, 4.)
+        for x0, x1 in zip(xs, xs[1:]):
+            a.g.quad([(x0, 61, F + .2), (x1, 61, F + .2), (x1, 70, F + 2.4), (x0, 70, F + 2.4)], [(x0 / 5, 0), (x1 / 5, 0), (x1 / 5, 1.6), (x0 / 5, 1.6)], "ar_ash")
+        a.grove("dead", 15, (59.6, 67), s=(1.5, 2.3)).low("taint", 22, (12, 52, 37, 39.2)).front("taint", 6, (.5, .8)).put("shadowlands_chasm_bridge", 32, 49, 1.9, pi / 2, .15)
+        a.put("scorp2_m_shadowlands_tar_bridge_end", 32, 39.9, 1.5, 0).put("shadowlands_oni_bones", 42.4, 39.2, 1.6, .4)
+        for x in (21, 28.6, 44):
+            a.lamp("tortoise_cave_pool_lamp", x, 39.6, 1.3, 1.2, 0xc080ffff - (1 << 32), 5.4, 8.)
+
+    @arena("M803", light=DUSK, sky="blood", shift=0)
+    def _(a):                                                               # Shiro Hiruma: a court of the lost castle
+        a.land("ar_flags", rise=.0, back=50, s=5.).patches("ar_moss", 18, (.5, 1.6)).patches("ar_ash", 12).wall(47, 4.6, cloth="cloth_crane")
+        for x, w, h in ((21.5, 5., 3.4), (41, 3.6, 2.4)):                   # where the wall came down, piled at its foot
+            for i in range(16):
+                s = float(a.rng.uniform(.35, .95))
+                bx, by, bz = x + a.rng.uniform(-w / 2, w / 2), 45.6 - a.rng.uniform(0, 2.4), F + a.rng.uniform(0, .5)
+                B.box(a.g, bx, bx + s * 1.3, by, by + s, bz, bz + s * .8, "stone", s=3.)
+        a.put("scorp2_b_crane_hiruto_courtyard_hall", 32, 45.4, 1.35, pi).low(["wind_grass", "smi_prop_bracken", "shadowlands_thorns"], 24, (12, 52, 39.6, 44)).front(["wind_grass"], 7)
+        a.put("hoshi_arms_display", 25.4, 41.6, 1.3, pi)
+        for x in (23, 37.4, 44):
+            a.lamp("court_stone_lantern", x, 39.6, 1.3, 1.4, 0xa0c8ffff - (1 << 32), 5.4, 7.)
+
+    @arena("M805", light=DUSK, sky="blood", shift=0)
+    def _(a):                                                               # Shadowlands: the lava trees
+        a.land("ar_basalt", rise=2.0, wave=.7).patches("ar_ember", 30, (.4, 1.5)).path("ar_ash", 30, 34.4)
+        a.grove(["m450_shinomen_lava_trees_roots", "scorp2_m_shadowlands_dead_cedar"], 15, (41.6, 54), s=(1.3, 2.0)).low(["scorp2_v_autumn_crater_wreckage", "shadowlands_thorns"], 14)
+        for x in (15, 24, 40, 49):
+            a.put("volcano_cave_crusted_lava_bank", x, 39.4, 1.5, a.rng.uniform(-.4, .4))
+            a.pools.append([x + .5, 1.5, 39.2, 6., 9., 0xff8a30ff - (1 << 32)])
+        a.put("basalt_spires", 31, 47, 2.4, .5)
+
     @arena("M818")
     def _(a):                                                               # the road home
         road(a, "autumn", ["wind_grass", "smi_prop_bracken", "shadowlands_thorns"], "ar_storm", "ar_ash", gap=(28, 36))
@@ -1009,8 +1071,14 @@ def apply_maps(m):
     arenas()
     for mid, (light, sky, shift) in PLAN.items():
         m[mid]["rsetid"] = light
+        if mid in SHADOWS:
+            m[mid]["weather"] = copy.deepcopy(m["M817"]["weather"])         # (falling ash)
         if light not in (HALL, CAVE):
             m[mid]["bg"] = {"tex": "/resource/mapbg/" + sky_name(sky, shift), "type": "tex"}
+    for mid, arena in PLACE.items():
+        for g in m[mid]["encount"]:
+            if g.get("mapid") in SHADOWS + ["M808", "M847"]:
+                g["mapid"] = arena
     for mid in list(PLAN) + LOWER:
         for k in m[mid]["marker"].values():
             if k.get("name") == "*maincam":

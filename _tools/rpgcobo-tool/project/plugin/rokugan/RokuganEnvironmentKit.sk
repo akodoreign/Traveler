@@ -64,6 +64,10 @@ class RokuganEnvironmentKit {
         storyPlacements = [];
         foreach(row in def["storyPlacements"] || []){
             local pose=row.pose;
+            if(!::getResource(environmentRoot .. pose[0] .. ".pm")){       //  (M320: it lost its whole set)
+                printf("[RT] environment: missing story model %S\n",pose[0]);
+                continue;
+            }
             local object=add(pose[0],pose[1],pose[2],pose[3],pose[4],pose[5]);
             storyPlacements.append([object,row.reqs,row["unless"],null]);
         }
