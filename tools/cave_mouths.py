@@ -188,12 +188,14 @@ def inside(kind="dark"):
     u, z = ((u + .5) / w * 2 - 1) * 2.2, -.9 + 7.4 * (v + .5) / h
     rag = noise2((u * 1.6).ravel(), (z * 2).ravel(), 43).reshape(h, w)
     a = np.clip((z - .45 + .30 * rag + .13 * u * u) / .8, 0, 1)
-    col = dict(dark=(9., 8., 12.), warm=WARM, cool=COOL)[kind]
+    col = dict(dark=(9., 8., 12.), short=(9., 8., 12.), warm=WARM, cool=COOL)[kind]
     save_picture(name + ".png", np.dstack([np.broadcast_to(col, (h, w, 3)), a * 255]))
     pts = [(-2.2, .07, -.9), (2.2, .07, -.9), (-2.2, .07, 6.5), (3.8, .07, 6.5)]    # (the bore bends that way)
+    if kind == "short":                                                      # where nothing lies behind the rock to hide its end
+        pts = [(-2.2, .07, -.9), (2.2, .07, -.9), (-2.2, .07, 4.3), (2.4, .07, 4.3)]
     uv = [(.02, .01), (.98, .01), (.02, .99), (.98, .99)]
     sheet_model(name, pts, uv, [(0, 2, 1), (1, 2, 3)],
-                ("in", name + ".png", 0x606060, 1., 0, True) if kind == "dark" else ("in", name + ".png", 0xffffff, .95, 0x40, True))
+                ("in", name + ".png", 0x606060, 1., 0, True) if kind in ("dark", "short") else ("in", name + ".png", 0xffffff, .95, 0x40, True))
     return name
 
 
@@ -258,7 +260,7 @@ class Map:
         self.lights.append([round(x, 3), round(self.y + y, 3), round(z, 3), reach, power, (colour[0] << 24) | (colour[1] << 16) | (colour[2] << 8) | 255])
         return self
 
-    def mouth(self, x, z, yaw=0., size=1., shape="crag", skin=None, lit=None, y=0.):
+    def mouth(self, x, z, yaw=0., size=1., shape="crag", skin=None, lit=None, y=0., floor="dark"):
         """an opening in rock: dark (from outside, or on into the next part of a cave), or lit = daylight behind it"""
         self.rock(shape, x, z, size, yaw, skin, y, lit)
         if lit:
@@ -266,7 +268,7 @@ class Map:
             for d, p in ((.7, 9.), (2.4, 6.)):
                 self.light(x - d * sin(yaw), z - d * cos(yaw), y + 1.4, 5., p, lit)
         else:
-            self.put(inside(), x, z, size, yaw, y)
+            self.put(inside(floor), x, z, size, yaw, y)
         self.bores.append((shape, x, z, size, yaw, y))
         if abs(yaw) > .3:                                                    # (the passage runs east-west, only the opening is turned)
             self.lanes.append((x, z, x - 5 * (1 if yaw > 0 else -1), z, .95 * size))
@@ -358,10 +360,10 @@ def plan():
     W, E = -.6, .6
     m["M226"] = Map(1.55, "squid").mouth(14.9, 13.4, W, 1., "frame", lit=WARM).mouth(63.8, 15.2, E, 1., "frame").door("#85#", 64.4, 15.2).land("#2#", 61.6, 14.6, 1)
     m["M227"] = Map(1.55, "squid").mouth(14.9, 12.4, W, 1., "frame")
-    m["M310"] = Map(1.55, "gusai").cut(13.4, 17., 7.4, 14.6, only="^(rock|arch)$").mouth(14.9, 11.2, W, .95, "frame", lit=WARM).cut(62.6, 66.6, 6.4, 13.6, only="^(rock|arch)$").mouth(65.5, 10.2, E, .95, "frame").door("#88#", 65.4, 10.0, 1.5, .4).land("#2#", 61.4, 9.8, 1)
+    m["M310"] = Map(1.55, "gusai").cut(13.4, 17., 7.4, 14.6, only="^(rock|arch)$").mouth(14.9, 11.2, W, .95, "frame", lit=WARM).cut(62.6, 66.6, 6.4, 13.6, only="^(rock|arch)$").mouth(65.5, 10.2, E, .95, "frame").door("#88#", 65.4, 10.0, 1.5, .4).land("#2#", 61.4, 9.8, 1).rock("jamb", 66.2, 8.3, 1.2, 1.9, solid=False)
     m["M311"] = Map(1.55, "gusai").cut(12.8, 17., 7.4, 15.6, only="^(rock|arch)$").mouth(14.6, 11.2, W, .85, "frame").cut(48., 52., 8.4, 15.8, only="^(rock|arch)$").mouth(51.5, 12.3, E, .95, "frame").door("#2#", 51.2, 12.2, 1.4, .8)
     m["M312"] = Map(1.55, "gusai").cut(13.4, 17., 5.8, 13.6, only="^(rock|arch)$").mouth(14.9, 9.8, W, .9, "frame")
-    m["M318"] = Map(1.55, "tide").cut(13.8, 18.6, 8.6, 13, only="slate|recess").mouth(14.9, 10.8, W, .85, "frame", lit=WARM).press(60., 69., 11.5, 15.3, 2.3).cut(60.8, 66.6, 14.6, 19, only="slate|recess").mouth(64.6, 16.7, E, .85, "frame").land("#2#", 62.4, 16.4, 1)
+    m["M318"] = Map(1.55, "tide").cut(13.8, 18.6, 8.6, 13, only="slate|recess").mouth(14.9, 10.8, W, .85, "frame", lit=WARM).press(60., 69., 11.5, 15.3, 2.3).cut(60.8, 66.6, 14.6, 19, only="slate|recess").mouth(64.6, 16.7, E, .85, "frame", floor="short").land("#2#", 62.4, 16.4, 1)
     m["M319"] = Map(1.55, "tide").without(-1, 1, -1, 1, "receiver_vault").cut(12.8, 17., 7.4, 15.6, only="^(rock|arch)$").mouth(14.6, 11.2, W, .85, "frame").cut(48., 52., 9., 17., only="^(rock|arch)$").mouth(51.5, 13.1, E, .95, "frame").door("#2#", 51.2, 13.1, 1.4, .8)
     m["M320"] = Map(1.55, "tide").cut(13.4, 17., 5.6, 13., only="^(rock|arch)$").mouth(14.9, 9.4, W, .9, "frame")
     m["M340"] = Map(1.55, "harbour").mouth(14.4, 11.0, W, 1.1, "frame", lit=WARM).mouth(63.8, 15.4, E, 1.15, "frame", lit=WARM).door("#83#", 64.4, 15.4, 1.8)
@@ -377,7 +379,7 @@ def plan():
         m[k].door(ev, x, 1., 1.75, .5)
     #   ---- the ten caves of the coast and the hills: the vault over the way out hid whoever came in
     m["M386"] = Map(2., "ember").south(35.75, 1.75, kind="dark")
-    m["M153"] = Map(1.53, "hida").cut(12., 21., 6., 13., whole=True).cut(43., 51., 6., 13., whole=True).cut(45.2, 49.8, 7., 12., only="cedar|rust|iron").mouth(15.2, 9.3, W, .9, "frame").mouth(46.4, 9.3, E, .9, "frame")
+    m["M153"] = Map(1.53, "hida").cut(12., 21., 6., 13., whole=True).cut(43., 51., 6., 13., whole=True).cut(45.2, 49.8, 7., 12., only="cedar|rust|iron").mouth(15.2, 9.3, W, .9, "frame").mouth(47.3, 9.5, E, .9, "frame")
     m["M170"] = Map(1.53, "hida").cut(8., 13., 7., 12., whole=True).mouth(13.2, 9.5, W, .9, "frame", lit=WARM).door("#1#", 12.8, 9.4, 1.8).cut(53., 58., 7.5, 12.5, whole=True).mouth(56.6, 11.0, 0., .85, "frame", lit=COOL)
     m["M261"] = Map(1.5, "clay").put("scorp2_v_snake_den_boathouse_ladder", 15.1, 10.5, 1., 0.).light(15.1, 10., 2.6, 5., 12.).light(16.4, 9.6, 1.6, 4., 5.).put("scorp2_v_snake_den_boathouse_ladder", 37.2, 6.9, 1., 0.).light(37.2, 6.4, 2.6, 4., 9.)
     m["M364"] = Map(2.02, "clay").without(11, 13, 8.5, 10.5, "buttress").light(15., 13.2, 2.2, 4.5, 8.)
@@ -387,8 +389,9 @@ def plan():
         m[k].rock("jamb", 20.75, 4.1, 1.15, .9, solid=False).rock("jamb", 25.75, 4.1, 1.15, -2.2, solid=False)
     for k in ("M482", "M483", "M484", "M485"):
         m[k].press(16., 22.6, 1., 9.5, 2.8).press(23.9, 30., 1., 9.5, 2.6)
-    for x, z, a, k in ((20.2, 1.6, .4, 2.), (26.4, 1.7, 2.6, 2.), (28.2, 2.2, 1., 1.9)):    # (the ice had holes beside the vault)
+    for x, z, a, k in ((20.2, 1.6, .4, 2.), (26.4, 1.7, 2.6, 2.), (28.2, 2.2, 1., 1.9), (17.4, 1.7, 1.8, 2.1), (14.8, 1.9, .2, 2.), (28.9, 3.5, 2.2, 2.2)):    # (the ice had holes beside the vault)
         m["M485"].rock("jamb", x, z, k, a, solid=False)
+    m["M489"].rock("jamb", 18.9, 7.3, 1.1, .6, solid=False)                   # (a hole at the foot of the slope)
     #   ---- the Crab mines
     m["M181"] = Map(2.01, "bell").cut(17., 25., 2., 7., whole=True).cut(19.2, 23., -1., 3.4, 2.07, only="ridge").south(21.1, 1.6, 1.5)
     m["M183"] = Map(2.01, "tidestone").cut(18., 26.5, 2., 7., whole=True).cut(20.2, 24., -1., 3.4, 2.07, only="ridge").south(22.1, 1.6, 1.5)
