@@ -23,7 +23,8 @@ F = 5.03                                                                    # th
 CLANS = {"crab": ((28, 74, 158), (176, 40, 40), (250, 240, 214), range(501, 505)), "crane": ((56, 146, 222), (244, 248, 255), (255, 255, 255), range(506, 510)),
          "lion": ((214, 142, 30), (150, 40, 26), (255, 246, 206), range(511, 515)), "phoenix": ((224, 92, 28), (250, 190, 50), (255, 236, 170), range(516, 520)),
          "scorpion": ((150, 20, 44), (32, 26, 36), (250, 214, 130), range(521, 525)), "dragon": ((30, 132, 84), (240, 200, 70), (250, 236, 170), range(526, 530)),
-         "unicorn": ((120, 52, 170), (250, 246, 240), (255, 240, 250), range(531, 535)), "togashi": ((20, 110, 92), (240, 160, 50), (252, 230, 150), range(624, 628))}
+         "unicorn": ((120, 52, 170), (250, 246, 240), (255, 240, 250), range(531, 535)), "togashi": ((20, 110, 92), (240, 160, 50), (252, 230, 150), range(624, 628)),
+         "mantis": ((22, 140, 132), (244, 206, 90), (250, 246, 220), ()), "ronin": ((170, 62, 48), (244, 200, 120), (255, 240, 214), ())}   # (no castle: rooms only)
 
 
 def crest(clan, size, ink):
@@ -89,6 +90,22 @@ def crest(clan, size, ink):
         for k in range(5):
             b = a - 1.0 - k * .75
             d.polygon([P(.36, b - .08), P(.44, b), P(.36, b + .08)], fill=255)
+    elif clan == "mantis":                                                  # a long head, two raised scythes
+        d.polygon([(n * .38, n * .30), (n * .62, n * .30), (n * .5, n * .46)], fill=255)
+        d.polygon([(n * .47, n * .44), (n * .53, n * .44), (n * .57, n * .62), (n * .5, n * .88), (n * .43, n * .62)], fill=255)
+        for s in (-1, 1):
+            X = lambda q: n / 2 + s * n * q
+            d.line([(X(.03), n * .54), (X(.22), n * .62), (X(.30), n * .34)], fill=255, width=int(n * .05), joint="curve")
+            d.polygon([(X(.33), n * .36), (X(.27), n * .33), (X(.13), n * .50)], fill=255)
+            d.line([(X(.05), n * .31), (X(.16), n * .15)], fill=255, width=int(n * .018))
+            d.line([(X(.05), n * .66), (X(.20), n * .82)], fill=255, width=int(n * .03))
+    elif clan == "ronin":                                                   # no clan: a plum blossom
+        for k in range(5):
+            dot(.215, pi / 2 + 2 * pi * k / 5, .135)
+        d.ellipse((n * .43, n * .43, n * .57, n * .57), fill=0)
+        for k in range(5):
+            d.line([(n / 2, n / 2), P(.17, pi / 2 + 2 * pi * k / 5)], fill=0, width=int(n * .014))
+        dot(0, 0, .045)
     else:                                                                   # a horse's head with one horn
         d.polygon([(n * p, n * q) for p, q in ((.30, .84), (.36, .56), (.44, .38), (.47, .26), (.53, .33), (.60, .38), (.74, .56), (.76, .63), (.70, .67), (.60, .60), (.55, .62), (.60, .84))], fill=255)
         d.polygon([(n * .55, n * .35), (n * .74, n * .12), (n * .61, n * .40)], fill=255)
@@ -289,6 +306,8 @@ def main():
     ix = json.loads(ip.read_text(encoding="utf8"))
     for i, clan in enumerate(CLANS):
         pictures(clan, 700 + 10 * i)
+        if not CLANS[clan][3]:
+            continue
         dress(clan)
         for n in CLANS[clan][3]:
             row = ix.setdefault("M%d" % n, {"placements": []})

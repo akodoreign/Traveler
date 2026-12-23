@@ -5764,3 +5764,7 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - `tools/dress_castles.py`: the 32 castle floors and 90 yards. One crest per clan drawn in code (crab, crane, lion, phoenix, scorpion, dragon, unicorn, Togashi's coil), used on carpets, crest rugs, wall banners, gold screens (floors: `mini_castle_<clan>`) and on tall flags along the avenues, a crest in the paving and trees at the edges (yards: `mini_yard_<clan>`, `_approach` for the Keep approach). Nothing has collision. Bayushi's Labyrinth is left alone. Safe to re-run.
 - `tools/brighten_dungeons.py` GROUNDS: per-texture brightness for the Cakon grounds, the furnace and the waste; RICH = how much colour is kept (the waste rock turned bright red without it).
 - `tools/build_errand_things.py`: the five delivery objects and the burnt gate that storyPlacements named but nobody had made.
+
+## Shops, inns and rooms (2026-12-22)
+- `tools/dress_rooms.py`: 112 cut-away rooms. The 7-block door frame at the front edge hid the counter: it is cut out of the mesh (`mNNN_rs1_room`), a paper lamp stands on each post's cell (still solid in the map data). 20 rooms had no back wall (open sky): put back. Shops and inns get goods, chests, sake barrels, scrolls, lanterns and crest rugs by town (TOWNS = which clan; the rest wear the ronin plum blossom). Safe to re-run.
+- Options > Voice volume tried in the game: works. `-rtmenutest menu_config -rtmenuhold -rtshot FILE 5500` photographs a menu.
