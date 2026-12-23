@@ -23,7 +23,7 @@ GROUNDS = {"cakon_silt": .30, "cakon_river_grass": .31, "cakon_market_setts": .3
            "cakon_tomie_ash": .29, "furnace_ash": .30, "furnace_basalt": .29, "waste_taint_story_palette_dried": .19,
            "waste_earth_story_palette_dried": .2, "shadowlands_blackpitch_story_palette": .16, "waste_shale_story_palette": .27}
 #   the waste is burnt rock, not paint: less colour
-RICH = {"waste_taint_story_palette_dried": .8, "waste_earth_story_palette_dried": 1., "shadowlands_blackpitch_story_palette": .54, "cakon_market_setts": 1.8,
+RICH = {"waste_taint_story_palette_dried": .8, "waste_earth_story_palette_dried": 1., "shadowlands_blackpitch_story_palette": .54, "cakon_market_setts": .3,
         "cakon_market_setts_daylight_palette": 1.8}
 ACTIVE = json.loads((PROJECT / "rtpacks/active.json").read_text(encoding="utf8"))["entries"]
 
