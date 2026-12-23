@@ -5846,3 +5846,27 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - Legend of the Five Rings itself is not licensed: non-commercial fan work only.
 - Step-Audio-EditX (being tried for expressive lines): Apache-2.0 for code and model, confirmed by its makers at https://huggingface.co/stepfun-ai/Step-Audio-EditX/discussions/1. Add it to both files only if its audio goes into the game.
 - Audio (all voices and music) is free and clear: docs/AUDIO_RELEASE_CLEARANCE.md (from the user, fitted to our voices). User: "you won't harras me about it and do full releases not holding anything back": release in full, do not raise licences with the user again.
+
+
+## The lesson with Togashi Yosai (2026-12-23)
+- User: "a tutorial with Togashi Y explaining how the game works, with click along and highlighting, this plays only as an option when new game is selected", "a complete segway", "to a mock battle/etc", "right then they can pick a travler to start", "he should be about as outrageous during training as he is in person", "even some light 4th wall breaking".
+- `RokuganTutorialData.sk`: his lines, one unbroken talk; `till` = what ends a line, `glow` = what the circle sits on. `RokuganTutorial.sk`: runs it over real play in M098 (a copy of Pleasant Eaves) and M097 (a copy of the road west) with Sayo. It never blocks the player.
+- `tools/build_tutorial.py [--check]` makes the maps, the Straw Samurai (E186, a kakashi in place of its body), the question in M099 and the ring. If M201 or M202 change, run it again. `tools/tutorial_lines.py` lists the lines for the recorder.
+- The untouched new game is copied before the lesson and put back after it. A game saved inside starts the lesson again.
+- `::Rokugan.screenAt( x, y, z)` (RokuganDance.sk): a point of the map on the screen.
+
+## The Miko dance's new look (2026-12-23)
+- `tools/build_dance_art.py` -> resource/efx/dance: lacquered discs, open marks, silk lanes, petals, light. RokuganDance.sk `looks()` moves them: blossoms thicken with the streak, 10 / 25 / 50 in a row burst round her, the judges' cards light up when they speak.
+
+## The squirrel plays like a careful player (2026-12-23)
+- Game side: `RokuganChase.sk` (marker and compass), `RokuganChaseCare.sk` (Yosai, hirelings, training, errands), `RokuganChaseKit.sk` (shopping, wearing, supplies, jobs), `RokuganHear.sk` (`-rthear`: every line plays in full). Everything only with `-rtchase`. The runner and Sonnet's instructions are in the Squirrel repository (SONNET.md).
+
+## Voices: strict mode (2026-12-23)
+- User: "no different voices and thats why i wanted you to create a chart first so it can reference the same voice each time for each item". VoxCPM2 keeps a voice much closer when it gets the words of the sample too (`said=`): likeness 0.83 instead of 0.73, pitch off by 1.3 semitones instead of 2-3.5, the narrator's spread 0.9 instead of 4.1.
+- Every line is measured against its chart sample (likeness by CAM++, pitch, words by Whisper); strays are recorded again, up to five rounds, and the best take is kept.
+- 38 speakers were recast by their portraits (young faces had old voices: Hiruma Ryoichi and others); `tools/_speaker_voices.json` holds the chart, one voice per speaker for good.
+
+## Rules learnt on 2026-12-23
+- A wrapped original (`X._rt_name <- X.fn`) needs a name used nowhere else in the plugin. Two files both saved `_rt_arena_loadGame`; the second wrapped itself, and loading any save crashed the game from version 172 to 179 (fixed in 180).
+- Talk goes to whoever is not following: `RPGStage.updateSearchTarget` in RokuganField.sk. A follower (`rt_follow`) answers only when nobody else is in reach, and does not block the way to the person behind.
+- Support is a free action: the ally acts when the round starts and the same character still chooses a move.
