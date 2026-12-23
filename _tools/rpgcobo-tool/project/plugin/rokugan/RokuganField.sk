@@ -1461,20 +1461,8 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 		(won, stat.money - before, stat.money - before < prize ? " (purse limit reached)" : "");
 	printf( "[RT] arena finished: %d wins, %d zeni\n", won, stat.money - before);
 };
-// An interrupted challenge resumes on the field rather than inside its event runner.
-::RPGMain._rt_arena_loadGame <- ::RPGMain.loadGame;
-::RPGMain.loadGame <- function( slot, loadfn = null){
-	return this._rt_arena_loadGame( slot, @(){
-		if( ::rpgstat.etc["arenaRun"]){
-			::Rokugan.arenaFinish();
-			printf( "[RT] recovered interrupted arena challenge\n");
-		}else if( ::rpgstat.etc["arenaInventory"]){
-			::Rokugan.arenaRestore( ::rpgstat);
-			printf( "[RT] recovered interrupted arena inventory\n");
-		}
-		if( loadfn) loadfn();
-	});
-};
+//	(An interrupted arena challenge is put right by loadGame in RokuganBossChallenge.sk. It stood here a second time, under the same
+//	name for the saved original: every load called itself until the game crashed, versions 172 to 179.)
 //	Whose road this is (2026-11-28). G1662 = the walking traveler's number (100-107). The co-owned chapters ask "whose
 //	view?" with G585 (Haruki: Lion Ch1 = Phoenix Ch1) and G967 (Tamotsu: Unicorn Ch2 = Scorpion Ch3); those used to be
 //	set once at a road's start and never cleared, so after Haruki's road the Lion's view of the shared maps was gone
