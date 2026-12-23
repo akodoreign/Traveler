@@ -1,0 +1,125 @@
+//	Help for the people of a road (user 2026-12-23: "difficulty is probably fine, she just don't need to be there till she levels
+//	up. add some more quests and give her one of those help the people quests as main ... do 3 quests for people in the area").
+//	Between two chapters whose levels lie far apart, a traveler's main objective is to help three people near by. Data:
+//	RokuganPeopleData.sk (tools/people_quests.py): { P100 = { start, open, end, enough, where, next, quests = [{ taken, hunted, done,
+//	mark = [[map, x, z, "text"] x 3: ask, go, back] }] } }. The flag `open` turns when the three are done, when the next chapter has
+//	begun already (older saves) or when the traveler has grown enough without them.
+//	And (user, the same day: "a warning from Togashi Y if you step into an area more than 10 levels higher than you") a word
+//	from Yosai - or a thought of the traveler's own - on arriving where the foes are far too strong.
+local log( s){ printf( "[RT] %S\n", s); }
+if( !("PEOPLE" in ::Rokugan)) ::Rokugan.PEOPLE <- {};
+
+::Rokugan.peopleRoad <- function(){									//	the leader's road while its people need help, or null
+	if( !::rpgstat) return null;
+	local pid = this.journalLead();
+	if( !pid || !(pid in this.PEOPLE)) return null;
+	local r = this.PEOPLE[pid];
+	return ::rpgvar[r.start] && !::rpgvar[r.open] ? r : null;
+};
+::Rokugan.peopleDone <- function( r){
+	local n = 0;
+	foreach( q in r.quests) if( ::rpgvar[q.done]) n++;
+	return n;
+};
+::Rokugan.peopleMark <- function( r){								//	the place that is due: [map, x, z, words]
+	foreach( q in r.quests){
+		if( ::rpgvar[q.done]) continue;
+		return q.mark[::rpgvar[q.hunted] ? 2 : ::rpgvar[q.taken] ? 1 : 0];
+	}
+	return null;
+};
+
+::Rokugan._rt_people_goal <- ::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
+	local r = this.peopleRoad();
+	if( r && (storyOnly || int( ::rpgvar["G1244"] || 0) <= 0)){
+		local m = this.peopleMark( r);
+		if( m && (m[0] in road.dist)) return [m[0], m[1], m[2]];
+	}
+	return this._rt_people_goal( cur, road, storyOnly);
+};
+
+//	The Story box, the Journal and the marker all read OBJECTIVES[G1227 - 1]: while the people come first, that line says so.
+::Rokugan.peopleWas <- null;											//	{ i, text }
+::Rokugan.peopleTick <- function(){
+	if( !::rpgstat || !("OBJECTIVES" in this)) return;
+	local r = this.peopleRoad(), oi = int( ::rpgvar["G1227"] || 0) - 1;
+	if( r){
+		local lead = ::rpgstat.members.find( @( v) v), n = this.peopleDone( r);
+		if( n >= length( r.quests) || ::rpgvar[r.end] || (lead && lead.LV >= r.enough)){
+			::rpgvar[r.open] = true;
+			log( "people: the road is open (%d of %d helped, level %d)" % [n, length( r.quests), lead ? lead.LV : 0]);
+			r = null;
+		}
+	}
+	local w = this.peopleWas;
+	if( w && (!r || w.i != oi)){ this.OBJECTIVES[w.i] = w.text; this.peopleWas = w = null; }
+	if( !r || oi < 0 || oi >= length( this.OBJECTIVES)) return;
+	if( !w) this.peopleWas = { i = oi, text = this.OBJECTIVES[oi] };
+	local m = this.peopleMark( r);
+	this.OBJECTIVES[oi] = "Help three people " .. r.where .. " (" .. this.peopleDone( r) .. " of " .. length( r.quests) .. "). " .. (m ? m[3] : "");
+};
+
+//	What the work teaches: enough experience for up to `most` levels, but not past level `cap`.
+::Rokugan.peopleExp <- function( cap, most = 4){
+	local out = [];
+	foreach( p in ::rpgstat.members){
+		if( !p) continue;
+		local was = p.LV, all = 0;
+		for( local i = 0; i < most && p.LV < cap; i++){
+			local need = ::RPGSystem.getExpByLV( p.LV + 1, p.data.expcurv) - ::RPGSystem.getExpByLV( p.LV, p.data.expcurv);
+			p.addExp( need); all += need;
+		}
+		if( p.LV > was){ p.HP = p.MAXHP; p.MP = p.MAXMP; }
+		out.append( all ? "%S: +%d EXP%S" % [p.name, all, p.LV > was ? ", Lv " .. p.LV .. "!" : ""] : "%S: Lv %d" % [p.name, p.LV]);
+	}
+	this.expText = "(" .. out.join( "   ") .. ")";
+	log( "people: " .. this.expText);
+};
+
+//	---- too strong here
+local TOO_HIGH = 10;
+::Rokugan.tooHigh <- { map = null, t = 0.0, said = {} };
+local WARN_YOSAI = [
+	"I know you're eager, but it can wait a bit. Let's go see if anyone needs our help first.",
+	"Ooh. No. I counted their teeth from here, and I ran out of fingers. Let's go be useful somewhere smaller first.",
+	"I admire the spirit! The rest of you would be spread over that field by supper. Come on. Somebody back there needs a hand." ];
+local WARN = {
+	P100 = "Too quiet, too big, too many. I'd send a scout back for help. ...I am the scout. Back we go.",
+	P101 = "A duelist knows when not to draw. Not here. Not yet.",
+	P102 = "The evidence suggests I would lose. Badly, and in several places. I'll come back better prepared.",
+	P103 = "Every campaign lost was begun a season too soon. I should do some good nearer home first.",
+	P104 = "The spirits here won't stop shouting, and every one of them says run. I'd better listen, for now.",
+	P105 = "A good maid knows which rooms not to enter. I'll come back when I'm somebody more dangerous.",
+	P106 = "I've talked my way past worse. No, I haven't. Somebody back there could use a kind word first.",
+	P107 = "Too strong for me. Father would have waited. I'll find somebody to help until I'm ready." };
+::Rokugan.tooHighLine <- function(){
+	if( ::rpgstat.members.find( @( v) v && v.dataid == "P132")) return ["Togashi Yosai", WARN_YOSAI[length( this.tooHigh.said) % length( WARN_YOSAI)]];
+	local lead = ::rpgstat.members.find( @( v) v);
+	return [lead.name, (lead.dataid in WARN) ? WARN[lead.dataid] : "Too strong for me. Not yet. Somebody closer by could use a hand first."];
+};
+::Rokugan.tooHighTick <- function( st, dt){
+	local w = this.tooHigh;
+	if( w.map != st){ w.map = st; w.t = 0.0; return; }
+	if( w.t < 0.0) return;
+	if( st["battle"] || st.mainevent || this["miniNow"] || !st["player3d"]){ w.t = 0.0; return; }
+	w.t += dt;
+	if( w.t < 900.0) return;
+	w.t = -1.0;
+	if( st.mapid in w.said) return;
+	local lv = this.areaLevels( st.map), lead = ::rpgstat ? ::rpgstat.members.find( @( v) v) : null;
+	if( !lv || !lead || lv[1] <= lead.LV + TOO_HIGH) return;
+	local l = this.tooHighLine();
+	w.said[st.mapid] <- true;
+	log( "too strong here: %S is level %d-%d, %S is %d" % [st.mapid, lv[0], lv[1], lead.name, lead.LV]);
+	local run = ::RPGMacroEventRunner( st, "RTWARN", { reqs = null, runmode = 1, cmdblock = [{ cmd = "cmd_showmsg", key = "message_talk", name = l[0], text = l[1], uiclose = 2 }] });
+	run.update( 1);														//	(as RPGStage.startMacro does)
+	if( run.mode == 2) st.manumacros .. run;
+};
+
+::RPGStage._rt_people_body <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	this._rt_people_body( dt);
+	try{ ::Rokugan.peopleTick(); ::Rokugan.tooHighTick( this, dt); }catch( ex){ if( !("peopleErr" in ::Rokugan)){ ::Rokugan.peopleErr <- true; printexception( ex); } }
+};
+printf( "Rokugan people loaded: %d roads\n", length( ::Rokugan.PEOPLE));
