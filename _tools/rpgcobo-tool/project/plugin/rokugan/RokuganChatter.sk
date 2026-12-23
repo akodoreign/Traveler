@@ -5,7 +5,8 @@
 //	One voice at a time, long gaps, no line twice in a battle. The exception to the gap: a yojimbo whose charge falls.
 local log( s){ printf( "[RT] %S\n", s); }
 local GAP = 15000, S = { st = null, last = null, cheerAt = 0 };		//	(a captured local cannot be assigned: a table)
-local chance = @( p) ::rnd.nextf( 0.0, 1.0) < p;
+local ALWAYS = ::arguments.indexOf( "-rtchat") >= 0;				//	(for tests: every occasion is taken)
+local chance = @( p) ALWAYS || ::rnd.nextf( 0.0, 1.0) < p;
 local given = function( n){ local i = n.lastIndexOf( " "); return i >= 0 ? n.substring( i + 1) : n; };
 local up = @( m) m && !m.isDead() && m.HP > 0;
 
@@ -36,7 +37,7 @@ local look = function( b){
 		local b = ::rpgstage["battle"];
 		if( !b || this.rtfast || !("CHATTER" in this)) return;
 		if( !S.st || S.st.b != b){
-			S.st = { b = b, hp = look( b), foes = 0, used = {}, at = skGetTime() - GAP + 4000, n = 0 };
+			S.st = { b = b, hp = look( b), foes = 0, used = {}, at = skGetTime() - GAP, n = 0 };
 			S.st.foes = length( b.enemies.filter( up));
 		}
 		local st = S.st, was = st.hp, hp = look( b), src = cmd.src, foes = length( b.enemies.filter( up)), fell = null, hurt = null;

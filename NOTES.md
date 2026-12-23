@@ -5782,3 +5782,9 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 
 ## Winter light (2026-12-22)
 - Snow looked beige under the field light's orange sun. `tools/winter_light.py [--check]` adds the light `rt_hd2d_snow` (white sun, less glow) and gives it to the 18 snow maps; M430's far view is the snowy lake instead of farmland. Run it again after gen_maps or gen_render.
+
+## Voices (2026-12-22)
+- 8,365 recordings, about 10 hours, `resource/voice_en` (6 packs, 272 MB). 8,230 of the 8,886 message boxes are spoken; silent on purpose: item pick-ups, objectives, "...", lines with variables. Battle calls (RokuganChatter.sk) and victory lines are sound only.
+- Made with E:/TravelerStage/scratch/voice (outside the repo): `export.py` (map.json -> lines2.json), `sh record.sh` (Qwen3-TTS, records only what is new, steps aside while the game is open), `qc.py` (finds bad takes), then `tools/pack_voices.py E:/TravelerStage/scratch/voice`. A line whose text changes is silent until it is recorded again.
+- `tools/test_voice.py` (in the game, normal speed). `-rtchat` makes every battle call happen (put it among the first ten arguments). skGetTime() is in milliseconds.
+- After a release push no game files to main until the next one: the Update button checks every file against the released list.
