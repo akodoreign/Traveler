@@ -211,6 +211,12 @@ OWNER = ((99, "crab"), (200, "crane"), (240, "lion"), (282, "phoenix"), (303, "m
          (477, "lion"), (480, "crab"), (495, "crane"), (642, "autumn"), (643, "autumn"), (750, "crane"), (753, "mantis"), (755, "crane"))
 
 
+SIGNS = {"crane": "Doji|Kakita|Crane port|Garden Under Shadow|Pleasant Eaves|Cove Fort|Goroso|Border Conference", "crab": "Hida|Yasuki|Kaiu|Hoshi-no-Ichi|Garrison", "lion": "Akodo|Hiruto|Wounded Lion|Burned Bridge|Treaty City",
+         "phoenix": "Isawa|Kamatori|Coast Temple|Mieko|fever road", "scorpion": "Bayushi|Shutai|Kudo|Kensu|Soshi", "dragon": "Kitsuki|Zumiki|Shioden|Dragon Mountain|Mirumoto|jade mines", "togashi": "Togashi|Tamori",
+         "unicorn": "Buried Leaves|Perfume Petal|Yotomo|Iuchi|Motobu|Hafuna", "mantis": "Isle of Silk|Tortoise|Mantis", "imperial": "Otosan Uchi", "kamen": "Kamen no Toshi", "hiruma": "Shiro Hiruma",
+         "clay": "Oracle|Osano-Wo|eta quarter", "ronin": "Cakon|Floating Flowers|eta village"}
+
+
 def painting(m):
     bg = json.dumps(world.MAPS[m].get("bg") or {})
     k = re.search(r"/M(\d+)", bg)
@@ -219,6 +225,9 @@ def painting(m):
 
 def owner(m):
     n = int(m[1:])
+    for c, names in SIGNS.items():                                          # (as tools/dress_rooms.py hangs their crests)
+        if re.search(names, world.MAPS[m]["name"], re.I):
+            return c
     if 184 <= n <= 186:
         return "hiruma"
     if n >= 690 and n not in range(750, 800):                              # inns and shops: the town they stand in, by its painting
@@ -430,7 +439,7 @@ def outdoors():
 
 SNOWY_GROUND = ()
 CLANS = ("crab", "crane", "lion", "phoenix", "scorpion", "dragon", "unicorn", "togashi", "mantis", "imperial", "kamen", "autumn", "ronin", "clay", "hiruma")
-FAMILIES = [castle_floors, castle_yards]
+FAMILIES = [castle_floors, castle_yards, rooms]
 
 
 def lighten():
