@@ -32,7 +32,7 @@ local objText = function(){
 ::RPGMain._rt_chase_showUI <- ::RPGMain.showUI;
 ::RPGMain.showUI <- function( t){
 	local k = "" .. (t["key"] || "");
-	if( k.indexOf( "store_") == 0 || k == "dialog_buyitem"){
+	if( (k.indexOf( "store_") == 0 || k == "dialog_buyitem") && !(("chaseShop" in ::Rokugan) && ::Rokugan.chaseShop.on)){
 		printf( "[RT] CHASE SHOP left without buying (%s)\n", k);
 		return null;
 	}
@@ -182,8 +182,10 @@ try{
 			if( !e.rp3d || !e.data || (k in done)) continue;
 			local pg = e.page, trig = pg ? int( pg["trigger"] || 0) : 0, role = e.data["role"];
 			if( role == "portal" || role == "light") continue;
-			if( e.page && e.page["moveaction"] == "rt_follow") continue;	//	(a follower: Phoenix's escort on a door)
+			if( e.data["moveaction"] == "rt_follow" || (e.page && e.page["moveaction"] == "rt_follow")) continue;	//	(who
+																//	follows her: a villager's mark is in its data, not its page)
 			if( role == "clerk") continue;									//	(a shop: nothing to learn, coin to lose)
+			if( role == "itemchest") continue;								//	(RokuganChaseCare.chaseChests, before she leaves)
 			local talkish = role == "villager" || role == "hotel" || trig == 1 || trig == 2;
 			if( !talkish && trig != 5) continue;
 			local js = "";													//	anything that would leave the map: a
@@ -557,6 +559,93 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	return [[ex[1], ex[2]], open];
 };
 
+//	(user 2026-12-23: "the squirrel don't know how to do Togashi Yosai's lesson") -rtchaselesson: take "First, a lesson
+//	with Togashi Yosai" at the New Game, do what each step of RokuganTutorial asks (RokuganTutorialData `till`), then check
+//	that nothing of the lesson stays. After tools/test_tutorial.sk. Log: LESSON <what>
+local lessonRun = { over = ::arguments.indexOf( "-rtchaselesson") < 0 };
+local LESSON_DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "Defend", support = "Support", won = "Attack" };
+::Rokugan.chaseLesson <- function(){
+	local t0 = skGetTime(), before = 0;
+	::Rokugan.chaseWant = "lesson with Togashi";
+	while( !::Rokugan.lesson.on){
+		if( ::rpgstat) before = int( ::rpgstat.money);
+		if( skGetTime( t0) > 300000){
+			log( "ERROR", "lesson: the New Game never began it (no such choice?)");
+			::Rokugan.chaseWant = null; lessonRun.over = true; return;
+		}
+		sleep( 100);
+	}
+	::Rokugan.chaseWant = null;
+	local T = ::Rokugan.lesson, STEPS = ::Rokugan.TUTORIAL, auto0 = ::Rokugan.rtauto;
+	::Rokugan.rtauto = false;
+	local ready = @() T.step >= 0 && T.step < length( STEPS) && T.begun && skGetTime( T.t0) > 2600;
+	local loop0 = ::RPGMain.uiLoop;
+	::RPGMain.uiLoop <- function( funcmap){
+		if( !T.on) return loop0( funcmap);
+		local b = ::rpgstage ? ::rpgstage["battle"] : null;
+		if( b && b["cmdchr"] && !b["isauto"]){
+			if( "select" in funcmap && b.battleui.findChild( "cmdlist").visible == false) return b.enemies[0];
+			while( T.on && !(ready() && STEPS[T.step].till in LESSON_DOES)) sleep( 60);
+			if( !T.on) return "cancel";
+			local want = LESSON_DOES[STEPS[T.step].till];
+			if( want == "Void" && ::Rokugan.getBoost( b.cmdchr) > 0) want = "Attack";
+			foreach( c in b.cmdchr.getBattleCommandList()) if( c.lbl == want){ log( "LESSON", "picks " .. want); return c; }
+			log( "ERROR", "lesson: no command " .. want);
+			return "cancel";
+		}
+		if( ::rootview.findChild( "menu_main") && ("back" in funcmap)){
+			while( T.on && !(ready() && STEPS[T.step].till == "equipped")) sleep( 60);
+			local p = ::rpgstat.members[0], w = ::rpgstat.weapons.find( @( v) v && v.dataid == "W110");
+			sleep( 1500);
+			if( w){ p.setEquip( 0, w); log( "LESSON", "wears the new blade"); } else log( "ERROR", "lesson: no blade in the pack");
+			while( T.on && !(ready() && STEPS[T.step].till == "closed")) sleep( 60);
+			sleep( 1500);
+			return funcmap.back( {});
+		}
+		return loop0( funcmap);
+	};
+	local acted = -1, seen = -1;
+	while( T.on){
+		if( ready() && T.step != seen){
+			seen = T.step;
+			log( "LESSON", "step %d %S glow %S" % [seen, STEPS[seen].till, STEPS[seen].glow]);
+		}
+		if( ready() && T.step != acted && !(::rpgstage && (::rpgstage.mainevent || ::rpgstage["battle"]))){
+			acted = T.step;
+			switch( STEPS[acted].till){
+			case "moved": ::Rokugan.botSet( "right", true); sleep( 900); ::Rokugan.botSet( "right", false); break;
+			case "talked": ::Rokugan.botSteps( ["talkto,57,25"]); break;
+			case "hired": ::Rokugan.botSteps( ["talkto,43,24"]); break;
+			case "menu": newthread().start( @(){ ::RPGMain.showUI( { key = "menu_main", bluron = true }); }); break;
+			case "map2": ::Rokugan.botGoto( 1.0, 30.0, 30000.0); break;
+			case "battle": ::Rokugan.botGoto( 144.5, 20.5, 30000.0); break;
+			}
+		}
+		if( skGetTime( t0) > 900000){ log( "ERROR", "lesson: not over after fifteen minutes, step %d" % [T.step]); break; }
+		sleep( 60);
+	}
+	::RPGMain.uiLoop <- loop0;
+	::Rokugan.rtauto = auto0;
+	sleep( 4000);
+	local st = ::rpgstage, left = [], blade = 0, pupil = false;
+	foreach( w in ::rpgstat.weapons) if( w && w.dataid == "W110") blade++;
+	foreach( p in ::rpgstat.members) if( p){
+		if( p.name.indexOf( "Sayo") >= 0) pupil = true;
+		foreach( e in p.equips) if( e && e.dataid == "W110") blade++;
+	}
+	if( pupil) left.append( "the pupil Sayo is still in the party");
+	if( int( ::rpgvar["G293"] || 0)) left.append( "a hireling");
+	if( blade) left.append( "%d extra W110" % [blade]);
+	if( int( ::rpgstat.settingmap["menu_save"] || 0) == 2) left.append( "saving is still grey");
+	if( ::rpgvar["G331"]) left.append( "G331 is set");
+	if( int( ::rpgstat.money) != before) left.append( "%d zeni, %d before" % [int( ::rpgstat.money), before]);
+	local leftText = "";
+	foreach( w in left) leftText += (leftText == "" ? "" : "; ") .. w;
+	log( "LESSON", "%s on %s after %.0f s, step %d of %d: %s" % [T.done || !T.on ? "over" : "NOT over", st ? st.mapid : "-",
+		skGetTime( t0) / 1000.0, T.step, length( STEPS), length( left) ? "LEFT OVER: " .. leftText : "nothing left over"]);
+	lessonRun.over = true;
+};
+
 ::Rokugan.chaseRun <- function(){
 	local minutes = int( argv( "-rtchase", "60")) * 1.0, quest = int( argv( "-rtchasequest", "0"));
 	local t0 = skGetTime(), limit = minutes * 60000.0;
@@ -565,6 +654,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 		local tl = 0;													//	used to start on the New Game's map)
 		while( !("saveLoaded" in ::Rokugan) && tl < 60000){ sleep( 250); tl += 250; }
 	}
+	if( !lessonRun.over) newthread().start( @() ::Rokugan.chaseLesson());
 	sleep( 2500);
 	if( quest > 0){ ::rpgvar["G1244"] = quest; log( "QUEST", "tracking %d" % [quest]); }
 	//	(user 2026-11-23: "crane is done, crane should go through their side quests now") a chain of quests, tracked in
@@ -623,6 +713,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 			log( "END", "%s's road is walked - the next traveler's begins; this run is done" % [lead0]);
 			ended = true; break;
 		}
+		if( !lessonRun.over){ screenT = skGetTime(); watch.since = skGetTime(); continue; }	//	(the lesson has the stick)
 		local st = ::rpgstage;
 		if( !st || !st["player3d"]) continue;
 		local mp = st.mapid;
@@ -633,11 +724,8 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 		}
 		if( inBattle){
 			inBattle = false; log( "BATTLE_END", "back on %s" % [mp]);
-			::Rokugan.chaseBossEnd();
-			::Rokugan.chaseFight( lastMap, skGetTime( battleT));				//	(how close it was: RokuganChaseCare)
-			//	(user: "hiruma got confused and is almost dead") the squirrels test roads, not survival: after each
-			//	fight the party is patched up - HP, MP, TP and ailments - so a run of fights can't end the run
-			if( ::Rokugan.chaseReal) ::Rokugan.chaseMend( mp); else ::Rokugan.chasePatch();	//	(-rtchasereal: with what it bought)
+			//	(user: "hiruma got confused and is almost dead") the patching up after a fight, and how close it was, are
+			//	RokuganChaseCare's: it sees every fight, this loop only those it was not busy through
 		}
 		if( st.mainevent){ watch.since = skGetTime(); continue; }
 		if( mp != lastMap){
@@ -654,6 +742,8 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 																			//	pressed to a wall in M902)
 			}
 			log( "MAP", "%s %s" % [mp, "" .. st["mapname"]]); lastMap = mp; lastW = null;
+			if( lessonRun.over && mp.slice( 0, 2) != "M8") ::Rokugan.chaseSnap( "map " .. mp);	//	(a fight she walks into has no
+																			//	"boss" save before it: this is the one to go back to)
 			::Rokugan.botDoorOK = null; ::Rokugan.botDoorAt = null;		//	(a new map: every door shut again)
 		}
 		{ local w_ = ::Rokugan.botWhere(); if( w_) lastW = w_; }

@@ -62,7 +62,7 @@ local price = function( v){
 	local shopGear = function( share){									//	one better piece per person and visit
 		local pot = int( m.purse * share);
 		foreach( p in alive()){
-			local best = null, bd = 0, bp = 0;
+			local best = null, bd = 3, bp = 0;	//	(2026-12-23: 220 of 334 zeni and a walk across town for +2: not worth it)
 			foreach( id, cost in sells){
 				if( (id[0] != 'W' && id[0] != 'A') || cost > pot) continue;
 				local up = better( p, id);
@@ -97,37 +97,140 @@ local price = function( v){
 	if( late) shopGear( 0.85);
 	return out;
 };
+//	(user 2026-12-23: "squirrel having issues talking to merchants ... never buys anything or equips it") shopping and
+//	dressing go through the game's own screens, as a player: talk to the clerk, Buy, pick each thing in the shop window;
+//	then the Equipment menu. S tells the two wraps below what is wanted; what really changed is what is logged.
+::Rokugan.chaseShop <- { on = false, mode = "", list = [], at = 0, left = 0, opened = false, sid = "", eq = null, step = 0 };
+::RPGMain._rt_shop_showUI <- ::RPGMain.showUI;
+::RPGMain.showUI <- function( t){
+	local S = ::Rokugan.chaseShop, k = "" .. (t["key"] || "");
+	if( !S.on || (k != "store_item" && k != "dialog_buyitem")) return this._rt_shop_showUI( t);
+	local was = S.mode;
+	S.mode = k;
+	if( k == "store_item"){ S.opened = true; ::Rokugan.chaseWant = null; }	//	(the Buy/Sell menu comes back: she leaves)
+	local r = this._rt_shop_showUI( t);
+	S.mode = was;
+	return r;
+};
+local look = function( name){ try{ local v = ::rootview.findChild( name); if( v) ::rootview.focusTo( name); }catch( ex){} };
+::RPGMain._rt_shop_uiLoop <- ::RPGMain.uiLoop;
+::RPGMain.uiLoop <- function( funcmap){
+	local S = ::Rokugan.chaseShop;
+	if( !S.on || (S.mode != "store_item" && S.mode != "dialog_buyitem" && S.mode != "menu_equip")) return this._rt_shop_uiLoop( funcmap);
+	try{
+		if( S.mode == "store_item" && ("action" in funcmap)){
+			while( S.at < length( S.list)){
+				local want = S.list[S.at], items = ::rpgdata[S.sid].items, idx = -1;
+				foreach( i, v in items) if( v && v["dataid"] == want[0] && ::reqchk( v["reqs"])){ idx = i; break; }
+				if( idx < 0){ log( "ERROR", "shop %s does not show %s" % [S.sid, want[0]]); S.at = S.at + 1; continue; }
+				local entry = { item = items[idx], stat = 4, _name = "i" .. idx, LV = items[idx]["LV"] || 0 };
+				look( "i" .. idx);
+				funcmap.select( { item = entry, name = entry._name });
+				sleep( 1200);
+				S.left = want[2];
+				S.at = S.at + 1;
+				return funcmap.action( { item = entry, name = entry._name, src = { name = entry._name } });
+			}
+			sleep( 500);
+			return funcmap.back( {});
+		}
+		if( S.mode == "dialog_buyitem" && ("action" in funcmap)){
+			if( S.left > 0){
+				local n = S.left >= 10 ? 10 : S.left >= 4 ? 4 : 1;
+				S.left = S.left - n;
+				sleep( 600);
+				return funcmap.action( { src = { name = "x" .. n }, name = "x" .. n });
+			}
+			sleep( 400);
+			return funcmap.back( {});
+		}
+		if( S.mode == "menu_equip" && ("action" in funcmap)){
+			local p = S.eq[0], si = S.eq[1], id = S.eq[2];
+			S.step = S.step + 1;
+			if( S.step == 1){								//	the slot
+				local slot = { _name = "slot" .. si, slotidx = si };
+				funcmap.select( { item = slot, name = slot._name });
+				look( slot._name);
+				sleep( 700);
+				return funcmap.action( { item = slot, name = slot._name, src = { name = slot._name } });
+			}
+			if( S.step == 2){								//	the piece, from the list the menu itself shows
+				local eq = p.getEquipableItems( si).find( @( v) v && v.dataid == id);
+				if( !eq) return funcmap.back( {});
+				local row = { _name = "eq" .. id, item = eq };
+				look( row._name);
+				funcmap.select( { item = row, name = row._name });
+				sleep( 1500);
+				return funcmap.action( { item = row, name = row._name, src = { name = row._name } });
+			}
+			sleep( 1200);
+			return funcmap.back( {});
+		}
+	}catch( ex){ log( "ERROR", "shop screen %s: %s" % [S.mode, "" .. ex]); }
+	return this._rt_shop_uiLoop( funcmap);
+};
+
+//	the clerk's own talk, then the shop window; -> money spent
 ::Rokugan.chaseBuy <- function( sid, mp){
-	local spent = 0;
-	foreach( w in this.chaseWants( sid)){
-		if( w[1] * w[2] > int( ::rpgstat.money)) continue;
-		::rpgstat.money -= w[1] * w[2];
-		spent += w[1] * w[2];
-		::rpgstat.addItemID( w[0], w[2]);
-		log( "BUY", "%s %s: %d x %s for %d zeni (%s)" % [mp, sid, w[2], ::rpgdata[w[0]].name, w[1] * w[2], w[3]]);
+	local wants = this.chaseWants( sid), S = this.chaseShop;
+	if( !length( wants)) return 0;
+	local money = int( ::rpgstat.money), had = {}, st = ::rpgstage, clerk = null;
+	foreach( w in wants) had[w[0]] <- ::rpgstat.countItems( w[0]);
+	foreach( k, e in st.events) if( e.rp3d && e.data && e.data["role"] == "clerk" && e.data["storeid"] == sid){ clerk = e; break; }
+	S.sid = sid; S.list = wants; S.at = 0; S.left = 0; S.opened = false; S.mode = ""; S.on = true;
+	if( clerk){
+		for( local n = 0; n < 2 && !S.opened; n++){
+			this.chaseWant = "Buy";
+			this.chaseUse( clerk);
+			local t = skGetTime();
+			sleep( 500);
+			while( ::rpgstage && ::rpgstage["mainevent"] && skGetTime( t) < 120000) sleep( 250);
+		}
 	}
+	this.chaseWant = null; S.on = false; S.mode = "";
+	if( !S.opened){
+		log( "BUY", "FAILED %s %s: the shop window never opened (%s); bought by script instead" % [mp, sid,
+			clerk ? "the clerk could not be talked to" : "no clerk for this store here"]);
+		foreach( w in wants){
+			if( w[1] * w[2] > int( ::rpgstat.money)) continue;
+			::rpgstat.money -= w[1] * w[2];
+			::rpgstat.addItemID( w[0], w[2]);
+		}
+	}
+	local spent = money - int( ::rpgstat.money);
+	foreach( w in wants){
+		local got = ::rpgstat.countItems( w[0]) - had[w[0]];
+		if( got > 0) log( "BUY", "%s %s: %d x %s (%s)%s" % [mp, sid, got, ::rpgdata[w[0]].name, w[3], S.opened ? "" : " by script"]);
+		if( got != w[2]) log( "BUY", "FAILED %s %s: wanted %d x %s, got %d" % [mp, sid, w[2], ::rpgdata[w[0]].name, got]);
+		had[w[0]] = ::rpgstat.countItems( w[0]);
+	}
+	log( "BUY", "%s %s: money %d -> %d" % [mp, sid, money, int( ::rpgstat.money)]);
 	this.chaseWear();
 	return spent;
 };
 
-//	------------------------------------------------------------------ wearing: the best of the bag, one piece at a time
+//	------------------------------------------------------------------ wearing: the best of the bag, one piece at a time,
+//	put on in the Equipment menu
 ::Rokugan.chaseWear <- function(){
-	for( local round = 0; round < 24; round++){
+	local S = this.chaseShop, tried = {};
+	for( local round = 0; round < 12; round++){
 		local best = null, bd = 0;
-		foreach( p in alive()) foreach( list in [::rpgstat.weapons, ::rpgstat.armors]) foreach( i, it in list){
-			if( !it) continue;
+		foreach( p in alive()) foreach( list in [::rpgstat.weapons, ::rpgstat.armors]) foreach( it in list){
+			if( !it || (p.dataid .. it.dataid in tried)) continue;
 			local up = better( p, it.dataid);
-			if( up[0] > bd){ bd = up[0]; best = [p, list, i, it, up[1]]; }
+			if( up[0] > bd){ bd = up[0]; best = [p, up[1], it.dataid, it.data.name]; }
 		}
 		if( !best) return;
-		local p = best[0], old = p.equips[best[4]], w0 = worth( p);
-		best[1][best[2]] = null;
-		local rems = p.setEquip( best[4], best[3]);
-		if( p.equips[best[4]] != best[3]){ best[1][best[2]] = best[3]; return; }
-		if( old) ::rpgstat.addItem( old);
-		if( rems) foreach( r in rems) if( r) ::rpgstat.addItem( r);
-		log( "WEAR", "%s: %s instead of %s (+%d)" % [p.name, best[3].data.name, old ? old.data.name : "nothing", int( worth( p) - w0)]);
-		if( worth( p) <= w0) return;
+		local p = best[0], si = best[1], id = best[2], old = p.equips[si], w0 = worth( p);
+		tried[p.dataid .. id] <- true;
+		local oldName = old ? old.data.name : "nothing";
+		S.eq = best; S.step = 0; S.mode = "menu_equip"; S.on = true;
+		try{ ::RPGMain.showUI( { key = "menu_equip", playerid = p.dataid }); }catch( ex){ log( "ERROR", "equip menu: " .. ex); }
+		S.on = false; S.mode = "";
+		local now = p.equips[si];
+		if( now && now.dataid == id)
+			log( "WEAR", "%s: %s instead of %s (+%d), put on in the menu" % [p.name, best[3], oldName, int( worth( p) - w0)]);
+		else log( "WEAR", "FAILED %s: %s was to be put on in the menu, the slot holds %s" % [p.name, best[3], now ? now.data.name : "nothing"]);
 	}
 };
 

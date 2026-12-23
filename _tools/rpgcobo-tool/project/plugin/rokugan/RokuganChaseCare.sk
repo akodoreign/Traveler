@@ -56,6 +56,7 @@ local bossOn = { id = null, map = "", t = 0 };
 	if( cmd && ("losefunc" in cmd)) try{
 		local m = cmd["mapid"] || ::rpgstage.mapid, names = "", d = ::conf.map[m];
 		local g = ("gid" in cmd) && d && d["encount"] ? d.encount.find( @( v) v.gid == cmd.gid) : cmd;
+		if( g && int( g["rate"] || 0) > 0) return this._rt_boss_enter( cmd);	//	(a road fight from the encounter list, not a story one)
 		foreach( en in ((g && g["enemies"]) || [])){ local x = ::rpgdata[en["id"]]; if( x) names += (names == "" ? "" : ", ") .. x.name .. " lv " .. int( x["LV"] || 0); }
 		bossOn.id = "%s#%d" % [m, int( cmd["gid"] || 0)]; bossOn.map = ::rpgstage.mapid; bossOn.t = skGetTime();
 		local p = lead();
@@ -79,6 +80,32 @@ local bossOn = { id = null, map = "", t = 0 };
 	log( "BOSS", "%s %s after %.0f s" % [int( ::rpgvar["RESULT"] || 0) < 0 ? "lost, the story goes on:" : "won", bossOn.id, skGetTime( bossOn.t) / 1000.0]);
 	bossOn.id = null;
 };
+//	Every fight's end is seen here, wherever she was when it came (2026-12-23: a fight met while looking round a map was
+//	never counted or patched up: the main loop only saw its own).
+::Rokugan.chaseFought <- { n = 0, hp = 0.0, on = false };
+newthread().start( @(){
+	local W = ::Rokugan.chaseFought, map = "", t = 0;
+	while( true){
+		sleep( 150);
+		local st = ::rpgstage;
+		if( !st) continue;
+		try{
+			if( st["battle"] || st.mapid.slice( 0, 2) == "M8"){
+				if( !W.on){ W.on = true; t = skGetTime(); }
+				continue;
+			}
+			if( !st["player3d"]) continue;
+			if( W.on){
+				W.on = false;
+				::Rokugan.chaseBossEnd();
+				W.hp = ::Rokugan.chaseFight( map, skGetTime( t));
+				if( ::Rokugan.chaseReal) ::Rokugan.chaseMend( st.mapid); else ::Rokugan.chasePatch();	//	(-rtchasereal: with what it bought)
+				W.n = W.n + 1;
+			}
+			map = st.mapid;
+		}catch( ex){ log( "ERROR", "after a fight: " .. ex); W.on = false; }
+	}
+});
 //	the nearest map of a list by open roads, not tried yet: [map, hops]
 local nearest = function( road, maps, reach, kind, oi){
 	local best = null, bd = reach + 1;
@@ -91,7 +118,7 @@ local nearest = function( road, maps, reach, kind, oi){
 //	someone here whose page offers this choice
 local offers = function( st, words){
 	foreach( k, e in st.events){
-		if( !e.rp3d || !e.page || !e.data) continue;
+		if( !e.rp3d || !e.page || !e.data || e.data["moveaction"] == "rt_follow") continue;
 		local js = "";
 		try{ js = encodeJSON( e.page); }catch( ex){ continue; }
 		if( js.indexOf( words) >= 0 && (!("isVisible" in e.rp3d) || e.rp3d.isVisible())) return e;
@@ -104,10 +131,59 @@ local settle = function( ms){										//	until the scene that a talk began is o
 	while( ::rpgstage && (::rpgstage["mainevent"] || ::rpgstage["battle"]) && skGetTime( t) < ms) sleep( 250);
 };
 
+//	(user 2026-12-23: "it didn't stop for a treasure chest") before she leaves a map: every closed chest she can get to,
+//	nearest first, two tries each. Not while she is below this map's level (as for training); on a map with road fights
+//	only chests within 24 m, so the walk stays an honest measure of the grind. One chest a call: true = it did something.
+local chestName = function( d){
+	local id = d["itemid"], it = id ? ::rpgdata[id] : null;
+	local nm = it && it["name"] ? "" .. it.name : "" .. id;
+	return "%s x%d" % [nm == "$T.money" ? "zeni" : nm, int( d["num"] || 1)];
+};
+local strip = function( s, c){ local out = ""; foreach( p in s.split( c)) out += p; return out; };
+local chestSaid = function( mp, k, what){
+	if( (mp .. k .. what) in C.seen) return;
+	C.seen[mp .. k .. what] <- true;
+	log( "CHEST", "%s #%s %s" % [mp, strip( "" .. k, "#"), what]);
+};
+::Rokugan.chaseChests <- function( st){
+	local mp = st.mapid, w = this.botWhere(), p0 = lead(), here = this.areaLevels( st.map);
+	if( !w || !p0) return false;
+	local x = w.x / 2.0, z = w.z / 2.0, pick = null, pk = null, pd = 999999.0;
+	foreach( k, e in st.events){
+		if( !e.data || e.data["role"] != "itemchest" || !e.rp3d || (("evar" in e) && e.evar["A"])) continue;
+		local n = "chest" .. mp .. k;
+		if( (n in C.tried) && C.tried[n] >= 2) continue;
+		local c = e.rp3d.pos, dx = c.x - x, dz = c.z - z, d = Math.sqrt( dx * dx + dz * dz);
+		if( here && p0.LV < mid( here)){ chestSaid( mp, k, "%s: left (she is level %d of %d for this map)" % [chestName( e.data), int( p0.LV), mid( here)]); continue; }
+		if( here && d > 24.0){ chestSaid( mp, k, "%s: left (%.0f m off, too far on a road with fights)" % [chestName( e.data), d]); continue; }
+		if( d < pd){ pd = d; pick = e; pk = k; }
+	}
+	if( !pick) return false;
+	local n = "chest" .. mp .. pk, c = pick.rp3d.pos, path = null;
+	try{ path = this.navPath( x, z, c.x, c.z); }catch( ex){ log( "ERROR", "chest path: " .. ex); }
+	C.tried[n] <- (n in C.tried ? C.tried[n] : 0) + 1;
+	if( !path){
+		C.tried[n] = 2;
+		chestSaid( mp, pk, "%s: cannot be reached (no path from %.1f %.1f to %.1f %.1f)" % [chestName( pick.data), x, z, c.x, c.z]);
+		return true;
+	}
+	this.chaseUse( pick);
+	local tw = 0;
+	while( tw < 8000 && ::rpgstage && ::rpgstage.mapid == mp && !(("evar" in pick) && pick.evar["A"])){ sleep( 250); tw += 250; }
+	settle( 20000);
+	if( ("evar" in pick) && pick.evar["A"]){
+		C.tried[n] = 2;
+		chestSaid( mp, pk, "%s: opened" % [chestName( pick.data)]);
+		this.chaseWear();
+	}else if( C.tried[n] >= 2)
+		chestSaid( mp, pk, "%s: cannot be reached (two tries, never opened; it stands at %.1f %.1f)" % [chestName( pick.data), c.x, c.z]);
+	return true;
+};
 //	-> null: nothing to do, go on; "busy": it did something, look again; [map, x, z]: go there first
 ::Rokugan.chaseCare <- function( st, goal, road, hop){
 	local mp = st.mapid, oi = int( ::rpgvar["G1227"] || 0), open = this.cpRoad( mp), p0 = lead();
 	if( !p0) return null;
+	if( goal[0] != mp && this.chaseChests( st)) return "busy";
 	//	1. Yosai
 	if( size() == 1 && !has( "P132") && p0.dataid != "P132"){
 		local m = nearest( open, C.errands["yosai"] || {}, prepLv ? 5 : 2, "yosai", oi);
@@ -179,13 +255,14 @@ local settle = function( ms){										//	until the scene that a talk began is o
 		delete C.seen[go];
 		log( "CARE", "could not get to the %s at %s in four minutes" % [kind, m]);
 	}
-	//	4. the level the next map recommends
-	local prep = prepLv > p0.LV && !("prep" in C.noTrain);
-	if( !prep && (!hop || hop == mp)) return null;
-	local lv = prep ? [prepLv, prepLv] : levels( hop);
-	if( prep) hop = "prep";
+	//	4. the level this map and the next one recommend
+	//	(2026-12-23: on M102, level 2-5, at level 1 she looked only at the next map, a town with no foes, walked on and lost)
+	local here = this.areaLevels( st.map), prep = prepLv > p0.LV && !("prep" in C.noTrain), lv = null;
+	if( prep){ lv = [prepLv, prepLv]; hop = "prep"; }
+	else if( here && p0.LV < mid( here) && !(mp in C.noTrain)){ lv = here; hop = mp; }
+	else if( hop && hop != mp) lv = levels( hop);
 	if( !lv || p0.LV >= mid( lv) || (hop in C.noTrain)) return null;
-	local want = mid( lv), here = this.areaLevels( st.map);
+	local want = mid( lv);
 	if( !here){															//	no foes here: the nearest map with some it can beat
 		local best = null, bd = 4;
 		foreach( m, d in open.dist){
@@ -194,6 +271,7 @@ local settle = function( ms){										//	until the scene that a talk began is o
 			if( l && l[0] <= p0.LV + 2){ bd = d; best = m; }
 		}
 		if( !best){ C.noTrain[hop] <- true; log( "CARE", "%s recommends level %d, she has %d, and there is nowhere near to train" % [hop, want, int( p0.LV)]); return null; }
+		if( !(("train" .. best .. hop) in C.seen)){ C.seen["train" .. best .. hop] <- true; log( "CARE", "%s recommends level %d, she has %d: training on %s first" % [hop, want, int( p0.LV), best]); }
 		local g = null;
 		if( best in this.MK_EXITS && length( this.MK_EXITS[best])) g = this.MK_EXITS[best][0];
 		return [best, g ? g[1] : 10.0, g ? g[2] : 10.0];
@@ -233,15 +311,10 @@ local settle = function( ms){										//	until the scene that a talk began is o
 
 //	a training fight, from its start to the field again; then the party is patched up as after any fight of the squirrel's
 ::Rokugan.chaseTrainBattle <- function( mp){
-	local t = skGetTime();
-	while( skGetTime( t) < 600000){
-		local st = ::rpgstage;
-		if( st && !st["battle"] && st["player3d"] && st.mapid.slice( 0, 2) != "M8") break;
-		sleep( 250);
-	}
-	local hp = this.chaseFight( mp, skGetTime( t)), p = lead();
-	if( p){ this.chaseTrialAdd( p, skGetTime( C.mark), float( p.exp) - C.exp, hp); C.exp = float( p.exp); }
-	if( this.chaseReal) this.chaseMend( mp); else this.chasePatch();
+	local t = skGetTime(), n = this.chaseFought.n;
+	while( skGetTime( t) < 600000 && this.chaseFought.n == n) sleep( 250);
+	local p = lead();
+	if( p){ this.chaseTrialAdd( p, skGetTime( C.mark), float( p.exp) - C.exp, this.chaseFought.hp); C.exp = float( p.exp); }
 	C.mark = skGetTime();
 };
 ::Rokugan.chasePatch <- function(){
