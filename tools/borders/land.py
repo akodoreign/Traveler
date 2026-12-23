@@ -100,6 +100,7 @@ class Land:
         self.wide = [False] * 4                                             # (the map's own water already reaches past what is seen)
         self.hump = None
         self.inset = np.zeros(self.n)
+        self.over = [False] * 4
         self.road = np.isin(self.id, list(ROAD))
         self.water = np.isin(self.id, list(WATER))
         if self.drawn:
@@ -131,6 +132,14 @@ class Land:
                     break
                 self.ext[k] = e
         self.ext[self.ext < 1] = 0
+        for k in np.flatnonzero(self.ext >= 1.6):                           # (ground that runs on with a smeared picture is covered)
+            i = np.flatnonzero(self.side == k)[::4]
+            a = s.at(np.c_[self.cx[i] + self.nx[i] * 1.5, self.cz[i] + self.nz[i] * 1.5])
+            J = a["J"][a["hit"]]
+            v, w = np.linalg.norm(J[:, :, 0], axis=1), np.linalg.norm(J[:, :, 1], axis=1)
+            out, along = (w, v) if k in (0, 2) else (v, w)
+            if len(J) and np.median(out) < .15 * np.median(along):
+                self.over[k], self.ext[k] = True, 0
         e = self.ext[self.side]
         self.ax, self.az = self.cx + self.nx * (e + .13), self.cz + self.nz * (e + .13)     # just inside the last of the ground
         a = s.at(np.c_[self.ax, self.az], below=self.st.get("ceiling", 99.))
@@ -389,6 +398,9 @@ class Land:
             x, z = self.place(k, t, d if i else d - self.inset[cc])
             b = self.blur[min(i, len(self.blur) - 1)][cc] if d > 1 else self.y[cc]
             X[i], Z[i], Y[i] = x, z, self.height(x, z, b, self.amp[cc], k, seed)
+        if any(self.over):
+            a = self.surf.at(np.c_[X.ravel(), Z.ravel()])
+            Y = np.where(a["hit"].reshape(R, N), np.maximum(Y, a["y"].reshape(R, N) + .05), Y)
         mat = self.mat[cc[0]]
         if mat is None:
             return
