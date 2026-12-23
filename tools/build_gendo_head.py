@@ -655,7 +655,8 @@ def paint_hair():
         x0, x1 = int(round(strip * wide)), int(round((strip + 1) * wide))
         u = (np.arange(x1 - x0) + .5) / (x1 - x0)
         U, V = np.meshgrid(u, v)
-        base = {"light": (52, 67, 67), "plain": (49, 63, 63), "mid": (41, 53, 54), "dark": (26, 34, 36), "under": (17, 22, 24)}[kind]
+        # (2026-12-23) half as light again and greener: the game's own light made him look black-haired
+        base = {"light": (66, 106, 94), "plain": (62, 99, 88), "mid": (52, 83, 75), "dark": (32, 50, 47), "under": (20, 30, 29)}[kind]
         lock = np.empty((*U.shape, 3), np.float32)
         lock[:] = base
         body = 1 - .30 * smooth(.30, .0, V) + .06 * np.sin(U * 9 + strip)
@@ -688,7 +689,7 @@ def paint_hair():
                 inside = (U > left) & (U < right)
                 green = np.maximum(green, inside * np.clip((tall * (1 - .42 * bow) - np.abs(V - middle - shift - .012 * bow)) / .0012 + .5, 0, 1))
                 left = right + dice.uniform(.018, .06)
-            lock += (green * .88)[..., None] * (np.array((110, 154, 98)) - lock)
+            lock += (green * .88)[..., None] * (np.array((134, 200, 112)) - lock)
         if kind != "under":
             rim = smooth(.93, .985, np.abs(U * 2 - 1))
             lock += (rim * .85)[..., None] * (np.array((9, 15, 17)) - lock)
