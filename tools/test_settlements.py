@@ -98,6 +98,7 @@ class ScorpionRouteTests(unittest.TestCase):
         text = json.dumps(generated["M352"]["event"]["#5#"]["page"])
         for old, new in fixes.EAVES:
             text = text.replace(json.dumps(old)[1:-1], json.dumps(new)[1:-1])
+        text = text.replace("In School, Trickster borrows", "In battle, under School, Trickster borrows")    # (docs/SCRIPT_CHANGES.md)
         self.assertEqual(fixes._strip_dir(json.loads(text)), fixes._strip_dir(pages))
 
     def test_story_road_from_bayushi_leads_to_traitors_grove(self):
