@@ -5779,3 +5779,6 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - `tools/_foe_tuning.json` + `tools/foe_tuning.py [--check]` hold and apply the numbers.
 - M184 and M186 are rooms of Shiro Hiruma behind M461: fight them with the full post-game party (`POSTGAME` in encounter_context.py), not a lone lead.
 - `tools/release_loose.py "message" [--push]`: a release while the packs stay as they are (new files loose). Without --push it only counts.
+
+## Winter light (2026-12-22)
+- Snow looked beige under the field light's orange sun. `tools/winter_light.py [--check]` adds the light `rt_hd2d_snow` (white sun, less glow) and gives it to the 18 snow maps; M430's far view is the snowy lake instead of farmland. Run it again after gen_maps or gen_render.
