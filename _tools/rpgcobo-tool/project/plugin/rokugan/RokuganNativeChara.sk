@@ -386,7 +386,7 @@ class RokuganNativePicture extends RPG3DPicture
 		setPicture( view);
 		local person = modularPerson( key);
 		local skinShade = (key == "trav_sayo" || key == "trav_mitsue" || key == "trav_rensei" || key == "trav_gendo" || key == "side_yosai") ? 0 : 3;
-		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. key .. ".pm" : ROOT .. key .. "_body.pm"), skinShade);
+		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. (person["skin"] || key) .. ".pm" : ROOT .. key .. "_body.pm"), skinShade);
 		nativeBody.animlayers = null;
 		if( person){
 			nativeBody.setMotion( ::getMotionData( ::getResource( ROOT .. "motion_" .. spec.motion .. ".mot")));
@@ -471,7 +471,7 @@ class RokuganNativePicture extends RPG3DPicture
 			local costumeHead = key == "trav_mitsue" && ClientConfig.showHeadwear() ?
 				tailored( "costumeHeads", wear.costume) : null;
 			if( costumeHead){
-				nativeHead = addTailoredPart(costumeHead, clan);
+				addHat( costumeHead, clan, costumeHead["fit"] ? { fit = costumeHead["fit"] } : null);
 				hatFace = costumeHead["face"];
 			}else if( generatedHat){
 				local seat = ownHat || !person ? null : hatSeat( person.face, head);
@@ -529,7 +529,8 @@ class RokuganNativePicture extends RPG3DPicture
 		local portraitWithoutFallbackMask = person && person.face == key .. "_portrait_face" &&
 			(key == "side_osuko" || key == "side_onaka" || key == "side_shinobu" || key == "side_bantaro");
 		if( !generatedMask && !portraitWithoutFallbackMask && !nativeMask && spec["mask"] && (!wear || (wear.costume == "shinobi" && wear.shinobiHead && ClientConfig.showHeadwear()) || (!wear.costume && !wear.starterMask && key != "trav_mitsue"))){
-			local fittedMask = person && person.face == key .. "_portrait_face" ? person["portraitMask"] : null;
+			local fittedMask = person && (person.face == key .. "_portrait_face" || person.face == key .. "_modelled_portrait_face") ?
+				person["portraitMask"] : null;
 			if( fittedMask) nativeMask = addNativePart( HUMAN .. fittedMask);
 			if( !nativeMask) nativeMask = addNativePart( (shinobi ? ornamentRoot : ROOT) .. key .. "_mask");
 		}
@@ -1052,7 +1053,7 @@ class RokuganNativeFoe extends RokuganNativePicture
 		local cast = person && castKey && roster[castKey] ? modularPerson( castKey) : null;
 		if( cast && cast.base != person.base) cast = null;
 		local bodyKey = cast ? castKey : key;
-		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. bodyKey .. ".pm" : path), 0);
+		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. ((cast || person)["skin"] || bodyKey) .. ".pm" : path), 0);
 		nativeBody.animlayers = null;
 		local family = weapon ? weapon.family : foeFidgetFamilies[key];
 		if( spec["human"]){

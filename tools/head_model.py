@@ -506,7 +506,8 @@ class Canvas:
         """One drawn eye; s = +1 their right. Coordinates run outward from the nose, so both eyes match. spec: see EYE."""
         e = {**EYE, **spec}
         ez, ey = e["at"]
-        at = lambda points: np.stack((s * (ez + np.asarray(points, float)[:, 0]), ey + np.asarray(points, float)[:, 1]), 1)
+        big = e["size"]
+        at = lambda points: np.stack((s * (ez + big * np.asarray(points, float)[:, 0]), ey + big * np.asarray(points, float)[:, 1]), 1)
         upper, lower = bezier(e["upper"], 60), bezier(e["lower"], 60)
         opening = np.concatenate((upper, lower))
         white = self.mask(at(opening))
@@ -530,7 +531,7 @@ class Canvas:
         pz, py, pa, pb = e["pupil"]
         self.paint(self.mask(at(oval(iz + pz, iy + py, pa, pb))) * white, e["pupil color"])
         for z, y, a, b in e["lights"]:                            # the light falls from one side on both eyes
-            self.paint(self.mask(oval(s * (ez + iz) + z, ey + iy + y, a, b)) * white, (255, 255, 252))
+            self.paint(self.mask(oval(s * (ez + iz * big) + z * big, ey + (iy + y) * big, a * big, b * big)) * white, (255, 255, 252))
         self.paint(self.mask(at(np.concatenate((upper + (0, .02), upper[::-1] - (0, .17 + e["lid"] * .3))))) * white, e["ink"], .55)
         lash = np.concatenate((bezier(e["lash"], 50), bezier((e["lash"][-1], *e["wing"]), 14)[1:]))
         self.stroke(at(lash), e["lash wide"], e["ink"])
@@ -542,7 +543,7 @@ class Canvas:
 
 # The parts of an eye, in units from its middle, x outward from the nose. A person's file overrides what is theirs.
 EYE = {
-    "at": (2.72, 107.72),
+    "at": (2.72, 107.72), "size": 1.,
     "upper": ((-1.42, -.20), (-.95, .40), (.35, .76), (1.58, .46)),
     "lower": ((1.55, .42), (1.18, -.62), (-.35, -1.12), (-1.42, -.18)),
     "hollow": (170, 130, 110), "shadow": (), "white": (242, 244, 243), "white shade": (172, 182, 192), "lid": .34,
@@ -591,6 +592,7 @@ class Head:
     EYE_LINE = 107.7                                    # for tools/human_fit_hats.py
     HATS = ("A102", "A103", "A110", "A113", "A160", "A170", "A171")
     BANDS = ("A143", "A172")
+    OWN_HATS = True                                     # keeps the hats that were made for this person alone, if there are any
 
     def __init__(self):
         table = np.array(self.SKULL, float)
@@ -670,6 +672,40 @@ class Head:
         i = np.argmin(np.abs(r * np.sin(theta) - z))
         x = AXIS + r[i] * np.cos(theta[i]) + float(self.features(np.float64(z), np.float64(y))) * smooth(.1, .6, np.cos(theta[i]))
         return np.array((x + off, y, z))
+
+    def surface(self, theta, y):
+        """The skin at an angle round the head: how far from its axis."""
+        r = self.skull(theta, y)
+        return r + self.features(r * np.sin(theta), y) * smooth(.1, .6, np.cos(theta)) * np.maximum(np.cos(theta), 0)
+
+    def lay_mask(self, source, hole, eye, up):
+        """A mask that was laid on a former face, laid on this one. hole: where its eyeholes were (from the middle, depth, middle); eye: this face's eyes'
+        (distance from the middle, depth); up: how much higher it goes. Its thickness and drawing stay as they are."""
+        model, _ = h.mesh(source)
+        data = h.Mesh(bytes(model.data))
+        p = model.points.copy()
+        theta, r = np.arctan2(p[:, 2] - hole[2], p[:, 0] - AXIS), np.hypot(p[:, 0] - AXIS, p[:, 2] - hole[2])
+        there, here = np.arctan2(hole[0], hole[1]), np.arctan2(eye, float(self.surface(np.float64(.30), np.float64(self.EYE_LINE))) * .955)
+        k = here / there
+        turn = np.sign(theta) * np.interp(np.abs(theta), (0, there, there * 2, np.pi), (0, there * k, there * (1 + k), np.pi))
+        y = p[:, 1] + up
+        cells = {}                                               # the inner side of the mask, felt in small cells
+        a, b = np.round(theta / .07).astype(int), np.round(p[:, 1] / .45).astype(int)
+        for i, j, d in zip(a, b, r):
+            cells[i, j] = min(cells.get((i, j), 99), d)
+        base = np.empty(len(p))
+        for n, (t, q, i, j) in enumerate(zip(theta / .07, p[:, 1] / .45, a, b)):
+            total = weight = 0
+            for di in range(-2, 3):
+                for dj in range(-2, 3):
+                    d = cells.get((i + di, j + dj))
+                    if d is not None:
+                        w = np.exp(-((t - i - di) ** 2 + (q - j - dj) ** 2) / 1.6)
+                        total, weight = total + w * d, weight + w
+            base[n] = total / weight
+        new = self.surface(turn, y) + .16 + np.maximum(r - base, -.10)
+        data.stream[h.POSITION][:] = np.stack((AXIS + new * np.cos(turn), y, new * np.sin(turn)), 1)
+        return data
 
     def add_face(self, part):
         t = np.linspace(-1, 1, 133)
@@ -994,7 +1030,7 @@ class Head:
         self.add_things(face)
         return self.mirror((face, self.make_hair().part))
 
-    def pressed(self, parts, hats, keep=110.5):
+    def pressed(self, parts, hats, least=110.5):
         """The same head under a hat: hair that would come through the hat is drawn in; what is tagged 9 is tucked away.
 
         hats: [(model, is it a helmet, how it is scaled and moved onto this head or None)]; several share the least room."""
@@ -1003,9 +1039,13 @@ class Head:
         room = np.full((turns, rises), np.inf)
         n = 9
         for hat, helmet, fit in hats:
+            keep = least
             points = h.mesh(hat)[0].points
             if fit is not None:
                 points = points * fit[:3] + fit[3:]
+            if fit is not None and not helmet:              # the ties below the rim do not press
+                far = np.hypot(points[:, 0] - middle[0], points[:, 2] - middle[2])
+                keep = np.median(points[far > .93 * far.max(), 1]) + .5
             tri = points[np.vstack(h.mesh(hat)[0].faces).astype(int)]
             for i in range(n + 1):
                 for j in range(n + 1 - i):
@@ -1019,6 +1059,11 @@ class Head:
         for da in (-1, 0, 1):
             wide = np.minimum(wide, np.roll(room, da, 0))
         room = np.minimum(wide, np.minimum(np.concatenate((wide[:, 1:], wide[:, -1:]), 1), np.concatenate((wide[:, :1], wide[:, :-1]), 1)))
+        gentle = any(fit is not None for _, _, fit in hats)      # hats that were not made for this head: no steps in what presses
+        if gentle:
+            pad = np.minimum(np.concatenate((room[-8:], room, room[:8])), 13).astype(np.float32)
+            pad = cv2.erode(pad, np.ones((3, 3), np.uint8))
+            soft_room = cv2.GaussianBlur(pad, (0, 0), 1.3, borderType=cv2.BORDER_REPLICATE)
         out = []
         for part in parts:
             p, uv, normal, f, tag = part.join()
@@ -1027,6 +1072,13 @@ class Head:
             a = ((np.arctan2(q[:, 2], q[:, 0]) / (2 * np.pi) + 1) % 1 * turns).astype(int) % turns
             e = np.clip(((np.arcsin(q[:, 1] / np.maximum(far, 1e-6)) / np.pi + .5) * rises).astype(int), 0, rises - 1)
             limit = np.minimum(room[a, e], 99) - .25
+            if gentle:
+                u = (np.arctan2(q[:, 2], q[:, 0]) / (2 * np.pi) + 1) % 1 * turns - .5 + 8
+                v = np.clip((np.arcsin(q[:, 1] / np.maximum(far, 1e-6)) / np.pi + .5) * rises - .5, 0, rises - 1)
+                i, j = np.floor(u).astype(int), np.minimum(np.floor(v).astype(int), rises - 2)
+                du, dv = u - i, v - j
+                limit = ((soft_room[i, j] * (1 - dv) + soft_room[i, j + 1] * dv) * (1 - du) + (soft_room[i + 1, j] * (1 - dv) + soft_room[i + 1, j + 1] * dv) * du) - .25
+                limit = np.where(limit > 12.4, 99, limit)
             soft = np.maximum(limit - .9, 1)
             # the locks keep their order while they are squeezed into the last bit of room
             new = np.where(far > soft, soft + .9 * (1 - np.exp(-(far - soft) / .9)), far)
@@ -1123,6 +1175,8 @@ class Head:
         index = json.loads(text)
         fits = index["headFits"]
         for kind in self.HATS:
+            if not self.OWN_HATS:
+                fits.pop(f"{self.KEY}:{kind}", None)
             record = fits.get(f"{self.KEY}:{kind}")
             if record:
                 variant = f"{self.NAME}_{kind.lower()}"

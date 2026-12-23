@@ -265,6 +265,7 @@ def person(key, wear=None, foe=False):
     elif wear:
         if wear.get("costumeHead"):
             head = tailored("costumeHeads", wear["costumeHead"])
+            fit = (head or {}).get("fit")
         elif wear.get("head"):
             head = tailored("headFits", f"{key}:{wear['head']}")
             if not head:

@@ -1267,8 +1267,14 @@
   },
   "trav_natsuko": {
     "base": "shared_female",
-    "face": "trav_natsuko_portrait_face",
-    "headband": "trav_natsuko_headband_fit"
+    "face": "trav_natsuko_modelled_portrait_face",
+    "portraitAccessories": [
+      {
+        "mesh": "trav_natsuko_modelled_hachimaki",
+        "headwear": true,
+        "replacesHeadband": true
+      }
+    ]
   },
   "side_ryoichi": {
     "base": "shared_male",

@@ -26,7 +26,7 @@ BAND = ("A143", "A172", "linen")
 HOLES = {"A114": 104, "A145": 104.2, "A147": 103.4, "A149": 104, "A150": 104.2, "A151": 105.4}
 # Height of the pupils of each head (model units).
 EYES = {
-    "trav_rensei_modelled": 107.6, "trav_gendo_modelled": 107.7, "side_yosai": 107.2,       # these three have hats of their own size
+    "trav_rensei_modelled": 107.25, "trav_gendo_modelled": 107.7, "side_yosai_modelled": 107.6, "side_yosai": 107.2,       # these three have hats of their own size
     "EP122_matched": 106.5, "EP433_matched": 107.2, "EP434_matched": 106.5, "side_beggarmonk": 107.7,
     "EP1304_matched": 107, "EP432_matched": 107, "side_akodorin": 106, "side_akuro": 109, "side_ashimita": 107,
     "side_bayushiguard": 106.5, "side_craneguard": 106, "side_drunksailor": 107.5, "side_ferryman": 108.3,
@@ -38,8 +38,10 @@ EYES = {
     "side_lionsergeant": 106, "side_mcaptain": 106.4, "side_michio": 105.6, "side_mobleader": 108,
     "side_oldpilgrim": 108.5, "side_pilgrimagent": 107.5, "side_rui": 108, "side_ryoichi": 108, "side_ryuko": 106.5,
     "side_sabu": 106, "side_sachiko": 107.5, "side_sanro": 104.4, "side_seppunguard": 106.8, "side_sergeant": 108.5,
-    "side_soshiofficer": 104.6, "side_takanobu": 107.2, "side_ushimo": 106, "side_yosuke": 106, "trav_haruki": 105.3,
-    "trav_mitsue": 107, "trav_natsuko": 108, "trav_sayo": 106.5, "trav_shizue": 108, "trav_tamotsu": 110,
+    "side_soshiofficer": 104.6, "side_takanobu": 107.2, "side_ushimo": 106, "side_yosuke": 106, "trav_haruki_modelled": 107.2,
+    "trav_mitsue_modelled": 107.1, "trav_natsuko_modelled": 107.7, "trav_sayo_modelled": 107.25, "trav_shizue_modelled": 107.4,
+    "trav_tamotsu_modelled": 108.62,
+    "trav_haruki": 105.3, "trav_mitsue": 107, "trav_natsuko": 108, "trav_sayo": 106.5, "trav_shizue": 108, "trav_tamotsu": 110,
 }
 
 
@@ -350,6 +352,8 @@ def main():
         m = measure(face)
         fit[face] = fits(m)
         print(face, {k: round(float(v), 1) for k, v in m.items()}, *sorted(worn))
+        if "_modelled" in face:                     # tools/head_model.py seats the hats on these itself
+            continue
         if "--check" not in sys.argv and set(worn) - set(BAND):
             data = under(face, m, {k: v for k, v in fit[face].items() if k in worn})
             hatted[face] = write_model("native_human", h.read(f"resource/native_human/{face}.pm"), face + "_hatted", data)
@@ -357,6 +361,9 @@ def main():
         return
     result = {}
     for face, worn in items.items():
+        if "_modelled" in face:
+            result[face] = tailor["hatFits"].get(face, {})
+            continue
         result[face] = {"face": hatted[face]} if face in hatted else {}
         for kind in sorted(worn):
             result[face][kind] = fit[face][kind]
@@ -366,7 +373,7 @@ def main():
                                                  f"{face.replace('_portrait_face', '')}_{kind}_wrap",
                                                  wrap(face, measure(face), kind, fit[face][kind], source))
     for key, face in playable().items():
-        if f"{key}:A114" in tailor["maskFits"]:
+        if f"{key}:A114" in tailor["maskFits"] or "_modelled" in face:
             continue
         if face in result:
             result[face]["mask"] = mask_fit(face)
