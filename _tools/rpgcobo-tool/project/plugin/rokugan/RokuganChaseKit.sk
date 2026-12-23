@@ -58,9 +58,9 @@ local price = function( v){
 	local lv = 1;
 	foreach( p in alive()) lv = Math.max( lv, int( p.LV));
 	local late = lv >= 40 && purse > 6000, mid = lv >= 18 || ::Rokugan.chasePrep > 0;	//	(after a lost boss: better stocked)
-	local heads = late ? 5 : mid ? 3 : 2, left = int( purse * (late ? 0.4 : mid ? 0.25 : 0.2));
+	local heads = late ? 5 : mid ? 3 : 2, m = { purse = purse, left = int( purse * (late ? 0.4 : mid ? 0.25 : 0.2)) };	//	(a table: inner functions change it)
 	local shopGear = function( share){									//	one better piece per person and visit
-		local pot = int( purse * share);
+		local pot = int( m.purse * share);
 		foreach( p in alive()){
 			local best = null, bd = 0, bp = 0;
 			foreach( id, cost in sells){
@@ -68,9 +68,9 @@ local price = function( v){
 				local up = better( p, id);
 				if( up[0] > bd){ bd = up[0]; best = id; bp = cost; }
 			}
-			if( best){ out.append( [best, bp, 1, "gear +" .. int( bd) .. " for " .. p.name]); pot -= bp; purse -= bp; }
+			if( best){ out.append( [best, bp, 1, "gear +" .. int( bd) .. " for " .. p.name]); pot -= bp; m.purse -= bp; }
 		}
-		left = Math.min( left, purse);
+		m.left = Math.min( m.left, m.purse);
 	};
 	if( !late) shopGear( 0.9);											//	new gear first, while money is short
 	local want = function( list, goal, why){
@@ -78,17 +78,17 @@ local price = function( v){
 		if( need < (goal + 1) / 2) return;								//	(topped up when half is gone)
 		foreach( e in list){											//	the strongest it can afford all of
 			local id = typeof( e) == "string" ? e : e[0];
-			if( (id in sells) && sells[id] * need <= left) best = id;
+			if( (id in sells) && sells[id] * need <= m.left) best = id;
 		}
 		if( !best) foreach( e in list){									//	else what the money gives
 			local id = typeof( e) == "string" ? e : e[0];
-			if( !best && (id in sells) && sells[id] <= left) best = id;
+			if( !best && (id in sells) && sells[id] <= m.left) best = id;
 		}
 		if( !best) return;
-		local k = Math.min( need, int( left / Math.max( 1, sells[best])));
+		local k = Math.min( need, int( m.left / Math.max( 1, sells[best])));
 		if( k < 1) return;
 		out.append( [best, sells[best], k, why]);
-		left -= k * sells[best]; purse -= k * sells[best];
+		m.left -= k * sells[best]; m.purse -= k * sells[best];
 	};
 	want( HEAL, heads * n, "healing");
 	want( WAKE, late ? 1 + n / 2 : 1, "waking the fallen");

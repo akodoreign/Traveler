@@ -55,9 +55,10 @@ local dress = function(){								//	the pupil, a purse, something in the pack, a
 	log( "begins");
 };
 //	a game saved in the lesson's maps (or a test that starts there)
-local resume = function(){
+local again = function(){
 	local now = ::rpgstat;
-	(::rpgstat = RPGState()).newGame();
+	::rpgstat = RPGState();
+	::rpgstat.newGame();
 	T.snap = ObjectOutput.encode( ::rpgstat);
 	::rpgstat = now;
 	prepare();
@@ -440,7 +441,7 @@ local ear = { view = null };
 ::RPGStage._rt_lesson_launch <- ::RPGStage.launch;
 ::RPGStage.launch <- function( opt = null){
 	local mid = this["mapid"];
-	if( (mid == VILLAGE || mid == ROAD) && !T.on) try{ resume(); }catch( ex){ printexception( ex); }
+	if( (mid == VILLAGE || mid == ROAD) && !T.on) try{ again(); }catch( ex){ printexception( ex); }
 	if( T.on && (!ear.view || !ear.view.parent)){
 		local v = ear.view = SKView();
 		v.enabled = false;
