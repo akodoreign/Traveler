@@ -5831,3 +5831,10 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - `tools/_cave_mouths.json` keeps what each map had before, so the tool can run again or be undone for a map (take its line out). `tools/_cave_walls.json` holds the cells under the rock: `gen_maps.make()` walls them in and takes old trees out of the openings (stock trees are not drawn any more, but still solid).
 - The quest marker has its own list of exits (RokuganMarkerData.sk): moving a trigger in map.json is not enough. The tool moves both.
 - Run it again after gen_maps, gen_render or anything that rewrites index.json. Side views need the bot, not only pictures: an unseen tree blocked one new opening.
+
+## Map borders: what lies past the edge (2026-12-23)
+- `RokuganBorders.sk` puts extra pieces round a map when its stage starts: `resource/native_environment/borders.json`, map -> `m` [[model, x, y, z, size, yaw], ...], `c` how many of them from the start cast shadows, `s` pieces that carry the map's own moving water. Pictures only: no collision, no exits, nothing inside the walkable part. `-rtnoborders` leaves them all out (to compare).
+- `tools/build_borders.py [--check]` makes everything: models `bdr_*` (land and castle roofs of one map), `bdp_*` (walls, gates, wings, houses in clan colours), `bdh_*` (eaves round a room), `bdt_*` (light copies of the big trees), pictures `tex/bdr_*`. After a change to a map's drawn ground run it again; `--check` says what no longer fits. `--lighten` remakes the light trees (Blender).
+- Families: castle floors (tiled roofs all round), castle yards (walls, gates where a road leaves, wings), rooms (own eaves, neighbours), outdoors (ground, cliffs, water and plants run on; towns get houses, terraces a castle, caves go into the dark). Which map belongs where: the sets above `outdoors()`; whose colours: `SIGNS`.
+- `tools/borders/blocks.npz` holds the block heights of all maps (made in the game with `tools/borders/dump.sk`). New or reshaped maps: dump again.
+- Seen from the game's camera: north 10 m past the edge, west and east 5 m (13 in the upper corners), south 2 m. Keep the south low.
