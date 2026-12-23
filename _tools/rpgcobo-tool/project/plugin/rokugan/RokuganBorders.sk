@@ -1,0 +1,59 @@
+//	What lies beyond the edges of a map (user 2026-12-23: "better map backgrounds, one that i notice quite often is inside
+//	castles. I guess the map boarders should look like roofing? ... but there are other places as well"): tiled roofs round
+//	the rooms and castle floors, the next courtyard past a castle yard, land and sea running on past the edge of a road.
+//	Data: resource/native_environment/borders.json (tools/build_borders.py), one row per map:
+//	  m: [[model, x, y, z, size, yaw], ...]	placed once, no collision (all of it lies outside the walkable cells or flat on them)
+//	  c: how many of them (from the start) cast shadows		s: [models that carry the map's own moving water]
+//	Loaded after RokuganEnvironmentKit.sk (it shares that kit's water frames). -rtnoborders leaves everything out (tests).
+local root = "/resource/native_environment/";
+local ref = ::getResource( root .. "borders.json");
+local rows = ref ? decodeJSON( ref.loadData()) : {};
+if( ::arguments.indexOf( "-rtnoborders") >= 0) rows = {};
+
+::Rokugan.borders <- { stage = null, sea = [] };
+
+::Rokugan.bordersBuild <- function( st){
+	local me = this.borders, row = rows[st.mapid], n = 0;
+	me.stage = st; me.sea = [];
+	if( !row || !st["scn"]) return;
+	local add = function( r){
+		if( !::getResource( root .. r[0] .. ".pm")){ printf( "[RT] borders: missing model %S\n", r[0]); return null; }
+		local o = SK3DObject( root .. r[0] .. ".pm");
+		o.pos( r[1], r[2], r[3]);
+		o.scale( r[4]);
+		o.rot.setHPB( r[5], 0, 0);
+		st.scn.addObject( o);
+		return o;
+	};
+	local cast = row["c"] || 0;
+	foreach( i, r in row.m){
+		local o = add( r);
+		if( !o) continue;
+		++n;
+		if( i >= cast) continue;
+		foreach( f in o.mesh.face) if( f.m.visiblemask & SK_VISIBLE_OPAQUE) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+		o.updateSortOffset();
+	}
+	foreach( r in row["s"] || []){
+		local o = add( r);
+		if( o){ me.sea.append( o); ++n; }
+	}
+	printf( "[RT] borders: %S, %d pieces\n", st.mapid, n);
+};
+
+::RPGStage._rt_borders_launch <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	local out = this._rt_borders_launch( opt);
+	try{ if( this["mapid"]) ::Rokugan.bordersBuild( this); }catch( ex){ printexception( ex); }
+	return out;
+};
+::RPGStage._rt_borders_update <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	this._rt_borders_update( dt);
+	local me = ::Rokugan.borders;
+	if( me.stage != this || !length( me.sea) || !this["rtEnvironmentKit"]) return;
+	local w = this.rtEnvironmentKit.water;									//	(the kit turns the water's pictures; the sea beyond follows)
+	if( !w) return;
+	local t = w.mesh.face[0].m.tex0;
+	foreach( o in me.sea) if( o.mesh.face[0].m.tex0 != t) o.mesh.face[0].m.tex0 = t;
+};
