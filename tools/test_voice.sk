@@ -1,0 +1,25 @@
+// Executed only by tools/test_voice.py (bot evalf): plays recordings and measures them.
+local V = @( s) printf( "[RT] VOICE TEST %S\n", s);
+local try1 = function( who, text){
+	local t0 = skGetTime(), sp = ::Rokugan.voiceSay( who, text);
+	if( !sp){ V( "silent: " .. who .. ": " .. text); return; }
+	local on = 0, t = 0;
+	while( t < 1500 && !sp.isPlaying()){ sleep( 25); t = skGetTime( t0); }
+	on = t;
+	while( sp.isPlaying() && skGetTime( t0) < 20000) sleep( 25);
+	V( sprintf( "%s started after %d ms, played %d ms", who, on, skGetTime( t0) - on));
+};
+try1( "Hiruma Natsuko", "Quiet feet. Loud spears.");
+try1( "Kaiu smith", ::VOICE_LINE);
+try1( "Kaiu smith", "A line nobody recorded.");
+local v = ::clientconf.sound["vovol"];
+::clientconf.sound.vovol <- 0;
+try1( "Hiruma Natsuko", "Quiet feet. Loud spears.");
+::clientconf.sound.vovol = v == null ? 90 : v;
+local a = ::Rokugan.voiceSay( "Hiruma Natsuko", "Quiet feet. Loud spears.");
+sleep( 300);
+local b = ::Rokugan.voiceSay( "Kaiu smith", ::VOICE_LINE);
+sleep( 300);
+V( sprintf( "second line cuts the first: first playing %S, second playing %S", "" .. a.isPlaying(), "" .. b.isPlaying()));
+::Rokugan.voiceStop();
+V( "COMPLETE");

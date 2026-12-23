@@ -35,6 +35,8 @@ class RokuganVoiceRes extends Resource {
 	}
 };
 
+local VoiceRes = RokuganVoiceRes;			//	(the class name is not visible from inside voiceSay)
+
 //	"Shosuro Mitsue (thinking)" speaks with Mitsue's voice: the index holds the name as the box shows it, cue removed
 local plain = function( n){
 	n = n || "";
@@ -63,7 +65,7 @@ local plain = function( n){
 	local k = this.voiceKey( name, text), e = idx.lines[k];
 	if( !e) return null;
 	local sp = SoundPlayable();
-	sp.res = RokuganVoiceRes( k, e);
+	sp.res = VoiceRes( k, e);
 	sp.memcache = 0;
 	sp.mixer = ::soundmanager.drymixer;
 	//	SoundPlayable multiplies by the effects volume: take that out, so the two sliders are separate

@@ -1,5 +1,5 @@
 """Pack the recorded lines for the game: resource/voice_en/voiceNN.pak (Ogg files end to end, under 48 MB each) and
-index.json {"lines": {crc32 of "speaker|text", signed, as text: [pack, offset, length]}}. RokuganVoice.sk reads them.
+index.json {"lines": {crc32 of length + "speaker|text", signed, as text: [pack, offset, length]}}. RokuganVoice.sk reads them.
 
 python -E tools/pack_voices.py RECORDINGS_FOLDER      (spoken.jsonl + out/<id>.ogg, as the recorder leaves them)"""
 import json
@@ -15,7 +15,8 @@ LIMIT = 48 * 1024 * 1024
 
 def key(name, text):
     name = name.split(" (")[0] if name.find(" (") > 0 else name
-    c = zlib.crc32((name + "|" + text).encode("utf-8")) & 0xffffffff
+    b = (name + "|" + text).encode("utf-8")
+    c = zlib.crc32(len(b).to_bytes(2, "big") + b) & 0xffffffff             # (ByteBuffer.putt writes the length first)
     return str(c - (1 << 32) if c >= 1 << 31 else c)
 
 
