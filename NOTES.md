@@ -5838,3 +5838,10 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - Families: castle floors (tiled roofs all round), castle yards (walls, gates where a road leaves, wings), rooms (own eaves, neighbours), outdoors (ground, cliffs, water and plants run on; towns get houses, terraces a castle, caves go into the dark). Which map belongs where: the sets above `outdoors()`; whose colours: `SIGNS`.
 - `tools/borders/blocks.npz` holds the block heights of all maps (made in the game with `tools/borders/dump.sk`). New or reshaped maps: dump again.
 - Seen from the game's camera: north 10 m past the edge, west and east 5 m (13 in the upper corners), south 2 m. Keep the south low.
+
+## Licence check (2026-12-23)
+User: "make sure to mention all licenses in the read.me files so that you know when you pick it back up the game is all clear to go". README.md has the table, NOTICE.md the details. Update both whenever a new model, sound, texture or font comes in.
+- Clear: code, engine, music (ours, gen_music.py), voices (VoxCPM2, Qwen3-TTS), textures (CC0), backdrops, font. The three CC BY drum hits need their credit, now in NOTICE.md.
+- NOT clear: models that began in Hunyuan3D 2.0 (creatures in native_foe, cast heads, weapons, some furniture; see _art/sources/foe3d, human3d, smooth-props). Its licence forbids using or handing out the output in the EU, the UK and South Korea. The way out is to rebuild them with our own scripts (as with the travelers' heads) or with TRELLIS.2 (MIT).
+- Legend of the Five Rings itself is not licensed: non-commercial fan work only.
+- Step-Audio-EditX (being tried for expressive lines): Apache-2.0 for code and model, confirmed by its makers at https://huggingface.co/stepfun-ai/Step-Audio-EditX/discussions/1. Add it to both files only if its audio goes into the game.

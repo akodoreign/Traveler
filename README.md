@@ -113,6 +113,19 @@ verification, compatibility, and recoverable cleanup.
 - RPG-Cobo and its stock assets are Apache-2.0, by their authors.
 - Sprites and portraits were generated locally with AI image models; see `NOTICE.md` for details and terms.
 
+| Part of the game | Made with | Licence |
+|---|---|---|
+| Code, tools, maps, own models | this project | Apache-2.0 |
+| Engine and stock assets | RPG-Cobo | Apache-2.0 |
+| Music | our own scripts and layering system (`tools/gen_music.py`) | Apache-2.0 |
+| Real drum and string hits in the kabuki and miko dance music | Freesound: klemmy (CC BY 3.0), sandyrb (CC BY 4.0), others CC0 | see `NOTICE.md` |
+| Voices | invented voices from Qwen3-TTS, spoken by VoxCPM2 | Apache-2.0 |
+| Sprites and portraits | WAI-Illustrious SDXL, Pixel-Art-XL | OpenRAIL-M |
+| Painted backdrops | Z-Image Turbo | Apache-2.0 |
+| Textures | ambientCG, Poly Haven | CC0 |
+| Some creatures, heads, weapons and furniture | started in Tencent Hunyuan3D 2.0, reworked here | Tencent community licence; excludes the EU, the UK and South Korea |
+| Font | Source Han Sans | SIL OFL 1.1 |
+
 Full details: `NOTICE.md`.
 
 ---
