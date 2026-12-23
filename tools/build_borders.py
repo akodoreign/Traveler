@@ -451,7 +451,7 @@ def outdoors(which):
 
 
 CLANS = ("crab", "crane", "lion", "phoenix", "scorpion", "dragon", "unicorn", "togashi", "mantis", "imperial", "kamen", "autumn", "ronin", "clay", "hiruma")
-FAMILIES = [castle_floors, castle_yards, rooms, towns, country]
+FAMILIES = [castle_floors, castle_yards, rooms, towns, country, caves]
 
 
 def lighten():
