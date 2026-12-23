@@ -156,9 +156,12 @@ def moves(e):
 #   reach it. Its door stands at the end of the lane west of the keep now, in a garden gate: (side, base, first, last cell)
 MOVED = {("M585", "G1767"): ("b", 17, 47, 52)}
 # tunnels at the map's edge: the barricade fills the mouth (side, cells in from the edge, first and last cell across)
-MOUTH = {("M310", "G716"): ("e", 5, 18, 22), ("M315", "G741"): ("e", 6, 27, 32)}
-# where the first guard stands along the edge, when the usual spot is out of sight (M396: behind the landslide)
-STAND = {("M396", "G979"): 11, ("M404", "G1004"): 14}
+MOUTH = {("M310", "G716"): ("e", 5, 18, 22), ("M315", "G741"): ("e", 6, 27, 32),
+         ("M396", "G979"): ("e", 9, 21, 27), ("M404", "G1004"): ("e", 9, 25, 31),
+         ("M382", "G948"): ("e", 11, 25, 30), ("M426", "G1072"): ("e", 5, 18, 23),
+         ("M405", "G1007"): ("b", 9, 84, 88), ("M406", "G1008"): ("b", 9, 84, 88)}
+# where the first guard stands along the edge, when the usual spot is out of sight
+STAND = {}
 
 
 def household(m):

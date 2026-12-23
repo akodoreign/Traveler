@@ -5796,7 +5796,8 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - `tools/road_blocks.py [--check]`: ROADS says per closed road (map, flag that opens it) which design stands there and who says what. It writes the guards into map.json (memo "barricade", hidden once the flag is set) and `native_environment/road_blocks.json` (pieces, closed cells, fires). Run it LAST, after anything that writes map.json (gen_maps mark_exits still makes the old barrels; this tool removes them). It prints CUT OFF if a barricade would lock anyone in.
 - `RokuganRoadBlocks.sk` builds the pieces and closes the last cells of that edge while the road is closed. A road that opens loses all of it the next time the map loads.
 - `tools/build_road_block_models.py` makes the 67 models `rb_*`. Lion camps: M241, M255, M276, M472. Guards stand where the road meets the border: the arrival spot from the other side, not the middle of the edge.
-- `tools/_road_ground.json` is the ground survey the tool reads; `tools/_speaker_voices.json` says who is a woman or child.
+- Roads that leave through a cave mouth: MOUTH in road_blocks.py puts the barricade in the opening instead of along the edge (M310, M315, M382, M396, M404, M405, M406, M426).
+- `tools/_road_ground.json` is the ground survey the tool reads (`tools/road_ground.py` makes it; run it again when a .bw changes); `tools/_speaker_voices.json` says who is a woman or child.
 - M585: the door from the North garden used to let the player out behind the keep, with no way on. It is at the end of the west lane now, with a garden gate.
 
 ## Voices recorded again with VoxCPM2 (2026-12-23)
