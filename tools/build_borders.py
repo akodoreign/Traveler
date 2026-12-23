@@ -437,7 +437,7 @@ def outdoors(which):
             st.update(hill=1.5, mound=1.1, fade=8.5, crest=12.)
             kinds = []
         elif n in SHADOW:
-            st.update(hill=2.2, mound=1.6)
+            st.update(hill=2.2, mound=1.6, shown={2, 770, 1538})                # (their ground is drawn over the blocks)
             kinds, dense = [(light("scorp2_m_shadowlands_dead_cedar"), 1., 1.6)], .5
         elif n in HALLS and n not in CASTLES_ABOVE:
             st.update(hill=0., mound=0, crest=13., ends=True)

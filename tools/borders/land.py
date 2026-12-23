@@ -240,7 +240,7 @@ class Land:
             if not self.kit.get("hideStockScenery"):
                 self._block(i)
         if not self.kit.get("hideStockScenery"):
-            for i in np.flatnonzero(self.hit & ~self.water & np.isin(self.id, list(ONTOP)) & (self.y - self.any < .035)):
+            for i in np.flatnonzero(self.hit & ~self.water & np.isin(self.id, list(ONTOP - self.st.get("shown", set()))) & (self.y - self.any < .035)):
                 self._block(i)
 
     def _inward(self, a, i, d, ok):
@@ -392,7 +392,7 @@ class Land:
             y0 = np.where(a["hit"], a["y"], T0)
             C, mats = a["col"], [top.pics[i] if h else None for i, h in zip(a["mat"], a["hit"])]
             bid = b["id"][need[:, 0], need[:, 1]]
-            for n in np.flatnonzero(~a["hit"] | (np.isin(bid, list(ONTOP)) & (y0 - T0 < .035))) if not self.kit.get("hideStockScenery") else ():
+            for n in np.flatnonzero(~a["hit"] | (np.isin(bid, list(ONTOP - self.st.get("shown", set()))) & (y0 - T0 < .035))) if not self.kit.get("hideStockScenery") else ():
                 k = LOOKS.get(str(int(bid[n])), ["rock", [150, 150, 150]])
                 mats[n], C[n], a["J"][n], a["uv"][n] = "tex/rs1_detail_%s.png" % k[0], k[1], ((.25, 0), (0, -.25)), (cx[n] * .25, -cz[n] * .25)
                 a["mat"][n] = -1
