@@ -101,6 +101,7 @@ local did = function( what){ if( !(what in T.did)) ::Rokugan.tutorialDid( what);
 };
 ::Rokugan._rt_lesson_tracked <- ::Rokugan.journalTracked;
 ::Rokugan.journalTracked <- function(){
+	if( T.on && "fought" in T.did) return ["Story", "Listen to Togashi Yosai. Your own road is next."];
 	if( T.on) return ["Story", ::rpgstage && ::rpgstage["mapid"] == ROAD ? "Walk to the light and face the Straw Samurai."
 		: "Learn the ropes from Togashi Yosai, then take the road west."];
 	return this._rt_lesson_tracked();
@@ -181,6 +182,8 @@ local watch = function( st, step){
 		}
 		//	what he asks for next is never greyed out
 		if( step.till == "void") foreach( m in b.members) if( m && ::Rokugan.getBP( m) <= 0 && ::Rokugan.getBoost( m) <= 0) ::Rokugan.state( m).bp = 1;
+		//	(Support is a free action: once it is picked the ally waits for the round, and the pupil still has a move to choose)
+		if( step.till == "support" && T.begun && ::Rokugan.supportUsed()) did( "support");
 		if( step.till == "support" && !("support" in T.did) && int( ::rpgvar["G294"] || 0) <= 0) ::rpgvar["G294"] = 1;
 		foreach( m in b.members) if( m && !m.isDead() && m.HP < m.MAXHP * 0.4) m.HP = int( m.MAXHP * 0.4);
 	}else if( "fought" in T.did) did( "won");
@@ -320,7 +323,7 @@ local place = function( st){
 	local key = (menu ? "menu" : st["battle"] ? "battle" : "field") .. W .. "x" .. H .. " " .. T.rows;
 	if( key == T.layout) return;
 	T.layout = key;
-	local PH = 50.0 + ROW * Math.max( 4, T.rows), x = 24.0, y = menu ? H - PH - 14.0 : 46.0;
+	local PH = 50.0 + ROW * (Math.max( 3.6, T.rows) + 0.4), x = 24.0, y = menu ? H - PH - 14.0 : 46.0;
 	T.panel.setRect( x, y, PW, PH);
 	if( T.pic) T.pic.setRect( x + 8, y + PH - 166, T.pic.bnd.w, 158);
 	T.name.setRect( x + 152, y + 12, 300, 24);

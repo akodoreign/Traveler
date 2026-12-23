@@ -56,7 +56,7 @@ newthread().start( @(){									//	the pupil on the road
 			case "talked": ::Rokugan.botSteps( ["talkto,57,25"]); break;
 			case "hired": ::Rokugan.botSteps( ["talkto,43,24"]); break;
 			case "menu": newthread().start( @(){ ::RPGMain.showUI( { key = "menu_main", bluron = true }); }); break;
-			case "map2": ::Rokugan.botGoto( 1.0, 30.0, 30000.0); break;
+			case "map2": ::Rokugan.botGoto( 1.0, 30.0, 30000.0); ::Rokugan.botSet( "left", true); sleep( 1200); ::Rokugan.botSet( "left", false); break;
 			case "battle": ::Rokugan.botGoto( 144.5, 20.5, 30000.0); break;
 			}
 		}

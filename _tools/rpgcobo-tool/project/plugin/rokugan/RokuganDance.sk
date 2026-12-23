@@ -450,7 +450,7 @@ class RTDance extends ::RTMini
 	function intro(){
 		state = "intro";
 		showPanel( true, practice ? "The Dancers' Stage" : "The Dance Contest", [
-			"Arrows rise up the lanes. Press the same arrow (" .. (haspad ? "D-pad or stick" : "or WASD") .. ") as it meets the marks at the top.",
+			"Arrows rise. Press the same one (" .. (haspad ? "D-pad or stick" : "or WASD") .. ") at the marks on top.",
 			hard ? "Hard: a dance of its own. It starts slow. It doesn't stay slow." : "Easy: one step on the beat.",
 			"Hida Yakamo, Kaiu Takakana and Yasuki Kurako judge. " .. ctl( "stop") .. " stops.",
 			"Score 90% on Hard to keep Hiruma's Miko Attire."], ["Begin"]);
