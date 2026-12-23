@@ -1,14 +1,17 @@
 """Build Kakita Rensei's head (see head_model.py): a white bob parted over a high forehead, a tied-up spray of hair, sleepy blue
 eyes, two dots for brows and the small mole under his left eye, after bust/rensei/neutral.png."""
+from pathlib import Path
+
 import numpy as np
 
+import human_fit as h
 from head_model import AXIS, Canvas, Hair, Hang, Head, bezier, bump, oval, skin_of, smooth, tube
 
 
 class Rensei(Head):
     KEY, NAME = "trav_rensei", "trav_rensei_modelled_portrait_face"
-    SKIN = skin_of("9c7258")
-    SHADE = np.array((166., 122., 108.))
+    SKIN = skin_of("f6cfc4")                              # paler and pinker than the body was painted: see BODY
+    SHADE = np.array((206., 178., 200.))
     INK = (34, 36, 46)
     SCALP = (150, 166, 194)
     #    y      front  side  back   roundness
@@ -31,7 +34,7 @@ class Rensei(Head):
         (110.0,  9.08, 6.08, -6.4, 2.15))
     HAIRLINE = ((0, 115.0), (14, 114.6), (32, 113.2), (44, 111.4), (56, 108.6), (75, 107.4), (100, 105.5), (125, 103.6), (180, 102.6))
     HAIRLINE_CAP = ((0, 115.3), (14, 114.9), (32, 113.5), (44, 111.8), (56, 109.0), (75, 107.2), (100, 105.0), (125, 103.0), (180, 102.0))
-    EYE_LINE = 107.6
+    EYE_LINE = 107.25
     SWATCHES = {"cord": ("wrap", (206, 40, 46))}
     HAIR = {"light": (236, 241, 250), "plain": (224, 232, 246), "mid": (190, 205, 230), "dark": (128, 146, 180), "under": (138, 156, 190)}
     HAIR_INK = (138, 153, 184)
@@ -46,9 +49,9 @@ class Rensei(Head):
         u = np.abs(z)
         nose = .48 * bump(z, 0, .60) * smooth(108.2, 105.7, y) * smooth(104.75, 105.15, y)
         nose += .62 * bump(z, 0, .52) * bump(y, 105.38, .55) * smooth(104.75, 105.15, y)
-        socket = -.30 * bump(u, 2.72, 1.5) * bump(y, 107.6, .95)
-        lid = .10 * bump(u, 2.72, 1.2) * bump(y, 107.6, .75)
-        brow = .08 * bump(u, 2.4, 1.9) * bump(y, 109.4, .8)
+        socket = -.20 * bump(u, 2.72, 1.5) * bump(y, self.EYE_LINE, .95)
+        lid = .10 * bump(u, 2.72, 1.2) * bump(y, self.EYE_LINE, .75)
+        brow = .03 * bump(u, 2.4, 1.9) * bump(y, 109.4, .8)
         lips = (.10 * bump(y, 103.95, .22) + .12 * bump(y, 103.42, .24) - .08 * bump(y, 103.68, .10)) * bump(z, 0, .85)
         chin = .12 * bump(y, 102.0, .5) * bump(z, 0, 1.1) - .08 * bump(y, 102.75, .35) * bump(z, 0, 1.2)
         cheek = .16 * bump(u, 3.6, 1.5) * bump(y, 105.2, 1.2)
@@ -120,18 +123,28 @@ class Rensei(Head):
             hair.lock((T, T + tip * (.3, .5, .25) + (0, 1.2, 0), T + tip * (.7, .85, .7) + (0, .8, 0), T + tip), .26, .16, "plain", rows=18, tag=9, body=heart, shine=False)
         return hair
 
+    BODY = "trav_rensei_modelled_body"                  # the same body in the skin colour of this face ("skin" in native_human/index.json)
+
+    def accessory(self, folder):
+        text = h.read(f"resource/native_human/{self.KEY}.pm").decode("utf8")
+        assert text.count("0x9c7258ff") == 4
+        (Path(folder) / f"{self.BODY}.pm").write_bytes(text.replace("0x9c7258ff", "0xf6cfc4ff").encode())
+
+    def person_entry(self, record):
+        record["skin"] = self.BODY
+
     def paint_face(self):
         c = Canvas(self.SKIN, top=115.5)
         SHADE = self.SHADE
         for s in (1, -1):
-            c.fill(oval(s * 3.7, 105.1, 1.2, .6), (232, 168, 152), .38, .42)
+            c.fill(oval(s * 3.7, 105.1, 1.2, .6), (255, 176, 176), .38, .40)
             shadow = ((s * .1, 114.6), (s * .1, 113.65), (s * 2.6, 112.0), (s * 4.1, 109.9), (s * 4.7, 107.2), (s * 4.75, 103.0), (s * 7, 103.0), (s * 7, 114.6))
-            c.fill(np.array(shadow), SHADE, .10, .50)                              # what the hair throws on the skin
+            c.fill(np.array(shadow), SHADE, .10, .55)                              # what the hair throws on the skin
         c.fill(oval(1.15, 112.0, .22, .32), (248, 236, 226), .03, .75)             # the light on the high forehead
         blue = (22, 50, 104), (60, 146, 226), (30, 88, 170), (164, 226, 252)
         for s in (1, -1):
             c.eye(s, {
-                "at": (2.70, self.EYE_LINE), "ink": self.INK, "colors": blue, "hollow": SHADE,
+                "at": (2.74, self.EYE_LINE), "size": 1.12, "ink": self.INK, "colors": blue, "hollow": SHADE,
                 "upper": ((-1.52, .02), (-.95, .50), (.45, .66), (1.62, .18)),
                 "lower": ((1.60, .12), (1.15, -1.02), (-.45, -1.34), (-1.52, .0)),
                 "iris": (-.02, -.18, .88, .95), "pupil": (0, .04, .20, .44), "pupil color": (14, 28, 62),
@@ -143,15 +156,15 @@ class Rensei(Head):
                           (((-.75, 1.06), (-.1, 1.24), (.6, 1.22)), (.01, .045, .01), (140, 98, 88)))})
             # Two short white dots for brows, each with its drawn edge; the skin between eye and brow is in shade.
             lift, lean = (.0, .30) if s > 0 else (-.06, .02)
-            c.fill(np.array(((s * 1.0, 109.35), (s * .75, 108.2), (s * 1.45, 108.9))), SHADE, .03, .55)
+            c.fill(np.array(((s * 1.0, 109.35), (s * .75, 108.2), (s * 1.45, 108.9))), SHADE, .12, .35)
             a, b = np.array((s * 1.05, 109.45 + lift - lean * .5)), np.array((s * 2.65, 109.70 + lift + lean))
             over = np.array((a, (a + b) / 2 + (0, .62), b))
             below = np.array((b, (a + b) / 2 + (0, -.22), a))
             brow = np.concatenate((bezier(over, 30), bezier(below, 30)))
-            c.fill(brow + (0, -.10), SHADE, .03, .5)
+            c.fill(brow + (0, -.10), SHADE, .06, .4)
             c.fill(brow, (240, 245, 252))
             c.stroke(np.concatenate((brow, brow[:2])), (.05, .05), (74, 74, 92))
-        c.fill(oval(-2.78, 105.86, .085, .085, 24), self.INK)                       # the mole under his left eye
+        c.fill(oval(-2.86, 105.36, .085, .085, 24), self.INK)                       # the mole under his left eye
         c.fill(oval(.10, 105.45, .42, .42), (226, 158, 140), .10, .65)
         c.stroke(np.array(((-.02, 105.30), (-.12, 105.05), (-.02, 104.92), (.10, 104.90))), (.01, .08, .07, .01), (112, 66, 60))
         c.stroke(np.array(((.88, 103.70), (.35, 103.74), (.02, 103.70))), (.04, .10, .06), (112, 60, 56))
