@@ -226,7 +226,8 @@ def part(path, role, texture=None):
 def hat_fit(face, kind):
     """How the game seats a shared hat on this head, and the face with its hair pressed under it (human_fit_hats.py)."""
     fit = {} if BEFORE else table("native_tailoring/index.json").get("hatFits", {}).get(face, {})
-    return fit.get(kind), fit.get("face") if kind in fit and kind not in ("A143", "A172") else None
+    own = fit.get("faces", {}).get(kind) or fit.get("face")            # a head may have one face for hats and another for helmets
+    return fit.get(kind), own if kind in fit and kind not in ("A143", "A172") else None
 
 
 def person(key, wear=None, foe=False):

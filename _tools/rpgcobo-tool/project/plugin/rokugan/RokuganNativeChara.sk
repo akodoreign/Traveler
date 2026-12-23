@@ -84,7 +84,9 @@ local tailored = function( category, id){
 local hatSeat = function( face, item){
 	local fits = tailor["hatFits"], fit = fits && fits[face] ? fits[face][item] : null;
 	if( !fit) return null;
-	return typeof( fit) == SS_STRING ? { mesh = fit } : { fit = fit, face = fits[face]["face"] };
+	if( typeof( fit) == SS_STRING) return { mesh = fit };
+	local own = fits[face]["faces"];			// a head may have one face for hats and another for helmets
+	return { fit = fit, face = own && own[item] ? own[item] : fits[face]["face"] };
 };
 local index = ::getResource( ROOT .. "roster.json");
 local roster = index ? decodeJSON( index.loadData()) : {};
