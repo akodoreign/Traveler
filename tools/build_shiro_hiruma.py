@@ -552,7 +552,7 @@ def art_M461(a, ev):
     a.ivy(b(70), b(81), b(36) - .2, Y(8), Y(11), 110)
     a.ivy(b(100), b(112), b(11.4) - .2, Y(2), Y(9), 100)
     # the keep: gatehouse over its door, the great tower behind and above
-    a.prop("hida_maw_gatehouse", b(104), b(39.2), Y(14), 1.0, pi)
+    a.prop("scorp2_crane_gatehouse", b(104), b(39.2), Y(14), 1.0, pi)
     a.box(b(90), b(46), Y(8), b(122), b(56), Y(18), "ishi", "walk")
     a.yagura(b(93), b(47), b(119), b(55), Y(18), 3, 1.75, holes=(("s", .12, .3),))
     a.dobei(b(90), b(95), b(36.6), Y(18))

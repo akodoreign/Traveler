@@ -39,24 +39,26 @@ BATTLE = dict(postfx={"bloomblur": 3.5, "bloompow": 0.16, "bloomthrs": 0.8, "dof
 FIELD_WEATHER = {"type": "cloud", "spd": [0.025, 0.015], "cloudcol": 0x6E6A78FF, "scale": 120, "dens": 0.42,
                  "smooth": 0.22}
 BATTLE_WEATHER = {"type": "particle", "spd": 0.08, "size": 0.12, "dens": 0.35, "col1": 0xFFE7A0FF, "col2": 0xFFF6D0FF}
+# (2026-12-22: night, caves and Shadowlands roughly twice as bright, half the haze: "bright vibrant colors"; the user's
+#  dungeon maps M157, M158, M105 were too dark to walk)
 NIGHT = dict(postfx={"bloomblur": 4.0, "bloompow": 0.28, "bloomthrs": 0.6, "dofblur": 0.45, "dofrange": 40.0,
                      "dofz": 34.0},
-             light=0x8FA8E0FF, power=420, pitch=55, head=-60, iblspec=120, ibldiff=380,
-             fog={"type": 3, "color": 0x2C3E5CB8, "density": 0.03, "zoffs": 10.0, "yplane": 0.0, "yfalloff": 0.1},
+             light=0x8FA8E0FF, power=840, pitch=55, head=-60, iblspec=120, ibldiff=600,
+             fog={"type": 3, "color": 0x2C3E5CB8, "density": 0.014, "zoffs": 10.0, "yplane": 0.0, "yfalloff": 0.1},
              ss={"aobias": 0.5, "aoexp": 1.1, "aopow": 0.9, "aoradius": 3.0, "gipow": 1.0, "gitype": 0})
 NIGHT_MAPS = ["M100", "M105", "M099", "M203", "M204", "M214", "M224", "M240", "M260", "M268", "M274", "M275", "M286"]                # + Crane Ch1: the prologue, the night forest
 # Caves: no sky; a low warm key light standing in for torches, dark brown haze, drifting dust.
 CAVE = dict(postfx={"bloomblur": 4.0, "bloompow": 0.32, "bloomthrs": 0.55, "dofblur": 0.45, "dofrange": 40.0,
                     "dofz": 34.0},
-            light=0xFFB878FF, power=520, pitch=68, head=-20, iblspec=70, ibldiff=260,
-            fog={"type": 3, "color": 0x22180FBC, "density": 0.035, "zoffs": 10.0, "yplane": 0.0, "yfalloff": 0.1},
+            light=0xFFB878FF, power=1040, pitch=68, head=-20, iblspec=70, ibldiff=560,
+            fog={"type": 3, "color": 0x22180FBC, "density": 0.016, "zoffs": 10.0, "yplane": 0.0, "yfalloff": 0.1},
             ss={"aobias": 0.5, "aoexp": 1.2, "aopow": 1.0, "aoradius": 3.0, "gipow": 1.0, "gitype": 0})
 CAVE_MAPS = ["M130", "M131", "M132", "M133", "M813", "M148", "M149", "M150", "M815", "M208", "M824", "M226", "M227", "M829", "M261"]  # + Goroso's cells
 # Shadowlands (Crab Ch3): a low blood-orange sun through crimson haze, falling ash
 SHADOW = dict(postfx={"bloomblur": 4.0, "bloompow": 0.3, "bloomthrs": 0.6, "dofblur": 0.45, "dofrange": 40.0,
                       "dofz": 34.0},
-              light=0xFF8A5AFF, power=950, pitch=30, head=-50, iblspec=110, ibldiff=420,
-              fog={"type": 3, "color": 0x4A1A12BE, "density": 0.024, "zoffs": 12.0, "yplane": 0.0, "yfalloff": 0.1},
+              light=0xFF8A5AFF, power=1350, pitch=30, head=-50, iblspec=110, ibldiff=660,
+              fog={"type": 3, "color": 0x4A1A12BE, "density": 0.013, "zoffs": 12.0, "yplane": 0.0, "yfalloff": 0.1},
               ss={"aobias": 0.5, "aoexp": 1.1, "aopow": 0.9, "aoradius": 3.0, "gipow": 1.0, "gitype": 0})
 SHADOW_MAPS = ["M171", "M172", "M173", "M174", "M175", "M176", "M177", "M817", "M818"]
 ASH_WEATHER = {"type": "particle", "spd": 0.05, "size": 0.10, "dens": 0.45, "col1": 0x8C7A74FF, "col2": 0xC0A090FF}

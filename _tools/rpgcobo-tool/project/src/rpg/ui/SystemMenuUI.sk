@@ -336,6 +336,19 @@ local sevolconf = {
 	}
 };
 
+local vovolconf = {
+	lbl = "$T.sound_vovol"
+	desc = "$T.sound_vovol_desc"
+	pid = "sound.vovol"
+	type = "slider"
+	range = (0, 100)
+	get = @() ("vovol" in ::clientconf.sound) ? ::clientconf.sound.vovol : 90		//	(RokuganVoice.sk reads it line by line)
+
+	set = @( val){
+		::clientconf.sound.vovol <- val;
+	}
+};
+
 local langconf = {
 	lbl = "$T.game_lang"
 	desc = "$T.game_lang_desc"
@@ -588,7 +601,7 @@ RPGSystem.ui ..
 	order = 120
 
 	configtabs = [
-		{ lbl="$T.config_game", list=[ cmdconf, battlespdconf, btnhelpconf, padiconconf, bgmvolconf, sevolconf, langconf], }
+		{ lbl="$T.config_game", list=[ cmdconf, battlespdconf, btnhelpconf, padiconconf, bgmvolconf, sevolconf, vovolconf, langconf], }
 		{ lbl="$T.config_video", list=[ fullconf, winresoconf, scresoconf, quaconf, headwearconf, ], }
 	];
 

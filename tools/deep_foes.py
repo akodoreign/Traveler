@@ -48,19 +48,19 @@ FOES = {
 }
 
 # map: its groups (name, foes, rate)
-GROUPS = {
-    "M459": [("Waste: ash-skin goblins", ["E961", "E961", "E961"], 40), ("Waste: crimson onikage", ["E962", "E962"], 35),
-             ("Waste: a red rider's pack", ["E962", "E961", "E961"], 25)],
-    "M465": [("Waste: drowned kansen", ["E963", "E963"], 35), ("Waste: a quarry ogre", ["E964"], 35),
-             ("Waste: the ogre and its herd", ["E964", "E961", "E961"], 30)],
-    "M466": [("Waste: the captain's roll call", ["E965", "E966"], 40), ("Waste: grave-fat zombies", ["E966", "E966"], 35),
-             ("Waste: two captains", ["E965", "E965"], 25)],
-    "M467": [("Waste: a maho matriarch", ["E967", "E966"], 35), ("Waste: tsuno warcallers", ["E968", "E968"], 40),
-             ("Waste: the matriarch's guest", ["E967", "E968"], 25)],
-    "M468": [("Waste: a hill that woke up", ["E969"], 40), ("Waste: the black river", ["E970"], 35),
-             ("Waste: the river and the horn", ["E970", "E968"], 25)],
-    "M469": [("Waste: nine faces", ["E971", "E971"], 35), ("Waste: the lost regiment", ["E972"], 35),
-             ("Waste: the Orochi's firstborn", ["E973"], 30)],
+GROUPS = {                                    # (2026-12-22: three foes, four with small ones: eight travelers stand opposite)
+    "M459": [("Waste: ash-skin goblins", ["E961", "E961", "E961", "E961"], 40), ("Waste: crimson onikage", ["E962", "E962", "E962"], 35),
+             ("Waste: a red rider's pack", ["E962", "E961", "E961", "E962"], 25)],
+    "M465": [("Waste: drowned kansen", ["E963", "E963", "E963", "E963"], 35), ("Waste: quarry ogres", ["E964", "E964"], 35),
+             ("Waste: the ogre and its herd", ["E964", "E961", "E961", "E961"], 30)],
+    "M466": [("Waste: the captain's roll call", ["E965", "E966", "E966"], 40), ("Waste: grave-fat zombies", ["E966", "E966", "E966"], 35),
+             ("Waste: two captains", ["E965", "E965", "E966"], 25)],
+    "M467": [("Waste: a maho matriarch", ["E967", "E966", "E966"], 35), ("Waste: tsuno warcallers", ["E968", "E968", "E968"], 40),
+             ("Waste: the matriarch's guest", ["E967", "E968", "E966"], 25)],
+    "M468": [("Waste: a hill that woke up", ["E969", "E963", "E963"], 40), ("Waste: the black river", ["E970", "E963", "E963"], 35),
+             ("Waste: the river and the horn", ["E970", "E968", "E968"], 25)],
+    "M469": [("Waste: nine faces", ["E971", "E971", "E971"], 35), ("Waste: the lost regiment", ["E972", "E965", "E965"], 35),
+             ("Waste: the Orochi's firstborn", ["E973", "E971"], 30)],
 }
 
 
@@ -99,7 +99,7 @@ def encounters(enc):
         enc[mid] = (bm, old + [(n, list(f), rate, {"rt_if": DONE}) for n, f, rate in rows])
 
 
-PLACES = [(-0.9, 1.5), (-1.6, -1.9), (0.5, -0.3)]                # where gen_maps stands a group's foes
+PLACES = [(-0.9, 1.5), (-1.6, -1.9), (0.5, -0.3), (-2.4, 0.25)]                # where gen_maps stands a group's foes
 
 
 def patch_maps(m):
