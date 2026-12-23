@@ -68,7 +68,7 @@ local price = function( v){
 				local up = better( p, id);
 				if( up[0] > bd){ bd = up[0]; best = id; bp = cost; }
 			}
-			if( best){ out.append( [best, bp, 1, "gear +" .. int( bd) .. " for " .. p.name]); pot -= bp; m.purse -= bp; }
+			if( best){ out.append( [best, bp, 1, "gear +" .. int( bd) .. " for " .. p.name, p.dataid]); pot -= bp; m.purse -= bp; }
 		}
 		m.left = Math.min( m.left, m.purse);
 	};
@@ -205,32 +205,51 @@ local look = function( name){ try{ local v = ::rootview.findChild( name); if( v)
 		had[w[0]] = ::rpgstat.countItems( w[0]);
 	}
 	log( "BUY", "%s %s: money %d -> %d" % [mp, sid, money, int( ::rpgstat.money)]);
-	this.chaseWear();
+	local worn = [];
+	foreach( w in wants) if( length( w) > 4) worn.append( [w[4], w[0]]);
+	this.chaseWear( worn);
 	return spent;
 };
 
-//	------------------------------------------------------------------ wearing: the best of the bag, one piece at a time,
-//	put on in the Equipment menu
-::Rokugan.chaseWear <- function(){
-	local S = this.chaseShop, tried = {};
+//	------------------------------------------------------------------ wearing: put on in the Equipment menu
+//	(2026-12-23: a plate bought for Natsuko went to Yosai, who gained more from it) a bought piece goes on whoever it was
+//	bought for; after that the best of the bag, the traveler's own upgrades before anyone else's
+local putOn = function( p, si, id, name){
+	local S = ::Rokugan.chaseShop, old = p.equips[si], w0 = worth( p), oldName = old ? old.data.name : "nothing";
+	S.eq = [p, si, id]; S.step = 0; S.mode = "menu_equip"; S.on = true;
+	try{ ::RPGMain.showUI( { key = "menu_equip", playerid = p.dataid }); }catch( ex){ log( "ERROR", "equip menu: " .. ex); }
+	S.on = false; S.mode = "";
+	local now = p.equips[si];
+	if( now && now.dataid == id){
+		log( "WEAR", "%s: %s instead of %s (+%d), put on in the menu" % [p.name, name, oldName, int( worth( p) - w0)]);
+		return true;
+	}
+	log( "WEAR", "FAILED %s: %s was to be put on in the menu, the slot holds %s" % [p.name, name, now ? now.data.name : "nothing"]);
+	return false;
+};
+::Rokugan.chaseWear <- function( bought = null){
+	foreach( b in (bought || [])){
+		local p = alive().find( @( v) v.dataid == b[0]), id = b[1];
+		if( !p) continue;
+		local up = better( p, id), name = ::rpgdata[id].name;
+		if( up[0] > 0) putOn( p, up[1], id, name);
+		if( !p.equips.find( @( v) v && v.dataid == id))
+			log( "BUY", "FAILED: %s was bought for %s and is not on %s" % [name, p.name, p.name]);
+	}
+	local tried = {};
 	for( local round = 0; round < 12; round++){
 		local best = null, bd = 0;
-		foreach( p in alive()) foreach( list in [::rpgstat.weapons, ::rpgstat.armors]) foreach( it in list){
-			if( !it || (p.dataid .. it.dataid in tried)) continue;
-			local up = better( p, it.dataid);
-			if( up[0] > bd){ bd = up[0]; best = [p, up[1], it.dataid, it.data.name]; }
+		foreach( p in alive()){									//	(the traveler comes first in the party)
+			foreach( list in [::rpgstat.weapons, ::rpgstat.armors]) foreach( it in list){
+				if( !it || (p.dataid .. it.dataid in tried)) continue;
+				local up = better( p, it.dataid);
+				if( up[0] > bd){ bd = up[0]; best = [p, up[1], it.dataid, it.data.name]; }
+			}
+			if( best) break;
 		}
 		if( !best) return;
-		local p = best[0], si = best[1], id = best[2], old = p.equips[si], w0 = worth( p);
-		tried[p.dataid .. id] <- true;
-		local oldName = old ? old.data.name : "nothing";
-		S.eq = best; S.step = 0; S.mode = "menu_equip"; S.on = true;
-		try{ ::RPGMain.showUI( { key = "menu_equip", playerid = p.dataid }); }catch( ex){ log( "ERROR", "equip menu: " .. ex); }
-		S.on = false; S.mode = "";
-		local now = p.equips[si];
-		if( now && now.dataid == id)
-			log( "WEAR", "%s: %s instead of %s (+%d), put on in the menu" % [p.name, best[3], oldName, int( worth( p) - w0)]);
-		else log( "WEAR", "FAILED %s: %s was to be put on in the menu, the slot holds %s" % [p.name, best[3], now ? now.data.name : "nothing"]);
+		tried[best[0].dataid .. best[2]] <- true;
+		putOn( best[0], best[1], best[2], best[3]);
 	}
 };
 

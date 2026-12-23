@@ -133,6 +133,18 @@ try{
 		if( ::Rokugan.chaseStalled()) return false;
 		if( ::rpgstage != st || st.mainevent) return !!st.mainevent;
 	}
+	//	(2026-12-23: chest 2 m east of a shop door on M103, she came from the west and the door guard stopped her every
+	//	time) a door beside the one she wants, not this walk's: go to the far side of it from that door first
+	if( st.mapid in ::Rokugan.MK_EXITS) foreach( d in ::Rokugan.MK_EXITS[st.mapid]){
+		if( ::Rokugan.botDoorOK && d[0] == ::Rokugan.botDoorOK) continue;
+		if( d.len() > 5 && !::Rokugan.mkReqs( d[5])) continue;
+		local ax = e3.pos.x - d[1], az = e3.pos.z - d[2], al = Math.sqrt( ax * ax + az * az);
+		if( al < 0.1 || al > d[3] + 2.0) continue;
+		::Rokugan.chaseWalk( e3.pos.x + ax / al * 1.4, e3.pos.z + az / al * 1.4, 1.0);
+		if( ::Rokugan.chaseStalled()) return false;
+		if( ::rpgstage != st || st.mainevent) return !!st.mainevent;
+		break;
+	}
 	foreach( attempt, ang in [0.0, 0.7, -0.7, 1.5, -1.5, 3.1]){
 		if( ::Rokugan.chaseStalled()) return false;
 		local me = st.player3d, p = e3.pos, a = me.pos;
@@ -584,12 +596,16 @@ local LESSON_DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "
 		if( !T.on) return loop0( funcmap);
 		local b = ::rpgstage ? ::rpgstage["battle"] : null;
 		if( b && b["cmdchr"] && !b["isauto"]){
-			if( "select" in funcmap && b.battleui.findChild( "cmdlist").visible == false) return b.enemies[0];
-			while( T.on && !(ready() && STEPS[T.step].till in LESSON_DOES)) sleep( 60);
+			if( "select" in funcmap) return b.enemies[0];
+			//	(Support costs no turn: she is asked for a move again while the step may still say "support")
+			while( T.on && !(ready() && STEPS[T.step].till in LESSON_DOES
+				&& !(STEPS[T.step].till == "support" && ("support" in T.did)))) sleep( 60);
 			if( !T.on) return "cancel";
 			local want = LESSON_DOES[STEPS[T.step].till];
 			if( want == "Void" && ::Rokugan.getBoost( b.cmdchr) > 0) want = "Attack";
-			foreach( c in b.cmdchr.getBattleCommandList()) if( c.lbl == want){ log( "LESSON", "picks " .. want); return c; }
+			sleep( 300);
+			foreach( c in b.cmdchr.getBattleCommandList())
+				if( ("" .. c.lbl).toLowerCase().indexOf( want.toLowerCase()) >= 0){ log( "LESSON", "picks " .. want); return c; }
 			log( "ERROR", "lesson: no command " .. want);
 			return "cancel";
 		}
