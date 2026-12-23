@@ -653,7 +653,6 @@ local LESSON_DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "
 	if( int( ::rpgvar["G293"] || 0)) left.append( "a hireling");
 	if( blade) left.append( "%d extra W110" % [blade]);
 	if( int( ::rpgstat.settingmap["menu_save"] || 0) == 2) left.append( "saving is still grey");
-	if( ::rpgvar["G331"]) left.append( "G331 is set");
 	if( int( ::rpgstat.money) != before) left.append( "%d zeni, %d before" % [int( ::rpgstat.money), before]);
 	local leftText = "";
 	foreach( w in left) leftText += (leftText == "" ? "" : "; ") .. w;
