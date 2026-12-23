@@ -155,6 +155,19 @@ class Land:
             self._drawn()
         else:
             self._blocks()
+        if self.st.get("fade") and self.drawn:                              # (cave rock that changes its picture every step or two: one picture carries on)
+            def rock(t):
+                return t and not re.search("floor|path|road|sand|earth|water|paving", t) and re.search("cave|rock|scree|relief|cliff|stone", t)
+            for k in range(4):
+                idx = np.flatnonzero(self.side == k)
+                cut = [0] + [i for i in range(1, len(idx)) if self.mat[idx[i]] != self.mat[idx[i - 1]]] + [len(idx)]
+                long = [i for a, b in zip(cut, cut[1:]) if b - a >= 5 and rock(self.mat[idx[a]]) for i in range(a, b)]
+                for a, b in zip(cut, cut[1:]):
+                    for i in range(a, b) if b - a < 5 and long else ():
+                        q, j = idx[min(long, key=lambda v: abs(v - i))], idx[i]
+                        if self.mat[j] and not self.water[j] and not self.road[j] and rock(self.mat[j]) and abs(self.y[j] - self.y[q]) < 2.5:
+                            self.mat[j], self.uv[j], self.J[j], self.col[j], self.flat[j] = self.mat[q], self.uv[q], self.J[q], self.col[q], self.flat[q]
+                            self.ax[j], self.az[j] = self.ax[q], self.az[q]
         if self.st.get("ends"):                                             # (a garden wall that reaches the edge ends there; the ground runs on)
             i = np.arange(self.n)[:, None]
             low = self.y[(i + np.arange(-4, 5)) % self.n].min(1)
