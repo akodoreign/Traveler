@@ -1,0 +1,58 @@
+return {
+modeldata = "rb_fence_a.mdl"
+bnd = [0.0, 0.800000011920929, 0.3422223925590515, 1.5204529762268066, 0.800000011920929, 0.47222238779067993]
+material = [
+  {
+    name = "bamboo"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.6000
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/rb_bamboo.png"
+    texture1 = null
+    texture2 = null
+  }
+  {
+    name = "white"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.9000
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/rb_white.png"
+    texture1 = null
+    texture2 = null
+  }
+  {
+    name = "plankdark"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.8500
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/rb_plankdark.png"
+    texture1 = null
+    texture2 = null
+  }
+  {
+    name = "iron"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.4500
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/rb_iron.png"
+    texture1 = null
+    texture2 = null
+  }
+]
+}

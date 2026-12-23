@@ -3065,7 +3065,8 @@ def configure_silk_dock_exits(events):
 
 
 def mark_exits(m, ev):
-    """Map edges (user, 2026-11-07: "last edge of any map if it connects to another map should transition to that
+    """(2026-12-23: tools/road_blocks.py runs last and replaces the barrels made here.)
+    Map edges (user, 2026-11-07: "last edge of any map if it connects to another map should transition to that
     next map, going both ways ... if you need to block a map use things like stacks of barrels and boxes and a samurai
     saying something like roads closed for now"). Runs before pad(), in builder coordinates:
     - finds every exit on the builder's edge (a portal, or a touch trigger that moves you to another map);

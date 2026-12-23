@@ -447,3 +447,109 @@ Made before the voice recording. **Bold** is what was added or changed; `tools/a
 
 **Akodo Nishi is betrothed to Ikoma Hidemasa**
 - M511 Narrator: Akodo Nishi dances with her betrothed, **Ikoma Hidemasa, a kind man who counts the steps under his breath. She smiles** the whole way through. (...)
+
+## Closed roads (2026-12-23)
+Every closed road has its own people with their own words (they all said much the same before).
+- M101 Kaiu gatekeeper: Hida road's shut until the Wall says otherwise. Finish what the Wall needs from you, then I'll shift these timbers. They're heavy. I checked.
+- M151 Hida gatekeeper: Nobody leaves the castle town till that wedding's over and done. My orders say "nobody". They underlined it. Twice.
+- M200 Academy gate guard: No student takes the west road before graduation. The last one who tried is still sweeping the dojo. He's forty.
+- M200 Doji porter: All of this is Lady Sanae's luggage for the coast. It leaves when her business in the forest is finished. Please don't lean on the tea sets.
+- M202 Village watchman: Mountains' Cloak Forest? With the lanterns out? See what the shouting in the street is about first. The ghosts will keep.
+- M204 Forest lookout: We dropped these trees ourselves. Nobody goes east while two Crane are tied up in our clearing. Do something about them. They won't stop shouting.
+- M205 Village lookout: Lord Goroso's castle is down that road, and he doesn't know we live here. Sit with Imuro before you go anywhere. There's tea.
+- M210 Daidoji road guard: The land-bridge stays closed until the lantern dinner is over. Guests who wander off get talked about. Guests who don't get talked about too.
+- M214 Crane picket: Past these stakes is the ridge, and past the ridge is the Crab. Lord Uji wants every captain heard before anyone climbs it.
+- M228 Dueling ground steward: The dueling ground opens at dawn on the day. Not a breath before. Go and sleep. The ones who don't look terrible in the paintings.
+- M241 Winter road sergeant: Lord Hiruto keeps the winter road closed while there's a raid to answer for. We've pitched tents. The Lion don't pitch tents for short waits.
+- M241 Shivering ashigaru: Third winter on this road. The first year they gave us a drum. The second year, a bigger drum. Nobody has asked for a stove.
+- M241 Matsu picket: If a Matsu tells you he isn't cold, he's cold. Don't mention it to him. I'm not cold.
+- M241 Camp cook: Millet. Yesterday was millet too. Tomorrow I'm trying something new with the millet.
+- M252 Shiba road warden: Zumiki is that way, and the Council wants nobody on the road until the matter at Hiruto's castle is settled. I'd bring a scarf when it is.
+- M255 West road sergeant: The west road is for messengers with a seal and armies with a reason. You have neither. Ask in the castle. They're always short of messengers.
+- M255 Tent-mender: A tent is like a battle line. One loose peg and everyone gets wet.
+- M255 Drum corporal: One beat means wake. Two means march. Three means someone sat on the drum. It's usually three.
+- M255 Homesick spearman: My mother thinks I'm guarding the Emperor. I haven't written to say it's a road.
+- M255 Sorrow's Path sergeant: Sorrow's Path. The name was a compliment once. No one marches until the west road's business is answered for. The men don't mind. Ask them.
+- M255 Whetstone ashigaru: I've sharpened this spear every morning for a month. It's mostly handle now.
+- M255 Proud Matsu: I volunteered for the front rank. They told me this is the front rank. There's a tree in front of it.
+- M255 Banner bearer: Eleven generations of us have carried this banner. It's never once been the dry end of the line.
+- M267 Bridge ashigaru: First the bridge burned, then someone burned the road to match. The inspector by the stream looks at every traveler. Go and be looked at.
+- M268 Pass keeper: The pass is ice from top to bottom. Nobody climbs in sleet. Sit, thaw your hands, and take a proper look at whatever it is you're carrying.
+- M275 River picket: No one goes near the ford in the dark. There are archers on both banks, and only one lot is ours. Go back to camp and wait for dawn.
+- M276 Ford sergeant: Everything the army owns is parked on this road, in the order it was dropped. Until the ford is settled, the only way is forward.
+- M276 Baggage guard: Four hundred saddles, nine cook-pots, one general's bath. If anyone asks, there is no bath.
+- M276 Letter writer: Half the camp can't write, so I do it for a copper. They all say the same thing. I change the weather.
+- M276 Bandaged Matsu: It's a scratch. It goes most of the way round, but it's a scratch.
+- M276 Forward picket: The courtier's tent is past our line. They'll send for you when there's something to sign. They always send. They never walk over.
+- M276 Arrow counter: I count the arrows that come over. Then I sharpen them and we send them back. It's practically a market.
+- M276 Sleepy lookout: I wasn't asleep. I was watching the inside of my eyelids for Unicorn.
+- M276 Pot sergeant: A Unicorn horse ate our turnips. That's not war. That's personal.
+- M282 Snow warden: The pass is buried to the eaves. We dig, it snows, we dig. Asako Keiki wants a word with you before the caravan leaves. Take your time. We'll be digging.
+- M285 Treaty City watchman: The Traitor's Ascent. The stair came down in the frost. Ask around who still climbs it at midnight, and come and tell me I'm not seeing things.
+- M285 South road guard: Kyuden Isawa, by the south road, once there's peace over Hoju's memorial. Not before. The Council would like one argument at a time.
+- M288 Fever road warden: Beyond this rope, nobody comes back without a healer's word. The Isawa decide who goes. Look up, traveler. Does noon seem dark to you?
+- M288 Salt quartermaster: Purifying salt for the coast temples, every barrel. It leaves when the fever's broken, and so do you. The salt complains less.
+- M291 Fever ferryman: I've beached the boats. I'm not landing anyone near the Isawa Mori till a shugenja has drawn that sickness on a map and told me where it stops.
+- M297 Temple fisherman: There's a storm coming in, so the boats are up and the cliff path's shut. Go in to the monks. They've a book that took a hundred years. You've time.
+- M304 Silk factor: Raw silk, two hundred bolts, blocking my own hill path. The temple school borrowed all my porters for a recital. Go and listen. Someone has to.
+- M304 Beach boatman: Lane to the beach is stacked till someone finds out who's hiding in the boathouse. Pays his rent in paintings, that one. Of me. I look sad.
+- M310 Ruin goat-herd: The stair's fallen in, and my goats won't look at it. There's a rhyme the children sing about the steps. My goats don't like the fourth one either.
+- M315 Quake warden: The quake dropped half the hill on the cove road. See if anyone needs digging out of the house first. We'll dig out the road after.
+- M322 Orchard guard: The Son of Heaven is walking in his orchard. Nobody passes to the palace while he's admiring things. Try to be admirable.
+- M323 South gate captain: The Izumida road is closed on the gate captain's word. If you want it opened, find Seppun Ushimo at home. Go gently. His wife is ill.
+- M347 West gate Bayushi: The road north is closed while Kudo is unsettled. The barrels are empty. Or they aren't. You're a Scorpion guest, so you'll never be sure.
+- M355 Crossing lookout: Don't go west. Something's waiting at the crossing with the governor's face on, and it's not wearing it very well.
+- M357 Lost eel-catcher: I felled these to keep it in there. The trees were bleeding when I cut them. If the beasts are running from it, you might ask what "it" is.
+- M361 Plain road picket: The city's in sight and closed to you. A Lion scout came through the grass bleeding this morning and nobody's found where he fell. Find him.
+- M369 Welcome Road guard: Yotomo road's closed while there's a man following travelers about. If you've anyone with you who's gone quiet, I'd ask why.
+- M374 Bell hill warden: That's a miner sitting under the bell frame. He's got a little bell and he won't say who paid him. I'm not walking past it. Are you?
+- M375 Teahouse watchman: These are for the most beautiful house in the village. The lady there wants to see you before you take the mountain road. Nobody says no to her tea.
+- M379 Mountain town guard: Pilgrim troupes need a guide past here. There's a man with glass over his eyes at the shrine, arguing with the donation board. Try him.
+- M380 Mountain road sentry: Rockfall, and it's getting dark. Stop at the inn. There's a courier in there with a fever, talking to people who aren't in the room.
+- M382 Togashi road sergeant: We clear stones by day and camp by night. Sit at the fire a while. A person should know what they mean to do before they reach the Furnace.
+- M396 Dovecote guard: Pigeon-cotes, crated for safety. There are men in the cave up there. Old Sabu knows how many. He's paid in rice not to, so bring rice.
+- M399 Woods-edge Iuchi: Lord Daiyu went into those woods, and I'm to stop anyone following. Unless it's his daughter who's asking. She's in the tower. She isn't opening the door.
+- M399 Valley road rider: The Dragon are camped at the valley mouth, deciding not to help. They won't hear you without Lord Daiyu. He's in the woods. With the animals.
+- M404 Mirumoto picket: The jade mine is Iuchi trouble, and three thousand of us are packing to go home. Change the generals' minds and I'll move the stakes myself.
+- M405 Mine-mouth Iuchi: The gallery's blocked from this side. We did it. The dead are standing in rows in front of the gate, and they've started looking at us.
+- M406 Lamp Iuchi: The deep gallery is past the jade carts, and so are the ones who used to push them. Deal with them, and I'll clear the way. From over here.
+- M417 River gate doorman: River gate's closed. Some fellow with a scarred lip paid me to close it, then went to wait in the alley. For you, I think. Sorry.
+- M418 Night-soil carter: Canal road's full of my carts. You don't want to climb over those. Go and say hello to Auntie Fumi. She's been asking who's hungry.
+- M419 Canal porter: Nobody's hauled a barrel past here since the crow-men took the log bridge. They fence on it all day. Quite well, honestly.
+- M420 Paddy farmer: Little monsters in the pines yonder, so I've piled my harvest across the path. They like shiny things. I haven't any. That's farming.
+- M422 Toll-road guard: River road's drifted shut, and the toll-men are hunting some monk. If you see a rice barge with no lantern on it, I didn't. Good night.
+- M426 Hungry pilgrim: The roof came down behind the sand. I read the wall and I walked across like a man. Snakes, it says. Think about how snakes go.
+- M430 Trailhead goat-herd: That's the White Snow. We only open the trail for a party with a guide and five kinds of rope. There's five noble children waiting at the trailhead. Close enough.
+- M431 Slope guide: Fresh drift, right across the ledges. Rest by the cedars. There's a grave under there with an arrow in it, and I'd like someone braver to look.
+- M432 Ledge guide: The cloud bridge is beyond this fall. Have a look at that burnt gate while I dig. Fire doesn't burn in the shape of a star.
+- M435 Snowbound monk: Someone tied this rope a hundred years ago so the dead wouldn't be bothered. Settle what you believe about this place before you touch it.
+- M437 Mountain gate monk: Every pilgrim stops here and says why they've come. It needn't be a good reason. Last week a man came for the dumplings.
+- M438 Pilgrim warden: The lower quarter is closed while the shrine is choosing. There's a girl in grey in a doorway asking every ronin's name. Is it yours she wants?
+- M441 Rooftop smuggler: My barrels, my roof. There's a dozen shadows in the alley below, and I'm not opening the stair till they've stopped being there.
+- M470 Crab border guard: Hiruma Natsuko's country begins here. Come with her at your head, or wait until her road is walked to its end. The Wall doesn't take walk-ins.
+- M470 Yasuki toll clerk: Yasuki Yashiki is on Kakita Rensei's road. Let him lead, or come back when his story's done. I'd take a bribe, but it's all in the barrels.
+- M471 Kudo customs guard: Kudo is on Shosuro Mitsue's road. Put her in front, or wait until her road is finished. Everything in these crates is legal. Please don't ask again.
+- M471 Floating Flowers carter: The Village of Floating Flowers is Sayo's road. If she leads, we'll roll the carts aside. If she's done with her road, we'll roll them off for good.
+- M472 Shiro Akodo sergeant: Shiro Akodo's border. Akodo Shizue leads you in, or you wait until her road is walked. The camp's comfortable. That's how you know we'll stay.
+- M472 Patrol ashigaru: We patrol to that rock and back. Then the other lot patrol to that rock and back. It's a very safe rock.
+- M472 Card-playing Matsu: I'm not gambling. It's a study of courage. I'm eleven courages down.
+- M472 New recruit: They told me to look fierce at travelers. Was that fierce? Be honest.
+- M472 Hill patrol sergeant: The Wounded Lion is past our tents, and that's Sayo's road. She walks in front, or you come back when she's walked it all. A ronin. I know. I read the order twice.
+- M472 Hill picket: You can see four provinces from here. I've been told to be suspicious of three of them.
+- M472 Boot-drying ashigaru: Don't stand downwind. That's not a threat. It's my boots.
+- M472 Fire-watcher: The sergeant snores in march time. We've started waking up in formation.
+- M473 Snow patrol sergeant: This is the road to the Wounded Lion, Sayo's road. She leads, or it stays shut until her road is done. Come and stand by the fire either way.
+- M473 Frostbitten ashigaru: I can't feel my feet. The healer says that's the good stage.
+- M473 Snow-shoveling Matsu: The Matsu do not retreat. The Matsu are, however, prepared to shovel.
+- M473 Kettle guard: I guard the kettle. It sounds like a joke until you've been up here in a wind.
+- M473 Zumiki gate warden: Zumiki is on Isawa Haruki's road. If he leads, he may talk the snow out of the way. If not, wait until his road is walked.
+- M474 Cakon dock hand: The Cakon docks are Sayo's road. She's the one who can lead you in. Otherwise wait till she's finished it. Mind the boats, the paint's wet.
+- M474 Doji border guard: Kyuden Doji receives Kakita Rensei, and whoever walks behind him. Without him, it receives you when his road is done. We're sorry. Beautifully sorry.
+- M475 Kamatori border guard: Shiro no Kamatori lies on Isawa Haruki's road. Let him lead you, or return when it's walked. He'll be counting on his fingers. Give him a moment.
+- M475 Dragon scree guard: Beyond the stones is the Dragon mountain town, and that's Shosuro Mitsue's road. She leads, or you wait until she's done. We asked the mountain. It agrees.
+- M476 Buried Leaves warden: The Town of Buried Leaves is on Ide Tamotsu's road. Come behind him, or come when he's finished it. He owes me for a horse. Tell him it's fine.
+- M476 Dragon border guard: The mountain town is this way, on Shosuro Mitsue's road. If she's leading you, I haven't recognised her. If she isn't, wait until her road is walked.
+- M477 Pleasant Eaves carter: Pleasant Eaves is Kakita Rensei's road. He'd ask very politely and go red, and I'd move the carts. Or come back when he's walked it all.
+- M477 Beiden road Bayushi: Kyuden Bayushi, by Shosuro Mitsue's road. With her in front, you were never here. Without her, wait until her road is done. You were still never here.
+- M585 Household guard: The household way. Guests come in through the Labyrinth. Most of them come out again.
+- M200 and M399: the old "turn back" messages at the edge are gone; the guards say it now.

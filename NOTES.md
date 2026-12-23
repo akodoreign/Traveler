@@ -5790,3 +5790,11 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - `tools/pack_voices.py` only adds: packs already released stay byte for byte, new and changed lines go in the next voiceNN.pak (178: 0.7 MB instead of 270). `--all` repacks everything.
 - `tools/test_voice.py` (in the game, normal speed). `-rtchat` makes every battle call happen (put it among the first ten arguments). skGetTime() is in milliseconds.
 - After a release push no game files to main until the next one: the Update button checks every file against the released list.
+
+## Closed roads (2026-12-23)
+- User: "rebuild the blocked path mechanic, give the gaurds all different lines, put the barracade all the way across the edge of the map where its blocked instead of near the middle of the town ... different logical designs, big crates, barrels, lion patrols (near lion lands only) ... the encampent sprawled across the edge of that boarder".
+- `tools/road_blocks.py [--check]`: ROADS says per closed road (map, flag that opens it) which design stands there and who says what. It writes the guards into map.json (memo "barricade", hidden once the flag is set) and `native_environment/road_blocks.json` (pieces, closed cells, fires). Run it LAST, after anything that writes map.json (gen_maps mark_exits still makes the old barrels; this tool removes them). It prints CUT OFF if a barricade would lock anyone in.
+- `RokuganRoadBlocks.sk` builds the pieces and closes the last cells of that edge while the road is closed. A road that opens loses all of it the next time the map loads.
+- `tools/build_road_block_models.py` makes the 67 models `rb_*`. Lion camps: M241, M255, M276, M472. Guards stand where the road meets the border: the arrival spot from the other side, not the middle of the edge.
+- `tools/_road_ground.json` is the ground survey the tool reads; `tools/_speaker_voices.json` says who is a woman or child.
+- M585: the door from the North garden used to let the player out behind the keep, with no way on. It is at the end of the west lane now, with a garden gate.

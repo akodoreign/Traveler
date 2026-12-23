@@ -121,6 +121,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganUpdate.sk");		//	the title screen's Update / Verify (against GitHub)
 	runsk( srcdir .. "/RokuganBackdrop.sk");		//	painted panoramas behind the maps (bg type tex)
 	runsk( srcdir .. "/RokuganEnvironmentKit.sk");
+	runsk( srcdir .. "/RokuganRoadBlocks.sk");	//	closed roads: barricades and Lion camps along the map edges (tools/road_blocks.py)
 	runsk( srcdir .. "/RokuganSpells.sk");		//	the spells that used to do nothing (tools/spell_effects.py); wraps the hooks above
 	runsk( srcdir .. "/RokuganVoice.sk");		//	recorded dialogue (after RokuganCloseup: wraps showMessage; tools/pack_voices.py)
 	runsk( srcdir .. "/RokuganChatterData.sk");	//	battle and victory lines, spoken only (tools/chatter_lines.py)

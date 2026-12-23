@@ -20,6 +20,10 @@ SOLDIERS = ("guard", "sentry", "soldier", "ashigaru", "bushi", "spearman", "mari
 
 
 def main():
+    sys.path.insert(0, HERE)
+    import road_blocks as rb                                                 # the closed roads' guards: by their model
+    folk = {rb.PORTER, rb.MONK, rb.BEGGAR, rb.BOAT, rb.GOAT, rb.FARM, rb.RONIN}
+    road = {n: MAN if ep in folk else SOLDIER for v in rb.ROADS.values() for ep, n, _ in v[1:]}
     sys.stdout.reconfigure(encoding="utf-8")
     have = set()
     for line in open(os.path.join(PROJ, "plugin", "rokugan", "RokuganBustData.sk"), encoding="utf-8"):
@@ -44,6 +48,8 @@ def main():
         s = json.load(open(f, encoding="utf-8"))
         p = s.get("prompt", "").lstrip()
         sex[s.get("name")] = "F" if p.startswith("1girl") else "M" if p.startswith("1boy") else None
+    # who is a woman or a child: the voice each speaker was cast with (tools/_speaker_voices.json, 2026-12-23)
+    voice = json.load(open(os.path.join(HERE, "_speaker_voices.json"), encoding="utf-8"))
     out, skipped = {}, []
     for name in sorted(speakers):
         base = name.split(" (")[0]
@@ -51,11 +57,15 @@ def main():
             continue
         low = name.lower()
         alias = next((k for a, k in ALIAS.items() if a in low), None)
-        if alias:
+        if name in road:
+            out[name] = road[name]
+        elif alias:
             out[name] = alias
         elif any(w in low for w in NOT_PEOPLE):
             skipped.append(name)
-        elif sex.get(base) == "F" or any(w in low for w in WOMEN):
+        elif voice.get(name) in ("boy", "girl"):
+            out[name] = "npc_child"
+        elif sex.get(base) == "F" or voice.get(name, "").startswith("f_") or any(w in low for w in WOMEN):
             out[name] = WOMAN
         elif any(w in low for w in SOLDIERS):
             out[name] = SOLDIER
