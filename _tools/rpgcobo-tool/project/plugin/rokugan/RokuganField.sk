@@ -419,6 +419,7 @@ class RTFollowAction extends EventMoveAction
 ::Rokugan.rtq <- null;
 ::Rokugan.rtqi <- 0;
 ::Rokugan.rtfast <- ::arguments.indexOf( "-rtfast") >= 0;
+::Rokugan.rthear <- !::Rokugan.rtfast && ::arguments.indexOf( "-rthear") >= 0;		//	(a listening test run: RokuganHear.sk)
 {
 	local i = ::arguments.indexOf( "-rtchoice");
 	if( i >= 0) ::Rokugan.rtq = ::arguments[i+1].split( ",").map( @( v) int( v));
@@ -452,6 +453,8 @@ local rtShowChoices = function( cmd){
 			v = ::Rokugan.botpin > n ? n : ::Rokugan.botpin;		//	(passing through: "Wait for low tide", not a puzzle)
 			::Rokugan.botseen[key] <- k;						//	(an answer given in passing doesn't use up a turn)
 		}
+		if( ("chaseWant" in ::Rokugan) && ::Rokugan.chaseWant)			//	(the squirrel came for this one: RokuganChaseCare)
+			for( local i = 0; i <= n; i++) if( ("" .. c["text" .. i]).indexOf( ::Rokugan.chaseWant) >= 0) v = i;
 		printf( "[RT] CHOICE %d (auto): %S\n", v, c["text" .. v]);
 		if( "chasePolicy" in ::Rokugan){								//	(the marker chaser learns from these)
 			local opts = "";
@@ -468,6 +471,10 @@ local rtShowMessage = function( cmd){
 		local c = this.replaceTemplate( cmd);
 		printf( "[RT] MSG %S: %S\n", c["name"] || "", c["text"] || "");
 		return;
+	}
+	if( ::Rokugan.rthear){
+		local c = this.replaceTemplate( cmd);
+		printf( "[RT] MSG %S: %S\n", c["name"] || "", c["text"] || "");
 	}
 	return this._rt_showMessage( cmd);
 };
@@ -504,7 +511,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 ::RPGMain._rt_showUI <- ::RPGMain.showUI;
 ::RPGMain.showUI <- function( t){
 	if( t.key == "menu_main") ::Rokugan.compactParty();					//	(the menu focuses members[0])
-	if( ::Rokugan.rtfast && (t.key == "misc_levelup" || t.key == "misc_waitclick")){
+	if( (::Rokugan.rtfast || ::Rokugan.rthear) && (t.key == "misc_levelup" || t.key == "misc_waitclick")){
 		printf( "[RT] skip %S\n", t.key);
 		return null;
 	}
@@ -512,6 +519,10 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 		printf( "[RT] MSG %S: %S\n", t["name"] || "", t["text"] || "");	//	not a message): logged, not waited on
 		::Rokugan.msgn <- ("msgn" in ::Rokugan ? ::Rokugan.msgn : 0) + 1;	//	(the marker chaser: something was said)
 		return null;
+	}
+	if( ::Rokugan.rthear && t.key == "message_talk"){				//	(the same line in a listening run: shown and spoken)
+		printf( "[RT] MSG %S: %S\n", t["name"] || "", t["text"] || "");
+		::Rokugan.msgn <- ("msgn" in ::Rokugan ? ::Rokugan.msgn : 0) + 1;
 	}
 	if( (t.key == "menu_save" || t.key == "menu_load" || t.key == "menu_config") && ::arguments.indexOf( "-rtbot") >= 0){
 		printf( "[RT] skip %S (test player)\n", t.key);

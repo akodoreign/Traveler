@@ -1,0 +1,254 @@
+//	RokuganChaseCare.sk : the squirrel looks after its party (user 2026-12-23: "the squirrel will need to go through the
+//	entire traveler one at a time. let it know to pick up yosei when it can and to use hirelings. also to make sure it
+//	levels up to recomended level for each map before entering it" / "test to make sure its just grindy enough (to much and
+//	people will walk away, to easy and they will walk away)"). Only with -rtchase; called from RokuganChase.chaseRun.
+//	    -rtchaseerrands PATH     JSON { yosai = { map = [x, z] }, hire = { map = [[x, z, zeni], ...] } } (metres)
+//	Before it goes on to the next map the squirrel, like a careful player:
+//	  1. fetches Togashi Yosai from an inn at most two maps away while its traveler walks alone (his own rule);
+//	  2. hires someone who stands on its way (at most one map off) when nobody is hired and the purse allows it;
+//	  3. fights on this map, or the nearest one with foes, until the leader has the level the next map recommends
+//	     (the middle of the range in the HUD's box). Forty-five minutes on one level gap at most: then it says so and goes on.
+//	Bosses (user 2026-12-23: "have it do a state save right before a boss and if it looses then it must try to
+//	overgear/level/get proper support before coming back"): a save state before every event with a fight in it
+//	(chaseUse), BOSS begin / won / LOST in the log. After a loss tools/markerchase.py starts again from that save with
+//	-rtchaseprep LV: this level first, whatever the map says, and it goes further for Yosai, a hireling and a shop.
+//	Log: CARE <what>, TRAIN begin / end, FIGHT <map> <road|train> lv N, hp left N%, down N, N s
+if( ::arguments.indexOf( "-rtchase") >= 0){
+
+local log = function( kind, s){ printf( "[RT] CHASE %s %s\n", kind, s); };
+local C = { errands = { yosai = {}, hire = {} }, tried = {}, job = null, fights = 0, t0 = 0, seen = {}, since = 0, noTrain = {} };
+::Rokugan.chaseWant <- null;									//	words of the menu entry to take (RokuganField rtShowChoices)
+{
+	local i = ::arguments.indexOf( "-rtchaseerrands");
+	if( i >= 0 && i + 1 < length( ::arguments)) try{ C.errands = decodeJSON( FileRef( ::arguments[i + 1]).load().asText()); }
+		catch( ex){ log( "CARE", "no errand list (" .. ex .. ")"); }
+}
+local prepLv = 0;
+{
+	local i = ::arguments.indexOf( "-rtchaseprep");
+	if( i >= 0 && i + 1 < length( ::arguments)) prepLv = int( ::arguments[i + 1]);
+}
+::Rokugan.chasePrep <- prepLv;
+local lead = function(){ foreach( p in ::rpgstat.members) if( p) return p; return null; };
+local size = @() length( ::rpgstat.members.filter( @( v) v));
+local has = function( id){ foreach( p in ::rpgstat.members) if( p && p.dataid == id) return true; return false; };
+local mid = @( r) int( (r[0] + r[1] + 1) / 2);
+local levels = function( m){
+	local d = null;
+	try{ d = ::conf.map[m]; }catch( ex){}
+	return d ? ::Rokugan.areaLevels( d) : null;
+};
+
+//	a fight is over (before the party is patched up): how close was it?
+::Rokugan.chaseFight <- function( mp, ms){
+	local hp = 0.0, all = 0.0, down = 0, p0 = lead();
+	foreach( p in ::rpgstat.members) if( p){ hp += Math.max( 0, p.HP); all += p.MAXHP; if( p.HP <= 0) down++; }
+	C.fights = C.fights + 1;
+	log( "FIGHT", "%s %s lv %d, hp left %.0f%%, down %d, %.0f s" % [mp, C.job == "train" ? "train" : "road", p0 ? int( p0.LV) : 0,
+		all > 0 ? hp * 100.0 / all : 0.0, down, ms / 1000.0]);
+	return all > 0 ? hp * 100.0 / all : 0.0;
+};
+
+//	who stands in a story fight, and with what: one line before it, one after
+local bossOn = { id = null, map = "", t = 0 };
+::RPGMain._rt_boss_enter <- ::RPGMain.enterBattle;
+::RPGMain.enterBattle <- function( cmd){
+	if( cmd && ("losefunc" in cmd)) try{
+		local m = cmd["mapid"] || ::rpgstage.mapid, names = "", d = ::conf.map[m];
+		local g = ("gid" in cmd) && d && d["encount"] ? d.encount.find( @( v) v.gid == cmd.gid) : cmd;
+		foreach( en in ((g && g["enemies"]) || [])){ local x = ::rpgdata[en["id"]]; if( x) names += (names == "" ? "" : ", ") .. x.name .. " lv " .. int( x["LV"] || 0); }
+		bossOn.id = "%s#%d" % [m, int( cmd["gid"] || 0)]; bossOn.map = ::rpgstage.mapid; bossOn.t = skGetTime();
+		local p = lead();
+		log( "BOSS", "begin %s on %s (%s) | lv %d, party %d%s%s | %s" % [bossOn.id, bossOn.map, names, p ? int( p.LV) : 0, size(),
+			has( "P132") ? ", Yosai along" : "", int( ::rpgvar["G293"] || 0) ? ", a hireling" : "",
+			int( cmd["losefunc"] || 0) ? "the story goes on after a defeat" : "a defeat ends the game"]);
+	}catch( ex){ log( "ERROR", "boss: " .. ex); }
+	return this._rt_boss_enter( cmd);
+};
+::RPGStage._rt_boss_macro <- ::RPGStage.startMacro;
+::RPGStage.startMacro <- function( id, ismain = true, wvar = null){
+	if( id == "X002"){
+		local p = lead();
+		log( "LOST", "%s on %s at lv %d after %.0f s" % [bossOn.id || "a road fight", bossOn.id ? bossOn.map : this.mapid,
+			p ? int( p.LV) : 0, bossOn.id ? skGetTime( bossOn.t) / 1000.0 : 0.0]);
+	}
+	return this._rt_boss_macro( id, ismain, wvar);
+};
+::Rokugan.chaseBossEnd <- function(){								//	back on the field after a fight
+	if( !bossOn.id) return;
+	log( "BOSS", "%s %s after %.0f s" % [int( ::rpgvar["RESULT"] || 0) < 0 ? "lost, the story goes on:" : "won", bossOn.id, skGetTime( bossOn.t) / 1000.0]);
+	bossOn.id = null;
+};
+//	the nearest map of a list by open roads, not tried yet: [map, hops]
+local nearest = function( road, maps, reach, kind, oi){
+	local best = null, bd = reach + 1;
+	foreach( m, v in maps){
+		if( !(m in road.dist) || road.dist[m] >= bd || (kind .. m .. "#" .. oi) in C.tried) continue;
+		bd = road.dist[m]; best = m;
+	}
+	return best;
+};
+//	someone here whose page offers this choice
+local offers = function( st, words){
+	foreach( k, e in st.events){
+		if( !e.rp3d || !e.page || !e.data) continue;
+		local js = "";
+		try{ js = encodeJSON( e.page); }catch( ex){ continue; }
+		if( js.indexOf( words) >= 0 && (!("isVisible" in e.rp3d) || e.rp3d.isVisible())) return e;
+	}
+	return null;
+};
+local settle = function( ms){										//	until the scene that a talk began is over
+	local t = skGetTime();
+	sleep( 400);
+	while( ::rpgstage && (::rpgstage["mainevent"] || ::rpgstage["battle"]) && skGetTime( t) < ms) sleep( 250);
+};
+
+//	-> null: nothing to do, go on; "busy": it did something, look again; [map, x, z]: go there first
+::Rokugan.chaseCare <- function( st, goal, road, hop){
+	local mp = st.mapid, oi = int( ::rpgvar["G1227"] || 0), open = this.cpRoad( mp), p0 = lead();
+	if( !p0) return null;
+	//	1. Yosai
+	if( size() == 1 && !has( "P132") && p0.dataid != "P132"){
+		local m = nearest( open, C.errands["yosai"] || {}, prepLv ? 5 : 2, "yosai", oi);
+		if( m == mp){
+			C.tried["yosai" .. mp .. "#" .. oi] <- true;
+			local e = offers( st, "Travel with me");
+			if( e){
+				::Rokugan.chaseWant = "Travel with me";
+				this.chaseUse( e); settle( 90000);
+				::Rokugan.chaseWant = null;
+				log( "CARE", "Yosai at %s: %s" % [mp, has( "P132") ? "he travels along" : "asked, but he did not join"]);
+				return "busy";
+			}
+			log( "CARE", "Yosai is not at %s now" % [mp]);
+		}else if( m){
+			local at = C.errands.yosai[m];
+			if( !(("go" .. m .. oi) in C.seen)){ C.seen["go" .. m .. oi] <- skGetTime(); log( "CARE", "fetching Yosai at %s" % [m]); }
+			if( skGetTime() - C.seen["go" .. m .. oi] < 300000) return [m, at[0], at[1]];
+			C.tried["yosai" .. m .. "#" .. oi] <- true;
+			log( "CARE", "could not get to Yosai at %s in five minutes" % [m]);
+		}
+	}
+	//	2. someone for hire
+	if( !int( ::rpgvar["G293"] || 0)){
+		local purse = int( ::rpgstat.money), can = {};
+		foreach( m, l in (C.errands["hire"] || {})) foreach( h in l) if( h[2] <= purse && (!(m in can) || h[2] > can[m][2])) can[m] <- h;
+		local m = nearest( open, can, prepLv ? 4 : 1, "hire", oi);
+		if( m == mp){
+			C.tried["hire" .. mp .. "#" .. oi] <- true;
+			local words = "Hire (" .. can[mp][2] .. " zeni", e = offers( st, words);
+			if( e){
+				::Rokugan.chaseWant = words;
+				this.chaseUse( e); settle( 90000);
+				::Rokugan.chaseWant = null;
+				log( "CARE", "hireling at %s for %d zeni: %s" % [mp, can[mp][2], int( ::rpgvar["G293"] || 0) ? "hired" : "not hired"]);
+				return "busy";
+			}
+		}else if( m){
+			local at = can[m];
+			if( !(("go" .. m .. oi) in C.seen)){ C.seen["go" .. m .. oi] <- skGetTime(); log( "CARE", "going to hire someone at %s (%d zeni)" % [m, at[2]]); }
+			if( skGetTime() - C.seen["go" .. m .. oi] < 300000) return [m, at[0], at[1]];
+			C.tried["hire" .. m .. "#" .. oi] <- true;
+		}
+	}
+	//	3. supplies, then better gear; an inn when it is hurt and has nothing left for it
+	if( !(mp in C.seen) || skGetTime( C.seen[mp]) > 600000){ C.seen[mp] <- skGetTime(); this.chaseJobs(); this.chaseWear(); this.chaseState( mp); }
+	foreach( kind in ["shop", "inn"]){
+		local can = {}, hurt = false;
+		foreach( p in ::rpgstat.members) if( p && p.HP < p.MAXHP * 0.5) hurt = true;
+		foreach( m, h in (C.errands[kind] || {})){
+			if( !(m in open.dist) || open.dist[m] > (prepLv ? 4 : 2)) continue;
+			if( ("till" .. kind .. m) in C.tried && skGetTime() < C.tried["till" .. kind .. m]) continue;
+			if( kind == "shop" ? length( this.chaseWants( h[2])) > 0 : (hurt && h[2] <= int( ::rpgstat.money))) can[m] <- h;
+		}
+		local m = nearest( open, can, prepLv ? 4 : 2, "#", kind);
+		if( !m) continue;
+		local at = can[m], go = "go" .. kind .. m;
+		if( m == mp){
+			C.tried["till" .. kind .. m] <- skGetTime() + 600000;
+			if( go in C.seen) delete C.seen[go];
+			this.botGoto( at[0] * 2.0, at[1] * 2.0, 20000, 3.0);
+			if( kind == "shop") log( "CARE", "shopped at %s for %d zeni" % [mp, this.chaseBuy( at[2], mp)]);
+			else{ ::rpgstat.money -= at[2]; this.chasePatch(); log( "INN", "%s: a night for %d zeni" % [mp, at[2]]); }
+			return "busy";
+		}
+		if( !(go in C.seen)){ C.seen[go] <- skGetTime(); log( "CARE", "going to the %s at %s" % [kind, m]); }
+		if( skGetTime( C.seen[go]) < 240000) return [m, at[0], at[1]];
+		C.tried["till" .. kind .. m] <- skGetTime() + 1200000;
+		delete C.seen[go];
+		log( "CARE", "could not get to the %s at %s in four minutes" % [kind, m]);
+	}
+	//	4. the level the next map recommends
+	local prep = prepLv > p0.LV && !("prep" in C.noTrain);
+	if( !prep && (!hop || hop == mp)) return null;
+	local lv = prep ? [prepLv, prepLv] : levels( hop);
+	if( prep) hop = "prep";
+	if( !lv || p0.LV >= mid( lv) || (hop in C.noTrain)) return null;
+	local want = mid( lv), here = this.areaLevels( st.map);
+	if( !here){															//	no foes here: the nearest map with some it can beat
+		local best = null, bd = 4;
+		foreach( m, d in open.dist){
+			if( d >= bd || m == hop) continue;
+			local l = levels( m);
+			if( l && l[0] <= p0.LV + 2){ bd = d; best = m; }
+		}
+		if( !best){ C.noTrain[hop] <- true; log( "CARE", "%s recommends level %d, she has %d, and there is nowhere near to train" % [hop, want, int( p0.LV)]); return null; }
+		local g = null;
+		if( best in this.MK_EXITS && length( this.MK_EXITS[best])) g = this.MK_EXITS[best][0];
+		return [best, g ? g[1] : 10.0, g ? g[2] : 10.0];
+	}
+	local t0 = skGetTime(), lv0 = int( p0.LV), f0 = C.fights;
+	log( "TRAIN", "begin %s for %s: level %d, recommended %d-%d, going for %d" % [mp, hop, lv0, lv[0], lv[1], want]);
+	C.job = "train"; C.mark <- skGetTime(); C.exp <- float( p0.exp);
+	local still = 0;
+	while( skGetTime( t0) < 2700000){
+		local cur = ::rpgstage;
+		if( !cur || cur["battle"] || cur.mapid.slice( 0, 2) == "M8"){ this.chaseTrainBattle( mp); continue; }
+		if( cur.mapid != mp || !cur["player3d"]) break;					//	(a scene or a way out took her off)
+		if( cur.mainevent){ sleep( 250); continue; }
+		p0 = lead();
+		if( !p0 || p0.LV >= want) break;
+		this.chaseTrainJob( p0);
+		local g = this.navGrid(), w = this.botWhere(), to = -1;
+		if( !g || !w) break;
+		for( local n = 0; n < 12 && to < 0; n++){
+			local a = ::rnd.nextf( 0.0, 6.28), r = ::rnd.nextf( 4.0, 9.0);
+			to = this.navSnap( g, int( w.x / 2.0 + Math.cos( a) * r), int( w.z / 2.0 + Math.sin( a) * r), 2);
+			if( to >= 0 && (mp in this.MK_EXITS)) foreach( e in this.MK_EXITS[mp])	//	(not onto a way out)
+				if( Math.abs( to % g.w - e[1]) < e[3] + 2.0 && Math.abs( to / g.w - e[2]) < e[4] + 2.0){ to = -1; break; }
+		}
+		if( to < 0){ if( ++still > 20) break; continue; }
+		this.botGoto( (to % g.w + 0.5) * 2.0, (int( to / g.w) + 0.5) * 2.0, 5000, 1.0);
+		if( skGetTime( t0) > 240000 && C.fights == f0) break;			//	(four minutes and nobody came)
+	}
+	C.job = null;
+	this.chaseJobs();
+	p0 = lead();
+	log( "TRAIN", "end %s for %s: level %d to %d of %d, %d fights, %.1f min" % [mp, hop, lv0, p0 ? int( p0.LV) : 0, want, C.fights - f0,
+		skGetTime( t0) / 60000.0]);
+	if( !p0 || p0.LV < want) C.noTrain[hop] <- true;
+	return "busy";
+};
+
+//	a training fight, from its start to the field again; then the party is patched up as after any fight of the squirrel's
+::Rokugan.chaseTrainBattle <- function( mp){
+	local t = skGetTime();
+	while( skGetTime( t) < 600000){
+		local st = ::rpgstage;
+		if( st && !st["battle"] && st["player3d"] && st.mapid.slice( 0, 2) != "M8") break;
+		sleep( 250);
+	}
+	local hp = this.chaseFight( mp, skGetTime( t)), p = lead();
+	if( p){ this.chaseTrialAdd( p, skGetTime( C.mark), float( p.exp) - C.exp, hp); C.exp = float( p.exp); }
+	if( this.chaseReal) this.chaseMend( mp); else this.chasePatch();
+	C.mark = skGetTime();
+};
+::Rokugan.chasePatch <- function(){
+	foreach( p in ::rpgstat.members) if( p){
+		try{ p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP; }catch( ex){}
+		try{ p.clearConditions(); }catch( ex){}
+	}
+};
+
+}

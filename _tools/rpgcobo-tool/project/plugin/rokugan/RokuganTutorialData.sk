@@ -1,0 +1,83 @@
+//	RokuganTutorialData.sk : Togashi Yosai's lesson (user 2026-12-23: "a tutorial with Togashi Y explaining how the game
+//	works, with click along and highlighting, this plays only as an option when new game is selected" / "i wanted just a
+//	complete segway" / "to a mock battle/etc" / "right then they can pick a travler to start"): one unbroken talk over real
+//	play, in a training yard of its own (M098, M097) with the real menu, a real hireling and a real mock battle. Yosai
+//	never stops the player; a line waits only for what the player does. The last one hands over to the narrator, who
+//	introduces the eight travelers. Read by RokuganTutorial.sk; tools/tutorial_lines.py lists the lines for the recorder.
+//	(user: "or even some light 4th wall breaking": the buttons, the glowing circles, the samurai's health)
+//	    till  what ends the step: "voice" (he has said it), or the player's own doing (RokuganTutorial.sk TILL)
+//	    glow  what lights up: a part of the screen or somebody in the yard (RokuganTutorial.sk GLOW)
+//	TUTORIAL_HITS: shouted when a blow lands in the mock battle; TUTORIAL_NAGS: when the player takes very long. (user:
+//	"he should be about as outrageous during training as he is in person" / "whos hungry is after battle is won, stuff like
+//	"Thats going to leave a mark!"")
+//	    tip   the short line beside the glow
+::Rokugan.TUTORIAL <- [
+	{ till = "voice", glow = "", tip = "",
+		say = "Oh! A new traveler! I'm Togashi Yosai. The Fortunes have been trying to kill me since breakfast. Stand a little to the left. No, my left. Good. A roof tile! That's one. Now, let me show you how the world works." },
+	{ till = "moved", glow = "", tip = "Arrow keys: walk",
+		say = "It's mostly feet. So, feet first! Go on, take a step. I recommend forwards. Backwards is where the well is." },
+	{ till = "voice", glow = "story", tip = "Your story",
+		say = "Look at that, a natural! Or whoever is holding the buttons is. Now glance down in this corner. That's what your story wants next, for the mornings you wake up under a tree, wearing somebody else's hat." },
+	{ till = "voice", glow = "compass", tip = "Red arm: go this way",
+		say = "Up here is your compass. And there's that glowing circle again. Do you see those too? Nobody else ever does. The red arm points to the road that takes you there. Mine points at whatever is about to fall on me. But don't run off yet! Never leave a village without bothering everyone in it." },
+	{ till = "talked", glow = "farmer", tip = "Z: talk",
+		say = "Bother that farmer. Stand close, much closer than is polite, and say hello." },
+	{ till = "voice", glow = "inn", tip = "Inns, shrines, waystones: rest and save",
+		say = "See? He knows things. The innkeeper over there knows where the beds are. A night's sleep mends everything but your purse, and you can save your journey there, or at any shrine or waystone. A flowerpot! Two!" },
+	{ till = "hired", glow = "hire", tip = "Z: talk, and hire him",
+		say = "At inns you'll also meet folk who'll fight beside you for a few zeni. This one lost a bet with me about a goose, so today he's free. Go and get him!" },
+	{ till = "menu", glow = "", tip = "C: open the menu",
+		say = "Now there are two of you, and he still won't carry your things. Quick, open your pack. I think I left my lunch in it." },
+	{ till = "voice", glow = "items", tip = "Items",
+		say = "Items! Rice balls, salves, something for poison. Eat before you're dead. After is much harder. Not that one, that one's my lunch." },
+	{ till = "equipped", glow = "equip", tip = "Equipment: put on the new blade",
+		say = "And here's your gear. I hid a better blade in there. When you're young, a new blade is worth more than ten salves. But put it on! Carrying it doesn't count. I carried trousers for a week once. People noticed." },
+	{ till = "voice", glow = "job", tip = "Job and traits",
+		say = "Ooh, sharp! Ow. Yes, very sharp. This is your job. As a Traveler you learn faster. In your own, like Natsuko the scout, you surprise your enemies, but fewer of them come to visit. I'd be hurt." },
+	{ till = "closed", glow = "journal", tip = "X: close the menu",
+		say = "And your journal keeps every promise you've made. Pick one, and the compass follows. Now close the pack, before something climbs in, and let's go and be brave!" },
+	{ till = "map2", glow = "compass", tip = "Follow the red arm",
+		say = "Follow the red arm, out through that gate! I'll go round. That gate and I have a history." },
+	{ till = "voice", glow = "compass", tip = "Green: on this map. Purple: indoors",
+		say = "There, it turned green! You've arrived, and what you want is somewhere on this very map. Purple means it's inside a house. If it's on fire, that's me." },
+	{ till = "voice", glow = "level", tip = "Recommended level",
+		say = "This number is how strong the road expects you to be. If you're not, fight a little before you go on. The road is patient. The things on it bite." },
+	{ till = "battle", glow = "marker", tip = "Walk to the light",
+		say = "And that light floats over the exact spot. Follow that one, not the moon. I followed the moon once. Lovely evening. Wrong province. Somebody else's wedding." },
+	{ till = "voice", glow = "foe", tip = "Resolve and weaknesses",
+		say = "Behold! The Straw Samurai! I made him myself, he hates me. Don't swing yet. Look at his box. The shields are his Resolve, and the little marks beside them are the things he can't stand." },
+	{ till = "hit", glow = "attack", tip = "Attack",
+		say = "He can't stand your blade. Who can? Hit him! Hit him right in the straw!" },
+	{ till = "suki", glow = "foe", tip = "Break the last shield",
+		say = "That's going to leave a mark! And look, there goes a shield. One more, and he has nothing left to hide behind!" },
+	{ till = "void", glow = "void", tip = "Void, then Attack",
+		say = "Suki! The opening! He loses his turn, and everything hurts him more! Now, use your breath. You gather a Void Point every turn, and up to three go into a single blow. Twice as strong! Three times! Five times! Do it! Do it!" },
+	{ till = "voice", glow = "school", tip = "School techniques",
+		say = "Ha! I felt that in my tattoos! Now, School. That's where you keep the things only you can do. Mine is breathing fire. Watch! Oh. My sleeve. It's fine. It's fine!" },
+	{ till = "defend", glow = "defend", tip = "Defend",
+		say = "He's drawing back his arm! And I'm still a little bit on fire, so I can't help you. Defend! Or bow. Bowing is just very fast ducking." },
+	{ till = "support", glow = "support", tip = "Support",
+		say = "Still standing! I swear he had more health yesterday. So did I! And you're not alone, remember? Support calls your friend. Go on, he owes me for the goose." },
+	{ till = "won", glow = "", tip = "Finish it",
+		say = "Look at him go! If it ever goes wrong, Flee is right there beside it. There's no shame in it. I've fled from that goose twice. Now, finish my beautiful samurai!" },
+	{ till = "voice", glow = "", tip = "",
+		say = "Who's hungry?!" },
+	{ till = "voice", glow = "", tip = "Lost a fight? Level, gear, friends",
+		say = "I'll sew him back together. Now listen, this is the important one. Someday somebody big will flatten you just like that. So get up, grow a little, buy something sharp, bring a friend, and come back to be rude about it." },
+	{ till = "voice", glow = "", tip = "",
+		say = "And that's everything I know. No, wait! Rice cakes. Always carry rice cakes. A whole tree! Did you see that? Three! They're not even trying today." },
+	{ till = "voice", glow = "", tip = "",
+		say = "Now, there are eight travelers out there, and every one of their roads is a good one. Hush, somebody's about to tell you about them. I'll see you on the way. Look for the smoke!" }
+];
+::Rokugan.TUTORIAL_HITS <- [
+	{ say = "That's going to leave a mark!" },
+	{ say = "Right in the straw!" },
+	{ say = "Ooh, his mother felt that one!" },
+	{ say = "I stuffed that part myself!" },
+	{ say = "Again! Again! Sorry. I get excited." }
+];
+::Rokugan.TUTORIAL_NAGS <- [
+	{ say = "Take your time. I once waited nine days for a mushroom." },
+	{ say = "Is it my face? You can press the button. I won't look." },
+	{ say = "Hello? Did somebody put the buttons down to make tea? Make me one too." }
+];

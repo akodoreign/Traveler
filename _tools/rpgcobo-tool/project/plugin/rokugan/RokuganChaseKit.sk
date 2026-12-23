@@ -1,0 +1,242 @@
+//	RokuganChaseKit.sk : what the squirrel buys, wears and uses (user 2026-12-23: "level/equipment/jobs", "like running
+//	scout sure does give you suprise rounds but it cuts the ammount of rng encounters", "while traveler boosts exp",
+//	"probably do a prioraty on disposable items as well"). Only with -rtchase; the errand list comes from
+//	tools/markerchase.py of the Squirrel repository (shop = { map = [x, z, store] }, inn = { map = [x, z, price] }).
+//	Gear goes by the arrow the shop screen shows (the sum of the five numbers of the equipment menu) and comes first,
+//	with a few healing items beside it; a real stock (heal, wake the fallen, cure, MP) only late, when money is plentiful. With -rtchasereal there is no free healing after a fight: it eats what it
+//	bought, sleeps at an inn, and only when it has neither is it patched up, logged as RESCUE.
+//	Log: BUY, WEAR, USED, INN, RESCUE, JOB, JOBTEST, STATE
+if( ::arguments.indexOf( "-rtchase") >= 0){
+
+local log = function( kind, s){ printf( "[RT] CHASE %s %s\n", kind, s); };
+local HEAL = [["I100", 0.20], ["I001", 0.15], ["I101", 0.40], ["I131", 0.60], ["I190", 0.70]];
+local WAKE = ["I460", "I016"];
+local MIND = [["I445", 0.25], ["I168", 0.25], ["I125", 0.30], ["I446", 0.50]];
+local CURE = [["I018", 1], ["I103", 2], ["I127", 7]];				//	item, the condition bit it takes away
+local K = { cost = 0, used = 0, rescues = 0, trial = {}, lvTest = -99, on = {}, acted = {} };
+if( !("chasePrep" in ::Rokugan)) ::Rokugan.chasePrep <- 0;
+::Rokugan.chaseReal <- ::arguments.indexOf( "-rtchasereal") >= 0;
+::Rokugan.chaseKitState <- K;
+
+local alive = @() ::rpgstat.members.filter( @( v) v);
+local bag = function( id){ local v = (::rpgstat.items || []).find( @( v) v && v["dataid"] == id); return v ? int( v.num || 1) : 0; };
+local stock = function( list){ local n = 0; foreach( e in list) n += bag( typeof( e) == "string" ? e : e[0]); return n; };
+local take = function( p, id){										//	one out of the bag, the menu's way
+	local d = ::rpgdata[id];
+	if( !bag( id)) return false;
+	p.consumeForSkill( d);
+	K.used = K.used + 1;
+	K.cost = K.cost + int( d["price"] || 0);
+	return true;
+};
+local worth = function( p){ local n = 0; foreach( pid in ::equipmenu_showpids) n += p[pid]; return n; };
+local better = function( p, id){									//	how much the arrow in the shop goes up; 0 = no use
+	local d = ::rpgdata[id], si = d ? p.getEquipableSlot( id) : -1;
+	if( si == null || si < 0 || !(si < length( p.equips))) return [0, -1];
+	if( ("canWearCostume" in ::Rokugan) && !::Rokugan.canWearCostume( p, d)) return [0, -1];
+	local old = p.equips[si];
+	if( id[0] == 'W' && old && old.data["eqtype"] != d["eqtype"]) return [0, -1];	//	(she keeps her kind of weapon)
+	if( old && old.dataid == id) return [0, -1];
+	local q = p.cloneForCompare();
+	q.setEquip( si, ::RPGObject.create( id));
+	return [worth( q) - worth( p), si];
+};
+
+//	------------------------------------------------------------------ buying
+local price = function( v){
+	local n = int( v["price"] || ::rpgdata[v.dataid]["price"] || 0);
+	return ::Rokugan.partyWith( "J127") ? Math.max( 1, int( n * 0.9)) : n;		//	(Haggle)
+};
+//	the list for one shop, most needed first: [id, price, how many, what for]
+::Rokugan.chaseWants <- function( sid){
+	local d = ::conf.store[sid], out = [], purse = int( ::rpgstat.money), n = length( alive());
+	if( !d || !d["items"]) return out;
+	local sells = {};
+	foreach( v in d.items) if( v && v["dataid"] && ::rpgdata[v.dataid] && ::reqchk( v["reqs"])) sells[v.dataid] <- price( v);
+	//	(user 2026-12-23: "never over do it, players will only stock high later when game gives them everything, early
+	//	players will jump at new gear") supplies' share of the purse and how many healing items a head, by her level
+	local lv = 1;
+	foreach( p in alive()) lv = Math.max( lv, int( p.LV));
+	local late = lv >= 40 && purse > 6000, mid = lv >= 18 || ::Rokugan.chasePrep > 0;	//	(after a lost boss: better stocked)
+	local heads = late ? 5 : mid ? 3 : 2, left = int( purse * (late ? 0.4 : mid ? 0.25 : 0.2));
+	local shopGear = function( share){									//	one better piece per person and visit
+		local pot = int( purse * share);
+		foreach( p in alive()){
+			local best = null, bd = 0, bp = 0;
+			foreach( id, cost in sells){
+				if( (id[0] != 'W' && id[0] != 'A') || cost > pot) continue;
+				local up = better( p, id);
+				if( up[0] > bd){ bd = up[0]; best = id; bp = cost; }
+			}
+			if( best){ out.append( [best, bp, 1, "gear +" .. int( bd) .. " for " .. p.name]); pot -= bp; purse -= bp; }
+		}
+		left = Math.min( left, purse);
+	};
+	if( !late) shopGear( 0.9);											//	new gear first, while money is short
+	local want = function( list, goal, why){
+		local need = goal - stock( list), best = null;
+		if( need < (goal + 1) / 2) return;								//	(topped up when half is gone)
+		foreach( e in list){											//	the strongest it can afford all of
+			local id = typeof( e) == "string" ? e : e[0];
+			if( (id in sells) && sells[id] * need <= left) best = id;
+		}
+		if( !best) foreach( e in list){									//	else what the money gives
+			local id = typeof( e) == "string" ? e : e[0];
+			if( !best && (id in sells) && sells[id] <= left) best = id;
+		}
+		if( !best) return;
+		local k = Math.min( need, int( left / Math.max( 1, sells[best])));
+		if( k < 1) return;
+		out.append( [best, sells[best], k, why]);
+		left -= k * sells[best]; purse -= k * sells[best];
+	};
+	want( HEAL, heads * n, "healing");
+	want( WAKE, late ? 1 + n / 2 : 1, "waking the fallen");
+	foreach( c in CURE) want( [c], late ? 2 : 1, "cure");
+	if( mid) want( MIND, late ? 2 * n : n, "MP");
+	if( late) shopGear( 0.85);
+	return out;
+};
+::Rokugan.chaseBuy <- function( sid, mp){
+	local spent = 0;
+	foreach( w in this.chaseWants( sid)){
+		if( w[1] * w[2] > int( ::rpgstat.money)) continue;
+		::rpgstat.money -= w[1] * w[2];
+		spent += w[1] * w[2];
+		::rpgstat.addItemID( w[0], w[2]);
+		log( "BUY", "%s %s: %d x %s for %d zeni (%s)" % [mp, sid, w[2], ::rpgdata[w[0]].name, w[1] * w[2], w[3]]);
+	}
+	this.chaseWear();
+	return spent;
+};
+
+//	------------------------------------------------------------------ wearing: the best of the bag, one piece at a time
+::Rokugan.chaseWear <- function(){
+	for( local round = 0; round < 24; round++){
+		local best = null, bd = 0;
+		foreach( p in alive()) foreach( list in [::rpgstat.weapons, ::rpgstat.armors]) foreach( i, it in list){
+			if( !it) continue;
+			local up = better( p, it.dataid);
+			if( up[0] > bd){ bd = up[0]; best = [p, list, i, it, up[1]]; }
+		}
+		if( !best) return;
+		local p = best[0], old = p.equips[best[4]], w0 = worth( p);
+		best[1][best[2]] = null;
+		local rems = p.setEquip( best[4], best[3]);
+		if( p.equips[best[4]] != best[3]){ best[1][best[2]] = best[3]; return; }
+		if( old) ::rpgstat.addItem( old);
+		if( rems) foreach( r in rems) if( r) ::rpgstat.addItem( r);
+		log( "WEAR", "%s: %s instead of %s (+%d)" % [p.name, best[3].data.name, old ? old.data.name : "nothing", int( worth( p) - w0)]);
+		if( worth( p) <= w0) return;
+	}
+};
+
+//	------------------------------------------------------------------ using it: after a fight ...
+::Rokugan.chaseMend <- function( mp){
+	local n0 = K.used, c0 = K.cost, bad = false;
+	foreach( p in alive()){
+		if( p.HP <= 0){
+			local id = WAKE.find( @( id) bag( id) > 0);
+			if( id && take( p, id)){ p.clearConditions(); p.HP = Math.max( 1, int( p.MAXHP * (id == "I016" ? 0.5 : 0.25))); }
+			else bad = true;
+		}
+		foreach( c in CURE) if( p.HP > 0 && p.hasCondition( "K%03d" % [c[1]]) && take( p, c[0])) p.removeCondition( "K%03d" % [c[1]]);
+		for( local i = 0; i < 6 && p.HP > 0 && p.HP < p.MAXHP * 0.6; i++){
+			local pick = null, miss = 0.9 - float( p.HP) / p.MAXHP;
+			foreach( h in HEAL) if( bag( h[0]) && (!pick || (pick[1] < miss && h[1] > pick[1]))) pick = h;
+			if( !pick || !take( p, pick[0])) break;
+			p.HP = Math.min( p.MAXHP, p.HP + int( p.MAXHP * pick[1]));
+		}
+		for( local i = 0; i < 3 && p.HP > 0 && p.MAXMP > 0 && p.MP < p.MAXMP * 0.35; i++){
+			local pick = MIND.find( @( h) bag( h[0]) > 0);
+			if( !pick || !take( p, pick[0])) break;
+			p.MP = Math.min( p.MAXMP, p.MP + int( p.MAXMP * pick[1]));
+		}
+		if( p.HP < p.MAXHP * 0.4) bad = true;
+	}
+	if( K.used > n0) log( "USED", "%s: %d items worth %d zeni after the fight; %d healing, %d MP left" % [mp, K.used - n0, K.cost - c0,
+		stock( HEAL), stock( MIND)]);
+	if( bad){															//	nothing left that helps: a run must go on
+		K.rescues = K.rescues + 1;
+		log( "RESCUE", "%s: hurt and out of supplies (%d zeni), patched up for free, no. %d" % [mp, int( ::rpgstat.money), K.rescues]);
+		this.chasePatch();
+	}
+};
+//	... and in one: somebody down or under 30% and nobody saw to them this round
+::Rokugan._rt_smart_kit <- ::Rokugan.smartCommand;
+::Rokugan.smartCommand <- function( runner, pc){
+	if( this.chaseReal && pc && pc["equips"]) try{
+		if( pc.dataid in K.acted){ K.acted = {}; K.on = {}; }
+		K.acted[pc.dataid] <- true;
+		foreach( m in runner.members){
+			if( !m || (m.dataid in K.on)) continue;
+			local id = null;
+			if( m.isDead()) id = WAKE.find( @( id) bag( id) > 0);
+			else if( m.HP < m.MAXHP * 0.3) foreach( h in HEAL) if( bag( h[0])) id = h[0];	//	(the strongest)
+			if( !id) continue;
+			local d = ::rpgdata[id], dsts = runner.getCommandTargets( pc, m, d.cmdtgt, false);
+			if( !dsts || !length( dsts)) continue;
+			K.on[m.dataid] <- true;
+			K.used = K.used + 1; K.cost = K.cost + int( d["price"] || 0);
+			log( "USED", "in a fight: %s gives %s %s" % [pc.name, m.name, d.name]);
+			return SkillCommand( pc, d, dsts);
+		}
+	}catch( ex){ log( "ERROR", "supplies: " .. ex); }
+	return this._rt_smart_kit( runner, pc);
+};
+
+//	------------------------------------------------------------------ jobs
+local ownJob = function( p){ return p["ownjobs"] ? p.ownjobs.find( @( v) v && ::Rokugan.isOwnJob( v.data, p.dataid)) : null; };
+local wear = function( p, j, why){
+	if( !j || !p["jobs"] || p.jobs[0] == j) return;
+	p.setJob( 0, j);
+	p.HP = Math.min( p.HP, p.MAXHP); p.MP = Math.min( p.MP, p.MAXMP);
+	log( "JOB", "%s: %s Lv %d (%s)" % [p.name, j.data.name, int( j.JOBLV), why]);
+};
+::Rokugan.chaseJobs <- function(){										//	on the road: her own job, every trait slot in use
+	foreach( p in alive()){
+		if( !p["jobs"] || ::Rokugan.isCompanion( p)) continue;
+		this.ensureJobs( p);
+		wear( p, ownJob( p), "her own job, on the road");
+		for( local k = 1; k < length( p.jobs); k++){
+			if( p.jobs[k]) continue;
+			local l = p.getSelectableJobs( k);
+			if( !l || !length( l)) continue;
+			p.setJob( k, l[0]);
+			log( "JOB", "%s: trait %s" % [p.name, l[0].data.name]);
+		}
+	}
+};
+//	While training: five fights with her own job, five as Traveler, then whichever gave more EXP a minute, unless
+//	the fights got too close with it. Again after six levels, since jobs grow.
+::Rokugan.chaseTrainJob <- function( p){
+	local own = ownJob( p), tr = p["ownjobs"] ? p.ownjobs.find( @( v) v && v.dataid == "J000") : null;
+	if( !own || !tr) return;
+	if( p.LV >= K.lvTest + 6){
+		K.lvTest = int( p.LV); K.trial = {};
+		foreach( j in [own, tr]) K.trial[j.dataid] <- { n = 0, ms = 0.0, exp = 0.0, hp = 0.0, name = j.data.name };
+	}
+	local a = K.trial[own.dataid], b = K.trial[tr.dataid];
+	if( a.n < 5) return wear( p, own, "trying it");
+	if( b.n < 5) return wear( p, tr, "trying it");
+	local ra = a.exp / Math.max( 1.0, a.ms), rb = b.exp / Math.max( 1.0, b.ms);
+	wear( p, (rb > ra && b.hp / b.n >= 45.0) ? tr : own, "better for training");
+};
+::Rokugan.chaseTrialAdd <- function( p, ms, exp, hp){
+	local j = p["jobs"] ? p.jobs[0] : null;
+	if( !j || !(j.dataid in K.trial)) return;
+	local t = K.trial[j.dataid];
+	t.n = t.n + 1; t.ms = t.ms + ms; t.exp = t.exp + exp; t.hp = t.hp + hp;
+	if( t.n % 5 == 0) log( "JOBTEST", "%s lv %d as %s: %d fights, %.1f min, %.0f EXP a minute, %.1f fights a minute, hp left %.0f%%" % [p.name,
+		int( p.LV), t.name, t.n, t.ms / 60000.0, t.exp * 60000.0 / Math.max( 1.0, t.ms), t.n * 60000.0 / Math.max( 1.0, t.ms), t.hp / t.n]);
+};
+::Rokugan.chaseState <- function( mp){
+	local s = "";
+	foreach( p in alive()) s += "%s%s lv %d %s gear %d" % [s == "" ? "" : ", ", p.name, int( p.LV),
+		(p["jobs"] && p.jobs[0]) ? p.jobs[0].data.name : "-", int( worth( p))];
+	local lv = this.areaLevels( ::rpgstage.map);
+	log( "STATE", "%s (%s): %s | %d zeni, %d healing, %d wake, %d MP items; used %d worth %d zeni so far, %d rescues" % [mp,
+		lv ? "level %d-%d" % [lv[0], lv[1]] : "no foes", s, int( ::rpgstat.money), stock( HEAL), stock( WAKE), stock( MIND), K.used, K.cost, K.rescues]);
+};
+
+}

@@ -73,21 +73,7 @@ local KABUKI_MOT = { m = null };
 	rp.matdirty = true;
 };
 
-local ARROW_UP = [[26, 2, 12, 6], [20, 8, 24, 6], [14, 14, 36, 6], [8, 20, 48, 6], [2, 26, 60, 6], [22, 32, 20, 28]];
-local arrowRects = function( lane){
-	local out = [];
-	foreach( r in ARROW_UP){
-		local x = r[0], y = r[1], w = r[2], h = r[3];
-		switch( lane){
-		case 0: out.append( [y, x, h, w]); break;
-		case 1: out.append( [x, 64 - y - h, w, h]); break;
-		case 2: out.append( [x, y, w, h]); break;
-		case 3: out.append( [64 - y - h, x, h, w]); break;
-		}
-	}
-	return out;
-};
-local ARROWS = [arrowRects( 0), arrowRects( 1), arrowRects( 2), arrowRects( 3)];
+local kabukiArt = @( kind, k) ::Rokugan.danceArt( kind .. "_k_" .. ["left", "down", "up", "right"][k]);	//	(tools/build_dance_art.py)
 local KEYS = ["left", "down", "up", "right"];
 local MOVES = ["turn", "stamp", "mie", "draw"];
 local MOVE_LABEL = ["Turn", "Stamp", "Mie", "Draw"];
@@ -153,9 +139,11 @@ class RTKabuki extends ::RTMini
 		for( local k = 0; k < 4; k++){
 			local x = x0 + k * (LW + 10.0);
 			laneX.append( x);
-			local rr = [];
-			foreach( q in ARROWS[k]) rr.append( rect( x + 4 + q[0], recY - 32 + q[1], q[2], q[3], 0xf4f0e640));
-			recs.append( rr);
+			local silk = ::SKImageView( ::Rokugan.danceArt( "lane")), v = ::SKImageView( kabukiArt( "mark", k));
+			silk.enabled = false; silk.setRect( x - 2, 0, LW + 4, H); silk.setColor( (LANE_COL[k] & 0xffffff00) | 150);
+			v.enabled = false; v.setRect( x, recY - LW * 0.5, LW, LW);
+			foreach( q in [silk, v]){ root.addChild( q); views.append( q); }
+			recs.append( v);
 			local l = label( x - 6, recY + 34, LW + 12, 22, 16, 0xf4e2b0ff, 1);
 			l.setText( MOVE_LABEL[k]);
 			flash.append( 0.0);
@@ -298,20 +286,19 @@ class RTKabuki extends ::RTMini
 			local y = recY - 32 + (n.t - songMs) * speed;
 			if( y > H + 40) break;
 			if( n.done) continue;
-			local x = laneX[n.lane] + 4;
 			if( !n.views){
-				n.views = [];
-				foreach( q in ARROWS[n.lane]){
-					local v = ::SKImageView( ::Rokugan.miniSpriteWhite());
-					v.enabled = false; v.setColor( LANE_COL[n.lane]);
-					root.addChild( v);
-					n.views.append( v);
-				}
+				local v = ::SKImageView( kabukiArt( "note", n.lane));
+				v.enabled = false;
+				root.addChild( v);
+				n.views = [v];
 			}
-			foreach( i, q in ARROWS[n.lane]) n.views[i].setRect( x + q[0], y + q[1], q[2], q[3]);
+			n.views[0].setRect( laneX[n.lane] - 3, y - 7, LW + 6, LW + 6);
 		}
 		while( next < length( notes) && notes[next].done) next++;
-		foreach( k, rr in recs) foreach( v in rr) v.setColor( flash[k] > 0.0 ? LANE_COL[k] : 0xf4f0e640);
+		foreach( k, v in recs){											//	the marks swell when a step lands
+			local z = LW * (1.0 + 0.18 * flash[k] / 160.0), cx = laneX[k] + LW * 0.5;
+			v.setRect( cx - z * 0.5, recY - z * 0.5, z, z);
+		}
 		local tot = nPerf + nGood + nMiss;
 		local acc = tot ? (nPerf * 2.0 + nGood) / (2.0 * tot) : 1.0;
 		meter.setRect( 26, 208, Math.max( 1.0, 370.0 * acc), 10);

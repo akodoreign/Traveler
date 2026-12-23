@@ -572887,6 +572887,72 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.tutorialAsk();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Rokugan is waiting.",
+                            "uiclose": 2
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.tutorialBegin();",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_mapmove",
+                                  "dest": {
+                                    "mapid": "M098",
+                                    "pos": [
+                                      24.0,
+                                      null,
+                                      14.0,
+                                      0.0
+                                    ]
+                                  },
+                                  "remap": true,
+                                  "wipe": 1
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 600000
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 400,
+                              "right": 400,
+                              "y": 380
+                            },
+                            "text0": "Begin the story",
+                            "text1": "First, a lesson with Togashi Yosai"
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "memo": "tutorial"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1579318,6 +1579384,413 @@
         1410
       ],
       "pct": 6
+    }
+  },
+  "M098": {
+    "bg": {
+      "tex": "/resource/mapbg/M200.webp",
+      "type": "tex"
+    },
+    "bgmid": "MU101",
+    "camwork": {
+      "fovy": 30,
+      "hpb": [
+        0,
+        38,
+        0
+      ],
+      "viewport": 15.0,
+      "yoffs": 0.5
+    },
+    "canenter_hole": false,
+    "canenter_water": false,
+    "encntrate": 0.0,
+    "encount": [],
+    "exitmap": {
+      "dest": null
+    },
+    "mapshot": {
+      "crop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "mapshotmode": 0,
+    "marker": {},
+    "name": "Yosai's Lesson",
+    "reverbid": "plain",
+    "rsetid": "rt_hd2d_field",
+    "size": [
+      152,
+      64,
+      60
+    ],
+    "vs": 23,
+    "weather": {
+      "cloudcol": 1852471551,
+      "dens": 0.42,
+      "scale": 120,
+      "smooth": 0.22,
+      "spd": [
+        0.025,
+        0.015
+      ],
+      "type": "cloud"
+    },
+    "event": {
+      "#1#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.8,
+        "lead": null,
+        "mdlid": "EP309",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "",
+        "name": "*villager-1",
+        "pop": null,
+        "pos": [
+          51,
+          4,
+          28,
+          2
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#2#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP463",
+        "name": "*custom-2",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Farmer Daigo",
+                "text": "Road's that way. Rain's coming. And that monk still owes me a hat.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.tutorialDid( \"talked\");",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          57,
+          4,
+          25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5
+      },
+      "#3#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP473",
+        "name": "*custom-3",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Ronin Yojimbo",
+                "text": "A goose. I lost to a goose.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Ronin Yojimbo",
+                "text": "Fine. One day, no charge. If anybody asks, it was a very large goose.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G293",
+                "op": "=",
+                "rvar": 12
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G294",
+                "op": "=",
+                "rvar": 3
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.tutorialDid( \"hired\");",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          43,
+          4,
+          24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "!=",
+            "rvar": 12
+          }
+        ]
+      },
+      "#4#": {
+        "back": false,
+        "col": 0,
+        "dest": {
+          "evid": 1,
+          "mapid": "M097"
+        },
+        "flags": 1,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            15.0,
+            6.0,
+            0.5
+          ]
+        },
+        "name": "*portal-4",
+        "pos": [
+          1,
+          4,
+          30,
+          3
+        ],
+        "remap": true,
+        "role": "portal",
+        "spawndist": 5,
+        "wipe": 2
+      }
+    }
+  },
+  "M097": {
+    "bg": {
+      "tex": "/resource/mapbg/M201.webp",
+      "type": "tex"
+    },
+    "bgmid": "MU102",
+    "camwork": {
+      "fovy": 30,
+      "hpb": [
+        0,
+        38,
+        0
+      ],
+      "viewport": 15.0,
+      "yoffs": 0.5
+    },
+    "canenter_hole": false,
+    "canenter_water": false,
+    "encntrate": 0.0,
+    "encount": [
+      {
+        "area": "GgAIAAj/AAAA/wAAAP8AAAD/AAAA/QAAAP8AAAD/AAAA/wAAAA==",
+        "bgmid": "MU104",
+        "enemies": [
+          {
+            "id": "E186",
+            "x": -0.4,
+            "z": 0.0
+          }
+        ],
+        "escape": false,
+        "filterbits": 127,
+        "gid": 1,
+        "mapid": "M821",
+        "name": "The Straw Samurai",
+        "rate": 1
+      }
+    ],
+    "exitmap": {
+      "dest": null
+    },
+    "mapshot": {
+      "crop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "mapshotmode": 0,
+    "marker": {},
+    "name": "Yosai's Lesson: the road",
+    "reverbid": "plain",
+    "rsetid": "rt_hd2d_field",
+    "size": [
+      172,
+      64,
+      56
+    ],
+    "vs": 23,
+    "weather": {
+      "cloudcol": 1852471551,
+      "dens": 0.42,
+      "scale": 120,
+      "smooth": 0.22,
+      "spd": [
+        0.025,
+        0.015
+      ],
+      "type": "cloud"
+    },
+    "event": {
+      "#1#": {
+        "back": false,
+        "col": 0,
+        "flags": 1,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            0.5
+          ]
+        },
+        "mdlid": "CE000",
+        "name": "*portal-1",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "landing",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          164,
+          4,
+          20,
+          3
+        ],
+        "remap": true,
+        "role": "custom",
+        "spawndist": 1,
+        "wipe": 2
+      },
+      "#2#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.8,
+        "lead": null,
+        "mdlid": "EP309",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "",
+        "name": "*villager-2",
+        "pop": null,
+        "pos": [
+          166,
+          4,
+          20,
+          2
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#3#": {
+        "col": 0,
+        "flags": 1,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            2.2,
+            3.0,
+            2.2
+          ]
+        },
+        "mdlid": "CE000",
+        "name": "*custom-3",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "bgmid": null,
+                "cmd": "cmd_battle1",
+                "gid": 1,
+                "keeprset": false,
+                "losefunc": 1,
+                "mapid": "M097"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.tutorialDid( \"fought\");",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          144,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5
+      }
     }
   }
 }

@@ -1,0 +1,65 @@
+//	RokuganHear.sk : the squirrel listens (user 2026-12-23: "when you do the squirrel, hearing the speaches are important
+//	part of the testing. for me and the computer as well"). Only with -rthear, which replaces -rtfast in a test run: every
+//	dialogue box is really shown, its voice plays to the end, and only then does the test player "click". Without a
+//	recording the box stays up for about as long as it takes to read.
+//	Log lines (T = skGetTime(), ms):
+//	  [RT] HEAR SAY key T [speaker, text]      a recording starts
+//	  [RT] HEAR END key T ms            it ended by itself after ms
+//	  [RT] HEAR CUT key T ms            something stopped it after ms
+//	  [RT] HEAR SILENT key T [speaker, text]   a line in a dialogue box has no recording
+//	tools/squirrel_listen.py compares them with what the game's sound really contained.
+if( ::Rokugan.rthear){
+
+local H = { now = null, len = 0 };		//	now = [key, start, SoundPlayable]; len = letters of the last line
+local finish = function( how){
+	if( !H.now) return;
+	local n = H.now;
+	H.now = null;
+	printf( "[RT] HEAR %s %S %d %d\n", how, n[0], skGetTime(), skGetTime( n[1]));
+};
+local playing = function(){
+	if( !H.now) return false;
+	if( H.now[2].isPlaying()) return true;
+	return skGetTime( H.now[1]) < 700;				//	(the player's thread needs a moment to start)
+};
+
+::Rokugan._rt_hear_voiceStop <- ::Rokugan.voiceStop;
+::Rokugan.voiceStop <- function(){
+	if( H.now) finish( playing() ? "CUT" : "END");
+	return this._rt_hear_voiceStop();
+};
+::Rokugan._rt_hear_voiceSay <- ::Rokugan.voiceSay;
+::Rokugan.voiceSay <- function( name, text, gain = 1.0){
+	local sp = this._rt_hear_voiceSay( name, text, gain);
+	H.len = length( text || "");
+	if( sp){
+		H.now = [this.voiceKey( name, text), skGetTime(), sp];
+		printf( "[RT] HEAR SAY %S %d %S\n", H.now[0], H.now[1], encodeJSON( [name || "", text]));
+	}else printf( "[RT] HEAR SILENT %S %d %S\n", this.voiceKey( name, text), skGetTime(), encodeJSON( [name || "", text || ""]));
+	return sp;
+};
+
+//	every "click to go on" in the game goes through here; short waits (the text being typed) stay as they are
+::RPGMain._rt_hear_waitClick <- ::RPGMain.waitClick;
+::RPGMain.waitClick <- function( time = 0x7fffffff, idlefunc = null){
+	if( time < 600000) return ::RPGMain._rt_hear_waitClick( time, idlefunc);
+	local t0 = skGetTime();
+	if( H.now){
+		while( playing() && skGetTime( t0) < 60000) sleep( 30);
+		finish( playing() ? "CUT" : "END");
+		sleep( 350);
+	}else sleep( Math.min( 5000, 700 + H.len * 28));
+	H.len = 0;
+	return 1;
+};
+printf( "[RT] HEAR on\n");
+
+//	The log reaches the squirrel only when its 4 KB buffer is full, and a listening run prints little: a blank filler line
+//	pushes it out (the squirrel's questions must not wait).
+newthread().start( @(){
+	local pad = "";
+	for( local i = 0; i < 128; i++) pad += "                                ";
+	while( true){ sleep( 2500); printf( "%s\n", pad); }
+});
+
+}

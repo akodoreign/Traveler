@@ -118,6 +118,8 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganSumai.sk");		//	the Ikoma Grand Sumai at Shiro Akodo (::Rokugan.miniGame( "sumai_bard" ..); needs RTMini)
 	runsk( srcdir .. "/RokuganNav.sk");		//	walking round things (the marker chaser's paths)
 	runsk( srcdir .. "/RokuganChase.sk");		//	the marker chaser (only with -rtchase: tools/markerchase.py)	//	the castles' clan games: ink, kitsuki, rings, yabusame (needs RTMini)		//	the Game of Masks at Kyuden Bayushi (needs RTMini, RokuganCloseup)
+	runsk( srcdir .. "/RokuganChaseKit.sk");	//	... what it buys, wears and uses
+	runsk( srcdir .. "/RokuganChaseCare.sk");	//	... and how it looks after its party: Yosai, hirelings, levels
 	runsk( srcdir .. "/RokuganUpdate.sk");		//	the title screen's Update / Verify (against GitHub)
 	runsk( srcdir .. "/RokuganBackdrop.sk");		//	painted panoramas behind the maps (bg type tex)
 	runsk( srcdir .. "/RokuganEnvironmentKit.sk");
@@ -127,6 +129,9 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganVoice.sk");		//	recorded dialogue (after RokuganCloseup: wraps showMessage; tools/pack_voices.py)
 	runsk( srcdir .. "/RokuganChatterData.sk");	//	battle and victory lines, spoken only (tools/chatter_lines.py)
 	runsk( srcdir .. "/RokuganChatter.sk");		//	(after RokuganSpells: wraps onPostCommand)
+	runsk( srcdir .. "/RokuganHear.sk");			//	listening test runs: lines play in full (only with -rthear; after RokuganChatter)
+	runsk( srcdir .. "/RokuganTutorialData.sk");	//	what Yosai says in the lesson at New Game
+	runsk( srcdir .. "/RokuganTutorial.sk");		//	the lesson itself (after everything it wraps: battle, marker, journal, foes, voice)
 	runsk( srcdir .. "/RokuganBot.sk");			//	test player for tools/playbot.py (only with -rtbot)
 	return true;
 }

@@ -109,6 +109,11 @@ try{
 	//	(user: "have it log the event") what it is about to use: the lines it says follow as MSG lines
 	log( "EVENT", "%s on %s at %.1f %.1f, trigger %d, model %s" % [name, st.mapid, e3.pos.x, e3.pos.z, trig,
 		"" .. (ev.data["mdlid"] || "-")]);
+	{																		//	a fight in it: a save state first
+		local js = "";
+		try{ js = encodeJSON( ev.page); }catch( ex){}
+		if( js.indexOf( "cmd_battle") >= 0) ::Rokugan.chaseSnap( "boss " .. name);
+	}
 	//	under -rtfast a villager's line prints and its event ends inside a frame: success = anything was said or asked
 	//	(::Rokugan.msgn counts messages and menus) or a scene is running
 	local said = @() ("msgn" in ::Rokugan) ? ::Rokugan.msgn : 0;
@@ -333,6 +338,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 			n, session, mp0, wx, wz, objText(), at ? "%.1f %.1f, %.0f m %s" % [at[0], at[1], Math.sqrt( dxm * dxm + dzm * dzm),
 			compass( dxm, dzm)] : "none shown on this map", turned ? "the camera is turned here - north is " ..
 			::Rokugan.compassScreen( 0.0, 1.0) .. " on the screen" : "north is up the screen, east is right"]);
+		log( "VIEWCOMPASS", "the player's compass: " .. ::Rokugan.chaseCompass.text);
 		for( local z = pz + 8; z >= pz - 8; z--){						//	(north - up the screen - on top)
 			local row = "";
 			for( local x = px - 12; x <= px + 12; x++){
@@ -515,6 +521,42 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	return w3 ? Math.sqrt( Math.pow( w3.x / 2.0 - x, 2) + Math.pow( w3.z / 2.0 - z, 2)) <= tol + 0.5 : false;
 };
 
+//	(user 2026-12-23: "squirrel has 2 tools to find the quest, the floating quest marker, the compass, the compass will also
+//	tell the squirrel if the quest is actually on that map or not") What the player's compass says here (RokuganCompass.cpState):
+//	green = on this map, purple = in a building here, red arm = the open road leads out that way, dimmed = no open road. The
+//	marker's own road ignores shut ways, the compass's doesn't: where they part, the squirrel goes by the compass and says so.
+::Rokugan.chaseCompass <- { mp = "", goal = "", t = 0, st = null, text = "", told = {} };
+::Rokugan.chaseReadCompass <- function( st, goal, at, road){
+	local C = this.chaseCompass, mp = st.mapid;
+	if( C.mp != mp || C.goal != goal[0] || skGetTime() - C.t > 1500){
+		local last = C.st ? C.st.dir : null, tx = "";
+		C.mp = mp; C.goal = goal[0]; C.t = skGetTime();
+		C.st = this.cpState( st, last);
+		local c = C.st, m = c.mode;
+		if( m == "here") tx = "green, the quest is on this map";
+		else if( m == "building") tx = c.hop ? "purple, the quest is in a building whose door is on this map (into " .. c.hop .. ")" : "purple, the quest is in this building, on this floor";
+		else if( m == "route") tx = "red arm " .. c.dir .. ", the quest is on another map: leave toward " .. c.hop;
+		else tx = "dimmed, no open way to the quest from here";
+		if( tx != C.text || last == null){ C.text = tx; log( "COMPASS", "%s: %s (goal %s)" % [mp, tx, goal[0]]); }
+	}
+	local c = C.st, key = mp .. ">" .. goal[0];
+	local tell = function( s){ if( !(key in C.told)){ C.told[key] <- true; log( "DISAGREE", "on %s, goal %s: %s" % [mp, goal[0], s]); } };
+	if( !c.goal || c.goal[0] != goal[0]){
+		tell( "the marker leads to %s, the compass to %s" % [goal[0], c.goal ? c.goal[0] : "nothing"]);
+		return [at, road];
+	}
+	if( goal[0] == mp) return [at, road];
+	if( c.mode == "none"){
+		if( at) tell( "the marker shows a way out, the compass says no way is open");
+		return [at, road];
+	}
+	local open = this.cpRoad( mp), ex = this.cpExit( st, goal[0], open);
+	if( !ex) return [at, road];
+	if( (goal[0] in road.first) && road.first[goal[0]] != ex[0][0] && at && (fabs( at[0] - ex[1]) > 3.0 || fabs( at[1] - ex[2]) > 3.0))
+		tell( "the marker leads toward %s, the open way (compass) is toward %s" % [road.first[goal[0]], ex[0][0]]);
+	return [[ex[1], ex[2]], open];
+};
+
 ::Rokugan.chaseRun <- function(){
 	local minutes = int( argv( "-rtchase", "60")) * 1.0, quest = int( argv( "-rtchasequest", "0"));
 	local t0 = skGetTime(), limit = minutes * 60000.0;
@@ -560,6 +602,7 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	::Rokugan.chaseSnap( "start");
 	local snapT = skGetTime();
 	local lastKey = "", keyT = skGetTime(), lastMap = "", lastObj = -1, inBattle = false, noGoalT = 0, tries = 0;
+	local battleT = skGetTime();
 	local lastPos = null, stuckLogged = 0, swept = {}, sweepsOn = {}, sweep = !length( qlist) && ::arguments.indexOf( "-rtchasenosweep") < 0;
 	local fails = 0, why = "", ended = false, bestD = 999999.0, detourSide = 1.0;
 	local screenT = skGetTime(), timeouts = 0;
@@ -585,17 +628,16 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 		local mp = st.mapid;
 		if( st["battle"] || mp.slice( 0, 2) == "M8"){
 			watch.since = skGetTime();
-			if( !inBattle){ inBattle = true; log( "BATTLE", "on %s" % [lastMap]); }
+			if( !inBattle){ inBattle = true; battleT = skGetTime(); log( "BATTLE", "on %s" % [lastMap]); }
 			continue;
 		}
 		if( inBattle){
 			inBattle = false; log( "BATTLE_END", "back on %s" % [mp]);
+			::Rokugan.chaseBossEnd();
+			::Rokugan.chaseFight( lastMap, skGetTime( battleT));				//	(how close it was: RokuganChaseCare)
 			//	(user: "hiruma got confused and is almost dead") the squirrels test roads, not survival: after each
 			//	fight the party is patched up - HP, MP, TP and ailments - so a run of fights can't end the run
-			foreach( p in ::rpgstat.members) if( p){
-				try{ p.HP = p.MAXHP; p.MP = p.MAXMP; p.TP = p.MAXTP; }catch( ex){}
-				try{ p.clearConditions(); }catch( ex){}
-			}
+			if( ::Rokugan.chaseReal) ::Rokugan.chaseMend( mp); else ::Rokugan.chasePatch();	//	(-rtchasereal: with what it bought)
 		}
 		if( st.mainevent){ watch.since = skGetTime(); continue; }
 		if( mp != lastMap){
@@ -650,6 +692,17 @@ local LETTERS = "abcdefghijklmnopqrstuvwxyz";
 				}
 			}else goal = ::Rokugan.mkGoal( mp, road);
 			at = goal ? ::Rokugan.mkPoint( st, goal, road) : null;
+			if( goal){ local cp_ = ::Rokugan.chaseReadCompass( st, goal, at, road); at = cp_[0]; road = cp_[1]; }
+			//	the party first: Yosai, a hireling, the next map's level (RokuganChaseCare; it may send her elsewhere)
+			if( goal){
+				local care = ::Rokugan.chaseCare( st, goal, road, goal[0] == mp ? null : (goal[0] in road.first ? road.first[goal[0]] : null));
+				if( care == "busy"){ screenT = skGetTime(); watch.since = skGetTime(); watch.best = {}; continue; }
+				if( care){
+					goal = care; road = ::Rokugan.cpRoad( mp); at = ::Rokugan.mkPoint( st, goal, road);
+					local ce = ::Rokugan.cpExit( st, goal[0], road);
+					if( ce) at = [ce[1], ce[2]];
+				}
+			}
 		}catch( ex){ log( "ERROR", "marker: " .. ex); }
 		if( !goal){
 			if( !noGoalT) noGoalT = skGetTime();

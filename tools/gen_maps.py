@@ -4761,6 +4761,7 @@ def spot(mdl):
     return script('::Rokugan.spotlight( "%s");' % mdl)
 
 
+# (the lesson with Togashi Yosai is asked for in front of these lines: tools/build_tutorial.py puts it into map.json)
 PROLOGUE = [
     narrate("Rokugan, the Emerald Empire. Eight travelers, eight roads. All eight are open to you now."),
     spot("EP200"), narrate("Hiruma Natsuko (Crab), a scout on the Kaiu Wall."),

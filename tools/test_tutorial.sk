@@ -1,0 +1,67 @@
+//	Plays Yosai's lesson as a pupil who does what he says (tools/test_tutorial.py). Runs inside the game (bot step evalf).
+::Rokugan.rtauto = false;
+local T = ::Rokugan.lesson, STEPS = ::Rokugan.TUTORIAL, DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "Defend",
+	support = "Support", won = "Attack" };
+local log( s){ printf( "[RT] TUT %s\n", s); }
+local ready = @() T.step >= 0 && T.step < length( STEPS) && T.begun && skGetTime( T.t0) > 2600;
+local _loop = ::RPGMain.uiLoop;
+::RPGMain.uiLoop <- function( funcmap){
+	if( !T.on) return _loop( funcmap);
+	local b = ::rpgstage ? ::rpgstage["battle"] : null;
+	if( b && b["cmdchr"] && !b["isauto"]){
+		if( "select" in funcmap && b.battleui.findChild( "cmdlist").visible == false) return b.enemies[0];
+		while( T.on && !(ready() && STEPS[T.step].till in DOES)) sleep( 60);
+		if( !T.on) return "cancel";
+		local want = DOES[STEPS[T.step].till];
+		if( want == "Void" && ::Rokugan.getBoost( b.cmdchr) > 0) want = "Attack";
+		foreach( c in b.cmdchr.getBattleCommandList()) if( c.lbl == want){ log( "picks " .. want); return c; }
+		log( "no command " .. want);
+		return "cancel";
+	}
+	if( ::rootview.findChild( "menu_main") && ("back" in funcmap)){
+		while( T.on && !(ready() && STEPS[T.step].till == "equipped")) sleep( 60);
+		local p = ::rpgstat.members[0], w = ::rpgstat.weapons.find( @( v) v && v.dataid == "W110");
+		sleep( 1500);
+		if( w){ p.setEquip( 0, w); log( "wears the new blade"); } else log( "no blade in the pack");
+		while( T.on && !(ready() && STEPS[T.step].till == "closed")) sleep( 60);
+		sleep( 1500);
+		return funcmap.back( {});
+	}
+	return _loop( funcmap);
+};
+newthread().start( @(){									//	one picture of every step
+	local seen = -1;
+	while( !T.on) sleep( 50);
+	while( T.on){
+		if( ready() && T.step != seen){
+			seen = T.step;
+			log( "step %d %S glow %S at %S" % [seen, STEPS[seen].till, STEPS[seen].glow, T.ringat ? encodeJSON( T.ringat.map( @( v) int( v))) : "-"]);
+			try{ ::Rokugan.rtshot( "tmp/rt_shot/bot_tutorial_%02d.raw" % seen); }catch( ex){ printexception( ex); }
+		}
+		sleep( 60);
+	}
+});
+newthread().start( @(){									//	the pupil on the road
+	while( !T.on) sleep( 50);
+	local acted = -1;
+	while( T.on){
+		if( ready() && T.step != acted && !(::rpgstage && (::rpgstage.mainevent || ::rpgstage["battle"]))){
+			acted = T.step;
+			switch( STEPS[acted].till){
+			case "moved": ::Rokugan.botSet( "right", true); sleep( 900); ::Rokugan.botSet( "right", false); break;
+			case "talked": ::Rokugan.botSteps( ["talkto,57,25"]); break;
+			case "hired": ::Rokugan.botSteps( ["talkto,43,24"]); break;
+			case "menu": newthread().start( @(){ ::RPGMain.showUI( { key = "menu_main", bluron = true }); }); break;
+			case "map2": ::Rokugan.botGoto( 1.0, 30.0, 30000.0); break;
+			case "battle": ::Rokugan.botGoto( 144.5, 20.5, 30000.0); break;
+			}
+		}
+		sleep( 60);
+	}
+	sleep( 4000);
+	local st = ::rpgstage, bag = 0;
+	foreach( w in ::rpgstat.weapons) if( w && w.dataid == "W110") bag++;
+	log( "after: map %S, done %S, G331 %S, hireling %S, blade in bag %d, zeni %S, save menu %S" % [st ? st.mapid : "-", "" .. T.done,
+		"" .. ::rpgvar["G331"], "" .. ::rpgvar["G293"], bag, "" .. ::rpgstat.money, "" .. ::rpgstat.settingmap["menu_save"]]);
+	try{ ::Rokugan.rtshot( "tmp/rt_shot/bot_tutorial_after.raw"); }catch( ex){}
+});

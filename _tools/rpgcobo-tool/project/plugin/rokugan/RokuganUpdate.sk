@@ -287,9 +287,14 @@ local GAME = "_tools/rpgcobo-tool/";
 	local ok = 0, bad = [];
 	local active = GAME .. "project/rtpacks/active.json";
 	local hasActive = need.indexOf( active) >= 0;
+	local mb = 0.0, done = 0.0;							//	(MB as floats: a full repair is over 2 GB)
+	foreach( p in need) if( p != active) mb += remote.files[p][1] / 1048576.0;
 	foreach( i, p in need){
 		if( p == active) continue;	// Activate only after every other download succeeds.
-		this.updShow( "Downloading %d / %d: %S" % (i + 1, length( need), p.substring( p.lastIndexOf( "/") + 1)));
+		//	One big file holds the window still for a while, so say how far it is and that it isn't stuck.
+		this.updShow( "Updating: %d%% (%d of %d MB). Please leave this window open, even if it pauses."
+			% (int( done * 100.0 / Math.max( mb, 0.01)), int( done), int( mb + 0.5)));
+		done += remote.files[p][1] / 1048576.0;
 		try{
 			local e = remote.files[p], bb = this.updReusePack( p, e);
 			if( !bb) bb = this.updGet( p);
