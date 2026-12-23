@@ -6,7 +6,9 @@ note_<lane>   (note_k_, mark_k_: the kabuki rehearsal's colours) the arrows that
 mark_<lane>   the marks they have to meet: an open gold ring with the arrow's outline
 glow, ring    the light behind a hit and the circle that opens from it (white, tinted by the script)
 petal_0..7    a cherry petal, turned an eighth further each time
-lane, beam    the silk behind one lane, and the soft light from above on the dancer
+thread, trail, veil   what an arrow rides on (a thin line of light), the light it leaves behind, and a breath of shade
+              under the marks (user 2026-12-23: "the new colored bars really cover up the stages"; the silk lanes are gone)
+beam          the soft light from above on the dancer
 RokuganDance.sk draws them; without a picture it falls back to its old blocks.
 """
 import sys
@@ -130,11 +132,16 @@ def simple():
     white = np.full((256, 256, 3), 255.)
     yield "glow", rgba(white, np.clip(1 - r, 0, 1) ** 2.2)
     yield "ring", rgba(white, np.exp(-((r - .82) / .045) ** 2) * (r < 1))
-    y, x = np.mgrid[0:720:2, 0:96]
-    u = (x - 47.5) / 48
-    a = .62 * (1 - np.abs(u) ** 6) * np.clip(y / 40., 0, 1) * (1 - .55 * y / 720.)
-    thread = 1 + .05 * np.sin(x * 2.1) + .04 * np.sin(y * .9 + x * .4)
-    yield "lane", rgba(np.full((360, 96, 3), 235.) * thread[..., None], a)
+    y, x = np.mgrid[0:360, 0:32]
+    u, t = np.abs(x - 15.5) / 16., y / 359.
+    a = (.95 * np.exp(-(u / .075) ** 2) + .20 * np.exp(-(u / .42) ** 2)) * np.clip(t * 14, 0, 1) * (1 - t) ** .8
+    yield "thread", rgba(np.full((360, 32, 3), 255.), a)
+    y, x = np.mgrid[0:192, 0:96]
+    u, t = np.abs(x - 47.5) / 48., y / 191.
+    a = .85 * np.exp(-(u / (.62 * (1 - t) + .06)) ** 2) * (1 - t) ** 1.7
+    yield "trail", rgba(np.full((192, 96, 3), 255.), a)
+    x, y = disc(256)
+    yield "veil", rgba(np.zeros((256, 256, 3)), .5 * np.clip(1 - np.hypot(x, y), 0, 1) ** 1.2)
     y, x = np.mgrid[0:360, 0:256]
     t = y / 359.
     w = .16 + .62 * t
@@ -164,7 +171,8 @@ def main():
             sheet.paste(made["petal_%d" % k], (10 + k * 70, 300), made["petal_%d" % k])
         for i, k in enumerate(("glow", "ring")):
             sheet.paste(made[k], (580 + i * 180, 10), made[k])
-        sheet.paste(made["lane"], (960, 10), made["lane"])
+        sheet.paste(made["thread"], (980, 10), made["thread"])
+        sheet.paste(made["trail"], (950, 200), made["trail"])
         sheet.paste(made["beam"].resize((110, 360)), (1064, 10), made["beam"].resize((110, 360)))
         sheet.save(sys.argv[sys.argv.index("--sheet") + 1], quality=90)
 

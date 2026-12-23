@@ -349,6 +349,19 @@ local vovolconf = {
 	}
 };
 
+local duckconf = {
+	lbl = "$T.sound_duck"
+	desc = "$T.sound_duck_desc"
+	pid = "sound.duck"
+	type = "slider"
+	range = (0, 100)
+	get = @() ("duck" in ::clientconf.sound) ? ::clientconf.sound.duck : 35		//	(RokuganVoice.sk)
+
+	set = @( val){
+		::clientconf.sound.duck <- val;
+	}
+};
+
 local langconf = {
 	lbl = "$T.game_lang"
 	desc = "$T.game_lang_desc"
@@ -601,7 +614,8 @@ RPGSystem.ui ..
 	order = 120
 
 	configtabs = [
-		{ lbl="$T.config_game", list=[ cmdconf, battlespdconf, btnhelpconf, padiconconf, bgmvolconf, sevolconf, vovolconf, langconf], }
+		{ lbl="$T.config_game", list=[ cmdconf, battlespdconf, btnhelpconf, padiconconf, langconf], }
+		{ lbl="$T.config_sound", list=[ bgmvolconf, vovolconf, duckconf, sevolconf], }
 		{ lbl="$T.config_video", list=[ fullconf, winresoconf, scresoconf, quaconf, headwearconf, ], }
 	];
 
@@ -612,6 +626,7 @@ RPGSystem.ui ..
 	}
 
 	function uifunc( prms){
+		foreach( k, v in { vovol = 90, duck = 35 }) if( !(k in ::clientconf.sound)) ::clientconf.sound[k] <- v;	//	(settings saved before these existed)
 		local tabs = configtabs, tn = length( tabs);
 		local tabptr = ptr( 0);		//	アイテム、武器、防具、キーアイテム。
 		local changed = false;

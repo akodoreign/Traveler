@@ -114,7 +114,7 @@ local grantKabukiCostume = function( run){
 class RTKabuki extends ::RTMini
 {
 	hard = false; chart = null; notes = null; next = 0; songMs = 0.0; started = false; waitMs = 0.0; bgm = null;
-	oldBgm = null; speed = 0.4; perfWin = 80.0; goodWin = 150.0; recY = 96.0; laneX = null; LW = 72.0; recs = null;
+	oldBgm = null; speed = 0.4; perfWin = 80.0; goodWin = 150.0; recY = 96.0; laneX = null; LW = 60.0; threads = null; recs = null;
 	flash = null; ljudge = null; lcombo = null; lcall = null; lreact = null; combo = 0; best = 0; nPerf = 0; nGood = 0;
 	nMiss = 0; missRun = 0; lastMove = 0.0; lastMiss = -9999.0; grade = 0; scores = null; resumeState = null;
 	endT = 0.0; meter = null; lmeter = null; act = 1; stopped = false; stageScore = false;
@@ -132,15 +132,20 @@ class RTKabuki extends ::RTMini
 		notes = []; flash = []; recs = []; laneX = []; lreact = []; scores = [0, 0, 0];
 		chart = ::Rokugan.DANCE_CHARTS[kind];
 		foreach( p in chart.notes) notes.append( { t = p[0] + 0.0, lane = p[1], done = false, views = null });
-		local total = 4 * LW + 3 * 10.0, x0 = W - total - 56.0;
-		rect( x0 - 14, 0, total + 28, H, 0x120a0888);
-		rect( x0 - 14, 0, 2, H, 0xd9692a88);
-		rect( x0 + total + 12, 0, 2, H, 0xd9692a88);
+		local total = 4 * LW + 3 * 8.0, x0 = W - total - 28.0;
+		local veil = ::SKImageView( ::Rokugan.danceArt( "veil"));	//	(threads of light, as in RokuganDance.sk)
+		veil.enabled = false; veil.setRect( x0 - 90, recY - 150, total + 180, 330);
+		root.addChild( veil); views.append( veil);
+		veil = ::SKImageView( ::Rokugan.danceArt( "veil"));
+		veil.enabled = false; veil.setRect( x0 - 270, recY - 90, 300, 190);
+		root.addChild( veil); views.append( veil);
+		threads = [];
 		for( local k = 0; k < 4; k++){
-			local x = x0 + k * (LW + 10.0);
+			local x = x0 + k * (LW + 8.0);
 			laneX.append( x);
-			local silk = ::SKImageView( ::Rokugan.danceArt( "lane")), v = ::SKImageView( kabukiArt( "mark", k));
-			silk.enabled = false; silk.setRect( x - 2, 0, LW + 4, H); silk.setColor( (LANE_COL[k] & 0xffffff00) | 150);
+			local silk = ::SKImageView( ::Rokugan.danceArt( "thread")), v = ::SKImageView( kabukiArt( "mark", k));
+			silk.enabled = false; silk.setRect( x + LW * 0.5 - 12, recY, 24, H - recY); silk.setColor( (LANE_COL[k] & 0xffffff00) | 150);
+			threads.append( silk);
 			v.enabled = false; v.setRect( x, recY - LW * 0.5, LW, LW);
 			foreach( q in [silk, v]){ root.addChild( q); views.append( q); }
 			recs.append( v);
@@ -148,8 +153,8 @@ class RTKabuki extends ::RTMini
 			l.setText( MOVE_LABEL[k]);
 			flash.append( 0.0);
 		}
-		ljudge = label( x0 - 14, recY + 70, total + 28, 40, 30, 0xf4e2b0ff, 1);
-		lcombo = label( x0 - 14, recY + 108, total + 28, 30, 22, 0xd9c9a0ff, 1);
+		ljudge = label( x0 - 260, recY - 30, 236, 40, 30, 0xf4e2b0ff, 2);
+		lcombo = label( x0 - 260, recY + 8, 236, 30, 22, 0xfff4d8ff, 2);
 		lcall = label( 0, 262, x0 - 20, 60, 44, 0xffe08aff, 1);			//	(below the judges and the meter)		//	the audience's call, over the stage
 		foreach( i, nm in JUDGES){								//	the judges: bust, name, their live reaction
 			local x = 24.0 + i * 128.0, y = 16.0;
@@ -287,17 +292,18 @@ class RTKabuki extends ::RTMini
 			if( y > H + 40) break;
 			if( n.done) continue;
 			if( !n.views){
-				local v = ::SKImageView( kabukiArt( "note", n.lane));
-				v.enabled = false;
-				root.addChild( v);
-				n.views = [v];
+				n.views = [::SKImageView( ::Rokugan.danceArt( "trail")), ::SKImageView( kabukiArt( "note", n.lane))];
+				foreach( v in n.views){ v.enabled = false; root.addChild( v); }
+				n.views[0].setColor( (((LANE_COL[n.lane] >> 1) & 0x7f7f7f00) + 0x7f7f7f00) | 235);
 			}
-			n.views[0].setRect( laneX[n.lane] - 3, y - 7, LW + 6, LW + 6);
+			n.views[0].setRect( laneX[n.lane] + 4, y + LW * 0.42, LW - 8, LW * 1.7);
+			n.views[1].setRect( laneX[n.lane] - 3, y - 1, LW + 6, LW + 6);
 		}
 		while( next < length( notes) && notes[next].done) next++;
 		foreach( k, v in recs){											//	the marks swell when a step lands
 			local z = LW * (1.0 + 0.18 * flash[k] / 160.0), cx = laneX[k] + LW * 0.5;
 			v.setRect( cx - z * 0.5, recY - z * 0.5, z, z);
+			threads[k].setColor( (LANE_COL[k] & 0xffffff00) | int( 195.0 + 60.0 * Math.clamp( flash[k] / 160.0, 0.0, 1.0)));
 		}
 		local tot = nPerf + nGood + nMiss;
 		local acc = tot ? (nPerf * 2.0 + nGood) / (2.0 * tot) : 1.0;

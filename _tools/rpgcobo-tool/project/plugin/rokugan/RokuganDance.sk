@@ -296,7 +296,7 @@ class RTDance extends ::RTMini
 {
 	hard = false; practice = false; chart = null; notes = null; next = 0; songMs = -1000.0; started = false;
 	waitMs = 0.0; bgm = null; oldBgm = null; speed = 0.4; perfWin = 80.0; goodWin = 150.0; recY = 96.0;
-	laneX = null; LW = 72.0; recs = null; flash = null; ljudge = null; lcombo = null; lmeter = null; meter = null;
+	laneX = null; LW = 60.0; threads = null; recs = null; flash = null; ljudge = null; lcombo = null; lmeter = null; meter = null;
 	busts = null; lreact = null; combo = 0; best = 0; nPerf = 0; nGood = 0; nMiss = 0; missRun = 0;
 	lastMove = 0.0; lastMiss = -9999.0; grade = 0; scores = null; resumeState = null; endT = 0.0; pending = null;
 	aiT = 0.0;
@@ -315,26 +315,27 @@ class RTDance extends ::RTMini
 		notes = []; flash = []; recs = []; busts = []; lreact = []; laneX = []; scores = [0, 0, 0]; pending = [];
 		chart = ::Rokugan.DANCE_CHARTS[hard ? "hard" : "easy"];		//	(RokuganDanceChart_easy / _hard.sk)
 		foreach( p in chart.notes) notes.append( { t = p[0] + 0.0, lane = p[1], done = false, views = null });
-		//	the lanes: a dark strip on the right, four receptors at the top
-		local total = 4 * LW + 3 * 10.0, x0 = W - total - 56.0;
+		//	the lanes: four thin threads of light by the right edge, nothing over the stage (user 2026-12-23: "the new
+		//	colored bars really cover up the stages"); only the marks at the top stand on a breath of shade
+		local total = 4 * LW + 3 * 8.0, x0 = W - total - 28.0;
 		petals = []; rings = []; glows = []; pops = [0.0, 0.0, 0.0, 0.0]; cards = [0.0, 0.0, 0.0];
 		beam = pic( "beam", 0, 0, 10, 10, 0xffeccc00);
 		air = SKView();												//	(blossoms and bursts: behind the lanes)
 		air.enabled = false; air.bnd.set( 0, 0, W, H);
 		root.addChild( air); views.append( air);
-		rect( x0 - 18, 0, total + 36, H, 0x140c1cb0);
-		rect( x0 - 18, 0, 3, H, 0xf0c66ce0);
-		rect( x0 + total + 15, 0, 3, H, 0xf0c66ce0);
+		pic( "veil", x0 - 90, recY - 150, total + 180, 300, 0xffffffff);
+		pic( "veil", x0 - 270, recY - 90, 300, 190, 0xffffffff);			//	(behind "Perfect" and the count)
+		threads = [];
 		for( local k = 0; k < 4; k++){
-			local x = x0 + k * (LW + 10.0);
+			local x = x0 + k * (LW + 8.0);
 			laneX.append( x);
-			pic( "lane", x - 2, 0, LW + 4, H, alphaOf( LANE_COL[k], 150));
+			threads.append( pic( "thread", x + LW * 0.5 - 12, recY, 24, H - recY, alphaOf( LANE_COL[k], 150)));
 			glows.append( pic( "glow", x, recY - 40, 10, 10, LANE_COL[k] & 0xffffff00));
 			recs.append( pic( "mark_" .. LANE_NAMES[k], x, recY - 36, LW, LW));
 			flash.append( 0.0);
 		}
-		ljudge = label( x0 - 14, recY + 70, total + 28, 40, 30, 0xf4e2b0ff, 1);
-		lcombo = label( x0 - 14, recY + 108, total + 28, 30, 22, 0xd9c9a0ff, 1);
+		ljudge = label( x0 - 260, recY - 30, 236, 40, 30, 0xf4e2b0ff, 2);			//	(beside the marks: the arrows never cross it)
+		lcombo = label( x0 - 260, recY + 8, 236, 30, 22, 0xfff4d8ff, 2);
 		//	the judges, top left: bust, name, their live reaction; and a grace meter under them
 		foreach( i, j in JUDGES){
 			local x = 24.0 + i * 128.0, y = 16.0;
@@ -441,6 +442,7 @@ class RTDance extends ::RTMini
 			v.setRect( cx - z * 0.5, recY - z * 0.5, z, z);
 			glows[k].setRect( cx - g, recY - g, 2 * g, 2 * g);
 			glows[k].setColor( alphaOf( LANE_COL[k], 30.0 * beat + 210.0 * f));
+			threads[k].setColor( alphaOf( LANE_COL[k], 185.0 + 30.0 * beat + 40.0 * f));	//	(its thread lights up)
 		}
 		foreach( c in cards) if( typeof( c) == SS_TABLE){
 			c.t = Math.max( 0.0, c.t - dt / 900.0);
@@ -556,12 +558,17 @@ class RTDance extends ::RTMini
 			if( y > H + 40) break;
 			if( n.done) continue;
 			if( !n.views){
-				local v = ::SKImageView( danceArt( "note_" .. LANE_NAMES[n.lane]));
-				v.enabled = false;
-				root.addChild( v);
-				n.views = [v];
+				n.views = [];
+				foreach( a in ["trail", "note_" .. LANE_NAMES[n.lane]]){	//	(the light it leaves behind, and the disc)
+					local v = ::SKImageView( danceArt( a));
+					v.enabled = false;
+					root.addChild( v);
+					n.views.append( v);
+				}
+				n.views[0].setColor( (((LANE_COL[n.lane] >> 1) & 0x7f7f7f00) + 0x7f7f7f00) | 235);	//	(half way to white)
 			}
-			n.views[0].setRect( laneX[n.lane] - 3, y - 7, LW + 6, LW + 6);
+			n.views[0].setRect( laneX[n.lane] + 4, y + LW * 0.42, LW - 8, LW * 1.7);
+			n.views[1].setRect( laneX[n.lane] - 3, y - 1, LW + 6, LW + 6);
 		}
 		while( next < length( notes) && notes[next].done) next++;
 		local tot = nPerf + nGood + nMiss;

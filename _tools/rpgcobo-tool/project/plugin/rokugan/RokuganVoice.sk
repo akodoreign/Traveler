@@ -56,6 +56,30 @@ local plain = function( n){
 	if( sp) sp.stop();
 };
 
+//	The music steps back while somebody speaks (user 2026-12-23: "the voices get drowned out by the music"; measured: the
+//	music was 4 dB over the voices, battle music 10). Options > Sound > Music While Speaking (clientconf.sound.duck): how
+//	much of the music is left, in percent. It comes back 0.7 s after the last word, so it doesn't pump between two lines.
+local dip = { n = 0, level = 1.0 };
+local slide = function( me, to, ms){
+	local from = dip.level;
+	for( local i = 1; i <= 6; i++){
+		if( dip.n != me) return false;
+		dip.level = from + (to - from) * i / 6.0;
+		::soundmanager.setBGMVolume( ::clientconf.sound.bgmvol * 0.008 * dip.level);
+		sleep( int( ms / 6));
+	}
+	return dip.n == me;
+};
+local stepBack = function( sp){
+	local me = ++dip.n, low = ("duck" in ::clientconf.sound) ? ::clientconf.sound.duck : 35;
+	if( !slide( me, Math.min( 1.0, low * 0.01), 180)) return;
+	local t0 = skGetTime();
+	while( dip.n == me && !sp.isPlaying() && skGetTime( t0) < 1200) sleep( 50);			//	(it may still be loading)
+	while( dip.n == me && ::Rokugan.voiceNow == sp && sp.isPlaying() && skGetTime( t0) < 90000) sleep( 80);
+	sleep( 700);
+	if( dip.n == me) slide( me, 1.0, 600);
+};
+
 //	Plays the recording of this line. Returns its SoundPlayable, or null when there is none.
 ::Rokugan.voiceSay <- function( name, text, gain = 1.0){
 	this.voiceStop();
@@ -69,12 +93,13 @@ local plain = function( n){
 	sp.memcache = 0;
 	sp.mixer = ::soundmanager.drymixer;
 	//	SoundPlayable multiplies by the effects volume: take that out, so the two sliders are separate
-	sp.gain = gain * vol * 0.013 / Math.max( 0.01, ::soundmanager.sevol);
+	sp.gain = gain * vol * 0.016 / Math.max( 0.01, ::soundmanager.sevol);
 	this.voiceNow = sp;
 	try{
 		if( sp.needthread()) newthread().start( sp.play, sp);
 		else sp.play();
 	}catch( ex){ printf( "[RT] voice %S: %S\n", k, string( ex)); return null; }
+	newthread().start( @() stepBack( sp));
 	printf( "[RT] voice %S %S\n", k, plain( name));
 	return sp;
 };
