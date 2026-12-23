@@ -37,7 +37,7 @@ function loadPlugin( args, opt){
 			local kv = part.split( " ");
 			if( !length( kv) || kv[0] == "") continue;
 			::arguments.append( "-rt" .. kv[0]);
-			if( length( kv) > 1) ::arguments.append( kv[1]);
+			for( local k = 1; k < length( kv); k++) ::arguments.append( kv[k]);
 		}
 	}
 	runsk( srcdir .. "/RokuganUtil.sk");		//	array / string helpers the engine lacks (first, rest, front, concat)

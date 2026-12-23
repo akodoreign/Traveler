@@ -105,6 +105,9 @@ PARTY = {"M102": (2, ""), "M130": (5, ""), "M131": (6, ""), "M132": (7, ""),
          "M289": (30, "lead P104;party P131"), "M292": (32, "lead P104;party P131")}
 
 
+SHOT_MS = 0
+
+
 def fight(mid, gid, lv, party, rtvar="", tag=""):
     engine_lock.wait_free()                                              # (single-instance engine: never kill one this script did not start)
     os.makedirs(os.path.join(HERE, "..", "_art", "preview"), exist_ok=True)          # (sparse checkouts omit _art/)
@@ -115,6 +118,8 @@ def fight(mid, gid, lv, party, rtvar="", tag=""):
         args += ["-rtvar", rtvar]
     if party:
         args += ["-rt", party if ";" in party or party.startswith(("lead", "party", "equip", "job")) else "party " + party]
+        if SHOT_MS:                                                      # a picture of the fight: tmp/rt_shot/bal_<map>_<group>.raw
+            args[-1] += ";shot tmp/rt_shot/bal_%s_%d.raw %d" % (mid, gid, SHOT_MS)
     with open(log, "w") as lf:
         p = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT)
     tb.wait_end(p, log, 300 if FAST else 1800)
@@ -152,7 +157,7 @@ def append_csv(path, fields):
 
 
 def main():
-    global FAST, CSV
+    global FAST, CSV, SHOT_MS
     ap = argparse.ArgumentParser(description="Sim the random encounters.")
     ap.add_argument("maps", nargs="*", help="map keys: M140, M251:phx, M333:solo")
     ap.add_argument("--build", choices=("min", "typical"), default="min")
@@ -165,9 +170,10 @@ def main():
     ap.add_argument("--resume", action="store_true", help="skip the fights --csv already holds")
     ap.add_argument("--sample", type=int, default=1, help="only every Nth planned fight (after --kind)")
     ap.add_argument("--offset", type=int, default=0, help="which one --sample starts at")
+    ap.add_argument("--shot", type=int, default=0, help="photograph every fight after this many ms")
     ap.add_argument("--groups", default="", help="only these groups: M212:10,M299:1")
     opt = ap.parse_intermixed_args()
-    FAST, CSV = opt.fast, opt.csv
+    FAST, CSV, SHOT_MS = opt.fast, opt.csv, opt.shot
 
     def spec(c):
         return ec.spec(c, opt.build) if opt.no_jobs else ec.jobs_spec(ec.spec(c, opt.build), c["level"])
