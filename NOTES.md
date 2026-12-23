@@ -5805,3 +5805,10 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - The models live in E:/AI/voices (outside the repo); the scripts are kept in `tools/voice_recorder/`: `export.py` (map.json -> lines2.json; mind the checkout it reads), `vox_lines.py` (-> vox_lines.jsonl), `rec.sh` = `synth_vox.py` (records what is missing in scratch/voice/out_vox, waits while the game is open), `qc_vox.py [--del]`, `takes.py` (eight takes of the stubborn ones), then `tools/pack_voices.py E:/TravelerStage/scratch/voice`.
 - `vox_batch.py` reads 32 lines in one pass: about 13 times faster than real time, so all of it takes 50 minutes instead of 10 hours.
 - The Ogg writer in that Python crashes without a message on a long clip written in one go: write it in small pieces.
+
+## Cave entrances (2026-12-23)
+- `tools/cave_mouths.py [--check] [--noworlds]`: 86 ways in and out of caves, mines and tunnels on 65 maps. `plan()` holds one line per map: `mouth` (rock with a deep dark throat, `lit=` when daylight comes in), `south` (the way out toward the camera, with light over the floor), `cut` / `press` / `without` (older mouths, vaults and props in the way), `door` (trigger into the opening), `land` (where you arrive).
+- Three shapes sculpted by `tools/blender/cave_mouths.py` (crag, frame, jamb) wear the stone of 32 places (SKINS). Where a throat runs through a map's ground, the ground is saved again without that piece (`mNNN_cm_ground`); the new names are needed because packed files win.
+- `tools/_cave_mouths.json` keeps what each map had before, so the tool can run again or be undone for a map (take its line out). `tools/_cave_walls.json` holds the cells under the rock: `gen_maps.make()` walls them in and takes old trees out of the openings (stock trees are not drawn any more, but still solid).
+- The quest marker has its own list of exits (RokuganMarkerData.sk): moving a trigger in map.json is not enough. The tool moves both.
+- Run it again after gen_maps, gen_render or anything that rewrites index.json. Side views need the bot, not only pictures: an unseen tree blocked one new opening.

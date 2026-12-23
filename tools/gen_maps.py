@@ -22542,6 +22542,9 @@ def marker_pass(mp):
     ):
         if mid not in mp:
             continue
+        rows_ = [row for row in exits.get(mid, []) if row[0] == before[0]]
+        if rows_ and all(row[:5] != before for row in rows_):                # (tools/cave_mouths.py moved the way into its new opening)
+            continue
         matches = [row for row in exits.get(mid, []) if row[:5] == before]
         if len(matches) != 1:
             raise ValueError(f"{mid} Gusai marker changed")
@@ -28730,6 +28733,21 @@ def carve_environment_cave(m):
 
 
 DEBUG_MAPS = {"M090", "M091", "M092", "M094"}                             # probes and catalogs: build by name only
+
+
+_CW = os.path.join(HERE, "_cave_walls.json")                               # cells under the rock of tools/cave_mouths.py,
+_make_open = make                                                          # and ("M337 open") the ways through the openings
+
+
+def make(i):
+    r = _make_open(i)
+    if os.path.exists(_CW):
+        cw, m = json.load(open(_CW, encoding="utf-8")), r[0]
+        known = set(map(tuple, m.walls))
+        m.walls.extend(tuple(q) for q in cw.get(i, []) if tuple(q) not in known)
+        way = set(map(tuple, cw.get(i + " open", [])))                     # (an old tree there is not drawn, but solid)
+        m.objs[:] = [o for o in m.objs if o.get("fbtype") != 20 or o["fbparam"] > 3 or (o["x"], o["z"]) not in way]
+    return r
 
 
 def register_all():
