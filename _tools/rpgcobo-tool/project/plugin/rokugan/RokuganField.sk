@@ -6,6 +6,7 @@
 //	Used by tools/gen_maps.py for the Crab Ch1 cart escort (S02 -> S03).
 //
 import BlockFlagID;
+import GamepadButtonCode;
 
 local v_0 = Vector3D();
 
@@ -224,6 +225,60 @@ class RTFollowAction extends EventMoveAction
 	cls = RTFollowAction
 	props = []
 }
+
+//	Who answers when the player presses Talk (user 2026-12-23: "it tries to talk to its hireling, never buys anything"):
+//	a hireling or escort walks right at the player's side and caught the Talk meant for the merchant. A follower answers
+//	only when nobody else is in reach, and does not stand between the player and that somebody. (The engine's own
+//	RPGStage.updateSearchTarget with the followers held back.)
+local rtFollower = function( ev){
+	return !!ev && ((ev["data"] && ev.data["moveaction"] == "rt_follow") || (ev["page"] && ev.page["moveaction"] == "rt_follow"));
+};
+//	Only followers between the two? Looked at from both ends (a ray stops at the first thing it meets).
+local pastMates = function( world, a, b, mates){
+	local ar = a.gbnd, br = b.gbnd, day = ar.s * 0.8 / 3, dby = br.s * 0.8 / 3;
+	local ap = Vector3D( ar.x, ar.y + ar.s * 0.4, ar.z), bp = Vector3D( br.x, br.y + br.s * 0.4, br.z);
+	local free = function( from, to){
+		local r = world.rayTest( 1, from, to, -1, 0xF00, b3Result( 8));
+		return !r.len() || r.bodyb == a.b3body || r.bodyb == b.b3body || !!mates.find( @( v) r.bodyb == v.b3body);
+	};
+	for( local l = 0; l < 4; l++){
+		if( free( ap, bp) && free( bp, ap)) return true;
+		ap.y -= day; bp.y -= dby;
+	}
+	return false;
+};
+::RPGStage._rt_follow_reach <- ::RPGStage.reachTest;
+::RPGStage.updateSearchTarget <- function(){
+	local found = null, mate = null, dists = [0.4, 1.4], ppos = player3d.pos;
+	local shps = [b3Shape.createCylinder( 0.8, 0.75, 0.8), b3Shape.createCylinder( 1.25, 1.0, 1.25)];
+	local pvec = Vector3D( 0, 0.75, 1).rotate( player3d.dir, 0.0, 0.0);
+	for( local l = 0; l < 2 && !found; l++){						//	0: touch pages, 1: talk pages (1.4 m)
+		local pos = Vector3D( pvec).scale( dists[l]).add( player3d.pos);
+		local refs = b3world.contactTest( 0, shps[l], pos, -1, 0x400 | 0x100).getReferences();	//	G_EVENT | G_CHARA
+		refs.sort( @( v) v.gbnd.getFrontMostDistance( ppos));
+		local mates = refs.filter( @( v) rtFollower( v["event"]));
+		foreach( ev3d in refs){
+			local ev = ev3d["event"];
+			if( !ev || !ev.page || ev.page["trigger"] != 1 + l || !ev.eventTriggerable()) continue;
+			if( rtFollower( ev)){
+				if( !mate && this._rt_follow_reach( player3d, ev3d)) mate = ev3d;
+				continue;
+			}
+			if( this._rt_follow_reach( player3d, ev3d) || (length( mates) && pastMates( b3world, player3d, ev3d, mates))){ found = ev3d; break; }
+		}
+	}
+	local newdst = found || mate;
+	if( newdst != searchdst){
+		searchdst = newdst;
+		searchpop.setTarget( newdst);
+		if( newdst) searchpop.setValue( "lbl", RichText( `[+4]${buttonicon( BTN_A)}[+0]  ${newdst.getSearchButtonLabel()}`));
+	}
+	local b = !!searchdst && !mainevent;
+	if( !searchpop.isFuncRunning( "actionfunc") && b != searchshown){
+		searchpop.action( b ? "show" : "hide");
+		searchshown = b;
+	}
+};
 
 //	Playtest helper: rpgcobo.exe -testplay -map M102 "[x,y,z,d]" -rtvar G010,G011,G061=0 sets those globals (true, or n)
 //	before the first stage launches (jump straight into a mid-chapter state).

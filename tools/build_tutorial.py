@@ -59,7 +59,7 @@ def script(code):
 def person(n, mdl, x, z, face, cmds, reqs0=None, **kw):
     e = {"col": 0, "flags": 1, "mdlid": mdl, "name": "*custom-%d" % n, "page": [{
         "ani": {"id": "stand"}, "cmdblock": cmds, "memo": "", "moveaction": "stop", "movespd": 4, "pararun": False,
-        "reqs": None, "standani": None, "trigger": 0}], "pos": [x, 4, z, face], "role": "custom", "spawndist": 5}
+        "reqs": None, "standani": None, "trigger": 2}], "pos": [x, 4, z, face], "role": "custom", "spawndist": 5}
     if reqs0:
         e["reqs0"] = reqs0
     e.update(kw)

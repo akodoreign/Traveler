@@ -155,8 +155,6 @@ local dummy = function(){
 local watch = function( st, step){
 	local p = st["player3d"], b = st["battle"], menu = inMenu();
 	if( p && !b){
-		//	Yosai trots right behind the pupil: he must not catch the words meant for the farmer
-		foreach( k, e in st.events) if( e && e["page"] && (e.page["moveaction"] == "rt_follow" || (e.data && e.data["moveaction"] == "rt_follow")) && e.page["trigger"] != 0) e.page.trigger = 0;
 		if( !T.spot0) T.spot0 = [st.mapid, p.pos.x, p.pos.z];
 		if( T.spot0[0] == st.mapid && step.till == "moved" && T.begun){
 			local dx = p.pos.x - T.spot0[1], dz = p.pos.z - T.spot0[2];
