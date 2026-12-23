@@ -1,0 +1,118 @@
+# cast.py -> cast.json : {"voices": {id: description}, "map": {speaker: voice id}}. Original designed voices only.
+import json,re,zlib,collections,os
+os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
+V={
+"narrator":"An elderly Japanese man of about seventy-five telling an old story beside a hearth. Deep, warm, slightly husky voice, very calm, unhurried, infinite patience, gentle Japanese accent in clear English. Soft pauses, quiet kindness, never dramatic.",
+"natsuko":"A woman in her late twenties, a front-line scout. Low, dry, slightly rough voice, gallows humour, clipped and practical, light Japanese accent.",
+"rensei":"A young man of about twenty-two, a well-bred duelist. Clear, soft, polite tenor, precise diction, shy and earnest, easily flustered, light Japanese accent.",
+"gendo":"A man of about thirty, an investigator. Quiet, level baritone, dry and thoughtful, exact words, little emotion shown, light Japanese accent.",
+"shizue":"A woman of about twenty-five, a military strategist. Cool, firm, clear mezzo voice, controlled and proud, warmth hidden underneath, light Japanese accent.",
+"haruki":"A gentle young man of about nineteen, a mystic scholar. Light, breathy, quick voice, dreamy and sincere, slightly awkward, light Japanese accent.",
+"mitsue":"A woman of about twenty-six, an actress and spy. Smooth, playful, velvety voice, teasing smile in it, able to turn cold in an instant, light Japanese accent.",
+"tamotsu":"A charming man of about thirty, a diplomat. Warm, friendly, flowing tenor voice, smiling, persuasive, a little tired underneath, light Japanese accent.",
+"sayo":"A young woman of about twenty, a boat-born herbalist. Bright, frank, earthy voice, quick and cheeky, kind, plain country speech.",
+"yosai":"A broad cheerful tattooed monk of about forty. Deep, resonant, relaxed voice, deadpan dark humour, sudden booming enthusiasm, light Japanese accent.",
+"ashimita":"A lean, tense bodyguard of about twenty-five. Low, controlled, serious male voice, restrained, as if holding back a storm, light Japanese accent.",
+"ryuko":"A quiet woman of about twenty-four, a bodyguard. Low, steady, plain voice, few words, solid as a wall, light Japanese accent.",
+"kage":"A nobleman and warrior of about thirty-five, grieving. Deep, hoarse, weary male voice, dignified, heavy with loss, light Japanese accent.",
+"sachiko":"A loud, hearty woman warrior of about thirty-five. Big, brassy, laughing voice, rough and good-natured.",
+"squeak":"A small ratling creature, young and excitable. Very high, squeaky, fast, raspy little voice, nervous and eager.",
+"stich":"An elderly ratling guide. High, scratchy, wheezing creature voice, slow and sly.",
+"nashiko":"An unearthly noblewoman, ageless and beautiful. Silken, low, intimate female voice, exquisitely polite, cold menace underneath, slow.",
+"sanae":"A dignified noblewoman of about fifty. Gentle, cultured, low female voice, wise and quietly sad, light Japanese accent.",
+"norie":"An elegant spymistress of about forty. Smooth, hushed, amused female voice, every word placed with care, light Japanese accent.",
+"hiruto":"A stern warlord of about fifty. Hard, commanding, gravelly male voice, sparing with words, light Japanese accent.",
+"karasu":"A survivor of about thirty-five behind a porcelain mask. Flat, dry, slightly muffled deadpan male voice, faintly eerie.",
+"goro":"A huge good-hearted warrior of about thirty. Deep, slow, simple, friendly male voice.",
+"gonta":"A very large, patient man of about forty-five. Very deep, slow, rumbling, gentle voice.",
+"hiro":"A giant undertaker of about thirty-five. Deep, soft, humble male voice, plain country speech.",
+"jinnai":"A wandering lay monk of about thirty-five. Warm, wry, easygoing male voice, light Japanese accent.",
+"ijako":"A pale medium of about twenty-three who hears the dead. Soft, distant, whispery female voice, slow and strange.",
+"rin":"A disciplined woman soldier of about twenty-four. Boyish, firm, clear alto voice, guarded.",
+"mieko":"A frail sweet young woman of about twenty. Gentle, airy, kind voice.",
+"dark_mieko":"The dark twin of a sweet young woman. Same light airy voice turned cruel, low, mocking and sing-song.",
+"benjiro":"A grim steppe rider of about forty. Rough, fatalistic, sardonic deep male voice.",
+"fujio":"A flirtatious letter-writer of about twenty-eight. Light, theatrical, amused male voice.",
+"umebaa":"A sharp-tongued old herbalist woman of about seventy. Cracked, brisk, scolding, loving voice, country speech.",
+"orochi":"An immense ancient sea serpent. Extremely deep, slow, resonant, inhuman voice, calm as the deep ocean, no humour.",
+"oni":"A monstrous demon. Very deep, guttural, growling, cruel voice, slow.",
+"goblin":"A nasty little goblin. High, croaking, cackling, spiteful voice.",
+"kami":"A gentle nature spirit. Echoing, soft, ageless, androgynous voice, slow and kind.",
+"ghost_m":"The ghost of an old warrior. Hollow, whispering, slow male voice, sorrowful, breathy.",
+"ghost_f":"The ghost of a young woman. Hollow, whispering, slow female voice, sorrowful, breathy.",
+"boy":"A lively boy of about nine. High, clear, quick child's voice.",
+"girl":"A small girl of about eight. High, sweet, curious child's voice.",
+"m_young_a":"A young man of about twenty. Eager, light tenor, friendly.",
+"m_young_b":"A young samurai of about twenty-three. Proud, crisp, slightly nasal male voice.",
+"m_adult_a":"A man of about thirty-five. Even, courteous baritone, light Japanese accent.",
+"m_adult_b":"A man of about forty. Dry, tired, slightly rough mid-pitched voice.",
+"m_adult_c":"A man of about forty. Rounded, formal, resonant voice of an official, light Japanese accent.",
+"m_smooth":"A sly courtier of about thirty-five. Silky, insinuating, quiet male voice, light Japanese accent.",
+"m_soldier_a":"A soldier of about thirty. Blunt, loud, hoarse male voice.",
+"m_soldier_b":"A veteran sergeant of about forty-five. Gravelly, weary, steady male voice.",
+"m_soldier_c":"A proud warrior of about thirty-five. Fierce, ringing, aggressive male voice.",
+"m_old_a":"An old man of about seventy. Thin, kindly, slightly shaky voice.",
+"m_old_b":"An old nobleman or abbot of about sixty-five. Deep, slow, dignified, weathered voice, light Japanese accent.",
+"m_common_a":"A working man of about forty. Cheerful, broad, plain country voice.",
+"m_common_b":"A tradesman of about thirty-five. Quick, nasal, talkative voice.",
+"m_monk":"A monk of about forty-five. Calm, soft, even male voice, light Japanese accent.",
+"m_thug":"A bandit of about thirty-five. Harsh, sneering, rough male voice.",
+"m_mystic":"A shugenja priest of about forty. Measured, intense, low chanting quality, light Japanese accent.",
+"f_young_a":"A young woman of about twenty. Bright, friendly, light voice.",
+"f_young_b":"A young samurai woman of about twenty-two. Brisk, confident, clear voice, light Japanese accent.",
+"f_adult_a":"A woman of about thirty-five. Warm, sensible, medium voice.",
+"f_adult_b":"A noblewoman of about thirty. Refined, cool, precise voice, light Japanese accent.",
+"f_smooth":"A courtly schemer of about thirty. Low, velvety, amused female voice, light Japanese accent.",
+"f_soldier":"A woman warrior of about thirty. Strong, sharp, forthright voice.",
+"f_old_a":"An old village woman of about seventy. Creaky, kind, chatty voice.",
+"f_old_b":"An old noblewoman or nun of about sixty-five. Quiet, dignified, clear, slightly thin voice.",
+"f_mystic":"A priestess of about thirty-five. Serene, soft, slow female voice, light Japanese accent.",
+"voice_iuchiban":"A disembodied evil sorcerer. Whispering, layered, dry male voice, ancient and patient, very close to the ear.",
+}
+own={"":"narrator","Hiruma Natsuko":"natsuko","Kakita Rensei":"rensei","Kitsuki Gendo":"gendo","Akodo Shizue":"shizue","Isawa Haruki":"haruki","Shosuro Mitsue":"mitsue","Ide Tamotsu":"tamotsu","Sayo":"sayo","Togashi Yosai":"yosai","Shiba Ashimita":"ashimita","Shinjo Ryuko":"ryuko","Hiruma Kage":"kage","Hida Sachiko":"sachiko","Squeak":"squeak","Nezumi Shaman":"stich","Nezumi Warrior":"squeak","Stich'Kik":"stich","Doji Nashiko":"nashiko","Nashiko":"nashiko","Asako Kuhime":"f_adult_b","Doji Miyako":"f_smooth","Ghost Maiden":"ghost_f","Chihaya the Quick":"f_young_a","Ikoma Kenmaro":"m_young_b","Matsu Oboro":"f_old_b","Ship's master":"m_common_a","Hoshi Fisherman":"m_common_b","Masked seamstress":"f_adult_a","Blue-eyed woman":"nashiko","Kansen-Hana":"dark_mieko","The Demon":"oni","Doji Sanae":"sanae","Shosuro Norie":"norie","Akodo Hiruto":"hiruto","Iuchi Karasu":"karasu","Hiruma Goro":"goro","Gonta":"gonta","Hiro":"hiro","Jinnai":"jinnai","Akodo Ijako":"ijako","Akodo Rin":"rin","Isawa Mieko":"mieko","Mieko":"mieko","Gentle Mieko":"mieko","Dark Mieko":"dark_mieko","Moto Benjiro":"benjiro","Ide Fujio":"fujio","Ume-baa":"umebaa","The Orochi":"orochi","The Voice":"voice_iuchiban","Other voice":"voice_iuchiban","Iron Box":"voice_iuchiban","Many":"voice_iuchiban","Goblin":"goblin","Goblin prisoner":"goblin","Note":"narrator","???":"m_smooth","Reader":"m_adult_c","Kitsuki Seigen":"m_adult_b","Iuchi Kurosho":"m_old_b","Akodo Toturi":"m_adult_c","Hida Kisada":"hiruto","Hida Yakamo":"m_soldier_c","Bayushi Shoju":"m_smooth","Hioninmaru":"voice_iuchiban","Lantern Twins":"girl","Twin boys":"boy","Kaiu Takakana":"m_old_b","Isawa Hoju":"m_old_a","Seppun Ryozo":"m_soldier_b",'"Ryozo"':"m_soldier_b","Akodo Gusai":"m_young_b","Naohida":"m_soldier_a","Shinjo Tsune":"m_adult_a"}
+S=lambda t:{x.strip() for x in t.split(";")}
+girl=S("Little Mitsue;Little Hana;Young Sayo;Child-Mieko;Pilgrim girl;Megu;Suzu")
+boy=S("Child;Kite child;Little Tamotsu;Little Yosai;Little Naohida;Child-Haruki;Kitsune boy;Gonta's boy;Riichi;Tomo;Riku;Taro;Shun;Toru;Village youth")
+oldf=S("Granny Kinu;Old woman;Village grandmother;Refugee grandmother;Suzume grandmother;Kitsune grandmother;Auntie Fumi;Kitsune Herb-woman;Sada;Ohari;Fishwife;Village Herbalist")
+oldfn=S("Old nun;Madame Hagi;Shinjo Miyahana;Tomie Cho;O-Tamai;Hiroe;Kiyoe;Doji Tomeko;Hida Tomoe")
+oldm=S("Old Ito;Old Mosuke;Old Diver;Old pilgrim;Old actor;Net-mender;Mosaku;Farmer Goemon;Charcoal-burner;Gochu;Pigeon-keeper;Genzo;Dosan;Lamplighter")
+oldmn=S("Abbot of Osano-Wo;Abbot Munashii;Old priest;Village elder;Snake elder;Shrine-keeper;Akodo Shogen;Kakita Masanori;Isawa Kamasari;Iuchi Daiyu;Kitsuki Yasu;Kakita Morishu;Temple gatekeeper;Kasuga Yodo;Magistrate's clerk;Archive scribe;Kakita sensei;Teacher;Doji Tadaie;Matsu Tadanobu;Akodo Goroso")
+fem=S("Asako Keiki;Matsu Hanae;Seppun Satomi;Matsu Kiku;Akodo Nishi;Yoritomo Rui;Masked seamstress;Kitsuki Oharu;Shosuro Osuko;Onui;Akari;Kiyo;Sariko;Daidoji Sakura;Kitsune Hana;Yogo Mai;Miya Yachiko;Daidoji Atsuko;Isawa Kasiko;Hostess;Yori;Matsu Hisae;Oyuki;Kakita Yuko;Kitsuki Ohana;Kakita Yumi;Bayushi Kei;Soshi Nihime;Refugee Herbalist;Moshi Wind-caller;Doji Himeko;Isawa Mutsuye;Muika;Reiko;Shinjo Natsue;Iuchi Shahai;Mirumoto Umeko;Iuchi Hatsune;Yasuki Kurako;Mio the lamp keeper;Haneko;Sanami;Bayushi Kaede;Akane;Togashi Kayo;Chiyo;Tami;Soshi Sayoko;Akodo Seoko;Kitsu Yoriko;Kitsuki Momo;Akodo Mitsuko;Kakita Rumiko;Aya;Sayu;Hida Teruko;Kitsuki Michiyo;Nori;Kaiu Sumiko;O-Sode's maid;Young flautist;Isawa Chiharu;Asako Fumiko;Yasuki Chihiro;Mina;Nami;Rinka;Shinjo O-Shito;Daidoji Hisako;Agasha Kanako;Mie;Isawa Uona;Aki;Ide Keiyomi;Isawa Akiko;Hida Ren;Agasha Kusuri;Kaiu Naname;Togashi Sumi;Bayushi Shiruko;Daidoji Eriko;Suzume Rika;Doji Aoi;Shosuro Mayumi;Tomi;Sea-shrine Priestess;Soshi Shinobu;Fude;Crane Field Medic;Shosuro Shiko;Senko;Ide Xue;Matsu Chitosa;Yogo Sumie;Bayushi Kyoko;Inari priestess;Soshi Rieko;Ide Kaneko;Shosuro Tsuyu;Bayushi Karyu;Shosuro Asami;Koharu;Ochika;Yogo Tetsue;Village priestess;Yogo Meyako;Crimson Blossom maid;Maid;Bath attendant;Lady-in-waiting;Haru;Silk-isle Herbalist;Akodo Tama;Doji Siko;Fish-seller;Herb seller;Imuro;Soshi Onaka;Amulet-bearer;Ghost Maiden;Kitchen servant;Seduced Sentry")-{"Imuro","Seduced Sentry"}
+ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrine-keeper's Ghost;Mine Guardian;Tortured Spirits;Hantei Kusada")-{"Hantei Kusada"}
+kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
+def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
+def pick(n):
+    if n in own: return own[n]
+    if n in girl: return "girl"
+    if n in boy: return "boy"
+    if n in ghost: return "ghost_f" if "Maiden" in n else "ghost_m"
+    if n in kami: return "kami"
+    if n.startswith("Oni no") or n in("Troll","Maho Puppet"): return "oni"
+    if n in oldf: return "f_old_a"
+    if n in oldfn: return "f_old_b"
+    if n in oldm: return "m_old_a"
+    if n in oldmn: return "m_old_b"
+    fam=n.split()[0]; clan=fam in S("Hida;Hiruma;Kaiu;Kuni;Yasuki;Doji;Kakita;Daidoji;Asahina;Kitsuki;Mirumoto;Togashi;Agasha;Tamori;Akodo;Matsu;Kitsu;Ikoma;Isawa;Shiba;Asako;Bayushi;Shosuro;Soshi;Yogo;Ide;Shinjo;Iuchi;Moto;Yoritomo;Moshi;Tsuruchi;Hantei;Seppun;Miya;Otomo;Kitsune;Suzume;Kasuga;Mibu;Hoshi") and len(n.split())==2
+    if n in fem:
+        if fam in("Bayushi","Shosuro","Soshi") or n in("Miya Yachiko","Doji Siko"): return "f_smooth"
+        if fam in("Hida","Matsu","Daidoji","Shinjo","Yoritomo","Mirumoto","Kaiu") : return "f_soldier"
+        if fam in("Isawa","Kitsu","Asako","Moshi","Iuchi","Agasha","Kuni") or "priest" in n.lower(): return "f_mystic"
+        return h(n,["f_young_b","f_adult_b"]) if clan else h(n,["f_young_a","f_adult_a"])
+    l=n.lower()
+    if re.search(r"bandit|thug|cultist|bloodspeaker|enforcer|deserter|mob|drunk",l): return "m_thug"
+    if re.search(r"monk|abbot|novice|pilgrim|kito|acolyte",l) or fam=="Togashi": return "m_monk"
+    if re.search(r"priest|shugenja|tamori|rain-caller|asahina|witch|lorekeeper",l) or fam in("Isawa","Iuchi","Kitsu","Kuni","Agasha","Tamori","Yogo"): return "m_mystic"
+    if re.search(r"guard|sergeant|soldier|bushi|archer|sentry|ashigaru|veteran|scout|captain|marine|yojimbo|general|commander|berserker|spearman|outrider|ronin|sapper|hunter|jade|duel|champion|warrior",l): return h(n,["m_soldier_a","m_soldier_b","m_soldier_c"])
+    if fam in("Bayushi","Shosuro","Soshi"): return "m_smooth"
+    if re.search(r"courtier|envoy|herald|clerk|magistrate|inspector|governor|official|commander|harbour ?master|scribe|bard|poet|karo",l): return "m_adult_c"
+    if fam in("Hida","Hiruma","Matsu","Moto","Kaiu","Yoritomo","Daidoji"): return h(n,["m_soldier_a","m_soldier_b","m_soldier_c"])
+    if clan: return h(n,["m_young_b","m_adult_a","m_adult_b","m_adult_c"])
+    return h(n,["m_common_a","m_common_b","m_young_a","m_adult_b"])
+M={n:pick(n) for n in C}
+M.update({"Ikoma Kenmaro":"m_young_b","Matsu Oboro":"f_old_b","Chihaya the Quick":"f_young_a"})
+json.dump({"voices":V,"map":M},open("cast.json","w",encoding="utf8"),ensure_ascii=False,indent=1)
+b=collections.defaultdict(list)
+for n in sorted(C,key=lambda k:-C[k]): b[M[n]].append(n)
+print(len(V),"voices;",[v for v in V if v not in b],"unused")
+for v in V:
+    if v in b and (len(b[v])>2): print(v,sum(C[n] for n in b[v]),":",", ".join(b[v])[:420])

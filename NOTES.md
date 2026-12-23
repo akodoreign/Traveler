@@ -5798,3 +5798,10 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - `tools/build_road_block_models.py` makes the 67 models `rb_*`. Lion camps: M241, M255, M276, M472. Guards stand where the road meets the border: the arrival spot from the other side, not the middle of the edge.
 - `tools/_road_ground.json` is the ground survey the tool reads; `tools/_speaker_voices.json` says who is a woman or child.
 - M585: the door from the North garden used to let the player out behind the keep, with no way on. It is at the end of the west lane now, with a garden gate.
+
+## Voices recorded again with VoxCPM2 (2026-12-23)
+- User on the first set: "oh that voice sounded so robotic. is there a better model". Listening test of Qwen3-TTS, IndexTTS-2.5 and VoxCPM2 (E:/TravelerStage/scratch/voicetest/voice_test.html): "VoxCPM2 seems to be best", "Keep today's voices": the same sample clips (scratch/voice/ref), read by VoxCPM2 (Apache-2.0).
+- 8,411 recordings, 48 kHz, 8 packs, 393 MB. Every one was heard by a speech checker; bad takes were recorded again.
+- The models live in E:/AI/voices (outside the repo); the scripts are kept in `tools/voice_recorder/`: `export.py` (map.json -> lines2.json; mind the checkout it reads), `vox_lines.py` (-> vox_lines.jsonl), `rec.sh` = `synth_vox.py` (records what is missing in scratch/voice/out_vox, waits while the game is open), `qc_vox.py [--del]`, `takes.py` (eight takes of the stubborn ones), then `tools/pack_voices.py E:/TravelerStage/scratch/voice`.
+- `vox_batch.py` reads 32 lines in one pass: about 13 times faster than real time, so all of it takes 50 minutes instead of 10 hours.
+- The Ogg writer in that Python crashes without a message on a long clip written in one go: write it in small pieces.

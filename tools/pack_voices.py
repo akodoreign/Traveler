@@ -4,7 +4,8 @@ index.json {"lines": {crc32 of length + "speaker|text", signed, as text: [pack, 
 The packs already there stay as they are, byte for byte, and new or changed lines go in one more pack: an update then
 downloads that pack only (the whole set is 270 MB). --all packs everything afresh.
 
-python -E tools/pack_voices.py RECORDINGS_FOLDER [--all]      (spoken.jsonl + out/<id>.ogg, as the recorder leaves them)"""
+python -E tools/pack_voices.py RECORDINGS_FOLDER [--all] [--from out]      (spoken.jsonl + out_vox/<id>.ogg, as the recorder
+leaves them; "out" holds the older Qwen recordings)"""
 import json
 import os
 import re
@@ -25,6 +26,7 @@ def key(name, text):
 
 def main():
     src = sys.argv[1]
+    folder = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "out_vox"
     os.makedirs(OUT, exist_ok=True)
     rows = {}
     for l in open(os.path.join(src, "spoken.jsonl"), encoding="utf-8"):
@@ -42,7 +44,7 @@ def main():
             f.write(buf)
 
     for k, l in sorted(rows.items(), key=lambda r: (r[1]["voice"], r[1]["id"])):
-        p = os.path.join(src, "out", l["id"] + ".ogg")
+        p = os.path.join(src, folder, l["id"] + ".ogg")
         if not os.path.exists(p):
             continue
         if l["id"] not in where:
