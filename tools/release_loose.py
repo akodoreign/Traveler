@@ -19,9 +19,11 @@ def main():
     if subprocess.run(["git", "merge-base", "--is-ancestor", "origin/main", "HEAD"]).returncode:
         sys.exit("origin/main has commits this checkout lacks")
     last = R.git("log", "-1", "--format=%H", "--", "version.json").strip()
-    if R.git("diff", "--name-only", last, "HEAD", "--", *PACKS).strip():
-        sys.exit("the packs changed: use release_here.py --pack-generation")
     old = json.load(open("rt_manifest.json", encoding="utf-8"))
+    packs = sorted(k for k in old["files"] if k.startswith(PACKS))           # (older generations may have been cleaned out since)
+    changed = [ln.split("\t")[1] for ln in R.git("diff", "--name-status", last, "HEAD", "--", *PACKS).splitlines()]
+    if set(changed) & set(packs) or set(packs) - set(R.git("ls-files", "--", *PACKS).splitlines()):
+        sys.exit("the packs changed: use release_here.py --pack-generation")
     files = R.manifest_from_index()
     files.update({k: v for k, v in old["files"].items() if k.startswith(PACKS)})
     n = old["version"] + 1
