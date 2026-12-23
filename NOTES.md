@@ -5870,3 +5870,27 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - A wrapped original (`X._rt_name <- X.fn`) needs a name used nowhere else in the plugin. Two files both saved `_rt_arena_loadGame`; the second wrapped itself, and loading any save crashed the game from version 172 to 179 (fixed in 180).
 - Talk goes to whoever is not following: `RPGStage.updateSearchTarget` in RokuganField.sk. A follower (`rt_follow`) answers only when nobody else is in reach, and does not block the way to the person behind.
 - Support is a free action: the ally acts when the round starts and the same character still chooses a move.
+
+## Three people to help before a hard chapter (2026-12-23)
+- User: "difficulty is probably fine, she just don't need to be there till she levels up. add some more quests and give her one of those help the people quests as main", "should be a do 3 quests for people in the area i think", "plus the nezume cave".
+- Seven roads (P100-P105, P107) have it between chapter 1 (level 4-8) and chapter 2 (level 19-23). `tools/people_quests_data.py`: the words and places. `tools/people_quests.py`: puts them in map.json, gvar.json (G2511-G2582), road_blocks.json and RokuganPeopleData.sk; run it again after any change. Each quest teaches up to four levels (caps 12, 15, 18).
+- `RokuganPeople.sk`: the objective line, the marker and the flag that opens the road: three helped, chapter begun already, or leader at level 16. Natsuko's barricade on M101 waits for that flag; the other six roads only point the way.
+- `tools/test_people.py P100` plays a road's three quests.
+- The same file holds the warning (user: "a warning from Togashi Y if you step into an area more than 10 levels higher than you"): once per map and session, Yosai's words, or the leader's own thought without him.
+
+## Arrivals by the edge (2026-12-23)
+- User: "i think the warp in point should be closer to the edge so you can get out easier". `tools/arrive_near_edge.py --write` moved 403 arrivals from 13 m to 3 m from the way back out; `tools/test_arrivals.py 0 2` and `1 2` (two folders) stand on each one. A new exit needs its marker about 5 blocks inside.
+
+## Hard for every mini game, and the wrestling ground (2026-12-23)
+- The opening panel's button "Hard" sets `RTMini.hard`; each class reads it. Winning on Hard pays 800 zeni more (`HARD_PRIZE` in RokuganMini.sk). `tools/test_hard.py` lets them play themselves (`-rtmini lose,win -rtminihard`). The Game of Masks has none: its rivals grow by level.
+- Wrestling: own ground (`tools/build_sumai_arena.py`), moves in `tools/blender/sumai_moves.py`, `tools/test_sumai.py`.
+
+## Black 3D scenes: found (2026-12-23)
+- A scene opened from another map could stay black until its light changed. The shadow-in-corners pass (SSAO, project/system/3d/SK3DRenderPass.sk) wrote its picture into the texture the light pass still held from the frame before. Two textures now take turns. Not the bounce light, not NaN.
+
+## Sound page and talk over music (2026-12-23)
+- Options > Sound: Music, Voice, how far music sinks under a voice. `RokuganVoice.sk` lowers the music for every spoken line.
+
+## Voices: the full Step-Audio-EditX (2026-12-23)
+- User: "wanted to use the full model", "going to redo the lines in full model anyway". Measured on 61 lines: likeness to the chart voice 0.87 (VoxCPM2 as in version 180: 0.77), pitch as steady, every word right.
+- `tools/voice_recorder/step_big.py jobs.json OUT` (language model first, vocoder second, so the card never fills), `step_clone.py`, `step_edit.py`, `step_run.sh`, `hear.py` (words), `step_finish.py` (Ogg). Emotional lines copy the character's emotional sample. The two ringside commentators had been read by the narrator; fixed in cast.json.

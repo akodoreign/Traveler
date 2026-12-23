@@ -298,9 +298,9 @@ class RTMini extends SKImageView
 		ptitle = label( px, py + 20, pw, 48, 34, 0xfff1ccff, 1);
 		plines = [];
 		for( local i = 0; i < 6; i++) plines.append( label( px + 30, py + 86 + i * 32, pw - 60, 30, 21, 0xffffffff, 1));
-		pbtn = [art( "btn", 0, 0, 330, 76), art( "btn", 0, 0, 330, 76)];
-		popts = [label( 0, 0, 330, 40, 23, 0xffffffff, 1), label( 0, 0, 330, 40, 23, 0xffffffff, 1)];
-		pall = [pbg, ptitle, popts[0], popts[1]];
+		pbtn = [art( "btn", 0, 0, 330, 76), art( "btn", 0, 0, 330, 76), art( "btn", 0, 0, 330, 76)];
+		popts = [label( 0, 0, 330, 40, 23, 0xffffffff, 1), label( 0, 0, 330, 40, 23, 0xffffffff, 1), label( 0, 0, 330, 40, 23, 0xffffffff, 1)];
+		pall = [pbg, ptitle, popts[0], popts[1], popts[2]];
 		foreach( v in plines) pall.append( v);
 		showPanel( false);
 	}
@@ -314,7 +314,7 @@ class RTMini extends SKImageView
 		ptitle.setText( title);
 		pstep = length( lines) > 5 ? 23 : length( lines) > 4 ? 27 : 32;
 		foreach( i, v in plines) v.setText( i < length( lines) ? lines[i] : "");
-		popts[1].setVisible( pn > 1);
+		popts[1].setVisible( pn > 1); popts[2].setVisible( pn > 2);
 		popt = opts;
 		drawOpts();
 		st = 0.0;
@@ -327,9 +327,9 @@ class RTMini extends SKImageView
 		ptitle.setRect( ppx, ppy + 20 + dy, ppw, 48); ptitle.setColor( 0xfff1cc00 | a);
 		foreach( i, v in plines){ v.setRect( ppx + 30, ppy + (pstep < 32 ? 78 : 86) + i * pstep + dy, ppw - 60, 30); v.setColor( 0xffffff00 | a); }
 		for( local i = 0; i < pn; i++){
-			local x = pn == 1 ? ppx + (ppw - 330) / 2 : ppx + ppw / 2 + (i ? 16 : -346), y = ppy + pph - 82 + dy;
-			pbtn[i].setRect( x, y, 330, 76); pbtn[i].setColor( 0xffffff00 | a);
-			popts[i].setRect( x, y + 22, 330, 36);
+			local w = pn > 2 ? 256 : 330, x = pn == 1 ? ppx + (ppw - 330) / 2 : pn > 2 ? ppx + (ppw - 792) / 2 + i * 268 : ppx + ppw / 2 + (i ? 16 : -346), y = ppy + pph - 82 + dy;
+			pbtn[i].setRect( x, y, w, 76); pbtn[i].setColor( 0xffffff00 | a);
+			popts[i].setRect( x, y + 22, w, 36);
 		}
 	}
 	function drawOpts(){
@@ -352,7 +352,7 @@ class RTMini extends SKImageView
 			if( "fire" in aidown) delete aidown.fire;
 			sfx( "SE003");
 			local i = psel;
-			if( state == "intro" && pn == 2 && i == 1 && popt[1] == "Hard") hard = true;
+			if( state == "intro" && popt[i] == "Hard") hard = true;
 			showPanel( false);
 			chosen( i);
 		}
@@ -1116,6 +1116,7 @@ class RTMemory extends RTMini
 
 ///////////////////////////////////////////////////////////////////////////////
 //	The blocking call for event scripts: 1 won, 2 lost and declined, 0 could not run (the event's narrated fallback).
+::Rokugan.HARD_PRIZE <- ["memory", "race", "yumi", "yabusame", "ink", "kitsuki", "rings", "go", "trial"];
 ::Rokugan.miniGame <- function( kind){
 	local g = null;
 	try{
@@ -1147,7 +1148,11 @@ class RTMemory extends RTMini
 	local t = 0;
 	local padA = function(){ try{ local gp = ::gpui.getGPUIDevice()["gp"]; return gp && (gp["buttonmask"] & (1 << BTN_A)); }catch( ex){} return false; };
 	while( t < 1500 && (skIsKeyPressed( VK_Z) || skIsKeyPressed( VK_SPACE) || skIsKeyPressed( VK_ENTER) || padA())){ sleep( 30); t += 30; }
-	log( "mini-game %S result %d" % [kind, r]);
+	log( "mini-game %S result %d%S" % [kind, r, g.hard ? ", Hard" : ""]);
+	if( r == 1 && g.hard && ::rpgstat && ::Rokugan.HARD_PRIZE.indexOf( kind) >= 0){		//	(user 2026-12-23: "then add hard modes for them")
+		::rpgstat.addPointID( "N000", 800);
+		if( "hudNotice" in ::Rokugan) ::Rokugan.hudNotice( "Won on Hard: 800 zeni more.", 6000);
+	}
 	return r;
 };
 

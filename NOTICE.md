@@ -48,7 +48,7 @@ The full list with links is in _art/sources/real_instruments/CREDITS.md.
 
 VOICES
 All spoken lines are computer-made. No real person's voice was copied: the sample voice of each character was designed from
-a written description with Qwen3-TTS (Apache-2.0), and the lines were spoken with VoxCPM2 by OpenBMB (Apache-2.0).
+a written description with Qwen3-TTS (Apache-2.0), and the lines were spoken with Step-Audio-EditX by StepFun (code and model Apache-2.0) and VoxCPM2 by OpenBMB (Apache-2.0).
 The models are not part of the game; only the finished recordings are. Scripts: tools/voice_recorder/.
 Voices and music are free and clear for release: docs/AUDIO_RELEASE_CLEARANCE.md.
 

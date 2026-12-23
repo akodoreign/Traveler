@@ -1,5 +1,5 @@
 import json,re
-m=json.load(open('E:/TravelerStage/Traveler/_tools/rpgcobo-tool/project/data/map.json',encoding='utf8'))
+m=json.load(open('E:/TravelerStage/hats/_tools/rpgcobo-tool/project/data/map.json',encoding='utf8'))
 out=[];lines=[]
 def reqs(o): return ' & '.join('%s%s%s'%(r.get('lvar'),r.get('op'),r.get('rvar')) for r in (o or []) if isinstance(r,dict) and 'lvar' in r)[:90]
 def walk(o,mid,ev,buf,d):

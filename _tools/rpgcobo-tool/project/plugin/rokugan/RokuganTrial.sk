@@ -618,11 +618,11 @@ class RTTrial extends ::RTMini
 			"Kitsuki Gendo and Isawa Haruki stand for the accused.",
 			"Break the false testimony with evidence. Leave the true alone.",
 			"Five lanterns of the court's patience. Each wrong objection puts one out.",
-			""], ["Enter the court", "How it works"]);
+			"Hard: three lanterns, not five."], ["Enter the court", "Hard", "How it works"]);
 		shot( "intro");
 	}
 	function trBegin(){
-		trCred = tget( trD, "credibility", 5); trDone = {}; trMarks = {}; trBroken = {}; trPlanted = 0; trShared = false;
+		trCred = hard ? 3 : tget( trD, "credibility", 5); trDone = {}; trMarks = {}; trBroken = {}; trPlanted = 0; trShared = false;
 		trAgent = false; trVerdict = 0; trRevealed = {}; trWrongN = 0; trT = 0; trStmt = 0; trTab = 0; trCur = 0; trTop = 0;
 		buildRecord();
 		local q = clone( trD.opening);
@@ -888,7 +888,7 @@ class RTTrial extends ::RTMini
 	}
 	function chosen( i){
 		if( state == "intro"){
-			if( i == 1){ trHelp = 0; showHelp(); return; }
+			if( i == 2){ trHelp = 0; showHelp(); return; }
 			trBegin(); return;
 		}
 		if( state == "help"){

@@ -119,7 +119,7 @@ verification, compatibility, and recoverable cleanup.
 | Engine and stock assets | RPG-Cobo | Apache-2.0 |
 | Music | our own scripts and layering system (`tools/gen_music.py`) | Apache-2.0 |
 | Real drum and string hits in the kabuki and miko dance music | Freesound: klemmy (CC BY 3.0), sandyrb (CC BY 4.0), others CC0 | see `NOTICE.md` |
-| Voices | invented voices from Qwen3-TTS, spoken by VoxCPM2 | Apache-2.0 |
+| Voices | invented voices from Qwen3-TTS, spoken by Step-Audio-EditX and VoxCPM2 | Apache-2.0 |
 | Sprites and portraits | WAI-Illustrious SDXL, Pixel-Art-XL | OpenRAIL-M |
 | Painted backdrops | Z-Image Turbo | Apache-2.0 |
 | Textures | ambientCG, Poly Haven | CC0 |

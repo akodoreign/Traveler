@@ -72,7 +72,7 @@ class RTYumi3D extends ::RTStage3D
 		refreshHints();
 	}
 	function reset(){
-		arrows = 24; timeleft = 45000.0; score = 0; cool = 0.0; spawnt = 300.0; streak = 0; bestStreak = 0; draw = 0.0; held = 0.0; aiHold = 0.0;
+		arrows = 24; timeleft = 45000.0; score = 0; cool = 0.0; spawnt = 300.0; goal = 16; streak = 0; bestStreak = 0; draw = 0.0; held = 0.0; aiHold = 0.0;
 		cx = W / 2; cy = 330.0; aidown = {};
 		foreach( t in pool) off( t);
 		stance( "yumi_ready");
@@ -84,11 +84,12 @@ class RTYumi3D extends ::RTStage3D
 			"Hold to draw the bow, release to loose. A full draw flies true.",
 			"Straw butts 1 (bullseye 2). Goblins and lanterns 2. Crows 3.",
 			"Three hits in a row: every hit after that is worth one more.",
-			"Score " .. goal .. " with 24 arrows in 45 seconds. No pressure."], ["Draw the bow"]);
+			"Score " .. goal .. " with 24 arrows in 45 seconds. No pressure.",
+			"Hard: score 24 with 22 arrows, and nothing stands still for long."], ["Draw the bow", "Hard"]);
 		shot( "intro");
 	}
 	function chosen( i){
-		if( state == "intro"){ state = "play"; st = 0.0; log( "yumi: round %d starts (%S)" % [round + 1, aiMode() || "player"]); return; }
+		if( state == "intro"){ if( hard){ goal = 24; arrows = 22; board(); } state = "play"; st = 0.0; log( "yumi: round %d starts (%S)" % [round + 1, aiMode() || "player"]); return; }
 		if( state == "won"){ result = 1; done = true; return; }
 		if( state == "lost"){
 			if( i == 0){ round++; reset(); intro(); }
@@ -144,6 +145,7 @@ class RTYumi3D extends ::RTStage3D
 		}
 	}
 	function moveTargets( dt){
+		if( hard) dt = dt * 1.25;
 		local s = dt / 1000.0, live = 0;
 		foreach( t in pool){
 			if( !t.on) continue;
@@ -402,7 +404,8 @@ class RTRace3D extends ::RTStage3D
 			"Kitsu Takeo's saddle rides on this. Beat the Matsu rider.",
 			"Tap " .. ctl( "lr") .. " in turn to gallop: left, right, left...",
 			"Jump the straw with " .. ctl( "fire") .. ". A late, brave jump gains ground.",
-			"Hitting the same side twice makes the horse stumble."], ["Mount up"]);
+			"Hitting the same side twice makes the horse stumble.",
+			"Hard: the Matsu has slept, eaten, and sworn an oath."], ["Mount up", "Hard"]);
 		shot( "intro");
 	}
 	function chosen( i){
@@ -522,9 +525,9 @@ class RTRace3D extends ::RTStage3D
 			nextH++;
 		}
 		//	the Matsu: steady, with surges; eases off when far ahead; she does not go round things
-		local want = 6.3 + Math.sin( st / 1700.0) * 0.8;
+		local want = (hard ? 7.5 : 6.3) + Math.sin( st / 1700.0) * 0.8;
 		if( rd - me > 15.0) want *= 0.8;
-		else if( me - rd > 5.0) want = Math.min( 10.4, want + (me - rd - 5.0) * 0.35);			//	(she hates being behind)
+		else if( me - rd > 5.0) want = Math.min( hard ? 11.4 : 10.4, want + (me - rd - 5.0) * 0.35);			//	(she hates being behind)
 		rv += (want - rv) * Math.min( 1.0, 1.1 * s);
 		rd += rv * s;
 		if( nextR < length( HURDLES)){
@@ -596,7 +599,8 @@ class RTYabusame3D extends ::RTStage3D
 			"\"The Unicorn rode across the world. Show me you can ride past a target.\"",
 			"Hold " .. ctl( "fire") .. " to draw: the world slows down.",
 			"Release as the ring closes on the board. Centre 2, the board 1.",
-			"Three runs, three boards each. Twelve to win."], ["Mount up"]);
+			"Three runs, three boards each. Twelve to win.",
+			"Hard: a faster horse, and fifteen to win."], ["Mount up", "Hard"]);
 		shot( "intro");
 	}
 	function ready(){
@@ -611,11 +615,12 @@ class RTYabusame3D extends ::RTStage3D
 	}
 	function ride( id){ if( pose != id || A.gait == ""){ pose = id; A.go( "gallop", id, 1.0, 0.08); } }
 	function newRun(){ ready(); state = "play"; st = 0.0; lmsg.setText( "Run " .. (run + 1) .. " of 3."); }
+	function need(){ return hard ? 15 : 12; }
 	function draw( now = false){
 		A.place( x, 1.1);
 		course.follow( x);
 		view( x - 2.6, 1.22, 2.6, 8.4 - (1.0 - slow) * 3.0, 8.0, -0.38, now);
-		setChip( 0, Math.min( 3, run + 1) .. " / 3"); setChip( 1, score .. " / 12", score >= 12 ? 0x8ff08cff : 0xffffffff);
+		setChip( 0, Math.min( 3, run + 1) .. " / 3"); setChip( 1, score .. " / " .. need(), score >= need() ? 0x8ff08cff : 0xffffffff);
 		local n = next(), on = state == "play" && n && x - n.x < 9.0 && x - n.x > -1.6;
 		local p = on ? project( n.x, 1.97, BZ - 0.1) : null, r = on ? 34.0 + fabs( x - n.x) * 22.0 : 0.0;
 		ringv.setVisible( !!on);
@@ -664,7 +669,7 @@ class RTYabusame3D extends ::RTStage3D
 		}else if( held > 0.0) loose();
 		local want = held > 0.0 && t && gap < 6.0 && gap > -1.4 ? 0.42 : 1.0;
 		slow += (want - slow) * Math.min( 1.0, dt * 0.012);
-		x -= BSPD[Math.min( run, 2)] * slow * dt / 1000.0;
+		x -= BSPD[Math.min( run, 2)] * (hard ? 1.2 : 1.0) * slow * dt / 1000.0;
 		if( fly){
 			fly.t += dt;
 			local k = Math.min( 1.0, fly.t / 130.0);
@@ -681,14 +686,14 @@ class RTYabusame3D extends ::RTStage3D
 		}
 	}
 	function finish(){
-		local won = score >= 12;
+		local won = score >= need();
 		aidown = {}; held = 0.0; slow = 1.0;
 		log( "yabusame: round %d over, %S (%d points, %d shots)" % [round + 1, won ? "won" : "lost", score, shots]);
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
 		ride( won ? "ride_cheer" : "ride_gallop");
 		if( won) showPanel( true, "The Iuchi stand and cheer.", ["Points " .. score .. " of 18.",
 			"\"You ride like you were born on the Sands.\"", "", ""], ["Done"]);
-		else showPanel( true, "The targets stand.", ["Points " .. score .. " of 18. Twelve are needed.",
+		else showPanel( true, "The targets stand.", ["Points " .. score .. " of 18. " .. (hard ? "Fifteen" : "Twelve") .. " are needed.",
 			"\"Let the horse carry you. You only have to aim.\"", "", "Try again?"], ["Yes", "No"]);
 		shot( state);
 	}
