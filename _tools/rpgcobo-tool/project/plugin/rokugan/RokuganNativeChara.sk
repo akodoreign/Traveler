@@ -82,6 +82,13 @@ local tailored = function( category, id){
 	if( !record || !::getResource( TAILOR .. record.mesh .. ".pm") || !::getResource( TAILOR .. record.mesh .. ".mdl")) return null;
 	return record;
 };
+// How a shared hat sits on this head (tools/human_fit_hats.py): a scale and shift on the head bone, or for the cloth
+// bands a ring laid round that very head, and the face with its hair pressed under the hat.
+local hatSeat = function( face, item){
+	local fits = tailor["hatFits"], fit = fits && fits[face] ? fits[face][item] : null;
+	if( !fit) return null;
+	return typeof( fit) == SS_STRING ? { mesh = fit } : { fit = fit, face = fits[face]["face"] };
+};
 local index = ::getResource( ROOT .. "roster.json");
 local roster = index ? decodeJSON( index.loadData()) : {};
 local assets = ::getResource( GEAR .. "gear.json");
@@ -172,6 +179,7 @@ class RokuganNativePicture extends RPG3DPicture
 	kneelMotion = null;		//	a human foe's borrowed kneel (RokuganNativeFoe.yieldKneeling)
 	nativeGear = null;
 	nativeDecals = null;
+	hatParts = null;		//	[{ part, fit }]: hat, mask and their crests, seated by hatSeat
 	nativeOrnaments = null;
 	nativeWeaponKind = null;
 	nativeCombatMotion = null;
@@ -456,8 +464,10 @@ class RokuganNativePicture extends RPG3DPicture
 			}
 			local head = ClientConfig.showHeadwear() ? wear.head : null;
 			local fittedHat = key == "side_yosai" && head;
-			local generatedHat = head ? (tailored( "headFits", key .. ":" .. head) || tailored( "items", head)) : null;
-			local generatedFacewear = wear.mask ? (tailored( "maskFits", key .. ":" .. wear.mask) || tailored( "items", wear.mask)) : null;
+			local ownHat = head ? tailored( "headFits", key .. ":" .. head) : null;
+			local generatedHat = ownHat || (head ? tailored( "items", head) : null);
+			local ownFacewear = wear.mask ? tailored( "maskFits", key .. ":" .. wear.mask) : null;
+			local generatedFacewear = ownFacewear || (wear.mask ? tailored( "items", wear.mask) : null);
 			local generatedCape = wear.cape ? tailored( "items", wear.cape) : null;
 			local costumeHead = key == "trav_mitsue" && ClientConfig.showHeadwear() ?
 				tailored( "costumeHeads", wear.costume) : null;
@@ -465,10 +475,16 @@ class RokuganNativePicture extends RPG3DPicture
 				nativeHead = addTailoredPart(costumeHead, clan);
 				hatFace = costumeHead["face"];
 			}else if( generatedHat){
-				nativeHead = addTailoredPart( generatedHat, clan);
-				hatFace = generatedHat["face"];
+				local seat = ownHat || !person ? null : hatSeat( person.face, head);
+				addHat( generatedHat, clan, seat);
+				hatFace = seat ? seat["face"] : generatedHat["face"];
 			}else if( head) nativeHead = addNativePart( GEAR .. head .. (fittedHat ? "_yosai" : ""), palette);
-			if( generatedFacewear) nativeMask = addTailoredPart( generatedFacewear, clan);
+			if( generatedFacewear){
+				local crests = length( nativeDecals);
+				nativeMask = addTailoredPart( generatedFacewear, clan);
+				seatParts( nativeMask, crests, ownFacewear || !person ? null :
+					hatSeat( person.face, wear.mask) || hatSeat( person.face, "mask"));
+			}
 			else if( wear.mask) nativeMask = shinobi && wear.mask == "A174"
 				? addNativePart( ornamentRoot .. key .. "_mask") : addNativePart( GEAR .. wear.mask, palette);
 			if( generatedCape) nativeCape = addTailoredPart( generatedCape, clan);
@@ -612,6 +628,7 @@ class RokuganNativePicture extends RPG3DPicture
 		foreach( part in [nativeFace, nativeHead, nativeHeadband, nativeMask, nativeWeapon]) bindTravelerWidth( part, true);
 		if( nativeDecals) foreach( part in nativeDecals) bindTravelerWidth( part);
 		if( nativeOrnaments) foreach( part in nativeOrnaments) bindTravelerWidth( part);
+		seatHat( hatParts);
 		updateTravelerWidth();
 	}
 
@@ -645,6 +662,43 @@ class RokuganNativePicture extends RPG3DPicture
 		if( sheet && ::getResource(sheet) && ::getResource(TAILOR .. crest .. ".pm"))
 			nativeDecals .. addNativePart( TAILOR .. crest, sheet);
 		return part;
+	}
+
+	function addHat( record, clan, seat){
+		if( seat && seat["mesh"]){
+			record = clone record;
+			record.mesh = seat.mesh;
+		}
+		local crests = length( nativeDecals);
+		nativeHead = addTailoredPart( record, clan);
+		seatParts( nativeHead, crests, seat);
+	}
+
+	function seatParts( model, crests, seat){
+		if( !seat || !seat["fit"]) return;
+		local pieces = [{ part = model, fit = seat.fit }];
+		for( local i = crests; i < length( nativeDecals); i++) pieces .. { part = nativeDecals[i], fit = seat.fit };
+		if( !hatParts) hatParts = [];
+		foreach( piece in pieces) hatParts .. piece;
+		seatHat( pieces);
+	}
+
+	// The part keeps following its bone; only where it is bound on the bone changes.
+	function seatHat( pieces){
+		foreach( piece in (pieces || [])){
+			local f = piece.fit;
+			local fit = Matrix( f[0], 0.0, 0.0, 0.0, 0.0, f[1], 0.0, 0.0, 0.0, 0.0, f[2], 0.0, f[3], f[4], f[5], 1.0);
+			local bones = [];
+			foreach( source in piece.part.mesh.bones){
+				local seated = Bone();
+				seated.parts = source.parts;
+				seated.name = source.name;
+				seated.mat = source.mat;
+				seated.invbindpose = source.invbindpose.mult34( fit);
+				bones .. seated;
+			}
+			piece.part.mesh.bones = bones;
+		}
 	}
 
 	function setTailoredOutfit( record, clan){
@@ -1023,10 +1077,12 @@ class RokuganNativeFoe extends RokuganNativePicture
 			local hatFace = person["hatFace"];
 			if( ClientConfig.showHeadwear()){
 				local hatItem = person["hatItem"];
-				local fittedHat = hatItem ? tailored( "headFits", bodyKey .. ":" .. hatItem) || tailored( "items", hatItem) : null;
+				local ownHat = hatItem ? tailored( "headFits", bodyKey .. ":" .. hatItem) : null;
+				local fittedHat = ownHat || (hatItem ? tailored( "items", hatItem) : null);
 				if( fittedHat){
-					nativeHead = addTailoredPart( fittedHat, costume ? costume["clan"] || "ronin" : "ronin");
-					hatFace = fittedHat["face"] || hatFace;
+					local seat = ownHat ? null : hatSeat( (cast || person).face, hatItem);
+					addHat( fittedHat, costume ? costume["clan"] || "ronin" : "ronin", seat);
+					hatFace = (seat ? seat["face"] : fittedHat["face"]) || hatFace;
 				}else if( person["hat"]) nativeHead = addNativePart( HUMAN .. person.hat);
 			}
 			local face = HUMAN .. (cast ? cast.face : person.face);

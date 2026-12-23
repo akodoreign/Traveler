@@ -5735,3 +5735,13 @@ Player: "there are mini games that are very flat 2d and simple, 3d quality them 
 Player: "mask game definately could use an upgrade".
 - RokuganMasks3D.sk (`RTSadane3D`): the two duelists walk onto a Scorpion theatre and their masks float over it as creatures: 21 face models, ribbon tails and barbs in the seven materials (tools/build_masks3d.py -> native_environment/mini_mask_*, mini_spirit_*, mini_orb_*, mini_masks_stage; mask shapes are one line each in `MASKS`). The rules stay in RokuganSadane.sk; the old view over Mitsue's shoulder is the fallback (`::Rokugan.sadaneFlat <- true` forces it).
 - New play, all of it optional: a ring closes as a barb lands; pressing on it gives x1.12 / x1.25 to her own barb, x0.82 / x0.65 to the rival's. The rival's manner shows the next kind of move (rivals from Lv 8 lie one time in five). The hall's favour fills with strong barbs and good presses; when full, The Last Word is one sure barb at x1.6. A short how-to shows once (G1650.taught).
+
+## Hats, masks and sleeves on every human (2026-12-22)
+
+- Measured offline: 451 human characters, 621 character x outfit, 261 character x headwear, 261 character x mask. `python tools/human_fit_check.py` does it again in a few minutes and must say "all fit"; `--sheets FOLDER` draws everyone. How it works: docs/CHARACTERS_3D.md, "Fit of clothes, hats and masks".
+- Sleeves: 40 outfit models had sleeve cloth bound to the hips or legs, so it stayed at the waist when the arms moved (Shizue's two "spikes" in the wrestling were this). Corrected copies in `repaired`.
+- Hats: the shared hats were made for an older, taller head, so 265 of 303 floated or sat wrong. Each head now has its own fit, and hair is pressed under the hat. Head bands are made for each head and dyed in the clan's colour.
+- Masks: the six with eyeholes hung about four units too low on everyone. The eyeholes are now on the eyes. Ten foes' mouth cloths were built inside out and only showed as outlines.
+- Seikidera's Hachimaki (A143) is an accessory: it only shows when no hat is worn.
+- Natsuko's and Shizue's own outfit models were never committed; they wear A173 and A101 by default. A100 and A128 were left alone, they are to be redone.
+- Never judge a mask from a small picture: look at where the eyes are.

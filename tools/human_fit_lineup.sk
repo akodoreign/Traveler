@@ -19,7 +19,7 @@ foreach( n, row in job.rows){
 				local pc = RPGObject.create( who.player);
 				foreach( item in (who["wear"] || [])) pc.setEquip( pc.getEquipableSlot( item), RPGObject.create( item));
 				actor = RPG3DObject.create3DObject( { mdlid=pc.data.mdlid, rt_wearer=pc });
-			}else actor = ::Rokugan.createNativeChara( { mdlid=id });
+			}else actor = ::Rokugan.createNativeChara( { mdlid=id }) || ::Rokugan.createNativeFoe( { mdlid=id });
 		}catch( ex){ printexception( ex); }
 		if( !actor){ printf( "[HUMAN FIT] no model for %S\n", id); continue; }
 		actor.pos( c0.x + (i - (count - 1) * 0.5) * job.gap, c0.y, c0.z); actor.matdirty = true;

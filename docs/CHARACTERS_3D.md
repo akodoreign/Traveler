@@ -123,6 +123,27 @@ in `project/resource/native_gear/decal/<clan>/<item>.png`.
 New wearable armor IDs need a design in the catalog. Run the gear exporter after adding a design or
 changing a character palette. Assets are stored in `project/resource/native_gear`.
 
+### Fit of clothes, hats and masks
+
+`native_tailoring/index.json` holds three things that make shared clothing fit every person:
+
+- `repaired`: outfit models whose sleeves were caught at the waist, and the corrected model drawn instead
+  (`tools/human_fit_repair.py`). Only the shape and the bone weights differ.
+- `hatFits`: for each face, the scale and shift `[sx, sy, sz, tx, ty, tz]` of every hat, the name of the head band made
+  for that head, `face` (the same face with its hair pressed under a hat), and the shift of each mask. `mask` is for
+  the masks that only cover the mouth; the ones with eyeholes have their own entry.
+- `headFits` and `maskFits`: hats and masks made by hand for one person. These win over `hatFits`.
+
+Foes' own hats, cloths and mouth cloths are fitted copies in `native_human` (`*_fit`).
+
+After adding a character, a hat or a mask, put the height of the new head's pupils in `EYES` (or of the eyeholes in
+`HOLES`) in `tools/human_fit_hats.py` and run:
+
+    python tools/human_fit_hats.py                    # fits every hat, band and mask again
+    python tools/human_fit_check.py                   # measures everyone in everything; must say "all fit"
+    python tools/human_fit_check.py --sheets FOLDER   # pictures of the same
+    python tools/human_fit_game.py NAME "P103:A101+A102,EP411"   # the same people in the running game
+
 ## Weapons and victory
 
 The inventory weapon ID selects the mesh, so weapons of the same type can have different grips,

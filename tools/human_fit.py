@@ -193,16 +193,17 @@ def skin(points, weights, bones, world, width=1., rigid=False):
 TAILOR, HUMAN, ORNAMENT, GEAR = "native_tailoring/", "native_human/", "native_ornament/", "native_gear/"
 
 
+BANNED = {"A100": "A127", "A128": "A140"}       # robes the game draws as another one (BANNED_ROBES)
 BEFORE = []      # not empty: show the outfits without their repaired geometry
 
 
 def tailored(category, key):
     record = table("native_tailoring/index.json")[category].get(key) if key else None
-    if category == "defaults" and record and record["mesh"].startswith("A100"):
+    if category == "defaults" and record and record["mesh"][:4] in BANNED:
         clan = record.get("clan") or "ronin"
-        record = table("native_tailoring/index.json")["items"]["A127"] | {"clan": clan}   # A100 is banned in the game
-    if category == "items" and key == "A100":
-        record = table("native_tailoring/index.json")["items"]["A127"]
+        record = table("native_tailoring/index.json")["items"][BANNED[record["mesh"][:4]]] | {"clan": clan}
+    if category == "items" and key in BANNED:
+        record = table("native_tailoring/index.json")["items"][BANNED[key]]
     if record and exists(f"resource/{TAILOR}{record['mesh']}.pm"):
         return record
     return None
@@ -222,6 +223,12 @@ def part(path, role, texture=None):
     return {"path": path, "role": role, "texture": texture}
 
 
+def hat_fit(face, kind):
+    """How the game seats a shared hat on this head, and the face with its hair pressed under it (human_fit_hats.py)."""
+    fit = {} if BEFORE else table("native_tailoring/index.json").get("hatFits", {}).get(face, {})
+    return fit.get(kind), fit.get("face") if kind in fit and kind not in ("A143", "A172") else None
+
+
 def person(key, wear=None, foe=False):
     """The parts the game draws for a character. wear: None (an NPC) or {"body","head","mask","cape","costume"}."""
     human = table("native_human/index.json").get(key)
@@ -231,6 +238,7 @@ def person(key, wear=None, foe=False):
     defaults, clan = tailored("defaults", key), table("native_gear/gear.json")["palettes"].get(key)
     clan = (defaults or {}).get("clan") or clan or "ronin"
     outfit, head, hat_face = defaults, None, human.get("hatFace") if foe else None
+    fit = None
     ornaments = table("native_ornament/index.json").get(key, [])
     if wear and wear.get("costume"):
         outfit = tailored("costumes", wear["costume"])
@@ -247,24 +255,32 @@ def person(key, wear=None, foe=False):
         parts.append(part(f"native_chara/{key}_outfit", "outfit"))
     if foe:
         item = human.get("hatItem")
-        head = item and (tailored("headFits", f"{key}:{item}") or tailored("items", item))
+        head = item and tailored("headFits", f"{key}:{item}")
+        if item and not head:
+            head = tailored("items", item)
+            fit, hat_face = hat_fit(human["face"], item)
         if not head and human.get("hat"):
             parts.append(part(HUMAN + human["hat"], "hat"))
     elif wear:
         if wear.get("costumeHead"):
             head = tailored("costumeHeads", wear["costumeHead"])
         elif wear.get("head"):
-            head = tailored("headFits", f"{key}:{wear['head']}") or tailored("items", wear["head"])
+            head = tailored("headFits", f"{key}:{wear['head']}")
+            if not head:
+                head = tailored("items", wear["head"])
+                fit, hat_face = hat_fit(human["face"], wear["head"])
         if wear.get("mask"):
-            mask = tailored("maskFits", f"{key}:{wear['mask']}") or tailored("items", wear["mask"])
+            own = tailored("maskFits", f"{key}:{wear['mask']}")
+            mask = own or tailored("items", wear["mask"])
             if mask:
-                parts.append(tailored_part(mask, clan, "mask"))
+                parts.append(tailored_part(mask, clan, "mask") |
+                             {"fit": None if own else hat_fit(human["face"], wear["mask"])[0] or hat_fit(human["face"], "mask")[0]})
         if wear.get("cape"):
             cape = tailored("items", wear["cape"])
             if cape:
                 parts.append(tailored_part(cape, clan, "cape"))
     if head:
-        parts.append(tailored_part(head, clan, "hat"))
+        parts.append(tailored_part(head, clan, "hat") | ({"path": TAILOR + fit} if isinstance(fit, str) else {"fit": fit}))
         hat_face = head.get("face") or hat_face
     hatted = any(p["role"] == "hat" for p in parts)
     face = human["face"]
@@ -346,7 +362,8 @@ def triangles(parts, world, width=1.):
     for p in parts:
         model, materials = mesh(p["path"])
         rigid = p["role"] in ("face", "hat", "mask", "weapon") or p["path"].endswith("headband")
-        points = skin(model.points, model.weights(), model.bones, world, width, rigid)
+        fit = p.get("fit") or (1, 1, 1, 0, 0, 0)
+        points = skin(model.points * fit[:3] + fit[3:], model.weights(), model.bones, world, width, rigid)
         for i, (face, material) in enumerate(zip(model.faces, materials)):
             label = material["name"]
             if p["role"] == "body" and covered and (label.endswith(("_core", "_wrap")) or
