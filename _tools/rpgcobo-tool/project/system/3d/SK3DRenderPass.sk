@@ -741,6 +741,7 @@ class reg.SSAOPass extends reg.ImagePassBase
 	//	FadeStart = 100.0f									-> aofade(100,50)
 	//	FadeLength = 50.0f;
 	//	
+	target2 = null;
 	aoreso = VP_HALF;
 	aopow = 1.0;			//	prop 0.0~1.0
 	aoradius = 3.0;			//	prop 0.1~10.0
@@ -780,6 +781,7 @@ class reg.SSAOPass extends reg.ImagePassBase
 		local p = {w:aoreso,h:aoreso,fmt:SK_R8};
 		midtex = r.findTempTarget( 100+p.fmt+p.w, p);
 		target = r.findRenderTarget( "aotex");
+		target2 = r.findRenderTarget( "aotex2");
 	}
 	
 	//	RenderHint設定が変わったら呼ばれる。
@@ -798,6 +800,9 @@ class reg.SSAOPass extends reg.ImagePassBase
 	//	projscale = 1.0 / cam.prjmat[5]
 	//	
 	function performPass( r){
+		//	(Rokugan 2026-12-23) The lighting pass reads this texture and the next frame wrote the very same one: now and then it was
+		//	still taken, read as 0 and the whole scene was black until the light was set again. Two textures take turns.
+		if( target2){ local t = target; target = target2; target2 = t; }
 		//	SSAO compute pass
 		local projscale = 1.0 / r.camera.prjmat[5];
 		local projasp = midtex.width * 1.0 / midtex.height;
@@ -1871,6 +1876,7 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 	sdcolortex = null;		//	1/1 rgba8
 	//	screen space
 	aotex = null;			//	1/2 rgba8
+	aotex2 = null;			//	(Rokugan) the same again: the two take turns, see SSAOPass.performPass
 	olduztex = null;		//	1/1 r16ui : swap
 	
 	basefb = null;			//	g0tex, g1tex, g2tex, ztex
@@ -1954,6 +1960,7 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		}
 		if( ssaopass["enabled"]){
 			aotex = r.createRenderTarget( {w:VP_FULL,h:VP_FULL,fmt:SK_R8});
+			aotex2 = r.createRenderTarget( {w:VP_FULL,h:VP_FULL,fmt:SK_R8});
 		}
 		if( ssgipass){
 			lightingfb = r.createRenderTarget( {color0=hdcolortex});
