@@ -3,20 +3,24 @@
 local T = ::Rokugan.lesson, STEPS = ::Rokugan.TUTORIAL, DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "Defend",
 	support = "Support", won = "Attack" };
 local log( s){ printf( "[RT] TUT %s\n", s); }
-local ready = @() T.step >= 0 && T.step < length( STEPS) && T.begun && skGetTime( T.t0) > 2600;
+T.pace = 14;											//	(every line stays about 2-4 s, long enough for its picture)
+if( "lessonfrom" in ::Rokugan){ while( !T.on) sleep( 20); T.step = ::Rokugan.lessonfrom; T.begun = false; ::rpgvar["G293"] = 12; ::rpgvar["G294"] = 3; }
+local ready = @() T.step >= 0 && T.step < length( STEPS) && T.begun && skGetTime( T.t0) > 1300;
 local _loop = ::RPGMain.uiLoop;
 ::RPGMain.uiLoop <- function( funcmap){
 	if( !T.on) return _loop( funcmap);
 	local b = ::rpgstage ? ::rpgstage["battle"] : null;
 	if( b && b["cmdchr"] && !b["isauto"]){
-		if( "select" in funcmap && b.battleui.findChild( "cmdlist").visible == false) return b.enemies[0];
+		if( "select" in funcmap){ log( "aims at him"); return b.enemies[0]; }
 		while( T.on && !(ready() && STEPS[T.step].till in DOES)) sleep( 60);
 		if( !T.on) return "cancel";
 		local want = DOES[STEPS[T.step].till];
+		sleep( 300);
 		if( want == "Void" && ::Rokugan.getBoost( b.cmdchr) > 0) want = "Attack";
-		foreach( c in b.cmdchr.getBattleCommandList()) if( c.lbl == want){ log( "picks " .. want); return c; }
-		log( "no command " .. want);
-		return "cancel";
+		foreach( i, c in b.cmdchr.getBattleCommandList())
+			if( ("" .. c.lbl).toLowerCase().indexOf( want.toLowerCase()) >= 0){ log( "picks " .. want); return c; }
+		foreach( i, c in b.cmdchr.getBattleCommandList()) log( "no command " .. want .. ": " .. i .. " " .. c.lbl);
+		return { ...b.cmdchr.getBattleCommandList()[0] };
 	}
 	if( ::rootview.findChild( "menu_main") && ("back" in funcmap)){
 		while( T.on && !(ready() && STEPS[T.step].till == "equipped")) sleep( 60);
@@ -48,7 +52,7 @@ newthread().start( @(){									//	the pupil on the road
 		if( ready() && T.step != acted && !(::rpgstage && (::rpgstage.mainevent || ::rpgstage["battle"]))){
 			acted = T.step;
 			switch( STEPS[acted].till){
-			case "moved": ::Rokugan.botSet( "right", true); sleep( 900); ::Rokugan.botSet( "right", false); break;
+			case "moved": foreach( k in ["right", "down", "left"]){ ::Rokugan.botSet( k, true); sleep( 900); ::Rokugan.botSet( k, false); ::Rokugan.botPos( "tut " .. k); } break;
 			case "talked": ::Rokugan.botSteps( ["talkto,57,25"]); break;
 			case "hired": ::Rokugan.botSteps( ["talkto,43,24"]); break;
 			case "menu": newthread().start( @(){ ::RPGMain.showUI( { key = "menu_main", bluron = true }); }); break;
@@ -64,4 +68,12 @@ newthread().start( @(){									//	the pupil on the road
 	log( "after: map %S, done %S, G331 %S, hireling %S, blade in bag %d, zeni %S, save menu %S" % [st ? st.mapid : "-", "" .. T.done,
 		"" .. ::rpgvar["G331"], "" .. ::rpgvar["G293"], bag, "" .. ::rpgstat.money, "" .. ::rpgstat.settingmap["menu_save"]]);
 	try{ ::Rokugan.rtshot( "tmp/rt_shot/bot_tutorial_after.raw"); }catch( ex){}
+});
+newthread().start( @(){									//	what holds the controls, and for how long
+	local was = "?", t0 = skGetTime();
+	while( true){
+		local st = ::rpgstage, now = !st ? "no stage" : (st["mainevent"] ? "event " .. (st.mainevent["name"] || "") .. " " .. (st.mainevent["evid"] || "") : "free") .. (st["paused"] ? " paused" : "");
+		if( now != was){ printf( "[RT] TUT %S at %d ms: %S\n", st ? st.mapid : "-", skGetTime( t0), now); was = now; }
+		sleep( 100);
+	}
 });

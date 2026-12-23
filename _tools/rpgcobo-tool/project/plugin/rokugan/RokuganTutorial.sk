@@ -24,7 +24,7 @@ local STALE = { talked = true, hired = true, hit = true, suki = true, void = tru
 local log( s){ printf( "[RT] LESSON %s\n", s); }
 local T = { on = false, done = false, snap = null, step = -1, begun = false, did = {}, sp = null, t0 = 0, len = 0, gap = 0.0,
 	box = null, root = null, ring = null, ringat = null, pic = null, panel = null, name = null, lines = [], tip = null, tipbg = null,
-	shown = "", spot0 = null, menuopen = false, leave = 0.0, leavetext = "", leaveview = null, hits = 0, nags = 0, nagt = 0.0, straw = null,
+	shown = "", spot0 = null, menuopen = false, leave = 0.0, saved = false, leavetext = "", pace = 62, rows = 3, leaveview = null, hits = 0, nags = 0, nagt = 0.0, straw = null,
 	wob = 0.0, t = 0.0, fade = 0.0, ending = false, layout = "" };
 ::Rokugan.lesson <- T;
 
@@ -155,10 +155,12 @@ local dummy = function(){
 local watch = function( st, step){
 	local p = st["player3d"], b = st["battle"], menu = inMenu();
 	if( p && !b){
+		//	Yosai trots right behind the pupil: he must not catch the words meant for the farmer
+		foreach( k, e in st.events) if( e && e["page"] && (e.page["moveaction"] == "rt_follow" || (e.data && e.data["moveaction"] == "rt_follow")) && e.page["trigger"] != 0) e.page.trigger = 0;
 		if( !T.spot0) T.spot0 = [st.mapid, p.pos.x, p.pos.z];
 		if( T.spot0[0] == st.mapid && step.till == "moved" && T.begun){
 			local dx = p.pos.x - T.spot0[1], dz = p.pos.z - T.spot0[2];
-			if( dx * dx + dz * dz > 1.0) did( "moved");
+			if( dx * dx + dz * dz > 0.4) did( "moved");
 		}
 	}
 	if( menu){ T.menuopen = true; did( "menu"); }
@@ -179,6 +181,9 @@ local watch = function( st, step){
 			else if( step.till == "won"){ if( T.begun && e.HP > 30) e.HP = 30; }
 			else if( e.HP < 1500) e.HP = 3000;						//	(it has to last until the lesson is over)
 		}
+		//	what he asks for next is never greyed out
+		if( step.till == "void") foreach( m in b.members) if( m && ::Rokugan.getBP( m) <= 0 && ::Rokugan.getBoost( m) <= 0) ::Rokugan.state( m).bp = 1;
+		if( step.till == "support" && !("support" in T.did) && int( ::rpgvar["G294"] || 0) <= 0) ::rpgvar["G294"] = 1;
 		foreach( m in b.members) if( m && !m.isDead() && m.HP < m.MAXHP * 0.4) m.HP = int( m.MAXHP * 0.4);
 	}else if( "fought" in T.did) did( "won");
 };
@@ -187,11 +192,12 @@ local watch = function( st, step){
 //	Where the circle goes: [x, y, w, h] on the screen, or null
 
 local rectOf = function( v){
-	local x = v.bnd.x, y = v.bnd.y, w = v.bnd.w, h = v.bnd.h, q = v;
+	local x = 0.0, y = 0.0, w = v.bnd.w, h = v.bnd.h, q = v;
 	while( q && q != ::rootview){
 		if( !q.visible) return null;
 		local sx = q.scale.x, sy = q.scale.y;
-		x = x * sx + q.pos.x; y = y * sy + q.pos.y; w = w * sx; h = h * sy;
+		x = (x + q.bnd.x) * sx + q.pos.x; y = (y + q.bnd.y) * sy + q.pos.y;	//	(a frame may hang from its middle)
+		 w = w * sx; h = h * sy;
 		q = q.parent;
 	}
 	return [x, y, w, h];
@@ -232,7 +238,7 @@ local target = function( st, glow){
 		if( !b || !b["cmdchr"]) return null;
 		local list = b.battleui.findChild( "cmdlist");
 		if( !list || !list.visible) return null;
-		foreach( i, c in b.cmdchr.getBattleCommandList()) if( c.lbl.toLowerCase() == COMMAND[glow]){
+		foreach( i, c in b.cmdchr.getBattleCommandList()) if( c.lbl.toLowerCase().indexOf( COMMAND[glow]) >= 0){	//	("$T.attack" is one of them)
 			local row = list.findChild( "bcmd" .. i);
 			return row ? rectOf( row) : null;
 		}
@@ -243,15 +249,29 @@ local target = function( st, glow){
 ///////////////////////////////////////////////////////////////////////////////
 //	The picture: Yosai, his words, the circle and its little line
 
-local wrap = function( s, n){
-	local out = [];
-	while( length( s) > n){
-		local i = s.substring( 0, n + 1).lastIndexOf( " ");
-		if( i <= 0) i = n;
-		out .. s.substring( 0, i);
-		s = s.substring( i + 1);
+//	How wide a letter is (thousandths of the letter size, from resource/font; the game draws them 1.1 times that wide)
+local WIDE = [
+	223, 314, 456, 549, 549, 914, 670, 269, 331, 331, 460, 549, 269, 343, 269, 392, 549, 549, 549, 549,
+	549, 549, 549, 549, 549, 549, 269, 269, 549, 549, 549, 467, 935, 602, 652, 634, 683, 584, 546, 684,
+	722, 287, 530, 639, 537, 804, 718, 737, 626, 737, 627, 591, 594, 716, 568, 872, 563, 522, 601, 331,
+	392, 331, 549, 557, 602, 558, 614, 506, 615, 549, 317, 558, 602, 269, 270, 542, 279, 920, 605, 602,
+	615, 615, 379, 463, 370, 602, 511, 792, 486, 512, 468, 331, 265, 331, 549];
+local wide = function( s, size){
+	local n = 0;
+	for( local i = 0; i < length( s); i++){
+		local c = int( s[i]) - 32;
+		n += c >= 0 && c < length( WIDE) ? WIDE[c] : 1000;
 	}
-	if( length( s)) out .. s;
+	return n * size * 0.0011;
+};
+local wrap = function( s, px, size){
+	local out = [], line = "";
+	foreach( w in s.split( " ")){
+		local more = line == "" ? w : line .. " " .. w;
+		if( line != "" && wide( more, size) > px){ out .. line; line = w; }
+		else line = more;
+	}
+	if( line != "") out .. line;
 	return out;
 };
 local ringSprite = function(){
@@ -265,7 +285,7 @@ local ringSprite = function(){
 	sp.blend = SK_PMAMIX;
 	return sp;
 };
-local PW = 780.0, PH = 128.0, CHARS = 74, FACE = 118.0;
+local PW = 780.0, ROW = 21.0;
 local build = function(){
 	local UI = ::Rokugan.ui, root = ::rootview;
 	T.root = root;
@@ -278,7 +298,7 @@ local build = function(){
 	box.addChild( T.ring);
 	T.tipbg = UI.img( box, "white", 0, 0, 10, 26, 0x0b0a12d8);
 	T.tip = UI.lbl( box, 0, 0, 400, 26, 17, 0xffe08aff);
-	T.panel = UI.img( box, "msgbox", 0, 0, PW, PH);
+	T.panel = UI.img( box, "msgbox", 0, 0, PW, 128);
 	local tex = ::Rokugan.bustTexture( "/resource/bust/yosai/neutral.png");
 	if( tex){
 		local sp = Sprite( tex);
@@ -291,28 +311,29 @@ local build = function(){
 	T.name = UI.lbl( box, 0, 0, 300, 24, 17, 0xffcf6aff);
 	T.name.setText( NAME);
 	T.lines = [];
-	for( local i = 0; i < 4; i++) T.lines .. UI.lbl( box, 0, 0, PW - 170, 24, 18, 0xffffffff);
+	for( local i = 0; i < 6; i++) T.lines .. UI.lbl( box, 0, 0, PW - 170, 24, 18, 0xffffffff);
 	T.leaveview = UI.lbl( box, 0, 0, 420, 22, 14, 0xffffffb0);
-	T.shown = "?"; T.layout = ""; T.leavetext = "";
+	T.shown = "?"; T.layout = ""; T.leavetext = ""; T.rows = 3;
 	box.addUpdateFunc( @( dt){ return true; });
 };
 //	Yosai sits where he covers nothing: top left on the road, above the panels in a fight, at the bottom under the menu.
 local place = function( st){
 	local W = T.root.bnd.w, H = T.root.bnd.h, menu = inMenu();
-	local key = (menu ? "menu" : st["battle"] ? "battle" : "field") .. W .. "x" .. H;
+	local key = (menu ? "menu" : st["battle"] ? "battle" : "field") .. W .. "x" .. H .. " " .. T.rows;
 	if( key == T.layout) return;
 	T.layout = key;
-	local x = 24.0, y = menu ? H - PH - 14.0 : 46.0;
+	local PH = 50.0 + ROW * Math.max( 4, T.rows), x = 24.0, y = menu ? H - PH - 14.0 : 46.0;
 	T.panel.setRect( x, y, PW, PH);
 	if( T.pic) T.pic.setRect( x + 8, y + PH - 166, T.pic.bnd.w, 158);
 	T.name.setRect( x + 152, y + 12, 300, 24);
-	foreach( i, v in T.lines) v.setRect( x + 152, y + 34 + i * 21, PW - 170, 24);
+	foreach( i, v in T.lines) v.setRect( x + 152, y + 34 + i * ROW, PW - 170, 24);
 	T.leaveview.setRect( x + PW - 330, y + 13, 320, 20);
 };
 local show = function( text){
 	if( text == T.shown) return;
 	T.shown = text;
-	local a = wrap( text, CHARS);
+	local a = wrap( text, PW - 152.0 - 26.0, 18);
+	if( length( a)) T.rows = length( a);
 	foreach( i, v in T.lines) v.setText( i < length( a) ? a[i] : "");
 	local on = text != "";
 	foreach( v in [T.panel, T.pic, T.name, T.leaveview]) if( v) v.setVisible( on);
@@ -337,7 +358,7 @@ local glowAt = function( r, tip, dt){
 	local on = tip != "";
 	T.tip.setVisible( on); T.tipbg.setVisible( on);
 	if( on){
-		local W = T.root.bnd.w, H = T.root.bnd.h, tw = 22.0 + length( tip) * 9.3;
+		local W = T.root.bnd.w, H = T.root.bnd.h, tw = 24.0 + wide( tip, 17);
 		local x = Math.clamp( a[0] - tw * 0.5, 10.0, W - tw - 10.0), y = a[1] + a[3] * 0.5 + 6.0;
 		if( y > H - 40.0) y = a[1] - a[3] * 0.5 - 32.0;
 		T.tipbg.setRect( x, y, tw, 28);
@@ -352,7 +373,7 @@ local glowAt = function( r, tip, dt){
 local speak = function( text){
 	T.sp = ::Rokugan.voiceSay( NAME, text);
 	T.t0 = skGetTime();
-	T.len = 900 + length( text) * 62;							//	(no recording, or the voices off: time to read it)
+	T.len = 900 + length( text) * T.pace;							//	(no recording, or the voices off: time to read it)
 	log( (T.sp ? "says: " : "shows: ") .. text.substring( 0, Math.min( 48, length( text))));
 };
 local speaking = function(){
@@ -431,7 +452,12 @@ local loop = { last = 0 };
 ::Rokugan.lessonTick <- function(){
 	local now = skGetTime(), dt = Math.min( 100, now - loop.last);
 	loop.last = now;
-	if( !T.on || !::rootview || !::rpgstage) return;
+	if( !::rootview || !::rpgstage) return;
+	if( T.saved && ::rpgstage["player3d"]){					//	(only now: the pupil's figure needs the stage)
+		T.saved = false;
+		try{ again(); }catch( ex){ printexception( ex); }
+	}
+	if( !T.on) return;
 	try{ tick( ::rpgstage, float( dt)); }
 	catch( ex){
 		if( !("err" in T)){ T.err <- true; printexception( ex); }
@@ -441,11 +467,11 @@ local ear = { view = null };
 ::RPGStage._rt_lesson_launch <- ::RPGStage.launch;
 ::RPGStage.launch <- function( opt = null){
 	local mid = this["mapid"];
-	if( (mid == VILLAGE || mid == ROAD) && !T.on) try{ again(); }catch( ex){ printexception( ex); }
-	if( T.on && (!ear.view || !ear.view.parent)){
+	if( (mid == VILLAGE || mid == ROAD) && !T.on) T.saved = true;
+	if( (T.on || T.saved) && (!ear.view || !ear.view.parent)){
 		local v = ear.view = SKView();
 		v.enabled = false;
-		v.addUpdateFunc( @( dt){ ::Rokugan.lessonTick(); return T.on; });
+		v.addUpdateFunc( @( dt){ ::Rokugan.lessonTick(); return T.on || T.saved; });
 		::rootview.addChild( v);
 	}
 	return this._rt_lesson_launch( opt);
