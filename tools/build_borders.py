@@ -339,7 +339,8 @@ def spot(L, x, z):
 def free(L, c, w=7):
     """no road, no water and no ledge at the edge near this cell"""
     i = np.arange(c - w, c + w + 1) % L.n
-    return not (L.road[i].any() or L.water[i].any() or np.ptp(L.y[i]) > .7 or any(L.mat[k] is None for k in i))
+    paved = L.road.mean() > .5                                              # (a paved town: the paving is no road out of it)
+    return not (L.road[i].any() and not paved or L.water[i].any() or np.ptp(L.y[i]) > .7 or any(L.mat[k] is None for k in i))
 
 
 def houses(clan, step=8.4):

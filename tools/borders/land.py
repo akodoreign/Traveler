@@ -13,7 +13,7 @@ OUT = np.array((-.3, .7, 1.7, 3., 4.6, 6.4, 8.4, 10.6, 12.8, 14.2))            #
 SOUTH = np.array((-.3, .6, 1.4, 2.4, 3.2))
 # the engine's own ground blocks, as they look in the game (measured beside boards of known greys): picture, colour over it
 LOOKS = {"34": ["meadow", [42, 56, 20]], "66": ["meadow", [84, 184, 12]], "226": ["earth", [199, 164, 78]], "291": ["rock", [150, 150, 156]], "194": ["earth", [186, 148, 104]], "259": ["paving", [152, 140, 134]],
-         "2": ["rock", [176, 70, 58]], "770": ["earth", [183, 133, 98]], "1538": ["earth", [110, 62, 74]], "1826": ["snow", [160, 191, 195]], "707": ["rock", [122, 142, 168]], "227": ["earth", [96, 60, 40]]}
+         "2": ["rock", [76, 25, 25]], "770": ["earth", [183, 133, 98]], "1538": ["earth", [110, 62, 74]], "1826": ["snow", [136, 162, 170]], "707": ["rock", [122, 142, 168]], "227": ["earth", [96, 60, 40]]}
 ONTOP = {34, 66, 259, 2, 770, 1538, 1826, 707}                              # these hide a drawn ground that lies closer than 3 cm over them
 
 
@@ -94,6 +94,7 @@ class Land:
         self.nx, self.nz = C[:, 2], C[:, 3]
         self.id = b["id"][C[:, 1], C[:, 0]]
         self.top, self.any = b["top"][C[:, 1], C[:, 0]] / 2., b["any"][C[:, 1], C[:, 0]] / 2.
+        self.walk = b["reach"][C[:, 1], C[:, 0]]
         self.side = np.concatenate([np.full(k, i) for i, k in enumerate((W, D, W, D))])
         self.ext = np.zeros(4)                                              # how far the drawn ground already runs past the map: s e n w
         self.surf = self.sea = None
@@ -146,14 +147,10 @@ class Land:
         if self.kit.get("hideStockScenery"):                                # (a ragged end: the land goes on from where the drawn ground stops)
             for d in (.4, .8, 1.3, 1.9, 2.6, 3.4):
                 i = np.flatnonzero(~a["hit"])
-                if not len(i):
-                    break
-                x, z = self.ax[i] - self.nx[i] * d, self.az[i] - self.nz[i] * d
-                q = s.at(np.c_[x, z], below=self.st.get("ceiling", 99.))
-                j = i[q["hit"]]
-                for key in a:
-                    a[key][j] = q[key][q["hit"]]
-                self.ax[j], self.az[j], self.inset[j] = x[q["hit"]], z[q["hit"]], d + .13
+                if len(i):
+                    self._inward(a, i, d, lambda q: q["hit"])
+            if self.st.get("fade"):                                         # (caves: the rock stops a hand short of the edge, the floor under it doesn't)
+                self._inward(a, i := np.flatnonzero((self.inset == 0) & ~self.walk), .8, lambda q, y=a["y"][i]: q["hit"] & (q["y"] > y + .25))
         self.y = np.where(a["hit"], a["y"], self.top)
         self.hit = a["hit"]
         self.mat = [s.pics[i] if h else None for i, h in zip(a["mat"], a["hit"])]
@@ -186,6 +183,14 @@ class Land:
             for i in np.flatnonzero(self.hit & ~self.water & np.isin(self.id, list(ONTOP)) & (self.y - self.any < .035)):
                 self._block(i)
 
+    def _inward(self, a, i, d, ok):
+        x, z = self.ax[i] - self.nx[i] * d, self.az[i] - self.nz[i] * d
+        q = self.surf.at(np.c_[x, z], below=self.st.get("ceiling", 99.))
+        ok = ok(q)
+        for key in a:
+            a[key][i[ok]] = q[key][ok]
+        self.ax[i[ok]], self.az[i[ok]], self.inset[i[ok]] = x[ok], z[ok], d + .13
+
     def _block(self, i):
         d, c = LOOKS.get(str(int(self.id[i])), ["rock", [150, 150, 150]])
         self.mat[i], self.col[i], self.flat[i] = "tex/rs1_detail_%s.png" % d, c, True
@@ -197,6 +202,7 @@ class Land:
         self.mat, self.col = [], np.zeros((self.n, 3))
         for i, k in enumerate(self.id):
             d, c = LOOKS.get(str(int(k)), ["rock", [150, 150, 150]])
+            c = [173, 107, 34] if k in (194, 226) else c                          # (golden sand where the blocks themselves are seen)
             if self.water[i]:
                 d, c = LOOKS.get("226", ["earth", [220, 190, 140]])
             self.mat.append("tex/rs1_detail_%s.png" % d)
@@ -232,6 +238,8 @@ class Land:
             u, v = (self.surf.at(np.c_[mx + e * tx, mz + e * tz], below=self.st.get("ceiling", 99.)) for e in (-1, 1))
             step &= ~(u["hit"] & v["hit"] & (np.abs(u["y"] - v["y"]) < .62 * np.abs(self.y[j] - self.y)))
         self.blur = [ringblur(self.y, self.st.get("soft", .3) * d if d > 1 else 0) for d in OUT]
+        south = self.walk & (self.side == 0)                                # (nothing rises in front of somebody at the south edge)
+        self.blur = [np.where(south, np.minimum(v, self.y), v) for v in self.blur]
         if st.get("down") is not None:                                       # (castle hedges and walls end; the court beyond is level)
             self.blur = [np.minimum(v, st["down"]) if d > 2 else v for v, d in zip(self.blur, OUT)]
         g, sea = (g if st.get("mound") else Mesh()), Mesh()
@@ -524,7 +532,7 @@ class Land:
             tri = np.array(((0, 1, 2), (0, 2, 3)))
             if np.cross(P[1] - P[0], P[2] - P[0])[1] < 0:
                 tri = tri[:, ::-1]
-            g.tris(mat, P, tri, uv, (255, 255, 255))
+            g.tris(mat, P, tri, uv, (255, 255, 255) if mat != "sea" else (14, 36, 112))
             i = j
 
     # ---------------------------------------------------------------------------------------- what grows on it
