@@ -329,12 +329,169 @@ def rise(t):
     return turned(f, FLAT * (1 - w), 0., 10.8 + (h - 10.8) * w, 1. - ease(t, .75, .95))
 
 
+# --- the second set (2026-12-23, "way up the quality"): throws with their victims, a headlock, the crowd and the referee ----
+def hurl(t):
+    """The belt throw: sink under, turn the hip in, and the other one goes over it."""
+    f = clinch(0)
+    dip, turn, end = pulse(t, 0, .22, .3, .5), ease(t, .22, .55), ease(t, .72, 1.)
+    turn *= 1 - end
+    f["root"][1] += -.16 * dip - .06 * turn
+    f["lean"] += 8. * dip + 26. * turn
+    f["twist"] += -20. * dip + 62. * turn
+    f["head_yaw"] = 30. * turn
+    arms(f, {"N": (.55, -.62, -.42), "F": (.30, -.70, .46)}, turn)
+    arms(f, KNEES, end)
+    feet(f, WIDE, max(turn, end))
+    f["lean"] += (10. - f["lean"]) * end
+    return f
+
+
+def tumble(t, top, land):
+    """Over the hip or the head, heels last, and flat on the back."""
+    a = min(1., t / land)
+    f = limp(1. - ease(t, land, 1.), t * 1.4)
+    high = HIP + (top - HIP) * math.sin(math.pi * min(1., a * .92)) - (HIP - 10.8) * ease(a, .5, 1.)
+    if a >= 1.:
+        high = 10.8 + 9. * math.sin(math.pi * min(1., (t - land) / .16))
+    return turned(f, (FLAT - 360.) * ease(a, .04, 1.), 0., high, 1. if a >= 1. else None)
+
+
+def hurled(t):
+    return tumble(t, 92., .62)
+
+
+def suplexed(t):
+    return tumble(max(0., (t - .22) / .78), 128., .62)
+
+
+def suplex(t):
+    """Up, over, and a bridge she did not know her back could do."""
+    f = clinch(0)
+    dip, back, down = pulse(t, 0, .16, .2, .36), ease(t, .22, .62), ease(t, .66, .8)
+    f["root"][1] -= .14 * dip
+    f["lean"] += 8. * dip - 26. * back
+    f["head"] -= 16. * back
+    arms(f, {"N": (.05, .96, .22), "F": (.05, .96, .22)}, back)
+    feet(f, WIDE, back)
+    if back <= 0.:
+        return f
+    h = float(c.pose_frames(f)["pelvis"][0][1])
+    return turned(f, 62. * back + 14. * down, 0., h - (h - 21.) * back ** 1.4 - 7. * down, down if down > 0. else None)
+
+
+def headlock(t):
+    """One arm round the neck, the other free to wave to the back row."""
+    f = base(WIDE, KNEES, .10, 6.)
+    b = math.sin(TAU * t)
+    f["arms"]["F"] = (.52, .02 + .04 * b, -.30)
+    f["arms"]["N"] = (.10, .80 + .08 * math.sin(TAU * 2 * t), .58 + .12 * math.sin(TAU * 2 * t + 1.))
+    f["twist"] = -14. + 7. * b
+    f["root"][1] -= .025 * (.5 - .5 * math.cos(TAU * 2 * t))
+    f["head_yaw"] = 18. * b
+    return f
+
+
+def headlocked(t):
+    f = base(BRACE, KNEES, .16, 72.)
+    a = TAU * 3 * t
+    f["head"] = -8.
+    f["root"][2] = .03 * math.sin(TAU * t)
+    f["arms"] = {"N": (.55 + .22 * math.sin(a), -.30 + .30 * math.cos(a), .50), "F": (.55 - .22 * math.sin(a), -.30 - .30 * math.cos(a), .50)}
+    return f
+
+
+def dodge(t):
+    """The matador: one step aside, and a sleeve to charge at."""
+    f = base()
+    w = pulse(t, 0, .24, .70, 1.)
+    f["root"][2] = .26 * w
+    f["twist"] = 46. * w
+    f["lean"] -= 14. * w
+    f["head_yaw"] = -34. * w
+    f["arms"]["N"] = mix(KNEES["N"], (.62, -.20, .74), w)
+    f["arms"]["F"] = mix(KNEES["F"], (-.10, .55, .66), w)
+    f["feet"]["F"] = (-.16 * w, 0., -.24 + .16 * w, -32, 0)
+    return f
+
+
+def cheer(t):
+    f = base(sink=.02, lean=-4.)
+    b = math.sin(TAU * t)
+    up = max(0., b)
+    f["root"][1] += .10 * up - .05 * max(0., -b)
+    f["arms"] = {"N": (.16, .84 + .12 * b, .30), "F": (.16, .84 + .12 * math.sin(TAU * t + .7), .30)}
+    f["head"] = -10.
+    for s, sg in (("N", 1), ("F", -1)):
+        f["feet"][s] = (.02, .10 * up, sg * .13, sg * 14, 12 * up)
+    return f
+
+
+def clap(t):
+    f = base(sink=.02, lean=2.)
+    k = .5 + .5 * math.cos(TAU * 2 * t)
+    f["arms"] = {"N": (.52, .22, .03 + .24 * k), "F": (.52, .22, .03 + .24 * k)}
+    f["head_yaw"] = 8. * math.sin(TAU * t)
+    for s, sg in (("N", 1), ("F", -1)):
+        f["feet"][s] = (.02, 0., sg * .13, sg * 14, 0)
+    return f
+
+
+def point(t):
+    """The referee's fan goes up and out: that one."""
+    f = base(sink=.02, lean=0.)
+    w, hold = pulse(t, 0, .14, .20, .34), ease(t, .22, .36)
+    f["arms"]["N"] = mix(mix((.30, -.55, .30), (.10, .92, .20), w), (.86, .34, .30), hold)
+    f["arms"]["F"] = (.16, -.60, .36)
+    f["lean"] += 8. * hold
+    f["twist"] = -12. * hold
+    for s, sg in (("N", 1), ("F", -1)):
+        f["feet"][s] = (.05 * sg, 0., sg * .16, sg * 16, 0)
+    return f
+
+
+def count(t):
+    """Down on one knee, and the flat of the hand on the clay."""
+    f = base(sink=.42, lean=44.)
+    up = pulse(t, .02, .34, .44, .60)
+    f["feet"] = {"N": (.30, 0., .16, 8, 0), "F": (-.34, .02, -.14, -8, 46)}
+    f["arms"]["N"] = mix((.62, -.88, .16), (.50, .60, .30), up)
+    f["arms"]["F"] = (.40, -.70, .22)
+    f["head"] = -26.
+    f["lean"] -= 12. * up
+    return f
+
+
+def bow(t):
+    f = base(sink=.02, lean=0.)
+    w = pulse(t, .05, .32, .62, .95)
+    f["arms"] = {"N": (.18 + .10 * w, -.70, .24), "F": (.18 + .10 * w, -.70, .24)}
+    f["lean"] = 48. * w
+    f["head"] = -6. * w
+    for s, sg in (("N", 1), ("F", -1)):
+        f["feet"][s] = (.0, 0., sg * .12, sg * 10, 0)
+    return f
+
+
+def salt(t):
+    """A handful of salt, thrown as if it had insulted her family."""
+    f = base(sink=.06, lean=4.)
+    back, out = pulse(t, 0, .28, .34, .5), pulse(t, .34, .52, .72, 1.)
+    f["arms"]["N"] = mix(mix((.30, -.55, .30), (-.50, -.45, .40), back), (.46, .86, .40), out)
+    f["twist"] = 24. * back - 22. * out
+    f["lean"] += 10. * back - 12. * out
+    f["root"][1] -= .06 * back
+    return f
+
+
 CLIPS = (("ready", 40, True, ready), ("stomp", 40, False, stomp), ("crouch", 20, True, crouch), ("charge", 10, False, charge),
          ("clinch", 24, True, clinch), ("shove", 14, False, shove), ("trip", 18, False, trip), ("block", 14, False, block),
          ("stagger", 24, False, stagger), ("flex", 66, False, flex), ("brag", 60, True, brag), ("lift", 26, False, lift),
          ("hoist", 30, True, hoist), ("slam", 26, False, slam), ("elbow", 40, False, elbow), ("strut", 40, True, strut),
          ("hoisted", 26, False, hoisted), ("aloft", 30, True, aloft), ("slammed", 30, False, slammed), ("flat", 48, True, flat),
-         ("fly", 40, False, fly), ("rise", 34, False, rise))
+         ("fly", 40, False, fly), ("rise", 34, False, rise),
+         ("hurl", 24, False, hurl), ("hurled", 28, False, hurled), ("suplex", 34, False, suplex), ("suplexed", 34, False, suplexed),
+         ("headlock", 40, True, headlock), ("headlocked", 40, True, headlocked), ("dodge", 20, False, dodge), ("cheer", 18, True, cheer),
+         ("clap", 24, True, clap), ("point", 40, False, point), ("count", 24, False, count), ("bow", 44, False, bow), ("salt", 34, False, salt))
 
 
 def frames(table, dump):

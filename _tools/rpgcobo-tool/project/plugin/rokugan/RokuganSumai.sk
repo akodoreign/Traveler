@@ -3,8 +3,9 @@
 //	something silly like that mini game"). Shizue's Winter Court tournament at Shiro Akodo (M511).
 //	- ::Rokugan.miniGame( "sumai_bard" | "sumai_matsu" | "sumai_wall"): one bout. 1 won, 2 lost and declined "Try again?",
 //	  0 could not run (the event then uses the old fight).
-//	- The bout is 3D on the live hall: a ring (resource/native_environment/sumai_ring), the two wrestlers, a referee, a
-//	  crowd with signs. Moves: tools/blender/sumai_moves.py -> resource/native_chara/sumai.mot (any native human).
+//	- 2026-12-23 ("way up the quality of the new wrestling game"): its own tournament ground (tools/build_sumai_arena.py) on
+//	  RokuganStage3D.sk, throws with victims, a finisher for each opponent, a count of three, a last stand at the rope, Hard.
+//	  Moves: tools/blender/sumai_moves.py -> resource/native_chara/sumai.mot (any native human).
 //	- How it plays: charge when the drum sounds; tap Fire to push; answer each called hold with the arrow shown; Up shows
 //	  off for the crowd (risky). A full crowd meter gives one finishing move: enter its arrows.
 //	Test hooks as the other mini-games: -rtmini "win" / "lose", -rtminishot NAME.
@@ -27,7 +28,11 @@ local BANK = "/resource/native_chara/sumai.mot";
 	sumai_hoist = [364, 393, true], sumai_slam = [394, 420, false], sumai_elbow = [421, 461, false],
 	sumai_strut = [462, 501, true], sumai_hoisted = [502, 528, false], sumai_aloft = [529, 558, true],
 	sumai_slammed = [559, 589, false], sumai_flat = [590, 637, true], sumai_fly = [638, 678, false],
-	sumai_rise = [679, 713, false] };
+	sumai_rise = [679, 713, false],
+	sumai_hurl = [714, 738, false], sumai_hurled = [739, 767, false], sumai_suplex = [768, 802, false], sumai_suplexed = [803, 837, false],
+	sumai_headlock = [838, 877, true], sumai_headlocked = [878, 917, true], sumai_dodge = [918, 938, false], sumai_cheer = [939, 956, true],
+	sumai_clap = [957, 980, true], sumai_point = [981, 1021, false], sumai_count = [1022, 1046, false], sumai_bow = [1047, 1091, false],
+	sumai_salt = [1092, 1126, false] };
 local MOT = { m = null };
 ::Rokugan.sumaiMotion <- function(){				//	RokuganNativeChara.sk anime2: the motion for a sumai_* clip
 	if( !MOT.m){
@@ -36,7 +41,7 @@ local MOT = { m = null };
 	}
 	return MOT.m;
 };
-local play = function( a, id, spd = 1.0, fade = 0.08){
+local act = function( a, id, spd = 1.0, fade = 0.08){
 	if( !a || !("animemap" in a)) return null;
 	foreach( k, c in ::Rokugan.SUMAI_CLIPS)
 		if( !(k in a.animemap)) a.animemap[k] <- { st = c[0], en = c[1], spd = 30.0, loop = c[2], replay = true };
@@ -59,15 +64,15 @@ local clipMs = @( id, spd = 1.0) (::Rokugan.SUMAI_CLIPS[id][1] - ::Rokugan.SUMAI
 ///////////////////////////////////////////////////////////////////////////////
 //	The three opponents
 local BOUTS = {
-	sumai_bard = { mdl = "EP853", name = "Ikoma Bard", tag = "the Unfinished Story", push = 0.050, gap = 2300.0, win = 1150.0,
+	sumai_bard = { mdl = "EP853", face = "npc_ikoma_bard", name = "Ikoma Bard", tag = "the Unfinished Story", push = 0.050, gap = 2300.0, win = 1150.0,
 		calls = ["\"In my grandfather's day-\"", "\"Did you KNOW-\"", "\"There were NINE of them-\""],
 		intro = ["He has told the story of his grandfather at eleven weddings.", "When he stops to tell it, push."],
 		enter = "From the Ikoma halls. Two hundred pounds, half of it anecdotes!" },
-	sumai_matsu = { mdl = "EP854", name = "Matsu Duellist", tag = "RAAAAH", push = 0.078, gap = 1750.0, win = 900.0,
+	sumai_matsu = { mdl = "EP854", face = "npc_matsu_hisae", name = "Matsu Duellist", tag = "RAAAAH", push = 0.078, gap = 1750.0, win = 900.0,
 		calls = ["\"RAAH!\"", "\"RAAAAAH!\"", "\"raah?\""],
 		intro = ["She has never once been told to calm down twice.", "Answer three of her holds in a row and she runs straight past you."],
 		enter = "From the Matsu estates. Please do not wave anything red!" },
-	sumai_wall = { mdl = "EP850", name = "Kaiu Yutaka", tag = "the Wall", push = 0.058, gap = 2100.0, win = 950.0,
+	sumai_wall = { mdl = "EP850", face = "npc_kaiu_yutaka", name = "Kaiu Yutaka", tag = "the Wall", push = 0.058, gap = 2100.0, win = 950.0,
 		calls = ["\"Hm.\"", "\"No.\"", "\"Come here, then.\""],
 		intro = ["He hasn't moved his feet once. Pushing him does nothing.", "Answer his holds until his left foot moves. Then push."],
 		enter = "From the Kaiu Wall. We have measured. He IS a wall!" } };
@@ -94,257 +99,299 @@ local TALK = {
 	elbow = [[K, "And the EMERALD ELBOW! From the top of nothing at all!"]],
 	won = [[K, "IT IS OVER! IT IS SO OVER! SHIZUE! SHIZUE! SHIZUE!"]],
 	won2 = [[M, "...I am not crying. It is the incense."], [M, "The belt held. That is the real story here."]],
+	toss = [[K, "Over the HIP! Did you see the socks?"], [M, "Clean. The belt never slipped."], [K, "SHELVED! Somebody has been SHELVED!"]],
+	saved = [[K, "She HELD! One toenail and a five-hundred-year-old rope!"], [M, "Good. Now breathe, and hit something."]],
+	pin = [[K, "Shoulders DOWN! Count, man, COUNT!"], [M, "He counts like he is paid by the hour."]],
+	kick = [[K, "NO! NO! UP at two! I dropped my BRUSH!"], [M, "Finally. Somebody who reads the whole scroll."]],
+	fly = [[K, "Somebody MOVE those cushions! No, wait! LEAVE them!"], [K, "You can see my house from up there!"], [M, "Poor landing. Four points."]],
+	fin2 = [[K, "Backwards? BACKWARDS! THE ABRUPT ENDING!"]],
+	fin3 = [[K, "Tucked under one arm! It's THE OVERDUE NOTICE!"]],
 	lost = [[K, "Down she goes! Is there a healer? Is there a healer who likes books?"]],
 	lost2 = [[M, "She got up. Write THAT down."]] };
 local HOLDS = [{ k = "down", w = "SHOVE", d = "Brace", a = "sumai_shove" }, { k = "up", w = "TRIP", d = "Hop", a = "sumai_trip" },
 	{ k = "left", w = "BELT THROW", d = "Hang on", a = "sumai_lift" }, { k = "right", w = "HEADLOCK", d = "Twist out", a = "sumai_shove" }];
-local ARROW_UP = [[26, 2, 12, 6], [20, 8, 24, 6], [14, 14, 36, 6], [8, 20, 48, 6], [2, 26, 60, 6], [22, 32, 20, 28]];
-local arrowRects = function( k){
-	return ARROW_UP.map( function( r){
-		local x = r[0], y = r[1], w = r[2], h = r[3];
-		if( k == "left") return [y, x, h, w];
-		if( k == "down") return [x, 64 - y - h, w, h];
-		if( k == "right") return [64 - y - h, x, h, w];
-		return [x, y, w, h];
-	});
-};
-local ARROWS = { left = arrowRects( "left"), right = arrowRects( "right"), up = arrowRects( "up"), down = arrowRects( "down") };
 local ACOL = { left = 0xff6a4aff, right = 0xffc23aff, up = 0x7be05aff, down = 0x52c8f0ff };
 local KEYS4 = ["left", "right", "up", "down"];
-local CROWD = ["EP541", "EP574", "EP462", "EP549", "EP1107", "EP463", "EP340", "EP853", "EP1127"];	//	(townsfolk, guests and one monk)
+local CROWD = ["EP541", "EP574", "EP462", "EP549", "EP1107", "EP463", "EP340", "EP853", "EP1127", "EP391", "EP490", "EP646",
+	"EP473", "EP555", "EP1112", "EP379", "EP542", "EP699", "EP1140", "EP561", "EP311", "EP1155", "EP573", "EP616"];	//	(townsfolk, guests, travelers for hire)
 
 ///////////////////////////////////////////////////////////////////////////////
-//	The ringside camera: a slow drift, push-ins and shakes
-class RTSumaiCam extends ::RPGCamerawork
-{
-	foc0 = null; head0 = 0.0; fd = 7.2; fdTo = 7.2; pit = 10.0; pitTo = 10.0; yaw = 0.0; yawTo = 0.0; fx = 0.0; fxTo = 0.0; lift = 1.15; liftTo = 1.15;
-	shake = 0.0; t = 0.0;
-	constructor( cur){
-		data = {};
-		fovy = 32.0; znear = cur.znear; zfar = cur.zfar; zoom = 10.0;
-	}
-	function updateBody( stage, dt){
-		t += dt;
-		local k = 1.0 - Math.pow( 0.996, dt);
-		fd += (fdTo - fd) * k; pit += (pitTo - pit) * k; yaw += (yawTo - yaw) * k; fx += (fxTo - fx) * k; lift += (liftTo - lift) * k;
-		local sx = 0.0, sy = 0.0;
-		if( shake > 0.0){
-			shake = Math.max( 0.0, shake - dt);
-			local s = 0.10 * Math.min( 1.0, shake / 350.0);
-			sx = Math.sin( t * 0.091) * s; sy = Math.cos( t * 0.113) * s;
-		}
-		to( Vector3D( foc0.x + fx + sx, foc0.y + lift + sy, foc0.z));
-		hpb( head0 + yaw + Math.sin( t * 0.0004) * 0.05, pit * Math.DTOR, 0.0);
-		zoom = focaldistToZoom( fd);
-	}
-	function recover( stage){ update( stage, 1); }
+//	The bout, on the tournament ground (tools/build_sumai_arena.py): a stage of its own (RokuganStage3D.sk), so nothing of
+//	the hall can stand in the way of the camera. x along the ring, z away from the camera, y up.
+local TOP = 0.55;									//	(the clay's height: build_sumai_arena.py TOP)
+local SEATS = [];									//	[x, z, y, row] of the stands
+foreach( i, r in [[5.95, 0.35], [7.10, 0.85], [8.25, 1.35]]){
+	foreach( k in [[2, 4, 7, 9, 11, 13], [3, 5, 6, 8, 10, 12], [2, 5, 7, 9, 11, 14]][i]) SEATS.append( [-9.6 + k * 1.2, r[0], r[1], i]);
+	if( i < 2) foreach( s in [-1, 1]) foreach( k in [[1, 3, 5], [2, 4]][i]) SEATS.append( [s * ([7.4, 8.55][i]), -2.9 + k * 1.3, r[1], i]);
 }
-
-::RTSumaiCam <- RTSumaiCam;
-
-class RTSumai extends ::RTMini
+class RTSumai extends ::RTStage3D
 {
-	cfg = null; kind = ""; stg = null; cam = null; camSaved = null; ring = null; foe = null; me = null; ref = null;
-	mine = null; hidden = null; arms = []; oldHelp = null; helped = false; home = null; homeDir = 0.0; crowd = null; props = null; c0 = null; gy = 0.0; hold = null; staged = false;
+	cfg = null; kind = ""; foe = null; me = null; ref = null; ken = null; obo = null; drummers = null; coming = null;
+	crowd = null; flying = null; paper = null; glides = null; rings = null; oldBgm = null; bgm = null;
 	spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; tellT = 0.0; tellMax = 1.0; nextTell = 0.0; runN = 0; feetN = 0; story = 0.0; storyT = 0.0;
-	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; midT = 0.0; edgeT = 0.0;
-	lastLine = null; fromX = 0.0; stag = 0.0; elapsed = 0.0; aiT = 0.0; bouncing = 0.0; jump = null;
-	gBar = null; gBarM = null; gBarF = null; gNameL = null; gNameR = null; gHypeBg = null; gHype = null; gHypeL = null; gTellBg = null; gArrow = null; gTellW = null; gTellD = null; gTime = null;
-	gBig = null; gBig2 = null; gTalkBg = null; gTalkN = null; gTalk = null; gHint = null; gSeq = null;
+	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; finMax = 4200.0; seatT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; midT = 0.0; edgeT = 0.0;
+	lastLine = null; fromX = 0.0; elapsed = 0.0; aiT = 0.0; bouncing = 0.0; saved = false; kicked = false; ropeN = 0; ropeT = 0.0; ropeGoal = 9; skippable = false; showT = 0.0;
+	gBar = null; gBarM = null; gBarF = null; gNameL = null; gNameR = null; gHype = null; gHypeL = null; gTellBg = null; gArrow = null; gRing = null; gTellW = null; gTellD = null; gTime = null;
+	gBig = null; gBig2 = null; gBigBg = null; gTalkBg = null; gTalkN = null; gTalk = null; gHint = null; gHintBg = null; gSeq = null; gCall = null; gFlash = null; flashT = 0.0;
 
 	constructor( r, which){
-		super( r, 0x00000000);
-		game = which; kind = which; cfg = BOUTS[which];
-		hidden = []; crowd = []; props = []; mine = [];
-		if( !::getResource( BANK) || !::getResource( ENV + "sumai_ring.pm")) throw "sumai: the ring or the moves are missing";
+		super( r, which);
+		hard = !!which.endsWith( "_hard");
+		kind = hard ? which.substring( 0, which.len() - 5) : which; cfg = BOUTS[kind];
+		crowd = []; coming = []; flying = []; paper = []; glides = []; rings = []; drummers = [];
+		if( !::getResource( BANK) || !::getResource( ENV + "sumai_grounds.pm")) throw "sumai: the ground or the moves are missing";
 		try{
-			stageIn();
+			local t0 = skGetTime();
+			open();
+			ground();
 			buildHud();
 			buildPanel();
 			intro();
-		}catch( ex){ close(); throw ex; }			//	(nothing half built stays in the hall)
+			log( "sumai: ground ready, %d in the crowd, %d ms" % [length( crowd), skGetTime() - t0]);
+		}catch( ex){ close(); throw ex; }			//	(nothing half built stays)
 	}
 
 	///////////////////////////////////////////////////////////////////////////
-	//	the 3D bout
-	function findRing( rp){					//	the open floor nearest the leader that holds the ring and its crowd
-		local ox = rp.pos.x, oz = rp.pos.z, oy = rp.pos.y, best = null, bs = -1000000.0;
-		for( local dz = -14; dz <= 14; dz += 2) for( local dx = -14; dx <= 14; dx += 2){
-			local x = ox + dx, z = oz + dz, s = 0.0;
-			local g = ::Rokugan.floorAt( rp, x, z, oy + 1.5, -3.0);
-			if( g == null || fabs( g - oy) > 0.8) continue;
-			foreach( q in [[1.6, 1.0], [3.2, 1.0], [4.6, 0.5], [6.4, 0.25]]) for( local i = 0; i < 12; i++){
-				local a = i * PI / 6.0, h = ::Rokugan.floorAt( rp, x + Math.cos( a) * q[0], z + Math.sin( a) * q[0], oy + 1.5, -3.0);
-				if( h != null && fabs( h - g) < 0.2) s += q[1];
-			}
-			s -= (fabs( dx) + fabs( dz)) * 0.12;
-			if( s > bs){ bs = s; best = Vector3D( x, g, z); }
+	//	the set and its people
+	function ground(){
+		prop( "sumai_grounds"); prop( "sumai_dohyo"); prop( "sumai_roof");
+		me = hero(); foe = person( cfg.mdl); ref = person( "EP569");
+		foreach( s in [-1, 1]){
+			prop( "sumai_drum", s * 5.55, 0.0, 4.35, 0.0, 0.9);
+			local d = person( s < 0 ? "EP393" : "EP389");
+			at( d, s * 5.55, 0.0, 3.35); face( d, 0.0, 1.0); act( d, "sumai_clap", 0.5); drummers.append( d);
 		}
-		return best;
-	}
-	function add( node, x, y, z){
-		node.pos( x, y, z); node.matdirty = true;
-		stg.scn.addObject( node);
-		mine.append( node);
-		return node;
-	}
-	function stageIn(){
-		stg = ::rpgstage;
-		local rp = stg ? stg["player3d"] : null;
-		if( !rp || stg["battle"]) throw "sumai: no field stage";
-		me = rp;
-		home = Vector3D( rp.pos); homeDir = rp.dir;
-		c0 = findRing( rp);
-		if( !c0) throw "sumai: no room for a ring";
-		local rn = SK3DObject( ::getResource( ENV + "sumai_ring.pm"));
-		add( rn, c0.x, c0.y, c0.z);
-		ring = rn;
-		gy = c0.y + 0.30;
-		foreach( e in stg.events){									//	clear the floor: whoever stood there is in the crowd now
-			local o = e["rp3d"];
-			if( !o || !o["visible"]) continue;
-			local dx = o.pos.x - c0.x, dz = o.pos.z - c0.z;
-			if( dx * dx + dz * dz < 36.0){ o.setVisible( false); hidden.append( o); }
-		}
-		try{ foreach( o in ::Rokugan.pfol.objs) if( o && o["visible"]){ o.setVisible( false); hidden.append( o); } }catch( ex){}
-		foe = ::Rokugan.createNativeChara( { mdlid = cfg.mdl });
-		if( !foe) throw "sumai: no model for " .. cfg.mdl;
-		add( foe, c0.x + 1.6, gy, c0.z);
-		ref = ::Rokugan.createNativeChara( { mdlid = "EP569" });
-		if( ref) add( ref, c0.x, gy, c0.z + 1.75);
-		//	the crowd: an arc behind the ring, some with signs
-		for( local i = 0; i < 9; i++){
-			local a = (0.10 + 0.80 * i / 8.0) * PI, d = 4.3 + (i % 2) * 0.75;
-			local x = c0.x + Math.cos( a) * d * 1.12, z = c0.z + Math.sin( a) * d * 0.80 + 0.55;
-			local g = ::Rokugan.floorAt( me, x, z, c0.y + 1.5, -3.0);
-			if( g == null || fabs( g - c0.y) > 0.8) continue;
-			local f = null;
-			try{ f = ::Rokugan.createNativeChara( { mdlid = CROWD[i % length( CROWD)] }); }catch( ex){}
-			if( !f) continue;
-			add( f, x, g, z);
-			f.dir = ::aimdir( f.pos, c0); f.matdirty = true;
-			crowd.append( { o = f, y = g, ph = frand( 0.0, 6.28), sign = null });
-			if( i % 2 == 0){
-				local sr = ::getResource( ENV + "sumai_sign_%d.pm" % [i / 2]);
-				if( sr) crowd[length( crowd) - 1].sign = add( SK3DObject( sr), x + 0.32, g + 0.95, z - 0.12);
-			}
-		}
-		foreach( o in [me, foe]) try{										//	nobody wrestles with a sword on
-			if( o["nativeWeapon"]){ o.nativeWeapon.setVisible( false); arms.append( o.nativeWeapon); }
-		}catch( ex){ printexception( ex); }
-		try{ oldHelp = ::RPGMain.buttonhelp( null); helped = true; }catch( ex){ printexception( ex); }
-		me.pos( c0.x - 1.6, gy, c0.z);
-		camSaved = stg.camwork;
-		cam = ::RTSumaiCam( stg.camwork);
-		cam.foc0 = c0;
-		hold = { updateAction = @( dt) null };						//	(user 2026-12-22: "shizu 's feet were through the botom of
-		me.manuaction = hold;											//	the stage": the ring is only drawn, so the map's gravity
-																		//	pulled the player through it; a manual action stops that)
-		cam.head0 = ::aimdir( c0, Vector3D( c0.x, c0.y, c0.z - 10.0)) + PI;
-		stg.camfade = null;
-		stg.camwork = cam;
-		stg.updateCamerawork( 1);
-		staged = true;
+		prop( "sumai_desk", -2.75, 0.0, 4.35);
+		ken = person( "EP313"); at( ken, -3.25, 0.0, 4.95); face( ken, 0.25, -1.0);
+		obo = person( "EP388"); at( obo, -2.2, 0.0, 4.95); face( obo, 0.1, -1.0);
+		foreach( o in [ken, obo]) still( o);
+		foreach( i, q in SEATS)
+			if( q[3] != 0 || q[0] > -1.0 || q[0] < -4.6 || q[1] < 5.0) coming.append( [i, q]);		//	(nobody behind the desk)
+		for( local i = 0; i < 5; i++) usher();
+		cam.fovy = 34.0; cam.sway = 0.035;
 		place();
-		log( "sumai: ring at %.1f %.1f, %d in the crowd" % [c0.x, c0.z, length( crowd)]);
+		lookAt( 9.5, 11.0, 1.9, 0.0, -0.25, true);
 	}
-	function face(){
+	//	the stands fill one by one behind the opening panel (all of them at once would hold the game for seconds)
+	function usher(){
+		if( !length( coming)) return;
+		local n = irand( length( coming)), e = coming[n], i = e[0], q = e[1];
+		coming = coming.filter( @( v) v != e);
+		local f = null;
+		try{ f = person( CROWD[i % length( CROWD)]); }catch( ex){}
+		if( !f) return;
+		at( f, q[0], q[2], q[1]); face( f, -q[0], -q[1]);
+		local c = { o = f, x = q[0], y = q[2], z = q[1], row = q[3], ph = frand( 0.0, 6.28), sign = null, st = 0, wait = 0.0, kind = irand( 3) };
+		seat( c);
+		crowd.append( c);
+		if( q[1] > 5.0 && q[3] > 0 && (length( crowd) % 4) == 1){
+			local k = 0;
+			foreach( o in crowd) if( o.sign) k++;
+			if( k < 6) c.sign = tryProp( "sumai_sign_%d" % [k], c.x + 0.34, c.y + 0.95, c.z - 0.15);
+		}
+	}
+	function still( o){ try{ ::Rokugan.closeupPlay( o, "stand"); }catch( ex){ printexception( ex); } }
+	function seat( c){										//	the front row sits, the others stand; nobody in step
+		c.st = 0;
+		if( c.row == 0 && !c.sign) play( c.o, "sit_table", frand( 0.8, 1.2), 0.2);
+		else if( c.kind == 1) act( c.o, "sumai_clap", frand( 0.35, 0.5), 0.2);
+		else still( c.o);
+	}
+	function cheer( ms){ bouncing = Math.max( bouncing, ms); }
+	function crowdStep( dt){
+		if( bouncing > 0.0) bouncing -= dt;
+		if( length( coming) && (state == "intro" || state == "cine") && (seatT += dt) > 90.0){ seatT = 0.0; usher(); }
+		local tm = skGetTime() * 0.001;
+		foreach( c in crowd){
+			local up = bouncing > 0.0 && (c.kind != 2 || bouncing > 1200.0 || c.st == 1);
+			if( up != (c.st == 1)){
+				c.wait += dt;
+				if( c.wait > c.ph * 45.0){
+					c.wait = 0.0;
+					if( up){ c.st = 1; act( c.o, c.kind == 0 ? "sumai_clap" : "sumai_cheer", frand( 0.9, 1.25), 0.12); }
+					else seat( c);
+				}
+			}else c.wait = 0.0;
+			if( c.sign) at( c.sign, c.x + 0.34, c.y + 0.95 + (c.st == 1 ? fabs( Math.sin( tm * 7.0 + c.ph)) * 0.28 : Math.sin( tm * 2.0 + c.ph) * 0.03), c.z - 0.15);
+		}
+	}
+	function square(){
 		me.dir = ::aimdir( me.pos, foe.pos); foe.dir = ::aimdir( foe.pos, me.pos);
-		if( ref) ref.dir = ::aimdir( ref.pos, c0);
-		foreach( o in [me, foe, ref]) if( o) o.matdirty = true;
+		foreach( o in [me, foe]) o.matdirty = true;
 	}
-	function put( o, x, z = 0.0, y = null){ o.pos( c0.x + x, y == null ? gy : y, c0.z + z); o.matdirty = true; }
+	function xOf( o){ return o.pos.x - o0.x; }
+	function zOf( o){ return o.pos.z - o0.z; }
+	function put( o, x, z = 0.0, y = null){ at( o, x, y == null ? TOP : y, z); }
+	function toCam( o){ face( o, 0.0, -1.0); }
 	function place(){							//	the start marks
-		put( me, -0.95); put( foe, 0.95); face();
-		play( me, "sumai_ready"); play( foe, "sumai_ready");
-		if( ref) try{ ::Rokugan.closeupPlay( ref, "stand"); }catch( ex){}
-		foreach( c in crowd) try{ ::Rokugan.closeupPlay( c.o, "stand"); }catch( ex){}
+		glides = [];
+		put( me, -0.95); put( foe, 0.95); square();
+		act( me, "sumai_ready"); act( foe, "sumai_ready");
+		put( ref, 0.0, 1.75); face( ref, 0.0, -1.0); still( ref);
 	}
-	function view( d, p, l, x = 0.0, yw = 0.0, now = false){
-		cam.fdTo = d; cam.pitTo = p; cam.liftTo = l; cam.fxTo = x; cam.yawTo = yw;
-		if( now){ cam.fd = d; cam.pit = p; cam.lift = l; cam.fx = x; cam.yaw = yw; }
+	//	a camera d metres off, p degrees down, looking at height l beside the middle of the ring
+	function lookAt( d, p, l, x = 0.0, yw = 0.0, now = false, z = 0.0){ view( x, l + TOP - 0.25, z, d, p, yw, now); }
+	//	slide one of them to x1, z1 (and down to y1 for the last part of it)
+	function glide( o, x1, z1, ms, delay = 0.0, y1 = null){
+		glides.append( { o = o, x0 = null, z0 = 0.0, x1 = x1, z1 = z1, y0 = TOP, y1 = y1, t = -delay, ms = ms });
 	}
-	function stageOut(){
-		if( !stg) return;
-		foreach( w in arms) try{ w.setVisible( true); }catch( ex){}
-		arms = [];
-		if( helped) try{ ::RPGMain.buttonhelp( oldHelp); }catch( ex){}
-		helped = false;
-		foreach( o in mine) try{ o.setVisible( false); o.kill(); }catch( ex){}
-		mine = [];
-		foreach( o in hidden) try{ o.setVisible( true); }catch( ex){}
-		hidden = [];
-		if( me && hold && me.manuaction == hold) me.manuaction = null;
-		hold = null;
-		if( me && home) try{
-			local al = me.animlayers.layers[0];
-			if( al) al.locked = 0;
-			me.pos( home.x, home.y, home.z); me.setDir( homeDir); me.matdirty = true;
-			me.anime2( { id = "stand" });
-		}catch( ex){ printexception( ex); }
-		if( staged) try{ stg.setCamerawork( { type = 1, target = 0, fade = 600, easing = 2 }); }catch( ex){ printexception( ex); }
-		staged = false; stg = null;
+	function glideStep( dt){
+		foreach( j in glides){
+			j.t += dt;
+			if( j.t <= 0.0) continue;
+			if( j.x0 == null){ j.x0 = xOf( j.o); j.z0 = zOf( j.o); }
+			local f = Math.clamp( j.t / j.ms, 0.0, 1.0), y = j.y1 == null ? j.y0 : f < 0.6 ? j.y0 : j.y0 + (j.y1 - j.y0) * (f - 0.6) / 0.4;
+			put( j.o, j.x0 + (j.x1 - j.x0) * f, j.z0 + (j.z1 - j.z0) * f, y);
+		}
+		glides = glides.filter( @( j) j.t < j.ms);
+	}
+	///////////////////////////////////////////////////////////////////////////
+	//	dust, light, cushions, paper
+	function impact( x, y, z, pw = 1.0){
+		burst( "sumai_clod", x, y + 0.06, z, int( 5 + 7 * pw), 1.6 + 1.5 * pw, 1.8 + 1.6 * pw);
+		cam.shake = Math.max( cam.shake, 260.0 * pw);
+		local q = project( x, y + 0.35, z);
+		openRing( q[0], q[1], 190.0 + 190.0 * pw, 0xffe9b0ff, 300.0 + 140.0 * pw);
+		if( pw >= 1.0){ openRing( q[0], q[1], 260.0 * pw, 0xffffffff, 260.0); flashT = 130.0 * pw; }
+	}
+	function openRing( x, y, size, col, ms){
+		local g = null;
+		foreach( q in rings) if( q.t <= 0.0){ g = q; break; }
+		if( !g){
+			if( length( rings) >= 8) return;
+			g = { v = pic( "ring", 0, 0, 10, 10, 0xffffff00), t = 0.0 };
+			rings.append( g);
+		}
+		g.t = ms; g.ms <- ms; g.x <- x; g.y <- y; g.size <- size; g.col <- col;
+	}
+	function fling( n){										//	seat cushions, the old way to say it was a great bout
+		for( local i = 0; i < n; i++){
+			if( length( flying) >= 16) return;
+			local c = crowd[irand( length( crowd))], a = frand( 0.0, 6.28), d = frand( 0.4, 3.6), x = Math.cos( a) * d, z = Math.sin( a) * d * 0.8;
+			local on = fabs( x) < 2.9 && fabs( z) < 2.9;
+			flying.append( { o = prop( "sumai_cushion_%d" % [irand( 3)], c.x, c.y + 1.4, c.z), t = -frand( 0.0, 1400.0), ms = frand( 900.0, 1400.0),
+				x0 = c.x, y0 = c.y + 1.4, z0 = c.z, x1 = x, y1 = (on ? TOP : 0.0) + 0.06, z1 = z, r = frand( 6.0, 15.0) });
+		}
+	}
+	function confetti( n){
+		for( local i = 0; i < n; i++){
+			if( length( paper) >= 46) return;
+			local x = frand( -3.6, 3.6), z = frand( -2.6, 3.4);
+			paper.append( { o = prop( "sumai_conf_%d" % [i % 4], x, frand( 3.4, 6.5), z, 0.0, frand( 0.9, 1.6)), x = x, y = frand( 3.4, 6.5), z = z, v = frand( 0.55, 1.05), r = frand( 2.0, 6.0), ph = frand( 0.0, 6.28) });
+		}
+	}
+	function lightStep( dt){
+		local s = dt / 1000.0, tm = skGetTime() * 0.001;
+		foreach( c in flying){
+			c.t += dt;
+			if( c.t <= 0.0 || c.t - dt > c.ms) continue;
+			local f = Math.min( 1.0, c.t / c.ms);
+			at( c.o, c.x0 + (c.x1 - c.x0) * f, c.y0 + (c.y1 - c.y0) * f + 7.0 * f * (1.0 - f), c.z0 + (c.z1 - c.z0) * f);
+			c.o.rot.setHPB( c.r * f, 0.0, f < 1.0 ? c.r * 0.6 * f : 0.0);
+		}
+		foreach( c in paper){
+			c.y -= c.v * s;
+			if( c.y < TOP + 0.02) c.y = frand( 4.0, 6.0);
+			c.o.rot.setHPB( c.r * tm, c.r * tm * 0.7, c.ph);
+			at( c.o, c.x + Math.sin( tm * 1.7 + c.ph) * 0.3, c.y, c.z);
+		}
+		foreach( g in rings){
+			if( g.t <= 0.0) continue;
+			g.t -= dt;
+			local f = 1.0 - Math.max( 0.0, g.t / g.ms), sz = g.size * (0.25 + 0.75 * (1.0 - (1.0 - f) * (1.0 - f)));
+			g.v.setRect( g.x - sz / 2, g.y - sz / 2, sz, sz);
+			g.v.setColor( (g.col & 0xffffff00) | (int( 220.0 * (1.0 - f)) & 0xff));
+		}
+		if( flashT > 0.0){ flashT -= dt; gFlash.setColor( 0xfff6dc00 | (int( Math.clamp( flashT, 0.0, 110.0)) & 0xff)); }
 	}
 	function close(){
-		stageOut();
+		try{ if( bgm && oldBgm) ::fadeBGMID( oldBgm, 800); }catch( ex){ printexception( ex); }
+		bgm = null;
 		super.close();
 	}
 
 	///////////////////////////////////////////////////////////////////////////
 	//	the screen
+	function pic( name, x, y, w, h, col = 0xffffffff){
+		local v = ::SKImageView( ::Rokugan.danceArt( name));
+		v.enabled = false; v.setRect( x, y, w, h); v.setColor( col);
+		root.addChild( v); views.append( v);
+		return v;
+	}
+	function bust( key, x, y, w, h){
+		plate( x - 3, y - 3, w + 6, h + 6);
+		local tex = null;
+		try{ if( key) tex = ::Rokugan.bustTexture( "/resource/bust/" .. key .. "/neutral.png"); }catch( ex){}
+		if( !tex) return;
+		local s = Math.min( w * 1.0 / tex.width, h * 1.0 / tex.height), img = ::SKImageView( Sprite( tex));
+		img.sp.blend = SK_PMAMIX; img.enabled = false;
+		img.setRect( x + (w - tex.width * s) / 2, y + h - tex.height * s, tex.width * s, tex.height * s);
+		root.addChild( img); views.append( img);
+	}
 	function buildHud(){
-		local bw = 560.0, bx = (W - bw) / 2;
-		plate( bx - 356, 14, 340, 50); plate( bx + bw + 16, 14, 340, 50); art( "track", bx - 5, 25, bw + 10, 28);
+		local bw = 500.0, bx = (W - bw) / 2;
+		gFlash = rect( 0, 0, W, H, 0xfff6dc00);
+		plate( 146, 16, 230, 46); plate( W - 376, 16, 230, 46);
+		bust( ("bustKey" in ::Rokugan) ? ::Rokugan.bustKey( "Akodo Shizue") : null, 18, 16, 116, 132); bust( cfg.face, W - 134, 16, 116, 132);
+		art( "track", bx - 5, 25, bw + 10, 28);
 		gBarM = art( "fill", bx, 30, bw / 2, 18);
 		gBarF = art( "fillw", bx + bw / 2, 30, bw / 2, 18, 0xe2453cff);
 		gBar = art( "gem", bx + bw / 2 - 20, 19, 40, 40, 0xffffffff);
-		gNameL = label( bx - 356, 22, 340, 34, 24, 0xffe08aff, 1); gNameL.setText( "Akodo Shizue");
-		gNameR = label( bx + bw + 16, 22, 340, 34, 24, 0xffa898ff, 1); gNameR.setText( cfg.name);
-		gHypeBg = art( "track", bx + 118, 62, bw - 236, 13);
-		gHype = art( "fillw", bx + 122, 64, 1, 9, 0x52c8f0ff);
-		gHypeL = label( bx, 76, bw, 26, 17, 0xf4f0e6ff, 1);
-		gTellBg = [plate( W / 2 - 150, 118, 300, 132)];
-		gArrow = [];
-		for( local i = 0; i < 6; i++) gArrow.append( rect( 0, 0, 1, 1, 0xffffffff));
-		gTellW = label( W / 2 - 60, 132, 200, 40, 26, 0xffffffff, 1);
-		gTellD = label( W / 2 - 60, 172, 200, 34, 21, 0xf4e2b0ff, 1);
-		gTime = art( "fill", W / 2 - 140, 236, 280, 7);
-		gBig = label( 0, H * 0.33, W, 90, 64, 0xffe08aff, 1);
-		gBig2 = label( 0, H * 0.33 + 74, W, 40, 27, 0xffffffff, 1);
-		gTalkBg = [plate( W / 2 - 480, H - 118, 960, 64)];
-		gTalkN = label( W / 2 - 462, H - 112, 300, 24, 17, 0xe8b23aff, 0);
-		gTalk = label( W / 2 - 462, H - 90, 930, 34, 23, 0xffffffff, 0);
-		gHint = label( 0, H - 44, W, 30, 18, 0xffffffff, 1);
+		gNameL = label( 146, 23, 230, 34, 22, 0xffe08aff, 1); gNameL.setText( "Akodo Shizue");
+		gNameR = label( W - 376, 23, 230, 34, 22, 0xffb8a8ff, 1); gNameR.setText( cfg.name);
+		gCall = label( W - 400, 70, 254, 60, 21, 0xffffffff, 2);
+		art( "track", 148, 72, 226, 15);
+		gHype = art( "fillw", 152, 75, 1, 9, 0x52c8f0ff);
+		gHypeL = label( 150, 88, 240, 26, 17, 0xf4f0e6ff, 0);
+		gBigBg = art( "bar", W / 2 - 330, 76, 660, 112);
+		gTellBg = [art( "bar", W / 2 - 300, 78, 600, 112)];
+		gRing = pic( "ring", 0, 0, 10, 10, 0xffffffff);
+		gArrow = pic( "note_up", W / 2 - 172, 88, 92, 92);
+		gTellW = label( W / 2 - 60, 92, 330, 48, 34, 0xffffffff, 0);
+		gTellD = label( W / 2 - 60, 138, 330, 34, 23, 0xffe08aff, 0);
+		gTime = art( "fill", W / 2 - 140, 188, 280, 7);
+		gBig = label( 0, 84, W, 70, 50, 0xffe08aff, 1);
+		gBig2 = label( 0, 144, W, 40, 25, 0xffffffff, 1);
+		gTalkBg = [plate( W / 2 - 440, H - 112, 880, 62)];
+		gTalkN = label( W / 2 - 422, H - 107, 300, 24, 17, 0xe8b23aff, 0);
+		gTalk = label( W / 2 - 422, H - 85, 850, 34, 23, 0xffffffff, 0);
+		gHintBg = art( "bar", W / 2 - 400, H - 47, 800, 40);
+		gHint = label( 0, H - 40, W, 30, 18, 0xffffffff, 1);
 		gSeq = [];
-		for( local i = 0; i < 4; i++){
-			local bg = plate( W / 2 - 190 + i * 98, 132, 86, 86), rs = [];
-			for( local j = 0; j < 6; j++) rs.append( rect( 0, 0, 1, 1, 0xffffffff));
-			gSeq.append( { bg = bg, rs = rs });
-		}
-		showTell( null); showSeq(); talk( null); hints();
-	}
-	function drawArrow( rs, k, x, y, s, col){
-		foreach( i, q in ARROWS[k]){ rs[i].setVisible( true); rs[i].setRect( x + q[0] * s, y + q[1] * s, q[2] * s, q[3] * s); rs[i].setColor( col); }
+		for( local i = 0; i < 5; i++) gSeq.append( { x = W / 2 - 245 + i * 100, v = pic( "note_up", W / 2 - 245 + i * 100, 88, 90, 90) });
+		showTell( null); showSeq(); talk( null); hints(); big( "");
 	}
 	function showTell( h){
 		foreach( v in gTellBg) v.setVisible( !!h);
-		foreach( v in gArrow) v.setVisible( false);
-		gTellW.setVisible( !!h); gTellD.setVisible( !!h); gTime.setVisible( !!h);
+		foreach( v in [gArrow, gRing, gTellW, gTellD]) v.setVisible( !!h);
+		gTime.setVisible( false);
 		if( !h) return;
-		drawArrow( gArrow, h.k, W / 2 - 138, 138, 1.25, ACOL[h.k]);
+		big( "");
+		gArrow.setSprite( ::Rokugan.danceArt( "note_" .. h.k));
+		gRing.setColor( ACOL[h.k]);
 		gTellW.setText( h.w .. "!"); gTellD.setText( h.d .. ": " .. h.k);
+		tellRing();
+	}
+	function tellRing(){									//	a ring closes on the arrow: when it touches, the hold lands
+		local f = Math.max( 0.0, tellT / tellMax), sz = 92.0 + 120.0 * f, cx = W / 2 - 126, cy = 134.0;
+		gRing.setRect( cx - sz / 2, cy - sz / 2, sz, sz);
 	}
 	function showSeq(){
+		local n = finSeq ? length( finSeq) : 0;
+		foreach( v in gTellBg) v.setVisible( !!finSeq);
 		foreach( i, s in gSeq){
-			local on = !!finSeq;
-			s.bg.setVisible( on);
-			foreach( v in s.rs) v.setVisible( false);
-			if( !on) continue;
-			s.bg.setColor( i < finI ? 0x9cffa0ff : i == finI ? 0xffffffff : 0xa8a8b8ff);
-			drawArrow( s.rs, finSeq[i], W / 2 - 190 + i * 98 + 11, 143, 1.0, i < finI ? 0xc8f0c8ff : ACOL[finSeq[i]]);
+			s.v.setVisible( i < n);
+			if( i >= n) continue;
+			local x = W / 2 - n * 50 + i * 100 + 5, k = i == finI ? 8.0 : 0.0;
+			s.v.setSprite( ::Rokugan.danceArt( (i < finI ? "mark_" : "note_") .. finSeq[i]));
+			s.v.setRect( x - k, 88 - k, 90 + 2 * k, 90 + 2 * k);
+			s.v.setColor( i < finI ? 0xffffff80 : i == finI ? 0xffffffff : 0xffffffc0);
 		}
 	}
-	function big( a, b = "", ms = 1100.0){ gBig.setText( a); gBig2.setText( b); bigT = ms; }
+	function big( a, b = "", ms = 1100.0){
+		gBig.setText( a); gBig2.setText( b); bigT = ms;
+		gBigBg.setVisible( a != "");
+	}
 	function talk( key, idx = -1){
 		if( !key){ foreach( v in gTalkBg) v.setVisible( false); gTalkN.setText( ""); gTalk.setText( ""); return; }
 		local l = TALK[key], n = idx >= 0 ? idx : irand( length( l));
@@ -355,11 +402,15 @@ class RTSumai extends ::RTMini
 	function say( who, text){
 		foreach( v in gTalkBg) v.setVisible( true);
 		gTalkN.setText( who); gTalk.setText( text); talkT = 4200.0;
+		local o = who == K ? ken : obo;							//	the two at the desk act it out
+		if( o){ act( o, who == K ? (irand( 2) ? "sumai_brag" : "sumai_cheer") : "sumai_point", who == K ? 1.0 : 0.8, 0.15); }
 		if( "voiceSay" in ::Rokugan) try{ ::Rokugan.voiceSay( who, text); }catch( ex){}
 	}
 	function hints(){
 		if( !gHint) return;
-		gHint.setText( finSeq ? "Enter the arrows!" : hype >= 100.0 ? ctl( "fire") .. ": FINISHING MOVE" :
+		local on = state == "bout" || state == "rope" || state == "fin" || !!finSeq;
+		gHint.setVisible( on); gHintBg.setVisible( on);
+		gHint.setText( state == "rope" ? "Tap " .. ctl( "fire") .. "!" : finSeq ? "Enter the arrows!" : hype >= 100.0 ? ctl( "fire") .. ": FINISHING MOVE" :
 			"Tap " .. ctl( "fire") .. ": push     Arrows: answer the hold     Up: show off     " .. ctl( "stop") .. ": bow out");
 	}
 	function refreshHints(){ hints(); }
@@ -368,14 +419,15 @@ class RTSumai extends ::RTMini
 	//	the bout
 	function intro(){
 		state = "intro";
-		view( 6.4, 9.0, 1.2, 0.0, 0.0, true);
 		showPanel( true, "The Ikoma Grand Sumai", ["Shizue against " .. cfg.name .. ", " .. cfg.tag .. ".", cfg.intro[0], cfg.intro[1],
-			"Charge on the drum, tap " .. ctl( "fire") .. " to push, answer the arrows."], ["Wrestle"]);
+			"Charge on the drum, tap " .. ctl( "fire") .. " to push, answer the arrows.", "Hard: quicker holds, feints, and nobody stays down for one."], ["Wrestle", "Hard"]);
 		shot( "intro");
 	}
 	function chosen( i){
-		if( state == "intro") entrance();
-		else if( state == "won"){ result = 1; done = true; }
+		if( state == "intro"){
+			try{ oldBgm = ::getBGMID(); bgm = ::playBGMID( "MU118"); }catch( ex){ printexception( ex); }
+			entrance();
+		}else if( state == "won"){ result = 1; done = true; }
 		else if( state == "quit"){
 			if( i == 0){ state = "bout"; hints(); }
 			else{ result = 2; done = true; }
@@ -385,104 +437,153 @@ class RTSumai extends ::RTMini
 			else{ result = 2; done = true; }
 		}
 	}
-	function run( steps, name = "cine"){ cine = steps; cineI = 0; state = name; st = 0.0; }
+	function run( steps, name = "cine"){ cine = steps; cineI = 0; state = name; st = 0.0; skippable = false; hints(); }
 	function reset(){
 		spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; runN = 0; feetN = 0; story = 0.0; storyT = 7000.0; busy = 0.0; busyThen = null; flexing = false;
-		finSeq = null; stag = 0.0; elapsed = 0.0; jump = null; edgeT = 0.0; midT = 6000.0;
+		finSeq = null; elapsed = 0.0; edgeT = 0.0; midT = 6000.0; saved = false; kicked = false;
 		showTell( null); showSeq(); big( ""); drawBars(); hints();
 		foreach( o in [me, foe]) o.setVisible( true);
 	}
+	function drumHit(){
+		sfx( "SE200"); sfx( "SE215");
+		foreach( d in drummers) act( d, "sumai_cheer", 1.6, 0.04);
+		later( 420.0, function(){ foreach( d in drummers) act( d, "sumai_clap", 0.5, 0.2); }.bindenv( this));
+	}
 	function entrance( again = false){
 		reset(); place();
-		if( again) return run( [[0.0, @() view( 7.0, 10.0, 1.1)], [500.0, ready.bindenv( this)]]);
+		if( again){ run( [[0.0, @() lookAt( 7.0, 10.0, 1.1)], [500.0, ready.bindenv( this)]]); return; }
 		local s = this;
 		run( [
-			[0.0, function(){ s.view( 3.6, 5.0, 1.35, 0.95, -0.35); play( s.foe, "sumai_stomp"); s.say( K, s.cfg.enter); s.big( s.cfg.name, s.cfg.tag, 2600.0); }],
-			[930.0, function(){ sfx( "SE200"); s.cam.shake = 380.0; }],
-			[1450.0, function(){ play( s.foe, s.kind == "sumai_bard" ? "sumai_brag" : s.kind == "sumai_matsu" ? "sumai_flex" : "sumai_ready"); }],
-			[2300.0, function(){ s.shot( "entrance"); }],
-			[2900.0, function(){ s.view( 3.6, 5.0, 1.35, -0.95, 0.35); play( s.me, "sumai_stomp"); play( s.foe, "sumai_ready"); s.say( K, PLAYER_ENTER); s.big( "Akodo Shizue", "the Strategist", 2600.0); sfx( "SE300"); s.cheer( 1500.0); }],
-			[3830.0, function(){ sfx( "SE200"); s.cam.shake = 380.0; }],
-			[5400.0, function(){ s.view( 7.0, 10.0, 1.1); }],
-			[5900.0, function(){ s.ready(); }]]);
+			[0.0, function(){ s.lookAt( 12.5, 15.0, 2.0, 0.0, -0.55, true); s.lookAt( 7.6, 8.0, 1.5, 0.0, 0.0); s.cheer( 2600.0); s.drumHit(); s.big( "The Ikoma Grand Sumai", s.hard ? "Hard rules: no mercy, no refunds" : "One ring. One belt. No swords.", 2300.0); }],
+			[700.0, function(){ act( s.me, "sumai_bow"); act( s.foe, "sumai_bow", 0.95); s.drumHit(); }],
+			[1500.0, function(){ s.drumHit(); s.shot( "bow"); }],
+			[2400.0, function(){ s.lookAt( 4.3, 3.0, 1.35, 1.15, -0.45, true); s.lookAt( 3.7, 3.0, 1.40, 0.95, -0.25); act( s.foe, "sumai_stomp"); s.say( K, s.cfg.enter); s.big( s.cfg.name, s.cfg.tag, 2700.0); }],
+			[3330.0, function(){ s.impact( 1.1, TOP, -0.1, 0.8); sfx( "SE200"); }],
+			[3850.0, function(){ act( s.foe, s.kind == "sumai_bard" ? "sumai_brag" : s.kind == "sumai_matsu" ? "sumai_flex" : "sumai_ready"); }],
+			[4700.0, function(){ s.shot( "entrance"); }],
+			[5700.0, function(){ s.lookAt( 4.3, 3.0, 1.35, -1.15, 0.45, true); s.lookAt( 3.7, 3.0, 1.40, -0.95, 0.25); s.toCam( s.me); act( s.me, "sumai_salt"); act( s.foe, "sumai_ready"); s.say( K, PLAYER_ENTER); s.big( "Akodo Shizue", "the Strategist", 2700.0); }],
+			[6200.0, function(){ s.burst( "sumai_salt", -0.8, TOP + 1.7, -0.3, 22, 1.5, 3.2); sfx( "SE009"); }],
+			[6380.0, function(){ s.shot( "salt"); }],
+			[6950.0, function(){ s.square(); act( s.me, "sumai_stomp"); s.cheer( 1600.0); }],
+			[7880.0, function(){ s.impact( -1.1, TOP, -0.1, 0.8); sfx( "SE200"); }],
+			[8900.0, function(){ s.ready(); }]]);
+		skippable = true;
 	}
 	function ready(){
 		state = "drum"; st = 0.0;
-		view( 6.2, 9.0, 1.0);
-		play( me, "sumai_crouch"); play( foe, "sumai_crouch");
+		place();
+		lookAt( 6.2, 6.0, 0.95);
+		act( me, "sumai_crouch"); act( foe, "sumai_crouch");
 		drumAt = frand( 1500.0, 3000.0);
 		big( "Hands down...", "Wait for the drum, then press " .. ctl( "fire"), 60000.0);
 	}
 	function early(){
 		sfx( "SE210"); talk( "early");
 		big( "Too soon!", "", 900.0);
-		play( me, "sumai_stagger");
+		act( me, "sumai_stagger");
 		hype = Math.max( 0.0, hype - 5.0);
 		run( [[950.0, ready.bindenv( this)]]);
 	}
+	function calm( now = false){ lookAt( 5.5, 6.0, 1.02, spos * 0.85, spos * -0.16, now); }	//	the camera of the clinch
 	function clash( ms){								//	ms: how long after the drum
 		local q = ms < 260.0 ? 0.32 : ms < 420.0 ? 0.20 : ms < 700.0 ? 0.06 : -0.14;
-		play( me, "sumai_charge", 1.0, 0.03); play( foe, "sumai_charge", 1.0, 0.03);
-		sfx( "SE200"); cam.shake = 320.0; bouncing = 700.0;
+		act( me, "sumai_charge", 1.0, 0.03); act( foe, "sumai_charge", 1.0, 0.03);
+		sfx( "SE200"); cheer( 1100.0);
+		impact( 0.0, TOP + 0.7, -0.1, ms < 260.0 ? 1.5 : 1.0);
 		big( ms < 260.0 ? "THUNDEROUS!" : ms < 420.0 ? "Good charge!" : ms < 700.0 ? "Clash!" : "Slow...", "", 900.0);
 		if( kind == "sumai_wall") q = Math.min( q, 0.0);
 		spos = 0.0; sposV = q * 1.0; hype = q > 0.1 ? 14.0 : 0.0;
 		talk( "start");
 		state = "bout"; st = 0.0; nextTell = 1700.0; busy = 330.0; busyThen = "clinch";
-		view( 5.6, 8.0, 1.05);
+		calm();
 		fromX = 0.95;
 		hints();
 	}
-	function cheer( ms){ bouncing = Math.max( bouncing, ms); }
-	function idle(){ play( me, "sumai_clinch"); play( foe, story > 0.0 ? "sumai_brag" : "sumai_clinch"); }
+	function idle(){ act( me, "sumai_clinch"); act( foe, story > 0.0 ? "sumai_brag" : "sumai_clinch"); }
 	function clinching( ms, a, b, sa = 1.0, sb = 1.0){
-		if( a) play( me, a, sa, 0.05);
-		if( b) play( foe, b, sb, 0.05);
+		if( a) act( me, a, sa, 0.05);
+		if( b) act( foe, b, sb, 0.05);
 		busy = ms; busyThen = "clinch";
 	}
 	function newTell(){
-		tell = HOLDS[irand( 4)];
-		tellMax = cfg.win * (elapsed > 40000.0 ? 0.85 : 1.0); tellT = tellMax;
+		local h = HOLDS[irand( 4)];
+		if( aiMode() == "toss"){ h = HOLDS[2]; runN = 2; }				//	(tests: a belt throw)
+		tell = { k = h.k, w = h.w, d = h.d, a = h.a, feint = hard && frand( 0.0, 1.0) < 0.34 };
+		tellMax = cfg.win * (hard ? 0.76 : 1.0) * (elapsed > 40000.0 ? 0.85 : 1.0); tellT = tellMax;
 		showTell( tell);
 		sfx( "SE009");
-		gNameR.setText( cfg.calls[irand( length( cfg.calls))]);
+		gCall.setText( cfg.calls[irand( length( cfg.calls))]);
+		act( foe, "sumai_clinch", 2.0, 0.05);					//	(he winds up, and the camera leans in)
+		cam.fdTo = 4.9;
+	}
+	function feint(){										//	Hard: the hold turns into another one half way
+		local h = HOLDS[irand( 4)];
+		if( h.k == tell.k) h = HOLDS[(irand( 3) + 1) % 4].k == tell.k ? HOLDS[0].k == tell.k ? HOLDS[1] : HOLDS[0] : HOLDS[(irand( 3) + 1) % 4];
+		if( h.k == tell.k) return;
+		tell = { k = h.k, w = h.w, d = h.d, a = h.a, feint = false };
+		tellT = Math.min( tellMax, tellT + tellMax * 0.45);
+		showTell( tell); sfx( "SE001");
+		gCall.setText( "\"...or THIS!\"");
 	}
 	function answer( ok){
 		local h = tell;
 		tell = null; showTell( null);
-		gNameR.setText( cfg.name);
-		nextTell = cfg.gap * frand( 0.75, 1.3);
+		gCall.setText( "");
+		nextTell = cfg.gap * (hard ? 0.78 : 1.0) * frand( 0.75, 1.3);
+		local mx = spos * 1.55;
 		if( ok){
 			runN++;
 			hype = Math.min( 100.0, hype + (runN >= 3 ? 26.0 : 20.0));
-			sfx( "SE209"); cam.shake = 140.0; cheer( 500.0);
-			clinching( 520.0, runN % 2 ? "sumai_block" : "sumai_trip", "sumai_stagger", 1.1, 1.4);
+			sfx( "SE209"); cheer( 700.0);
+			impact( mx, TOP + 0.9, -0.2, 0.45);
 			if( kind == "sumai_wall" && feetN < 3){
+				clinching( 520.0, "sumai_block", "sumai_stagger", 1.1, 1.4);
 				feetN++;
 				talk( "foot" .. feetN);
-				if( feetN == 3){ sfx( "SE300"); cheer( 2600.0); cam.shake = 700.0; big( "THE LEFT FOOT!", "Now push!", 1700.0); view( 4.2, 13.0, 0.55, 0.4); shot( "foot"); }
+				if( feetN == 3){ sfx( "SE300"); cheer( 2600.0); impact( mx + 0.4, TOP, -0.1, 1.6); big( "THE LEFT FOOT!", "Now push!", 1700.0); lookAt( 3.9, 10.0, 0.45, mx + 0.4); shot( "foot"); }
 				else big( feetN == 1 ? "A twitch..." : "The toes...", "", 800.0);
 			}else{
 				sposV += 0.42;
-				if( kind == "sumai_matsu" && runN == 3) return runPast();
-				big( ["Read it!", "Countered!", "Not today!"][irand( 3)], "", 650.0);
+				if( kind == "sumai_matsu" && runN == 3){ runPast(); return; }
+				if( h.k == "left" && runN >= 2){ throwDown( true); return; }
+				if( h.k == "right") clinching( 1050.0, "sumai_headlock", "sumai_headlocked");
+				else if( h.k == "down") clinching( 640.0, "sumai_dodge", "sumai_stagger", 1.0, 1.2);
+				else clinching( 560.0, runN % 2 ? "sumai_block" : "sumai_trip", "sumai_stagger", 1.1, 1.3);
+				big( ["Read it!", "Countered!", "Not today!"][irand( 3)], runN > 1 ? "%d holds in a row" % [runN] : "", 650.0);
 				talk( "good");
 			}
 			if( hype >= 100.0) hot();
 		}else{
 			runN = 0;
 			hype = Math.max( 0.0, hype - 8.0);
-			sfx( "SE202"); cam.shake = 260.0;
-			clinching( 620.0, "sumai_stagger", h ? h.a : "sumai_shove", 1.2, 1.1);
-			sposV -= flexing ? 0.66 : 0.50;
-			big( flexing ? "Caught posing!" : "Oof!", "", 700.0);
-			talk( flexing ? "caught" : "bad");
+			sfx( "SE202"); impact( mx - 0.3, TOP + 0.9, -0.2, 0.7);
+			sposV -= (flexing ? 0.66 : 0.50) * (hard ? 1.15 : 1.0);
+			local posed = flexing;
 			flexing = false;
+			if( h && h.k == "left" && !posed && spos > -0.7){ throwDown( false); return; }
+			if( h && h.k == "right") clinching( 1050.0, "sumai_headlocked", "sumai_headlock");
+			else clinching( 620.0, "sumai_stagger", h ? h.a : "sumai_shove", 1.2, 1.1);
+			big( posed ? "Caught posing!" : "Oof!", "", 700.0);
+			talk( posed ? "caught" : "bad");
 		}
 		hints();
 	}
+	//	a belt throw that lands: over the hip and flat on the back, a beat for the crowd, and up again
+	function throwDown( mine){
+		local s = this, a = mine ? me : foe, b = mine ? foe : me, w = mine ? 1.0 : -1.0, x = Math.clamp( spos * 1.55, -0.9, 0.9), to = x - w * 1.25;
+		if( hype >= 100.0) hype = 99.0;
+		run( [
+			[0.0, function(){ s.put( a, x - w * 0.26); s.put( b, x + w * 0.26); s.square(); act( a, "sumai_hurl", 0.9, 0.05); act( b, "sumai_hurled", 0.9, 0.05);
+				s.glide( b, to, -0.12, 560.0, 130.0); s.lookAt( 4.5, 3.0, 1.15, x, w * -0.30); sfx( "SE228"); }],
+			[430.0, function(){ s.shot( mine ? "throw" : "thrown"); }],
+			[690.0, function(){ s.impact( to, TOP, -0.12, 1.3); sfx( "SE200"); sfx( "SE111"); s.big( mine ? "BELT THROW!" : "OVER SHE GOES!", "", 1200.0); s.talk( mine ? "toss" : "bad"); s.cheer( mine ? 2400.0 : 500.0); }],
+			[1150.0, function(){ act( b, "sumai_flat", 1.0, 0.1); act( a, mine ? "sumai_strut" : "sumai_flex", 1.2, 0.15); s.toCam( a); }],
+			[1900.0, function(){ act( b, "sumai_rise", 1.25, 0.1); }],
+			[2700.0, function(){ s.state = "bout"; s.st = 0.0; s.spos = Math.clamp( s.spos + w * 0.20, -0.86, 0.86); s.sposV = w * 0.15; s.nextTell = 1100.0; s.fromX = 0.7; s.calm( true); s.cam.fd = 6.2;
+				s.put( s.foe, 1.0); s.put( s.me, 0.0); s.idle(); s.busy = 0.0; if( s.hype >= 99.0) s.hot(); s.hints(); }]]);
+	}
 	function hot(){
-		hype = 100.0; talk( "hot"); sfx( "SE234"); cheer( 2000.0);
+		hype = 100.0; talk( "hot"); sfx( "SE234"); cheer( 3000.0); drumHit();
 		big( "THE CROWD IS ROARING", ctl( "fire") .. ": finishing move!", 1500.0);
 		hints();
 	}
@@ -491,80 +592,152 @@ class RTSumai extends ::RTMini
 		talk( "past");
 		hype = Math.min( 99.0, hype);
 		run( [
-			[0.0, function(){ s.put( s.me, s.me.pos.x - s.c0.x, -0.8); play( s.me, "sumai_block"); play( s.foe, "run"); s.jump = { o = s.foe, x0 = s.foe.pos.x - s.c0.x, x1 = -3.9, z0 = 0.0, z1 = 0.3, t = 0.0, ms = 620.0 }; s.view( 7.6, 9.0, 1.1, -0.6); }],
-			[620.0, function(){ sfx( "SE200"); s.cam.shake = 500.0; s.cheer( 1500.0); s.foe.setVisible( false); s.big( "INTO THE THIRD ROW!", "", 1400.0); }],
-			[1700.0, function(){ s.foe.setVisible( true); s.put( s.foe, 1.0); s.put( s.me, s.me.pos.x - s.c0.x, 0.0); s.face(); play( s.foe, "sumai_stagger"); play( s.me, "sumai_ready"); s.view( 5.6, 8.0, 1.05); }],
-			[2350.0, function(){ s.state = "bout"; s.st = 0.0; s.spos = Math.max( s.spos, 0.30); s.sposV = 0.25; s.runN = 0; s.nextTell = 1300.0; s.idle(); s.hints(); }]]);
+			[0.0, function(){ s.put( s.foe, s.xOf( s.foe)); s.glide( s.me, s.xOf( s.me), -0.75, 160.0); act( s.me, "sumai_dodge"); act( s.foe, "run"); s.glide( s.foe, -5.0, 0.3, 760.0, 60.0, 0.0); s.lookAt( 7.4, 6.0, 1.2, -1.6, 0.25); s.big( "OLE!", "", 700.0); }],
+			[330.0, function(){ s.shot( "past"); }],
+			[800.0, function(){ s.impact( -5.4, 0.5, 0.3, 1.6); sfx( "SE200"); sfx( "SE111"); s.cheer( 2500.0); s.foe.setVisible( false); s.fling( 3); s.big( "INTO THE THIRD ROW!", "", 1600.0); }],
+			[2100.0, function(){ s.foe.setVisible( true); s.put( s.foe, 1.0); s.put( s.me, 0.0); s.square(); act( s.foe, "sumai_stagger"); act( s.me, "sumai_ready"); s.calm( true); }],
+			[2850.0, function(){ s.state = "bout"; s.st = 0.0; s.spos = Math.max( s.spos, 0.30); s.sposV = 0.25; s.runN = 0; s.nextTell = 1300.0; s.fromX = 0.7; s.idle(); if( s.hype >= 99.0) s.hot(); s.hints(); }]]);
 	}
 	function flex(){
-		flexing = true; talk( "taunt"); sfx( "SE300");
-		play( me, "sumai_flex", 1.25); play( foe, "sumai_stagger", 0.9);
+		flexing = true; talk( "taunt"); sfx( "SE300"); cheer( 900.0);
+		act( me, "sumai_flex", 1.25); act( foe, "sumai_stagger", 0.9);
 		busy = clipMs( "sumai_flex", 1.25); busyThen = "flexed";
 		nextTell = Math.min( nextTell, frand( 500.0, 2600.0));
 	}
+	//	pushed to the straw: one chance a bout to dig the heels in
+	function rope(){
+		saved = true; state = "rope"; st = 0.0; ropeN = 0; ropeGoal = hard ? 14 : 9; ropeT = 2600.0;
+		spos = -0.97; sposV = 0.0; tell = null; showTell( null); busy = 0.0; flexing = false;
+		act( me, "sumai_clinch", 2.4, 0.05); act( foe, "sumai_shove", 0.6, 0.05);
+		lookAt( 3.6, 9.0, 0.55, -1.75, 0.45);
+		talk( "edge"); cheer( 2600.0); sfx( "SE215");
+		big( "HEELS ON THE STRAW!", "Tap " .. ctl( "fire") .. "!", 60000.0);
+		hints(); shot( "rope");
+	}
+	function ropeStep( dt){
+		ropeT -= dt;
+		if( hit.fire){ ropeN++; sfx( "SE001"); cam.shake = 90.0; burst( "sumai_clod", -2.0, TOP + 0.05, -0.1, 2, 1.0, 1.2); }
+		gTime.setVisible( true); gTime.setRect( W / 2 - 160, 196, 320.0 * Math.min( 1.0, ropeN * 1.0 / ropeGoal), 9);
+		put( me, -1.95 + 0.25 * ropeN / ropeGoal); put( foe, -1.07 + 0.25 * ropeN / ropeGoal); square();
+		if( ropeN >= ropeGoal){
+			gTime.setVisible( false);
+			state = "bout"; st = 0.0; spos = -0.72; sposV = 0.95; hype = Math.min( 100.0, hype + 18.0); nextTell = 1500.0; fromX = 0.55;
+			sfx( "SE209"); sfx( "SE300"); impact( -1.6, TOP + 0.3, -0.1, 1.2); cheer( 2200.0);
+			big( "SHE HOLDS!", "", 1100.0); talk( "saved"); act( me, "sumai_shove", 1.0, 0.05); act( foe, "sumai_stagger", 1.1, 0.05); busy = 600.0; busyThen = "clinch";
+			calm(); hints();
+			if( hype >= 100.0) hot();
+		}else if( ropeT <= 0.0){ gTime.setVisible( false); spos = -1.0; ringOut( false); }
+	}
 	function finisher(){
-		finSeq = []; finI = 0; finT = 4200.0;
-		for( local i = 0; i < 4; i++) finSeq.append( KEYS4[irand( 4)]);
-		tell = null; showTell( null); showSeq(); hints();
-		play( me, "sumai_clinch"); play( foe, "sumai_clinch", 1.6);
-		view( 4.4, 7.0, 1.1);
-		big( "");
+		finSeq = []; finI = 0; finMax = hard ? 3600.0 : 4200.0; finT = finMax;
+		for( local i = 0; i < (hard ? 5 : 4); i++) finSeq.append( KEYS4[irand( 4)]);
+		tell = null; showTell( null); big( ""); showSeq(); hints();
+		act( me, "sumai_clinch"); act( foe, "sumai_clinch", 1.6);
+		lookAt( 4.0, 4.0, 1.1, spos * 1.2, 0.2);
+		drumHit();
 		state = "fin"; st = 0.0;
 	}
 	function finFail(){
-		finSeq = null; showSeq(); hype = 45.0; state = "bout"; view( 5.6, 8.0, 1.05);
+		finSeq = null; showSeq(); hype = 45.0; state = "bout"; calm();
 		tell = null; answer( false);
 	}
 	function finMove(){
-		local s = this, x = me.pos.x - c0.x;
-		x = Math.clamp( x, -1.1, 0.4);
 		finSeq = null; showSeq(); hype = 0.0;
-		local cam8 = ::aimdir( c0, Vector3D( c0.x, c0.y, c0.z - 10.0));
-		run( [
-			[0.0, function(){ s.talk( "fin"); s.big( "THE SIEGE ENGINE", "", 2300.0); s.put( s.me, x); s.put( s.foe, x + 0.55); s.face(); s.me.dir = cam8; s.me.matdirty = true;
-				play( s.me, "sumai_lift", 0.9); play( s.foe, "sumai_hoisted", 0.9); s.jump = { o = s.foe, x0 = x + 0.55, x1 = x, z0 = 0.0, z1 = 0.0, t = -350.0, ms = 450.0 }; s.view( 5.2, 2.0, 1.6, x); sfx( "SE228"); }],
-			[clipMs( "sumai_lift", 0.9), function(){ play( s.me, "sumai_hoist"); play( s.foe, "sumai_aloft"); s.cheer( 3500.0); sfx( "SE300"); }],
-			[1500.0, function(){ s.shot( "aloft"); }],
-			[2150.0, function(){ play( s.me, "sumai_slam"); play( s.foe, "sumai_slammed"); s.view( 5.0, 12.0, 0.8, x); }],
-			[2500.0, function(){ sfx( "SE200"); sfx( "SE111"); s.cam.shake = 800.0; s.big( "KA-THOOM", "", 900.0); }],
-			[3150.0, function(){ play( s.foe, "sumai_flat"); s.talk( "elbow"); s.me.dir = ::aimdir( s.me.pos, Vector3D( s.c0.x + 10.0, s.me.pos.y, s.c0.z)); s.me.matdirty = true; play( s.me, "sumai_elbow", 0.9); s.big( "THE EMERALD ELBOW", "", 1300.0);
-				s.jump = { o = s.me, x0 = x, x1 = x + 0.35, z0 = 0.0, z1 = -0.45, t = -500.0, ms = 420.0 }; }],
-			[4140.0, function(){ sfx( "SE203"); s.cam.shake = 500.0; }],
-			[4700.0, function(){ s.win(); }]], "finmove");
+		local x = Math.clamp( spos * 1.55, -0.9, 0.5);
+		if( kind == "sumai_wall") siege( x);
+		else if( kind == "sumai_matsu") overdue( x);
+		else ending( x);
 	}
-	function ringOut( won){						//	over the rope: the loser takes the long way down
-		local s = this, o = won ? foe : me, w = won ? me : foe, sg = won ? 1.0 : -1.0, x = o.pos.x - c0.x;
+	function siege( x){										//	overhead, once round for the back row, and down; then the elbow
+		local s = this;
+		run( [
+			[0.0, function(){ s.talk( "fin"); s.big( "THE SIEGE ENGINE", "", 2300.0); s.put( s.me, x); s.put( s.foe, x + 0.55); s.square(); s.toCam( s.me);
+				act( s.me, "sumai_lift", 0.9); act( s.foe, "sumai_hoisted", 0.9); s.glide( s.foe, x, 0.0, 450.0, 350.0); s.lookAt( 4.9, -2.0, 1.5, x, -0.4); s.cam.yawTo = 0.35; sfx( "SE228"); }],
+			[clipMs( "sumai_lift", 0.9), function(){ act( s.me, "sumai_hoist"); act( s.foe, "sumai_aloft"); s.cheer( 3500.0); sfx( "SE300"); }],
+			[1500.0, function(){ s.shot( "aloft"); }],
+			[2150.0, function(){ act( s.me, "sumai_slam"); act( s.foe, "sumai_slammed"); s.lookAt( 4.8, 9.0, 0.8, x); }],
+			[2500.0, function(){ sfx( "SE200"); sfx( "SE111"); s.impact( x, TOP, -0.45, 2.0); s.big( "KA-THOOM", "", 900.0); }],
+			[3150.0, function(){ act( s.foe, "sumai_flat"); s.talk( "elbow"); s.face( s.me, 1.0, 0.0); act( s.me, "sumai_elbow", 0.9); s.big( "THE EMERALD ELBOW", "", 1200.0); s.glide( s.me, x + 0.35, -0.45, 420.0, 500.0); }],
+			[3750.0, function(){ s.shot( "elbow"); }],
+			[4140.0, function(){ sfx( "SE203"); s.impact( x + 0.35, TOP, -0.45, 1.4); }],
+			[4800.0, function(){ s.pin(); }]], "finmove");
+	}
+	function ending( x){									//	straight over backwards: the story stops in the middle
+		local s = this;
+		run( [
+			[0.0, function(){ s.talk( "fin2"); s.big( "THE ABRUPT ENDING", "", 1900.0); s.put( s.me, x); s.put( s.foe, x + 0.52); s.square();
+				act( s.me, "sumai_suplex", 0.62, 0.05); act( s.foe, "sumai_suplexed", 0.62, 0.05); s.glide( s.foe, x - 1.15, 0.0, 860.0, 420.0); s.lookAt( 4.7, -1.0, 1.35, x - 0.2, -0.35); s.cam.yawTo = 0.30; sfx( "SE228"); }],
+			[900.0, function(){ s.shot( "suplex"); s.cheer( 4000.0); sfx( "SE300"); }],
+			[1270.0, function(){ sfx( "SE200"); sfx( "SE111"); s.impact( x - 1.15, TOP, 0.0, 2.0); s.big( "KA-THOOM", "", 900.0); }],
+			[2000.0, function(){ act( s.foe, "sumai_flat"); act( s.me, "sumai_rise", 1.2, 0.15); }],
+			[2950.0, function(){ s.pin(); }]], "finmove");
+	}
+	function overdue( x){									//	tucked under one arm like a late book, and returned with force
+		local s = this;
+		run( [
+			[0.0, function(){ s.talk( "fin3"); s.big( "THE OVERDUE NOTICE", "", 2300.0); s.put( s.me, x); s.put( s.foe, x + 0.55); s.square(); act( s.me, "sumai_headlock"); act( s.foe, "sumai_headlocked"); s.lookAt( 3.8, 2.0, 1.2, x, -0.35); s.cam.yawTo = 0.3; s.cheer( 4500.0); }],
+			[900.0, function(){ s.shot( "headlock"); }],
+			[1700.0, function(){ s.square(); act( s.me, "sumai_hurl", 0.7, 0.05); act( s.foe, "sumai_hurled", 0.7, 0.05); s.glide( s.foe, x - 1.3, -0.1, 720.0, 160.0); s.lookAt( 4.9, 3.0, 1.1, x - 0.4, -0.2); sfx( "SE228"); }],
+			[2560.0, function(){ sfx( "SE200"); sfx( "SE111"); s.impact( x - 1.3, TOP, -0.1, 2.0); s.big( "RETURNED!", "", 900.0); }],
+			[3300.0, function(){ act( s.foe, "sumai_flat"); }],
+			[3500.0, function(){ s.pin(); }]], "finmove");
+	}
+	function pin(){											//	the referee counts; on Hard they get up from the first one
+		local s = this, x = xOf( foe), z = zOf( foe), out = hard && !kicked;
+		run( [
+			[0.0, function(){ s.lookAt( 3.9, 14.0, 0.5, x, 0.15); s.put( s.ref, x - 0.25, z + 0.95); s.face( s.ref, 0.15, -1.0); act( s.ref, "sumai_count", 1.0, 0.1); s.put( s.me, x + 1.05, z + 0.25); s.face( s.me, -1.0, -0.25); act( s.me, "sumai_crouch", 1.0, 0.1); s.talk( "pin"); }],
+			[520.0, function(){ s.big( "ICHI!", "", 700.0); s.impact( x, TOP, z + 0.8, 0.5); sfx( "SE215"); s.cheer( 4000.0); }],
+			[950.0, function(){ act( s.ref, "sumai_count", 1.0, 0.05); }],
+			[1470.0, function(){ s.big( "NI!", "", 700.0); s.impact( x, TOP, z + 0.8, 0.7); sfx( "SE215"); s.shot( "pin"); }],
+			[1900.0, function(){ if( out) s.kickOut(); else act( s.ref, "sumai_count", 1.0, 0.05); }],
+			[2420.0, function(){ s.big( "SAN!", "", 1200.0); s.impact( x, TOP, z + 0.8, 1.4); sfx( "SE200"); sfx( "SE215"); }],
+			[3100.0, function(){ s.win(); }]], "finmove");
+	}
+	function kickOut(){
+		local s = this;
+		kicked = true;
+		run( [
+			[0.0, function(){ sfx( "SE202"); act( s.foe, "sumai_rise", 1.3, 0.05); act( s.me, "sumai_stagger", 1.0, 0.05); s.big( "UP AT TWO!", "", 1500.0); s.talk( "kick"); s.lookAt( 5.5, 7.0, 1.0); }],
+			[1100.0, function(){ s.shot( "kickout"); }],
+			[1700.0, function(){ s.put( s.ref, 0.0, 1.75); s.still( s.ref); s.state = "bout"; s.st = 0.0; s.spos = 0.30; s.sposV = 0.0; s.hype = 40.0; s.nextTell = 900.0; s.fromX = 0.8; s.put( s.me, 0.0); s.put( s.foe, 1.0); s.calm( true); s.idle(); s.busy = 0.0; s.hints(); }]], "finmove");
+	}
+	function ringOut( won){						//	over the rope: the loser takes the long way down, slowly
+		local s = this, o = won ? foe : me, w = won ? me : foe, sg = won ? 1.0 : -1.0;
 		tell = null; showTell( null); hints();
 		run( [
-			[0.0, function(){ play( w, "sumai_shove", 0.9, 0.04); sfx( "SE203"); s.cam.shake = 500.0; s.view( 8.2, 6.0, 1.5, sg * 1.3); s.big( won ? "OUT!" : "...oh no.", "", 1300.0); }],
-			[170.0, function(){ play( o, "sumai_fly", 0.8, 0.04); s.jump = { o = o, x0 = x, x1 = sg * 3.75, z0 = 0.0, z1 = -0.2, t = 0.0, ms = 1220.0, y0 = s.gy, y1 = s.c0.y }; s.cheer( 2600.0); if( won) sfx( "SE300"); }],
-			[800.0, function(){ s.shot( won ? "flying" : "flown"); }],
-			[1420.0, function(){ sfx( "SE200"); sfx( "SE111"); s.cam.shake = 700.0; }],
-			[1900.0, function(){ play( o, "sumai_flat"); }],
-			[2300.0, function(){ if( won) s.win(); else s.lose(); }]], "out");
+			[0.0, function(){ act( w, "sumai_shove", 0.8, 0.04); sfx( "SE203"); s.impact( s.xOf( o), TOP + 0.9, -0.2, 1.4); s.lookAt( 6.6, 3.0, 1.55, sg * 2.0, sg * 0.42); s.big( won ? "OUT!" : "...oh no.", "", 1700.0); }],
+			[170.0, function(){ act( o, "sumai_fly", 0.52, 0.04); s.glide( o, sg * 4.25, -0.35, 1880.0, 0.0, 0.0); s.cheer( 4200.0); if( won) sfx( "SE300"); else sfx( "SE301"); s.talk( won ? "fly" : "lost"); }],
+			[1100.0, function(){ s.shot( won ? "flying" : "flown"); }],
+			[2060.0, function(){ sfx( "SE200"); sfx( "SE111"); s.impact( sg * 4.25, 0.0, -0.35, 2.0); if( won) s.fling( 5); }],
+			[2700.0, function(){ act( o, "sumai_flat"); }],
+			[3100.0, function(){ if( won) s.win(); else s.lose(); }]], "out");
 	}
 	function win(){
 		local s = this;
 		run( [
-			[0.0, function(){ s.me.dir = ::aimdir( s.c0, Vector3D( s.c0.x, s.c0.y, s.c0.z - 10.0)); s.me.matdirty = true; play( s.me, "sumai_strut"); s.talk( "won"); s.cheer( 9000.0); sfx( "SE300"); s.view( 4.6, 4.0, 1.25, s.me.pos.x - s.c0.x); s.big( "WINNER", "Akodo Shizue", 2600.0); }],
-			[2600.0, function(){ s.shot( "win"); s.talk( "won2"); }],
-			[4600.0, function(){ s.state = "won"; s.showPanel( true, "Winner: Akodo Shizue", ["%s, %s, is looking at the ceiling." % [s.cfg.name, s.cfg.tag],
+			[0.0, function(){ local x = Math.clamp( s.xOf( s.me), -1.2, 1.2); s.put( s.me, x, 0.0); s.toCam( s.me); act( s.me, "sumai_strut"); s.put( s.ref, x - 1.15, 0.35); s.face( s.ref, 1.0, -0.35); act( s.ref, "sumai_point", 0.9);
+				s.talk( "won"); s.cheer( 12000.0); sfx( "SE300"); s.lookAt( 6.8, 9.0, 1.4, x, -0.6, true); s.lookAt( 4.3, 2.0, 1.35, x, 0.25); s.big( "WINNER: SHIZUE", s.runN > 3 ? "%d holds in a row" % [s.runN] : "", 2600.0); s.confetti( 46); s.fling( 11); s.drumHit(); }],
+			[700.0, function(){ s.drumHit(); }],
+			[1400.0, function(){ s.drumHit(); }],
+			[2300.0, function(){ s.shot( "win"); }],
+			[3600.0, function(){ s.talk( "won2"); }],
+			[6200.0, function(){ s.state = "won"; s.showPanel( true, "Winner: Akodo Shizue", ["%s, %s, is looking at the sky." % [s.cfg.name, s.cfg.tag],
 				"The Ikoma have already started writing it down.", "In their version you are taller."], ["Onward"]); s.shot( "won"); }]], "winning");
 	}
 	function lose(){
 		local s = this;
 		run( [
-			[0.0, function(){ play( s.foe, "sumai_strut"); s.talk( "lost"); sfx( "SE301"); s.view( 6.4, 8.0, 1.1); }],
-			[1500.0, function(){ s.talk( "lost2"); play( s.me, "sumai_rise"); }],
-			[2700.0, function(){ s.state = "lost"; s.showPanel( true, "Out of the ring", ["Shizue gets up, and asks for her fan back.", "\"Again?\""], ["Try again", "Enough"]); s.shot( "lost"); }]], "losing");
+			[0.0, function(){ s.toCam( s.foe); act( s.foe, "sumai_strut"); s.lookAt( 6.4, 7.0, 1.2, 0.3, 0.0); s.talk( "lost2"); }],
+			[900.0, function(){ act( s.me, "sumai_rise"); }],
+			[2300.0, function(){ s.state = "lost"; s.showPanel( true, "Out of the ring", ["Shizue gets up, and asks for her fan back.", "\"Again?\""], ["Try again", "Enough"]); s.shot( "lost"); }]], "losing");
 	}
 
 	function drawBars(){
-		local bw = 560.0, bx = (W - bw) / 2, m = Math.clamp( (spos + 1.0) / 2.0, 0.0, 1.0) * bw;
+		local bw = 500.0, bx = (W - bw) / 2, m = Math.clamp( (spos + 1.0) / 2.0, 0.0, 1.0) * bw;
 		gBarM.setRect( bx, 30, Math.max( 1.0, m), 18); gBarF.setRect( bx + m, 30, Math.max( 1.0, bw - m), 18);
 		gBar.setRect( bx + m - 20, 19, 40, 40);
-		gHype.setRect( bx + 122, 64, Math.max( 1.0, (bw - 244) * hype / 100.0), 8);
-		gHype.setColor( hype >= 100.0 ? (int( skGetTime() / 120) % 2 ? 0xffffffff : 0xff6a4aff) : 0x52c8f0ff);
+		gHype.setRect( 152, 75, Math.max( 1.0, 218.0 * hype / 100.0), 9);
+		gHype.setColor( hype >= 100.0 ? (int( skGetTime() / 120) % 2 ? 0xffffffff : 0xff6a4aff) : hype >= 50.0 ? 0xffc23aff : 0x52c8f0ff);
 		gHypeL.setText( hype >= 100.0 ? "The crowd is roaring!" : hype >= 50.0 ? "The crowd is warming up" : "The crowd");
 	}
 	function ai( dt){									//	self-play
@@ -573,35 +746,28 @@ class RTSumai extends ::RTMini
 		local win = m != "lose";
 		foreach( k in ["fire", "left", "right", "up", "down"]) if( k in aidown) delete aidown[k];
 		aiT += dt;
-		if( state == "drum" && win && st > drumAt + 180.0 && drumAt > 0.0) aidown.fire <- true;
-		if( state == "bout" && win){
-			if( tell && tellT < tellMax * 0.55 && busy <= 0.0) aidown[tell.k] <- true;
-			else if( aiT > 150.0){ aiT = 0.0; aidown.fire <- true; }
+		if( !win) return;
+		if( state == "drum" && st > drumAt + 180.0 && drumAt > 0.0) aidown.fire <- true;
+		if( state == "bout"){
+			if( m == "fin" && st > 1500.0 && hype < 100.0 && busy <= 0.0 && !tell){ hype = 100.0; feetN = 3; hot(); }		//	(tests: straight to the finisher)
+			if( tell && !tell.feint && tellT < tellMax * 0.45 && busy <= 0.0) aidown[tell.k] <- true;
+			else if( aiT > (m == "slow" ? 420.0 : 150.0)){ aiT = 0.0; aidown.fire <- true; }
 		}
-		if( state == "fin" && win && finSeq && aiT > 260.0){ aiT = 0.0; aidown[finSeq[finI]] <- true; }
+		if( state == "rope" && aiT > 120.0){ aiT = 0.0; aidown.fire <- true; }
+		if( state == "fin" && finSeq && aiT > 260.0){ aiT = 0.0; aidown[finSeq[finI]] <- true; }
 	}
 	function step( dt){
 		dt = Math.min( dt, 60.0);
 		ai( dt);
-		//	screen timers
-		if( bigT > 0.0){ bigT -= dt; if( bigT <= 0.0){ gBig.setText( ""); gBig2.setText( ""); } }
-		if( talkT > 0.0){ talkT -= dt; if( talkT <= 0.0) talk( null); }
-		if( bouncing > 0.0) bouncing -= dt;
-		local tm = skGetTime() * 0.001;
-		foreach( c in crowd){								//	the crowd bobs, and jumps when it is excited
-			local h = bouncing > 0.0 ? fabs( Math.sin( tm * 9.0 + c.ph)) * 0.22 : 0.0;
-			c.o.pos( c.o.pos.x, c.y + h, c.o.pos.z); c.o.matdirty = true;
-			if( c.sign){ c.sign.pos( c.sign.pos.x, c.y + 0.95 + h * 1.3 + Math.sin( tm * 2.2 + c.ph) * 0.03, c.sign.pos.z); c.sign.matdirty = true; }
-		}
-		if( jump){
-			local j = jump;
-			j.t += dt;
-			local f = Math.clamp( j.t / j.ms, 0.0, 1.0), yy = ("y0" in j) ? (f < 0.6 ? j.y0 : j.y0 + (j.y1 - j.y0) * (f - 0.6) / 0.4) : gy;
-			if( j.t > 0.0) put( j.o, j.x0 + (j.x1 - j.x0) * f, j.z0 + (j.z1 - j.z0) * f, yy);
-			if( f >= 1.0) jump = null;
-		}
+		stageStep( dt);
+		glideStep( dt);
+		crowdStep( dt);
+		lightStep( dt);
+		if( bigT > 0.0){ bigT -= dt; if( bigT <= 0.0) big( ""); }
+		if( talkT > 0.0){ talkT -= dt; if( talkT <= 0.0){ talk( null); foreach( o in [ken, obo]) still( o); } }
 		if( pon) return;
 		if( cine && (state == "cine" || state == "finmove" || state == "out" || state == "winning" || state == "losing")){
+			if( skippable && hit.fire && st > 600.0){ sfx( "SE001"); ready(); return; }
 			local list = cine;
 			while( cineI < length( list) && st >= list[cineI][0]){
 				local f = list[cineI][1];
@@ -609,22 +775,24 @@ class RTSumai extends ::RTMini
 				f();
 				if( cine != list) return;
 			}
+			drawBars();
 			return;
 		}
 		if( state == "drum"){
 			if( st < drumAt){ if( hit.fire) early(); return; }
-			if( st - dt < drumAt){ sfx( "SE200"); sfx( "SE215"); big( "NOKOTTA!", "", 700.0); cam.shake = 120.0; }
+			if( st - dt < drumAt){ drumHit(); big( "NOKOTTA!", "", 700.0); cam.shake = 120.0; }
 			if( hit.fire) clash( st - drumAt);
 			else if( st > drumAt + 1000.0) clash( 1000.0);
 			return;
 		}
+		if( state == "rope"){ ropeStep( dt); drawBars(); return; }
 		if( state == "fin"){
 			finT -= dt;
-			gTime.setVisible( true); gTime.setRect( W / 2 - 190, 228, 380.0 * Math.max( 0.0, finT / 4200.0), 7);
+			gTime.setVisible( true); gTime.setRect( W / 2 - 190, 194, 380.0 * Math.max( 0.0, finT / finMax), 8);
 			foreach( k in KEYS4) if( hit[k]){
 				if( k == finSeq[finI]){
-					finI++; sfx( "SE001"); showSeq();
-					if( finI >= 4){ gTime.setVisible( false); finMove(); return; }
+					finI++; sfx( "SE001"); showSeq(); cheer( 500.0);
+					if( finI >= length( finSeq)){ gTime.setVisible( false); finMove(); return; }
 				}else{ gTime.setVisible( false); finFail(); return; }
 			}
 			if( finT <= 0.0){ gTime.setVisible( false); finFail(); }
@@ -639,20 +807,21 @@ class RTSumai extends ::RTMini
 		}
 		//	the bard cannot help himself
 		if( kind == "sumai_bard" && !tell){
-			if( story > 0.0){ story -= dt; if( story <= 0.0){ storyT = frand( 7000.0, 10000.0); nextTell = 900.0; idle(); } }
-			else if( (storyT -= dt) <= 0.0 && busy <= 0.0){ story = 2600.0; talk( "story"); idle(); big( "\"My grandfather-\"", "Push!", 1500.0); }
+			if( story > 0.0){ story -= dt; if( story <= 0.0){ storyT = frand( 7000.0, 10000.0) * (hard ? 1.4 : 1.0); nextTell = 900.0; idle(); } }
+			else if( (storyT -= dt) <= 0.0 && busy <= 0.0){ story = hard ? 1900.0 : 2600.0; talk( "story"); idle(); big( "\"My grandfather-\"", "Push!", 1500.0); }
 		}
 		if( busy > 0.0){
 			busy -= dt;
 			if( busy <= 0.0){
 				if( busyThen == "flexed"){ flexing = false; hype = Math.min( 100.0, hype + 34.0); if( hype >= 100.0) hot(); cheer( 1200.0); }
-				idle(); view( 5.6, 8.0, 1.05);
+				idle();
 			}
 		}
 		//	holds
 		if( tell){
 			tellT -= dt;
-			gTime.setRect( W / 2 - 140, 236, 280.0 * Math.max( 0.0, tellT / tellMax), 7);
+			tellRing();
+			if( tell.feint && tellT < tellMax * 0.50){ feint(); tell.feint = false; }
 			local pressed = null;
 			foreach( k in KEYS4) if( hit[k]) pressed = k;
 			if( flexing && pressed) pressed = "none";
@@ -669,8 +838,9 @@ class RTSumai extends ::RTMini
 		if( hit.fire && !flexing){
 			if( hype >= 100.0 && !rooted){ finisher(); return; }
 			sposV += rooted ? 0.012 : story > 0.0 ? 0.16 : 0.075;
+			if( irand( 3) == 0) burst( "sumai_clod", spos * 1.55 - 0.7, TOP + 0.04, -0.15, 1, 0.9, 1.1);
 		}
-		sposV -= (story > 0.0 ? 0.0 : cfg.push * (busy > 0.0 ? 0.3 : 1.0) * 4.2) * dt * 0.001;
+		sposV -= (story > 0.0 ? 0.0 : cfg.push * (hard ? 1.22 : 1.0) * (busy > 0.0 ? 0.3 : 1.0) * 4.2) * dt * 0.001;
 		sposV -= sposV * Math.min( 1.0, dt * 0.0032);
 		spos += sposV * dt * 0.001 * 1.35;
 		if( rooted) spos = Math.min( spos, 0.05);
@@ -678,17 +848,19 @@ class RTSumai extends ::RTMini
 		if( edgeT > 0.0) edgeT -= dt;
 		if( talkT <= 0.0 && edgeT <= 0.0 && fabs( spos) > 0.66){ talk( spos < 0.0 ? "edge" : "push"); edgeT = 7000.0; }
 		else if( talkT <= 0.0 && midT <= 0.0){ talk( "mid"); midT = frand( 5000.0, 9000.0); }
+		if( spos <= -1.0 && !saved){ rope(); return; }
 		if( spos >= 1.0 || spos <= -1.0){ spos = Math.clamp( spos, -1.0, 1.0); drawBars(); ringOut( spos > 0.0); return; }
 		//	where they stand: the pair slides along the ring
 		fromX += (0.44 - fromX) * Math.min( 1.0, dt * 0.012);
-		local mid = spos * 1.55, trem = Math.sin( tm * 23.0) * 0.008;
-		put( me, mid - fromX + trem); put( foe, mid + fromX + trem); face();
-		cam.fxTo = mid * 0.55;
+		local mid = spos * 1.55, trem = Math.sin( skGetTime() * 0.023) * 0.008;
+		put( me, mid - fromX + trem); put( foe, mid + fromX + trem); square();
+		if( !tell && busy <= 0.0) calm();
 		if( st > 3000.0 && st - dt <= 3000.0) shot( "clinch");
+		if( tell && tellT < tellMax * 0.7 && !showT){ showT = 1.0; shot( "hold"); }
 		drawBars();
 	}
 }
 ::RTSumai <- RTSumai;
 if( !("MINI_CLASSES" in ::Rokugan)) ::Rokugan.MINI_CLASSES <- {};
-foreach( k, v in BOUTS){ local which = k; ::Rokugan.MINI_CLASSES[k] <- @( r) ::RTSumai( r, which); }
+foreach( k, v in BOUTS){ local which = k; ::Rokugan.MINI_CLASSES[k] <- @( r) ::RTSumai( r, which); ::Rokugan.MINI_CLASSES[k .. "_hard"] <- @( r) ::RTSumai( r, which .. "_hard"); }
 printf( "Rokugan grand sumai loaded\n");

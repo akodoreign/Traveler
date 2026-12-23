@@ -79,7 +79,8 @@ class RTMini extends SKImageView
 	views = null;
 	done = false; result = 0; err = false; shotreq = null; lastTick = 0;
 	prev = null; hit = null; aidown = null;
-	ai = null; aiq = null; round = 0; shotname = null; shotn = 0; game = "mini";
+	ai = null; aiq = null; round = 0; hard = false;		//	(hard: the second button of the opening panel, "Hard")
+	 shotname = null; shotn = 0; game = "mini";
 	state = "intro"; st = 0.0;
 	pbg = null; pline = null; ptitle = null; plines = null; popts = null; psel = 0; pn = 0; pon = false; popt = null; pstep = 32;
 	ppx = 0.0; ppy = 0.0; ppw = 0.0; pph = 0.0; pall = null;
@@ -344,13 +345,14 @@ class RTMini extends SKImageView
 		if( pn > 1 && (hit.left || hit.right || hit.up || hit.down)){ psel = (psel + 1) % pn; drawOpts(); sfx( "SE001"); }
 		local m = aiMode();
 		if( m && st > 1500.0 && !("fire" in aidown)){				//	self-play: answer after a moment
-			if( pn > 1){ psel = round + 1 < length( aiq) ? 0 : 1; drawOpts(); }
+			if( pn > 1){ psel = state == "intro" ? (::arguments.indexOf( "-rtminihard") >= 0 ? 1 : 0) : round + 1 < length( aiq) ? 0 : 1; drawOpts(); }
 			aidown.fire <- true;
 		}
 		if( hit.fire){
 			if( "fire" in aidown) delete aidown.fire;
 			sfx( "SE003");
 			local i = psel;
+			if( state == "intro" && pn == 2 && i == 1 && popt[1] == "Hard") hard = true;
 			showPanel( false);
 			chosen( i);
 		}
