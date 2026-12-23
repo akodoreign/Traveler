@@ -50,6 +50,7 @@ VOICES
 All spoken lines are computer-made. No real person's voice was copied: the sample voice of each character was designed from
 a written description with Qwen3-TTS (Apache-2.0), and the lines were spoken with VoxCPM2 by OpenBMB (Apache-2.0).
 The models are not part of the game; only the finished recordings are. Scripts: tools/voice_recorder/.
+Voices and music are free and clear for release: docs/AUDIO_RELEASE_CLEARANCE.md.
 
 TEXTURES
 ambientCG (CC0): Grass004, IndoorEnvironmentHDRI004, Paper002, PavingStones127, Planks023A, Plaster001, Rock001,

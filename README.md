@@ -126,7 +126,7 @@ verification, compatibility, and recoverable cleanup.
 | Some creatures, heads, weapons and furniture | started in Tencent Hunyuan3D 2.0, reworked here | Tencent community licence; excludes the EU, the UK and South Korea |
 | Font | Source Han Sans | SIL OFL 1.1 |
 
-Full details: `NOTICE.md`.
+Full details: `NOTICE.md`. Voices and music are free and clear for release: `docs/AUDIO_RELEASE_CLEARANCE.md`.
 
 ---
 
