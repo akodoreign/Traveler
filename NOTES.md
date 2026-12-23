@@ -5768,3 +5768,7 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 ## Shops, inns and rooms (2026-12-22)
 - `tools/dress_rooms.py`: 112 cut-away rooms. The 7-block door frame at the front edge hid the counter: it is cut out of the mesh (`mNNN_rs1_room`), a paper lamp stands on each post's cell (still solid in the map data). 20 rooms had no back wall (open sky): put back. Shops and inns get goods, chests, sake barrels, scrolls, lanterns and crest rugs by town (TOWNS = which clan; the rest wear the ronin plum blossom). Safe to re-run.
 - Options > Voice volume tried in the game: works. `-rtmenutest menu_config -rtmenuhold -rtshot FILE 5500` photographs a menu.
+
+## Travelling Clothes and the Elemental Master's Mantle redone (2026-12-22)
+- `tools/paint_outfits.py`: A100 wears A127's mesh with its own paint (`tex/<clan>/A100_road.png`: quilted shoulders and hem, broad sash, light trousers, wrapped shins), A128 wears A111's (`A128_mantle.png`: night cloth, gold edges, the five elements on back, sleeves and hem). The record's `palette` picks the paint, `mesh` the body. Cloth is chosen by position on the body, so every clan keeps clear contrast; the same way could redo the other dyed robes, which turn into one flat colour (worst in Lion).
+- RokuganNativeChara.sk BANNED_ROBES: only the old meshes are banned now; the items are drawn in the new outfit.

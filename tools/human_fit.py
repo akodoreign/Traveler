@@ -193,7 +193,7 @@ def skin(points, weights, bones, world, width=1., rigid=False):
 TAILOR, HUMAN, ORNAMENT, GEAR = "native_tailoring/", "native_human/", "native_ornament/", "native_gear/"
 
 
-BANNED = {"A100": "A127", "A128": "A140"}       # robes the game draws as another one (BANNED_ROBES)
+BANNED = {"A100": "A127", "A128": "A111"}       # old meshes; these items wear another one now (paint_outfits.py)
 BEFORE = []      # not empty: show the outfits without their repaired geometry
 
 

@@ -60,13 +60,10 @@ local ARMS = "/resource/native_weapons/";
 local TAILOR = "/resource/native_tailoring/";
 local tailorFile = ::getResource( TAILOR .. "index.json");
 local tailor = tailorFile ? decodeJSON( tailorFile.loadData()) : {};
-// The generic A100 robe is banned (user 2026-12-21): nobody is drawn in it. Travelling Clothes stay an item with their
-// own numbers; whoever wears them is drawn in their own everyday outfit (setNative), or in A127 without one. Rensei's
-// and Gendo's signature outfits (trav_*_A100_4k) are their own models, not this robe.
-// A128 (the Elemental Master's Mantle) is the same shapeless robe under another name (user 2026-12-22, about the two
-// Phoenix in it: "god that a100 outfit is so bad"): drawn as the wearer's own outfit, or as the fitted Isawa robe A140.
-local BANNED_ROBES = { A100 = "A127", A128 = "A140" };
-if( tailor["items"]) foreach( old, now in BANNED_ROBES) if( tailor.items[old] && tailor.items[now]) tailor.items[old] = clone tailor.items[now];
+// The old A100 robe (and A128, the same shapeless robe) is banned: nobody is drawn in those meshes. Since 2026-12-22 both
+// items have a new outfit (tools/paint_outfits.py: another mesh, its own paint per clan), and a person whose own look was
+// one of the old meshes gets the new one too. Rensei's and Gendo's signature outfits (trav_*_A100_4k) are their own models.
+local BANNED_ROBES = { A100 = "A100", A128 = "A128" };							//	old mesh -> item
 if( tailor["defaults"]){
 	foreach( key, record in tailor.defaults){
 		local now = BANNED_ROBES[record.mesh.slice( 0, 4)];
@@ -449,7 +446,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( wear){
 			local palette = gearPalette( key, wear.clan);
 			local costume = key == "trav_mitsue" ? tailored( "costumes", wear.costumeItem) : null;
-			local ownTailoring = defaultOutfit && wear.body && (defaultOutfit["starterItem"] == wear.body || (wear.body in BANNED_ROBES));
+			local ownTailoring = defaultOutfit && wear.body && defaultOutfit["starterItem"] == wear.body;
 			local yosaishaori = key == "side_yosai" && wear.body == "A111" && !ownTailoring;
 			local wearerFit = person && wear.body ? tailored( "wearerBodyFits", key .. ":" .. wear.body) : null;
 			local fitted = !wear.costume && !yosaishaori ? (ownTailoring ? defaultOutfit :
