@@ -26,7 +26,7 @@ BAND = ("A143", "A172", "linen")
 HOLES = {"A114": 104, "A145": 104.2, "A147": 103.4, "A149": 104, "A150": 104.2, "A151": 105.4}
 # Height of the pupils of each head (model units).
 EYES = {
-    "trav_rensei_modelled": 107.25, "trav_gendo_modelled": 107.7, "side_yosai_modelled": 107.6, "side_yosai": 107.2,       # these three have hats of their own size
+    "trav_rensei_modelled": 107.25, "trav_gendo_modelled": 107.7, "side_yosai_modelled": 107.6,       # these three have hats of their own size
     "EP122_matched": 106.5, "EP433_matched": 107.2, "EP434_matched": 106.5, "side_beggarmonk": 107.7,
     "EP1304_matched": 107, "EP432_matched": 107, "side_akodorin": 106, "side_akuro": 109, "side_ashimita": 107,
     "side_bayushiguard": 106.5, "side_craneguard": 106, "side_drunksailor": 107.5, "side_ferryman": 108.3,
@@ -41,7 +41,6 @@ EYES = {
     "side_soshiofficer": 104.6, "side_takanobu": 107.2, "side_ushimo": 106, "side_yosuke": 106, "trav_haruki_modelled": 107.2,
     "trav_mitsue_modelled": 107.1, "trav_natsuko_modelled": 107.7, "trav_sayo_modelled": 107.25, "trav_shizue_modelled": 107.4,
     "trav_tamotsu_modelled": 108.62,
-    "trav_haruki": 105.3, "trav_mitsue": 107, "trav_natsuko": 108, "trav_sayo": 106.5, "trav_shizue": 108, "trav_tamotsu": 110,
 }
 
 

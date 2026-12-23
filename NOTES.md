@@ -5754,6 +5754,17 @@ Player: "mask game definately could use an upgrade".
 - The engine's +z is a person's LEFT. A preview that treats the axes as right-handed shows everybody mirrored.
 - Keep the middle lock of the fringe close to the forehead, or it comes through his palm when he adjusts his glasses.
 
+## The other travelers' heads (2026-12-23)
+
+- Rensei, Natsuko, Shizue, Haruki, Mitsue, Tamotsu, Sayo and Yosai have heads made the same way, after their portraits: `native_human/<key>_modelled_portrait_face`. `tools/head_model.py` holds the shared parts (skull, eyes, painting, hair clumps, pressing hair under hats, head bands), `tools/head_<name>.py` holds everything that makes the person. `python tools/head_<name>.py --install` builds one again and seats the hats, bands and eye masks in both index files; then `tools/human_fit_check.py`.
+- Installing overwrites the files under their names. Once a release has PACKED them, a change needs a new name (NAME in the person's file), as with every model.
+- Hats: `hatFits[face].faces[item]` picks a head variant for one hat (`_hat`, `_helmet`), before `face`. `tools/human_fit_hats.py` leaves `_modelled` faces alone on purpose; the person's file seats their hats.
+- `skin` in a person's entry of native_human/index.json names another body model for the same person: Rensei's body is `trav_rensei_modelled_body` (the same mesh, paler skin), so that neck, chest and hands match the new face.
+- `OWN_HATS = False` in a person's file (Yosai) leaves out the hats once fitted to the old head; the shared ones are used.
+- Mitsue's disguise headgear has a `fit` in `costumeHeads` (scale and shift, the same six numbers as a hat).
+- Natsuko's and Shizue's red head bands are `portraitAccessories` with `replacesHeadband`: seen whenever no hat is worn, also on the player.
+- The game's light darkens hair a lot: hair colours are painted much lighter than in the portraits. Judge them in the game, never in Blender.
+
 ## Arenas, light and lost scenery (2026-12-22)
 Player: "battel arenas should never be that dark"; "i would prefer the 3d generated building parts and bright vibrant colors".
 - `tools/build_arenas.py`: 77 battle arenas with a floor, a middle and a back, a low camera (CAMERA), their own light (`rt_arena_*`) and sky. After any rebuild of map.json: `build_arenas.py --maps` (and `--check`). It also spreads the Shadowlands fights over five arenas (PLACE); all 115 groups used to share M817.
