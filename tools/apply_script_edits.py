@@ -1,7 +1,7 @@
 """The read-through before the voice recording (user 2026-12-22: "read the text and listen to it, see if it make sense or
 needs exposition as you go. and add it"): explanations added, slips and lines that don't speak well put right.
 
-_script_edits.json: [{map, ev, op: replace|before|after, name, old, new, new_name}]. Run after a rebuild of map.json, last
+_script_edits.json: [{map, ev, op: replace|before|after|choice, name, old, new, new_name}]. Run after a rebuild of map.json, last
 of the text passes (after apply_dialog_fixes). Safe to run again: an edit already in place is skipped.
 
 python -E tools/apply_script_edits.py [--check]"""
@@ -41,7 +41,13 @@ def apply(m, edits):
         for cmds in list(lists(page)):
             i = 0
             while i < len(cmds):
-                if x["op"] == "replace":
+                if x["op"] == "choice":                                       # (a menu entry: old -> new)
+                    for key in ("text0", "text1", "text2", "text3") if cmds[i].get("cmd") == "cmd_choices" else ():
+                        n += cmds[i].get(key) == x["old"]
+                        k += cmds[i].get(key) == x["new"]
+                        if cmds[i].get(key) == x["old"]:
+                            cmds[i][key] = x["new"]
+                elif x["op"] == "replace":
                     if box(cmds[i], x["name"], x["old"]):
                         cmds[i]["text"] = x["new"]
                         n += 1

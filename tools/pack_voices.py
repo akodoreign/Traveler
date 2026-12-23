@@ -1,7 +1,10 @@
 """Pack the recorded lines for the game: resource/voice_en/voiceNN.pak (Ogg files end to end, under 48 MB each) and
 index.json {"lines": {crc32 of length + "speaker|text", signed, as text: [pack, offset, length]}}. RokuganVoice.sk reads them.
 
-python -E tools/pack_voices.py RECORDINGS_FOLDER      (spoken.jsonl + out/<id>.ogg, as the recorder leaves them)"""
+The packs already there stay as they are, byte for byte, and new or changed lines go in one more pack: an update then
+downloads that pack only (the whole set is 270 MB). --all packs everything afresh.
+
+python -E tools/pack_voices.py RECORDINGS_FOLDER [--all]      (spoken.jsonl + out/<id>.ogg, as the recorder leaves them)"""
 import json
 import os
 import re
@@ -28,6 +31,11 @@ def main():
         l = json.loads(l)
         rows[key(l["name"], l["text"])] = l                                  # (a line recorded again: the last one counts)
     lines, pack, buf, where = {}, 0, bytearray(), {}
+    old, packs = {}, []
+    if "--all" not in sys.argv and os.path.exists(os.path.join(OUT, "index.json")):
+        old = json.load(open(os.path.join(OUT, "index.json"), encoding="utf-8"))["lines"]
+        packs = [open(os.path.join(OUT, f), "rb").read() for f in sorted(os.listdir(OUT)) if re.fullmatch(r"voice\d\d\.pak", f)]
+        pack = len(packs)
 
     def flush():
         with open(os.path.join(OUT, "voice%02d.pak" % pack), "wb") as f:
@@ -39,13 +47,19 @@ def main():
             continue
         if l["id"] not in where:
             b = open(p, "rb").read()
+            if k in old and packs[old[k][0]][old[k][1]:old[k][1] + old[k][2]] == b:
+                where[l["id"]] = old[k]
+        if l["id"] not in where:
             if len(buf) + len(b) > LIMIT:
                 flush()
                 pack, buf = pack + 1, bytearray()
             where[l["id"]] = [pack, len(buf), len(b)]
             buf += b
         lines[k] = where[l["id"]]
-    flush()
+    if buf:
+        flush()
+    else:
+        pack -= 1
     for f in os.listdir(OUT):
         m = re.fullmatch(r"voice(\d\d)\.pak", f)
         if m and int(m.group(1)) > pack:

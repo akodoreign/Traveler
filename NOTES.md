@@ -5691,7 +5691,8 @@ responsible for repacking (new generation with the new map assets, old supersede
 
 
 ## 2026-12-22: Read-through of the whole script
-- 193 edits (201 boxes) in `tools/_script_edits.json`, put into map.json by `tools/apply_script_edits.py` (--check). Run it
+- Story facts settled 2026-12-22 (end of docs/SCRIPT_CHANGES.md): the White Squid pirates are three brothers and their sister Chihaya; Seigen and Kiku both travel in Crane ch. 1 (the choice is the battle guest); Kurosho is Daiyu's father and Karasu's grandfather; Nishi's betrothed is Ikoma Hidemasa. A `choice` edit rewords a menu entry.
+- 217 boxes in `tools/_script_edits.json`, put into map.json by `tools/apply_script_edits.py` (--check). Run it
   after any rebuild of map.json, last of the text passes. The readable list is docs/SCRIPT_CHANGES.md.
 - They add short explanations (karo, eta, maho, Iuchiban, who someone is), right slips, and reword what cannot be read
   aloud ("Kakita Rensei (Crane)", "On the tsuba"). Item pickups keep the "x2" style: they are not voiced.
@@ -5786,5 +5787,6 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 ## Voices (2026-12-22)
 - 8,365 recordings, about 10 hours, `resource/voice_en` (6 packs, 272 MB). 8,230 of the 8,886 message boxes are spoken; silent on purpose: item pick-ups, objectives, "...", lines with variables. Battle calls (RokuganChatter.sk) and victory lines are sound only.
 - Made with E:/TravelerStage/scratch/voice (outside the repo): `export.py` (map.json -> lines2.json), `sh record.sh` (Qwen3-TTS, records only what is new, steps aside while the game is open), `qc.py` (finds bad takes), then `tools/pack_voices.py E:/TravelerStage/scratch/voice`. A line whose text changes is silent until it is recorded again.
+- `tools/pack_voices.py` only adds: packs already released stay byte for byte, new and changed lines go in the next voiceNN.pak (178: 0.7 MB instead of 270). `--all` repacks everything.
 - `tools/test_voice.py` (in the game, normal speed). `-rtchat` makes every battle call happen (put it among the first ten arguments). skGetTime() is in milliseconds.
 - After a release push no game files to main until the next one: the Update button checks every file against the released list.

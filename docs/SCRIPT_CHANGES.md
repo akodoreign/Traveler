@@ -51,7 +51,7 @@ Made before the voice recording. **Bold** is what was added or changed; `tools/a
 - Narrator: **Then the** Imperial magistrate Otomo Shinken arrives with a fleet, just too late, and takes the credit very gladly.
 
 ## M222
-- **Narrator: On the docks, they count her as one of the four brothers.**, after "Narrator: A cove fort. A barefoot ronin woman balancing on a mooring rope over the water, laughing: ..."
+- **Narrator: On the docks, they say three brothers and a sister. This is the sister.**, after "Narrator: A cove fort. A barefoot ronin woman balancing on a mooring rope over the water, laughing: ..."
 - **Narrator: Armed retainers step across the path. Their leader wears Lion colours: a young woman named Matsu Chitosa.**, before "Matsu Chitosa: Three bundles of supplies. You owe tax on each one. My men will collect."
 
 ## M223
@@ -427,3 +427,23 @@ Made before the voice recording. **Bold** is what was added or changed; `tools/a
 
 ## M963
 - Narrator: **The old seamstress's** eyes are white with age. She threads the needle on the first try.
+
+# Four story points settled (user, 2026-12-22)
+
+**The pirates are three brothers and their sister** (user: "chihaya is a woman, so change to 3 brothers")
+- M220 Fishwife: One can't. Four can. Four white ships, my lord: **three brothers and their sister.** The old men say so.
+- M220 Narrator: **Three brothers and their sister,** four white ships, **and charms that** made lies work. (...)
+- M222 Narrator: On the docks, they say **three brothers and a sister. This is the sister.**
+- M225 Ryohei, Rensei: **crews** for "brothers" (four boxes: he speaks for all the pirates there)
+
+**Seigen and Kiku both travel with the party**; the choice is who fights as the guest (both speak in M203-M205)
+- M202 choice: **Kiku fights beside you. (Seigen guards the palanquin.)** / **Seigen fights beside you. (Kiku guards the palanquin.)**
+- M202 Narrator: Matsu Kiku will **guard Lady Sanae's palanquin with the others. (Swap guests at the inn.)**
+
+**Kurosho is Karasu's grandfather**: Daiyu is Kurosho's son (M403, M412) and Karasu's uncle
+- M399, M405, M406 Karasu: My **grandfather** (was great-uncle)
+- M407 Karasu, to the mine's guardian: Not today, **ancestor.** (was grandfather)
+- M412 Narrator: Iuchi Kurosho: **sixty, and looking eighty,** (...) / A **younger** Iuchi Kurosho (he was called young twenty years ago)
+
+**Akodo Nishi is betrothed to Ikoma Hidemasa**
+- M511 Narrator: Akodo Nishi dances with her betrothed, **Ikoma Hidemasa, a kind man who counts the steps under his breath. She smiles** the whole way through. (...)
