@@ -5884,6 +5884,7 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 ## Hard for every mini game, and the wrestling ground (2026-12-23)
 - The opening panel's button "Hard" sets `RTMini.hard`; each class reads it. Winning on Hard pays 800 zeni more (`HARD_PRIZE` in RokuganMini.sk). `tools/test_hard.py` lets them play themselves (`-rtmini lose,win -rtminihard`). The Game of Masks has none: its rivals grow by level.
 - Wrestling: own ground (`tools/build_sumai_arena.py`), moves in `tools/blender/sumai_moves.py`, `tools/test_sumai.py`.
+- Wrestling has health (200 each; the opponent 260 on Hard). An answered hold takes 10-15, a throw 28, a fall over the straw 45 (back in at seven, new drum), a finisher 85. Shizue only wins by a finisher's count of three, or a fall that empties the bar. At zero from anything else the opponent wobbles with 1 left and the finisher is ready. The commentators' lines are TALK in RokuganSumai.sk; new ones need a recording (tools/voice_recorder).
 
 ## Black 3D scenes: found (2026-12-23)
 - A scene opened from another map could stay black until its light changed. The shadow-in-corners pass (SSAO, project/system/3d/SK3DRenderPass.sk) wrote its picture into the texture the light pass still held from the frame before. Two textures now take turns. Not the bounce light, not NaN.

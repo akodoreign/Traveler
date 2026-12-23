@@ -82,12 +82,12 @@ local K = "Ikoma Kenmaro", M = "Matsu Oboro";
 local TALK = {
 	start = [[K, "They're OFF! Oh, my ancestors, they are OFF!"], [K, "Straight for the belt! That's a five-hundred-year-old belt!"], [M, "Someone taught her that. I'd like to know who."]],
 	early = [[M, "She went early. I have seen glaciers with more patience."], [K, "A false start! The drum has feelings, you know!"]],
-	good = [[K, "She read that like a menu!"], [M, "Correct footwork. I hate how much I enjoyed it."], [K, "DENIED! By a librarian!"], [K, "Somebody write that down! Oh. That's my job!"], [M, "Hm. Again."]],
-	bad = [[K, "OH! Right in the archives!"], [M, "That is what happens when you read a map upside down."], [K, "I felt that in MY hip!"], [M, "She will be shorter tomorrow."]],
+	good = [[K, "She read that like a menu!"], [M, "Correct footwork. I hate how much I enjoyed it."], [K, "DENIED! By a librarian!"], [K, "Somebody write that down! Oh. That's my job!"], [M, "Hm. Again."], [M, "Elbows in. Weight low. Somebody raised her properly."], [K, "She saw it coming! She probably has it INDEXED!"], [K, "Filed! Under N, for NO!"], [M, "That was a counter. The one before was luck."]],
+	bad = [[K, "OH! Right in the archives!"], [M, "That is what happens when you read a map upside down."], [K, "I felt that in MY hip!"], [M, "She will be shorter tomorrow."], [K, "Oof! They heard that one in the cheap seats!"], [M, "Walk it off. Quickly."], [K, "That is going to be a very short chapter!"]],
 	taunt = [[K, "She's FLEXING! In front of the CHAMPION!"], [M, "Her ancestors are pretending not to see."], [K, "Lord Toturi has raised one eyebrow! ONE EYEBROW!"]],
 	caught = [[M, "Never flex within arm's reach. Page one."], [K, "Pride! Meet floor!"]],
 	hot = [[K, "The crowd is on its feet! The back row is standing on the FRONT row!"], [M, "Finish it. My tea is getting cold."]],
-	mid = [[K, "I haven't seen a hold like this since the Siege of the Third Pickle Barrel!"], [M, "In my school we would call that a hug."], [K, "Somebody has thrown a sandal! That's a GOOD sandal!"], [M, "My knee predicted this."], [K, "They're holding up signs! I can't read that one, it's too honest!"]],
+	mid = [[K, "I haven't seen a hold like this since the Siege of the Third Pickle Barrel!"], [M, "In my school we would call that a hug."], [K, "Somebody has thrown a sandal! That's a GOOD sandal!"], [M, "My knee predicted this."], [K, "They're holding up signs! I can't read that one, it's too honest!"], [K, "If you have just sat down: you have missed EVERYTHING!"], [M, "They are tired. Good. Now it becomes interesting."], [K, "My brush has given up! I am writing with my FINGER!"], [M, "I once held a clinch for two hours. We were married by the end of it."], [K, "Somebody in row two is taking bets! It's me! I am in row two!"], [M, "Breathe through the nose. Both of you. This is a civilised event."]],
 	edge = [[K, "She's on the ROPE! Her heel is ON the straw!"], [M, "Bend the knees, girl. BEND them."]],
 	push = [[K, "Look at those heels! They are going BACKWARD!"], [M, "Lean. Lean. ...Good."]],
 	foot1 = [[K, "Wait. WAIT. Did his left foot-"], [M, "It twitched. I saw it."]],
@@ -97,12 +97,17 @@ local TALK = {
 	past = [[K, "She's gone straight past! She's in the THIRD ROW!"]],
 	fin = [[K, "IT'S THE SIEGE ENGINE! SHE'S GOING FOR THE SIEGE ENGINE!"], [K, "Is that... they're UPSIDE DOWN! Is that ALLOWED?"]],
 	elbow = [[K, "And the EMERALD ELBOW! From the top of nothing at all!"]],
-	won = [[K, "IT IS OVER! IT IS SO OVER! SHIZUE! SHIZUE! SHIZUE!"]],
+	won = [[K, "IT IS OVER! IT IS SO OVER! SHIZUE! SHIZUE! SHIZUE!"], [K, "Put THAT in the archives! In RED ink!"]],
+	back = [[K, "Over the rope, and BACK! Who comes back from THAT?"], [M, "That is not out. Out is when you stay there."], [K, "Dust it off! Pull the straw out of your hair! AGAIN!"]],
+	backme = [[K, "She's up! She's climbing back in! Bless those library legs!"], [M, "Angry is fine. Angry and LOW is better."]],
+	half = [[K, "Half way there! Half way to WHERE, I could not tell you!"], [M, "Somebody is starting to lean. Watch the knees."], [K, "Look at that sweat! We shall have to re-sand the ring!"]],
+	legs = [[K, "Wobbling! It's the WOBBLE! Finish it, finish it, FINISH IT!"], [M, "Now. Not in a moment. Now."]],
+	mylegs = [[K, "Stay up, Shizue! The ground is NOT your friend!"], [M, "She is nearly done. Nearly is a long way from done."]],
 	won2 = [[M, "...I am not crying. It is the incense."], [M, "The belt held. That is the real story here."]],
-	toss = [[K, "Over the HIP! Did you see the socks?"], [M, "Clean. The belt never slipped."], [K, "SHELVED! Somebody has been SHELVED!"]],
+	toss = [[K, "Over the HIP! Did you see the socks?"], [M, "Clean. The belt never slipped."], [K, "SHELVED! Somebody has been SHELVED!"], [M, "Hips under, and gone. Lovely."]],
 	saved = [[K, "She HELD! One toenail and a five-hundred-year-old rope!"], [M, "Good. Now breathe, and hit something."]],
-	pin = [[K, "Shoulders DOWN! Count, man, COUNT!"], [M, "He counts like he is paid by the hour."]],
-	kick = [[K, "NO! NO! UP at two! I dropped my BRUSH!"], [M, "Finally. Somebody who reads the whole scroll."]],
+	pin = [[K, "Shoulders DOWN! Count, man, COUNT!"], [M, "He counts like he is paid by the hour."], [K, "The whole hall is counting! Even the horse is counting!"], [M, "Hook the leg. HOOK the leg."]],
+	kick = [[K, "NO! NO! UP at two! I dropped my BRUSH!"], [M, "Finally. Somebody who reads the whole scroll."], [K, "That was THREE! Was that three? It was TWO!"], [M, "Shoulder up. That is stubbornness. I approve."]],
 	fly = [[K, "Somebody MOVE those cushions! No, wait! LEAVE them!"], [K, "You can see my house from up there!"], [M, "Poor landing. Four points."]],
 	fin2 = [[K, "Backwards? BACKWARDS! THE ABRUPT ENDING!"]],
 	fin3 = [[K, "Tucked under one arm! It's THE OVERDUE NOTICE!"]],
@@ -118,6 +123,7 @@ local CROWD = ["EP541", "EP574", "EP462", "EP549", "EP1107", "EP463", "EP340", "
 ///////////////////////////////////////////////////////////////////////////////
 //	The bout, on the tournament ground (tools/build_sumai_arena.py): a stage of its own (RokuganStage3D.sk), so nothing of
 //	the hall can stand in the way of the camera. x along the ring, z away from the camera, y up.
+local HPW = 482.0, FINISH = 85.0, FALL = 45.0;		//	(a health bar's width; what a finishing move and a fall over the straw take, of 200)
 local TOP = 0.55;									//	(the clay's height: build_sumai_arena.py TOP)
 local SEATS = [];									//	[x, z, y, row] of the stands
 foreach( i, r in [[5.95, 0.35], [7.10, 0.85], [8.25, 1.35]]){
@@ -129,7 +135,8 @@ class RTSumai extends ::RTStage3D
 	cfg = null; kind = ""; foe = null; me = null; ref = null; ken = null; obo = null; drummers = null; coming = null;
 	crowd = null; flying = null; paper = null; glides = null; rings = null; oldBgm = null; bgm = null;
 	spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; tellT = 0.0; tellMax = 1.0; nextTell = 0.0; runN = 0; feetN = 0; story = 0.0; storyT = 0.0;
-	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; finMax = 4200.0; seatT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; midT = 0.0; edgeT = 0.0;
+	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; finMax = 4200.0; seatT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; talkSp = null; midT = 0.0; edgeT = 0.0;
+	hpM = 200.0; hpF = 200.0; mxM = 200.0; mxF = 200.0; ghM = 200.0; ghF = 200.0; halfway = false; lastLegs = false; myLegs = false; falls = 0; gHpM = null; gHpF = null; gGhM = null; gGhF = null;	//	health
 	lastLine = null; fromX = 0.0; elapsed = 0.0; aiT = 0.0; bouncing = 0.0; saved = false; kicked = false; ropeN = 0; ropeT = 0.0; ropeGoal = 9; skippable = false; showT = 0.0;
 	gBar = null; gBarM = null; gBarF = null; gNameL = null; gNameR = null; gHype = null; gHypeL = null; gTellBg = null; gArrow = null; gRing = null; gTellW = null; gTellD = null; gTime = null;
 	gBig = null; gBig2 = null; gBigBg = null; gTalkBg = null; gTalkN = null; gTalk = null; gHint = null; gHintBg = null; gSeq = null; gCall = null; gFlash = null; flashT = 0.0;
@@ -331,18 +338,21 @@ class RTSumai extends ::RTStage3D
 	function buildHud(){
 		local bw = 500.0, bx = (W - bw) / 2;
 		gFlash = rect( 0, 0, W, H, 0xfff6dc00);
-		plate( 146, 16, 230, 46); plate( W - 376, 16, 230, 46);
+		plate( 146, 46, 230, 30); plate( W - 376, 46, 230, 30);
 		bust( ("bustKey" in ::Rokugan) ? ::Rokugan.bustKey( "Akodo Shizue") : null, 18, 16, 116, 132); bust( cfg.face, W - 134, 16, 116, 132);
-		art( "track", bx - 5, 25, bw + 10, 28);
-		gBarM = art( "fill", bx, 30, bw / 2, 18);
-		gBarF = art( "fillw", bx + bw / 2, 30, bw / 2, 18, 0xe2453cff);
-		gBar = art( "gem", bx + bw / 2 - 20, 19, 40, 40, 0xffffffff);
-		gNameL = label( 146, 23, 230, 34, 22, 0xffe08aff, 1); gNameL.setText( "Akodo Shizue");
-		gNameR = label( W - 376, 23, 230, 34, 22, 0xffb8a8ff, 1); gNameR.setText( cfg.name);
-		gCall = label( W - 400, 70, 254, 60, 21, 0xffffffff, 2);
-		art( "track", 148, 72, 226, 15);
-		gHype = art( "fillw", 152, 75, 1, 9, 0x52c8f0ff);
-		gHypeL = label( 150, 88, 240, 26, 17, 0xf4f0e6ff, 0);
+		art( "track", 141, 11, HPW + 10, 32); art( "track", W - 146 - HPW, 11, HPW + 10, 32);			//	health: the pale part is what the last blow took
+		gGhM = art( "fillw", 146, 16, HPW, 22, 0xfff1d0ff); gGhF = art( "fillw", W - 141 - HPW, 16, HPW, 22, 0xfff1d0ff);
+		gHpM = art( "fillw", 146, 16, HPW, 22, 0x7be05aff); gHpF = art( "fillw", W - 141 - HPW, 16, HPW, 22, 0x7be05aff);
+		art( "track", bx - 5, 48, bw + 10, 22);												//	who is pushing whom
+		gBarM = art( "fill", bx, 52, bw / 2, 14);
+		gBarF = art( "fillw", bx + bw / 2, 52, bw / 2, 14, 0xe2453cff);
+		gBar = art( "gem", bx + bw / 2 - 16, 43, 32, 32, 0xffffffff);
+		gNameL = label( 146, 49, 230, 26, 20, 0xffe08aff, 1); gNameL.setText( "Akodo Shizue");
+		gNameR = label( W - 376, 49, 230, 26, 20, 0xffb8a8ff, 1); gNameR.setText( cfg.name);
+		gCall = label( W - 400, 84, 254, 60, 21, 0xffffffff, 2);
+		art( "track", 148, 82, 226, 15);
+		gHype = art( "fillw", 152, 85, 1, 9, 0x52c8f0ff);
+		gHypeL = label( 150, 98, 240, 26, 17, 0xf4f0e6ff, 0);
 		gBigBg = art( "bar", W / 2 - 330, 76, 660, 112);
 		gTellBg = [art( "bar", W / 2 - 300, 78, 600, 112)];
 		gRing = pic( "ring", 0, 0, 10, 10, 0xffffffff);
@@ -393,6 +403,7 @@ class RTSumai extends ::RTStage3D
 		gBigBg.setVisible( a != "");
 	}
 	function talk( key, idx = -1){
+		if( talkT > 1700.0 && (key == "good" || key == "bad" || key == "mid" || key == "half")) return;	//	(they let each other finish)
 		if( !key){ foreach( v in gTalkBg) v.setVisible( false); gTalkN.setText( ""); gTalk.setText( ""); return; }
 		local l = TALK[key], n = idx >= 0 ? idx : irand( length( l));
 		if( l[n] == lastLine) n = (n + 1) % length( l);
@@ -404,7 +415,7 @@ class RTSumai extends ::RTStage3D
 		gTalkN.setText( who); gTalk.setText( text); talkT = 4200.0;
 		local o = who == K ? ken : obo;							//	the two at the desk act it out
 		if( o){ act( o, who == K ? (irand( 2) ? "sumai_brag" : "sumai_cheer") : "sumai_point", who == K ? 1.0 : 0.8, 0.15); }
-		if( "voiceSay" in ::Rokugan) try{ ::Rokugan.voiceSay( who, text); }catch( ex){}
+		if( "voiceSay" in ::Rokugan) try{ talkSp = ::Rokugan.voiceSay( who, text); }catch( ex){}
 	}
 	function hints(){
 		if( !gHint) return;
@@ -420,7 +431,7 @@ class RTSumai extends ::RTStage3D
 	function intro(){
 		state = "intro";
 		showPanel( true, "The Ikoma Grand Sumai", ["Shizue against " .. cfg.name .. ", " .. cfg.tag .. ".", cfg.intro[0], cfg.intro[1],
-			"Charge on the drum, tap " .. ctl( "fire") .. " to push, answer the arrows.", "Hard: quicker holds, feints, and nobody stays down for one."], ["Wrestle", "Hard"]);
+			"Tap " .. ctl( "fire") .. " to push, answer the arrows. Wear the other down, then finish it.", "Hard: quicker holds, feints, and a tougher opponent."], ["Wrestle", "Hard"]);
 		shot( "intro");
 	}
 	function chosen( i){
@@ -440,6 +451,7 @@ class RTSumai extends ::RTStage3D
 	function run( steps, name = "cine"){ cine = steps; cineI = 0; state = name; st = 0.0; skippable = false; hints(); }
 	function reset(){
 		spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; runN = 0; feetN = 0; story = 0.0; storyT = 7000.0; busy = 0.0; busyThen = null; flexing = false;
+		mxM = 200.0; mxF = hard ? 260.0 : 200.0; hpM = ghM = mxM; hpF = ghF = mxF; halfway = lastLegs = myLegs = false; falls = 0;
 		finSeq = null; elapsed = 0.0; edgeT = 0.0; midT = 6000.0; saved = false; kicked = false;
 		showTell( null); showSeq(); big( ""); drawBars(); hints();
 		foreach( o in [me, foe]) o.setVisible( true);
@@ -492,7 +504,7 @@ class RTSumai extends ::RTStage3D
 		impact( 0.0, TOP + 0.7, -0.1, ms < 260.0 ? 1.5 : 1.0);
 		big( ms < 260.0 ? "THUNDEROUS!" : ms < 420.0 ? "Good charge!" : ms < 700.0 ? "Clash!" : "Slow...", "", 900.0);
 		if( kind == "sumai_wall") q = Math.min( q, 0.0);
-		spos = 0.0; sposV = q * 1.0; hype = q > 0.1 ? 14.0 : 0.0;
+		spos = 0.0; sposV = q * 1.0; hype = Math.max( hype, q > 0.1 ? 14.0 : 0.0);
 		talk( "start");
 		state = "bout"; st = 0.0; nextTell = 1700.0; busy = 330.0; busyThen = "clinch";
 		calm();
@@ -509,7 +521,7 @@ class RTSumai extends ::RTStage3D
 		local h = HOLDS[irand( 4)];
 		if( aiMode() == "toss"){ h = HOLDS[2]; runN = 2; }				//	(tests: a belt throw)
 		tell = { k = h.k, w = h.w, d = h.d, a = h.a, feint = hard && frand( 0.0, 1.0) < 0.34 };
-		tellMax = cfg.win * (hard ? 0.76 : 1.0) * (elapsed > 40000.0 ? 0.85 : 1.0); tellT = tellMax;
+		tellMax = cfg.win * (hard ? 0.76 : 1.0) * (elapsed > 90000.0 ? 0.85 : 1.0); tellT = tellMax;
 		showTell( tell);
 		sfx( "SE009");
 		gCall.setText( cfg.calls[irand( length( cfg.calls))]);
@@ -536,6 +548,7 @@ class RTSumai extends ::RTStage3D
 			hype = Math.min( 100.0, hype + (runN >= 3 ? 26.0 : 20.0));
 			sfx( "SE209"); cheer( 700.0);
 			impact( mx, TOP + 0.9, -0.2, 0.45);
+			if( !(h.k == "left" && runN >= 2) && hurt( false, h.k == "right" ? 15.0 : runN >= 3 ? 13.0 : 10.0)) wobble();
 			if( kind == "sumai_wall" && feetN < 3){
 				clinching( 520.0, "sumai_block", "sumai_stagger", 1.1, 1.4);
 				feetN++;
@@ -558,9 +571,10 @@ class RTSumai extends ::RTStage3D
 			hype = Math.max( 0.0, hype - 8.0);
 			sfx( "SE202"); impact( mx - 0.3, TOP + 0.9, -0.2, 0.7);
 			sposV -= (flexing ? 0.66 : 0.50) * (hard ? 1.15 : 1.0);
-			local posed = flexing;
+			local posed = flexing, thrown = h && h.k == "left" && !posed && spos > -0.7;
 			flexing = false;
-			if( h && h.k == "left" && !posed && spos > -0.7){ throwDown( false); return; }
+			if( !thrown && hurt( true, posed ? 20.0 : hard ? 15.0 : 12.0)){ ringOut( false); return; }
+			if( thrown){ throwDown( false); return; }
 			if( h && h.k == "right") clinching( 1050.0, "sumai_headlocked", "sumai_headlock");
 			else clinching( 620.0, "sumai_stagger", h ? h.a : "sumai_shove", 1.2, 1.1);
 			big( posed ? "Caught posing!" : "Oof!", "", 700.0);
@@ -576,10 +590,10 @@ class RTSumai extends ::RTStage3D
 			[0.0, function(){ s.put( a, x - w * 0.26); s.put( b, x + w * 0.26); s.square(); act( a, "sumai_hurl", 0.9, 0.05); act( b, "sumai_hurled", 0.9, 0.05);
 				s.glide( b, to, -0.12, 560.0, 130.0); s.lookAt( 4.5, 3.0, 1.15, x, w * -0.30); sfx( "SE228"); }],
 			[430.0, function(){ s.shot( mine ? "throw" : "thrown"); }],
-			[690.0, function(){ s.impact( to, TOP, -0.12, 1.3); sfx( "SE200"); sfx( "SE111"); s.big( mine ? "BELT THROW!" : "OVER SHE GOES!", "", 1200.0); s.talk( mine ? "toss" : "bad"); s.cheer( mine ? 2400.0 : 500.0); }],
+			[690.0, function(){ if( s.hurt( !mine, mine ? 28.0 : 24.0) && mine) s.wobble(); s.impact( to, TOP, -0.12, 1.3); sfx( "SE200"); sfx( "SE111"); s.big( mine ? "BELT THROW!" : "OVER SHE GOES!", "", 1200.0); s.talk( mine ? "toss" : "bad"); s.cheer( mine ? 2400.0 : 500.0); }],
 			[1150.0, function(){ act( b, "sumai_flat", 1.0, 0.1); act( a, mine ? "sumai_strut" : "sumai_flex", 1.2, 0.15); s.toCam( a); }],
 			[1900.0, function(){ act( b, "sumai_rise", 1.25, 0.1); }],
-			[2700.0, function(){ s.state = "bout"; s.st = 0.0; s.spos = Math.clamp( s.spos + w * 0.20, -0.86, 0.86); s.sposV = w * 0.15; s.nextTell = 1100.0; s.fromX = 0.7; s.calm( true); s.cam.fd = 6.2;
+			[2700.0, function(){ if( s.hpM <= 0.0){ s.lose(); return; } s.state = "bout"; s.st = 0.0; s.spos = Math.clamp( s.spos + w * 0.20, -0.86, 0.86); s.sposV = w * 0.15; s.nextTell = 1100.0; s.fromX = 0.7; s.calm( true); s.cam.fd = 6.2;
 				s.put( s.foe, 1.0); s.put( s.me, 0.0); s.idle(); s.busy = 0.0; if( s.hype >= 99.0) s.hot(); s.hints(); }]]);
 	}
 	function hot(){
@@ -594,7 +608,7 @@ class RTSumai extends ::RTStage3D
 		run( [
 			[0.0, function(){ s.put( s.foe, s.xOf( s.foe)); s.glide( s.me, s.xOf( s.me), -0.75, 160.0); act( s.me, "sumai_dodge"); act( s.foe, "run"); s.glide( s.foe, -5.0, 0.3, 760.0, 60.0, 0.0); s.lookAt( 7.4, 6.0, 1.2, -1.6, 0.25); s.big( "OLE!", "", 700.0); }],
 			[330.0, function(){ s.shot( "past"); }],
-			[800.0, function(){ s.impact( -5.4, 0.5, 0.3, 1.6); sfx( "SE200"); sfx( "SE111"); s.cheer( 2500.0); s.foe.setVisible( false); s.fling( 3); s.big( "INTO THE THIRD ROW!", "", 1600.0); }],
+			[800.0, function(){ if( s.hurt( false, 28.0)) s.wobble(); s.impact( -5.4, 0.5, 0.3, 1.6); sfx( "SE200"); sfx( "SE111"); s.cheer( 2500.0); s.foe.setVisible( false); s.fling( 3); s.big( "INTO THE THIRD ROW!", "", 1600.0); }],
 			[2100.0, function(){ s.foe.setVisible( true); s.put( s.foe, 1.0); s.put( s.me, 0.0); s.square(); act( s.foe, "sumai_stagger"); act( s.me, "sumai_ready"); s.calm( true); }],
 			[2850.0, function(){ s.state = "bout"; s.st = 0.0; s.spos = Math.max( s.spos, 0.30); s.sposV = 0.25; s.runN = 0; s.nextTell = 1300.0; s.fromX = 0.7; s.idle(); if( s.hype >= 99.0) s.hot(); s.hints(); }]]);
 	}
@@ -682,8 +696,8 @@ class RTSumai extends ::RTStage3D
 			[3300.0, function(){ act( s.foe, "sumai_flat"); }],
 			[3500.0, function(){ s.pin(); }]], "finmove");
 	}
-	function pin(){											//	the referee counts; on Hard they get up from the first one
-		local s = this, x = xOf( foe), z = zOf( foe), out = hard && !kicked;
+	function pin(){											//	the referee counts
+		local s = this, x = xOf( foe), z = zOf( foe), out = !hurt( false, FINISH);				//	(up again as long as there is health left)
 		run( [
 			[0.0, function(){ s.lookAt( 3.9, 14.0, 0.5, x, 0.15); s.put( s.ref, x - 0.25, z + 0.95); s.face( s.ref, 0.15, -1.0); act( s.ref, "sumai_count", 1.0, 0.1); s.put( s.me, x + 1.05, z + 0.25); s.face( s.me, -1.0, -0.25); act( s.me, "sumai_crouch", 1.0, 0.1); s.talk( "pin"); }],
 			[520.0, function(){ s.big( "ICHI!", "", 700.0); s.impact( x, TOP, z + 0.8, 0.5); sfx( "SE215"); s.cheer( 4000.0); }],
@@ -699,21 +713,32 @@ class RTSumai extends ::RTStage3D
 		run( [
 			[0.0, function(){ sfx( "SE202"); act( s.foe, "sumai_rise", 1.3, 0.05); act( s.me, "sumai_stagger", 1.0, 0.05); s.big( "UP AT TWO!", "", 1500.0); s.talk( "kick"); s.lookAt( 5.5, 7.0, 1.0); }],
 			[1100.0, function(){ s.shot( "kickout"); }],
-			[1700.0, function(){ s.put( s.ref, 0.0, 1.75); s.still( s.ref); s.state = "bout"; s.st = 0.0; s.spos = 0.30; s.sposV = 0.0; s.hype = 40.0; s.nextTell = 900.0; s.fromX = 0.8; s.put( s.me, 0.0); s.put( s.foe, 1.0); s.calm( true); s.idle(); s.busy = 0.0; s.hints(); }]], "finmove");
+			[1700.0, function(){ s.put( s.ref, 0.0, 1.75); s.still( s.ref); s.state = "bout"; s.st = 0.0; s.spos = 0.10; s.sposV = 0.0; s.hype = 20.0; s.nextTell = 900.0; s.fromX = 0.8; s.feetN = 0; s.put( s.me, 0.0); s.put( s.foe, 1.0); s.calm( true); s.idle(); s.busy = 0.0; s.hints(); }]], "finmove");
 	}
 	function ringOut( won){						//	over the rope: the loser takes the long way down, slowly
 		local s = this, o = won ? foe : me, w = won ? me : foe, sg = won ? 1.0 : -1.0;
 		tell = null; showTell( null); hints();
+		local over = hurt( !won, FALL);
+		falls++;
 		run( [
 			[0.0, function(){ act( w, "sumai_shove", 0.8, 0.04); sfx( "SE203"); s.impact( s.xOf( o), TOP + 0.9, -0.2, 1.4); s.lookAt( 6.6, 3.0, 1.55, sg * 2.0, sg * 0.42); s.big( won ? "OUT!" : "...oh no.", "", 1700.0); }],
-			[170.0, function(){ act( o, "sumai_fly", 0.52, 0.04); s.glide( o, sg * 4.25, -0.35, 1880.0, 0.0, 0.0); s.cheer( 4200.0); if( won) sfx( "SE300"); else sfx( "SE301"); s.talk( won ? "fly" : "lost"); }],
+			[170.0, function(){ act( o, "sumai_fly", 0.52, 0.04); s.glide( o, sg * 4.25, -0.35, 1880.0, 0.0, 0.0); s.cheer( 4200.0); if( won) sfx( "SE300"); else sfx( "SE301"); if( over || won) s.talk( won ? "fly" : "lost"); }],
 			[1100.0, function(){ s.shot( won ? "flying" : "flown"); }],
 			[2060.0, function(){ sfx( "SE200"); sfx( "SE111"); s.impact( sg * 4.25, 0.0, -0.35, 2.0); if( won) s.fling( 5); }],
 			[2700.0, function(){ act( o, "sumai_flat"); }],
-			[3100.0, function(){ if( won) s.win(); else s.lose(); }]], "out");
+			[3100.0, function(){ if( !over) s.climb( won); else if( won) s.win(); else s.lose(); }]], "out");
+	}
+	function climb( won){									//	still some health: back in before the count of ten, and the drum again
+		local s = this, o = won ? foe : me, sg = won ? 1.0 : -1.0;
+		run( [
+			[0.0, function(){ act( o, "sumai_rise", 1.1, 0.1); s.lookAt( 6.0, 7.0, 1.1, sg * 3.2, 0.1); act( s.ref, "sumai_count", 1.0, 0.1); s.big( "FIVE... SIX...", "", 1300.0); sfx( "SE215"); s.talk( won ? "back" : "backme"); }],
+			[1500.0, function(){ s.glide( o, sg * 1.6, 0.0, 800.0, 0.0, TOP); act( o, "sumai_charge", 0.8, 0.1); s.big( "BACK IN AT SEVEN!", "", 1700.0); s.cheer( 2600.0); sfx( "SE300"); }],
+			[2300.0, function(){ s.shot( won ? "climb" : "climbed"); act( o, "sumai_ready", 1.0, 0.15); }],
+			[3300.0, function(){ s.saved = false; s.feetN = s.lastLegs ? 3 : 0; s.still( s.ref); s.put( s.ref, 0.0, 1.75); s.ready(); }]], "finmove");
 	}
 	function win(){
 		local s = this;
+		printf( "[RT] sumai: won in %d s, health %d to %d, %d falls\n", int( elapsed / 1000), int( hpM), int( hpF), falls);
 		run( [
 			[0.0, function(){ local x = Math.clamp( s.xOf( s.me), -1.2, 1.2); s.put( s.me, x, 0.0); s.toCam( s.me); act( s.me, "sumai_strut"); s.put( s.ref, x - 1.15, 0.35); s.face( s.ref, 1.0, -0.35); act( s.ref, "sumai_point", 0.9);
 				s.talk( "won"); s.cheer( 12000.0); sfx( "SE300"); s.lookAt( 6.8, 9.0, 1.4, x, -0.6, true); s.lookAt( 4.3, 2.0, 1.35, x, 0.25); s.big( "WINNER: SHIZUE", s.runN > 3 ? "%d holds in a row" % [s.runN] : "", 2600.0); s.confetti( 46); s.fling( 11); s.drumHit(); }],
@@ -726,6 +751,7 @@ class RTSumai extends ::RTStage3D
 	}
 	function lose(){
 		local s = this;
+		printf( "[RT] sumai: lost in %d s, health %d to %d, %d falls\n", int( elapsed / 1000), int( hpM), int( hpF), falls);
 		run( [
 			[0.0, function(){ s.toCam( s.foe); act( s.foe, "sumai_strut"); s.lookAt( 6.4, 7.0, 1.2, 0.3, 0.0); s.talk( "lost2"); }],
 			[900.0, function(){ act( s.me, "sumai_rise"); }],
@@ -733,12 +759,34 @@ class RTSumai extends ::RTStage3D
 	}
 
 	function drawBars(){
+		if( !gHpM) return;
 		local bw = 500.0, bx = (W - bw) / 2, m = Math.clamp( (spos + 1.0) / 2.0, 0.0, 1.0) * bw;
-		gBarM.setRect( bx, 30, Math.max( 1.0, m), 18); gBarF.setRect( bx + m, 30, Math.max( 1.0, bw - m), 18);
-		gBar.setRect( bx + m - 20, 19, 40, 40);
-		gHype.setRect( 152, 75, Math.max( 1.0, 218.0 * hype / 100.0), 9);
+		gBarM.setRect( bx, 52, Math.max( 1.0, m), 14); gBarF.setRect( bx + m, 52, Math.max( 1.0, bw - m), 14);
+		gBar.setRect( bx + m - 16, 43, 32, 32);
+		gHype.setRect( 152, 85, Math.max( 1.0, 218.0 * hype / 100.0), 9);
+		foreach( b in [[gHpM, gGhM, hpM / mxM, ghM / mxM, true], [gHpF, gGhF, hpF / mxF, ghF / mxF, false]]){
+			local w = HPW * Math.clamp( b[2], 0.0, 1.0), g = HPW * Math.clamp( b[3], 0.0, 1.0), c = b[2] > 0.5 ? 0x7be05aff : b[2] > 0.22 ? 0xffc23aff : 0xff5a4aff;
+			b[0].setVisible( w >= 1.0); b[1].setVisible( g >= 1.0);
+			b[0].setRect( b[4] ? 146 : W - 141 - w, 16, Math.max( 1.0, w), 22); b[0].setColor( c);
+			b[1].setRect( b[4] ? 146 : W - 141 - g, 16, Math.max( 1.0, g), 22);
+		}
 		gHype.setColor( hype >= 100.0 ? (int( skGetTime() / 120) % 2 ? 0xffffffff : 0xff6a4aff) : hype >= 50.0 ? 0xffc23aff : 0x52c8f0ff);
 		gHypeL.setText( hype >= 100.0 ? "The crowd is roaring!" : hype >= 50.0 ? "The crowd is warming up" : "The crowd");
+	}
+	//	Health (user 2026-12-23: "increase the health bar by at least double for those matches. they seemed to go really fast"). One
+	//	finisher, or one shove over the straw, used to end it. Now both wear the other down; whoever still has some gets up again.
+	function hurt( mine, n){
+		local was = mine ? hpM : hpF, o = mine ? me : foe;
+		if( mine) hpM = Math.max( 0.0, hpM - n); else hpF = Math.max( 0.0, hpF - n);
+		if( n >= 5.0) pop( xOf( o), TOP + 2.0, zOf( o), "-" .. int( n), mine ? 0xff7a5aff : 0xffe08aff, 34);
+		if( !mine && !halfway && hpF < mxF * 0.5 && hpF > 0.0){ halfway = true; later( 2600.0, function(){ if( state == "bout") talk( "half"); }.bindenv( this)); }
+		if( mine && !myLegs && hpM < mxM * 0.25 && hpM > 0.0){ myLegs = true; later( 2400.0, function(){ if( state == "bout") talk( "mylegs"); }.bindenv( this)); }
+		drawBars();
+		return (mine ? hpM : hpF) <= 0.0;
+	}
+	function wobble(){										//	nothing left but the finishing move
+		hpF = 1.0; hype = 100.0; feetN = 3;
+		if( !lastLegs){ lastLegs = true; later( 1500.0, function(){ if( state == "bout") talk( "legs"); }.bindenv( this)); }
 	}
 	function ai( dt){									//	self-play
 		local m = aiMode();
@@ -761,10 +809,17 @@ class RTSumai extends ::RTStage3D
 		ai( dt);
 		stageStep( dt);
 		glideStep( dt);
+		if( ghM != hpM || ghF != hpF){						//	(the pale part catches up)
+			ghM = Math.max( hpM, ghM - dt * 0.03); ghF = Math.max( hpF, ghF - dt * 0.03);
+			drawBars();
+		}
 		crowdStep( dt);
 		lightStep( dt);
 		if( bigT > 0.0){ bigT -= dt; if( bigT <= 0.0) big( ""); }
-		if( talkT > 0.0){ talkT -= dt; if( talkT <= 0.0){ talk( null); foreach( o in [ken, obo]) still( o); } }
+		if( talkT > 0.0){
+			talkT -= dt;
+			if( talkT < 300.0 && talkSp){ if( talkSp.isPlaying()) talkT = 300.0; else talkSp = null; }	//	(never cut off before the end)
+			if( talkT <= 0.0){ talk( null); foreach( o in [ken, obo]) still( o); } }
 		if( pon) return;
 		if( cine && (state == "cine" || state == "finmove" || state == "out" || state == "winning" || state == "losing")){
 			if( skippable && hit.fire && st > 600.0){ sfx( "SE001"); ready(); return; }
@@ -838,6 +893,7 @@ class RTSumai extends ::RTStage3D
 		if( hit.fire && !flexing){
 			if( hype >= 100.0 && !rooted){ finisher(); return; }
 			sposV += rooted ? 0.012 : story > 0.0 ? 0.16 : 0.075;
+			if( spos > 0.25 && hurt( false, 0.35)){ wobble(); hot(); }
 			if( irand( 3) == 0) burst( "sumai_clod", spos * 1.55 - 0.7, TOP + 0.04, -0.15, 1, 0.9, 1.1);
 		}
 		sposV -= (story > 0.0 ? 0.0 : cfg.push * (hard ? 1.22 : 1.0) * (busy > 0.0 ? 0.3 : 1.0) * 4.2) * dt * 0.001;
