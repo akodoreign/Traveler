@@ -38,11 +38,11 @@ def own_eaves(g):
     slope(g, (X1 + .4, YN + 1.25, zr), (X0 - .4, YN + 1.25, zr), (X0 - .4, YN - .6, zr + 2.6), (X1 + .4, YN - .6, zr + 2.6), n=3)
     ridge(g, (X0 - .6, YN + 1.32, zr), (X1 + .6, YN + 1.32, zr), .24, gold=True)
     # south: from the low front wall down toward the viewer
-    slope(g, (X1 + 2.2, YS + .22, Z0 + .25), (X0 - 2.2, YS + .22, Z0 + .25), (X0 - 3.6, YS - 1.15, Z0 - 2.3), (X1 + 3.6, YS - 1.15, Z0 - 2.3))
-    slope(g, (X0 + .2, YS + .22, Z0 + .25), (X1 - .2, YS + .22, Z0 + .25), (X1 - .2, YS + .02, Z0 + .62), (X0 + .2, YS + .02, Z0 + .62), n=1)
-    ridge(g, (X0, YS + .26, Z0 + .25), (X1, YS + .26, Z0 + .25), .17)
+    slope(g, (X1 + 2.2, YS + .06, Z0 - .12), (X0 - 2.2, YS + .06, Z0 - .12), (X0 - 3.6, YS - 1.15, Z0 - 2.3), (X1 + 3.6, YS - 1.15, Z0 - 2.3))
+    slope(g, (X0 + .2, YS + .06, Z0 - .12), (X1 - .2, YS + .06, Z0 - .12), (X1 - .2, YS + .015, Z0 + .5), (X0 + .2, YS + .015, Z0 + .5), n=1)
+    ridge(g, (X0, YS + .07, Z0 - .12), (X1, YS + .07, Z0 - .12), .1)       # (low and outside: whoever stands in the front row stays in view)
     for x, w in ((X0, -1), (X1, 1)):                                        # the hips at the two front corners
-        a, b = np.array((x + w * 2.2, YS + .32, Z0 + .25)), np.array((x + w * 3.6, YS - 1.0, Z0 - 2.3))
+        a, b = np.array((x + w * 2.2, YS + .16, Z0 - .12)), np.array((x + w * 3.6, YS - 1.0, Z0 - 2.3))
         ridge(g, a, b, .13, ends=False)
         horn(g, b + (0, .16, 0), np.array((w * .6, 0, -.8)), .13, "ridge")
 

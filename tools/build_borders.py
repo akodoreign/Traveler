@@ -136,7 +136,7 @@ def round_yard(clan, base=2., tall=True):
     """walls, gates and wings of the next courts round a castle yard"""
     def make(L):
         x0, x1, z0, z1 = L.rect
-        y = float(np.median(L.y[~L.water])) if base is None else base
+        y = float(np.median(L.b["top"][L.b["reach"]])) / 2 if base is None else base
         P = lambda n, x, z, yaw=0., s=1.: ["bdp_%s_%s" % (n, clan), round(x, 2), round(y, 2), round(z, 2), s, round(yaw, 4)]
         out = []
 
@@ -163,15 +163,7 @@ def round_yard(clan, base=2., tall=True):
                 for q in range(n):
                     put(a + (b - a) * (q + .5) / n, (b - a) / n / step)
         north, south = gaps(2), gaps(0)
-        turn = [0]
-
-        def n_side(x, s):
-            turn[0] += 1
-            if turn[0] % 4 == 2:
-                out.append(P("gallery", x, z1 + 4.4, 0, .5 * min(s, 1.15) * 1.0) if False else P("wall", x, z1 + 3.4, 0, s))
-            else:
-                out.append(P("wall", x, z1 + 3.4, 0, s))
-        line(x0 - 13.5, x1 + 13.5, north, n_side)
+        line(x0 - 13.5, x1 + 13.5, north, lambda x, s: out.append(P("wall", x, z1 + 3.4, 0, s)))
         out.extend(P("gate", x, z1 + 3.2) for x in north)
         for x in np.arange(x0 - 8, x1 + 10, 13.):
             if all(abs(x - g_) > 8 for g_ in north):
@@ -211,7 +203,7 @@ OWNER = ((99, "crab"), (200, "crane"), (240, "lion"), (282, "phoenix"), (303, "m
          (477, "lion"), (480, "crab"), (495, "crane"), (642, "autumn"), (643, "autumn"), (750, "crane"), (753, "mantis"), (755, "crane"))
 
 
-SIGNS = {"crane": "Doji|Kakita|Crane port|Garden Under Shadow|Pleasant Eaves|Cove Fort|Goroso|Border Conference", "crab": "Hida|Yasuki|Kaiu|Hoshi-no-Ichi|Garrison", "lion": "Akodo|Hiruto|Wounded Lion|Burned Bridge|Treaty City",
+SIGNS = {"crane": "Doji|Kakita|Crane port|Garden Under Shadow|Pleasant Eaves|Cove Fort|Goroso|Border Conference", "crab": "White Snow|Hida|Yasuki|Kaiu|Hoshi-no-Ichi|Garrison", "lion": "Akodo|Hiruto|Wounded Lion|Burned Bridge|Treaty City",
          "phoenix": "Isawa|Kamatori|Coast Temple|Mieko|fever road", "scorpion": "Bayushi|Shutai|Kudo|Kensu|Soshi", "dragon": "Kitsuki|Zumiki|Shioden|Dragon Mountain|Mirumoto|jade mines", "togashi": "Togashi|Tamori",
          "unicorn": "Buried Leaves|Perfume Petal|Yotomo|Iuchi|Motobu|Hafuna", "mantis": "Isle of Silk|Tortoise|Mantis", "imperial": "Otosan Uchi", "kamen": "Kamen no Toshi", "hiruma": "Shiro Hiruma",
          "clay": "Oracle|Osano-Wo|eta quarter", "ronin": "Cakon|Floating Flowers|eta village"}
@@ -265,7 +257,11 @@ def room_box(m):
         X, Z = np.linspace(box[0] + 1, box[1] - 1, 40), np.linspace(box[2] + 1, box[3] - 1, 40)
         f = lambda x, z: float(np.median(s.at(np.c_[np.broadcast_to(x, 40), np.broadcast_to(z, 40)])["y"]))
         h = [max(f(X, box[3] - i) for i in (.05, .12, .2)), max(f(box[0] + i, Z) for i in (.05, .12, .2)), max(f(box[1] - i, Z) for i in (.05, .12, .2)), max(f(X, box[2] + i) for i in (.05, .12, .2))]
-    return [round(v * 4) / 4 for v in box], [round(v, 2) for v in h], fl
+    box = [round(v * 4) / 4 for v in box]
+    on = np.flatnonzero(b["reach"][int(box[2] * 2)] & (t[int(box[2] * 2)] / 2 < min(h[3] - .2, fl + .3)))     # the way out through the front wall
+    on = on[(on / 2 > box[0] + .4) & (on / 2 < box[1] - .9)]
+    door = (on[0] / 2 - box[0], (on[-1] + 1) / 2 - box[0]) if 0 < len(on) < 9 and np.ptp(on) == len(on) - 1 else None
+    return box, [round(v, 2) for v in h], fl, door
 
 
 def rooms():
@@ -280,12 +276,12 @@ def rooms():
         r = room_box(m)
         if not r:
             continue
-        (x0, x1, z0, z1), h, fl = r
+        (x0, x1, z0, z1), h, fl, door = r
         n, c, tier = int(m[1:]), owner(m), int(m[1:]) in UPPER
         w, d = x1 - x0, z1 - z0
-        key = (w, d, *h, fl, tier)
+        key = (w, d, *h, fl, tier, door)
         if key not in shapes:
-            shapes[key] = ["bdh_%d_%d_%d" % (round(w * 10), round(d * 10), len(shapes)), room.frame(w, d, *h, fl, tier), {}]
+            shapes[key] = ["bdh_%d_%d_%d" % (round(w * 10), round(d * 10), len(shapes)), room.frame(w, d, *h, fl, tier, door), {}]
         name, _, looks = shapes[key]
         looks["_" + c] = pictures(c)
         look = "snow" if n in SNOWY else WHOLE.get(c, "earth")
@@ -315,20 +311,20 @@ def rooms():
 
 
 # ------------------------------------------------------------------------------------------------ everything outdoors, and the caves
-CAVES = {130, 131, 132, 133, 148, 149, 150, 153, 157, 170, 181, 183, 186, 226, 227, 261, 295, 318, 319, 320, 340, 384, 385, 397, 398, 405, 406, 407, 409, 410, 425, 426, 427, 428} | set(range(480, 490))
+CAVES = {334, 335, 130, 131, 132, 133, 148, 149, 150, 153, 157, 170, 181, 183, 226, 227, 261, 295, 318, 319, 320, 340, 384, 385, 397, 398, 405, 406, 407, 409, 410, 425, 426, 427, 428} | set(range(480, 490))
 SHADOW = set(range(171, 178)) | {458, 459, 460, 465, 466, 467, 468, 469}
 WINTER = {140, 141, 147, 254, 268, 269, 270, 271, 282, 283, 284, 285, 286, 287, 322, 333, 392, 399, 422, 423, 429, 430, 431, 432, 433, 434, 435, 436, 473, 650, 795, 796}
 TOWNS = {103, 141, 151, 202, 205, 210, 213, 220, 222, 228, 241, 252, 255, 267, 282, 285, 288, 297, 304, 323, 325, 326, 343, 347, 349, 351, 360, 362, 369, 372, 375, 379, 387, 396, 415, 416, 417, 418,
          424, 430, 438, 439, 440, 441} | set(range(630, 653)) | {750, 751, 752, 754}
 CASTLES_ABOVE = {141, 151, 209, 210, 228, 241, 242, 252, 255}               # a castle stands over the town, on the terrace to the north
-HALLS = {184, 185, 461, 462, 463, 334, 335, 432, 433, 434, 435, 436, 653, 200, 209, 211, 242, 281, 326, 394}     # walled places: walls and roofs beyond, as in a castle yard
+HALLS = {184, 185, 186, 461, 462, 463, 434, 435, 436, 653, 200, 209, 211, 242, 281, 326, 394}     # walled places: walls and roofs beyond, as in a castle yard
+INDOORS = {185, 186, 462, 463}                                               # great buildings drawn whole, up to the map's edge
 LEAVE = {99, 321, 490, 491, 492, 493, 494}
 SPARE = {"crab": (("tortoise_prop_cedar", 1.), ("castle_diorama_matsu", 1.2)), "crane": (("castle_diorama_matsu", 1.2), ("traveler_diorama_maple", 1.1)), "lion": (("traveler_diorama_maple", 1.2), ("castle_diorama_matsu", 1.1)),
          "phoenix": (("tortoise_prop_cedar", .9), ("traveler_diorama_maple", 1.1)), "scorpion": (("traveler_diorama_maple", 1.2), ("tortoise_prop_cedar", .9)), "autumn": (("iuchi_diorama_autumn_maple", 1.1), ("iuchi_diorama_birch", 1.1)),
          "unicorn": (("iuchi_diorama_birch", 1.2), ("traveler_diorama_maple", 1.1)), "dragon": (("tortoise_prop_cedar", 1.), ("traveler_diorama_pine", 1.3)), "togashi": (("tortoise_prop_cedar", 1.), ("traveler_diorama_pine", 1.3)),
          "mantis": (("castle_diorama_matsu", 1.2), ("shutai_ward_willow", .8)), "imperial": (("capital_cherry", 1.1), ("castle_diorama_matsu", 1.2)), "ronin": (("shutai_ward_willow", .8), ("castle_diorama_matsu", 1.1)),
          "clay": (("castle_diorama_matsu", 1.2), ("traveler_diorama_maple", 1.)), "hiruma": (("scorp2_m_shadowlands_dead_cedar", 1.6), ("phoenix_east_dead_cedar_rooted", 1.1)), "kamen": (("traveler_diorama_maple", 1.2), ("castle_diorama_matsu", 1.1))}
-WOODS = {(k, (("castle_snow_pine_clear_root", 1.2),)) for k in WINTER}
 
 
 def spot(L, x, z):
@@ -406,12 +402,28 @@ def castle_above(clan):
     return make
 
 
-def outdoors():
+def towns():
+    outdoors(lambda n: n in TOWNS | CASTLES_ABOVE | HALLS)
+
+
+def country():
+    outdoors(lambda n: n not in CAVES | SHADOW)
+
+
+def caves():
+    outdoors(lambda n: n in CAVES)
+
+
+def shadowlands():
+    outdoors(lambda n: n in SHADOW)
+
+
+def outdoors(which):
     for m in sorted(world._B.files):
         n = int(m[1:])
         b = world.blocks(m)
         e = np.concatenate((b["id"][0], b["id"][-1], b["id"][:, 0], b["id"][:, -1]))
-        if m in ROWS or n in LEAVE or (e == 0).mean() > .5 or n >= 800:
+        if m in ROWS or n in LEAVE or (e == 0).mean() > .5 or n >= 800 or not which(n):
             continue
         c = owner(m)
         st = {"hill": 1.7, "mound": 1.5, "ceiling": 30., "off": {2: (707,), 0: (707,)}}
@@ -424,20 +436,19 @@ def outdoors():
             st.update(hill=2.2, mound=1.6)
             kinds, dense = [(light("scorp2_m_shadowlands_dead_cedar"), 1., 1.6)], .5
         elif n in HALLS and n not in CASTLES_ABOVE:
-            st.update(hill=0., mound=0, crest=13.)
+            st.update(hill=0., mound=0, crest=13., ends=True)
             extra, kinds = round_yard(c, None), []
+            if n in INDOORS:
+                st["level"] = float(np.median(b["top"][b["reach"]])) / 2
         elif n in CASTLES_ABOVE:
-            st.update(hill=.5, mound=.12 if n not in (255,) else 0)
+            st.update(hill=.5, ends=True, mound=.12 if n not in (255,) else 0)
             extra, dense = castle_above(c), .35
         elif n in TOWNS:
-            st.update(hill=.5)
+            st.update(hill=.5, ends=True)
             extra, dense = houses(c), .4
-        if n in SNOWY_GROUND:
-            pass
         land(m, st, kinds, dense, extra)
 
 
-SNOWY_GROUND = ()
 CLANS = ("crab", "crane", "lion", "phoenix", "scorpion", "dragon", "unicorn", "togashi", "mantis", "imperial", "kamen", "autumn", "ronin", "clay", "hiruma")
 FAMILIES = [castle_floors, castle_yards, rooms]
 

@@ -106,6 +106,28 @@ class Surface:
         self.uv0, self.ua, self.ub = uv[:, 0], uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
         c = ch[2][T[k]][..., :3] * 255 if 2 in ch else np.full((len(k), 3, 3), 255.)
         self.c0, self.ca, self.cb = c[:, 0], c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]
+        nor = np.cross(a, b)
+        size = np.linalg.norm(nor, axis=1)
+        k = np.flatnonzero(near & ~inner & (size > 1e-6) & (np.abs(nor[:, 1]) < .6 * size))
+        self.wp, self.wn, self.wa, self.wm, self.wuv = p[k], nor[k] / size[k][:, None], size[k], M[k], ch[4][T[k]]
+        self.wc = (ch[2][T[k]][..., :3] * 255 if 2 in ch else np.full((len(k), 3, 3), 255.)).mean(1)
+
+    def wall(self, x, z, y0, y1, out, want):
+        """the steep face nearest to a point, looking towards want: (picture, matrix, colour, y from, y to); the matrix takes (metres outward, height, 1) to the picture"""
+        if not len(self.wp):
+            return None
+        lo, hi = self.wp.min(1), self.wp.max(1)
+        q = np.hypot(np.maximum(np.maximum(lo[:, 0] - x, x - hi[:, 0]), 0), np.maximum(np.maximum(lo[:, 2] - z, z - hi[:, 2]), 0))
+        look = self.wn[:, 0] * want[0] + self.wn[:, 2] * want[1]
+        for k in np.argsort(-self.wa * ((q < 1.6) & (look > .55) & (hi[:, 1] > y0 + .1) & (lo[:, 1] < y1 - .1)))[:6]:
+            if q[k] >= 1.6 or look[k] <= .55 or hi[k, 1] <= y0 + .1 or lo[k, 1] >= y1 - .1:
+                return None
+            P = self.wp[k]
+            A = np.c_[(P[:, 0] - x) * out[0] + (P[:, 2] - z) * out[1], P[:, 1], np.ones(3)]
+            if abs(np.linalg.det(A)) > 1e-3:
+                same = (q < 1.6) & (look > .55) & (self.wm == self.wm[k])
+                return self.pics[self.wm[k]], np.linalg.solve(A, self.wuv[k]), self.wc[k], lo[same, 1].min(), hi[same, 1].max()
+        return None
 
     def at(self, pts, below=None):
         """pts n x 2 (x, z) -> dict of arrays; hit False where there is no ground"""

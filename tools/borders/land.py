@@ -9,8 +9,8 @@ from . import world
 from .mesh import Mesh
 
 ROAD, WATER = {194}, {8}
-OUT = np.array((0, .7, 1.7, 3., 4.6, 6.4, 8.4, 10.6, 12.8, 14.2))            # rows of the skirt, metres from the edge
-SOUTH = np.array((0, .6, 1.4, 2.4, 3.2))
+OUT = np.array((-.3, .7, 1.7, 3., 4.6, 6.4, 8.4, 10.6, 12.8, 14.2))            # rows of the skirt, metres from the edge
+SOUTH = np.array((-.3, .6, 1.4, 2.4, 3.2))
 # the engine's own ground blocks, as they look in the game (measured beside boards of known greys): picture, colour over it
 LOOKS = {"34": ["meadow", [42, 56, 20]], "66": ["meadow", [84, 184, 12]], "226": ["earth", [199, 164, 78]], "291": ["rock", [150, 150, 156]], "194": ["earth", [186, 148, 104]], "259": ["paving", [152, 140, 134]],
          "2": ["rock", [176, 70, 58]], "770": ["earth", [183, 133, 98]], "1538": ["earth", [110, 62, 74]], "1826": ["snow", [160, 191, 195]], "707": ["rock", [122, 142, 168]], "227": ["earth", [96, 60, 40]]}
@@ -74,7 +74,7 @@ def _far(stop):
             for i in range(1, W):
                 d[j, i] = min(d[j, i], d[j, i - 1] + 1, (d[j - 1, i - 1] + 1.41) if j else 1e6)
         d = d[::-1, ::-1]
-    return d if True else d
+    return d
 
 
 class Land:
@@ -99,12 +99,26 @@ class Land:
         self.surf = self.sea = None
         self.wide = [False] * 4                                             # (the map's own water already reaches past what is seen)
         self.hump = None
+        self.inset = np.zeros(self.n)
         self.road = np.isin(self.id, list(ROAD))
         self.water = np.isin(self.id, list(WATER))
         if self.drawn:
             self._drawn()
         else:
             self._blocks()
+        if self.st.get("ends"):                                             # (a garden wall that reaches the edge ends there; the ground runs on)
+            i = np.arange(self.n)[:, None]
+            low = self.y[(i + np.arange(-4, 5)) % self.n].min(1)
+            low = low[(i + np.arange(-4, 5)) % self.n].max(1)
+            for j in np.flatnonzero((self.y - low > 1.2) & ~self.water):
+                q = next((j + s * k) % self.n for k in range(1, 12) for s in (1, -1) if self.y[(j + s * k) % self.n] - low[(j + s * k) % self.n] < .3)
+                self.y[j], self.mat[j], self.uv[j], self.J[j], self.col[j], self.flat[j] = low[j], self.mat[q], self.uv[q], self.J[q], self.col[q], self.flat[q]
+                self.ax[j], self.az[j] = self.ax[q], self.az[q]
+        if self.st.get("level") is not None:                                # (a building: outside its walls lies a paved court)
+            self.y[:], self.hit[:], self.water[:], self.flat[:], self.inset[:] = self.st["level"] - .3, True, False, True, 3.
+            self.mat, self.col[:] = ["tex/rs1_detail_%s.png" % LOOKS["259"][0]] * self.n, LOOKS["259"][1]
+            self.J[:], self.uv = ((.25, 0), (0, -.25)), np.c_[self.cx * .25, -self.cz * .25]
+            self.ax, self.az = self.cx.copy(), self.cz.copy()
 
     # ---------------------------------------------------------------------------------------- what the edge is made of
     def _drawn(self):
@@ -120,10 +134,25 @@ class Land:
         e = self.ext[self.side]
         self.ax, self.az = self.cx + self.nx * (e + .13), self.cz + self.nz * (e + .13)     # just inside the last of the ground
         a = s.at(np.c_[self.ax, self.az], below=self.st.get("ceiling", 99.))
+        if self.kit.get("hideStockScenery"):                                # (a ragged end: the land goes on from where the drawn ground stops)
+            for d in (.4, .8, 1.3, 1.9, 2.6, 3.4):
+                i = np.flatnonzero(~a["hit"])
+                if not len(i):
+                    break
+                x, z = self.ax[i] - self.nx[i] * d, self.az[i] - self.nz[i] * d
+                q = s.at(np.c_[x, z], below=self.st.get("ceiling", 99.))
+                j = i[q["hit"]]
+                for key in a:
+                    a[key][j] = q[key][q["hit"]]
+                self.ax[j], self.az[j], self.inset[j] = x[q["hit"]], z[q["hit"]], d + .13
         self.y = np.where(a["hit"], a["y"], self.top)
         self.hit = a["hit"]
         self.mat = [s.pics[i] if h else None for i, h in zip(a["mat"], a["hit"])]
         self.uv, self.J, self.col = a["uv"], a["J"], a["col"]
+        q = s.at(np.c_[self.ax - self.nx * .6, self.az - self.nz * .6], below=self.st.get("ceiling", 99.))
+        same = q["hit"] & a["hit"] & (q["mat"] == a["mat"]) & (np.abs(q["y"] - a["y"]) < .5)
+        self.col = np.where(same[:, None], q["col"], a["col"])               # (some grounds darken in the last hand's breadth)
+        self.y = np.where(same, np.maximum(self.y, q["y"]), self.y)
         self.flat = np.linalg.norm(self.J, axis=(1, 2)) > .09                # (a tiling picture laid flat on the ground: it simply goes on)
         w = self.kit.get("water")
         self.wy = self.any - .12
@@ -149,11 +178,9 @@ class Land:
                 self._block(i)
 
     def _block(self, i):
-        if True:
-            if True:
-                d, c = LOOKS.get(str(int(self.id[i])), ["rock", [150, 150, 150]])
-                self.mat[i], self.col[i], self.flat[i] = "tex/rs1_detail_%s.png" % d, c, True
-                self.J[i], self.uv[i] = ((.25, 0), (0, -.25)), (self.cx[i] * .25, -self.cz[i] * .25)
+        d, c = LOOKS.get(str(int(self.id[i])), ["rock", [150, 150, 150]])
+        self.mat[i], self.col[i], self.flat[i] = "tex/rs1_detail_%s.png" % d, c, True
+        self.J[i], self.uv[i] = ((.25, 0), (0, -.25)), (self.cx[i] * .25, -self.cz[i] * .25)
 
     def _blocks(self):
         self.y = np.where(self.top > 0, self.top, self.any)
@@ -189,7 +216,13 @@ class Land:
         if st.get("mound"):
             self._mound(g := Mesh(), st["mound"], seed)
         step = np.abs(np.diff(np.r_[self.y, self.y[:1]])) > .3               # a ledge between cell i and i + 1
-        self.blur = [ringblur(self.y, .16 * d if d > 1 else 0) for d in OUT]
+        if self.surf is not None:                                           # (a steep slope is no ledge)
+            j = np.r_[np.arange(1, self.n), 0]
+            mx, mz = (self.ax + self.ax[j]) / 2, (self.az + self.az[j]) / 2
+            tx, tz = (self.ax[j] - self.ax) * .22, (self.az[j] - self.az) * .22
+            u, v = (self.surf.at(np.c_[mx + e * tx, mz + e * tz], below=self.st.get("ceiling", 99.)) for e in (-1, 1))
+            step &= ~(u["hit"] & v["hit"] & (np.abs(u["y"] - v["y"]) < .62 * np.abs(self.y[j] - self.y)))
+        self.blur = [ringblur(self.y, self.st.get("soft", .3) * d if d > 1 else 0) for d in OUT]
         if st.get("down") is not None:                                       # (castle hedges and walls end; the court beyond is level)
             self.blur = [np.minimum(v, st["down"]) if d > 2 else v for v, d in zip(self.blur, OUT)]
         g, sea = (g if st.get("mound") else Mesh()), Mesh()
@@ -226,7 +259,7 @@ class Land:
                     t = np.r_[t, (t[-1] + e) if k == 0 else (t[-1] - e)]
                     cc = np.r_[cc, np.full(len(e), cc[-1])]
                 self._strip(g, k, t, cc, rows, seed)
-                if r and step[idx[a - 1]]:
+                if r:
                     self._ledge(g, k, t[0] if not (horizontal and r == 0) else t[0], idx[a - 1], idx[a], rows, seed)
             if self.water.any() and not self.wide[k]:
                 self._sea(sea, k, idx)
@@ -258,6 +291,14 @@ class Land:
         X, Z = np.meshgrid(ii / 2., jj / 2.)
         r = 1 - np.exp(-np.maximum(dc - .5, 0) / 2.2)
         H = amp * r * (.35 + 1.0 * noise(X, Z, seed + 3, 6.) + .3 * noise(X, Z, seed + 4, 2.3))
+        cap = np.full(t.shape, 99.)                                         # no hilltop between the camera and somebody on the ground behind it
+        see = np.where(b["reach"], t / 2. + 1. + .78 * (jj[:-1, None] / 2. + .25), 99.)
+        for j in range(D - 2, -1, -1):
+            cap[j] = np.minimum(cap[j + 1], see[j + 1])
+        cap = np.minimum.reduce([np.roll(cap, k, 1) for k in range(-4, 5)]) - .78 * (jj[:-1, None] / 2. + .25) - t / 2.
+        cap = np.pad(np.maximum(cap - .1, .12), 1, mode="edge")
+        H = np.minimum(H, np.minimum(np.minimum(cap[:-1, :-1], cap[1:, :-1]), np.minimum(cap[:-1, 1:], cap[1:, 1:])))
+        self.cap = cap[1:-1, 1:-1]
         if self.surf is not None:
             top = world.Surface(self.kit["terrain"], (0, self.W, 0, self.D), 99.)
         e, f = (D // 2) * 2, (W // 2) * 2                                   # a metre a cell well inside, half a metre at the rim
@@ -308,7 +349,7 @@ class Land:
             C4 = C4 * (1 + .24 * (noise(P[:, 0], P[:, 2], seed + 21, 4.3) - .5))[:, None]
             q = np.arange(len(k)) * 4
             tri = np.concatenate((np.c_[q, q + 1, q + 2], np.c_[q, q + 2, q + 3]))
-            key, inv = np.unique(np.round(np.c_[P, UV, C4], (3 if False else 2)), axis=0, return_inverse=True)
+            key, inv = np.unique(np.round(np.c_[P, UV, C4], 2), axis=0, return_inverse=True)
             g.tris(mt, key[:, :3], inv.reshape(-1)[tri], key[:, 3:5], key[:, 5:])
         self.hump = m, d, H
         for n, (i, j, *_x) in enumerate(self.cells):                        # the land beyond starts from the new tops
@@ -336,7 +377,7 @@ class Land:
         n = .30 + 1.0 * noise(x, z, seed, 7.) + .35 * (noise(x, z, seed + 5, 2.6) - .5)
         h = base + amp * r * n * np.clip(1 - south / 3., 0, 1)
         h = h + np.clip(d / 2, 0, 1) * .16 * (noise(x, z, seed + 9, 1.9) - .5) * np.clip(amp, 0, 1)
-        h = h - np.maximum(d - self.st.get("crest", 9.4), 0) ** 2 * .30
+        h = h - np.maximum(d - self.st.get("crest", 9.4), 0) ** 2 * .30 + .014 * (d < 2)
         return h - np.maximum(south - 1.2, 0) ** 2 * 1.6
 
     def _strip(self, g, k, t, cc, rows, seed):
@@ -345,7 +386,7 @@ class Land:
         X, Y, Z = X
         flat = self.flat[cc[0]]
         for i, d in enumerate(rows):
-            x, z = self.place(k, t, d)
+            x, z = self.place(k, t, d if i else d - self.inset[cc])
             b = self.blur[min(i, len(self.blur) - 1)][cc] if d > 1 else self.y[cc]
             X[i], Z[i], Y[i] = x, z, self.height(x, z, b, self.amp[cc], k, seed)
         mat = self.mat[cc[0]]
@@ -367,6 +408,9 @@ class Land:
             def fold(d):
                 d = np.abs(d) % (2 * lim)
                 return np.minimum(d, 2 * lim - d) + .13
+            ins = np.broadcast_to(self.inset[cc], X.shape)
+            x0, x1 = x0 + ins * (k == 3), x1 - ins * (k == 1)
+            z0, z1 = z0 + ins * (k == 0), z1 - ins * (k == 2)
             mx = np.where(X < x0, x0 + fold(x0 - X), np.where(X > x1, x1 - fold(X - x1), np.clip(X, x0 + .13, x1 - .13)))
             mz = np.where(Z < z0, z0 + fold(z0 - Z), np.where(Z > z1, z1 - fold(Z - z1), np.clip(Z, z0 + .13, z1 - .13)))
             a = self.surf.at(np.c_[mx.ravel(), mz.ravel()])
@@ -392,7 +436,7 @@ class Land:
         rows = np.asarray(rows)
         up = []
         for c in (ia, ib):
-            x, z = self.place(k, np.full(len(rows), float(t)), rows)
+            x, z = self.place(k, np.full(len(rows), float(t)), np.r_[rows[0] - self.inset[c], rows[1:]])
             b = np.array([(self.blur[min(i, len(self.blur) - 1)][c] if d > 1 else self.y[c]) for i, d in enumerate(rows)])
             up.append(np.c_[x, self.height(x, z, b, self.amp[c], k, seed), z])
         A, B = up
@@ -408,10 +452,21 @@ class Land:
         f = np.cross(pos[tri[:, 1]] - pos[tri[:, 0]], pos[tri[:, 2]] - pos[tri[:, 0]])
         if (f @ want).sum() < 0:
             tri = tri[:, ::-1]
+        turn = (A[:, 1] - B[:, 1]) * (self.y[ia] - self.y[ib]) < -.02           # (further out the other side may be the higher one)
+        if turn.any():
+            tri = np.concatenate((tri, tri[(turn[:-1] | turn[1:])[np.r_[i, i]]][:, ::-1]))
         s = .25
         uv = np.c_[np.r_[rows, rows] * s, -pos[:, 1] * s]
         col = np.asarray(self.st.get("facecol", self.col[hi]), float) * .82
         C = np.tile(col, (2 * n, 1))
+        if self.surf is not None and not self.st.get("face"):               # the map's own face runs on
+            out = ((0, -1), (1, 0), (0, 1), (-1, 0))[k]
+            w = self.surf.wall(A[0, 0], A[0, 2], *sorted((self.y[ia], self.y[ib])), out, want[[0, 2]] / max(np.linalg.norm(want), 1e-9))
+            if w:
+                mat, M, c, lo, hi = w
+                o = (pos[:, [0, 2]] - A[0, [0, 2]]) @ np.array(out, float) % 3.6
+                uv = np.c_[-np.minimum(o, 3.6 - o), np.clip(pos[:, 1], lo, hi), np.ones(2 * n)] @ M
+                C = np.tile(c, (2 * n, 1))
         if self.st.get("fade"):
             C = C * np.clip(1 - np.r_[rows, rows] / self.st["fade"], .03, 1)[:, None] ** 1.3
         g.tris(mat, pos, tri, uv, C)
@@ -477,7 +532,7 @@ class Land:
             if d < reach[0] or d > reach[1] + (2 if dz == 0 else 0) or noise(x, z, seed + 40, 6.) < .42:
                 continue
             c = int(np.argmin((self.cx - np.clip(x, .2, self.W - .2)) ** 2 + (self.cz - np.clip(z, .2, self.D - .2)) ** 2))
-            if self.amp[c] < .35 * self.st.get("hill", 1.6):
+            if self.amp[c] < .35 * self.st.get("hill", 1.6) or self.id[c] in self.st.get("off", {}).get(int(self.side[c]), ()):
                 continue
             if any((x - p[1]) ** 2 + (z - p[3]) ** 2 < 2.1 ** 2 for p in out):
                 continue
@@ -493,7 +548,7 @@ class Land:
             for _ in range(int(m.sum() / 4 / 6 * dense)):
                 j, i = np.argwhere(m)[int(r.integers(m.sum()))]
                 x, z = (i + r.random()) / 2, (j + r.random()) / 2
-                if far[j, i] < 2.4 or any((x - p[1]) ** 2 + (z - p[3]) ** 2 < 2.3 ** 2 for p in out) or any((x - a) ** 2 + (z - b) ** 2 < 2.2 ** 2 for a, b in own):
+                if far[j, i] < 2.4 or self.cap[j, i] < 3.6 or any((x - p[1]) ** 2 + (z - p[3]) ** 2 < 2.3 ** 2 for p in out) or any((x - a) ** 2 + (z - b) ** 2 < 2.2 ** 2 for a, b in own):
                     continue
                 y0 = self.surf.at([(x, z)])["y"][0] if self.surf is not None else -99
                 y = (y0 if abs(y0 - self.b["top"][j, i] / 2) < 1.5 else self.b["top"][j, i] / 2) + H[j, i]

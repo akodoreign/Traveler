@@ -6,7 +6,7 @@ from .kit import ridge, slope
 from .mesh import Mesh
 
 
-def frame(w, d, hn, hw, he, hs, floor, tier):
+def frame(w, d, hn, hw, he, hs, floor, tier, door=None):
     """w x d metres, wall tops, origin at the room's south-west outer corner; tier: an upper floor, with a roof below it instead of a lane"""
     g = Mesh()
     out, dn = 1.7, .85
@@ -24,24 +24,33 @@ def frame(w, d, hn, hw, he, hs, floor, tier):
     slope(g, (w + .35, hn + .95, z), (-.35, hn + .95, z), (-.35, hn - .4, z + 1.9), (w + .35, hn - .4, z + 1.9), n=3)
     ridge(g, (-.5, hn + 1., z), (w + .5, hn + 1., z), .16)
     # south: a low eave in front of the cut wall
-    slope(g, (w + 1.1, hs + .16, .2), (-1.1, hs + .16, .2), (-1.7, hs - .62, -1.35), (w + 1.7, hs - .62, -1.35), n=3)
-    slope(g, (.1, hs + .16, .2), (w - .1, hs + .16, .2), (w - .1, hs + .02, .5), (.1, hs + .02, .5), n=1)
-    ridge(g, (0, hs + .19, .2), (w, hs + .19, .2), .11)
+    # (low and outside: whoever stands in the front row stays in view; open where the door is)
+    parts = [(0, w)] if door is None or tier else [(0, door[0] - .12), (door[1] + .12, w)]
+    for a, b in parts:
+        l, r = 1. * (a == 0), 1. * (b == w)
+        slope(g, (b + 1.1 * r, hs + .05, -.08), (a - 1.1 * l, hs + .05, -.08), (a - 1.7 * l, hs - .62, -1.35), (b + 1.7 * r, hs - .62, -1.35), n=3)
+        slope(g, (a + .1 * l, hs + .05, -.08), (b - .1 * r, hs + .05, -.08), (b - .1 * r, hs + .015, .36), (a + .1 * l, hs + .015, .36), n=1)
+        ridge(g, (a, hs + .05, -.08), (b, hs + .05, -.08), .08)
     base = -5.5 if tier else -.2
-    for x0, x1, z0, z1, h, f in ((0, .3, 0, d, hw - .1, "w"), (w - .3, w, 0, d, he - .1, "e"), (0, w, 0, .3, hs - .05, "s")):
+    for x0, x1, z0, z1, h, f in ((0, .3, 0, d, hw - .1, "w"), (w - .3, w, 0, d, he - .1, "e"), *((a, b, 0, .3, hs - .05, "sew") for a, b in parts), *([] if len(parts) < 2 else [(parts[0][1], parts[1][0], 0, .3, floor - .04, "s")])):
         g.box("plaster", x0 - .02, x1 + .02, base, h, z0 - .02, z1, s=2., faces=f)
     for x in np.linspace(.1, w - .1, max(2, round(w / 2.2))):
+        if len(parts) > 1 and parts[0][1] - .1 < x < parts[1][0] + .1:
+            continue
         g.box("wood", x - .09, x + .09, base, hs - .1, -.12, 0, s=1.5, faces="swe")
     if tier:                                                                # the roof of the floor below
         y = floor - 1.1
         slope(g, (w + .2, y, 0), (-.2, y, 0), (-3.4, y - 1.6, -3.6), (w + 3.4, y - 1.6, -3.6))
-        slope(g, (0, y, 0), (0, y, d + 1.5), (-3.4, y - 1.6, d + 2.5), (-3.4, y - 1.6, -3.6)) if False else slope(g, (0, y, d + 1.5), (0, y, 0), (-3.4, y - 1.6, -3.6), (-3.4, y - 1.6, d + 2.5))
+        slope(g, (0, y, d + 1.5), (0, y, 0), (-3.4, y - 1.6, -3.6), (-3.4, y - 1.6, d + 2.5))
         slope(g, (w, y, 0), (w, y, d + 1.5), (w + 3.4, y - 1.6, d + 2.5), (w + 3.4, y - 1.6, -3.6))
         for s, x in ((-1, 0), (1, w)):
             ridge(g, (x, y + .1, 0), (x + s * 3.4, y - 1.45, -3.6), .12)
     else:                                                                   # a stone footing and a boarded step
         g.box("stone", -.25, w + .25, -.3, floor - .55, -.3, .1, s=2., faces="swet")
-        g.box("wood", w * .5 - 1.6, w * .5 + 1.6, -.2, floor - .5, -1.5, -.3, s=1.5)
+        c = w * .5 if door is None else sum(door) / 2
+        g.box("wood", c - 1.6, c + 1.6, -.2, floor - .5, -1.5, -.3, s=1.5)
+        if door:
+            g.box("wood", door[0] - .1, door[1] + .1, -.2, floor - .04, -.75, 0, s=1.5)
     return g
 
 

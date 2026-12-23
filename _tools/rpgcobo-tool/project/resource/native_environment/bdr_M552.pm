@@ -1,6 +1,6 @@
 return {
 modeldata = "bdr_M552.mdl"
-bnd = [37.0, -5.5156, 25.5, 51.2031, 7.5312, 28.7031]
+bnd = [37.0, -5.5078, 25.5, 51.2031, 7.5391, 28.7031]
 material = [
   { name = "rs1_detail_meadowpng" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.94 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/rs1_detail_meadow.png" texture1 = null texture2 = null }
   { name = "castle_doji_stonepng" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.94 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/castle_doji_stone.png" texture1 = null texture2 = null }
