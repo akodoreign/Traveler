@@ -17,6 +17,53 @@ LOOKS = {"34": ["meadow", [42, 56, 20]], "66": ["meadow", [84, 184, 12]], "226":
 ONTOP = {34, 66, 259, 2, 770, 1538, 1826, 707}                              # these hide a drawn ground that lies closer than 3 cm over them
 
 
+BORE = {"crag": (1.85, 1.55, 1.60, 6.0, .5), "frame": (1.70, 1.35, 1.45, 4.6, .25)}          # the opening of a cave mouth: half, side, rise, deep, bend (tools/cave_mouths.py)
+
+
+def hollow(g, m):
+    """keeps the dark passage behind every cave mouth of the map (cm_crag, cm_frame) free of a border mesh; -> triangles taken out"""
+    gone = 0
+    for p in (world.INDEX.get(m) or {}).get("placements", []):
+        shape = p[0].split("_")[1] if p[0].startswith("cm_") else ""
+        if shape not in BORE:
+            continue
+        half, side, rise, deep, bend = BORE[shape]
+        x, y, z, size, yaw = p[1:6]
+
+        def local(q):
+            q = q - (x, y, z)
+            lz = (q[..., 0] * np.sin(yaw) + q[..., 2] * np.cos(yaw)) / size
+            lx = (q[..., 0] * np.cos(yaw) - q[..., 2] * np.sin(yaw)) / size - bend * np.clip(lz / deep, 0, 1) ** 2 * deep * .45
+            return lx, q[..., 1] / size, lz
+        for mat, part in g.parts.items():
+            pos, nor, uv, col = (np.concatenate(v).astype(float) for v in part[:4])
+            tri = np.concatenate(part[4])
+            for _ in range(8):                                              # what is near is cut small first, so that the hole follows the rock
+                lx, ly, lz = local(pos[tri])
+                near = (lx.min(1) < half + .3) & (lx.max(1) > -half - .3) & (lz.min(1) < deep + .3) & (lz.max(1) > -.2) & (ly.max(1) > .05) & (ly.min(1) < side + rise + .3)
+                e = np.stack([np.linalg.norm(pos[tri[:, k]] - pos[tri[:, (k + 1) % 3]], axis=1) for k in range(3)], 1)
+                big = near & (e.max(1) > .3)
+                if not big.any():
+                    break
+                t, k = tri[big], e[big].argmax(1)
+                i = np.arange(len(t))
+                a, b, c = t[i, k], t[i, (k + 1) % 3], t[i, (k + 2) % 3]
+                n = np.arange(len(t)) + len(pos)
+                pos, nor, uv, col = (np.concatenate((v, (v[a] + v[b]) / 2)) for v in (pos, nor, uv, col))
+                tri = np.concatenate((tri[~big], np.c_[a, n, c], np.c_[n, b, c]))
+            lx, ly, lz = local(pos[tri])
+            mx, my, mz = lx.mean(1), ly.mean(1), lz.mean(1)
+            top = side + rise * np.sqrt(np.clip(1 - (mx / (half + .1)) ** 2, 0, 1)) + .1
+            bad = (abs(mx) < half + .1) & (mz > .1) & (mz < deep + .1) & (ly.max(1) > .06) & (my < top)
+            if bad.any():
+                gone += int(bad.sum())
+                tri = tri[~bad]
+                used, back = np.unique(tri, return_inverse=True)
+                part[:4] = [[v[used]] for v in (pos, nor, uv, col)]
+                part[4], part[5] = [back.reshape(-1, 3)], len(used)
+    return gone
+
+
 def rng(m, salt=0):
     return np.random.default_rng(zlib.crc32(("%s/%s" % (m, salt)).encode()))
 

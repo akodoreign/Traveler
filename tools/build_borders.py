@@ -16,11 +16,11 @@ import re
 import numpy as np
 
 from borders import castle, paint, pieces, room, world                         # noqa: E402
-from borders.land import Land                                              # noqa: E402
+from borders.land import Land, hollow                                              # noqa: E402
 from borders.mesh import pm, smdl                                          # noqa: E402
 
 ENV = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project/resource/native_environment"
-FILES, ROWS = {}, {}
+FILES, ROWS, HOLLOW = {}, {}, {}
 
 
 def pictures(clan):
@@ -112,6 +112,9 @@ def land(m, style, kinds=(), dense=1., extra=(), looks=None):
     """the skirt of one map with what grows on it; extra: placements that stand on it"""
     L = Land(m, style)
     g, sea = L.build()
+    cut = hollow(g, m) + hollow(sea, m)
+    if cut:
+        HOLLOW[m] = cut
     row = {"m": [], "c": 0}
     pic = looks or {}
     if g.parts:
