@@ -5747,6 +5747,13 @@ Player: "mask game definately could use an upgrade".
 - Natsuko's and Shizue's own outfit models were never committed; they wear A173 and A101 by default. A100 and A128 were left alone, they are to be redone.
 - Never judge a mask from a small picture: look at where the eyes are.
 
+## Kitsuki Gendo's head (2026-12-23)
+
+- His head in the game was a stranger (slicked-back hair, blue-grey eyes, goggles, patched jaw; version 152), not one of the trav_gendo_*.glb files. He now looks like his portraits: `native_human/trav_gendo_modelled_portrait_face`, modelled and painted entirely by `tools/build_gendo_head.py` (no AI mesh, no Blender). `--install` builds it again, byte for byte: 87,592 triangles, two 4096 atlases (`_skin_srgb`, `_hair_srgb`).
+- One variant per hat (`_a102` ... `_a171`): the hair is pressed inside that hat and the antenna is tucked away. The head bands are laid round the new hair (`trav_gendo_modelled_A143_wrap`, `_A172_wrap`). After changing his hair run `--install`, then `tools/human_fit_check.py`.
+- The engine's +z is a person's LEFT. A preview that treats the axes as right-handed shows everybody mirrored.
+- Keep the middle lock of the fringe close to the forehead, or it comes through his palm when he adjusts his glasses.
+
 ## Arenas, light and lost scenery (2026-12-22)
 Player: "battel arenas should never be that dark"; "i would prefer the 3d generated building parts and bright vibrant colors".
 - `tools/build_arenas.py`: 77 battle arenas with a floor, a middle and a back, a low camera (CAMERA), their own light (`rt_arena_*`) and sky. After any rebuild of map.json: `build_arenas.py --maps` (and `--check`). It also spreads the Shadowlands fights over five arenas (PLACE); all 115 groups used to share M817.
