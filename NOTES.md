@@ -5772,3 +5772,10 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 ## Travelling Clothes and the Elemental Master's Mantle redone (2026-12-22)
 - `tools/paint_outfits.py`: A100 wears A127's mesh with its own paint (`tex/<clan>/A100_road.png`: quilted shoulders and hem, broad sash, light trousers, wrapped shins), A128 wears A111's (`A128_mantle.png`: night cloth, gold edges, the five elements on back, sleeves and hem). The record's `palette` picks the paint, `mesh` the body. Cloth is chosen by position on the body, so every clan keeps clear contrast; the same way could redo the other dyed robes, which turn into one flat colour (worst in Lion).
 - RokuganNativeChara.sk BANNED_ROBES: only the old meshes are banned now; the items are drawn in the new outfit.
+
+## Encounter rebalance, last pass (2026-12-22)
+- Numbers: first full round (2038 fights with jobs and traits) 72% too easy, 25% right, 3% hard or lost. After tuning, the newest result of the 463 encounters fought again: about 63% right, 35% easy, 2% hard or lost, those trimmed afterwards. Not every encounter was fought again; the rest follow the same stat table.
+- Two builds are used: `--build typical` (jobs, traits, a fair side path) must win in 2-5 rounds; `--build min` (story only, the lead alone) must still win. Ghosts, wisps and nature spirits halve all weapon damage: with a weapon-only lead they take twice as long, so they keep lower HP than other foes.
+- `tools/_foe_tuning.json` + `tools/foe_tuning.py [--check]` hold and apply the numbers.
+- M184 and M186 are rooms of Shiro Hiruma behind M461: fight them with the full post-game party (`POSTGAME` in encounter_context.py), not a lone lead.
+- `tools/release_loose.py "message" [--push]`: a release while the packs stay as they are (new files loose). Without --push it only counts.

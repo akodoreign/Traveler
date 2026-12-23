@@ -122,7 +122,7 @@ MAZE = list(gm.MAZE)
 FINALE = {"M444": (51, "PARTY table level"), "M447": (56, "PARTY table level"),
           "M448": (56, "same rows as M447 (PARTY level)"), "M449": (57, "M447 + road order, guess"),
           "M450": (58, "M447 + road order, guess")}
-POSTGAME = {"M458": 61, "M459": 63, "M460": 65, "M461": 69, "M462": 72}
+POSTGAME = {"M458": 61, "M459": 63, "M460": 65, "M461": 69, "M462": 72, "M184": 70, "M186": 72}      # (M184, M186: rooms of Shiro Hiruma, behind M461)
 DRAGON_INK = ("M333", "M334", "M335")
 
 
