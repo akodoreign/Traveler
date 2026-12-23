@@ -1,6 +1,6 @@
 return {
 modeldata = "bdr_keep_below_1.mdl"
-bnd = [26.0, 1.152, 20.5, 39.0, 8.352, 29.5]
+bnd = [26.0, 1.1523, 20.5, 39.0, 8.3555, 29.5]
 material = [
   { name = "plaster" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.90 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/castle_rs1_crab_plaster.png" texture1 = null texture2 = null }
   { name = "wood" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.80 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/castle_rs1_crab_wood.png" texture1 = null texture2 = null }

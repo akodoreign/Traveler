@@ -1,6 +1,6 @@
 return {
 modeldata = "bdr_keep_top_0.mdl"
-bnd = [26.0, 7.13, 18.3223, 27.8314, 2.91, 18.8277]
+bnd = [26.0, 7.1289, 18.3203, 27.8281, 2.9102, 18.8281]
 material = [
   { name = "roof" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.95 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/bdr_roof_unicorn.png" texture1 = null texture2 = null }
   { name = "ridge" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.92 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/bdr_ridge_unicorn.png" texture1 = null texture2 = null }

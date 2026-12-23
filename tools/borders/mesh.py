@@ -103,8 +103,10 @@ def smdl(mesh, order):
         G.append(np.concatenate(p[4]).reshape(-1) + o)
         o += p[5]
     P, N, U, C = (np.concatenate(a) for a in (P, N, U, C))
-    n = np.rint(N * 32767).astype(">i2")
-    c = np.concatenate((np.rint(C), np.full((len(C), 1), 255)), 1).astype("u1")
+    P, U = np.round(P * 128) / 128, np.round(U * 512) / 512                 # (even steps: a quarter of the size once packed, nothing to see)
+    n = (np.rint(N * 48) * 682).astype(">i2")
+    C = np.minimum(np.rint(C / 3) * 3, 255)
+    c = np.concatenate((C, np.full((len(C), 1), 255)), 1).astype("u1")
     ch = ((0, 1, 0, 3, 0, P.astype(">f4")), (1, 4, 1, 3, 12, n), (4, 1, 0, 2, 20, U.astype(">f4")), (2, 5, 1, 4, 28, c))
     d = bytearray(b"SMDL\x00\x01\x00\x00\x00") + bytes([len(ch)]) + struct.pack(">I", len(P) * 32)
     for role, kind, norm, width, off, v in ch:

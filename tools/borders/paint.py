@@ -52,12 +52,23 @@ def gold(size=32):
     return Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
 
 
+def sea(size=256):
+    """bright water, ripples that tile"""
+    y, x = np.mgrid[0:size, 0:size] * 2 * np.pi / size
+    w = np.sin(3 * y + 1.4 * np.sin(2 * x) + np.sin(x)) * .5 + np.sin(7 * y + 1.8 * np.sin(3 * x + 1)) * .3 + np.sin(5 * y - 2 * x + np.sin(4 * x)) * .3
+    t = np.clip(.5 + .42 * w, 0, 1)[..., None]
+    a = np.array((14, 104, 160.)) * (1 - t) + np.array((48, 178, 204.)) * t
+    a += np.clip((t - .86) / .14, 0, 1) * 70
+    return Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
+
+
 def make(folder):
     out = {}
     for c, rgb in ROOFS.items():
         out["bdr_roof_%s.png" % c] = straw(rgb) if c == "thatch" else tiles(rgb)
         out["bdr_ridge_%s.png" % c] = ridge(np.asarray(rgb) * .82)
     out["bdr_gold.png"] = gold()
+    out["bdr_sea.png"] = sea()
     for n, im in out.items():
         im.quantize(128, dither=Image.Dither.FLOYDSTEINBERG).convert("RGB").save(folder / n, optimize=True)
     return sorted(out)

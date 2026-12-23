@@ -1,0 +1,26 @@
+//	heights of every map: tmp/rt_shot/bd_<map>.bin = w,d,h then per cell: solid top y+1 (byte), any top y+1, no-entry, block id lo, hi
+foreach( mid, r in ::conf.map){
+	if( mid.slice( 0, 1) != "M") continue;
+	try{
+		local ref = ::getResource( "/data/mapdata/%S.bw" % mid);
+		if( !ref) continue;
+		local bw = ObjectInput.decode( ref.loadData()), W = bw.w, D = bw.d, out = ByteBuffer();
+		out.endian = 0;
+		out.puti( W); out.puti( D); out.puti( bw.h);
+		for( local z = 0; z < D; z++) for( local x = 0; x < W; x++){
+			local a = -1, s = -1, id = 0;
+			for( local y = bw.h - 1; y >= 0; y--){
+				local b = bw.blockat( x, y, z);
+				if( !(b & 0xffff)) continue;
+				if( a < 0){ a = y; id = b & 0xffff; }
+				if( ::Block.getFlags( b) & 4) continue;
+				s = y; break;
+			}
+			out.putb( s + 1); out.putb( a + 1); out.putb( bw.bmp && bw.bmp.get( x, z) ? 1 : 0); out.putb( id & 255); out.putb( (id >>> 8) & 255);
+		}
+		out.pos = 0;
+		FileRef( "tmp/rt_shot/bd_" .. mid .. ".bin").save( out);
+		suspend();
+	}catch( ex){ printf( "[RT] BOT dump %S failed %S\n", mid, "" .. ex); }
+}
+printf( "[RT] BOT dump done\n");
