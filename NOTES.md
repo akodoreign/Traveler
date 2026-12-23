@@ -5745,3 +5745,22 @@ Player: "mask game definately could use an upgrade".
 - Seikidera's Hachimaki (A143) is an accessory: it only shows when no hat is worn.
 - Natsuko's and Shizue's own outfit models were never committed; they wear A173 and A101 by default. A100 and A128 were left alone, they are to be redone.
 - Never judge a mask from a small picture: look at where the eyes are.
+
+## Arenas, light and lost scenery (2026-12-22)
+Player: "battel arenas should never be that dark"; "i would prefer the 3d generated building parts and bright vibrant colors".
+- `tools/build_arenas.py`: 77 battle arenas with a floor, a middle and a back, a low camera (CAMERA), their own light (`rt_arena_*`) and sky. After any rebuild of map.json: `build_arenas.py --maps` (and `--check`). It also spreads the Shadowlands fights over five arenas (PLACE); all 115 groups used to share M817.
+- Real shadows: every placed prop casts one now (RokuganEnvironmentKit.sk `castShade`). Before, the only caster was the hidden block map, which laid a false diagonal shade over the ground.
+- A map starts in its own light (`rsetid` set before launch). Changing the light right after launch left about one arena in nine black.
+- Skies were drawn at 40% (background.skfx) and the picture frame was very dark (gen_render.py VIGNETTE).
+- Night, cave and Shadowlands light doubled, haze halved (gen_render.py). `tools/brighten_dungeons.py`: ground pictures that were painted nearly black get a brighter copy (`NAME_lit.png`); add a picture to GROUNDS to lift it wherever it is used. New names, because a packed file wins over a loose one of the same name.
+- A placed model that does not exist throws, and everything after it in that map is not loaded. M287, M320, M753, M755, M756, M757 and M760 had lost their whole set this way. Story pieces and gates are skipped with a line in the log now ("missing story model"); the five errand things and the burnt gate exist (`tools/build_errand_things.py`).
+- Tables have no `clear()` in this engine's Squirrel (arrays do): the backdrop store threw from the 26th picture on, so in a long session every later map lost its painted background.
+- Fight photographs: `balance_encounters.py --shot 14000` writes `_tools/rpgcobo-tool/tmp/rt_shot/bal_<map>_<group>.raw`.
+
+## The waste, Lv 76-96 (2026-12-22)
+- After the Orochi the shifting waste has its own groups (`tools/deep_foes.py`, foes E961-E973, abilities in foe_abilities.py): the levels between the last roads and 99 had nothing to fight. Recoloured and resized from older foes. Three or four stand together, against eight travelers.
+
+## Clan castles dressed (2026-12-22)
+- `tools/dress_castles.py`: the 32 castle floors and 90 yards. One crest per clan drawn in code (crab, crane, lion, phoenix, scorpion, dragon, unicorn, Togashi's coil), used on carpets, crest rugs, wall banners, gold screens (floors: `mini_castle_<clan>`) and on tall flags along the avenues, a crest in the paving and trees at the edges (yards: `mini_yard_<clan>`, `_approach` for the Keep approach). Nothing has collision. Bayushi's Labyrinth is left alone. Safe to re-run.
+- `tools/brighten_dungeons.py` GROUNDS: per-texture brightness for the Cakon grounds, the furnace and the waste; RICH = how much colour is kept (the waste rock turned bright red without it).
+- `tools/build_errand_things.py`: the five delivery objects and the burnt gate that storyPlacements named but nobody had made.

@@ -31,7 +31,7 @@ MAP_BACKDROPS = {
     # the Shadowlands past the Wall and Shiro Hiruma: red cloud over the dead plain, never green farmland
     **{m: "/resource/mapbg/M459.webp" for m in ("M458", "M460", "M461", "M462", "M463", "M184", "M185")},
     "M186": "/resource/mapbg/M130.webp",          # the undercroft: cave dark
-    "M335": "/resource/native_environment/tex/m335_ambientcg_pavilion.png",
+    "M335": "/resource/mapbg/M310.webp",           # (its own picture was never committed)
     "M364": "/resource/mapbg/M384.webp",          # the mask market cave: Tamori's painted lava-tube dark
     "M452": "/resource/mapbg/M452.webp",          # (its own night painting; the plan would reuse M451's)
 }
