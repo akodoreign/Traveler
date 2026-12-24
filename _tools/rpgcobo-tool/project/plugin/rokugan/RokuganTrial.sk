@@ -435,13 +435,13 @@ class RTTrial extends ::RTMini
 			cx += Math.sin( after * 0.13) * j; cy += Math.cos( after * 0.10) * j * 0.6;
 			if( trFx < 170.0) a = Math.max( 0.0, trFx / 170.0);
 		}
-		v.setColor( 0xffffff00 | (a * 255.0).toint());
+		v.setColor( 0xffffff00 | int( a * 255.0));
 		v.setRect( cx - bw * k * sx / 2, cy - bh * k * sy / 2, bw * k * sx, bh * k * sy);
 		local e = after / 380.0, fly = after >= 0.0 && e < 1.0;
 		d.setVisible( fly);
 		if( fly){
 			local g = 1.0 + 0.55 * (1.0 - (1.0 - e) * (1.0 - e));
-			d.setColor( (red ? 0xe0301800 : 0xf0c46000) | ((1.0 - e) * 255.0).toint());
+			d.setColor( (red ? 0xe0301800 : 0xf0c46000) | int( (1.0 - e) * 255.0));
 			d.setRect( W / 2 - bw * g / 2, cy - bh * g / 2, bw * g, bh * g);
 		}
 	}
