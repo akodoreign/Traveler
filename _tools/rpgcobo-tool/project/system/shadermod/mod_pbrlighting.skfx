@@ -328,19 +328,21 @@ fs pbrlighting
 		ioFd += lcol * g.difcol * (1.0/PI);    //  lambert
 	}
 
-	// Native figures use discrete light bands over their original color maps.
+	//	People (user 2026-12-24: "early ruinscape graphics, we want to shoot for the moon"): soft light that wraps round
+	//	the form, warm where it turns away on skin and cloth, a true highlight by roughness, silk sheen at grazing angles.
 	void shading_cel( const G g, const Light li, inout vec3 ioFd, inout vec3 ioFr) {
-		highp float NoL = clamp( li.NoL, 0.0, 1.0);
-		const highp float width = 0.018;
-		highp float shadeLow = smoothstep( 0.18 - width, 0.18 + width, NoL);
-		highp float shadeMid = smoothstep( 0.46 - width, 0.46 + width, NoL);
-		highp float shadeHigh = smoothstep( 0.74 - width, 0.74 + width, NoL);
-		highp float band = 0.19 * shadeLow + 0.42 * shadeMid + 0.70 * shadeHigh;
-		highp vec3 light = li.col * li.atten;
-		ioFd += light * g.difcol * mix( vec3( 0.92, 0.97, 1.07), vec3( 1.07, 1.00, 0.90), shadeHigh) * (band / PI);
 		highp vec3 h = normalize( g.vn + li.l);
-		highp float glint = step( mix( 0.9, 0.985, 1.0 - g.rough), max( 0.0, dot( g.n, h)));
-		ioFr += light * g.f0 * glint * shadeMid * mix( 0.14, 0.44, max( g.metal, 1.0 - g.rough));
+		highp float raw = dot( g.n, li.l), NoL = clamp( raw, 0.0, 1.0);
+		highp float NoH = clamp( dot( g.n, h), 0.0, 1.0), LoH = clamp( dot( li.l, h), 0.0, 1.0);
+		highp float wrap = clamp( (raw + 0.22) / 1.22, 0.0, 1.0);
+		wrap *= wrap * (1.55 - 0.55 * wrap);
+		highp vec3 light = li.col * li.atten;
+		highp float turn = wrap * (1.0 - wrap) * 4.0 * (1.0 - g.metal);		//	(the terminator)
+		highp vec3 tint = mix( vec3( 0.94, 0.98, 1.05), vec3( 1.05, 1.00, 0.93), wrap) + vec3( 0.10, 0.015, -0.03) * turn;
+		ioFd += light * g.difcol * tint * (wrap * 1.28 / PI);
+		ioFr += light * NoL * isotropicLobe( g, h, g.NoV, max( NoL, 1e-4), NoH, LoH) * g.energyCompensation;
+		highp float edge = pow5( 1.0 - g.NoV) * smoothstep( 0.35, 0.8, g.rough) * (1.0 - g.metal);
+		ioFr += light * (g.difcol * 0.55 + 0.03) * edge * wrap;
 	}
 
 	vec4 lighting_cel( const G g) {
@@ -349,9 +351,9 @@ fs pbrlighting
 		highp vec3 Fd, Fr;
 		evaluateStandardIBL( g, standardSpecularDFG( g), getStandardReflectedVector( g),
 			Irradiance_SphericalHarmonics( g.n) * dirlit[2].z, Fd, Fr);
-		Fd *= ao * vec3( 0.81, 0.92, 1.10) * mix( 0.46, 0.56, shadow);
+		Fd *= ao * vec3( 0.86, 0.94, 1.06) * mix( 0.52, 0.64, shadow);
 		Fd += g.col.xyz * (g.mparam.y * g.mparam.y * (8192.0 * dirlit[2].x));
-		Fr *= ao * shadow * 0.19;
+		Fr *= ao * mix( 0.35, 0.75, shadow);
 		shading_cel( g, dirLight( g, shadow * ao), Fd, Fr);
 		PNTLIT( shading_cel, ao);
 		vec3 col = Fd + Fr;

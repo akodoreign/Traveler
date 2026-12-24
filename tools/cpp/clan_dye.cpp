@@ -1,0 +1,223 @@
+// Dyes an outfit's painted picture for the clans: works out which parts are cloth, cords, lacquer, gold, steel, leather
+// or white, and gives only cloth, cords and lacquer the clan's colours. Also writes a shine map and a finer relief.
+//   clan_dye JOBS.txt     lines (tab-separated):
+//     base   COLOR.png  NORMAL.png|-  OUT_SURFACE.png|-  OUT_NORMAL.png|-
+//     dye    OUT.png    r,g,b;r,g,b;r,g,b;r,g,b;r,g,b      (top; lower; accent; armor; lace) for the base above; a 4th field "plain":
+//                                                       common folk, straw and hemp where samurai wear gold
+// Build: tools/cpp/build.bat
+#define NOMINMAX
+#include <windows.h>
+#include <wincodec.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <vector>
+#pragma comment(lib, "windowscodecs.lib")
+#pragma comment(lib, "ole32.lib")
+using std::vector;
+typedef std::array<float, 3> F3;
+
+static void ok(HRESULT h, const char* what) { if (FAILED(h)) throw std::runtime_error(what); }
+template <class T> struct Com { T* p = nullptr; ~Com() { if (p) p->Release(); } T** operator&() { return &p; } T* operator->() { return p; } };
+static std::wstring wide(const std::string& s) { std::wstring w(s.size() * 2 + 2, 0); w.resize(MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), &w[0], (int)w.size())); return w; }
+
+struct Image {
+    int w = 0, h = 0; vector<uint8_t> d;                    // RGBA
+    uint8_t* at(int x, int y) { return &d[((size_t)((y + h) % h) * w + (x + w) % w) * 4]; }
+};
+static Image read(IWICImagingFactory* f, const std::string& path) {
+    Com<IWICBitmapDecoder> dec; Com<IWICBitmapFrameDecode> fr; Com<IWICFormatConverter> c; Image im; UINT w, h;
+    ok(f->CreateDecoderFromFilename(wide(path).c_str(), 0, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &dec), "cannot read the picture");
+    ok(dec->GetFrame(0, &fr), "frame"); ok(f->CreateFormatConverter(&c), "converter");
+    ok(c->Initialize(fr.p, GUID_WICPixelFormat32bppRGBA, WICBitmapDitherTypeNone, 0, 0, WICBitmapPaletteTypeCustom), "convert");
+    c->GetSize(&w, &h); im.w = w; im.h = h; im.d.resize((size_t)w * h * 4);
+    ok(c->CopyPixels(0, w * 4, (UINT)im.d.size(), im.d.data()), "pixels");
+    return im;
+}
+static void write(IWICImagingFactory* f, const std::string& path, const Image& im) {
+    vector<uint8_t> bgr((size_t)im.w * im.h * 3);
+    for (size_t i = 0; i < (size_t)im.w * im.h; i++) for (int k = 0; k < 3; k++) bgr[i * 3 + k] = im.d[i * 4 + 2 - k];
+    Com<IWICStream> s; Com<IWICBitmapEncoder> e; Com<IWICBitmapFrameEncode> fr; WICPixelFormatGUID fmt = GUID_WICPixelFormat24bppBGR;
+    ok(f->CreateStream(&s), "stream"); ok(s->InitializeFromFilename(wide(path).c_str(), GENERIC_WRITE), "cannot write the picture");
+    ok(f->CreateEncoder(GUID_ContainerFormatPng, 0, &e), "encoder"); ok(e->Initialize(s.p, WICBitmapEncoderNoCache), "encoder");
+    ok(e->CreateNewFrame(&fr, 0), "frame"); ok(fr->Initialize(0), "frame"); ok(fr->SetSize(im.w, im.h), "size"); ok(fr->SetPixelFormat(&fmt), "format");
+    ok(fr->WritePixels(im.h, im.w * 3, (UINT)bgr.size(), bgr.data()), "pixels"); ok(fr->Commit(), "commit"); ok(e->Commit(), "commit");
+}
+
+static float lin(float c) { return c <= .04045f ? c / 12.92f : std::pow((c + .055f) / 1.055f, 2.4f); }
+static float srgb(float c) { c = std::clamp(c, 0.f, 1.f); return c <= .0031308f ? c * 12.92f : 1.055f * std::pow(c, 1 / 2.4f) - .055f; }
+static F3 lab(float r, float g, float b) {                  // from linear
+    float x = (.4124f * r + .3576f * g + .1805f * b) / .9505f, y = .2126f * r + .7152f * g + .0722f * b, z = (.0193f * r + .1192f * g + .9505f * b) / 1.089f;
+    auto f = [](float t) { return t > .008856f ? std::cbrt(t) : 7.787f * t + 16 / 116.f; };
+    return {116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))};
+}
+static F3 unlab(F3 c) {
+    float y = (c[0] + 16) / 116, x = y + c[1] / 500, z = y - c[2] / 200;
+    auto f = [](float t) { return t > .206893f ? t * t * t : (t - 16 / 116.f) / 7.787f; };
+    float X = f(x) * .9505f, Y = f(y), Z = f(z) * 1.089f;
+    return {3.2406f * X - 1.5372f * Y - .4986f * Z, -.9689f * X + 1.8758f * Y + .0415f * Z, .0557f * X - .2040f * Y + 1.0570f * Z};
+}
+static float dist(F3 a, F3 b) { float l = (a[0] - b[0]) * .55f, x = a[1] - b[1], y = a[2] - b[2]; return l * l + x * x + y * y; }
+
+enum Role { TOP, LOWER, ACCENT, ARMOR, LACE, GOLD, STEEL, LEATHER, WHITE, ROLES };
+static const float ROUGH[ROLES] = {.82f, .84f, .74f, .40f, .66f, .38f, .36f, .58f, .84f}, METAL[ROLES] = {0, 0, .03f, .08f, 0, .52f, .62f, 0, 0};
+static const int K = 12;
+
+struct Outfit { Image color, normal; vector<F3> px; vector<std::array<float, ROLES>> role; vector<F3> mean; };
+
+static Outfit study(IWICImagingFactory* f, const std::string& color, const std::string& normal) {
+    Outfit o; o.color = read(f, color); if (normal != "-") o.normal = read(f, normal);
+    size_t n = (size_t)o.color.w * o.color.h; o.px.resize(n);
+    float table[256]; for (int i = 0; i < 256; i++) table[i] = lin(i / 255.f);
+    for (size_t i = 0; i < n; i++) o.px[i] = lab(table[o.color.d[i * 4]], table[o.color.d[i * 4 + 1]], table[o.color.d[i * 4 + 2]]);
+    vector<F3> s; for (size_t i = 0; i < n; i += 37) s.push_back(o.px[i]);
+    vector<F3> c = {s[s.size() / 2]};                       // start far apart, always the same way
+    while ((int)c.size() < K) {
+        float best = -1; F3 pick{};
+        for (size_t i = 0; i < s.size(); i += 5) { float d = 1e9f; for (auto& q : c) d = std::min(d, dist(s[i], q)); if (d > best) { best = d; pick = s[i]; } }
+        c.push_back(pick);
+    }
+    vector<float> share(K);
+    for (int round = 0; round < 24; round++) {
+        vector<F3> sum(K, F3{}); vector<float> cnt(K, 0);
+        for (auto& p : s) { int b = 0; for (int k = 1; k < K; k++) if (dist(p, c[k]) < dist(p, c[b])) b = k; for (int j = 0; j < 3; j++) sum[b][j] += p[j]; cnt[b]++; }
+        for (int k = 0; k < K; k++) { if (cnt[k]) for (int j = 0; j < 3; j++) c[k][j] = sum[k][j] / cnt[k]; share[k] = cnt[k] / s.size(); }
+    }
+    vector<int> role(K, -1); vector<float> C(K), H(K);
+    float golden = 0;
+    for (int k = 0; k < K; k++) { C[k] = std::hypot(c[k][1], c[k][2]); H[k] = std::atan2(c[k][2], c[k][1]) * 57.29578f; if (H[k] < 0) H[k] += 360; if (C[k] > 15 && H[k] > 52 && H[k] < 105 && c[k][0] > 32) golden += share[k]; }
+    for (int k = 0; k < K; k++) {
+        float L = c[k][0];
+        if (C[k] > 15 && H[k] > 52 && H[k] < 105 && L > 32 && golden < .24f) role[k] = GOLD;
+        else if (C[k] > 6 && C[k] < 42 && H[k] > 38 && H[k] < 92 && L <= 38) role[k] = LEATHER;
+        else if (C[k] < 13 && L > 70) role[k] = WHITE;
+        else if (C[k] < 9 && L > 48 && share[k] < .10f) role[k] = STEEL;
+    }
+    // what is left is dyed: its hues in order of how much there is of each
+    vector<std::pair<float, float>> hues;                   // hue, share
+    vector<int> group(K, -1);
+    for (;;) {
+        int b = -1; for (int k = 0; k < K; k++) if (role[k] < 0 && group[k] < 0 && C[k] >= 12 && (b < 0 || share[k] > share[b])) b = k;
+        if (b < 0) break;
+        float total = 0; for (int k = 0; k < K; k++) if (role[k] < 0 && group[k] < 0 && C[k] >= 12) { float d = std::fabs(H[k] - H[b]); if (std::min(d, 360 - d) < 38) { group[k] = (int)hues.size(); total += share[k]; } }
+        hues.push_back({H[b], total});
+    }
+    vector<int> order(hues.size()); for (size_t i = 0; i < order.size(); i++) order[i] = (int)i;
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return hues[a].second > hues[b].second; });
+    float neutral = 0; for (int k = 0; k < K; k++) if (role[k] < 0 && group[k] < 0 && c[k][0] >= 20) neutral += share[k];
+    bool grey = order.empty() || (hues[order[0]].second < .15f && neutral > hues[order[0]].second);     // a grey garment: the grey is the cloth
+    for (int k = 0; k < K; k++) if (role[k] < 0) {
+        if (group[k] < 0) role[k] = c[k][0] < 20 ? LOWER : grey ? TOP : ARMOR;
+        else {
+            int rank = (int)(std::find(order.begin(), order.end(), group[k]) - order.begin()) + (grey ? 1 : 0);
+            role[k] = rank == 0 ? (c[k][0] < 17 ? LOWER : TOP) : rank == 1 ? LACE : ACCENT;
+        }
+    }
+    o.role.assign(n, {}); o.mean.assign(ROLES, F3{}); vector<float> weight(ROLES, 0);
+    for (int k = 0; k < K; k++) { for (int j = 0; j < 3; j++) o.mean[role[k]][j] += c[k][j] * share[k]; weight[role[k]] += share[k]; }
+    for (int r = 0; r < ROLES; r++) if (weight[r] > 0) for (int j = 0; j < 3; j++) o.mean[r][j] /= weight[r];
+    for (size_t i = 0; i < n; i++) {
+        float d[K], low = 1e9f, sum = 0; for (int k = 0; k < K; k++) low = std::min(low, d[k] = dist(o.px[i], c[k]));
+        for (int k = 0; k < K; k++) { float w = std::exp((low - d[k]) / 90.f); o.role[i][role[k]] += w; sum += w; }
+        for (auto& w : o.role[i]) w /= sum;
+    }
+    printf("  shares:"); static const char* N[] = {"top", "lower", "accent", "armor", "lace", "gold", "steel", "leather", "white"};
+    for (int r = 0; r < ROLES; r++) if (weight[r] > .004f) printf(" %s %.0f%%", N[r], weight[r] * 100);
+    printf("\n");
+    return o;
+}
+
+static void dye(IWICImagingFactory* f, const Outfit& o, const std::string& out, const std::array<F3, 5>& pal, bool plain) {
+    Image im = o.color; F3 to[ROLES];
+    for (int r = 0; r < ROLES; r++) {
+        if (r < 5) {
+            to[r] = lab(lin(pal[r][0] / 255), lin(pal[r][1] / 255), lin(pal[r][2] / 255));
+            float lift = r == TOP ? 1.22f : r == ARMOR ? 1.30f : r == LOWER ? 1.25f : 1.12f;
+            to[r][0] = to[r][0] * lift + 2; to[r][1] *= 1.12f; to[r][2] *= 1.12f;
+        } else to[r] = o.mean[r];
+    }
+    to[GOLD] = {std::max(o.mean[GOLD][0], 62.f), 15, 52}; if (plain) to[GOLD] = {std::max(o.mean[GOLD][0], 50.f), 7, 26}; to[LEATHER] = {std::max(o.mean[LEATHER][0], 20.f), 11, 17};
+    to[STEEL] = {std::max(o.mean[STEEL][0], 58.f), -1, -4}; to[WHITE] = {std::max(o.mean[WHITE][0], 84.f), 1, 7};
+    for (size_t i = 0; i < o.px.size(); i++) {
+        F3 c{};
+        for (int r = 0; r < ROLES; r++) {
+            float w = o.role[i][r]; if (w < .004f) continue;
+            float d = o.px[i][0] - o.mean[r][0], L = to[r][0] + d * (d > 0 ? 1.15f : .85f * std::min(1.f, to[r][0] / 34)), s = std::clamp(L / std::max(to[r][0], 1.f), .55f, 1.35f), stay = r < 5 ? .16f : .45f;
+            c[0] += w * L; c[1] += w * (to[r][1] * s + (o.px[i][1] - o.mean[r][1]) * stay); c[2] += w * (to[r][2] * s + (o.px[i][2] - o.mean[r][2]) * stay);
+        }
+        c[0] = std::clamp(c[0], 2.f, 97.f); F3 v = unlab(c);
+        for (int k = 0; k < 3; k++) im.d[i * 4 + k] = (uint8_t)std::lround(srgb(v[k]) * 255);
+    }
+    write(f, out, im);
+}
+
+static void surface(IWICImagingFactory* f, const Outfit& o, const std::string& out) {     // red = roughness, green = metal; half size
+    int w = o.color.w / 2, h = o.color.h / 2; Image im; im.w = w; im.h = h; im.d.assign((size_t)w * h * 4, 255);
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        float r = 0, m = 0;
+        for (int q = 0; q < 4; q++) {
+            size_t i = (size_t)(y * 2 + (q >> 1)) * o.color.w + x * 2 + (q & 1);
+            float a = 0, b = 0; for (int k = 0; k < ROLES; k++) { a += o.role[i][k] * ROUGH[k]; b += o.role[i][k] * METAL[k]; }
+            r += a - (o.px[i][0] - 45) * .0012f; m += b;
+        }
+        uint8_t* p = im.at(x, y); p[0] = (uint8_t)std::lround(std::clamp(r / 4, .1f, 1.f) * 255); p[1] = (uint8_t)std::lround(std::clamp(m / 4, 0.f, 1.f) * 255); p[2] = 0;
+    }
+    write(f, out, im);
+}
+
+static void relief(IWICImagingFactory* f, const Outfit& o, const std::string& out) {
+    Image im = o.normal; int w = o.color.w, h = o.color.h; if (im.w != w || im.h != h) { write(f, out, im); return; }
+    vector<float> H((size_t)w * h);                         // height: painted light and dark up close, and a woven ground
+    auto L = [&](int x, int y) { return o.px[(size_t)((y + h) % h) * w + (x + w) % w][0]; };
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        size_t i = (size_t)y * w + x; float a = 0; for (int q = -3; q <= 3; q += 3) for (int p = -3; p <= 3; p += 3) a += L(x + p, y + q);
+        float cloth = o.role[i][TOP] + o.role[i][LOWER] + o.role[i][WHITE] + .5f * o.role[i][ACCENT];
+        float weave = ((x + y) % 4 < 2 ? 1.f : -1.f) * ((x - y + 4096) % 8 < 4 ? 1.f : .6f);
+        H[i] = std::clamp(o.px[i][0] - a / 9, -14.f, 14.f) * .055f + weave * .10f * cloth;
+    }
+    auto at = [&](int x, int y) { return H[(size_t)((y + h) % h) * w + (x + w) % w]; };
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        uint8_t* p = im.at(x, y); float n[3]; for (int k = 0; k < 3; k++) n[k] = p[k] / 127.5f - 1;
+        n[0] -= (at(x + 1, y) - at(x - 1, y)) * .5f; n[1] -= (at(x, y + 1) - at(x, y - 1)) * .5f;
+        float l = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (l < 1e-5f) continue;
+        for (int k = 0; k < 3; k++) p[k] = (uint8_t)std::lround((n[k] / l + 1) * 127.5f);
+    }
+    write(f, out, im);
+}
+
+int main(int argc, char** argv) {
+    if (argc < 2) { puts("clan_dye JOBS.txt"); return 2; }
+    std::ifstream in(argv[1]); std::string line; vector<vector<vector<std::string>>> sets;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        vector<std::string> a; std::stringstream ss(line); std::string x; while (std::getline(ss, x, '\t')) a.push_back(x);
+        if (a.size() >= 5 && a[0] == "base") sets.push_back({a}); else if (a.size() >= 3 && !sets.empty()) sets.back().push_back(a);
+    }
+    std::atomic<size_t> next{0}; std::atomic<int> bad{0}; vector<std::thread> crew;
+    for (int t = 0; t < (int)std::max(1u, std::thread::hardware_concurrency() / 2); t++) crew.emplace_back([&] {
+        CoInitializeEx(0, COINIT_MULTITHREADED);
+        { Com<IWICImagingFactory> f; CoCreateInstance(CLSID_WICImagingFactory, 0, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&f));
+          for (size_t i; (i = next++) < sets.size();) try {
+              auto& s = sets[i]; Outfit o = study(f.p, s[0][1], s[0][2]);
+              printf("%s\n", s[0][1].c_str());
+              if (s[0][3] != "-") surface(f.p, o, s[0][3]);
+              if (s[0][4] != "-" && !o.normal.d.empty()) relief(f.p, o, s[0][4]);
+              for (size_t j = 1; j < s.size(); j++) {
+                  std::array<F3, 5> pal{}; std::string t = s[j][2]; for (auto& c : t) if (c == ',' || c == ';') c = ' ';
+                  std::stringstream ss(t); for (auto& c : pal) for (auto& v : c) ss >> v;
+                  dye(f.p, o, s[j][1], pal, s[j].size() > 3 && s[j][3] == "plain");
+              }
+          } catch (std::exception& e) { printf("FAILED %s: %s\n", sets[i][0][1].c_str(), e.what()); bad++; } }
+        CoUninitialize();
+    });
+    for (auto& t : crew) t.join();
+    printf("%zu outfits, %d failed\n", sets.size(), bad.load());
+    return bad ? 1 : 0;
+}
