@@ -140,7 +140,7 @@ _r("P103", "G486", "G489", "around Hiruto's castle town",
       "pilgrim knows any. A Lion would know what to say to them.",
       "Where the shrine road bends toward Phoenix country. They only want an order.",
       "The shrine keeper in Hiruto's castle town has asked for a Lion.", "The far end of the shrine road: the soldiers' lights.",
-      "Back to the shrine keeper in the castle town.", ("M251", (68, 4, 26, 2)), ("M278", 4),
+      "Back to the shrine keeper in the castle town.", ("M251", (68, 4, 26, 2)), ("M250", 11),
       "The lights form a line when they see her mon. Then something behind them, older and hungrier, blows half of them out.",
       "Shizue faces the last small lights and says it as her uncle would have: \"Company. Dismissed. Well done.\" They go out one by "
       "one, from left to right.",
