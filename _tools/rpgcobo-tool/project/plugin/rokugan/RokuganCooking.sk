@@ -244,7 +244,17 @@ class RTCooking extends ::RTTable3D
 	}
 	vi = 0; clip0 = "sit_table"; rab = null;
 	function hd(){ return hard ? 2 : vi; }
+	oldTune = null; tune = null;
+	function close(){
+		try{ if( tune) tune.fadeout( 300); if( oldTune) ::fadeBGMID( oldTune, 800); }catch( ex){ printexception( ex); }
+		super.close();
+	}
+	function music( id){										//	(user: "cooking mama needs its own cooking mama inspired music": tools/gen_music.py kitchen)
+		if( !( id in ::conf._resource.bgm)) return;
+		try{ if( !tune) oldTune = ::getBGMID(); tune = ::playBGMID( id); }catch( ex){ printexception( ex); }
+	}
 	function begin(){
+		music( hard ? "MU133" : "MU132");
 		steps = K.steps[hd()]; si = -1; combo = 0; best = 0; acts = 0; slips = 0; perfects = 0; total = 0;
 		if( dishO){ dishO.setVisible( false); dishO = null; }
 		foreach( q in steps) total += q[0] == "chop" ? q[2] : q[0] == "stir" ? q[2] : q[0] == "grill" ? q[1] * 2 : q[1];
@@ -589,6 +599,7 @@ class RTCooking extends ::RTTable3D
 	}
 	function spoil(){
 		log( "cooking: the dish is lost at step %d (%S), best %d" % [si + 1, kind, best]);
+		try{ if( tune) tune.fadeout( 250); }catch( ex){}
 		state = "mess"; st = 0.0; sfx( "SE012"); idleSet(); clearFood(); gag = null; O.flyer.setVisible( false); bannerOn( false); lmsg.setText( "");
 		foreach( n in ["board", "hearth", "pot", "soup_water"]) show( n, false);
 		show( "mess"); burst( "mini_cook_soot", 0.0, TY + 0.4, 0.0, 26, 1.8, 3.2); cam.shake = 500.0;

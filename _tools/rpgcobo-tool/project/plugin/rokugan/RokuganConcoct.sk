@@ -90,6 +90,7 @@ local things = function(){
 	}
 	foreach( q in ["hp", "mp", "tp"]) if( q != lead){ rest[q] = sum[q]; rest["f" .. q] = flat[q]; }
 	rest.cure = harm > 0 ? cure : cure & 1;
+	rest.wake <- Math.min( 1.0, Math.max( 0.35, sum.hp));				//	(the fallen are no target of the first effect)
 	local mk = @( id)( { condid = id, efx_start = null, opttype = "opt_putcond", rate = harm > 0 ? 0.5 : 1.0, showmiss = false, when = 0, whom = 0 });
 	sk["option"] <- (harm > 0 ? bad : puts).map( mk);
 	if( harm > 0) rest.puts = puts;
@@ -123,6 +124,9 @@ local things = function(){
 ::Rokugan.onPreCommand <- function( cmd){
 	local r = this._rt_pre_robe( cmd), sk = cmd.skill, f = sk ? sk["atkform"] : null;
 	if( ::rpgstage["battle"] && f && sk["skilltype"] == "heal" && !sk["rt_robed"] && this.robeWorn( cmd.src) && (sk["rt_mix"] || sk["rt_recipe"])){
+		//	the engine takes an item from the bag only by its own row in conf.item, not by a copy: taken here
+		local id = sk["rt_mix"] ? Table.indexOf( ::conf.item, sk) : null;
+		if( id && !::rpgstat.reduceItemID( id, 1)) return r;
 		local c = clone sk;
 		c["atkform"] <- "(" .. f .. ")*1.25";
 		c["rt_robed"] <- true;
@@ -140,7 +144,7 @@ local things = function(){
 		local got = "";
 		if( p.isDead()){
 			if( !(int( w.cure) & 1)) continue;
-			p.removeCondition( "K000"); p.HP = Math.max( 1, int( p.MAXHP * 0.35));
+			p.removeCondition( "K000"); p.HP = Math.max( 1, int( p.MAXHP * w.wake));
 			got = "BACK ON THEIR FEET ";
 		}
 		foreach( q in ["hp", "mp", "tp"]){

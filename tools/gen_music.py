@@ -289,6 +289,8 @@ WINDS = {
                       enbai=-1.5, vib=.006, vrate=4.2, att=.05, glide=.08, gain=.30),
     "horagai": dict(saw=True, form=((380, 1.0), (950, .6), (1900, .25)), breath=.09, nb=(1.0, 4.0), scoop=-3.0,
                     enbai=0.0, vib=.004, vrate=3.0, att=.25, glide=.15, gain=.40, fall=-4.0),
+    "whistle": dict(h=(1, .05, .015), breath=.05, nb=(1.0, 3.0), scoop=-1.4, enbai=0.0, vib=.012,
+                    vrate=5.8, att=.03, glide=.05, gain=.36),
 }
 
 _TAB = {}
@@ -3151,6 +3153,137 @@ def write_dance_charts(charts):
                 print("dance chart %s: %d arrows -> %s" % (ch["mode"], len(v), path))
 
 
+# ------------------------------------------------------------------------------------------- Sayo's kitchen
+# (user: "cooking mama needs its own cooking mama inspired music": the feel, not the notes: an original tune)
+def marimba(m, dur, rng, vel=1.0, **kw):
+    """Wooden bars: a round knock with the fourth-harmonic ping of a mokkin."""
+    def make():
+        t = tvec(0.7)
+        f = hz(m)
+        x = np.sin(2 * np.pi * f * t) * np.exp(-t * 6.5) + 0.32 * np.sin(2 * np.pi * 3.94 * f * t) * np.exp(-t * 22)
+        x += 0.1 * np.sin(2 * np.pi * 9.2 * f * t) * np.exp(-t * 45)
+        x += 0.35 * norm(bandpass(noise(len(t), rng), 900, 4000)) * np.exp(-t / 0.004)
+        return x * (1 - np.exp(-t / 0.0012)) * env(len(t), 0.0, 0.08) * 0.5
+    return cached(("marimba", m), rng, make)
+
+
+def boing(rng, m=50, up=9, dur=0.55):
+    """The jaw harp's byoing: a note that bends up while it wobbles."""
+    t = tvec(dur)
+    f = hz(m) * 2 ** ((up * (t / dur) ** 0.7 + 1.6 * np.sin(2 * np.pi * 15 * t) * np.exp(-t * 3)) / 12.0)
+    ph = phase(f)
+    x = sum(np.sin(k * ph) / k for k in range(1, 7))
+    return x * np.exp(-t * 4) * (1 - np.exp(-t / 0.002)) * env(len(t), 0.0, 0.06) * 0.28
+
+
+def wah(rng, m, dur=0.42, fall=1.5):
+    """A sad hichiriki's wah: the slip of the knife, in music."""
+    t = tvec(dur)
+    ph = phase(hz(m) * 2 ** (-fall * (t / dur) ** 2 / 12.0) * (1 + 0.012 * np.sin(2 * np.pi * 6.5 * t)))
+    x = sum(np.sin(k * ph) / k * np.exp(-0.5 * ((k * hz(m) - 500 - 900 * np.sin(np.pi * dur * 0.5)) / 900) ** 2)
+            for k in range(1, 9))
+    return x * env(len(t), 0.04, 0.12) * 0.42
+
+
+def handclap(rng):
+    def make():
+        t = tvec(0.16)
+        e = sum(np.where(t >= d, np.exp(-(t - d) / 0.006), 0) for d in (0.0, 0.011, 0.021)) + 0.5 * np.exp(-t / 0.035)
+        return norm(bandpass(noise(len(t), rng), 900, 3200)) * e * 0.28
+    return cached(("handclap",), rng, make, takes=4)
+
+
+KITCHEN_A = "3:.5 r:.5 3:.5 2:.5 3:1 5:1 | 4:.5 3:.5 2:.5 r:.5 3:2 | 4:.5 r:.5 4:.5 3:.5 4:1 5:1 | " \
+            "6:.5 5:.5 4:.5 r:.5 3:2 | 3:.5 r:.5 3:.5 2:.5 3:1 5:1 | 7:.5 6:.5 5:.5 r:.5 4:2 | " \
+            "1:.5 1#:.5 2:.5 r:.5 3:.5 4:.5 1:1 | 0:1 r:.5 5:.5 5:1 r:1"
+KITCHEN_A2 = "3:.5 3:.5 r:.5 2:.5 3:.5 4:.5 5:1 | 4:.5 5:.5 4:.5 2:.5 3:1.5 r:.5 | 4:.5 4:.5 r:.5 3:.5 4:.5 5:.5 7:1 | " \
+             "6:.5 7:.5 6:.5 4:.5 3:1.5 r:.5 | 3:.5 3:.5 r:.5 2:.5 3:.5 4:.5 5:1 | 7:.5 8:.5 7:.5 5:.5 4:1.5 r:.5 | " \
+             "1:.5 1#:.5 2:.5 r:.5 6:.5 5:.5 4:1 | 5:1 r:.5 3:.5 5:1 r:1"
+KITCHEN_HA = [62, 62, 67, 69, 62, 59, 69, 62]
+KITCHEN_CALL = "4:.5 4:.5 r:.5 4:.5 5:.5 4:.5 3:1 | r:4 | 3:.5 3:.5 r:.5 3:.5 4:.5 3:.5 1:1 | r:4 | " \
+               "4:.5 4:.5 r:.5 4:.5 5:.5 4:.5 3:1 | r:4 | 1:.5 2:.5 1:.5 2:.5 4:1 6:1 | 3:.5 r:.5 3:.5 r:.5 6:1 r:1"
+KITCHEN_ANSWER = "r:4 | r:.5 7:.5 7:.5 5:.5 7:1 r:1 | r:4 | r:.5 5:.5 5:.5 3:.5 5:1 r:1 | " \
+                 "r:4 | r:.5 7:.5 8:.5 7:.5 5:1 r:1 | 1:.5 2:.5 1:.5 2:.5 4:1 6:1 | r:4"
+KITCHEN_HB = [67, 62, 69, 62, 67, 59, 64, 69]
+KITCHEN_SNEAK = "-1:.5 r:.5 0:.5 r:.5 2:.5 r:.5 0:.5 r:.5 | -1:.5 r:.5 0:.5 r:.5 1:.5 1#:.5 2:.5 r:.5 | " \
+                "4:.5 r:.5 3:.5 r:.5 4:.5 r:.5 5:.5 r:.5 | 4:.5 3:.5 r:.5 3:.5 4:.5 r:1.5 | " \
+                "1:.5 r:.5 2:.5 r:.5 4:.5 r:.5 2:.5 r:.5 | 1:.5 r:.5 2:.5 r:.5 4:.5 r:.5 6:.5 r:.5 | " \
+                "3:.5 3:.5 4:.5 4:.5 6:.5 6:.5 7:.5 7:.5 | 8:1 r:3"
+KITCHEN_HC = [59, 59, 67, 67, 64, 64, 69, 69]
+KITCHEN_CHOPS = [(0, 1), (.25, .5), (.5, .8), (1, 1), (1.5, .7), (2, 1), (2.25, .5), (2.5, .8), (2.75, .5), (3, 1)]
+
+
+def t_kitchen(rush):
+    """Sayo's kitchen (D, 138 BPM; the Hard dishes in E at 162 with the shime running): a wooden-bar tune over a
+    plucked oom-pah, a whistling cook, a gruff shamisen the whistle talks back to, a tiptoe with chopping knives."""
+    def make(rng):
+        tr = Track(42, 162 if rush else 138, rng=rng, send=0.1, intro=2)
+        up = 2 if rush else 0
+        sc, root = RYO, 62 + up
+        tr.root = root
+
+        def mel(s, bars=8):
+            return [(t + (0.09 if abs(t % 1 - 0.5) < 1e-6 else 0), ln, d, a, o) for t, ln, d, a, o in M(s, bars)]
+
+        def band(b, r, level, stop=False):
+            c = [n + up for n in TRIADS[r]]
+            low = c[0] - 24 if c[0] - 24 >= 38 else c[0] - 12
+            for beat, m in ((0, low), (2, low + (7 if low + 7 < 52 else -5))):
+                if not stop or beat == 0:
+                    tr.add(bass_koto(m, 0.45, rng), tr.at(b, beat), 0.0, 0.72, 0.04, 0.003, "bass")
+            for beat in (1, 3):
+                if not stop:
+                    for k, m in enumerate(c):
+                        tr.add(koto(m, 0.28, rng, vel=0.8), tr.at(b, beat) + 0.006 * k, 0.35, 0.42, 0.08, 0.002, "pah")
+                    if level >= 1:
+                        tr.add(handclap(rng), tr.at(b, beat), -0.2, 0.85, 0.12, 0.003, "clap")
+            pat = [(0, "kakko", .7), (1.09 + .5, "kakko", .4), (2, "kakko", .6), (3.59, "kakko", .5)]
+            if level >= 2:
+                pat += [(0, "shime", .6), (2.59, "shime", .45), (3, "shime", .6), (1, "atarigane", .4), (3, "atarigane", .4)]
+            if rush and not stop:
+                pat += [(k * .5 + (.09 if k % 2 else 0), "shime", .5 if k % 2 == 0 else .3) for k in range(8)]
+            taiko_bar(tr, b, pat, gain=0.8)
+
+        # the intro: three knocks on the board, a boing, off we go
+        for beat in (0, 1, 1.59, 2):
+            tr.add(drum("hyoshigi", rng), tr.at(0, beat), 0.1, 0.8, 0.15, 0, "chop")
+        tr.add(boing(rng, 50 + up), tr.at(0, 3), -0.1, 0.9, 0.12, 0, "gag")
+        play(tr, M("-2:.5 0:.5 1:.5 2:.5 3:.5 r:.5 3:.5 r:.5", 1), marimba, 1, sc, root + 12, gain=0.8)
+        taiko_bar(tr, 1, [(0, "shime", .5), (1, "shime", .6), (2, "shime", .8), (3, "odaiko", .5)], gain=0.7)
+
+        for k in range(8):
+            band(2 + k, KITCHEN_HA[k], 0)
+            band(10 + k, KITCHEN_HA[k], 1)
+            band(18 + k, KITCHEN_HB[k], 1, stop=k == 7)
+            band(26 + k, KITCHEN_HC[k], 0, stop=k in (1, 3, 5, 7))
+            band(34 + k, KITCHEN_HA[k], 2)
+        A, A2 = mel(KITCHEN_A), mel(KITCHEN_A2)
+        play(tr, A, marimba, 2, sc, root + 12, pan=-0.1, gain=1.0)
+        blow(tr, A2, "whistle", 10, sc, root + 12, pan=0.15, gain=0.75)
+        play(tr, A, marimba, 10, sc, root, pan=-0.3, gain=0.5, tag="ctr")
+        play(tr, mel(KITCHEN_CALL), shamisen, 18, sc, root, pan=-0.3, gain=1.15)
+        play(tr, mel(KITCHEN_CALL), marimba, 18, sc, root, pan=-0.2, gain=0.5, tag="ctr")
+        blow(tr, mel(KITCHEN_ANSWER), "whistle", 18, sc, root + 12, pan=0.35, gain=0.8)
+        for beat, m in ((2.0, 69), (2.7, 68), (3.4, 66)):                       # (the last bar's little disaster)
+            tr.add(wah(rng, m + up, 0.4, 1.5 if beat < 3 else 4), tr.at(25, beat), 0.1, 0.75, 0.12, 0, "gag")
+        play(tr, mel(KITCHEN_SNEAK), marimba, 26, sc, root, pan=0.0, gain=0.9)
+        play(tr, mel(KITCHEN_SNEAK), musicbox, 26, sc, root + 12, pan=0.35, gain=0.35, tag="ctr")
+        for k in (1, 3, 5):
+            for beat, g in KITCHEN_CHOPS:
+                tr.add(drum("hyoshigi", rng), tr.at(26 + k, beat), -0.25 + 0.15 * beat, 0.6 * g, 0.08, 0.002, "chop")
+            tr.add(boing(rng, 47 + 2 * k + up, 7 + k), tr.at(26 + k, 3.4), 0.2, 0.7, 0.1, 0, "gag")
+        for k in range(12):                                                     # the roll back into the tune
+            tr.add(drum("shime", rng), tr.at(33, 1 + k * 0.25), 0.0, 0.2 + 0.04 * k, 0.1, 0, "taiko")
+        tr.add(drum("chappa", rng), tr.at(34), 0.0, 0.8, 0.2, 0, "taiko")
+        play(tr, A2, marimba, 34, sc, root + 12, pan=-0.15, gain=0.95)
+        blow(tr, A, "shinobue", 34, sc, root + 12, pan=0.25, gain=0.55)
+        play(tr, A, shamisen, 34, sc, root, pan=-0.35, gain=0.5, tag="ctr")
+        tr.add(boing(rng, 50 + up), tr.at(41, 3), 0.0, 0.8, 0.12, 0, "gag")
+        reverb(tr, rt60=0.9, wet=0.8)
+        return tr
+    return make
+
+
 TRACKS = {
     "town": ("MU101", "Village Lanterns", t_town, "loop", -15.0),
     "road": ("MU102", "The Long Road", t_road, "loop", -15.0),
@@ -3180,6 +3313,8 @@ TRACKS = {
     "kabuki2": ("MU129", "The Empress of Nothing - Act II", t_kabuki_act(2), "once", -12.5),
     "kabuki3": ("MU130", "The Empress of Nothing - Act III", t_kabuki_act(3), "once", -12.5),
     "kabuki4": ("MU131", "The Empress of Nothing - Act IV", t_kabuki_act(4), "once", -12.5),
+    "kitchen": ("MU132", "Mind the Leek!", t_kitchen(False), "loop", -14.5),
+    "kitchen_hard": ("MU133", "Mind the Leek! (Everything Is on Fire)", t_kitchen(True), "loop", -13.5),
 }
 CUES = {
     "victory": ("MU112", "Victory", c_victory_intro, c_victory_body, "MU021", -12.5, -19.0),

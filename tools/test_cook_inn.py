@@ -14,7 +14,7 @@ local f = ::Rokugan.cookAt.bindenv( ::Rokugan);
 open(os.path.join(tmp, name + "_end.sk"), "w", newline="\n").write("""foreach( id in ::Rokugan.COOK.%s.item) printf( "[RT] INN got %%S %%d\\n", id, ::rpgstat.countItems( id, false));
 printf( "[RT] INN zeni %%d robe %%d G1231 %%S\\n", int( ::rpgstat.money), ::rpgstat.countItems( "A219", false), "" .. ::rpgvar["G1231"]);""" % which)
 key = [k for k, e in json.load(open(C.P("map.json"), encoding="utf8"))[m]["event"].items() if e["name"] == "*custom-cook"][0]
-bx, bz = playbot.block(m, pos[0], pos[2] - 2)
+bx, bz = playbot.block(m, pos[0], pos[2] - 2) if m in playbot.gm.ROOM_DIMS or m in playbot.gm.ROOM_OFS or m != "M424" else (pos[0], pos[2] - 2)      # (M424 is out of doors: the built map's own blocks)
 kept, late = playbot.launch(name, m, bx, bz, ["evalf tmp/bot/%s.sk" % name, "wait 800", "shot before", "talkto %d %d" % (pos[0], pos[2]), "until G499 %d" % int((float(opt("--secs", "110")) - 25) * 1000), "wait 1500", "shot after", "evalf tmp/bot/%s_end.sk" % name, "wait 400"], lead=lead, lv="20", choice="0", secs=float(opt("--secs", "110")), quiet=True,
                             extra=["mini " + opt("--plan", "win")])
 for ln in open(os.path.join(HERE, "..", "_art", "preview", "bot", name, "log.txt"), errors="replace").read().splitlines():

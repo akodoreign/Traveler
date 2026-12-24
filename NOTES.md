@@ -5912,3 +5912,4 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - Robe: `tools/build_herbalist.py` (cut from the shared body). A new outfit must also stand in `resource/native_gear/gear.json` ("items": "A219": "body"), else the wearer stays in the old clothes.
 - Concoct: `RokuganConcoct.sk`. With A219 on, Sayo's School list opens with it: two things from the bag, one brew; it is a copy of one of her Remedies (`rt_recipe` spends both), what the first effect can't carry comes in onPostCommand. Her food and medicine heal a quarter more in battle.
 - Tests: `tools/test_cooking.py`, `tools/test_cook_inn.py M967 --dish 2`, `tools/test_concoct.py [ui]`.
+- Tune: "Mind the Leek!" (MU132; MU133 faster, for the Hard dishes): `tools/gen_music.py kitchen kitchen_hard`. An own melody; user: "cooking mama needs its own cooking mama inspired music". It stops short when a dish is ruined; the inn's music comes back at the end.
