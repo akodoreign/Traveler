@@ -5901,3 +5901,14 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 ## Voices: the full Step-Audio-EditX (2026-12-23)
 - User: "wanted to use the full model", "going to redo the lines in full model anyway". Measured on 61 lines: likeness to the chart voice 0.87 (VoxCPM2 as in version 180: 0.77), pitch as steady, every word right.
 - `tools/voice_recorder/step_big.py jobs.json OUT` (language model first, vocoder second, so the card never fills), `step_clone.py`, `step_edit.py`, `step_run.sh`, `hear.py` (words), `step_finish.py` (Ogg). Emotional lines copy the character's emotional sample. The two ringside commentators had been read by the narrator; fixed in cast.json.
+
+## The trial's shouts and signs (2026-12-23)
+- `RokuganTrial.sk`: "Look at this!" when the player shows an own exhibit; OBJECTION! only against the Inquisition's exhibits; the judge's OVERRULED! seal for wrong evidence. Voices play in the court and the ring although `-rtfast` mutes the rest. The pavilion's front is folded away in a model of its own (`court_judges_pavilion_open`): a packed file always wins over a loose one of the same name, so a changed model needs a new name.
+
+## Sayo's kitchen, the Herbalist's Robe and Concoct (2026-12-23)
+- User: "cooking mama inspired", "harder inns later", "she gets appropriate healing / restore / etc as difficulty goes up and combos means she gets more of them", "an herbalist outfit for winning last one on hard", "let her do combo's of items like cassie off of ocotpath travler 2 with the outfit".
+- Game: `RokuganCooking.sk` (`::Rokugan.COOK`: docks M967, flowers M424, lion M975, oracle M979; steps chop, fire, stir, pound with the moon rabbit, grill, pour). Three dishes an inn, the third on Hard. 1-5 portions by the longest combo. Models `tools/build_cooking3d.py` (needs `_art/sources`), moves `tools/blender/cook_moves.py` -> `resource/native_chara/mini2.mot`.
+- Data: `python -X utf8 -E tools/cooking_data.py` writes the dishes I587-I598, the robe A219, the four cooks' events (only for a party with Sayo) and every item's `rt_mix`. Run it again after changing an item's healing.
+- Robe: `tools/build_herbalist.py` (cut from the shared body). A new outfit must also stand in `resource/native_gear/gear.json` ("items": "A219": "body"), else the wearer stays in the old clothes.
+- Concoct: `RokuganConcoct.sk`. With A219 on, Sayo's School list opens with it: two things from the bag, one brew; it is a copy of one of her Remedies (`rt_recipe` spends both), what the first effect can't carry comes in onPostCommand. Her food and medicine heal a quarter more in battle.
+- Tests: `tools/test_cooking.py`, `tools/test_cook_inn.py M967 --dish 2`, `tools/test_concoct.py [ui]`.
