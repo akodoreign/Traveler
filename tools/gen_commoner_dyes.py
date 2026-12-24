@@ -199,6 +199,16 @@ RUNTIME = r"""
 	::Rokugan.dyeKey = null;
 	return r;
 };
+//	Battle foes: everyone of a band picks for themself (user 2026-12-24: the models were all one beige).
+::Rokugan.dyeFoes <- 0;
+::Rokugan._rt_create_dye_foe <- ::Rokugan.createNativeFoe;
+::Rokugan.createNativeFoe <- function( data){
+	::Rokugan.dyeFoes = (::Rokugan.dyeFoes + 1) % 97;
+	::Rokugan.dyeKey = "" .. data["mdlid"] .. "abcdefgh".slice( ::Rokugan.dyeFoes % 8, ::Rokugan.dyeFoes % 8 + 1);
+	local r = ::Rokugan._rt_create_dye_foe( data);
+	::Rokugan.dyeKey = null;
+	return r;
+};
 """
 
 
