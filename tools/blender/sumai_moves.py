@@ -483,6 +483,322 @@ def salt(t):
     return f
 
 
+# --- the mawashi moves (user 2026-12-23: "earn better ones with different wrestling moves") --------------------------------
+def swing(t):
+    """The giant swing: leaning back against the weight of somebody held by the ankles, small quick steps round and round."""
+    f = base(sink=.13, lean=-17.)
+    b = TAU * 2 * t
+    f["arms"] = {"N": (.86, -.10, .12), "F": (.86, -.10, .12)}
+    f["head"] = 12.
+    f["root"][1] += .018 * math.sin(b * 2)
+    f["root"][0] = -.05
+    for s, sg in (("N", 1), ("F", -1)):
+        f["feet"][s] = (.04 - sg * .07 * math.cos(b), .07 * max(0., sg * math.sin(b)), sg * .20, sg * 24, 0)
+    return f
+
+
+def swung(t):
+    """The one on the other end: stretched out flat, arms streaming."""
+    f = limp(0., 0.)
+    b = TAU * t
+    f["feet"] = {"N": (.02, .02, .06, 6, 40), "F": (.02, .02, -.06, -6, 40)}
+    f["arms"] = {"N": (-.12 + .10 * math.sin(b * 2), .95, .42), "F": (-.12 + .10 * math.sin(b * 2 + 1.3), .95, .42)}
+    f["head"] = -12. + 5. * math.sin(b)
+    return turned(f, 82. + 4. * math.sin(b), 7. * math.sin(b), 58. + 2. * math.sin(b))
+
+
+def hug(t):
+    """The long pause: both arms round, off the ground, and nobody says anything for quite a while."""
+    f = base(sink=.05, lean=-13.)
+    b = math.sin(TAU * t)
+    f["arms"] = {"N": (.52, .10 + .03 * b, -.12), "F": (.52, -.04 + .03 * b, -.12)}
+    f["head"] = 8.
+    f["head_yaw"] = 26.
+    f["root"][1] += .012 * b
+    f["twist"] = 5. * b
+    f["poles"] = {"N": (1, .1, .55), "F": (1, .1, -.55)}
+    return f
+
+
+def hugged(t):
+    """At first the legs still go."""
+    k = 1. - ease(t, .45, .85)
+    f = limp(k, t * 2)
+    f["arms"] = {"N": mix((.10, -.85, .20), (.10 + .3 * math.sin(TAU * 4 * t), .55, .80), k), "F": mix((.10, -.85, .20), (.10 - .3 * math.sin(TAU * 4 * t), .55, .80), k)}
+    f["head"] = 46. * (1 - k)
+    return turned(f, -4., 0., HIP + 13.)
+
+
+def dropkick(t):
+    """Two steps, and both feet arrive before she does."""
+    run, up, kick, down = pulse(t, 0, .06, .22, .32), ease(t, .26, .46), pulse(t, .36, .48, .60, .72), ease(t, .60, .82)
+    f = base(sink=.06, lean=12. * run)
+    for s, sg in (("N", 1), ("F", -1)):
+        k = max(0., math.sin(TAU * 3 * t) * sg) * run
+        f["feet"][s] = (.10 * k + .02, .30 * k + .30 * up * (1 - kick) * (1 - down), sg * (.20 - .13 * up), sg * 10, 20 * up)
+    f["arms"] = {"N": mix(KNEES["N"], (-.10, .60, .80), up), "F": mix(KNEES["F"], (-.10, .60, .80), up)}
+    if up <= 0.:
+        return f
+    h = float(c.pose_frames(f)["pelvis"][0][1])
+    high = h + 46. * math.sin(math.pi * min(1., (t - .26) / .56)) * (1 - down) - (h - 10.8) * down
+    return turned(f, 88. * up, 0., high, 1. if down >= 1. else None, 30. * up)
+
+
+def slaps(t):
+    """A hundred hands. Somebody is counting."""
+    f = base(sink=.15, lean=17.)
+    b = TAU * 3 * t
+    n, m = .5 + .5 * math.sin(b), .5 - .5 * math.sin(b)
+    f["arms"] = {"N": mix((.26, -.10, .34), (.96, .24, .04), n), "F": mix((.26, -.10, .34), (.96, .24, .04), m)}
+    f["twist"] = -15. * math.sin(b)
+    f["head"] = -8.
+    f["root"][0] = .04 + .02 * math.sin(b * 2)
+    for s, sg in (("N", 1), ("F", -1)):
+        f["feet"][s] = (.06 * sg, .035 * max(0., sg * math.sin(b)), sg * .22, sg * 24, 0)
+    return f
+
+
+def slapped(t):
+    f = base(sink=.08, lean=-12.)
+    b = TAU * 3 * t
+    f["head_yaw"] = 26. * math.sin(b)
+    f["twist"] = 12. * math.sin(b)
+    f["lean"] += 4. * math.sin(b * 2)
+    f["arms"] = {"N": (.18 + .16 * math.sin(b), -.40, .62), "F": (.18 - .16 * math.sin(b), -.40, .62)}
+    return f
+
+
+def poke(t):
+    """Then one finger, quite gently."""
+    f = base(sink=.03, lean=2.)
+    back, out, home = pulse(t, .05, .26, .40, .52), ease(t, .40, .56), ease(t, .82, 1.)
+    f["arms"]["F"] = (.10, -.55, -.30)
+    f["arms"]["N"] = mix(mix((.30, -.45, .30), (.22, .20, .30), back), (.93, .30, .02), out)
+    f["lean"] += -7. * back + 9. * out * (1 - home)
+    f["twist"] = 12. * back - 12. * out
+    return f
+
+
+def timber(t):
+    """Swaying like a tree that has been told, and over backwards in one piece."""
+    f = base(sink=0., lean=0.)
+    sway = pulse(t, 0, .10, .30, .40)
+    f["feet"] = {"N": (.0, 0., .12, 14, 0), "F": (.0, 0., -.12, -14, 0)}
+    f["arms"] = {"N": (.10, -.86, .22), "F": (.10, -.86, .22)}
+    f["head"] = 0.
+    a = max(0., (t - .34) / .40)
+    fall = min(1., a) ** 2.3
+    b = max(0., t - .74)
+    bounce = 7. * math.sin(math.pi * min(1., b / .12)) if b > 0 else 0.
+    tilt = 6. * math.sin(TAU * 1.5 * t / .36) * sway
+    h = float(c.pose_frames(f)["pelvis"][0][1])
+    rad = math.radians(FLAT * fall)
+    return turned(f, FLAT * fall + tilt, 0., 10.8 + (h - 10.8) * math.cos(rad) + bounce, 1. if fall >= 1. and bounce < .1 else None, -h * .92 * math.sin(rad))
+
+
+def bomb(t):
+    """The closed book: from overhead straight down to the seat, taking the other one along."""
+    f = lift(1.)
+    w, sit = ease(t, .12, .44), ease(t, .20, .46)
+    f["root"][1] -= .80 * sit - .05 * pulse(t, .46, .54, .56, .68)
+    f["lean"] += 16. * sit
+    arms(f, {"N": (.62, -.30, .10), "F": (.62, -.30, .10)}, w)
+    f["feet"] = {"N": (.05 + .86 * sit, .04 * sit, .24 + .10 * sit, 22, 24 * sit), "F": (.05 + .86 * sit, .04 * sit, -.24 - .10 * sit, -22, 24 * sit)}
+    f["head"] = f["head"] * (1 - sit) - 10. * sit
+    return f
+
+
+def bombed(t):
+    """Folded shut on the shoulder blades, feet by the ears, and then, slowly, open again."""
+    fall, open_ = ease(t, .10, .42) ** 1.4, ease(t, .66, .94)
+    f = limp(1. - ease(t, .2, .42), t)
+    shut = ease(t, .30, .46) * (1 - open_)
+    f["feet"] = {k: mix(v[:3], (.62, .52, .16 if k == "N" else -.16), shut) + v[3:] for k, v in f["feet"].items()}
+    f["arms"] = {k: mix(v, (.05, -.10, .95), ease(t, .3, .45)) for k, v in f["arms"].items()}
+    low = 10.8 + 17. * shut
+    return turned(f, FLAT + 38. * shut, 0., ALOFT + (low - ALOFT) * fall, 1. if fall >= 1. else None, 40. * fall)
+
+
+def sweep(t):
+    """The footnote: down on one hand, and a leg that comes all the way round."""
+    f = base(sink=.36, lean=30.)
+    down, spin, end = ease(t, 0., .20), ease(t, .14, .66), ease(t, .74, 1.)
+    w = down * (1 - end)
+    f["root"][1] = -.17 - .25 * w
+    f["lean"] = 10. + 26. * w
+    f["head"] = -8. - 16. * w
+    f["arms"] = {"N": mix(KNEES["N"], (.30, -.95, .30), w), "F": mix(KNEES["F"], (-.20, .30, .80), w)}
+    f["feet"] = {"N": (.04 + .02 * w, 0., .24 - .10 * w, 32, 0), "F": (.04 + .62 * w, .03 * w, -.24 - .10 * w, -20, 10 * w)}
+    F = c.pose_frames(f)
+    T = c.ry(360. * spin)
+    return {n: tuple(T @ np.asarray(a) for a in p) if p else None for n, p in F.items()}
+
+
+def swept(t):
+    """Both feet leave at once. The rest hangs there for a moment, reading the bottom of the page."""
+    up, hang, down = ease(t, .0, .24), pulse(t, .16, .30, .46, .60), ease(t, .48, .70)
+    f = limp(1. - down, t * 1.6)
+    f["arms"] = {k: mix(v, (.05, .35, .95), hang) for k, v in f["arms"].items()}
+    b = max(0., t - .70)
+    bounce = 8. * math.sin(math.pi * min(1., b / .14)) if b > 0 else 0.
+    return turned(f, FLAT * up + 6. * hang, 0., HIP + 17. * up - (HIP + 17. - 10.8) * down ** 1.7 + bounce, 1. if down >= 1. and bounce < .1 else None)
+
+
+def splash(t):
+    """The falling archive: a bounce, arms out like a crane, and everything arrives at once, face down."""
+    dip, air, land = pulse(t, 0., .14, .18, .28), ease(t, .20, .36), ease(t, .70, .80)
+    f = base(sink=.05, lean=4.)
+    f["root"][1] -= .26 * dip
+    f["lean"] += 24. * dip
+    spread = {"N": (.02, .20, 1.), "F": (.02, .20, 1.)}
+    arms(f, {"N": (-.45, -.40, .40), "F": (-.45, -.40, .40)}, dip)
+    arms(f, spread, air * (1 - land))
+    arms(f, {"N": (.10, .55, .80), "F": (.10, .55, .80)}, land)
+    f["feet"] = {"N": (.02 - .20 * air * (1 - land), .10 * air * (1 - land), .16, 14, 40 * air), "F": (.02 - .20 * air * (1 - land), .10 * air * (1 - land), -.16, -14, 40 * air)}
+    f["head"] = -8. - 26. * air
+    if air <= 0.:
+        return f
+    h = float(c.pose_frames(f)["pelvis"][0][1])
+    b = max(0., t - .80)
+    bounce = 9. * math.sin(math.pi * min(1., b / .12)) if b > 0 else 0.
+    return turned(f, -82. * ease(t, .24, .62), 0., h + 14. * air * (1 - land) - (h - 13.) * land + bounce, None)
+
+
+def pounce(t):
+    """Across the whole field in one jump, both hands out for the belt (the Void strike)."""
+    dip, air, grab = pulse(t, 0., .16, .20, .32), pulse(t, .22, .38, .74, .92), ease(t, .60, .90)
+    f = base(sink=.08, lean=10.)
+    f["root"][1] -= .26 * dip
+    f["lean"] += 26. * dip + 34. * air
+    f["head"] = -.8 * f["lean"]
+    arms(f, {"N": (-.50, -.50, .35), "F": (-.50, -.50, .35)}, dip)
+    arms(f, {"N": (.55, .72, .34), "F": (.55, .72, .34)}, air)
+    arms(f, GRIP, grab)
+    f["feet"] = {"N": (.05 - .42 * air, .36 * air, .16, 14, 30 * air), "F": (.05 - .16 * air, .52 * air, -.16, -14, 30 * air)}
+    return f
+
+
+# --- one more pass over everything (user 2026-12-23: "smooth out some of the animations") ---------------------------------
+def tall(sink=.02, lean=-3.):
+    f = base(sink=sink, lean=lean)
+    f["arms"] = {"N": (.20, -.62, .34), "F": (.20, -.62, .34)}
+    return f
+
+
+def ear(t):
+    """A hand behind the ear, leaned right out to one side of the hall. Nothing? Then the other side."""
+    f = tall()
+    one, two = pulse(t, .02, .16, .42, .52), pulse(t, .50, .64, .92, 1.)
+    for s, w, sg in (("N", one, 1), ("F", two, -1)):
+        f["arms"][s] = mix(f["arms"][s], (.06, .60, .30), w)
+        f["arms"]["F" if s == "N" else "N"] = mix(f["arms"]["F" if s == "N" else "N"], (-.10, -.20, .78), w)
+        f["twist"] += sg * 34. * w
+        f["head_yaw"] = f.get("head_yaw", 0.) + sg * 30. * w
+        f["root"][2] += sg * .10 * w
+        f["root"][1] -= .07 * w
+        f["lean"] += 13. * w * (1. + .25 * math.sin(TAU * 5 * t))
+    return f
+
+
+def wave(t):
+    """The open hand goes past the face, and past it again: far too quick to read."""
+    f = tall(lean=2.)
+    on = pulse(t, .02, .14, .84, 1.)
+    side = math.sin(TAU * 2.5 * (t - .14))
+    f["arms"]["N"] = mix(f["arms"]["N"], (.50, .62, .02 - .34 * side), on)
+    f["arms"]["F"] = mix(f["arms"]["F"], (.12, -.50, .44), on)
+    f["lean"] += 9. * on
+    f["head"] += 4. * on * side
+    f["head_yaw"] = -10. * on * side
+    f["twist"] = 8. * on * side
+    return f
+
+
+def brow(t):
+    """Nothing moves but the chin, and that slowly. The hall is being looked at."""
+    f = tall(lean=-7.)
+    on = pulse(t, .02, .16, .88, 1.)
+    f["arms"] = {s: mix(f["arms"][s], (-.02, -.44, .46), on) for s in ("N", "F")}
+    turn = -1. + 2. * ease(t, .22, .72)
+    f["head_yaw"] = 34. * turn * on
+    f["twist"] = 12. * turn * on
+    f["head"] = -13. * on - 6. * pulse(t, .70, .76, .84, .90)
+    return f
+
+
+def wide(t):
+    """Both arms out as far as they go. More. The whole library."""
+    f = tall()
+    gather, out = pulse(t, 0., .14, .18, .30), pulse(t, .18, .38, .88, 1.)
+    f["arms"] = {s: mix(mix(f["arms"][s], (.40, .02, -.14), gather), (-.22, .50, .84), out) for s in ("N", "F")}
+    f["lean"] += 14. * gather - 13. * out
+    f["head"] = -16. * out + 10. * gather
+    f["root"][1] += -.10 * gather + .03 * out + .012 * math.sin(TAU * 6 * t) * out
+    f["twist"] = 14. * math.sin(TAU * t) * out
+    return f
+
+
+def windup(t):
+    """The most looked-forward-to elbow in the empire: the sleeve that isn't there is pulled off and thrown to the crowd, the
+    arms cross and open once over the one on the floor, and one knee comes up."""
+    f = tall()
+    pull, throw = pulse(t, .02, .12, .22, .30), pulse(t, .26, .34, .42, .50)
+    cross, swing = pulse(t, .46, .56, .62, .70), pulse(t, .62, .72, .80, .92)
+    up = pulse(t, .74, .86, .96, 1.04)
+    f["arms"]["F"] = mix(mix(f["arms"]["F"], (.46, .06, -.16), pull), (.30, .80, .50), throw)
+    f["arms"]["N"] = mix(f["arms"]["N"], (.52, .10, .20), pull)
+    f["arms"] = {s: mix(mix(f["arms"][s], (.56, .10, -.30), cross), (-.10, .34, .82), swing) for s in ("N", "F")}
+    f["arms"]["N"] = mix(f["arms"]["N"], (.10, .86, .22), up)
+    f["twist"] = -20. * throw + 16. * cross - 16. * swing
+    f["head"] += 16. * max(cross, swing)
+    f["lean"] += 10. * cross - 6. * up
+    f["feet"]["N"] = mix(f["feet"]["N"], (.22, .34, .16, 10, -20), up)
+    f["root"][1] += .03 * up - .05 * cross
+    return f
+
+
+CRISP = {"clap", "count", "slapped"}                                      # (their snap is the point)
+
+
+def lagged(fn, t, loop, late):
+    """The head, the arms and the turn of the shoulders follow the hips a little late, as a body's do."""
+    f = fn(t)
+    if "root" not in f:
+        return f
+    g = fn((t - late) % 1. if loop else max(0., t - late))
+    if "root" not in g:
+        return f
+    f["arms"] = {s: mix(f["arms"][s], g["arms"][s], .7) for s in ("N", "F")}
+    for k in ("head", "head_yaw", "twist"):
+        if k in f or k in g:
+            f[k] = f.get(k, 0.) * .4 + g.get(k, 0.) * .6
+    return f
+
+
+def soft(name, fn, t, count, loop):
+    """One frame, averaged over its neighbours: no joint starts or stops dead."""
+    late = 0. if name in ("clinch", "headlock", "headlocked", "hoist") else 1.2 / count
+    taps = ((0., 1.),) if name in CRISP else ((-1.1, .16), (-.55, .22), (0., .24), (.55, .22), (1.1, .16))
+    got = []
+    for o, w in taps:
+        u = t + o / count
+        u = u % 1. if loop else min(1., max(0., u))
+        p = lagged(fn, u, loop, late)
+        got.append((c.pose_frames(p) if "root" in p else p, w))
+    out = {}
+    for n in got[0][0]:
+        if not all(p[n] for p, _ in got):
+            out[n] = got[len(got) // 2][0][n]
+            continue
+        a, x, y, z = (sum(np.asarray(p[n][k], float) * w for p, w in got) for k in range(4))
+        x = x / np.linalg.norm(x)
+        y = y - x * float(y @ x)
+        y = y / np.linalg.norm(y)
+        q = np.cross(x, y)
+        out[n] = (a, x, y, q if float(q @ z) > 0 else -q)
+    return out
+
+
 CLIPS = (("ready", 40, True, ready), ("stomp", 40, False, stomp), ("crouch", 20, True, crouch), ("charge", 10, False, charge),
          ("clinch", 24, True, clinch), ("shove", 14, False, shove), ("trip", 18, False, trip), ("block", 14, False, block),
          ("stagger", 24, False, stagger), ("flex", 66, False, flex), ("brag", 60, True, brag), ("lift", 26, False, lift),
@@ -491,7 +807,12 @@ CLIPS = (("ready", 40, True, ready), ("stomp", 40, False, stomp), ("crouch", 20,
          ("fly", 40, False, fly), ("rise", 34, False, rise),
          ("hurl", 24, False, hurl), ("hurled", 28, False, hurled), ("suplex", 34, False, suplex), ("suplexed", 34, False, suplexed),
          ("headlock", 40, True, headlock), ("headlocked", 40, True, headlocked), ("dodge", 20, False, dodge), ("cheer", 18, True, cheer),
-         ("clap", 24, True, clap), ("point", 40, False, point), ("count", 24, False, count), ("bow", 44, False, bow), ("salt", 34, False, salt))
+         ("clap", 24, True, clap), ("point", 40, False, point), ("count", 24, False, count), ("bow", 44, False, bow), ("salt", 34, False, salt),
+         ("swing", 30, True, swing), ("swung", 30, True, swung), ("hug", 40, True, hug), ("hugged", 84, False, hugged),
+         ("dropkick", 40, False, dropkick), ("slaps", 24, True, slaps), ("slapped", 24, True, slapped), ("poke", 40, False, poke),
+         ("timber", 46, False, timber), ("bomb", 34, False, bomb), ("bombed", 50, False, bombed), ("sweep", 30, False, sweep),
+         ("swept", 40, False, swept), ("splash", 44, False, splash), ("pounce", 30, False, pounce),
+         ("ear", 48, False, ear), ("wave", 36, False, wave), ("brow", 44, False, brow), ("wide", 42, False, wide), ("windup", 66, False, windup))
 
 
 def frames(table, dump):
@@ -501,9 +822,7 @@ def frames(table, dump):
         table.append((name, at, n, loop))
         yield None
         for i in range(n):
-            pose = fn(i / count)
-            if "root" in pose:
-                pose = c.pose_frames(pose)
+            pose = soft(name, fn, i / count, count, loop)
             dump.setdefault(name, []).append({k: [round(float(v), 1) for v in p[0]] for k, p in pose.items() if p})
             yield pose
         at += n

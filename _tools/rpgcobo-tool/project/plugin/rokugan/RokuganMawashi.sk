@@ -1,0 +1,375 @@
+//	RokuganMawashi.sk : Shizue's mawashi (user 2026-12-23: "why don't we have mawashi for outfits, like give her a starter
+//	one, then have opponents through the castle to challange to earn better ones with different wrestling moves. and you
+//	can earn one if you win the tourny on hard ... opponents similar to shosuro"; "since fists end up being the best weapon
+//	later if trained lets have the given outfit for winning hard have a bunch of wrestling bare hand moves she can use in
+//	combat"; "would be great if she jumped across the screen with it on and suplexed a 3d monster" / "void crit").
+//	Words and numbers: tools/mawashi_quest.py -> resource/sumai/mawashi.json. Models: tools/build_mawashi.py.
+//	- A211 (practice) is lent to her once the first contests are over; six rivals of Shiro Akodo spot her in the courts, run
+//	  up and wrestle for A212-A217 (events with "mawashi": index); all three of the Grand Sumai on Hard give A218.
+//	- In the ring she wears one of them (its finisher, its small gift: RokuganSumai.sk).
+//	- A218 worn with bare hands: every move she has won is a School technique, her fists grow like a monk's, and her Void
+//	  critical leaps across the field and suplexes the foe's own model.
+local log( s){ printf( "[RT] %S\n", s); }
+local CHAMP = "A218", WHO = "P103";
+local DATA = { d = null };
+::Rokugan.mawashiData <- function(){
+	if( !DATA.d) DATA.d = decodeJSON( ::getResource( "/resource/sumai/mawashi.json").loadData());
+	return DATA.d;
+};
+local beltOf = function( id){ foreach( b in ::Rokugan.mawashiData().belts) if( b.id == id) return b; return null; };
+
+//	what she has won: kept with the save
+::Rokugan.mawashiState <- function(){
+	local e = ::rpgstat.etc;
+	if( !e["mawashi"]) e.mawashi <- { seen = {}, beaten = {}, hard = {}, pick = null };
+	return e.mawashi;
+};
+::Rokugan.mawashiHer <- function(){ return ::rpgstat ? ::rpgstat.playermap[WHO] : null; };
+::Rokugan.mawashiPlaying <- function(){
+	local me = ::rpgstage ? ::rpgstage["player3d"] : null, p = me ? me.rpgobj : null;
+	return !!(p && p["dataid"] == WHO);
+};
+local hasBelt = function( id){
+	local p = ::Rokugan.mawashiHer();
+	if( p) foreach( e in p.equips) if( e && e.dataid == id) return true;
+	return ::rpgstat.countItems( id, false) > 0;
+};
+::Rokugan.mawashiGive <- function( id){
+	if( hasBelt( id)) return false;
+	::rpgstat.addItemID( id, 1, 1);
+	log( "mawashi: got %S %S" % [id, beltOf( id).name]);
+	return true;
+};
+::Rokugan.mawashiOwned <- function(){ return this.mawashiData().belts.filter( @( b) hasBelt( b.id)); };
+//	what she wears into the ring: the one picked last, else the one she has on, else the best; the practice belt is lent
+::Rokugan.mawashiBest <- function(){
+	this.mawashiGive( "A211");
+	local st = this.mawashiState(), own = this.mawashiOwned(), p = this.mawashiHer();
+	if( st.pick) foreach( b in own) if( b.id == st.pick) return b;
+	if( p && p.equips[3]) foreach( b in own) if( b.id == p.equips[3].dataid) return b;
+	return own[length( own) - 1];
+};
+::Rokugan.mawashiPick <- function( id){ this.mawashiState().pick = id; };
+
+//	A wrestler's belt for one model (RokuganNativeChara.sk setNative asks with the body it is for)
+::Rokugan.ringWear <- null;
+//	The opponents wear their own clan's cloth and crest: "clan_crab", "clan_crane" ... (tools/build_mawashi.py CLAN; any clan can
+//	send a wrestler), a castle rival's with cords in the colour of the belt to be won
+::Rokugan.mawashiLook <- function( id){ return beltOf( id).look; };
+::Rokugan.mawashiCut <- function( wear){						//	wear: an item (A212) or an opponent's look
+	local b = beltOf( wear), look = b ? b.look : wear, shape = b ? b.shape : "cords";
+	return function( base){
+		local man = base.indexOf( "female") < 0;
+		return { mesh = "mawashi_" .. (man ? "cords_m" : shape), dyed = true, palette = "mawashi_" .. look .. (man ? "_m" : ""), coverCore = true, showThroat = true };
+	};
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	The bouts and what they win
+::Rokugan.mawashiWon <- function( kind, hard){					//	(RokuganMini.sk, after any won bout)
+	local st = this.mawashiState();
+	if( hard) st.hard[kind] <- true;
+};
+local GRAND = ["sumai_bard", "sumai_matsu", "sumai_wall"];
+::Rokugan.mawashiCrownDue <- function( kind, hard){				//	(asked on the winner's panel, before mawashiWon)
+	if( !hard || GRAND.indexOf( kind) < 0 || hasBelt( CHAMP)) return false;
+	local st = this.mawashiState();
+	foreach( k in GRAND) if( k != kind && !(k in st.hard)) return false;
+	return true;
+};
+::Rokugan.mawashiCrown <- function(){
+	this.mawashiGive( CHAMP);
+	return beltOf( CHAMP);
+};
+
+local talk = function( runner, name, text){ runner.showMessage( { key = "message_talk", name = name, uiclose = 2, text = text }); };
+local nice = function( t){
+	local out = "";
+	foreach( i, w in t.split( " ")) out = out .. (i ? " " : "") .. (w == "OF" ? "of" : w.substring( 0, 1) .. w.substring( 1, w.len()).toLowerCase());
+	return out;
+};
+local standAt = function( actor, base, ang, dist){
+	foreach( a in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 3.1416]){
+		local x = base.x + Math.sin( ang + a) * dist, z = base.z + Math.cos( ang + a) * dist, gy = null;
+		try{ gy = ::Rokugan.floorAt( actor, x, z, base.y + 0.6, -1.4); }catch( ex){}
+		if( gy != null && gy >= base.y - 0.6) return Vector3D( x, gy, z);
+	}
+	return null;
+};
+local runTo = function( actor, p, ms, spd){						//	(an event's model, in the event's thread)
+	local f = null;
+	try{ ::Rokugan.closeupPlay( actor, spd > 5.0 ? "run" : "walk"); }catch( ex){}
+	actor.dir = ::aimdir( actor.pos, p);
+	try{ f = actor.walkTo( { target = p, spd = spd }); }catch( ex){ printexception( ex); }
+	local t = skGetTime(), t0 = t;
+	while( f && skGetTime() - t0 < ms){ sleep( 16); local n = skGetTime(), dt = n - t; t = n; f = f( dt); }
+	if( actor.pos.hypot( p) > 0.4) actor.pos( p.x, p.y, p.z);
+	actor.matdirty = true;
+	try{ ::Rokugan.closeupPlay( actor, "stand"); }catch( ex){}
+};
+//	seen: he spotted her and ran up (once); else she asked
+::Rokugan.mawashiRival <- function( runner, idx, seen){
+	local r = this.mawashiData().rivals[idx], st = this.mawashiState(), actor = runner.rp3d, me = ::rpgstage.player3d;
+	if( seen) ::rpgvar["G2583"] = 0;
+	if( !this.mawashiPlaying()) return;
+	if( actor){
+		try{ runner.setManualAction( actor); }catch( ex){}
+		if( seen){ try{ ::Rokugan.closeupPlay( actor, "surprise"); }catch( ex){} ::playSound( "SE300"); sleep( 700); }
+		local p = standAt( actor, me.pos, ::aimdir( me.pos, actor.pos), 1.9);
+		if( p && actor.pos.hypot( p) > 0.5) runTo( actor, p, 4000, seen ? 7.0 : 4.0);
+		me.dir = ::aimdir( me.pos, actor.pos); actor.dir = ::aimdir( actor.pos, me.pos); me.matdirty = actor.matdirty = true;
+	}
+	local first = !(r.id in st.beaten);
+	talk( runner, r.name, first ? r.hello : r.again);
+	if( this.mawashiGive( "A211")) talk( runner, "", "(Got the Ikoma school's Practice Mawashi. It can be worn as an outfit, too.)");
+	local got = this.miniGame( "sumai_" .. r.id);
+	st = this.mawashiState();
+	st.seen[r.id] <- true;										//	(runs up once: only once a bout was fought)
+	runner.wvar.W = got;
+	if( ::arguments.indexOf( "-rtmini") >= 0) ::rpgvar["G1231"] = got;
+	if( got == 1){
+		if( !first){ talk( runner, r.name, r.again); return; }
+		st.beaten[r.id] <- true;
+		local b = beltOf( r.belt);
+		this.mawashiGive( r.belt); this.mawashiPick( r.belt);
+		talk( runner, r.name, r.lose);
+		talk( runner, "", "(Got the " .. b.name .. ". Worn in the ring, its finishing move is " .. nice( b.title) .. ".)");
+		if( hasBelt( CHAMP)) talk( runner, "", "(The Grand Champion's Mawashi knows this move now, too.)");
+	}else if( got == 2) talk( runner, r.name, r.win);
+};
+::Rokugan.mawashiSteward <- function( runner){
+	local s = this.mawashiData().steward;
+	talk( runner, s.name, hasBelt( CHAMP) ? s.done : s.hello);
+	if( !hasBelt( CHAMP)) talk( runner, s.name, s.school);
+};
+::Rokugan.mawashiTourney <- function( runner, all){
+	if( !all){ this.miniGame( GRAND[int( ::rnd.nextf( 0.0, 2.99))]); return; }
+	foreach( k in GRAND) if( this.miniGame( k .. "_hard") != 1){
+		talk( runner, this.mawashiData().steward.name, "So close, my lady. The clay will still be here. It always is.");
+		return;
+	}
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	The field: a rival who sees her comes running (as the masks of Kyuden Bayushi do, RokuganSadane.sk)
+local F = { cool = 0, look = 0 };
+local angDiff = function( a, b){
+	local d = a - b;
+	while( d > 3.1416) d -= 6.2832;
+	while( d < -3.1416) d += 6.2832;
+	return d < 0 ? -d : d;
+};
+::Rokugan.mawashiField <- function( stg){
+	local now = skGetTime();
+	if( now < F.cool) return;
+	F.cool = now + 120;
+	if( !::rpgvar["G491"] || ::rpgvar["G2583"] || !this.mawashiPlaying()) return;
+	if( stg["mainevent"] || stg["battle"] || ::RPGMain.isPaused()) return;
+	local me = stg.player3d, look = now > F.look, st = null;
+	if( look) F.look = now + 3200;
+	foreach( e in stg.events){
+		local i = e.data ? e.data["mawashi"] : null;
+		if( typeof( i) != SS_INTEGER || !e.rp3d) continue;
+		if( !st) st = this.mawashiState();
+		if( this.mawashiData().rivals[i].id in st.seen) continue;
+		local a = e.rp3d;
+		if( look){ a.dir = a.dir + (::rnd.nextf( 0.0, 1.0) < 0.5 ? 1.5708 : -1.5708); a.matdirty = true; }
+		if( a.pos.hypot( me.pos) > 8.0 || (a.pos.y - me.pos.y) * (a.pos.y - me.pos.y) > 2.25) continue;
+		if( angDiff( a.dir, ::aimdir( a.pos, me.pos)) > 1.1) continue;
+		log( "mawashi: %S sees her" % [this.mawashiData().rivals[i].name]);
+		::rpgvar["G2583"] = i + 1;
+		return;
+	}
+};
+::RPGStage._rt_body_mawashi <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	this._rt_body_mawashi( dt);
+	try{ ::Rokugan.mawashiField( this); }catch( ex){
+		if( !::Rokugan["mawashierr"]){ ::Rokugan.mawashierr <- true; printexception( ex); }
+	}
+};
+::RPGStage._rt_launch_mawashi <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	F.cool = skGetTime() + 4000;
+	if( ::rpgvar["G2583"]) ::rpgvar["G2583"] = 0;
+	return this._rt_launch_mawashi( opt);
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	The champion's belt in battle: bare hands only
+::Rokugan.mawashiFists <- function( p){
+	if( !p || p["dataid"] != WHO || !p.equips) return false;
+	local b = p.equips[3], w = p.equips.find( @( v) v && ::isWeapon( v.data["eqtype"]));
+	return !!(b && b.dataid == CHAMP && (!w || w.dataid == "W106"));
+};
+local ART = {};													//	skill id -> the belt it was won with
+foreach( b in ::Rokugan.mawashiData().belts) if( b.skill) ART[b.skill] <- b.id;
+ART.S991 <- CHAMP;
+::RPGPlayer._rt_mawashi_hasSkill <- ::RPGPlayer.hasSkill;
+::RPGPlayer.hasSkill <- function( sid){
+	if( sid in ART){
+		if( dataid != WHO || !equips[3] || equips[3].dataid != CHAMP) return false;
+		return ART[sid] == CHAMP || hasBelt( ART[sid]);
+	}
+	return _rt_mawashi_hasSkill( sid);
+};
+//	her fists grow with her, as a monk's do (RokuganLook.sk getBaseScoreMap)
+::RPGPlayer._rt_mawashi_score <- ::RPGPlayer.getBaseScoreMap;
+::RPGPlayer.getBaseScoreMap <- function(){
+	local bp = _rt_mawashi_score();
+	if( dataid == WHO && data["rt_class"] != "monk" && ::Rokugan.mawashiFists( this))
+		bp.PATK += int( LV * LV * 0.0447) + (equips.find( @( v) v && ::isWeapon( v.data["eqtype"])) ? 0 : 18);
+	return bp;
+};
+
+//	How each move looks on a monster. Her clips are the ring's own; the monster's model is turned as one piece: at each beat
+//	[t, along, up, tilt]: along = metres from where it stands towards her (past her when > the distance), tilt in half turns.
+//	near: how far from it she stops; clips: [t, clip, speed]; hit: when it lands; end: when it is back on its feet.
+local STAGE = {
+	hug    = { near = 0.35, clips = [[0.0, "sumai_hug", 1.0], [1.15, "sumai_ready", 1.0]], beats = [[0.0, 0, 0, 0], [0.25, 0, 0.35, 0], [1.05, 0, 0.35, 0.03], [1.35, -0.3, 0.1, -0.5], [1.7, -0.3, 0.1, -0.5], [2.1, 0, 0, 0]], hit = 1.35, end = 2.1 },
+	kick   = { near = 1.0, clips = [[0.0, "sumai_dropkick", 1.1], [1.1, "sumai_rise", 1.5]], beats = [[0.0, 0, 0, 0], [0.62, 0, 0, 0], [0.85, -1.1, 0.7, -0.25], [1.1, -1.7, 0.05, -0.5], [1.45, -1.7, 0.05, -0.5], [1.95, 0, 0, 0]], hit = 0.62, end = 2.0 },
+	swing  = { near = 0.8, clips = [[0.0, "sumai_swing", 1.0], [1.7, "sumai_stagger", 1.0]], beats = [[0.0, 0, 0, 0], [0.3, 0, 0.6, -0.42], [1.6, 0, 0.8, -0.42], [1.95, -1.6, 0.05, -0.5], [2.25, -1.6, 0.05, -0.5], [2.7, 0, 0, 0]], hit = 1.95, end = 2.7, spin = [0.3, 1.6] },
+	index  = { near = 0.75, clips = [[0.0, "sumai_slaps", 1.6], [1.05, "sumai_poke", 1.1]], beats = [[0.0, 0, 0, 0], [0.15, 0, 0, -0.03], [0.3, 0, 0, 0.03], [0.45, 0, 0, -0.03], [0.6, 0, 0, 0.03], [0.75, 0, 0, -0.03], [0.9, 0, 0, 0.03], [1.65, 0, 0, 0.02], [2.05, -0.4, 0.05, -0.5], [2.35, -0.4, 0.05, -0.5], [2.75, 0, 0, 0]], hit = 1.65, end = 2.8 },
+	bomb   = { near = 0.45, clips = [[0.0, "sumai_lift", 1.1], [0.82, "sumai_hoist", 1.0], [1.2, "sumai_bomb", 1.0], [2.0, "sumai_rise", 1.5]], beats = [[0.0, 0, 0, 0], [0.4, 0.3, 0.5, 0.25], [0.8, 0.45, 1.75, 0.5], [1.25, 0.45, 1.8, 0.5], [1.65, -0.35, 0.05, 0.92], [2.1, -0.35, 0.05, 0.92], [2.55, 0, 0, 0]], hit = 1.65, end = 2.6 },
+	sweep  = { near = 0.7, clips = [[0.0, "sumai_sweep", 0.9]], beats = [[0.0, 0, 0, 0], [0.4, 0, 0, 0], [0.62, -0.1, 0.75, -0.5], [0.95, -0.1, 0.7, -0.52], [1.15, -0.1, 0.05, -0.5], [1.5, -0.1, 0.05, -0.5], [1.95, 0, 0, 0]], hit = 1.15, end = 2.0 },
+	splash = { near = 0.0, clips = [[0.0, "sumai_splash", 1.0], [1.5, "sumai_rise", 1.5]], beats = [[0.0, 0, 0, 0], [1.0, 0, 0, 0], [1.2, -0.1, 0.03, -0.5], [1.9, -0.1, 0.03, -0.5], [2.4, 0, 0, 0]], hit = 1.12, end = 2.5, fly = [0.25, 1.1, 3.2] },
+	//	path = [t, how far to it (1 = there), up, how much of the heap she stands on]: she faces the way she goes
+	elbow  = { near = 0.3, clips = [[0.0, "sumai_hurl", 1.1], [0.55, "sumai_windup", 1.5], [2.0, "sumai_elbow", 1.05]], beats = [[0.0, 0, 0, 0], [0.2, 0, 0.1, -0.05], [0.55, -0.1, 0.05, -0.5], [3.35, -0.1, 0.05, -0.5], [3.85, 0, 0, 0]], hit = 2.87, end = 3.9,
+		path = [[0.0, 1.0, 0, 0], [0.5, 1.0, 0, 0], [0.7, 0.9, 0, 0], [2.2, 0.9, 0, 0], [2.5, 1.0, 0.5, 0.5], [2.87, 1.04, 0, 0.7], [3.4, 1.0, 0, 0.7], [3.7, 0.95, 0, 0]] },
+	//	(user 2026-12-23: "mid fighting an oni, wind up and drop the peoples elbow")
+	void_elbow = { near = 0.3, clips = [[0.0, "sumai_hurl", 1.0], [0.6, "sumai_windup", 1.0], [2.85, "run", 1.4], [4.75, "sumai_brow", 1.6], [5.6, "sumai_elbow", 0.95]], beats = [[0.0, 0, 0, 0], [0.22, 0, 0.1, -0.05], [0.6, -0.1, 0.05, -0.5], [6.55, -0.1, 0.05, -0.5], [6.62, -0.1, 0.35, -0.5], [6.8, -0.1, 0.05, -0.5], [7.2, -0.1, 0.05, -0.5], [7.7, 0, 0, 0]], hit = 6.52, end = 7.75, big = true,
+		path = [[0.0, 1.0, 0, 0], [0.55, 1.0, 0, 0], [0.8, 0.86, 0, 0], [2.85, 0.86, 0, 0], [3.3, 0.25, 0, 0], [3.4, 0.25, 0, 0], [4.05, 1.7, 0, 0], [4.15, 1.7, 0, 0], [4.7, 0.92, 0, 0], [5.75, 0.92, 0, 0], [6.15, 0.98, 1.3, 0.6], [6.52, 1.04, 0, 0.8], [7.2, 1.0, 0, 0.7], [7.5, 0.95, 0, 0]] },
+	void_splash = { near = 0.0, clips = [[0.0, "sumai_flex", 1.5], [1.35, "sumai_splash", 0.8], [3.1, "sumai_rise", 1.5]], beats = [[0.0, 0, 0, 0], [2.55, 0, 0, 0], [2.8, -0.1, 0.03, -0.5], [3.6, -0.1, 0.03, -0.5], [4.1, 0, 0, 0]], hit = 2.68, end = 4.2, big = true, fly = [1.6, 2.66, 5.0] },
+	//	the Void: across the whole field, both arms round it, and straight over backwards
+	void_  = { near = 0.4, clips = [[0.0, "sumai_pounce", 0.85], [1.0, "sumai_clinch", 1.6], [1.3, "sumai_suplex", 0.62], [3.0, "sumai_rise", 1.4]], beats = [[0.0, 0, 0, 0], [1.05, 0, 0, 0], [1.3, 0.05, 0.05, 0.02], [1.72, 0.3, 1.0, 0.22], [2.02, 1.0, 1.9, 0.55], [2.38, 1.9, 0.12, 1.0], [2.9, 1.9, 0.12, 1.0], [3.3, 0.9, 1.5, 1.5], [3.65, 0, 0, 2.0]], hit = 2.38, end = 3.75, fly = [0.2, 1.05, 2.6], big = true }
+};
+local smooth = @( p) p * p * (3.0 - 2.0 * p);
+local along = function( list, t){									//	between two beats, softly
+	local a = list[0], b = a;
+	foreach( k in list){ b = k; if( k[0] >= t) break; a = k; }
+	if( b[0] <= a[0]) return b;
+	local f = smooth( Math.clamp( (t - a[0]) / (b[0] - a[0]), 0.0, 1.0));
+	return [t, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+};
+local localRay = function( obj, v){								//	a world direction in the model's own frame
+	local inv = Matrix(); obj.gmat.invert34u( inv);
+	return Vector3D( v).transform0( inv);
+};
+::Rokugan.mawashiClip <- function( rp, id, spd = 1.0){
+	return this.sumaiAct( rp, id, spd);								//	(each lets go of the one before: they hold their last frame)
+};
+//	She does the move on dmg.dst's own model; onHit lands it. False when it cannot be shown (the usual attack follows).
+::Rokugan.mawashiThrow <- function( battle, rp, dst, move, onHit, pace = 1.0){
+	local S = STAGE[move], stage = ::rpgstage, body = rp["nativeBody"], prey = dst["nativeBody"];
+	if( !S || !body) return false;
+	local ray = localRay( rp, Vector3D( dst.pos).sub( rp.pos)), D = Math.sqrt( ray.x * ray.x + ray.z * ray.z);
+	if( D < 0.2) return false;
+	local back = localRay( dst, Vector3D( rp.pos).sub( dst.pos)), B = Math.max( 0.01, Math.sqrt( back.x * back.x + back.z * back.z));
+	local tall = Math.max( 0.8, dst.bnd.y * 2.0), wide = Math.max( 0.3, dst.bnd.s), size = Math.clamp( tall / 1.8, 0.8, 2.6);
+	local stop = Math.max( 0.0, (D - S.near - wide * 0.75) / D), yaw = Math.atan2( -ray.x, -ray.z);
+	local home = Vector3D( body.pos), homeRot = Quaternion(), pHome = null, pRot = null;
+	homeRot << body.rot;
+	if( prey){ pHome = Vector3D( prey.pos); pRot = Quaternion(); pRot << prey.rot; }
+	local walk = ("fly" in S) ? 0.0 : 0.34, over = S.end + walk + 0.55, t0 = skGetTime(), ci = 0, hit = false, err = null, ran = false, shots = 0, was = 1.0, about = 0.0, face = 0.0;
+	local film = ::arguments.indexOf( "-rtshotthrow") >= 0;
+	log( "MAWASHI %S on %S: %.1f m away, %.1f m tall" % [move, dst.rpgobj ? dst.rpgobj.name : "?", D, tall]);
+	try{
+		while( ::rpgstage == stage && stage["battle"] == battle && rp.nativeBody == body){
+			local T = (skGetTime() - t0) * 0.001 * pace, t = T - walk;
+			//	her: over there, the move, home again
+			local go = 0.0, up = 0.0;
+			if( "fly" in S){
+				local f = Math.clamp( (T - S.fly[0]) / (S.fly[1] - S.fly[0]), 0.0, 1.0);
+				go = f; up = 4.0 * S.fly[2] * f * (1.0 - f);
+				if( (move == "splash" || move == "void_splash")) up += tall * 0.35 * f * (t < S.hit + 0.4 ? 1.0 : 0.0);
+			}else if( ("path" in S) && t > 0.0){
+				local q = along( S.path, t);
+				go = q[1]; up = q[2] + q[3] * Math.min( wide * 0.8, tall * 0.45);
+				if( go < was - 0.004) about = 3.1416; else if( go > was + 0.004) about = 0.0;
+				was = go;
+			}else{
+				if( !ran){ ran = true; this.mawashiClip( rp, "sumai_charge", 0.9); }
+				go = smooth( Math.clamp( T / walk, 0.0, 1.0));
+			}
+			local ret = Math.clamp( (T - (S.end + walk)) / 0.5, 0.0, 1.0);
+			if( ret > 0.0){ go = 1.0 - smooth( ret); up = 4.0 * 0.6 * ret * (1.0 - ret); }
+			body.pos( home.x + ray.x * stop * go, home.y + ray.y * go + up, home.z + ray.z * stop * go);
+			local turn = yaw * smooth( Math.clamp( T / 0.18, 0.0, 1.0)) * (1.0 - smooth( ret));
+			face += (about - face) * 0.25; if( ret <= 0.0) turn += face;
+			if( ("spin" in S) && t > S.spin[0] && t < S.spin[1]) turn += 6.2832 * 2.0 * smooth( (t - S.spin[0]) / (S.spin[1] - S.spin[0]));
+			body.rot.setHPB( Math.HPI + turn, 0.0, 0.0);
+			body.matdirty = true;
+			while( ci < length( S.clips) && t >= S.clips[ci][0]){ this.mawashiClip( rp, S.clips[ci][1], S.clips[ci][2] * pace); ci++; }
+			//	it
+			if( prey){
+				local k = along( S.beats, Math.max( 0.0, t)), a = k[3] * Math.PI, m = k[1] * size + ((S["big"] && k[1] > 0.0) ? wide * k[1] * 0.8 : 0.0), h = tall * 0.45;
+				if( ("spin" in S) && t > S.spin[0] && t < S.spin[1]){
+					local q = 6.2832 * 2.0 * smooth( (t - S.spin[0]) / (S.spin[1] - S.spin[0])), rr = S.near + wide * 0.75;
+					local bx = back.x / B, bz = back.z / B, cx = bx * rr, cz = bz * rr;	//	(round her)
+					prey.pos( pHome.x + cx - (bx * Math.cos( q) + bz * Math.sin( q)) * rr, pHome.y + k[2] * size, pHome.z + cz - (bz * Math.cos( q) - bx * Math.sin( q)) * rr);
+				}else{
+					//	turned about its middle: the feet swing round, and at half a turn it lies or stands on its head
+					local lean = Math.sin( a) * h, sink = h * (1.0 - Math.cos( a));
+					prey.pos( pHome.x + back.x / B * (m - lean), pHome.y + k[2] * size + sink * Math.min( 1.0, (k[3] < 0.0 ? -k[3] : k[3]) < 0.75 ? 0.35 : 1.0), pHome.z + back.z / B * (m - lean));
+				}
+				prey.rot << pRot;
+				if( k[3] != 0.0) prey.rot.synthesize( Quaternion.fromAxis( a, Vector3D( back.z / B, 0.0, -back.x / B)));
+				prey.matdirty = true;
+			}
+			if( film && shots < 14 && T > over / 15.0 * (shots + 1)){ shots++; ::Rokugan.rtshot( "tmp/rt_shot/bot_throw_%S_%d.raw" % [move, 10 + shots]); }
+			if( !hit && t >= S.hit){ hit = true; onHit(); }
+			if( T >= over) break;
+			sleep( 16);
+		}
+	}catch( ex){ err = ex; }
+	body.pos( home); body.rot << homeRot; body.matdirty = true;
+	if( prey){ prey.pos( pHome); prey.rot << pRot; prey.matdirty = true; }
+	if( ::rpgstage == stage && stage["battle"] == battle && rp.nativeBody == body && !rp.rpgobj.isDead()){
+		local held = rp.animlayers.layers[0];
+		if( held) held.locked = 0;
+		rp.anime2( #{ id = "stand" });
+	}
+	if( err){ if( hit) throw err; printexception( err); return false; }
+	return hit;
+};
+local slam = function( stage, dst, void_){
+	local at = Vector3D( dst.pos);
+	try{ ::playSound( "SE200"); ::playSound( "SE111"); if( void_) ::playSound( "SE300"); }catch( ex){}
+	try{ ::Rokugan.heroMark( stage, void_ ? "hero_lion_courage" : "hero_lion_upswing", at.add( 0, 0.6, 0), void_ ? 1.5 : 0.9); }catch( ex){}
+};
+//	which one the Void brings: the big three, or the finisher of any belt she has won; never the same twice running
+local BIG = { void_ = "The Whole Archive!", void_elbow = "The Elbow of the People!", void_splash = "The Falling Archive!" }, LAST = { m = null };
+local titleOf = function( m){ foreach( b in ::Rokugan.mawashiData().belts) if( b.move == m) return b.title; return m; };
+local nextBig = function(){
+	local own = ["void_", "void_elbow", "void_splash"];
+	foreach( b in ::Rokugan.mawashiData().belts) if( b.skill && b.id != CHAMP && hasBelt( b.id)) own.append( b.move);
+	foreach( m, t in STAGE) if( ::arguments.indexOf( "-rtbig") >= 0 && ::arguments.indexOf( m) >= 0) return m;		//	(tests)
+	own = own.filter( @( m) m != LAST.m);
+	LAST.m = own[int( ::rnd.nextf( 0.0, length( own) - 0.01))];
+	return LAST.m;
+};
+::SkillCommand._rt_mawashi_attack <- ::SkillCommand.attackAction;
+::SkillCommand.attackAction <- function( dmg){
+	local src = dmg.src, sk = dmg.skill;
+	if( dmg.skip || dmg.miss || dmg.heal || sk["skilltype"] != "attack" || !(dmg.dst instanceof ::RPGEnemy) || !::Rokugan.mawashiFists( src))
+		return this._rt_mawashi_attack( dmg);
+	local battle = ::rpgstage["battle"], rp = battle ? battle.getChara3D( src) : null, dst = battle ? battle.getChara3D( dmg.dst) : null;
+	local isVoid = dmg.critical && sk["rt_vcrit"] && !rt_voidShown, move = isVoid ? nextBig() : sk["rt_sumai"];
+	if( !move || !rp || !dst || !rp["nativeBody"]) return this._rt_mawashi_attack( dmg);
+	if( !isVoid && ("rt_sumaiShown" in this) && rt_sumaiShown) return this._rt_mawashi_attack( dmg);		//	(once an action; more hits or foes follow as usual)
+	if( !isVoid) rt_sumaiShown = true;
+	if( isVoid){
+		rt_voidShown = true;
+		local band = ::Rokugan.cutIn( src, (BIG[move] || nice( titleOf( move)) .. "!"), 1400.0);
+		if( band){ sleep( 1400.0); band.close(); }
+		if( ::rpgstage["battle"] != battle) return;
+	}
+	local cmd = this, stage = ::rpgstage;
+	if( !::Rokugan.mawashiThrow( battle, rp, dst, move, function(){ slam( stage, dst, isVoid); cmd.hitAction( dmg); }, isVoid && !STAGE[move]["big"] ? 0.78 : 1.0))
+		return this._rt_mawashi_attack( dmg);
+};
+::SkillCommand.rt_sumaiShown <- false;
+::Rokugan._rt_pre_mawashi <- ::Rokugan.onPreCommand;
+::Rokugan.onPreCommand <- function( cmd){ cmd.rt_sumaiShown = false; this._rt_pre_mawashi( cmd); };
+
+printf( "Rokugan mawashi loaded\n");

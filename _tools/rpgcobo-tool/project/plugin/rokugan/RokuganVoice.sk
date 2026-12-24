@@ -59,13 +59,14 @@ local plain = function( n){
 //	The music steps back while somebody speaks (user 2026-12-23: "the voices get drowned out by the music"; measured: the
 //	music was 4 dB over the voices, battle music 10). Options > Sound > Music While Speaking (clientconf.sound.duck): how
 //	much of the music is left, in percent. It comes back 0.7 s after the last word, so it doesn't pump between two lines.
+::Rokugan.bgmMute <- false;										//	(the wrestling: the crowd is the music, RokuganSumai.sk)
 local dip = { n = 0, level = 1.0 };
 local slide = function( me, to, ms){
 	local from = dip.level;
 	for( local i = 1; i <= 6; i++){
 		if( dip.n != me) return false;
 		dip.level = from + (to - from) * i / 6.0;
-		::soundmanager.setBGMVolume( ::clientconf.sound.bgmvol * 0.008 * dip.level);
+		::soundmanager.setBGMVolume( ::clientconf.sound.bgmvol * 0.008 * dip.level * (::Rokugan.bgmMute ? 0.0 : 1.0));
 		sleep( int( ms / 6));
 	}
 	return dip.n == me;

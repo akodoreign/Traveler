@@ -1149,6 +1149,7 @@ class RTMemory extends RTMini
 	local padA = function(){ try{ local gp = ::gpui.getGPUIDevice()["gp"]; return gp && (gp["buttonmask"] & (1 << BTN_A)); }catch( ex){} return false; };
 	while( t < 1500 && (skIsKeyPressed( VK_Z) || skIsKeyPressed( VK_SPACE) || skIsKeyPressed( VK_ENTER) || padA())){ sleep( 30); t += 30; }
 	log( "mini-game %S result %d%S" % [kind, r, g.hard ? ", Hard" : ""]);
+	if( r == 1 && kind.indexOf( "sumai_") == 0 && ("mawashiWon" in ::Rokugan)) ::Rokugan.mawashiWon( kind, g.hard);
 	if( r == 1 && g.hard && ::rpgstat && ::Rokugan.HARD_PRIZE.indexOf( kind) >= 0){		//	(user 2026-12-23: "then add hard modes for them")
 		::rpgstat.addPointID( "N000", 800);
 		if( "hudNotice" in ::Rokugan) ::Rokugan.hudNotice( "Won on Hard: 800 zeni more.", 6000);

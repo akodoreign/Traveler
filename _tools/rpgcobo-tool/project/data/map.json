@@ -103911,6 +103911,106 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#99#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP569",
+        "memo": "mawashi",
+        "name": "*custom-99",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.mawashiPlaying();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mawashiSteward( this);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiTourney( this, true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiTourney( this, false);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "All three, on Hard.",
+                      "text1": "A friendly bout.",
+                      "text2": "Not now."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Sumai steward",
+                      "text": "Mind the clay, please. It's older than all of us.",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          46,
+          10,
+          36,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {
@@ -552395,6 +552495,119 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#82#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1130",
+        "memo": "mawashi",
+        "name": "*custom-82",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.mawashiPlaying();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiRival( this, 5, false);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Wrestle.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Rikiko",
+                      "text": "(a nod, and a look at everybody's shoulders)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.mawashiRival( this, 5, true);",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2583",
+                "op": "==",
+                "rvar": 6
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          92,
+          4,
+          20,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "mawashi": 5
       }
     },
     "exitmap": {
@@ -583402,6 +583615,119 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#83#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1148",
+        "memo": "mawashi",
+        "name": "*custom-83",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.mawashiPlaying();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiRival( this, 4, false);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Wrestle.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Ikoma Gohei",
+                      "text": "(a nod, and a look at everybody's shoulders)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.mawashiRival( this, 4, true);",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2583",
+                "op": "==",
+                "rvar": 5
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          96,
+          4,
+          28,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "mawashi": 4
       }
     },
     "exitmap": {
@@ -786932,6 +787258,119 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#84#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1158",
+        "memo": "mawashi",
+        "name": "*custom-84",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.mawashiPlaying();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiRival( this, 1, false);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Wrestle.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Matsu Tetsuko",
+                      "text": "(a nod, and a look at everybody's shoulders)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.mawashiRival( this, 1, true);",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2583",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          100,
+          4,
+          20,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "mawashi": 1
       }
     },
     "exitmap": {
@@ -835005,6 +835444,119 @@
         "role": "villager",
         "spawndist": 1,
         "standani": null
+      },
+      "#87#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP337",
+        "memo": "mawashi",
+        "name": "*custom-87",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.mawashiPlaying();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiRival( this, 2, false);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Wrestle.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Genzo",
+                      "text": "(a nod, and a look at everybody's shoulders)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.mawashiRival( this, 2, true);",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2583",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          96,
+          4,
+          20,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "mawashi": 2
       }
     },
     "exitmap": {
@@ -1236949,6 +1237501,119 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#86#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP616",
+        "memo": "mawashi",
+        "name": "*custom-86",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.mawashiPlaying();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiRival( this, 3, false);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Wrestle.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsu Omasa",
+                      "text": "(a nod, and a look at everybody's shoulders)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.mawashiRival( this, 3, true);",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2583",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          100,
+          4,
+          20,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "mawashi": 3
       }
     },
     "exitmap": {
@@ -1341743,6 +1342408,119 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#83#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP495",
+        "memo": "mawashi",
+        "name": "*custom-83",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.mawashiPlaying();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.mawashiRival( this, 0, false);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Wrestle.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Ikoma Daigoro",
+                      "text": "(a nod, and a look at everybody's shoulders)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.mawashiRival( this, 0, true);",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "mawashi",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2583",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          96,
+          4,
+          20,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "mawashi": 0
       }
     },
     "exitmap": {

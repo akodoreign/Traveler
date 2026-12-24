@@ -422,7 +422,7 @@ class RokuganNativePicture extends RPG3DPicture
 			local fidgets = fidgetData.profiles[key];
 			if( fidgets) fidgetChoices = fidgets.map( @( id) fidgetData.clips[id]);
 		}
-		if( kind != "none"){
+		if( kind != "none" && !::Rokugan["ringWear"]){					//	(nobody wrestles with a sword at the hip)
 			local weapon = item ? ARMS .. wear.weaponId : own ? ROOT .. key .. "_weapon" : GEAR .. "weapon_" .. kind;
 			if( item){
 				local fitted = ARMS .. "fitted/" .. key .. "/" .. wear.weaponId;
@@ -445,6 +445,11 @@ class RokuganNativePicture extends RPG3DPicture
 		local clan = (wear && wear.clan) || (gear && gear.palettes[key]) || "ronin";
 		if( gear && !gear.clans.contains( clan)) clan = "ronin";
 		local defaultOutfit = tailored( "defaults", key);
+		local ring = person ? ::Rokugan["ringWear"] : null;			//	a wrestler's belt for this one model (RokuganMawashi.sk)
+		if( ring){
+			defaultOutfit = ring( person.base); clan = "lion";
+			if( wear){ wear.body = null; wear.costume = null; wear.cape = null; wear.starterBody = false; }
+		}
 		if( wear){
 			local palette = gearPalette( key, wear.clan);
 			local costume = key == "trav_mitsue" ? tailored( "costumes", wear.costumeItem) : null;
@@ -517,13 +522,13 @@ class RokuganNativePicture extends RPG3DPicture
 		// A borrowed portrait head (an NPC without its own) lists the donor's fitted accessories too.
 		if( person && person["portraitAccessories"] && person.face.indexOf( "_portrait_face") >= 0){
 			foreach( accessory in person.portraitAccessories){
-				if( accessory["headwear"] && (!ClientConfig.showHeadwear() || nativeHead)) continue;
+				if( accessory["headwear"] && (!ClientConfig.showHeadwear() || nativeHead || (::Rokugan["ringWear"] && !wear))) continue;
 				local ornament = addNativePart( HUMAN .. accessory.mesh);
 				nativeOrnaments .. ornament;
 				if( ornament && accessory["replacesHeadband"]) fittedHeadband = true;
 			}
 		}
-		if( person && !wear && person["headband"] && !fittedHeadband && ClientConfig.showHeadwear())
+		if( person && !wear && !::Rokugan["ringWear"] && person["headband"] && !fittedHeadband && ClientConfig.showHeadwear())
 			nativeHeadband = addNativePart( HUMAN .. person.headband);
 		local generatedMask = key == "trav_mitsue" && wear && wear.costume == "shinobi" && tailored( "costumeAccessories", "shinobi_mask");
 		local portraitWithoutFallbackMask = person && person.face == key .. "_portrait_face" &&

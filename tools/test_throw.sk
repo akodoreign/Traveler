@@ -1,0 +1,26 @@
+// Executed only by tools/test_throw.py through the bot evalf command: Shizue's bare-handed arts on a monster's own model.
+import DamageResultType;
+local args = ::arguments, moves = args[args.indexOf( "-rtthrow") + 1].split( ","), b = ::rpgstage["battle"], pc = null;
+foreach( m in b.members) if( m && m.dataid == "P103") pc = m;
+foreach( t in ::Rokugan.mawashiData().belts) ::Rokugan.mawashiGive( t.id);
+printf( "[RT] THROW arts %S, fists %S\n", string( length( ::Rokugan.ownedSkills( pc, true))), ::Rokugan.mawashiFists( pc) ? "yes" : "NO");
+local dst = null;
+foreach( e in b.enemies) if( e && !e.isDead() && (!dst || b.getChara3D( e).bnd.y > b.getChara3D( dst).bnd.y)) dst = e;		// (the biggest)
+newthread().start( @(){
+	sleep( 2500);
+	foreach( mv in moves){
+		local rp = b.getChara3D( pc), dp = b.getChara3D( dst), big = mv.indexOf( "void_") == 0, sk = null;
+		if( !big) for( local i = 984; i <= 991; i++){ local s = ::conf.skill["S%d" % [i]]; if( s && s["rt_sumai"] == mv) sk = s; }
+		if( big){ sk = clone pc.getAttackSkill(); sk["rt_vcrit"] <- 15; ::arguments.append( "-rtbig"); ::arguments.append( mv); }
+		if( !sk){ printf( "[RT] THROW no skill for %S\n", mv); continue; }
+		local home = Vector3D( rp.nativeBody.pos), prey = Vector3D( dp.nativeBody.pos), hp = dst.HP, t0 = skGetTime();
+		local cmd = SkillCommand( pc, sk, [dst]), d = Damage( cmd, dst);
+		cmd.rt_sumaiShown = false; cmd.rt_voidShown = false;
+		d.critical = big; d.val = 7; d.result = big ? DMG_CRITICAL : DMG_HIT;
+		try{ cmd.attackAction( d); cmd.waitFor( pc, dst); }catch( ex){ printf( "[RT] THROW %S THREW %S\n", mv, string( ex)); printexception( ex); }
+		printf( "[RT] THROW %S: %d ms, hurt %d, home %S, foe home %S\n", mv, skGetTime() - t0, hp - dst.HP, rp.nativeBody.pos.hypot( home) < 0.01 ? "ok" : "NO", dp.nativeBody.pos.hypot( prey) < 0.01 ? "ok" : "NO");
+		if( big){ ::arguments.pop(); ::arguments.pop(); }
+		sleep( 700);
+	}
+	printf( "[RT] THROW COMPLETE\n");
+});
