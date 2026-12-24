@@ -1,4 +1,4 @@
-"""The two signs that slam onto the screen in the Phoenix trial (RokuganTrial.sk): the lawyers' ink burst (OBJECTION!) and the
+"""The two signs that slam onto the screen in the Phoenix trial (RokuganTrial.sk): the lawyers' ink burst (OBJECTION!, LOOK AT THIS!) and the
 judge's vermilion seal (OVERRULED!), with the drops that fly when they land. All drawn here, original.
 python -X utf8 -E tools/build_trial_stamps.py            -> project/resource/efx/battleui/trial_stamp_*.png"""
 import math
@@ -46,7 +46,7 @@ def save(im, name, w, h):
     im.resize((w, h), Image.LANCZOS).save(os.path.join(OUT, name + ".png"), optimize=True)
 
 
-def objection():
+def burst(name, jp, en, px, ink, edge, letters):
     W, H = 1520, 760
     pts = []
     n = 34
@@ -55,15 +55,15 @@ def objection():
         r = (1.0 - .10 * RNG.random()) if i % 2 == 0 else (.70 + .07 * RNG.random())
         pts.append((W / 2 + math.cos(a) * r * W * .485, H / 2 + math.sin(a) * r * H * .475))
     im = Image.new("RGBA", (W, H))
-    for grow, rgb in ((0, GOLD), (16, INK)):
+    for grow, rgb in ((0, edge), (16, ink)):
         m = Image.new("L", (W, H), 0)
         k = 1 - grow / 330.0
         ImageDraw.Draw(m).polygon([(W / 2 + (x - W / 2) * (1 - grow / 700.0), H / 2 + (y - H / 2) * k) for x, y in pts], fill=255)
         layer(im, rough(m, 12, 16), rgb)
-    t = [("異議あり!", JP, 244, W / 2, H * .42, 2), ("OBJECTION!", EN, 118, W / 2, H * .72, 2)]
+    t = [(jp, JP, px, W / 2, H * .42, 2), (en, EN, 118 if len(en) < 11 else 104, W / 2, H * .72, 2)]
     layer(im, rough(text((W, H), t, 11), 5, 14), CREAM)
-    layer(im, rough(text((W, H), t), 4, 14), RED)
-    save(im.rotate(3, Image.BICUBIC), "trial_stamp_objection", 760, 380)
+    layer(im, rough(text((W, H), t), 4, 14), letters)
+    save(im.rotate(3, Image.BICUBIC), name, 760, 380)
 
 
 def overruled():
@@ -105,6 +105,7 @@ def drops():
 
 
 if __name__ == "__main__":
-    objection()
+    burst("trial_stamp_objection", "異議あり!", "OBJECTION!", 244, INK, GOLD, RED)
+    burst("trial_stamp_look", "これを見ろ!", "LOOK AT THIS!", 204, (10, 58, 44), GOLD, (0, 140, 88))
     overruled()
     drops()
