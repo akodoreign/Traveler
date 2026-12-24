@@ -1,0 +1,58 @@
+return {
+modeldata = "mini_cook_counter.mdl"
+bnd = [0.0, 0.21250000596046448, -0.007500022649765015, 1.7200000286102295, 0.21250000596046448, 0.5275000333786011]
+material = [
+  {
+    name = "cook_counter"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.9000
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/mini_cook_counter.png"
+    texture1 = null
+    texture2 = null
+  }
+  {
+    name = "dark"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.9000
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/mini_dark.png"
+    texture1 = null
+    texture2 = null
+  }
+  {
+    name = "gold"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.3500
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/mini_gold.png"
+    texture1 = null
+    texture2 = null
+  }
+  {
+    name = "cook_board"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.9000
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = "tex/mini_cook_board.png"
+    texture1 = null
+    texture2 = null
+  }
+]
+}

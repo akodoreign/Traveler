@@ -1,0 +1,161 @@
+//	RokuganConcoct.sk : Sayo's Concoct (user 2026-12-23: "oh lets let her do combo's of items like cassie off of ocotpath
+//	travler 2 with the outfit"; the outfit: "for winning last one on hard").
+//	With the Herbalist's Robe (A219) on, her School list opens with "Concoct": pick two things from the bag (food, medicine,
+//	ingredients, things to throw), the same one twice if there are two. What each gives is its rt_mix in item.json, written by
+//	tools/cooking_data.py: hp / mp / tp (parts of the full bar) + flat, cure (condition bits), put (a lasting effect),
+//	dmg + elem (harm), strong (Rice Wine: the other one counts more).
+//	  help + help : both for the whole party
+//	  harm + harm : both over every enemy
+//	  help + harm : the harm over every enemy, and the help for the party
+//	The brew is a copy of one of her Remedies with these numbers, so mixing, spending and the mortar are the Remedies' own
+//	(rt_recipe: RokuganHazard.sk, RokuganHeroSayo.sk). What the first effect can't carry comes after the command.
+local log( s){ printf( "[RT] %S\n", s); }
+local ROBE = "A219", HELP = "S574", HARM = "S578";
+local BAR = { hp = 2, mp = 4, tp = 6 }, FULL = { hp = "MAXHP", mp = "MAXMP", tp = "MAXTP" }, WORD = { hp = "HP", mp = "MP", tp = "TP" };
+local GOOD = { K020 = "attack up", K022 = "defence up", K002 = "blinds" };
+local ELEM = [[64, "fire"], [2048, "jade"], [8192, "crystal"], [256, "taint"]];
+local num = function( m, k, d = 0){ return k in m ? m[k] : d; };
+local isHarm = function( m){ return "dmg" in m; };
+
+::Rokugan.robeWorn <- function( pc){
+	if( !pc || pc["dataid"] != "P107") return false;
+	foreach( e in pc.equips) if( e && e.dataid == ROBE) return true;
+	return false;
+};
+local pct = @( x) int( x * 100 + 0.5);
+//	what one thing does in a brew, in words
+local words = function( m){
+	local t = [];
+	if( isHarm( m)){
+		local el = "";
+		foreach( e in ELEM) if( int( num( m, "elem")) & e[0]) el = e[1] .. " ";
+		t.append( "Every enemy: " .. el .. "harm " .. m.dmg);
+	}
+	foreach( k in ["hp", "mp", "tp"]) if( k in m){
+		t.append( m[k] > 0 ? "party " .. WORD[k] .. " +" .. pct( m[k]) .. "%" : "party " .. WORD[k] .. " +" .. num( m, "flat"));
+	}
+	if( "cure" in m) t.append( int( m.cure) & 1 ? "wakes the fallen" : int( m.cure) == 590 ? "cures every common ailment" : "cures");
+	if( "put" in m) t.append( m.put in GOOD ? GOOD[m.put] : ::conf.cond[m.put].name);
+	if( "strong" in m) t.append( "makes the other one stronger");
+	local s = "";
+	foreach( i, w in t) s += (i ? ", " : "") + w;
+	return s;
+};
+local bag = function( pc, first){
+	local rows = [];
+	foreach( id, d in ::conf.item){
+		if( typeof( d) != SS_TABLE || !("rt_mix" in d)) continue;
+		local n = ::rpgstat.countItems( id, false) - (id == first ? 1 : 0);
+		if( n <= 0) continue;
+		local m = d.rt_mix;
+		rows.append( { idx = id, val = { name = d.name, desc = words( m), consume = [0, 0], id = id }, disable = false, _name = "",
+			lbl = d.name, grayout = "off", rlbl = "x" .. n, harm = isHarm( m) ? 1 : 0 });
+	}
+	rows.sort( @( a, b) a.harm != b.harm ? a.harm - b.harm : a.lbl < b.lbl ? -1 : a.lbl > b.lbl ? 1 : 0);
+	foreach( i, r in rows) r._name = "i" .. i;							//	(the list's cursor looks for "i0")
+	return rows;
+};
+local things = function(){
+	local n = 0;
+	foreach( id, d in ::conf.item) if( typeof( d) == SS_TABLE && ("rt_mix" in d)) n += ::rpgstat.countItems( id, false);
+	return n;
+};
+
+//	the brew itself: a skill made for this one use
+::Rokugan.brewOf <- function( a, b){
+	local ids = [a, b], ms = ids.map( @( id) ::conf.item[id].rt_mix), harm = 0, elem = 0, cure = 0, puts = [], bad = [];
+	local sum = { hp = 0.0, mp = 0.0, tp = 0.0 }, flat = { hp = 0, mp = 0, tp = 0 };
+	foreach( i, m in ms){
+		local k = num( ms[1 - i], "strong", 1.0);
+		if( isHarm( m)){
+			harm += m.dmg * k; elem = elem | int( num( m, "elem"));
+			if( "put" in m) bad.append( m.put);
+			continue;
+		}
+		foreach( q in ["hp", "mp", "tp"]) if( q in m){ sum[q] += m[q] * k; flat[q] += int( num( m, "flat") * k); }
+		cure = cure | int( num( m, "cure"));
+		if( "put" in m) puts.append( m.put);
+	}
+	local mixed = harm > 0 && (isHarm( ms[0]) != isHarm( ms[1]));
+	local sk = clone ::conf.skill[harm > 0 ? HARM : HELP], rest = { hp = 0.0, mp = 0.0, tp = 0.0, fhp = 0, fmp = 0, ftp = 0, cure = 0, puts = [] };
+	local lead = null;
+	if( harm > 0){
+		sk["atkform"] <- "dst.PDEF*0.3+" .. int( harm) .. "+src.LV*" .. (mixed ? 4 : 7);
+		sk["elembits"] <- elem;
+	}else{
+		foreach( q in ["hp", "mp", "tp"]) if( !lead && (sum[q] > 0 || flat[q] > 0)) lead = q;
+		sk["dmgtype"] <- lead ? BAR[lead] : 0;
+		sk["atkform"] <- lead ? "dst." .. FULL[lead] .. "*" .. sum[lead] .. "+" .. flat[lead] : "0";
+		sk["remconds"] <- cure & ~1;
+	}
+	foreach( q in ["hp", "mp", "tp"]) if( q != lead){ rest[q] = sum[q]; rest["f" .. q] = flat[q]; }
+	rest.cure = harm > 0 ? cure : cure & 1;
+	local mk = @( id)( { condid = id, efx_start = null, opttype = "opt_putcond", rate = harm > 0 ? 0.5 : 1.0, showmiss = false, when = 0, whom = 0 });
+	sk["option"] <- (harm > 0 ? bad : puts).map( mk);
+	if( harm > 0) rest.puts = puts;
+	sk["name"] <- a == b ? "Double " .. ::conf.item[a].name : ::conf.item[a].name .. " + " .. ::conf.item[b].name;
+	sk["desc"] <- words( ms[0]) .. "; " .. words( ms[1]);
+	sk["rt_recipe"] <- ids;
+	sk["rt_brew"] <- rest;
+	return sk;
+};
+
+::Rokugan.concoctRow <- function( pc){
+	if( !this.robeWorn( pc)) return null;
+	local n = things(), v = { name = "Concoct", desc = "Any two things from the bag, one brew: help for the whole party, harm for every enemy, or both.", consume = [0, 0] };
+	return { idx = -2, val = v, disable = n < 2, _name = "concoct", lbl = v.name, grayout = n < 2 ? "on" : "off", rlbl = n < 2 ? "Nothing to mix" : "2 items" };
+};
+::Rokugan.concoct <- function( pc, items){
+	while( true){
+		local one = ::showSkillList( pc, bag( pc, null));
+		if( !one) return this.showSayoRecipes( pc, items);				//	(back: her list again)
+		this.pop( pc, one.name .. " + ...", 0xc0ffc0ff);
+		local two = ::showSkillList( pc, bag( pc, one.id));
+		if( !two) continue;
+		local sk = this.brewOf( one.id, two.id);
+		log( "Concoct: %S | %S | dmgtype %d elem %d" % [sk.name, sk.atkform, sk.dmgtype, int( sk["elembits"] || 0)]);
+		return sk;
+	}
+};
+
+//	her food and medicine are a quarter stronger with the robe on (a copy again: the item's own numbers stay)
+::Rokugan._rt_pre_robe <- ::Rokugan.onPreCommand;
+::Rokugan.onPreCommand <- function( cmd){
+	local r = this._rt_pre_robe( cmd), sk = cmd.skill, f = sk ? sk["atkform"] : null;
+	if( ::rpgstage["battle"] && f && sk["skilltype"] == "heal" && !sk["rt_robed"] && this.robeWorn( cmd.src) && (sk["rt_mix"] || sk["rt_recipe"])){
+		local c = clone sk;
+		c["atkform"] <- "(" .. f .. ")*1.25";
+		c["rt_robed"] <- true;
+		cmd.skill = c;
+	}
+	return r;
+};
+::Rokugan._rt_post_brew <- ::Rokugan.onPostCommand;
+::Rokugan.onPostCommand <- function( cmd){
+	this._rt_post_brew( cmd);
+	local b = ::rpgstage["battle"], sk = cmd.skill, w = b && sk ? sk["rt_brew"] : null;
+	if( !w) return;
+	local k = this.robeWorn( cmd.src) ? 1.25 : 1.0, told = "";
+	foreach( p in b.members) if( p){
+		local got = "";
+		if( p.isDead()){
+			if( !(int( w.cure) & 1)) continue;
+			p.removeCondition( "K000"); p.HP = Math.max( 1, int( p.MAXHP * 0.35));
+			got = "BACK ON THEIR FEET ";
+		}
+		foreach( q in ["hp", "mp", "tp"]){
+			local up = WORD[q], n = int( (p[FULL[q]] * w[q] + w["f" .. q]) * k);
+			n = Math.min( n, p[FULL[q]] - p[up]);
+			if( n <= 0) continue;
+			p[up] = p[up] + n; got += up .. " +" .. n .. " ";
+		}
+		if( w.cure & ~1) foreach( id, c in ::conf.cond){
+			local i = id.len() == 4 ? int( id.slice( 1)) : 0;
+			if( i > 0 && i < 30 && (int( w.cure) & (1 << i)) && p.hasCondition( id)){ p.removeCondition( id); got += "CURED "; }
+		}
+		foreach( id in w.puts){ p.putCondition( id); got += (id in GOOD ? GOOD[id] : ::conf.cond[id].name) .. " "; }
+		if( got != ""){ this.pop( p, got, 0xc0ffc0ff); told += p.name .. ": " .. got .. "; "; }
+	}
+	if( told != "") log( "Concoct, the rest: %S" % told);
+};
+printf( "Rokugan concoctions loaded\n");

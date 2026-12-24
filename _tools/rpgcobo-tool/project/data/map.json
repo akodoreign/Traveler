@@ -234723,6 +234723,161 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#4#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP613",
+        "name": "*custom-cook",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookReady( \"docks\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Old Kaji",
+                      "text": "Our cook went to sea. If you meet somebody who's handy with a knife and herbs, a wave-woman, say, send her here.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Old Kaji",
+                      "text": "Our cook went to sea. Fish everywhere and nobody to argue with it. You've got a healer's hands, miss. Same as a cook's, only cleaner.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Old Kaji",
+                            "text": "Ingredients cost zeni, mind. Come back with a few more.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookAt( \"docks\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Old Kaji",
+                                        "text": "Seaworthy. That's the highest thing I say.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Old Kaji",
+                                              "text": "We'll tell the guests it was pirates.",
+                                              "uiclose": 2
+                                            }
+                                          ],
+                                          []
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1231",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 1
+                                    }
+                                  ]
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Sayo ties her sleeves back.",
+                            "text1": "Not today."
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 3
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G1231",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          2,
+          15,
+          2
+        ],
+        "reqs0": null,
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {
@@ -591757,6 +591912,161 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#4#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP462",
+        "name": "*custom-cook",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookReady( \"lion\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Grandmother Tome",
+                      "text": "Forty guests and one mallet. Bring me somebody who can cook. I'm counting on it. I count on everything.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Grandmother Tome",
+                      "text": "Sayo-san. Forty guests, one mallet, and a rabbit who says it's from the moon. I've counted twice. Will you cook?",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Grandmother Tome",
+                            "text": "Ingredients cost zeni, mind. Come back with a few more.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookAt( \"lion\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Grandmother Tome",
+                                        "text": "I counted the portions. They're right. I counted again, because I liked it.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Grandmother Tome",
+                                              "text": "That's one dish gone out the door. I counted.",
+                                              "uiclose": 2
+                                            }
+                                          ],
+                                          []
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1231",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 1
+                                    }
+                                  ]
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Sayo ties her sleeves back.",
+                            "text1": "Not today."
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 3
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G1231",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          2,
+          16,
+          2
+        ],
+        "reqs0": null,
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {
@@ -649920,6 +650230,161 @@
             "rvar": false
           }
         ],
+        "role": "custom",
+        "spawndist": 1
+      },
+      "#106#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP572",
+        "name": "*custom-cook",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookReady( \"flowers\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Madam Hana",
+                      "text": "I dreamed of a girl with herbs in her sleeves, and soup. You're not her. The omen's early.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Madam Hana",
+                      "text": "You're the herb girl! I dreamed of you. In the dream there was soup, and a radish with a face. Kitchen's through there.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Madam Hana",
+                            "text": "Ingredients cost zeni, mind. Come back with a few more.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookAt( \"flowers\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Madam Hana",
+                                        "text": "It's all in the omens. And the salt.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Madam Hana",
+                                              "text": "I'll sweep up. It left footprints.",
+                                              "uiclose": 2
+                                            }
+                                          ],
+                                          []
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1231",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 1
+                                    }
+                                  ]
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Sayo ties her sleeves back.",
+                            "text1": "Not today."
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 3
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G1231",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          81,
+          4,
+          25,
+          2
+        ],
+        "reqs0": null,
         "role": "custom",
         "spawndist": 1
       }
@@ -1058620,6 +1059085,161 @@
           2,
           13,
           0
+        ],
+        "reqs0": null,
+        "role": "custom",
+        "spawndist": 1
+      },
+      "#4#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP697",
+        "name": "*custom-cook",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookReady( \"oracle\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Cook Jubei",
+                      "text": "I'm the ninth cook. If the wave-woman the pilgrims talk about ever comes through, tell her the kitchen's hers. I'll be under the table.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Cook Jubei",
+                      "text": "Another cook? I've had nine. The volcano got the best one, and the critics got the rest. Show me something I can't be rude about.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Cook Jubei",
+                            "text": "Ingredients cost zeni, mind. Come back with a few more.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.cookAt( \"oracle\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Cook Jubei",
+                                        "text": "Hm. Hmm. (He's holding out his bowl again.)",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Cook Jubei",
+                                              "text": "Ten cooks, then.",
+                                              "uiclose": 2
+                                            }
+                                          ],
+                                          []
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1231",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 1
+                                    }
+                                  ]
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Sayo ties her sleeves back.",
+                            "text1": "Not today."
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 3
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G1231",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          2,
+          16,
+          2
         ],
         "reqs0": null,
         "role": "custom",

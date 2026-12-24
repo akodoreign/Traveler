@@ -1,0 +1,712 @@
+//	RokuganCooking.sk : Sayo's kitchen (user 2026-12-23: "soyo is the only one who don't have a mini game, Im thinking cooking
+//	mama inspired"; "oh hell yeah and harder inns later"; "she gets appropriate healing / restore / etc as difficulty goes up
+//	and combos means she gets more of them"; "and an herbalist outfit for winning last one on hard").
+//	Four inns along her own road, one a chapter, each harder: ::Rokugan.miniGame( "cook_docks" | "cook_flowers" | "cook_lion" |
+//	"cook_oracle"), 1 won, 2 lost and declined, 0 could not run. A dish is a row of steps:
+//	  chop  the knife walks along the food; Confirm on each red line      fire  hold Up / Down, keep the heat in the gold
+//	  stir  the arrow shown, as the ring closes on it (once round)        pound Left strikes, Right folds, to the same ring
+//	  grill Left / Right a skewer, Confirm turns it when its bar is gold  pour  hold Confirm, let go at the gold line
+//	Every action is Perfect, Good or a slip. Perfect and Good carry the combo on; the longest one decides the portions (1-5).
+//	Too many slips and the dish is lost. ::Rokugan.cookAt( which) (the innkeepers' events) gives the food and the outfit.
+//	The comedy (user 2026-12-23: "oh please impress me on this one... i wanna laugh so much"; "just so long as its something that
+//	would happen in one of those games"): the food has faces and opinions, slips go wrong on stage, the innkeeper comments.
+//	Models: tools/build_cooking3d.py. Stage: RokuganStage3D.sk. Test: tools/test_cooking.py (-rtmini "win" / "fair" / "lose").
+local log( s){ printf( "[RT] %S\n", s); }
+local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
+local frand = @( a, b) ::rnd.nextf( a, b);
+local fabs = @( v) v < 0 ? -v : v;
+local clamp = @( v, a, b) v < a ? a : (v > b ? b : v);
+local PI = 3.14159265, TY = 0.42, BX = -1.05, GX = 1.05, MX = 3.2, MZ = 0.25;			//	(the board's place on the counter; the pot stands at 0)
+local ARROW = { up = "▲", right = "▶", down = "▼", left = "◀" }, ROUND = ["up", "right", "down", "left"];
+local GOLD = 0xffd45aff, WHITE = 0xffffffff, RED = 0xff8a6aff;
+
+//	Three dishes an inn: two everyday ones and the Hard one (user: "lots of different dishes as you go?"); item, model, slips it bears, steps
+::Rokugan.COOK <- {
+	docks = { inn = "Harbour inn, Cakon", host = "EP613", fee = [10, 10, 30], dish = ["Grilled River Fish", "Sailor's Tea", "Seven-Spice Eel"], item = ["I587", "I588", "I589"], model = ["fish", "tea", "eel"], slips = [8, 8, 6],
+		say = "\"Cook's gone to sea. Can you hold a knife, miss?\"",
+		steps = [[["chop", "daikon", 5, 5400.0], ["grill", 3, 3000.0]],
+			[["fire", 6, 0.45], ["stir", "water", 10, 640.0], ["pour", 2, 1700.0]],
+			[["chop", "eel", 7, 4600.0], ["chop", "leek", 7, 4000.0], ["pour", 2, 1500.0], ["grill", 4, 2500.0]]] },
+	flowers = { inn = "Floating Flowers inn", host = "EP572", fee = [20, 20, 50], dish = ["Red-Nose Soup", "Leek Dumplings", "Storm-Night Broth"], item = ["I590", "I591", "I592"], model = ["miso", "dumpling", "stew"], slips = [8, 8, 6],
+		say = "\"Mind the radishes. One of them looks like somebody.\"",
+		steps = [[["chop", "daikon", 6, 5000.0], ["fire", 8, 0.5], ["stir", "miso", 14, 600.0]],
+			[["chop", "leek", 7, 4800.0], ["pound", 12, 600.0], ["grill", 3, 2800.0]],
+			[["chop", "daikon", 8, 4600.0], ["chop", "root", 8, 4200.0], ["fire", 11, 0.8], ["pour", 3, 1300.0], ["stir", "broth", 22, 450.0]]] },
+	lion = { inn = "Wounded Lion inn", host = "EP462", fee = [30, 30, 80], dish = ["Honey Mochi", "Goat-Herd's Stew", "Hero's Rice Cakes"], item = ["I593", "I594", "I595"], model = ["mochi", "goat", "hero"], slips = [8, 8, 6],
+		say = "\"The rabbit's from the moon, it says. Mind its paws.\"",
+		steps = [[["fire", 8, 0.65], ["pound", 20, 540.0], ["pour", 3, 1400.0]],
+			[["chop", "carrot", 8, 4600.0], ["chop", "leek", 8, 4300.0], ["fire", 9, 0.7], ["stir", "miso", 18, 520.0]],
+			[["chop", "carrot", 9, 4400.0], ["fire", 11, 0.95], ["pound", 32, 400.0], ["pour", 4, 1200.0], ["grill", 4, 2300.0]]] },
+	oracle = { inn = "Shrine town inn", host = "EP697", fee = [40, 40, 120], dish = ["Pilgrim's Hot Pot", "Ember Dumplings", "Volcano Dawn Feast"], item = ["I596", "I597", "I598"], model = ["hotpot", "ember", "dawn"], slips = [8, 8, 7],
+		say = "\"Pilgrims come down hungrier than they went up. Feed them.\"",
+		steps = [[["chop", "root", 8, 4600.0], ["chop", "carrot", 8, 4200.0], ["fire", 10, 0.75], ["stir", "broth", 20, 480.0], ["grill", 4, 2600.0]],
+			[["chop", "leek", 9, 4400.0], ["pound", 24, 470.0], ["pour", 3, 1250.0], ["grill", 5, 2500.0]],
+			[["chop", "root", 10, 4300.0], ["chop", "eel", 10, 4000.0], ["fire", 13, 1.05], ["pour", 4, 1100.0], ["stir", "red", 30, 370.0], ["pound", 26, 370.0], ["grill", 5, 2100.0]]] },
+};
+//	The rabbit's side of it: [a paw under the hammer], [the hammer stuck in the dough], [it's going well]
+local RABBIT = { paw = ["MY PAW! I had two of those!", "The moon has NEVER done this to me!", "Fold means FOLD. The hammer waits. That's the whole job!"],
+	stuck = ["Pull! No, pull the HAMMER!", "It likes you. That's bad.", "A thousand years on the moon and I never lost a hammer."],
+	good = ["You'd last a week on the moon! That's high praise!", "Thump, fold, thump, fold! She's got it!", "Faster! I've got ears to spare!"] };
+//	What the innkeepers say: each has a way of being unhelpful (docks: the old sailor; flowers: sure that everything is an omen;
+//	lion: deaf to praise, counts everything; oracle: has fed better pilgrims). [when they start a step] / [slip] / [combo]
+local TALK = {
+	docks = { chop = ["That radish came in on the morning boat. It gets seasick. Be gentle.", "Fingers are extra. We don't serve fingers."], grill = ["That fish and I had an understanding.", "Flip it before it files a complaint."],
+		pour = ["That's the good spice. It's the only spice."],
+		chop_ = ["It's making a swim for it!", "Man overboard! Radish overboard!", "The board didn't do anything to you, miss."], grill_ = ["It was dead when I bought it, I swear!", "That's more life than it showed in the sea!", "Fish on deck! FISH ON DECK!"],
+		pour_ = ["There goes the week's spice. Hello, sneezing."], good = ["I'd marry that fish.", "The gulls have gone quiet. Out of respect.", "Steady as a keel, miss!"] },
+	flowers = { chop = ["Don't look it in the eye. It has a nose like our tax man.", "That one looked at me funny this morning."], fire = ["The fire's in a mood. It's a bad omen. Everything's a bad omen."], stir = ["Stir sunwise! The other way summons my mother-in-law."], pour = ["Three drops for luck. Four for a funeral."],
+		chop_ = ["An omen! A rolling omen!", "It's getting away! It knows the roads!", "The tax man's going to hear about this."], fire_ = ["It's angry! Apologise to it!", "I SAID it was a bad omen!"], stir_ = ["Not that way! She'll COME!", "The soup's looking at me. The soup is looking at me."], pour_ = ["That's four drops. Who died?"],
+		good = ["A good omen? I don't know what to do with one of those.", "The storm's stopped to smell it.", "Even the radish looks proud."] },
+	lion = { chop = ["Nine cuts. I'll be counting. I count everything."], fire = ["That's the hearth my husband lost his eyebrows to. Both times."], pound = ["Hit it like it owes you rice.", "Don't let it hold on. It holds on."], pour = ["Honey. One spoon each. I counted the spoons."], grill = ["Rice cakes puff up when they're pleased with themselves."],
+		chop_ = ["That's one. I'm counting.", "And that's the carrot gone. I counted it in, too."], fire_ = ["Eyebrows! Mind your eyebrows!", "That's what he said. 'It's under control.'"], pound_ = ["It's got the mallet. It always gets the mallet.", "Let go! No, not you. The rice.", "Never wrestle a rice cake, girl. We lost a cousin."], pour_ = ["That was everybody's spoon."], grill_ = ["That one's proud no longer."],
+		good = ["Forty. Forty-one. Oh, I've lost count. That's never happened.", "The snow mounds will get the good ones tonight.", "My grandson hits like that. He's nine. It's a compliment."] },
+	oracle = { chop = ["The last cook found enlightenment in that root. Then he found the door."], fire = ["We're on a volcano. The fire doesn't need encouraging."], stir = ["The Oracle foresaw this soup. She wouldn't say how it went."], pour = ["Season it like you've met flavour before."], grill = ["Pilgrims pray harder when the fish is burnt. Bear that in mind."], pound = ["The mountain rumbles. Pound louder."],
+		chop_ = ["The root has chosen the pilgrim's road.", "Let it go. It has further to travel than you."], fire_ = ["That wasn't the volcano, was it? Please say it was the volcano."], stir_ = ["The Oracle just laughed. She's a mile away.", "Widdershins. Bold. Wrong, but bold."], pour_ = ["I can hear my tongue leaving."], grill_ = ["It rose from the dead. We'll have to build it a shrine.", "Duck! No, FISH! Duck!"], pound_ = ["The rice has reached a higher plane. It's the ceiling."],
+		good = ["I've stopped insulting you. Did you notice? I noticed.", "A monk outside just broke his vow of silence to say 'oh'.", "If this gets any better I'll have to raise the price."] },
+};
+//	What comes back about the dish: by portions, 1 to 5
+local VERDICT = [
+	["\"It's hot. It's food. Two out of three's not bad.\" \"That's two things.\" \"Yes.\"", "\"I've had worse. It was a boot.\"", "\"The dog ate it. The dog looked at me first. But he ate it.\""],
+	["\"There's a taste in there somewhere. Keep it. Don't let it meet the others.\"", "\"It's nearly soup!\" \"It was meant to be nearly fish.\"", "\"I'd serve it. After dark.\""],
+	["\"That'll hold a body together.\" Sayo licks the spoon.", "\"Not bad. Nobody cried. Usually somebody cries.\"", "\"The innkeeper asked for seconds, and then asked nobody to mention it.\""],
+	["\"Who taught you?\" \"Ume-baa.\" \"With kindness?\" \"With a ladle.\"", "The kitchen cat has moved in with Sayo. It's decided. She wasn't asked.", "\"I'd fight a Matsu for the last bowl. A small Matsu.\""],
+	["Not one slip. Ume-baa would complain about the salt. ONLY the salt.", "Two samurai at the next table have declared a truce. They want the recipe.", "The innkeeper weeps into the pot. \"Stop,\" says Sayo. \"It's salted already.\""]];
+local RUIN = ["\"I wouldn't call it burnt. I'd call it a warning.\"", "\"It moved.\" \"Food doesn't move.\" \"Then what's it doing by the door?\"", "\"We'll say it was bandits,\" the innkeeper decides.",
+	"\"I've treated wounds that looked better,\" says Sayo. \"I've treated wounds that TASTED better.\"", "\"Bury it deep. And not near the well.\""];
+local STEPS = {
+	chop = ["Chop", "Cut on every red line.", [["fire", "cut"]]], fire = ["Tend the fire", "Keep the heat in the gold.", [["up", "fan"], ["down", "damp"]]],
+	stir = ["Stir", "The arrow shown, as the ring closes.", [["move", "stir round"]]], pound = ["Pound", "Left strikes, Right folds, as the ring closes.", [["left", "strike"], ["right", "fold"]]],
+	grill = ["Grill", "Turn each skewer when its bar is gold. Both sides.", [["lr", "skewer"], ["fire", "turn"]]], pour = ["Season", "Hold to pour. Let go at the gold line.", [["fire", "hold"]]] };
+//	the longest combo against the whole dish -> portions
+::Rokugan.cookPortions <- function( best, total, slips){
+	if( total < 1) return 1;
+	local f = best * 1.0 / total;
+	return 1 + (f >= 0.30 ? 1 : 0) + (f >= 0.55 ? 1 : 0) + (f >= 0.80 ? 1 : 0) + (slips == 0 && f >= 0.98 ? 1 : 0);
+};
+
+class RTCooking extends ::RTTable3D
+{
+	which = null; K = null; sayo = null; inn_ = null; O = null; steps = null; si = 0; kind = ""; S = null;
+	combo = 0; best = 0; acts = 0; total = 0; slips = 0; perfects = 0; aiT = 0.0; sxTo = 0.0; sxNow = 0.0;
+	bannerBg = null; pawSlip = false; say_ = null; sayT = 0.0; face_ = null; gag = null; slapped = 0; soot = 0.0;
+	gauge = null; beatv = null; barv = null; banner = null; dishO = null; heap = null; steamT = 0.0; steams = null;
+
+	constructor( r, w){
+		super( r, "cook_" .. w);
+		which = w; K = ::Rokugan.COOK[w];
+		try{
+			open();
+			makeRoom();
+			prop( "mini_cook_counter", 0.0, 0.0, 0.0);
+			prop( "mini_cook_wall_" .. w, 0.0, 0.0, 0.0);
+			sayo = hero( "P107"); at( sayo, 0.0, 0.0, 0.95); face( sayo, 0.0, -1.0); play( sayo, "sit_table");
+			try{ if( sayo["nativeHead"]) sayo.nativeHead.setVisible( false); foreach( q in (sayo["hatParts"] || [])) q.part.setVisible( false); }catch( ex){ printexception( ex); }		//	(no hat at the stove)
+			try{ inn_ = person( K.host); at( inn_, 2.05, 0.0, 1.55); face( inn_, -0.7, -1.0); }catch( ex){ printexception( ex); }
+			O = {};
+			foreach( n in ["board", "knife", "hearth", "pot", "ladle", "grill", "mortar", "mallet", "dough", "dough_rough", "jar", "cup", "stream", "face_calm", "face_scared", "face_cross", "mess"]) O[n] <- node( n);
+			O.flyer <- node( "skewer_done");
+			rab = { body = node( "rabbit"), paws = [node( "paw"), node( "paw")], bump = node( "bump"), hop = 0.0, hurt = 0.0, cross = 0.0 };
+			foreach( n in ["soup_water", "soup_miso", "soup_broth", "soup_red"]) O[n] <- node( n);
+			O.flames <- []; for( local i = 0; i < 9; i++) O.flames.append( node( "flame"));
+			O.marks <- []; for( local i = 0; i < 12; i++) O.marks.append( node( "mark"));
+			O.bub <- []; for( local i = 0; i < 8; i++) O.bub.append( { o = node( "bubble"), t = frand( 0.0, 1.0), a = i * 0.8 });
+			O.sk <- []; for( local i = 0; i < 5; i++) O.sk.append( [node( "skewer_raw"), node( "skewer_done"), node( "skewer_burnt")]);
+			steams = []; for( local i = 0; i < 10; i++) steams.append( { o = node( "steam"), t = 0.0, x = 0.0, y = 0.0, z = 0.0, s = 1.0 });
+			heap = [];
+			bars( "Sayo's Kitchen", ["STEP", "COMBO", "PORTIONS", "SLIPS"], [["fire", "start"]]);
+			say_ = [art( "tag", W / 2 - 470, 96, 940, 62), label( W / 2 - 440, 112, 880, 32, 21, WHITE, 1)]; foreach( v in say_) v.setVisible( false);
+			makeGauge(); makeBeat(); makeBarv();
+			bannerBg = art( "ribbon", W / 2 - 420, 168, 840, 84); banner = label( 0, 174, W, 60, 40, 0xfff1ccff, 1); bannerOn( false);
+			view( 0.0, 0.72, 0.35, 5.2, 20.0, 0.0, true);
+			idleSet();
+			buildPanel();
+			intro();
+		}catch( ex){ close(); throw ex; }
+	}
+	function bannerOn( on){ banner.setVisible( on); bannerBg.setVisible( on); }
+	//	(words on bright wood: a dark twin under each)
+	function pop( x, y, z, s, col = 0xffe08aff, size = 30){
+		foreach( p in pops) if( p.size == size && p.t > 0.0){ p.t = 0.0; p.v.setVisible( false); }		//	(the newest word only)
+		foreach( q in [[3, 3, 0x1a1020ff], [-2, 2, 0x1a1020ff], [0, 0, col]]) popAt( x, y, z, s, q[2], size, q[0], q[1]);
+	}
+	function popAt( x, y, z, s, col, size, ox, oy){
+		local q = project( x, y, z), l = null;
+		foreach( p in pops) if( p.t <= 0.0 && p.size == size && p.ox == ox){ l = p; break; }
+		if( !l){
+			if( length( pops) >= 30) return;
+			l = { v = label( 0, 0, 420, 50, size, col, 1), t = 0.0, x = 0.0, y = 0.0, size = size, ox = ox }; pops.append( l);
+		}
+		l.t = 950.0; l.x = q[0] + ox; l.y = Math.max( 215.0, q[1]) + oy;
+		l.v.setText( s); l.v.setColor( col); l.v.setVisible( true); l.v.setRect( l.x - 210, l.y - 40, 420, 50);
+	}
+	function node( n){ local o = prop( "mini_cook_" .. n); o.setVisible( false); return o; }
+	function show( n, on = true){ O[n].setVisible( on); return O[n]; }
+	//	---- interface pieces
+	function makeGauge(){
+		local x = W - 250.0, y = 190.0;
+		gauge = { x = x, y = y, w = 46.0, h = 320.0, v = [], on = false };
+		gauge.v.append( art( "tag", x - 40, y - 62, 126, 58)); gauge.v.append( label( x - 40, y - 48, 126, 30, 18, WHITE, 1));
+		gauge.v.append( rect( x - 5, y - 5, 56, 330, 0xd8a94cff)); gauge.v.append( rect( x, y, 46, 320, 0x141a34ff));
+		gauge.v.append( rect( x, y, 46, 40, 0xc8962eff)); gauge.v.append( rect( x, y, 46, 20, 0xffe27aff)); gauge.v.append( rect( x - 14, y, 74, 6, WHITE));
+		gaugeOn( false);
+	}
+	function gaugeOn( on, cap = ""){ gauge.on = on; foreach( v in gauge.v) v.setVisible( on); if( on) gauge.v[1].setText( cap); }
+	function gaugeSet( v, c, half, inner){						//	value, the gold zone's middle and half width, the best zone's
+		local g = gauge, Y = @( k) g.y + g.h * (1.0 - clamp( k, 0.0, 1.0));
+		g.v[4].setRect( g.x, Y( c + half), g.w, Y( c - half) - Y( c + half));
+		g.v[5].setRect( g.x, Y( c + inner), g.w, Y( c - inner) - Y( c + inner));
+		g.v[6].setRect( g.x - 14, Y( v) - 3, 74, 6);
+	}
+	function makeBeat(){
+		beatv = { ring = art( "ring", 0, 0, 100, 100, GOLD), cap = art( "key_m", 0, 0, 92, 84), txt = label( 0, 0, 92, 50, 40, 0x1c2038ff, 1), nx = [] };
+		for( local i = 0; i < 3; i++) beatv.nx.append( [art( "key_s", 0, 0, 52, 50, 0xffffffb0), label( 0, 0, 52, 30, 22, 0x1c2038ff, 1)]);
+		beatOn( false);
+	}
+	function beatOn( on){
+		foreach( v in [beatv.ring, beatv.cap, beatv.txt]) v.setVisible( on);
+		foreach( q in beatv.nx) foreach( v in q) v.setVisible( on);
+	}
+	function beatDraw(){
+		local cx = W - 330.0, cy = H - 236.0, k = clamp( (S.n * S.P - S.t) / S.P, -0.3, 1.2), r = 62.0 + 92.0 * Math.max( 0.0, k);
+		beatv.ring.setRect( cx - r, cy - r, r * 2, r * 2);
+		beatv.ring.setColor( fabs( k) * S.P < 110.0 ? 0xffffffff : GOLD);
+		beatv.cap.setRect( cx - 46, cy - 42, 92, 84); beatv.txt.setRect( cx - 46, cy - 27, 92, 50);
+		beatv.txt.setText( ARROW[S.key( S.n)]);
+		foreach( i, q in beatv.nx){
+			local n = S.n + 1 + i, on = n < S.N, x = cx + 104 + i * 62;
+			q[0].setVisible( on); q[1].setVisible( on);
+			if( !on) continue;
+			q[0].setRect( x, cy - 25, 52, 50); q[1].setRect( x, cy - 17, 52, 30); q[1].setText( ARROW[S.key( n)]);
+		}
+	}
+	function makeBarv(){
+		barv = [];
+		for( local i = 0; i < 5; i++) barv.append( [rect( 0, 0, 10, 10, 0xd8a94cff), rect( 0, 0, 10, 10, 0x141a34ff), rect( 0, 0, 10, 10, 0xc8962eff), rect( 0, 0, 10, 10, 0xffffffff)]);
+		barsOn( false);
+	}
+	function barsOn( on){ foreach( q in barv) foreach( v in q) v.setVisible( on); }
+	//	---- the innkeeper, the faces, the things that go wrong
+	function says( key){
+		local l = key in TALK[which] ? TALK[which][key] : null;
+		if( l && length( l)) speak( l);
+	}
+	function speak( l){
+		say_[1].setText( "\"" .. l[::rnd.nexti() % length( l)] .. "\""); foreach( v in say_) v.setVisible( true); sayT = 3400.0;
+	}
+	function act( a, id){ if( a) try{ ::Rokugan.closeupPlay( a, id); }catch( ex){ printexception( ex); } }
+	function faceOn( kind_, x = 0.0, y = 0.0, z = 0.0, s = 1.0, tilt = 0.0){
+		foreach( k in ["calm", "scared", "cross"]){ local o = O["face_" .. k]; o.setVisible( k == kind_); if( k == kind_){ o.scale << Vector3D( s, s, s); o.rot.setHPB( 0.0, 0.0, tilt); at( o, x, y, z); } }
+	}
+	function slipGag(){
+		if( kind == "pound" && ::rnd.nexti() % 3) speak( RABBIT[pawSlip ? "paw" : "stuck"]); else says( kind .. "_");
+		act( inn_, ["surprise", "facepalm", "laugh"][::rnd.nexti() % 3]);
+		if( kind == "chop" && S) S.hop <- 620.0;
+		if( kind == "fire" || kind == "stir"){ soot = 700.0; burst( "mini_cook_soot", 0.0, TY + 0.4, 0.0, 9, 1.2, 2.6); }
+		if( kind == "pour") burst( "mini_cook_splash", 0.55, TY + 0.4, 0.0, 14, 1.0, 2.2);
+		if( kind == "pound" && S && !pawSlip) S.stuck <- 700.0;
+		if( kind == "grill" && slapped < 2 && inn_){							//	one fish has had enough, and the innkeeper is right there
+			slapped++; gag = { t = 0.0, T = 620.0, hold = 1300.0, x = GX, y = TY + 0.25, z = 0.0, hit = false };
+		}
+	}
+	function gagStep( dt){
+		if( sayT > 0.0){ sayT -= dt; if( sayT <= 0.0) foreach( v in say_) v.setVisible( false); }
+		if( soot > 0.0) soot = Math.max( 0.0, soot - dt);
+		if( O.pot["visible"]){ local k = soot / 700.0; at( O.pot, 0.0, TY + 0.10 * fabs( Math.sin( k * PI * 3.0)) * k, 0.0); }
+		if( !gag) return;
+		gag.t += dt;
+		local k = Math.min( 1.0, gag.t / gag.T), o = O.flyer, hx = 2.05, hy = 1.52, hz = 1.38;
+		o.setVisible( true);
+		if( k < 1.0){ o.rot.setHPB( gag.t * 0.02, gag.t * 0.013, 0.0); at( o, gag.x + (hx - gag.x) * k, gag.y + (hy - gag.y) * k + 0.7 * Math.sin( PI * k), gag.z + (hz - gag.z) * k); return; }
+		if( !gag.hit){ gag.hit = true; sfx( "SE004"); cam.shake = 260.0; pop( hx, hy + 0.35, hz, "SLAP!", 0xffa8e0ff, 40); act( inn_, "surprise"); burst( "mini_bit_paper", hx, hy, hz, 8, 1.0, 1.8); }
+		local r = gag.t - gag.T;
+		o.rot.setHPB( 0.0, 1.35, 0.1 * Math.sin( r * 0.03)); at( o, hx - 0.05, hy - 0.25 * Math.max( 0.0, r - 700.0) / 600.0, hz - 0.06);
+		if( r > gag.hold){ o.setVisible( false); gag = null; }
+	}
+	//	---- the set between steps
+	function idleSet(){
+		foreach( n in ["knife", "ladle", "grill", "mortar", "mallet", "dough", "dough_rough", "jar", "cup", "stream", "soup_miso", "soup_broth", "soup_red"]) show( n, false);
+		foreach( l in [O.flames, O.marks]) foreach( o in l) o.setVisible( false);
+		foreach( q in O.bub) q.o.setVisible( false);
+		foreach( q in O.sk) foreach( o in q) o.setVisible( false);
+		foreach( o in [rab.body, rab.paws[0], rab.paws[1], rab.bump]) o.setVisible( false);
+		foreach( o in heap) o.setVisible( false);
+		at( show( "board"), BX, TY, 0.0); at( show( "hearth"), 0.0, TY, 0.0); at( show( "pot"), 0.0, TY, 0.0); at( show( "soup_water"), 0.0, TY + 0.27, 0.0);
+		gaugeOn( false); beatOn( false); barsOn( false); faceOn( ""); show( "mess", false);
+	}
+	function intro(){
+		state = "intro";
+		showPanel( true, K.inn, [K.say,
+			"Cook it step by step. Clean moves carry your combo on,",
+			"and the longer the combo, the more portions you take along.",
+			"Hard: " .. K.dish[2] .. ". Quicker hands, richer food."], [K.dish[0], K.dish[1], "Hard"]);
+		setChip( 0, "-"); setChip( 1, "0"); setChip( 2, "1"); setChip( 3, "0 / " .. K.slips[0]);
+		shot( "intro");
+	}
+	vi = 0; clip0 = "sit_table"; rab = null;
+	function hd(){ return hard ? 2 : vi; }
+	function begin(){
+		steps = K.steps[hd()]; si = -1; combo = 0; best = 0; acts = 0; slips = 0; perfects = 0; total = 0;
+		if( dishO){ dishO.setVisible( false); dishO = null; }
+		foreach( q in steps) total += q[0] == "chop" ? q[2] : q[0] == "stir" ? q[2] : q[0] == "grill" ? q[1] * 2 : q[1];
+		log( "cooking %S%S: %d steps, %d moves" % [which, hard ? " (Hard)" : vi ? " (2nd dish)" : "", length( steps), total]);
+		nextStep();
+	}
+	function headline(){
+		setChip( 0, (si + 1) .. " / " .. length( steps));
+		setChip( 1, combo, combo > 0 && combo == best ? GOLD : WHITE);
+		setChip( 2, ::Rokugan.cookPortions( best, total, slips), GOLD);
+		setChip( 3, slips .. " / " .. K.slips[hd()], slips >= K.slips[hd()] - 2 ? RED : WHITE);
+	}
+	function nextStep(){
+		if( kind == "pound" && si >= 0) poundOff();
+		si++;
+		if( si >= length( steps)){ serve(); return; }
+		local q = steps[si], d = STEPS[q[0]];
+		kind = q[0]; idleSet(); aiT = 0.0;
+		banner.setText( d[0]); bannerOn( true);
+		lmsg.setText( d[1]); keys( d[2], W / 2, H - 56);
+		state = "ready"; st = 0.0;
+		if( kind == "chop") setChop( q); else if( kind == "fire") setFire( q); else if( kind == "stir") setStir( q);
+		else if( kind == "pound") setPound( q); else if( kind == "grill") setGrill( q); else setPour( q);
+		headline(); slapped = 0; says( kind);
+		sfx( "SE003");
+	}
+	function look( x, d = 2.75, p = 30.0){ view( x * 0.86, 0.62, 0.12, d, p); sxTo = x * 0.80; }
+	//	---- one move, judged: 2 perfect, 1 good, 0 a slip
+	function judge( q, x, y, z){
+		acts++;
+		if( q > 0){
+			combo++; best = Math.max( best, combo); if( q == 2) perfects++;
+			pop( x, y, z, q == 2 ? "Perfect!" : "Good", q == 2 ? GOLD : 0xc8f0ffff, q == 2 ? 32 : 26);
+			if( q == 2 || combo % 5 == 0) burst( "mini_bit_gold", x, y, z, combo % 10 == 0 ? 10 : 3, 0.9, 1.7);
+			if( combo % 10 == 0){ pop( 0.0, 1.25, 0.6, "Combo x" .. combo, 0xffa8e0ff, 36); sfx( "SE207"); if( kind == "pound") speak( RABBIT.good); else says( "good"); act( inn_, combo % 20 == 0 ? "laugh" : "nod"); }
+		}else{
+			combo = 0; slips++; cam.shake = 220.0;
+			sfx( "SE004"); slipGag();
+			local w = { chop = ["Boing!", "Eek!", "Not today!"], fire = ["FWOOM!", "BOOM!"], stir = ["Glorp!", "Splut!"], pound = ["Stuck!", "Schlorp!"], grill = ["Flop!", "Flap flap!"], pour = ["Sploosh!", "Glug glug!"] }[kind];
+			pop( x, y, z, w[::rnd.nexti() % length( w)], RED, 32);
+		}
+		headline();
+		if( slips >= K.slips[hd()]) spoil();
+	}
+	function aiQ(){ local m = aiMode(); return m == "win" ? 0.0 : m == "fair" ? (::rnd.nexti() % 6 == 0 ? 1.6 : frand( -1.0, 1.0)) : null; }	//	(null: hands in the lap)
+	gestN = 0;
+	function gesture( id = "touch", spd = 1.6){
+		local n = ++gestN;
+		play( sayo, id, spd, 0.04);
+		later( clipMs( id) / spd, function(){ if( stg && n == gestN) play( sayo, clip0, 1.0, 0.12); }.bindenv( this));
+	}
+	function base_( id){ if( clip0 == id) return; clip0 = id; gestN++; play( sayo, id, 1.0, 0.15); }
+
+	//	---- chop
+	function setChop( q){
+		base_( "sit_table"); look( BX, 2.35, 38.0);
+		S = { food = q[1], N = q[2], T = q[3], x = -0.40, done = [], cut = 0.0, left = -0.30, whole = null };
+		local key = "food_" .. q[1];
+		if( !(key in O)) O[key] <- node( q[1]);
+		S.whole = O[key]; S.whole.setVisible( true); S.whole.scale << Vector3D( 1.0, 1.0, 1.0); at( S.whole, BX, TY + 0.035, 0.0);
+		S.mk <- [];
+		for( local i = 0; i < S.N; i++){ local x = -0.24 + 0.48 * i / (S.N - 1.0); S.mk.append( x); S.done.append( 0); at( O.marks[i], BX + x, TY + 0.175, 0.0); O.marks[i].setVisible( true); }
+		at( show( "knife"), BX + S.x, TY + 0.22, -0.02);
+	}
+	function slice( x){
+		local o = null, nm = "slice_" .. S.food;
+		foreach( h in heap) if( !h["visible"] && h["cookname"] == nm){ o = h; break; }
+		if( !o){ o = node( nm); try{ o.cookname <- nm; }catch( ex){} heap.append( o); }
+		at( o, BX + x - 0.02, TY + 0.035, 0.0); o.setVisible( true);
+	}
+	function stepChop( dt){
+		S.x += dt * 0.80 / S.T; S.cut = Math.max( 0.0, S.cut - dt);
+		local press = hit.fire, m = aiMode(), nxt = -1;
+		foreach( i, x in S.mk) if( !S.done[i]){ nxt = i; break; }
+		if( m && nxt >= 0){ if( !("ai" in S)) S.ai <- aiQ(); press = S.ai != null && S.x >= S.mk[nxt] + S.ai * 0.02; }
+		if( press){
+			S.cut = 130.0; gesture( "chop", 1.6); sfx( "SE000");
+			local b = -1, bd = 9.0;
+			foreach( i, x in S.mk) if( !S.done[i] && fabs( x - S.x) < bd){ b = i; bd = fabs( x - S.x); }
+			if( b >= 0 && bd < 0.042){ cutAt( b); judge( bd < 0.016 ? 2 : 1, BX + S.mk[b], TY + 0.3, 0.0); }
+			else judge( 0, BX + S.x, TY + 0.3, 0.0);
+			if( "ai" in S) delete S.ai;
+		}
+		if( state != "play") return;
+		foreach( i, x in S.mk) if( !S.done[i] && S.x > x + 0.043){ cutAt( i); if( "ai" in S) delete S.ai; judge( 0, BX + x, TY + 0.3, 0.0); if( state != "play") return; }
+		at( O.knife, BX + S.x, TY + 0.22 - 0.17 * Math.sin( PI * S.cut / 130.0), -0.02);
+		foodFace( dt);
+		if( S.x > 0.40) endStep();
+	}
+	function cutAt( i){
+		S.done[i] = 1; O.marks[i].setVisible( false);
+		S.k <- (0.46 - S.mk[i]) / 0.76;							//	(what is left keeps its right end)
+		foodFace( 0.0); slice( S.mk[i]);
+	}
+	//	The food watches the knife come. A slip makes it jump; what is left at the end makes a run for it.
+	function foodFace( dt){
+		if( !("k" in S)) S.k <- 1.0;
+		if( !("hop" in S)) S.hop <- 0.0;
+		S.hop = Math.max( 0.0, S.hop - dt);
+		local h = S.hop > 0.0 ? fabs( Math.sin( PI * 2.0 * S.hop / 620.0)) * 0.20 : 0.0, wob = S.hop > 0.0 ? 0.5 * Math.sin( S.hop * 0.03) : 0.0;
+		local near = S.x > -0.05 || S.hop > 0.0, tr = near ? 0.004 * Math.sin( tt * 0.06) : 0.0, y = TY + 0.035 + h;
+		S.whole.scale << Vector3D( S.k, 1.0, 1.0); S.whole.rot.setHPB( wob * 0.4, 0.0, 0.0); at( S.whole, BX + 0.46 - 0.46 * S.k + tr, y, 0.0);
+		foreach( i, m in S.mk) if( !S.done[i]) at( O.marks[i], BX + m, TY + 0.175 + h, 0.0);
+		faceOn( S.hop > 0.0 || near ? "scared" : S.x > -0.28 ? "cross" : "calm", BX + 0.275 + tr, y + 0.10, -0.055, near ? 1.25 : 1.1, wob);
+	}
+	function runAway( dt){
+		if( !("run" in S)){ S.run <- 0.0; pop( BX + 0.3, TY + 0.5, 0.0, ["Freedom!", "Tell my family!", "You'll never take me!", "So long!"][::rnd.nexti() % 4], 0xc8f0ffff, 28); sfx( "SE002"); }
+		S.run += dt;
+		local r = S.run / 1000.0, x = 1.15 * r * r * 1.5 + 0.2 * r, y = TY + 0.05 + 0.16 * fabs( Math.sin( r * 13.0));
+		S.whole.rot.setHPB( 0.0, 0.0, 0.35 * Math.sin( r * 26.0)); at( S.whole, BX + 0.46 - 0.46 * S.k + x, y, -0.05);
+		faceOn( "scared", BX + 0.275 + x, y + 0.10, -0.105, 1.25, 0.35 * Math.sin( r * 26.0));
+	}
+	//	---- fire
+	function flames( h){
+		foreach( i, o in O.flames){
+			local a = i * 2.0 * PI / 9.0, s = (0.45 + 1.15 * h) * (0.86 + 0.22 * Math.sin( tt * 0.017 + i * 2.1));
+			o.setVisible( h > 0.04); o.scale << Vector3D( 0.8 + 0.3 * h, s, 0.8 + 0.3 * h); at( o, Math.cos( a) * 0.215, TY + 0.075, Math.sin( a) * 0.215);
+		}
+	}
+	function boil( h, dt){
+		foreach( q in O.bub){
+			q.t += dt * (0.0006 + 0.0028 * h);
+			if( q.t > 1.0){ q.t = 0.0; q.a = frand( 0.0, 6.28); }
+			q.o.setVisible( h > 0.25); local s = 0.6 + 1.3 * q.t; q.o.scale << Vector3D( s, s, s);
+			at( q.o, Math.cos( q.a) * 0.17, TY + 0.255 + 0.03 * q.t, Math.sin( q.a) * 0.17);
+		}
+		if( h > 0.3) puff( frand( -0.12, 0.12), TY + 0.32, frand( -0.12, 0.12), dt, 320.0 - 200.0 * h);
+	}
+	function puff( x, y, z, dt, every){
+		steamT -= dt;
+		if( steamT > 0.0) return;
+		steamT = every;
+		foreach( q in steams) if( q.t <= 0.0){ q.t = 1400.0; q.x = x; q.y = y; q.z = z; return; }
+	}
+	function setFire( q){
+		base_( "sit_table"); look( 0.0, 2.6, 28.0);
+		S = { N = q[1], drift = q[2], h = 0.25, v = 0.0, c = 0.58, n = 0, t = -900.0, push = 0.0, pT = 0.0 };
+		gaugeOn( true, "HEAT"); gaugeSet( S.h, S.c, 0.13, 0.055); flames( S.h);
+	}
+	function stepFire( dt){
+		local s = dt / 1000.0, up = isDown( "up"), dn = isDown( "down"), m = aiMode();
+		if( m){ up = m != "lose" && S.h < S.c - 0.02; dn = m != "lose" && S.h > S.c + 0.02; }
+		S.pT -= dt;
+		if( S.pT <= 0.0){ S.pT = frand( 700.0, 1500.0); S.push = frand( -1.0, 1.0) * S.drift * 0.42 - 0.06; }		//	(the wind in the hearth)
+		S.v += ((up ? 0.95 : 0.0) - (dn ? 0.95 : 0.0) + S.push) * s * 1.6;
+		S.v *= Math.pow( 0.12, s); S.h = clamp( S.h + S.v * s, 0.0, 1.0);
+		if( S.h <= 0.0 || S.h >= 1.0) S.v = 0.0;
+		if( S.h >= 1.0 && S.t >= 0.0){							//	BOOM: the pot jumps, the kitchen goes black, and it costs a slip
+			gesture( "panic", 1.2); S.h = 0.45; S.t = 0.0; S.n++; burst( "mini_cook_soot", 0.0, TY + 0.5, 0.0, 22, 2.0, 3.6); cam.shake = 600.0;
+			judge( 0, 0.0, TY + 0.6, 0.0);
+			if( state != "play") return;
+		}
+		S.c = 0.56 + 0.16 * Math.sin( (S.t + S.n * 1000.0) * 0.00042 * (0.6 + S.drift));
+		base_( up ? "fan_loop" : "sit_table");
+		gaugeSet( S.h, S.c, 0.13, 0.055); flames( S.h); boil( S.h, dt);
+		S.t += dt;
+		if( S.t >= 1000.0){
+			S.t = 0.0; S.n++;
+			local d = fabs( S.h - S.c);
+			judge( d < 0.055 ? 2 : d < 0.13 ? 1 : 0, 0.0, TY + 0.55, 0.0);
+			if( state == "play" && S.n >= S.N) endStep();
+		}
+	}
+	//	---- stir and pound: to the ring
+	function setStir( q){
+		base_( "stir_loop"); look( 0.0, 2.35, 40.0);
+		S = { N = q[2], P = q[3], n = 0, t = -1.0 * q[3], a = -0.5 * PI, aTo = -0.5 * PI, key = @( n) ROUND[n % 4] };
+		show( "soup_water", false); at( show( "soup_" .. q[1]), 0.0, TY + 0.27, 0.0); show( "ladle"); ladle(); flames( 0.45); beatOn( true); beatDraw();
+	}
+	function ladle(){
+		local x = Math.cos( S.a) * 0.13, z = Math.sin( S.a) * 0.13;
+		O.ladle.rot.setHPB( 0.0, 0.28, -0.2); at( O.ladle, x, TY + 0.235, z);
+	}
+	function setPound( q){								//	Sayo with the big hammer, the rabbit folding on the other side
+		view( MX, 0.78, 0.10, 3.5, 15.0); sxTo = null;
+		at( sayo, MX - 1.0, 0.0, MZ); face( sayo, 1.0, 0.0); base_( "pound_up");
+		if( inn_){ at( inn_, MX - 0.35, 0.0, 1.62); face( inn_, 0.1, -1.0); }
+		S = { N = q[1], P = q[2], n = 0, t = -1.0 * q[2], hitT = 0.0, foldT = 0.0, stuck = 0.0, key = @( n) n % 2 ? "right" : "left" };
+		local m = show( "mortar"); m.scale << Vector3D( 1.75, 1.75, 1.75); at( m, MX, 0.0, MZ); show( "mallet"); show( "dough_rough");
+		rab.body.setVisible( true); foreach( p in rab.paws) p.setVisible( true); rab.hurt = 0.0; rab.hop = 0.0;
+		poundDraw( 0.0); beatOn( true); beatDraw();
+	}
+	function poundOff(){								//	back to the counter
+		foreach( o in [rab.body, rab.paws[0], rab.paws[1], rab.bump]) o.setVisible( false);
+		if( inn_){ at( inn_, 2.05, 0.0, 1.55); face( inn_, -0.7, -1.0); }
+		face( sayo, 0.0, -1.0); base_( "sit_table"); sxNow = 0.6;
+	}
+	function hand( n){ return sayo.nativeBody.findBone( n).mat.getTranslation( Vector3D()).transform( sayo.nativeBody.gmat); }
+	function hammer(){									//	the shaft runs through both her hands
+		local a = hand( "handF"), b = hand( "handN"), dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l = Math.max( 0.05, Math.sqrt( dx * dx + dy * dy + dz * dz)), h = O.mallet;
+		dx /= l; dy /= l; dz /= l;
+		h.scale << Vector3D( 1.25, 1.25, 1.25); h.rot.setHPB( Math.atan2( dx, dz), -1.0 * Math.asin( clamp( dy, -1.0, 1.0)), 0.0);
+		h.pos( b.x + dx * 0.52, b.y + dy * 0.52, b.z + dz * 0.52); h.matdirty = true;
+	}
+	function poundDraw( dt){
+		S.hitT = Math.max( 0.0, S.hitT - dt); S.foldT = Math.max( 0.0, S.foldT - dt); S.stuck = Math.max( 0.0, S.stuck - dt);
+		rab.hop = Math.max( 0.0, rab.hop - dt / 300.0); rab.hurt = Math.max( 0.0, rab.hurt - dt);
+		try{ hammer(); }catch( ex){ printexception( ex); }
+		local k = S.hitT > 0.0 ? 1.0 - fabs( S.hitT / 240.0 * 2.0 - 1.0) : 0.0, nm = S.n * 2 < S.N ? "dough_rough" : "dough", d = O[nm], f = Math.sin( PI * S.foldT / 260.0);
+		show( "dough_rough", nm == "dough_rough"); show( "dough", nm == "dough");
+		local u = Math.sin( PI * S.stuck / 700.0);
+		d.scale << Vector3D( 2.0 + 0.35 * k - 0.7 * u, 1.9 - 0.8 * k + 4.0 * u, 2.0 + 0.35 * k - 0.7 * u); d.rot.setHPB( S.foldT * 0.006, 0.0, 0.0);
+		at( d, MX, 0.36 + 0.13 * f, MZ);
+		//	the rabbit: in with the paws on the fold, out like lightning for the hammer
+		local rx = MX + 0.72, rz = MZ + 0.10, hurt = rab.hurt > 0.0, y = hurt ? 0.30 * fabs( Math.sin( rab.hurt * 0.0125)) : 0.12 * Math.sin( PI * rab.hop) + 0.015 * fabs( Math.sin( tt * 0.006)), lean = hurt ? 0.25 * Math.sin( rab.hurt * 0.02) : -0.16 * rab.hop + 0.22 * f;
+		rab.body.scale << Vector3D( 1.12, 1.12, 1.12); rab.body.rot.setHPB( 0.55, 0.0, lean); at( rab.body, rx, y, rz);
+		faceOn( hurt ? "scared" : u > 0.0 ? "cross" : rab.hop > 0.3 ? "scared" : "calm", rx - 0.10 - 0.55 * lean, y + 0.615, rz - 0.165, 2.1, lean);
+		foreach( i, p in rab.paws){
+			local s_ = i ? 1.0 : -1.0, px = rx - 0.30, py = y + 0.50, pz = rz - 0.10 + s_ * 0.13;
+			if( hurt){ px = rx - 0.16 + 0.03 * Math.sin( rab.hurt * 0.05); py = y + 0.80; if( i){ py = y + 0.62; } }
+			else if( f > 0.0){ px = MX + 0.30 - 0.14 * f; py = 0.60 - 0.08 * f; pz = MZ + s_ * 0.13; }
+			p.scale << Vector3D( 1.15, 1.15, 1.15); p.rot.setHPB( 0.0, 0.0, -0.9); at( p, px, py, pz);
+			if( !i){ rab.bump.setVisible( hurt); rab.bump.scale << Vector3D( 1.3, 1.3, 1.3); at( rab.bump, px, py + 0.05, pz); }
+		}
+	}
+	function stepBeat( dt){
+		S.t += dt;
+		local due = S.n * S.P, k = null, m = aiMode(), want = S.key( S.n);
+		if( m){ if( !("ai" in S)) S.ai <- aiQ(); if( S.ai != null && S.t >= due + S.ai * 90.0) k = want; }
+		else foreach( d in ROUND) if( hit[d]) k = d;
+		local far = Math.min( 190.0, S.P * 0.42), near = Math.min( 85.0, S.P * 0.2), q = -1;
+		if( k && (m || S.t > due - S.P * 0.6)) q = k != want || fabs( S.t - due) > far ? 0 : fabs( S.t - due) <= near ? 2 : 1;
+		else if( S.t > due + far) q = 0;
+		if( q >= 0){
+			if( "ai" in S) delete S.ai;
+			local x = kind == "stir" ? 0.0 : MX;
+			pawSlip = want == "right";
+			if( kind == "stir"){ S.aTo -= 0.5 * PI; if( q) sfx( "SE001"); }
+			else if( want == "left"){
+				S.hitT = 240.0;
+				if( q){ sfx( "SE002"); cam.shake = 80.0; burst( "mini_bit_paper", MX, TY + 0.2, MZ, 3, 0.7, 1.3); gesture( "pound_hit", 1.25); } else gesture( "pound_tug", 1.4);
+				rab.hop = 1.0;
+			}else{
+				S.foldT = 260.0;
+				if( q) sfx( "SE001"); else{ rab.hurt = 1500.0; gesture( "pound_hit", 1.3); }
+			}
+			S.n++;
+			judge( q, x, kind == "stir" ? TY + 0.58 : 0.95, 0.0);
+			if( state != "play") return;
+			if( S.n >= S.N){ beatOn( false); endStep(); return; }
+		}
+		if( kind == "stir"){ S.a += (S.aTo - S.a) * (1.0 - Math.pow( 0.985, dt)); ladle(); flames( 0.45); boil( 0.45, dt); }
+		else poundDraw( dt);
+		beatDraw();
+	}
+	//	---- grill
+	function setGrill( q){
+		base_( "sit_table"); look( GX, 2.45, 38.0);
+		S = { N = q[1], T = q[2], sel = 0, sk = [] };
+		at( show( "grill"), GX, TY, 0.0);
+		for( local i = 0; i < S.N; i++){
+			S.sk.append( { leap = 0.0, c = -0.16 * i, r = frand( 0.86, 1.16), side = 0, x = GX + (i - (S.N - 1) / 2.0) * 0.19, y = 0.0, spin = 0.0, off = false, burnt = false });
+			foreach( o in O.sk[i]) o.rot.setHPB( 0.5 * PI, 0.0, 0.0);
+		}
+		barsOn( false); grillDraw( 0.0);
+	}
+	function grillDraw( dt){
+		local b = basis();
+		foreach( i, s in S.sk){
+			local v = s.off && s.y > 0.5 ? -1 : s.burnt ? 2 : s.side > 0 ? 1 : 0;
+			foreach( k, o in O.sk[i]) o.setVisible( k == v);
+			if( s.off) s.y += dt * 0.0016;
+			s.spin = Math.max( 0.0, s.spin - dt / 260.0); s.leap = Math.max( 0.0, s.leap - dt / 700.0);
+			if( v >= 0){ local o = O.sk[i][v]; o.rot.setHPB( 0.5 * PI, 0.0, s.spin * PI * 2.0 + s.leap * PI * 6.0); at( o, s.x + 0.03 * Math.sin( s.leap * 40.0), TY + 0.20 + s.y + 0.55 * Math.sin( PI * s.leap) + 0.16 * Math.sin( PI * s.spin) + (i == S.sel && !s.off ? 0.018 : 0.0), 0.0); }
+			local on = !s.off, p = project( s.x, TY + 0.22, 0.30, b), x = p[0] - 13, y = p[1] - 96, h = 84.0;
+			foreach( q in barv[i]) q.setVisible( on);
+			if( !on) continue;
+			local f = clamp( s.c / 1.5, 0.0, 1.0);
+			barv[i][0].setRect( x - 3, y - 3, 32, h + 6); barv[i][0].setColor( i == S.sel ? WHITE : 0xa8843cff);
+			barv[i][1].setRect( x, y, 26, h);
+			barv[i][2].setRect( x, y + h * (1.0 - 1.36 / 1.5), 26, h * 0.46 / 1.5);
+			barv[i][3].setRect( x + 5, y + h * (1.0 - f), 16, h * f); barv[i][3].setColor( s.c < 0.9 ? 0xf6f0e0ff : s.c < 1.02 ? 0xffd45aff : s.c < 1.24 ? 0xffb020ff : s.c < 1.36 ? 0xf07820ff : 0xd03a20ff);
+		}
+	}
+	function nextSk( d){ for( local n = 0; n < S.N; n++){ S.sel = (S.sel + d + S.N) % S.N; if( !S.sk[S.sel].off) return; } }
+	function stepGrill( dt){
+		local press = hit.fire, m = aiMode();
+		if( hit.left){ nextSk( -1); sfx( "SE001"); } else if( hit.right){ nextSk( 1); sfx( "SE001"); }
+		if( m == "win" || m == "fair") foreach( i, s in S.sk) if( !s.off && s.c > (m == "win" ? 1.08 : 1.18 + 0.02 * i)){ S.sel = i; press = true; break; }
+		foreach( i, s in S.sk) if( !s.off){
+			s.c += dt / S.T * s.r;
+			if( s.c >= 1.42){ s.burnt = true; turn( i, 0); if( state != "play") return; }
+		}
+		if( press && !S.sk[S.sel].off){
+			local s = S.sk[S.sel], c = s.c;
+			turn( S.sel, c >= 1.02 && c < 1.24 ? 2 : c >= 0.9 && c < 1.36 ? 1 : 0);
+			if( state != "play") return;
+		}
+		grillDraw( dt); puff( GX + frand( -0.4, 0.4), TY + 0.26, frand( -0.1, 0.1), dt, 240.0);
+		foreach( s in S.sk) if( !s.off || s.y < 0.5) return;
+		barsOn( false); endStep();
+	}
+	function turn( i, q){
+		local s = S.sk[i];
+		s.side++; s.c = 0.0; s.spin = 1.0; s.r = frand( 0.86, 1.16);
+		if( s.side >= 2){ s.off = true; s.spin = 0.0; if( i == S.sel) nextSk( 1); }
+		if( q){ sfx( "SE002"); gesture( "chop", 1.2); } else s.leap = 1.0;
+		judge( q, s.x, TY + 0.42, 0.0);
+	}
+	//	---- pour
+	function setPour( q){
+		base_( "pour_hold"); look( 0.55, 2.2, 22.0);
+		S = { N = q[1], T = q[2], n = 0, v = 0.0, c = frand( 0.5, 0.86), hold = false, rest = 0.0, tip = 0.0 };
+		at( show( "cup"), 0.55, TY, -0.05); show( "jar"); jar(); gaugeOn( true, "POUR"); gaugeSet( 0.0, S.c, 0.09, 0.035);
+	}
+	function jar(){
+		O.jar.rot.setHPB( 0.0, 0.0, 1.9 * S.tip); at( O.jar, 0.55 + 0.24 - 0.02 * S.tip, TY + 0.36 + 0.12 * S.tip, -0.05);
+		local on = S.tip > 0.85 && S.hold; show( "stream", on); if( on) at( O.stream, 0.56, TY + 0.50, -0.05);
+	}
+	function stepPour( dt){
+		local h = isDown( "fire"), m = aiMode();
+		if( S.rest > 0.0){
+			S.rest -= dt; S.tip = Math.max( 0.0, S.tip - dt / 200.0); jar();
+			if( S.rest <= 0.0){ if( S.n >= S.N){ endStep(); return; } S.v = 0.0; S.c = frand( 0.42, 0.88); if( "ai" in S) delete S.ai; gaugeSet( S.v, S.c, 0.09, 0.035); }
+			return;
+		}
+		if( m){ if( !("ai" in S)) S.ai <- aiQ(); h = S.ai == null || S.v < S.c + S.ai * 0.05 - 0.008; }
+		if( h){ S.hold = true; S.tip = Math.min( 1.0, S.tip + dt / 140.0); if( S.tip >= 1.0) S.v += dt / S.T * (0.55 + 0.75 * S.v); }
+		local over = S.v >= 1.0;
+		if( S.hold && (!h || over)){
+			S.hold = false; S.n++; S.rest = 620.0;
+			local d = fabs( S.v - S.c);
+			sfx( "SE001");
+			judge( over ? 0 : d < 0.035 ? 2 : d < 0.09 ? 1 : 0, 0.55, TY + 0.45, 0.0);
+			if( state != "play") return;
+		}
+		jar(); gaugeSet( S.v, S.c, 0.09, 0.035);
+	}
+	//	---- the end of a step, of the dish
+	function endStep(){ state = "between"; st = 0.0; log( "cooking: step %d %S done, combo %d, best %d, slips %d" % [si + 1, kind, combo, best, slips]); }
+	function clearFood(){ foreach( k in ["daikon", "carrot", "leek", "eel", "root"]) if( ("food_" .. k) in O) O["food_" .. k].setVisible( false); }
+	function serve(){
+		idleSet(); clearFood();
+		foreach( n in ["board", "hearth", "pot", "soup_water"]) show( n, false);
+		state = "dish"; st = 0.0;
+		if( !(("dish_" .. hd()) in O)) O["dish_" .. hd()] <- node( "dish_" .. K.model[hd()]);
+		dishO = O["dish_" .. hd()]; dishO.setVisible( true); dishO.scale << Vector3D( 1.35, 1.35, 1.35); at( dishO, 0.0, TY, 0.0);
+		view( 0.0, 0.72, 0.25, 2.7, 24.0); sxTo = 0.0;
+		banner.setText( K.dish[hd()]); bannerOn( true); lmsg.setText( ""); 
+		burst( "mini_bit_gold", 0.0, 0.75, 0.0, 22, 1.6, 3.0); sfx( "SE018");
+		base_( "sit_table"); gesture( "cheer_sit", 0.9);
+	}
+	function spoil(){
+		log( "cooking: the dish is lost at step %d (%S), best %d" % [si + 1, kind, best]);
+		state = "mess"; st = 0.0; sfx( "SE012"); idleSet(); clearFood(); gag = null; O.flyer.setVisible( false); bannerOn( false); lmsg.setText( "");
+		foreach( n in ["board", "hearth", "pot", "soup_water"]) show( n, false);
+		show( "mess"); burst( "mini_cook_soot", 0.0, TY + 0.4, 0.0, 26, 1.8, 3.2); cam.shake = 500.0;
+		view( 0.25, 0.68, 0.25, 2.9, 22.0); sxTo = -0.55; if( kind == "pound") poundOff(); clip0 = "sit_table"; gesture( "panic", 0.8); act( inn_, "surprise");
+	}
+	function messStep( dt){									//	the ruined dish opens its eyes, looks round, and leaves
+		local s = st / 1000.0, x = 0.0, y = TY, w = 0.0;
+		if( s > 1.9){ local r = s - 1.9; x = 0.25 * r + 1.1 * r * r; y = TY + 0.13 * fabs( Math.sin( r * 11.0)); w = 0.25 * Math.sin( r * 22.0); }
+		else if( s > 0.7) y = TY + 0.03 * fabs( Math.sin( (s - 0.7) * 9.0));
+		O.mess.rot.setHPB( 0.0, 0.0, w); at( O.mess, x, y, 0.0);
+		faceOn( s < 0.8 ? "" : s < 1.4 ? "calm" : s < 1.9 ? "cross" : "scared", x, y + 0.12, -0.17, 2.1, w);
+		puff( x, y + 0.25, 0.0, dt, 150.0);
+		if( s > 1.9 && s - dt / 1000.0 <= 1.9){ pop( 0.0, 1.15, 0.0, "I'm leaving.", 0xc8f0ffff, 32); sfx( "SE002"); }
+		if( shotname && s > 1.6 && s - dt / 1000.0 <= 1.6) shot( "mess");
+		if( s > 3.4) lostPanel();
+	}
+	function lostPanel(){
+		local v = fold( RUIN[::rnd.nexti() % length( RUIN)]);
+		state = "lost"; faceOn( ""); show( "mess", false);
+		showPanel( true, "The dish has left the kitchen.", [v[0], length( v) > 1 ? v[1] : "", "You got to step " .. (si + 1) .. " of " .. length( steps) .. ".", "Try again?"], ["Yes", "No"]);
+		shot( "lost");
+	}
+	function step( dt){
+		stageStep( dt); tt += dt; gagStep( dt);
+		if( sxTo != null){ sxNow += (sxTo - sxNow) * (1.0 - Math.pow( 0.996, dt)); at( sayo, sxNow, 0.0, 0.95); }
+		foreach( q in steams){
+			if( q.t <= 0.0){ q.o.setVisible( false); continue; }
+			q.t -= dt; local k = 1.0 - q.t / 1400.0, s = 0.5 + 1.1 * k; if( k > 0.8) s *= (1.0 - k) * 5.0;
+			q.o.setVisible( q.t > 0.0); q.o.scale << Vector3D( s, s, s); at( q.o, q.x + 0.03 * Math.sin( k * 6.0 + q.x * 40.0), q.y + 0.42 * k, q.z);
+		}
+		if( state == "ready"){
+			if( st < 1050.0) return;
+			state = "play"; st = 0.0; bannerOn( false); if( kind == "chop") foodFace( 0.0); return;
+		}
+		if( state == "mess"){ messStep( dt); return; }
+		if( state == "between"){ if( kind == "chop") runAway( dt); if( st > (kind == "chop" ? 950.0 : 520.0)){ clearFood(); nextStep(); } return; }
+		if( state == "dish"){
+			puff( frand( -0.1, 0.1), TY + 0.2, frand( -0.1, 0.1), dt, 200.0);
+			if( shotname && st > 900.0 && !("dishshot" in S)){ S.dishshot <- true; shot( "dish"); }
+			if( st > 2400.0){ bannerOn( false); won(); }
+			return;
+		}
+		if( state != "play") return;
+		if( hit.back){ slips = K.slips[hd()]; spoil(); return; }
+		if( shotname && st > 1500.0 && !("shot" in S)){ S.shot <- true; shot( "%d_%S" % [si + 1, kind]); }
+		if( kind == "chop") stepChop( dt); else if( kind == "fire") stepFire( dt); else if( kind == "grill") stepGrill( dt);
+		else if( kind == "pour") stepPour( dt); else stepBeat( dt);
+	}
+	function fold( t, n = 58){							//	a long line in two
+		if( t.len() <= n) return [t];
+		local a = "", b = "";
+		foreach( w in t.split( " ")){ if( b == "" && a.len() + w.len() < n) a = a == "" ? w : a .. " " .. w; else b = b == "" ? w : b .. " " .. w; }
+		return [a, b];
+	}
+	function won(){
+		local n = ::Rokugan.cookPortions( best, total, slips);
+		::Rokugan.cookLast <- { which = which, dish = hd(), hard = hard, portions = n, best = best, total = total, slips = slips };
+		log( "cooking %S%S won: %d portions, best combo %d of %d, %d perfect, %d slips" % [which, hard ? " (Hard)" : vi ? " (2nd dish)" : "", n, best, total, perfects, slips]);
+		state = "won";
+		local v = fold( VERDICT[n - 1][::rnd.nexti() % 3]);
+		showPanel( true, K.dish[hd()], ["%d portion%S to take along." % [n, n == 1 ? "" : "s"], "Longest combo " .. best .. " of " .. total .. ".   Perfect " .. perfects .. ".   Slips " .. slips .. ".", v[0], length( v) > 1 ? v[1] : ""], ["Pack it up"]);
+		shot( "won");
+	}
+	function chosen( i){
+		if( state == "intro"){
+			if( ("cookPick" in ::Rokugan) && ::Rokugan.cookPick != null) i = ::Rokugan.cookPick;				//	(tools/test_cooking.py)
+			else if( ::arguments.indexOf( "-rtminihard") >= 0 && aiMode()) i = 2;							//	(self-play on Hard: the squirrel)
+			vi = Math.min( i, 1); hard = i == 2; ::Rokugan.cookTried <- hd(); begin(); return;
+		}
+		if( state == "won"){ result = 1; done = true; return; }
+		if( state == "lost"){ if( i == 0){ round++; begin(); } else{ result = 2; done = true; } }
+	}
+}
+::RTCooking <- RTCooking;
+if( !("MINI_CLASSES" in ::Rokugan)) ::Rokugan.MINI_CLASSES <- {};
+foreach( k, v in ::Rokugan.COOK){ local w = k; ::Rokugan.MINI_CLASSES["cook_" .. k] <- @( r) ::RTCooking( r, w); }
+printf( "Rokugan cooking loaded\n");
+
+///////////////////////////////////////////////////////////////////////////////
+//	The cooks at the inns (tools/cooking_data.py): is Sayo here, can she pay for the food; then the game, and what it gives.
+local ROBE = "A219";
+::Rokugan.cookHer <- function(){
+	if( !::rpgstat) return null;
+	foreach( p in ::rpgstat.members) if( p && p.dataid == "P107") return p;
+	return null;
+};
+//	kept with the save: the dishes made, the Hard ones, the robe
+::Rokugan.cookState <- function(){
+	local e = ::rpgstat.etc;
+	if( !e["cooking"]) e.cooking <- { made = {}, hard = {}, robe = false };
+	return e.cooking;
+};
+::Rokugan.cookReady <- function( which){							//	0 Sayo isn't here, 3 not enough zeni, 9 ready
+	if( !this.cookHer()) return 0;
+	return ::rpgstat.money < this.COOK[which].fee[2] ? 3 : 9;
+};
+::Rokugan.cookGive <- function( which, dish, n, hard){
+	local K = this.COOK[which], st = this.cookState(), id = K.item[dish];
+	::rpgstat.addItemID( id, n, 1);
+	st.made[id] <- (id in st.made ? st.made[id] : 0) + n;
+	if( "hudNotice" in this) this.hudNotice( "Got %d %S." % [n, ::conf.item[id].name], 5000);
+	log( "cooking: got %d x %S %S" % [n, id, ::conf.item[id].name]);
+	if( hard) st.hard[which] <- true;
+	if( hard && which == "oracle" && !st.robe && (ROBE in ::conf.armor)){
+		st.robe = true; ::rpgstat.addItemID( ROBE, 1, 1);
+		if( "hudNotice" in this) this.hudNotice( "Got the " .. ::conf.armor[ROBE].name .. ".", 9000);
+		log( "cooking: got %S" % [ROBE]);
+	}
+};
+::Rokugan.cookAt <- function( which){
+	local K = this.COOK[which];
+	this.cookLast <- null;
+	local r = this.miniGame( "cook_" .. which), c = this.cookLast;
+	local d = 0;
+	if( c) d = c.dish; else if( "cookTried" in this) d = this.cookTried;
+	if( r == 0){ d = 0; }											//	(no stage: one plain portion, so the inn is never a dead end)
+	::rpgstat.money = Math.max( 0, ::rpgstat.money - K.fee[d]);
+	if( r == 1 && c) this.cookGive( which, d, c.portions, c.hard);
+	else if( r == 0){ this.cookGive( which, 0, 1, false); return 1; }
+	return r;
+};

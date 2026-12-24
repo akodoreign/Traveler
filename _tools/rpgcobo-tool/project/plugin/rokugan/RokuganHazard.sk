@@ -2336,7 +2336,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	local r = sk["rt_recipe"];
 	if( !r) return 99;
 	local n = 99;
-	foreach( id in r) n = Math.min( n, ::rpgstat.countItems( id, false));
+	foreach( id in r) n = Math.min( n, int( ::rpgstat.countItems( id, false) / length( r.filter( @( q) q == id))));	//	(two of one kind: Concoct)
 	return n;
 };
 ::Rokugan._rt_pre_remedy <- ::Rokugan.onPreCommand;
