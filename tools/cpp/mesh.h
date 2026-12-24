@@ -190,7 +190,7 @@ static void save(const Mesh& given, const std::string& path, const vector<std::a
 
 // ---------------------------------------------------------------- points that share a place
 struct Key { uint32_t a, b, c; bool operator==(const Key& k) const { return a == k.a && b == k.b && c == k.c; } };
-struct KeyHash { size_t operator()(const Key& k) const { return (k.a * 73856093u) ^ (k.b * 19349663u) ^ (k.c * 83492791u); } };
+struct KeyHash { size_t operator()(const Key& k) const { uint64_t h = (k.a * 0x9E3779B97F4A7C15ull) ^ (k.b * 0xC2B2AE3D27D4EB4Full) ^ (k.c * 0x165667B19E3779F9ull); return (size_t)(h ^ h >> 32 ^ h >> 47); } };
 static vector<uint32_t> weld(const vector<Vert>& v, uint32_t& count) {
     std::unordered_map<Key, uint32_t, KeyHash> seen; seen.reserve(v.size() * 2);
     vector<uint32_t> id(v.size());
