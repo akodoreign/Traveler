@@ -52,7 +52,7 @@ local wardShapes = { shingles=true, tiles=true, bars=true, enclosure=true, cresc
 };
 
 local onStage = @( stage, battle ) ::rpgstage == stage && stage["battle"] == battle;
-local pointOn = @( actor ) Vector3D( 0, Math.clamp( actor.bnd.y, .35, 2.3 ), 0 ).transform( actor.gmat );
+local pointOn = @( actor ) ::Rokugan.bodyPoint( actor );
 
 local gesturePoint = function( actor ){
 	local body = actor["nativeBody"];
@@ -215,10 +215,11 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local where = pointOn( target );
 	local origin = pointOn( actor );
 	local across = Vector3D( where ).sub( origin ).scale( 1,0,1 );
+	where = ::Rokugan.strikePoint( actor, target );
 	if( across.length() > .05 ) across.normalize();
 	local path = markRoot .. id .. ".ptd";
 	if( dmg.miss ) where.add( 0, .48, 0 );
-	local accent = Vector3D( where ).sub( Vector3D( across ).scale( .27 ) );
+	local accent = Vector3D( where );
 	makeMark( stage, path, accent, radius );
 	switch( row["style"] ){
 		case "pounce":
@@ -229,7 +230,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 		case "crosscut":
 		case "wheel":
 		case "feint":
-			makeMark( stage, path, Vector3D( accent ).add( Vector3D( across ).scale( .61 ) ), radius*.71 );
+			makeMark( stage, path, Vector3D( accent ).add( Vector3D( across ).scale( .30 ) ), radius*.71 );
 			break;
 		case "hammer":
 		case "sweep":
@@ -293,7 +294,9 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 				layer.locked = @() layer.animating;
 				anilyr = layer;
 			}
-			local release = skGetTime() + (layer ? (row.beats[2]+(isVoid && row["void"] ? .07 : .0))*1000 : 0);
+			local beat = layer ? (row.beats[2]+(isVoid && row["void"] ? .07 : .0))*1000 : 0;
+			if( layer && isAttack && !row["travel"] ) beat = ::Rokugan.contactIn( rp3d, beat );
+			local release = skGetTime() + beat;
 			if( layer && onStage( stage, battle ) ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
 			while( skGetTime() < release && onStage( stage, battle ) ) sleep( 16 );
 			if( onStage( stage, battle ) ){

@@ -178,6 +178,7 @@ class RokuganNativePicture extends RPG3DPicture
 	nativeHeadband = null;
 	nativeOutfit = null;
 	nativeWeapon = null;
+	nativeWeaponPath = null;		//	its file's name (RokuganCleanHits.sk)
 	nativeHead = null;
 	nativeMask = null;
 	nativeCape = null;
@@ -437,6 +438,7 @@ class RokuganNativePicture extends RPG3DPicture
 				if( ::getResource( fitted .. ".pm") && ::getResource( fitted .. ".mdl")) weapon = fitted;
 			}
 			nativeWeapon = addNativePart( weapon);
+			nativeWeaponPath = weapon.slice( weapon.lastIndexOf( "/") + 1);
 		}
 		local dances = arms ? arms.victory[kind] : null;
 		if( dances && key in dances){
@@ -976,6 +978,29 @@ class RokuganNativePicture extends RPG3DPicture
 		return super.update( dt, pmatdirty);
 	}
 
+	//	Damage numbers beside the head, where the eyes are, not down at the feet.
+	function popupDamage( str, col=0xffffffff, type=0){
+		if( !nativeBody) return super.popupDamage( str, col, type);
+		local v = createPopDamageView( str, col, type), self = this;
+		v.addUpdateFunc( function(){
+			local r = self.projectBounds();
+			v.pos( r.x + (r.w >> 1), r.y + r.h * 0.16, 0);
+			v.matdirty = true;
+			return true;
+		});
+		scn.ref.addChild( v);
+		v.actionAndDie( "show");
+	}
+
+	//	These bodies stand on the floor and have no pivot in their middle: without this every effect sat at the feet.
+	function getEffectPosition( plc){
+		if( plc || !nativeBody || pivot) return super.getEffectPosition( plc);
+		local inverse = Matrix();
+		gmat.invert34u( inverse);
+		local p = ::Rokugan.bodyPoint( this, "spine").transform( inverse);
+		return (p.x, p.y, p.z, null);
+	}
+
 	function updateSRT(){
 		srttf.setSRT( pos, scale, rot);
 	}
@@ -1111,6 +1136,8 @@ class RokuganNativeFoe extends RokuganNativePicture
 			if( fittedWeapon && ::getResource( ARMS .. fittedWeapon .. ".pm") && ::getResource( ARMS .. fittedWeapon .. ".mdl"))
 				nativeWeapon = addNativePart( ARMS .. fittedWeapon);
 			else if( person["weapon"]) nativeWeapon = addNativePart( HUMAN .. person.weapon);
+			nativeWeaponPath = nativeWeapon ? person["weaponItem"] || person["weapon"] : null;
+			if( weapon && nativeWeapon) nativeWeaponPath = weaponId;
 		}
 		foreach( role in (ornaments[key] || [])){
 			if( role == "flower_comb" && !ClientConfig.showHeadwear()) continue;

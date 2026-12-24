@@ -67,7 +67,7 @@ local onStage = function( stage, battle ){
 		!::getResource( style.core ) || !::getResource( style.wake ) || !::getResource( style.impact ) ) return;
 	local core = null, wakes = [], layer = null, startedLayer = false, arrived = false;
 	local aimHeight = Math.clamp( target.bnd.y, .34, 2.45 );
-	local goal = Vector3D( 0, aimHeight, 0 ).transform( target.gmat );
+	local goal = ::Rokugan.bodyPoint( target );
 	try{
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
@@ -136,7 +136,7 @@ local onStage = function( stage, battle ){
 		actor.anime2( #{ id="stand" } );
 	// Retain history and rules. Only a landed bolt gets our matching 650 ms impact.
 	if( active && arrived && !("hitefx" in dmg.ovctx) && (dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL) )
-		dmg.ovctx.hitefx <- { efx=style.impact, place=0, pos=[0, aimHeight, 0], scale=1.0, waittime=style.impactWait };
+		dmg.ovctx.hitefx <- { efx=style.impact, place=0, pos=[0, 0, 0], scale=1.0, waittime=style.impactWait };
 };
 
 local pitchResinPath = "/resource/native_foe/EP2690_resin.pm";

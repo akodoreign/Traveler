@@ -1,0 +1,262 @@
+// Clean hits: a melee fighter runs in until the weapon really reaches, the hit falls in the moment the tip is furthest
+// out, and every mark sits on the living body (its bones), not on a fixed height. (user: "so they land cleanly on the
+// figures not with gaps".) The weapon ends come from tools/weapon_tips.py. Loaded before every other attackAction wrapper:
+// the arts that already travel by themselves (Lion charge, Kakita, wrestling) never get here.
+local tipFile = ::getResource( "/resource/native_chara/ability/weapon-tips.json");
+local tips = tipFile ? decodeJSON( tipFile.loadData()) : {};
+local farKinds = { yumi=true, musket=true, bow=true, gun=true };
+local farFoes = { EP505=true, EP507=true, EP510=true };
+//	foes' arts that are thrown, spat, sung or cast: they strike from where they stand
+local farSkills = {};
+foreach( id in ("S130 S133 S135 S136 S151 S180 S414 S418 S422 S435 S436 S462 S473 S491 S496 S508 S509 S510 S511 S513 S532 S534 " ..
+	"S556 S557 S570 S590 S592 S593 S612 S626 S629 S640 S647 S651 S655 S671 S673 S674 S675 S682").split( " ")) farSkills[id] <- true;
+local farNames = {};
+local offCamera = { EP101=true, EP120=true, EP170=true, EP440=true };		//	(stand half turned in battle)
+local strikes = {}, runs = {};
+
+local bonePoint = @( bone) bone.mat.getTranslation( Vector3D());
+
+//	A point on the body as it stands (or lies) this moment, in the world. part: "chest" for strikes, "spine" for the middle.
+::Rokugan.bodyPoint <- function( actor, part = "chest"){
+	local body = actor["nativeBody"];
+	if( !body || !length( body.bones)) return Vector3D( 0, Math.clamp( actor.bnd.y, .35, 2.3), 0).transform( actor.gmat);
+	local bone = body.findBone( part), p;
+	if( bone) p = bonePoint( bone);
+	else{														//	creatures: the middle of all their bones
+		p = Vector3D( 0);
+		foreach( b in body.bones) p.add( bonePoint( b));
+		p.scale( 1.0 / length( body.bones));
+	}
+	return p.transform( body.gmat);
+};
+
+//	Where the fighter could hit with: the weapon's two ends, else hands and feet, else every bone (claws, jaws, horns).
+local endsOf = function( actor){
+	local body = actor.nativeBody, weapon = actor["nativeWeapon"], row = tips[actor["nativeWeaponPath"]], out = [];
+	if( weapon && row){
+		local bone = body.findBone( row.bone);
+		if( bone){
+			out .. [bone, Vector3D( row.a[0], row.a[1], row.a[2]).transform( bone.invbindpose)];
+			out .. [bone, Vector3D( row.b[0], row.b[1], row.b[2]).transform( bone.invbindpose)];
+			return out;
+		}
+	}
+	local wild = tips[actor["nativeKey"]];
+	if( wild && ("ends" in wild)) foreach( e in wild.ends){			//	(claws, jaws and horns: the mesh, not its joints)
+		local bone = body.findBone( e[0]);
+		if( bone) out .. [bone, Vector3D( e[1][0], e[1][1], e[1][2]).transform( bone.invbindpose)];
+	}
+	if( length( out)) return out;
+	foreach( name in ["middleN2","middleF2","footN","footF"]){
+		local bone = body.findBone( name);
+		if( bone) out .. [bone, Vector3D( 0)];
+	}
+	if( !length( out)) foreach( bone in body.bones) out .. [bone, Vector3D( 0)];
+	return out;
+};
+
+//	Plays a clip silently through its poses: when is the tip furthest out, how far, how high? (kept per fighter, weapon and clip)
+local strikeOf = function( actor, clip, partsmap){
+	local at = actor.animemap[clip], body = actor.nativeBody;
+	if( !at || !partsmap || !(at["spd"] > 0)) return null;
+	local key = "%S|%S|%S|%S" % (actor["nativeKey"], actor["nativeWeaponPath"], clip, at.st);
+	if( key in strikes) return strikes[key];
+	local ends = endsOf( actor), layers = actor.animlayers.layers, first = layers[0], second = layers[1];
+	local probe = AnimationLayer(), best = null, rows = [], size = body.scale.x;
+	probe.partsmap = partsmap;
+	probe.setAnime( at.st, at.en, 1.0, false);
+	layers[0] = probe; layers[1] = null;
+	for( local i = 0; i <= 28; i++){
+		probe.frametime = Math.lerp( float( at.st), float( at.en), i / 28.0);
+		actor.animlayers.integrateBonePoses( body.bones, body.gmat, true);
+		local row = null;
+		foreach( e in ends){
+			local p = Vector3D( e[1]).transform( e[0].mat);
+			if( !row || p.x > row.x) row = { x=p.x, y=p.y, t=i / 28.0 };
+		}
+		rows .. row;
+		if( !best || row.x > best.x) best = row;
+	}
+	layers[0] = first; layers[1] = second;
+	actor.animlayers.integrateBonePoses( body.bones, body.gmat, true);
+	foreach( row in rows) if( row.x >= best.x * .97){ best = row; break; }
+	local out = { reach=best.x * size, height=best.y * size, t=best.t, ms=best.t * (at.en - at.st) / at.spd * 1000.0 };
+	strikes[key] <- out;
+	printf( "STRIKE %S reach %.2f height %.2f at %.0f ms\n" % (key, out.reach, out.height, out.ms));
+
+	return out;
+};
+
+local currentStrike = function( actor){
+	local layer = actor.animlayers["layers"][0];
+	if( !layer || !layer["id"] || !actor["animemap"]) return null;
+	return strikeOf( actor, layer.id, layer.partsmap || actor.nativeBody.motion["partsmap"]);
+};
+
+//	how far a creature's breast stands out before its middle (people: nothing worth counting)
+local frontOf = function( actor){
+	local row = tips[actor["nativeKey"]], body = actor["nativeBody"];
+	if( !row || !("front" in row) || !body) return Math.max( 0.0, actor.bnd.r - .47) * .9;
+	return Math.max( 0.0, row.front * body.scale.x - .16);
+};
+
+//	how far apart the two stand when the weapon meets the body
+local standOff = @( strike, dst) Math.max( .58, (strike ? Math.clamp( strike.reach, .5, 3.2) : .95) * .9) + frontOf( dst);
+
+local place = function( run, x, y, z, turn){
+	run.body.pos( run.home.x + x, run.home.y + y, run.home.z + z);
+	run.at = [x, z];
+	if( run.turns) run.body.rot.setHPB( Math.HPI + turn, 0.0, 0.0);
+	run.turn = turn;
+	run.body.matdirty = true;
+};
+
+local sent = @( run) ::rpgstage == run.stage && run.stage["battle"] == run.battle && run.actor.nativeBody == run.body;
+
+local aim = function( run, dst, strike){
+	local inverse = Matrix();
+	run.actor.gmat.invert34u( inverse);
+	local ray = ::Rokugan.bodyPoint( dst).sub( run.actor.pos).transform0( inverse);
+	local dx = ray.x - run.at[0], dz = ray.z - run.at[1], d = Math.sqrt( dx * dx + dz * dz);
+	if( d < .05) return null;
+	local w = (d - standOff( strike, dst)) / d;
+	return { x=run.at[0] + dx * w, z=run.at[1] + dz * w, way=Math.abs( d * w), turn=Math.atan2( -dx, -dz) };
+};
+
+local glide = function( run, to, ms, hop, serial){
+	local x0 = run.at[0], z0 = run.at[1], r0 = run.turn, start = skGetTime();
+	local dr = Math.atan2( Math.sin( to.turn - r0), Math.cos( to.turn - r0));
+	for( ;;){
+		if( !sent( run) || run.serial != serial) return false;
+		local t = Math.clamp( (skGetTime() - start) / ms, 0.0, 1.0), e = t * t * (3.0 - 2.0 * t);
+		place( run, x0 + (to.x - x0) * e, hop * 4.0 * t * (1.0 - t), z0 + (to.z - z0) * e, r0 + dr * Math.min( 1.0, e * 1.6));
+		if( t >= 1.0) return true;
+		sleep( 8);
+	}
+};
+
+local drop = function( run){
+	if( runs[run.actor] == run) delete runs[run.actor];
+	if( run.body.alive != false){ run.body.pos( run.home); run.body.rot << run.homeRot; run.body.matdirty = true; }
+};
+
+//	back to the own place once the blow is through (or on to the next foe, if the art goes on)
+local homeward = function( run){
+	try{
+		for( ;;){
+			while( sent( run) && (run.busy || skGetTime() < run.leave ||
+				(run.actor.animlayers["layers"][0]["animating"] && !run.actor.animlayers["layers"][0]["loop"] && skGetTime() < run.leave + 420))) sleep( 16);
+			if( !sent( run)) break;
+			local serial = ++run.serial, way = Math.sqrt( run.at[0] * run.at[0] + run.at[1] * run.at[1]);
+			if( !run.actor.rpgobj.isDead()) run.actor.anime2( { id="stand" });
+			if( glide( run, { x=0.0, z=0.0, turn=0.0 }, Math.clamp( way * 62.0, 160.0, 330.0), Math.min( .24, way * .06), serial)) break;
+		}
+	}catch( ex){ printexception( ex); }
+	drop( run);
+};
+
+local isMelee = function( cmd, dmg, actor){
+	local skill = dmg.skill, act = skill["atkact"];
+	if( dmg.skip || dmg.src == dmg.dst || skill["skilltype"] != "attack" || !act || act["id"] != "atk_normal" || skill["rt_spear_throw"] || skill["rt_pitch_resin"]) return false;
+	if( farKinds[actor["nativeWeaponKind"]] || farFoes[actor["nativeKey"]]) return false;
+	if( !length( farNames)){
+		foreach( id, v in farSkills) if( ::conf.skill[id]) farNames[::conf.skill[id].name] <- true;
+	}
+	if( !(dmg.src instanceof ::RPGPlayer)) return !farNames[skill["name"]];
+	local profile = cmd["rtAbilitySelection"] || ::Rokugan.activeAbilityProfile( skill);
+	return !profile || (!profile[1]["travel"] && profile[1]["movement"] != "gesture");
+};
+
+::SkillCommand._rt_clean_attack <- ::SkillCommand.attackAction;
+::SkillCommand.attackAction <- function( dmg){
+	local stage = ::rpgstage, battle = stage["battle"], run = null;
+	try{
+		local actor = battle ? battle.getChara3D( dmg.src) : null, dst = battle ? battle.getChara3D( dmg.dst) : null;
+		if( actor && dst && actor["nativeBody"] && actor["animemap"] && isMelee( this, dmg, actor)){
+			local body = actor.nativeBody, fresh = false;
+			run = runs[actor];
+			if( !run || run.body != body || run.battle != battle){
+				run = { stage=stage, battle=battle, actor=actor, body=body, home=Vector3D( body.pos), homeRot=Quaternion(), at=[0.0,0.0],
+					turn=0.0, turns=!offCamera[actor["nativeKey"]], serial=0, busy=true, leave=0.0, dst=null, strike=null };
+				run.homeRot << body.rot;
+				runs[actor] <- run;
+				fresh = true;
+			}
+			run.busy = true;
+			run.dst = dst;
+			local serial = ++run.serial, ani = skill["atkact"]["atkani"]["id"];
+			if( fresh) stage.subthread( @() homeward( run));
+			local to = aim( run, dst, ani ? strikeOf( actor, ani, body.motion["partsmap"]) : null);
+			if( to && to.way > .12){
+				local legs = actor.animemap["run"] ? "run" : "walk";
+				if( to.way > .8) actor.anime2( { id=legs, spd=(legs == "run" ? 1.25 : 2.0) });
+				glide( run, to, Math.clamp( to.way * 78.0, 120.0, 430.0), 0.0, serial);
+			}else if( to) place( run, run.at[0], 0.0, run.at[1], to.turn);
+		}
+	}catch( ex){ printexception( ex); }
+	try{
+		local r = this._rt_clean_attack( dmg);
+		if( run){ run.leave = skGetTime() + 240.0; run.busy = false; }
+		return r;
+	}catch( ex){
+		if( run) run.busy = false;
+		throw ex;
+	}
+};
+
+//	-rtstrikes (tools/balance_encounters.py --strikes): a picture of every blow as it lands, tmp/rt_shot/strike_<n>.raw,
+//	and in the log how far weapon and body were apart at that moment (0.00 = it went in)
+local photos = { on=::arguments.indexOf( "-rtstrikes") >= 0, n=0 };
+local toSegment = function( p, a, b){
+	local ab = Vector3D( b).sub( a), l = ab.dot( ab), t = l > .0001 ? Math.clamp( Vector3D( p).sub( a).dot( ab) / l, 0.0, 1.0) : 0.0;
+	return Vector3D( a).add( ab.scale( t)).sub( p).length();
+};
+local measure = function( run, clip){
+	local ends = endsOf( run.actor).map( @( e) Vector3D( e[1]).transform( e[0].mat).transform( run.body.gmat)), best = 99.0;
+	local body = run.dst["nativeBody"];
+	foreach( bone in body.bones){
+		local p = bonePoint( bone).transform( body.gmat);
+		if( run.actor["nativeWeapon"] && length( ends) == 2) best = Math.min( best, toSegment( p, ends[0], ends[1]));
+		else foreach( e in ends) best = Math.min( best, Vector3D( e).sub( p).length());
+	}
+	printf( "LAND %S %S on %S gap %.2f\n" % (run.actor["nativeKey"], clip, run.dst["nativeKey"], Math.max( 0.0, best - .16 - frontOf( run.dst))));
+};
+local photo = function( run, clip, rest){
+	if( !photos.on) return;
+	local n = photos.n++;
+	run.stage.subthread( function(){
+		sleep( rest);
+		try{ measure( run, clip); }catch( ex){ printexception( ex); }
+		if( n < 24) ::Rokugan.rtshot( "tmp/rt_shot/strike_%02d.raw" % n);
+	});
+};
+
+//	The time from now to the moment the weapon meets the body; the last hand's breadth is closed on the way.
+//	least: what the skill asks for, for all who strike from afar.
+::Rokugan.contactIn <- function( actor, least){
+	local run = runs[actor];
+	if( !run || !run.busy) return least;
+	local strike = currentStrike( actor), layer = actor.animlayers["layers"][0];
+	if( !strike || strike.reach < .25) return least;
+	local at = actor.animemap[layer.id], gone = layer.frametime < at.st ? 0.0 : (layer.frametime - at.st) / at.spd * 1000.0;		//	(0 before its first frame)
+	local rest = Math.clamp( strike.ms - gone, 0.0, 900.0), to = aim( run, run.dst, strike);
+	run.strike = strike;
+	photo( run, layer.id, rest);
+	if( to && to.way > .03 && rest > 60.0){
+		local serial = run.serial;
+		run.stage.subthread( @() glide( run, to, rest, 0.0, serial));
+	}
+	return rest;
+};
+
+//	On the skin of the target, at the height of the blow, on the side it comes from.
+::Rokugan.strikePoint <- function( actor, target){
+	local point = this.bodyPoint( target), run = runs[actor], from = this.bodyPoint( actor);
+	if( run && run.strike){
+		local low = target.pos.y + .3, high = Math.max( low + .1, point.y + .32);
+		point.y = Math.clamp( point.y * .55 + (actor.pos.y + run.strike.height) * .45, low, high);
+	}
+	local back = Vector3D( from).sub( point).scale( 1, 0, 1);
+	if( back.length() > .05) point.add( back.normalize().scale( .13 + frontOf( target) * .9));
+	return point;
+};

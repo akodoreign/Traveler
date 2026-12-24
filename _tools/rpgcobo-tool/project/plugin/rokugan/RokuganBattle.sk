@@ -1317,7 +1317,7 @@ local addVignette = function( stage){
 //	travelers and enemies never played their attack frames. Play atkani for every model type.
 ::skillscriptmap.atk_normal <-
 `anime( atkani);
-wait( atkdelay);
+wait( ::Rokugan.contactIn( rp3d, atkdelay));
 efx( atkefx);
 snd( atksnd);
 `;

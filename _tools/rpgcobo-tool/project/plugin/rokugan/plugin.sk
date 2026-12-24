@@ -54,6 +54,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganIdeSong.sk");
 	runsk( srcdir .. "/RokuganRanks.sk");		//	Insight Ranks 2-5 at Lv 15/30/45/60 (docs/rules/progression-v2.md)
 	runsk( srcdir .. "/RokuganJobs.sk");		//	jobs and traits (progression-v2.md section 3)
+	runsk( srcdir .. "/RokuganCleanHits.sk");	//	melee runs in and really reaches (before all other attackAction wrappers; tools/weapon_tips.py)
 	runsk( srcdir .. "/RokuganSchoolSpecial.sk");
 	runsk( srcdir .. "/RokuganTattooDragon.sk");
 	runsk( srcdir .. "/RokuganVoidCrit.sk");	//	Void criticals (bust cut-in + party gift), companion school ranks
