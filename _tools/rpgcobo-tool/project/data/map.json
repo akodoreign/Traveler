@@ -338874,6 +338874,492 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#505#": {
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          46,
+          3,
+          44,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Hiruma. Not today. The Wall will still be here when you get back.",
+                "name": "Hida Sachiko",
+                "uiclose": 2
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G216",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G240",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "CHAPTER 3 - Beyond the Wall. (Recommended level 25)",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 180,
+                      "desc": "RT objective"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1228",
+                      "op": "=",
+                      "rvar": 25,
+                      "desc": "RT objective"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Grey dawn at the Wall gate. Hida Sachiko waits, for once not smiling.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Hiruma. The Phoenix girl. Mutsuye.",
+                      "name": "Hida Sachiko",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "She went up to the women's shrine last night. She didn't come down.",
+                      "name": "Hida Sachiko",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "...Kage-sama?",
+                      "name": "Hiruma Natsuko",
+                      "uiclose": 2,
+                      "emo": "worried"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Still up there. He sent the priests down. Nobody's heard him say a word since midnight.",
+                      "name": "Hida Sachiko",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1663",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 657231871,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 255,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1600
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1800
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M147",
+                        "pos": [
+                          33.0,
+                          null,
+                          5.0,
+                          0.0
+                        ]
+                      },
+                      "wipe": 1,
+                      "remap": true
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Talk to Sachiko.",
+                "text1": "Not yet."
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1663",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1664",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "He's still up at the women's shrine, Hiruma. Go on.",
+                "name": "Hida Sachiko",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_screenfxon",
+                "color": 657231871,
+                "num": 1,
+                "sfxid": "color0",
+                "time": 1200
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1200
+              },
+              {
+                "cmd": "cmd_screenfxon",
+                "color": 255,
+                "num": 1,
+                "sfxid": "color0",
+                "time": 1600
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1800
+              },
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M147",
+                  "pos": [
+                    33.0,
+                    null,
+                    5.0,
+                    0.0
+                  ]
+                },
+                "wipe": 1,
+                "remap": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G240",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Bring him back, Hiruma. Bring yourself back, too.",
+                "name": "Hida Sachiko",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": [
+          {
+            "lvar": "G255",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-505"
+      },
+      "#506#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-506",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hiruma Ryoichi",
+                "text": "Still in one piece, Natsuko? Mostly? Good. Keep it that way.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "CHAPTER 4 - The Fairest One of All. (Recommended level 34)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 181
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1228",
+                      "op": "=",
+                      "rvar": 34
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Hiruma messenger",
+                      "text": "Hiruma-sama! The Champion's orders: Hiruma Kage is to be married at Kyuden Hida. Every Hiruma at court. You leave today.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "surprised",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Today? They didn't wait for the mud to dry.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Hiruma messenger",
+                      "text": "Today, Hiruma-sama. Lady Kuhime's palanquin is already on the road.",
+                      "uiclose": 2
+                    },
+                    {
+                      "ani": {
+                        "id": "facepalm"
+                      },
+                      "cmd": "cmd_anime",
+                      "who": 1
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 800
+                    },
+                    {
+                      "ani": {
+                        "id": "facepalm_hold"
+                      },
+                      "cmd": "cmd_anime",
+                      "who": 1
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Natsuko thinks about grey mud on a hem, and says nothing.",
+                      "uiclose": 2
+                    },
+                    {
+                      "ani": {
+                        "id": "stand"
+                      },
+                      "cmd": "cmd_anime",
+                      "who": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G270",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M504",
+                        "pos": [
+                          31.5,
+                          null,
+                          29.0,
+                          0.0
+                        ]
+                      },
+                      "remap": true,
+                      "wipe": 1
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Hear the news.",
+                "text1": "Not yet."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hiruma Ryoichi",
+                "text": "A wedding. At least nobody's trying to eat you at a wedding.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          46,
+          3,
+          36,
+          2
+        ],
+        "reqs0": [],
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {
@@ -521419,6 +521905,504 @@
           }
         ],
         "role": "hotel",
+        "spawndist": 1
+      },
+      "#87#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-87",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Hida Sachiko and three Wall veterans, bored, wrestling for sake.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hida Sachiko",
+                "text": "Hiruma! Court got you yet?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Court's trying. It hasn't found anything to grip.",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Wall Crab veteran\", \"EP334\", 60);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "bgmid": null,
+                      "cmd": "cmd_battle1",
+                      "gid": 900,
+                      "keeprset": false,
+                      "losefunc": 1,
+                      "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko takes the veteran's belt and puts him in the sawdust.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Wall Veteran",
+                            "text": "Fine! You want a secret? The troll in the basement - its chains were filed.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Wall Veteran",
+                            "text": "Not broken. Filed. Somebody's been visiting it with a rasp.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G208",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Objective: the dance contest tonight, in the great hall (the keep, 1F).",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "desc": "RT objective",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 232
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G202",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G203",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G204",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G205",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G209",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hida Sachiko",
+                            "text": "Filed chains, and a Hiruma on the hunt. Court just got interesting.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hida Sachiko",
+                            "text": "I'm coming with you. Don't argue. I'm bigger.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P132",
+                                  "slot": null
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G608",
+                                  "op": "=",
+                                  "rvar": false
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Togashi Yosai",
+                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P120",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P120\", 18);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hida Sachiko joins the party.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The veteran plants his feet like the Wall itself. Natsuko bounces off.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hida Sachiko",
+                            "text": "Ha! Again, Hiruma! The sake's not going anywhere.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.roll( 60);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko takes the veteran's belt and puts him in the sawdust.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Wall Veteran",
+                            "text": "Fine! You want a secret? The troll in the basement - its chains were filed.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Wall Veteran",
+                            "text": "Not broken. Filed. Somebody's been visiting it with a rasp.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G208",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Objective: the dance contest tonight, in the great hall (the keep, 1F).",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "desc": "RT objective",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 232
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G202",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G203",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G204",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G205",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G209",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hida Sachiko",
+                            "text": "Filed chains, and a Hiruma on the hunt. Court just got interesting.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hida Sachiko",
+                            "text": "I'm coming with you. Don't argue. I'm bigger.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P132",
+                                  "slot": null
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G608",
+                                  "op": "=",
+                                  "rvar": false
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Togashi Yosai",
+                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P120",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P120\", 18);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hida Sachiko joins the party.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The veteran plants his feet like the Wall itself. Natsuko bounces off.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hida Sachiko",
+                            "text": "Ha! Again, Hiruma! The sake's not going anywhere.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 429,
+                  "right": 429,
+                  "y": 380
+                },
+                "text0": "Sumai match with the Wall Crabs.",
+                "text1": "Quick throw (60%).",
+                "text2": "Not now."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1644",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hida Sachiko",
+                "text": "Filed chains, he says. Filed! Court gets stranger every winter.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G208",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          52,
+          4,
+          14,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "custom",
         "spawndist": 1
       }
     },
@@ -899201,6 +900185,477 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#121#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-121",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Lion deserter",
+                "text": "Don't tell anyone a Lion is here.",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h = ::rpgstat.playermap[\"P104\"]; W = !!h && h.MP >= 6; if( W) h.MP -= 6;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Water and quiet. The dark veins fade.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G657",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G650",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "desc": "RT objective",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 81
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G650",
+                                "op": "==",
+                                "rvar": 5
+                              }
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Not enough MP. (Rejuvenating Tea restores it; the fever villages have no inn.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Bless (Haruki's path action): Haruki walks the Lion to the temple hospital in a borrowed straw hat.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "At the temple hospital, they rest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G657",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "desc": "RT objective",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 81
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": "==",
+                          "rvar": 5
+                        }
+                      ]
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 385,
+                  "right": 385,
+                  "y": 380
+                },
+                "text0": "Path to Inner Peace (6 MP)",
+                "text1": "Bless (lead them to the temple hospital)",
+                "text2": "Not now."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Lion deserter",
+                "text": "Don't tell anyone a Lion is here.",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h = ::rpgstat.playermap[\"P104\"]; W = !!h && h.MP >= 4; if( W) h.MP -= 4;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hand of Jurojin: the fever breaks, for now.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G657",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G650",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "desc": "RT objective",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 81
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G650",
+                                "op": "==",
+                                "rvar": 5
+                              }
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Not enough MP. (Rejuvenating Tea restores it; the fever villages have no inn.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h = ::rpgstat.playermap[\"P104\"]; W = !!h && h.MP >= 6; if( W) h.MP -= 6;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Water and quiet. The dark veins fade.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G657",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G650",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "desc": "RT objective",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 81
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G650",
+                                "op": "==",
+                                "rvar": 5
+                              }
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Not enough MP. (Rejuvenating Tea restores it; the fever villages have no inn.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Bless (Haruki's path action): Haruki walks the Lion to the temple hospital in a borrowed straw hat.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "At the temple hospital, they rest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G657",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "desc": "RT objective",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 81
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": "==",
+                          "rvar": 5
+                        }
+                      ]
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 385,
+                  "right": 385,
+                  "y": 380
+                },
+                "text0": "Hand of Jurojin (4 MP)",
+                "text1": "Path to Inner Peace (6 MP)",
+                "text2": "Bless (lead them to the temple hospital)",
+                "text3": "Not now."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G656",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Lion deserter",
+                "text": "I deserted from the raid on the Magonojo. Don't tell anyone that either.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          90,
+          4,
+          23,
+          2
+        ],
+        "reqs0": [],
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {
@@ -1073898,6 +1075353,908 @@
             "rvar": false
           }
         ]
+      },
+      "#107#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-107",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Courier",
+                "text": "The Crane envoy's letter? I carried it, Akodo-sama. A lovely courtier met me at the ford. She offered tea.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P102\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsuki Gendo",
+                      "text": "Blue eyes. He can't stop thinking about them. Note that he didn't drink the tea.",
+                      "uiclose": 2,
+                      "emo": "neutral",
+                      "act": "think"
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G552",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Akodo Shizue lays the letters out by lantern-light: Yachiko's, from the pass.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "And Matsu Tadanobu's, from the White Squid's sash.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "The Imperial magistrate feeds both armies lies.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "A Lion pays Mantis pirates to bleed the Crane.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "And now a blue-eyed woman swaps their letters.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Three hands. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Two hands at least. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "...She swapped the Crane's apology. She uses the same method twice.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "surprise",
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Then she swapped our letter too. Uncle - you sent the Crane a peace letter yesterday.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Hiruto",
+                      "text": "I did.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "They've read it by now. And it didn't say peace.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Someone has to cross the river before dawn and tell them what it really said.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G555",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the riverbank, east of the camp. Someone has to cross before dawn.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 62
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G552",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G553",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G555",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Courier",
+                "text": "Such a lovely courtier. Very blue eyes.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Akodo Shizue lays the letters out by lantern-light: Yachiko's, from the pass.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "And Matsu Tadanobu's, from the White Squid's sash.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "The Imperial magistrate feeds both armies lies.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "A Lion pays Mantis pirates to bleed the Crane.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "And now a blue-eyed woman swaps their letters.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Three hands. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Two hands at least. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "...She swapped the Crane's apology. She uses the same method twice.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "surprise",
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Then she swapped our letter too. Uncle - you sent the Crane a peace letter yesterday.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Hiruto",
+                      "text": "I did.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "They've read it by now. And it didn't say peace.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Someone has to cross the river before dawn and tell them what it really said.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G555",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the riverbank, east of the camp. Someone has to cross before dawn.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 62
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G552",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G553",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G555",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G552",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          46,
+          4,
+          23,
+          2
+        ],
+        "reqs0": [],
+        "role": "custom",
+        "spawndist": 1
+      },
+      "#108#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-108",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Sentry",
+                "text": "A woman with very blue eyes. She went into the Crane camp too. Yesterday.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G553",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Akodo Shizue lays the letters out by lantern-light: Yachiko's, from the pass.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "And Matsu Tadanobu's, from the White Squid's sash.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "The Imperial magistrate feeds both armies lies.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "A Lion pays Mantis pirates to bleed the Crane.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "And now a blue-eyed woman swaps their letters.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Three hands. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Two hands at least. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "...She swapped the Crane's apology. She uses the same method twice.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "surprise",
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Then she swapped our letter too. Uncle - you sent the Crane a peace letter yesterday.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Hiruto",
+                      "text": "I did.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "They've read it by now. And it didn't say peace.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Someone has to cross the river before dawn and tell them what it really said.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G555",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the riverbank, east of the camp. Someone has to cross before dawn.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 62
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G552",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G553",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G555",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Sentry",
+                "text": "Blue eyes. Walked right through both camps like she owned them.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Akodo Shizue lays the letters out by lantern-light: Yachiko's, from the pass.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "And Matsu Tadanobu's, from the White Squid's sash.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "The Imperial magistrate feeds both armies lies.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "A Lion pays Mantis pirates to bleed the Crane.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "And now a blue-eyed woman swaps their letters.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Three hands. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Akodo Shizue",
+                            "text": "Two hands at least. All pushing toward this river.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G391",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "...She swapped the Crane's apology. She uses the same method twice.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "surprise",
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Then she swapped our letter too. Uncle - you sent the Crane a peace letter yesterday.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Hiruto",
+                      "text": "I did.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "They've read it by now. And it didn't say peace.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Someone has to cross the river before dawn and tell them what it really said.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G555",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the riverbank, east of the camp. Someone has to cross before dawn.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 62
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G552",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G553",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G555",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G553",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          120,
+          4,
+          22,
+          2
+        ],
+        "reqs0": [],
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {
@@ -1378156,6 +1380513,471 @@
           ]
         },
         "rt_glint": true
+      },
+      "#93#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-93",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "bgmid": null,
+                      "cmd": "cmd_battle1",
+                      "gid": 6,
+                      "keeprset": false,
+                      "losefunc": 1,
+                      "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "All right, scout! All right! You throw like a landslide!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "Now talk.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "Look around you. Do we look like we're eating anyone's eggs?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "We're eating bark. Someone's robbing the whole coast - us too. My boy's carving got stolen. A wooden fish.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "surprised",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "...Who steals a wooden fish?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "Something small. Comes at night. Smells like a rotten egg.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Natsuko walks back up to the ridge.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_move",
+                            "dirbase": 0,
+                            "movespd": 3,
+                            "movetype": "walk",
+                            "playani": true,
+                            "pos": [
+                              0,
+                              -6.0
+                            ],
+                            "wait": true,
+                            "who": 1
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "Sergeant. They don't have anything. Not even soup.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Guard Sergeant",
+                            "text": "...The magistrate won't like it.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "The magistrate doesn't like anything. Go home.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "Crab! If you ever need a landslide, ask for Gonta!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G015",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G021",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: rest at the inn tonight. Rest. Apparently.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "desc": "RT objective",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 5
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G020",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Natsuko goes for the belt again. This time Gonta goes down, slowly. A little too slowly.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "surprised",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "...You let me do that.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Prove it.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G060",
+                                  "op": "-=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Honor -1)",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "All right, scout! All right! You throw like a landslide!",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "determined",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "Now talk.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Look around you. Do we look like we're eating anyone's eggs?",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "We're eating bark. Someone's robbing the whole coast - us too. My boy's carving got stolen. A wooden fish.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "surprised",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "...Who steals a wooden fish?",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Something small. Comes at night. Smells like a rotten egg.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hiruma Natsuko walks back up to the ridge.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_move",
+                                  "dirbase": 0,
+                                  "movespd": 3,
+                                  "movetype": "walk",
+                                  "playani": true,
+                                  "pos": [
+                                    0,
+                                    -6.0
+                                  ],
+                                  "wait": true,
+                                  "who": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "neutral",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "Sergeant. They don't have anything. Not even soup.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Guard Sergeant",
+                                  "text": "...The magistrate won't like it.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "determined",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "The magistrate doesn't like anything. Go home.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Crab! If you ever need a landslide, ask for Gonta!",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G015",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G021",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Objective: rest at the inn tonight. Rest. Apparently.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "desc": "RT objective",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 5
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Ground's soft here, Crab dog. Get up and try again.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G020",
+                                "op": ">=",
+                                "rvar": 2
+                              }
+                            ]
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Gonta",
+                      "text": "Look all you like. Nothing here worth stealing.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G016",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G021",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Natsuko walks back up the trail. Behind her, the guards start down the ridge.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: rest at the inn tonight.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 6
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Sumai with him.",
+                "text1": "Look around the camp first.",
+                "text2": "Leave."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G016",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G015",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          66,
+          4,
+          27,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G016",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G015",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {

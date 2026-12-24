@@ -23701,6 +23701,7 @@ def party_npc_pass(ev):
             if isinstance(p, dict) and p.get("mdlid") and re.fullmatch(r"P1[0-4]\d", pid) and int(pid[1:]) <= 141:
                 _PARTY_MDL.setdefault(p["mdlid"], pid)
         _PARTY_MDL.setdefault("-", None)
+    twins = []
     for e in ev.ev.values():
         pid = _PARTY_MDL.get(e.get("mdlid"))
         if not pid or e.get("memo") in ("barricade", "court-actor") or "G293" in json.dumps(e.get("reqs0")):
@@ -23722,6 +23723,23 @@ def party_npc_pass(ev):
             if not any(r.get("lvar") == f for r in page_reqs):
                 page_reqs.append(flag(f, False))
             pg["reqs"] = page_reqs
+        if any(s in json.dumps([pg.get("cmdblock") for pg in pages]) for s in ('"G1227"', "CHAPTER")):
+            twins.append(party_twin(e, f))
+    for t in twins:
+        ev.n += 1
+        t["name"] = "*custom-%d" % ev.n
+        ev.ev["#%d#" % ev.n] = t
+
+
+def party_twin(e, f):
+    """(2026-12-23) A story scene must still run while the character who stands for it is in the party (a chapter could
+    not start with Hida Sachiko along): the same scene on an unseen spot, due only then."""
+    t = copy.deepcopy(e)
+    t["mdlid"] = "CE000"
+    t["reqs0"] = [flag(f) if r.get("lvar") == f else r for r in t["reqs0"]]
+    for pg in t.get("page") or []:
+        pg["reqs"] = [r for r in pg.get("reqs") or [] if r.get("lvar") != f] or None
+    return t
 
 
 def cave_mounds(m, ev):
