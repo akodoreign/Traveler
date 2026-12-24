@@ -22267,6 +22267,9 @@ def marker_pass(mp):
                     if reqs and reqs[0].get("op") == "==" and reqs[0].get("rvar") is False and sets_guard:
                         beats.append([mid, round(x, 2), round(z, 2),
                                       [[r_.get("lvar"), r_.get("op"), r_.get("rvar")] for r_ in reqs]])
+    for b in beats:                                # (2026-12-23) the breach on the avenue is the siege's (its event shows on
+        if b[0] == "M500" and b[3] and b[3][0][0] == "G273":    # G1644): without this the marker led there before the wedding
+            b[3].append(["G271", "==", True])
     for b in beats:                                # arrival scenes behind a gate the map data can't see
         for extra in BEAT_GATES.get((b[0], b[3][0][0]) if b[3] else None, ()):
             if extra not in b[3]:
