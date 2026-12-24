@@ -22460,10 +22460,12 @@ def marker_pass(mp):
     # them is a talk, not a once-scene, so no marker led there: point at the mask-sellers' row until she has two
     # (G883 >= 2 then starts the collapse scene there).
     if "M364" in mp:
-        spot = find("M364", '"lvar": "G885", "op": "=", "rvar": true')
-        if spot is None:
-            raise RuntimeError("Missing the Merchant District mask seller (G885)")
-        beats.append(spot + [[["G883", "<", 2], ["G882", "==", True]]])
+        # (one entry a seller: each sells once, so the marker moves on along the row)
+        for sold in ("G885", "G886", "G887"):
+            spot = find("M364", '"lvar": "%s", "op": "=", "rvar": true' % sold)
+            if spot is None:
+                raise RuntimeError("Missing the Merchant District mask seller (%s)" % sold)
+            beats.append(spot + [[[sold, "==", False], ["G883", "<", 2], ["G882", "==", True]]])
     # (2026-11-22, Kyuden Hida in the roamable castle) the four court threads S01 sends you to are required; the
     # optional talks nearer the gate (the Sumai ring) must not win: each thread is due from S01 (G201) until done
     # (2026-11-22, Crab Ch4's siege night in the real keep) the stalk's encounters are talks, not once-scenes: point at
