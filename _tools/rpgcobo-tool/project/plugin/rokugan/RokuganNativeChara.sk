@@ -2,6 +2,8 @@
 import CollisionGroupID;
 
 local ROOT = "/resource/native_chara/";
+local breathingClips = { stand=true, stand_f=true, stand_b=true, idle=true, seiza=true };
+local fallingClips = { dead=true, die=true, collapse=true };
 local defeatRoot = ROOT .. "defeat/";
 local defeatIndex = ::getResource( defeatRoot .. "index.json");
 local defeatData = defeatIndex ? decodeJSON( defeatIndex.loadData()) : null;
@@ -799,7 +801,8 @@ class RokuganNativePicture extends RPG3DPicture
 		nativeRiseLayer = request.id == "_defeat_rise" ? layer : null;
 		if( fidgetLayer && layer != fidgetLayer) finishBattleFidget();
 		if( motion) layer.partsmap = motion.partsmap;
-		if( inBattleStance && previous && previous.weight > 0.0 &&
+		if( !motion && (request.id in breathingClips)) layer.frametime = Math.lerp( float( animemap[request.id].st), float( animemap[request.id].en), frand( 0.0, 0.98));	//	a crowd does not breathe in step
+		if( previous && previous.weight > 0.0 && (inBattleStance || !(request.id in fallingClips)) &&
 			((request.id != "dead" && request.id != "die") || (request.id == "dead" && nativeDefeatMotion))){
 			local source = fading && fading.weight > 0.8 ? fading : previous;
 			source.wfunc = SK3DObject._fadeoutfunc( request.id == "_cove_surrender" ? 0.40 : 0.12);

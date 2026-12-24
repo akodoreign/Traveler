@@ -30,6 +30,7 @@ with AnimationLayer
 class AnimationLayers
 {
 	static tf_0 = Transform();
+	static fine_0 = array( 32);
 	layers = null;			//	AnimationLayer[] : 0,1はメインアニメ、フェードアウトアニメと使用用途が決まってる
 	
 	constructor(){
@@ -52,6 +53,17 @@ class AnimationLayers
 	}
 	
 	function integrateBonePoses( bones, gmat, reflectdynamic){
+		//	motions with finer poses: the time is stretched only while the poses are read, all frame numbers stay as they are
+		local n = 0;
+		foreach( lyr in layers){
+			local fine = (lyr && lyr.partsmap) ? motionFine[lyr.partsmap] : null;
+			if( fine){ fine_0[n++] = lyr; fine_0[n++] = lyr.frametime; lyr.frametime = lyr.frametime * fine; }
+		}
+		blendBonePoses( bones, gmat, reflectdynamic);
+		while( n > 0){ local ft = fine_0[--n], lyr = fine_0[--n]; lyr.frametime = ft; fine_0[n] = null; }
+	}
+
+	function blendBonePoses( bones, gmat, reflectdynamic){
 		local tf = tf_0;
 		if( reflectdynamic){
 			foreach( b in bones){

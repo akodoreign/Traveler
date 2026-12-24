@@ -6,6 +6,7 @@
 //	ぽりごん
 //
 
+::motionFine <- {};			//	partsmap -> poses per frame number
 class MotionData
 {
 	res = null;				//	Resource object
@@ -39,6 +40,8 @@ class MotionData
 				customs[i] <- v;
 			}
 		}
+		//	a motion with FINE poses for every frame number (tools/cpp/motion_remaster.cpp)
+		if( customs && ("fine" in customs) && customs.fine[0] > 1.0) motionFine[partsmap] <- customs.fine[0];
 		bb.getb();	//	reserved
 		if( num) zinvert = (parts[0].bindpose.abs() < 0.0);
 	}
