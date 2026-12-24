@@ -180,10 +180,44 @@ local chestSaid = function( mp, k, what){
 	return true;
 };
 //	-> null: nothing to do, go on; "busy": it did something, look again; [map, x, z]: go there first
+//	(2026-12-24: Crab chapter 4 closes Kyuden Hida for good - its odd jobs 205-208 could not be done afterwards) a place a
+//	road closes: its jobs are done while it still stands - each tracked in the journal in turn, as a player would pick it
+local CLOSING = [ { pid = "P100", first = "M500", last = "M545", closes = "G271", jobs = [205, 206, 207, 208] } ];
+::Rokugan.chaseClosingJobs <- function( mp){
+	if( !("JOURNAL_QUESTS" in ::Rokugan)) return;
+	local done = function( id){
+		foreach( q in ::Rokugan.JOURNAL_QUESTS) if( q.id == id) return !!::rpgvar[q.done];
+		return true;
+	};
+	if( ("keep" in C) && C.keep){
+		if( done( C.keep.id) || ::rpgvar[C.keep.closes] || skGetTime( C.keep.t) > 900000){
+			log( "CARE", "job %d: %s" % [C.keep.id, done( C.keep.id) ? "done" : "left undone"]);
+			C.tried["keep" .. C.keep.id] <- true;
+			::rpgvar["G1244"] = 0;
+			C.keep = null;
+		}
+		return;
+	}
+	if( int( ::rpgvar["G1244"] || 0) > 0) return;
+	foreach( place in CLOSING){
+		if( mp < place.first || mp > place.last || ::rpgvar[place.closes] || lead().dataid != place.pid) continue;
+		foreach( q in this.JOURNAL_QUESTS){
+			if( place.jobs.indexOf( q.id) < 0 || ::rpgvar[q.done] || (("keep" .. q.id) in C.tried)) continue;
+			local open = true;
+			foreach( f in (q["open"] || [])) if( !::rpgvar[f]) open = false;
+			if( !open) continue;
+			C.keep <- { id = q.id, t = skGetTime(), closes = place.closes };
+			::rpgvar["G1244"] = q.id;
+			log( "CARE", "job %d first: %s closes this place for good" % [q.id, place.closes]);
+			return;
+		}
+	}
+};
 ::Rokugan.chaseCare <- function( st, goal, road, hop){
 	local mp = st.mapid, oi = int( ::rpgvar["G1227"] || 0), open = this.cpRoad( mp), p0 = lead();
 	if( !p0) return null;
 	if( goal[0] != mp && this.chaseChests( st)) return "busy";
+	this.chaseClosingJobs( mp);
 	//	(2026-12-23: beaten on the Hida road, she went "shopping" at M163 straight back across it) no errand through a
 	//	map whose foes are far above her
 	{
@@ -286,8 +320,13 @@ local chestSaid = function( mp, k, what){
 	}
 	if( !lv || p0.LV >= mid( lv) || (hop in C.noTrain)) return null;
 	local want = mid( lv);
-	//	(2026-12-23: the Hida road, M140, asks level 21 of a level 8: no player grinds that first, so she walks on and tries)
-	if( want > p0.LV + 5){ C.noTrain[hop] <- true; log( "CARE", "%s recommends level %d, she has %d: too far to train for, going on" % [hop, want, int( p0.LV)]); return null; }
+	//	(2026-12-24: she walked onto the Hida road at level 8 - it asks 21 - and lost five road fights running. A road far
+	//	above her is trained for as far as its easiest foes, on the best ground she can take; then she tries it)
+	if( want > p0.LV + 5){
+		want = lv[0] - 2;
+		if( !(("far" .. hop) in C.seen)){ C.seen["far" .. hop] <- true; log( "CARE", "%s is far above her (%d-%d, she has %d): first to level %d" % [hop, lv[0], lv[1], int( p0.LV), want]); }
+		if( p0.LV >= want) return null;
+	}
 	if( !here){															//	no foes here: the nearest map with some it can beat
 		local best = null, bd = prep ? 9 : 4, bl = -1, far = bd;			//	(beaten: she goes further back to train)
 		foreach( m, d in open.dist){
