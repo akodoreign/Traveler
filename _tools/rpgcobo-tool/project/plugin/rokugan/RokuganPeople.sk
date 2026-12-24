@@ -3,7 +3,8 @@
 //	Between two chapters whose levels lie far apart, a traveler's main objective is to help three people near by. Data:
 //	RokuganPeopleData.sk (tools/people_quests.py): { P100 = { start, open, end, enough, where, next, quests = [{ taken, hunted, done,
 //	mark = [[map, x, z, "text"] x 3: ask, go, back] }] } }. The flag `open` turns when the three are done, when the next chapter has
-//	begun already (older saves) or when the traveler has grown enough without them.
+//	begun already (older saves) or when the traveler has grown enough without them. The three keep asking all the same, until each is
+//	helped (user 2026-12-24).
 //	And (user, the same day: "a warning from Togashi Y if you step into an area more than 10 levels higher than you") a word
 //	from Yosai - or a thought of the traveler's own - on arriving where the foes are far too strong.
 local log( s){ printf( "[RT] %S\n", s); }

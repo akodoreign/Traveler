@@ -1,5 +1,6 @@
 """Play the "help three people" quests of one road in the game (tools/people_quests.py): ask, walk to the place, fight, come
-back, three times over.   python tools/test_people.py P100 [--lv 8] [--secs 150] [--shots]"""
+back, three times over.   python tools/test_people.py P100 [--lv 8] [--secs 150] [--shots] [--late]
+--late: with the next chapter begun already (an early step into its first map)."""
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import playbot  # noqa: E402
@@ -25,7 +26,7 @@ for k, q in enumerate(road["quests"]):
 steps += ["vars " + " ".join([f for k in range(3) for f in pq.flags_of(r, k)] + [opened]), "shot end"]
 print(pid, len(steps), "steps")
 name = "people_" + pid
-playbot.launch(name, first[0], first[1][0], first[1][2] + 4, steps, vars_=",".join([road["start"]] + EXTRA.get(pid, [])), choice="0", lv=opt("--lv", "8"), lead=pid,
+playbot.launch(name, first[0], first[1][0], first[1][2] + 4, steps, vars_=",".join([road["start"]] + ([road["end"], opened] if "--late" in sys.argv else []) + EXTRA.get(pid, [])), choice="0", lv=opt("--lv", "8"), lead=pid,
                party=opt("--party", "P132"), secs=float(opt("--secs", "170")), quiet=True)
 log = open(os.path.join(HERE, "..", "_art", "preview", "bot", name, "log.txt"), errors="replace").read()
 for ln in log.splitlines():

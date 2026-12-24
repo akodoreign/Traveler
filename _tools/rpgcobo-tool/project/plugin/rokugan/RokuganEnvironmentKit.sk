@@ -349,6 +349,10 @@ class RokuganEnvironmentKit {
         foreach(entry in portcullises){
             local row=entry[1], portal=stage.getEvent(row.event);
             local opening=!!(portal && ::reqchk(portal.data["reqs0"],portal));
+            if(!opening && row["also"]){            //  a second way through the same gate (Kyuden Hida after Crab chapter 4)
+                portal=stage.getEvent(row.also);
+                opening=!!(portal && ::reqchk(portal.data["reqs0"],portal));
+            }
             local swing=row["leaves"];
             local target=opening ? (swing ? 1.0 : row.lift) : 0.0;
             if(entry[2]!=target){

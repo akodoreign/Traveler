@@ -51465,7 +51465,14 @@
         "remap": true,
         "role": "portal",
         "spawndist": 5,
-        "wipe": 2
+        "wipe": 2,
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": false
+          }
+        ]
       },
       "#101#": {
         "back": false,
@@ -55856,6 +55863,49 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#104#": {
+        "back": false,
+        "col": 0,
+        "dest": {
+          "mapid": "M151",
+          "pos": [
+            40.0,
+            null,
+            22.0,
+            2.0
+          ]
+        },
+        "flags": 1,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            37.0,
+            6.0,
+            0.5
+          ]
+        },
+        "name": "*portal-104",
+        "pos": [
+          74,
+          4,
+          2,
+          2
+        ],
+        "remap": true,
+        "role": "portal",
+        "spawndist": 5,
+        "wipe": 2,
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "memo": "castle-after"
       }
     },
     "exitmap": {
@@ -59784,11 +59834,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2511",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2520",
                 "op": "==",
                 "rvar": false
@@ -60377,11 +60422,6 @@
                 "lvar": "G054",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2511",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2522",
@@ -126495,11 +126535,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2513",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2538",
                 "op": "==",
                 "rvar": false
@@ -126761,11 +126796,6 @@
                 "lvar": "G486",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2513",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2540",
@@ -127034,11 +127064,6 @@
                 "lvar": "G486",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2513",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2543",
@@ -127861,7 +127886,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           }
@@ -127880,6 +127911,11 @@
           },
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -252563,7 +252599,7 @@
         "name": "*villager-13",
         "pop": null,
         "pos": [
-          80,
+          74,
           4,
           48,
           2
@@ -257167,6 +257203,44 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#92#": {
+        "back": false,
+        "col": 0,
+        "dest": {
+          "evid": 1,
+          "mapid": "M500"
+        },
+        "flags": 1,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.4,
+            1.5,
+            0.8
+          ]
+        },
+        "name": "*portal-92",
+        "pos": [
+          80,
+          4,
+          50,
+          0
+        ],
+        "remap": true,
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "portal",
+        "spawndist": 5,
+        "wipe": 2,
+        "memo": "castle-after"
       }
     },
     "exitmap": {
@@ -389670,11 +389744,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2516",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2565",
                 "op": "==",
                 "rvar": false
@@ -393208,11 +393277,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2516",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2567",
                 "op": "==",
                 "rvar": true
@@ -394595,11 +394659,6 @@
                 "lvar": "G861",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2516",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2570",
@@ -425904,11 +425963,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2512",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2529",
                 "op": "==",
                 "rvar": false
@@ -426170,11 +426224,6 @@
                 "lvar": "G321",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2512",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2531",
@@ -426443,11 +426492,6 @@
                 "lvar": "G321",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2512",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2534",
@@ -478617,11 +478661,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2514",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2547",
                 "op": "==",
                 "rvar": false
@@ -478883,11 +478922,6 @@
                 "lvar": "G604",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2514",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2549",
@@ -479156,11 +479190,6 @@
                 "lvar": "G604",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2514",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2552",
@@ -627920,11 +627949,6 @@
                 "lvar": "G054",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2511",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2525",
@@ -1011089,7 +1011113,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           }
@@ -1011108,6 +1011138,11 @@
           },
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -1020994,11 +1021029,6 @@
                 "lvar": "G1055",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2517",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2579",
@@ -1100069,7 +1100099,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1100095,6 +1100131,11 @@
                 "lvar": "G207",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1100110,6 +1100151,11 @@
         "reqs0": [
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -1100146,7 +1100192,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1100172,6 +1100224,11 @@
                 "lvar": "G210",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1100199,6 +1100256,11 @@
                 "lvar": "G216",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1100214,6 +1100276,11 @@
         "reqs0": [
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -1122949,7 +1123016,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1122975,6 +1123048,11 @@
                 "lvar": "G221",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1122995,6 +1123073,11 @@
           },
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -1366516,11 +1366599,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2517",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2576",
                 "op": "==",
                 "rvar": true
@@ -1380536,102 +1380614,6 @@
         "spawndist": 5,
         "wipe": 2
       },
-      "#92#": {
-        "col": 0,
-        "flags": 1,
-        "mdlid": "CE000",
-        "name": "*custom-92",
-        "page": [
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The goblins are trying to put a saddle on a hen. Thirty-nine more look on, unimpressed.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_battle1",
-                "mapid": "M102",
-                "gid": 6,
-                "losefunc": 0,
-                "bgmid": null,
-                "keeprset": false
-              },
-              {
-                "cmd": "cmd_if",
-                "reqs": [
-                  {
-                    "lvar": "RESULT",
-                    "op": "==",
-                    "rvar": 1
-                  }
-                ],
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "The hens fall in behind Natsuko, two by two. Nobody on the Wall is ever going to believe this.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G2521",
-                      "op": "=",
-                      "rvar": true
-                    }
-                  ]
-                ]
-              }
-            ],
-            "memo": "people",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": null,
-            "standani": null,
-            "trigger": 5
-          }
-        ],
-        "pos": [
-          66,
-          4,
-          14,
-          2
-        ],
-        "reqs0": [
-          {
-            "lvar": "G2520",
-            "op": "==",
-            "rvar": true
-          },
-          {
-            "lvar": "G2521",
-            "op": "==",
-            "rvar": false
-          }
-        ],
-        "role": "custom",
-        "spawndist": 1,
-        "memo": "people",
-        "mdl": {
-          "r": [
-            0,
-            1.0,
-            0,
-            3.5,
-            3.5,
-            3.5
-          ]
-        },
-        "rt_glint": true
-      },
       "#93#": {
         "col": 0,
         "flags": 1,
@@ -1381106,6 +1381088,102 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#94#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-94",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "The goblins are trying to put a saddle on a hen. Thirty-nine more look on, unimpressed.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_battle1",
+                "mapid": "M102",
+                "gid": 6,
+                "losefunc": 0,
+                "bgmid": null,
+                "keeprset": false
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "RESULT",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "The hens fall in behind Natsuko, two by two. Nobody on the Wall is ever going to believe this.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G2521",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "people",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          66,
+          4,
+          14,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G2520",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2521",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "memo": "people",
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            3.5,
+            3.5,
+            3.5
+          ]
+        },
+        "rt_glint": true
       }
     },
     "exitmap": {
@@ -1499445,11 +1499523,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2517",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2574",
                 "op": "==",
                 "rvar": false
@@ -1500488,11 +1500561,6 @@
                 "rvar": true
               },
               {
-                "lvar": "G2515",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G2556",
                 "op": "==",
                 "rvar": false
@@ -1500841,11 +1500909,6 @@
                 "lvar": "G727",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2515",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2558",
@@ -1501577,11 +1501640,6 @@
                 "lvar": "G727",
                 "op": "==",
                 "rvar": true
-              },
-              {
-                "lvar": "G2515",
-                "op": "==",
-                "rvar": false
               },
               {
                 "lvar": "G2561",
@@ -1571197,7 +1571255,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1571223,6 +1571287,11 @@
                 "lvar": "G204",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1571297,6 +1571366,11 @@
                 "lvar": "G231",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1571317,6 +1571391,11 @@
           },
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -1571368,7 +1571447,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1571394,6 +1571479,11 @@
                 "lvar": "G206",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1571409,6 +1571499,11 @@
         "reqs0": [
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -1574001,7 +1574096,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1574027,6 +1574128,11 @@
                 "lvar": "G202",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1574062,6 +1574168,11 @@
                 "lvar": "G210",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1574082,6 +1574193,11 @@
           },
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }
@@ -1574467,7 +1574583,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1574493,6 +1574615,11 @@
                 "lvar": "G203",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1574508,6 +1574635,11 @@
         "reqs0": [
           {
             "lvar": "G1644",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G286",
             "op": "==",
             "rvar": false
           }

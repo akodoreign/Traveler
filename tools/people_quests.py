@@ -55,8 +55,9 @@ def quest_pages(g, r, road, k, q, old=None):
     """first: a flag of the story that this person's older talk sets - that talk comes before the quest if it has not been held.
     keep: the older talk (a shop, a hint) stays within reach while the quest runs, and afterwards."""
     taken, hunted, done = flags_of(r, k)
-    opened = "G%d" % (FIRST_OPEN + r)
-    before = [req(road["start"]), req(opened, False)] + ([req(flags_of(r, k - 1)[2])] if k else [])
+    #   (2026-12-24, the user: yes to "keep the three help quests available after the next chapter begins": they ask until all
+    #   three are done. Until then an early step into the next chapter's first map closed them for good.)
+    before = [req(road["start"])] + ([req(flags_of(r, k - 1)[2])] if k else [])
     who = q["who"]
     end = [g.narrate(road["last"])] if k == 2 else []
     return [
