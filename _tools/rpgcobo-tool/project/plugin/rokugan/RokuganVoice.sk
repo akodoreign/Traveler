@@ -84,7 +84,7 @@ local stepBack = function( sp){
 //	Plays the recording of this line. Returns its SoundPlayable, or null when there is none.
 ::Rokugan.voiceSay <- function( name, text, gain = 1.0){
 	this.voiceStop();
-	if( !idx || !text || this.rtfast) return null;
+	if( !idx || !text || (this.rtfast && !this.bgmMute)) return null;		//	(test runs are silent, but not in the ring: people watch those)
 	local vol = "vovol" in ::clientconf.sound ? ::clientconf.sound.vovol : 90;
 	if( vol <= 0) return null;
 	local k = this.voiceKey( name, text), e = idx.lines[k];

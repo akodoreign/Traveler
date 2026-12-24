@@ -5,7 +5,7 @@ foreach( m in b.members) if( m && m.dataid == "P103") pc = m;
 foreach( t in ::Rokugan.mawashiData().belts) ::Rokugan.mawashiGive( t.id);
 printf( "[RT] THROW arts %S, fists %S\n", string( length( ::Rokugan.ownedSkills( pc, true))), ::Rokugan.mawashiFists( pc) ? "yes" : "NO");
 local dst = null;
-foreach( e in b.enemies) if( e && !e.isDead() && (!dst || b.getChara3D( e).bnd.y > b.getChara3D( dst).bnd.y)) dst = e;		// (the biggest)
+foreach( e in b.enemies) if( e && !e.isDead() && (!dst || dst.name == "Maho Puppet" || (e.name != "Maho Puppet" && b.getChara3D( e).bnd.y > b.getChara3D( dst).bnd.y))) dst = e;		// (the biggest; the puppets are thin air)
 newthread().start( @(){
 	sleep( 2500);
 	foreach( mv in moves){

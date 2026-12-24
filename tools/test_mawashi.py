@@ -32,7 +32,7 @@ if many:
 x, _, z = (46, 10, 40) if crown else r["at"]
 steps = ["evalf tmp/bot/%s.sk" % name] + ([] if crown else ["goto %d %d 15000" % (x, z + 2)]) + ["until G1231 %d" % int((secs - 40) * 1000), "wait 5000", "shot after", "wait 12000"]
 playbot.block = lambda m, a, b: (a, b)
-playbot.launch(name, "M511" if crown else r["map"], x, z + (0 if crown else 24), steps, vars_="G491", lv="30", lead="P103", secs=secs, quiet=True,
+playbot.launch(name, "M511" if crown else r["map"], x, z + (0 if crown else 24), steps, vars_="G491", lv="30", lead="P103", secs=secs, quiet=True, fast="--normal" not in sys.argv,
                extra=["mini " + plan, "minishot " + name] + (["minihard"] if "--hard" in sys.argv else []))
 out = os.path.join(HERE, "..", "_art", "preview", "bot", name)
 for ln in open(os.path.join(out, "log.txt"), errors="replace"):

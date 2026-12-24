@@ -318,7 +318,7 @@ local mawashiCamera = RokuganMawashiCamera;
 			body.rot.setHPB( Math.HPI + turn, 0.0, 0.0);
 			body.matdirty = true;
 			if( shot){										//	(between the two, nearer to the foe; a little low, so the panels below cover nothing)
-				local f = Vector3D( dst.pos).add( Vector3D( rp.pos).sub( dst.pos).scale( 0.30 + 0.32 * (1.0 - go * stop)));
+				local f = Vector3D( dst.pos).add( Vector3D( rp.pos).sub( dst.pos).scale( 0.10 + 0.40 * (1.0 - go * stop)));
 				f.y = dst.pos.y + tall * 0.42 + Math.min( up, 2.4) * 0.3 - shot.want * 0.07;
 				if( !eye) eye = f; else eye.add( Vector3D( f).sub( eye).scale( 0.12));
 				shot.focus = eye;
@@ -361,7 +361,7 @@ local mawashiCamera = RokuganMawashiCamera;
 local slam = function( stage, dst, void_){
 	local at = Vector3D( dst.pos);
 	try{ ::playSound( "SE200"); ::playSound( "SE111"); if( void_) ::playSound( "SE300"); }catch( ex){}
-	try{ ::Rokugan.heroMark( stage, void_ ? "hero_lion_courage" : "hero_lion_upswing", at.add( 0, 0.6, 0), void_ ? 1.5 : 0.9); }catch( ex){}
+	try{ ::Rokugan.heroMark( stage, void_ ? "hero_lion_courage" : "hero_lion_upswing", at.add( 0, 0.6, 0), void_ ? 0.8 : 0.5); }catch( ex){}
 };
 //	which one the Void brings: the big three, or the finisher of any belt she has won; never the same twice running
 local BIG = { void_ = "The Whole Archive!", void_elbow = "The Elbow of the People!", void_splash = "The Falling Archive!" }, LAST = { m = null };

@@ -251,7 +251,8 @@ class RTSumai extends ::RTStage3D
 	function shout( id, gain, always = false){
 		if( shoutT > 0.0 && !always) return;
 		shoutT = 1500.0;
-		try{ ::playSound( id, { gain = gain }); }catch( ex){}
+		if( talkSp && talkSp.isPlaying()) gain *= 0.6;			//	(the hall lets the two at the desk finish)
+		try{ ::playSound( id, { gain = gain }); }catch( ex){ printexception( ex); }
 	}
 	function soundStep( dt){
 		shoutT -= dt; bedT -= dt;
@@ -547,7 +548,11 @@ class RTSumai extends ::RTStage3D
 		gTalkN.setText( who); caption( text); talkT = 4200.0;
 		local o = who == K ? ken : obo;							//	the two at the desk act it out
 		if( o){ act( o, who == K ? (irand( 2) ? "sumai_brag" : "sumai_cheer") : "sumai_point", who == K ? 1.0 : 0.8, 0.15); }
-		if( "voiceSay" in ::Rokugan) try{ talkSp = ::Rokugan.voiceSay( who, text); }catch( ex){}
+		if( "voiceSay" in ::Rokugan) try{
+			talkSp = ::Rokugan.voiceSay( who, text);
+			if( !talkSp) log( "sumai: no voice for %S: %S" % [who, text]);
+			else{ local sp = talkSp; later( 700.0, function(){ log( "sumai: voice of %S %S: %S" % [who, sp.isPlaying() ? "is playing" : (talkSp != sp ? "gave way" : "is NOT playing"), text]); }.bindenv( this)); }
+		}catch( ex){ printexception( ex); }
 	}
 	function hints(){
 		if( !gHint) return;
