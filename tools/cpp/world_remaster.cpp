@@ -1,18 +1,22 @@
 // Takes the blockiness out of the game's places: ground, walls, stairs, buildings.
 //   world_remaster JOBS.txt [threads]     lines (tab-separated):  INPUT.mdl  OUTPUT.mdl  kind,kind,...  (one per surface)
 // Kinds: ground (grass, earth, sand, snow, gravel: may flow into each other), laid (paving, stairs), stone, wood, plaster,
-//        roof, still (left exactly as it is: water, glass, cloth, anything see-through)
+//        roof, cliff (natural rock and the sides of banks), still (left exactly as it is: water, glass, cloth, anything see-through)
 //  - big faces are divided; borders between two kinds of ground wander instead of running along a ruler
 //  - outer edges of stone, wood and plaster are worn round
+//  - cliffs lose their right angles: seen from above their line is a curve, and the face is uneven
+//  - stones set singly in a wall get mortar behind their joints
 //  - shade gathers where walls meet the ground, and wide areas vary a little in tone (point colours)
 // Nothing moves by more than a hand's breadth, except ground borders sideways: people walk on the map's blocks, not on this.
 // Lengths are metres. Build: tools/cpp/build.bat
 #include "mesh.h"
 #include <functional>
+#include <tuple>
+#include <algorithm>
 
-enum Kind { GROUND, LAID, STONE, WOOD, PLASTER, ROOF, STILL, KINDS };
-static const char* NAMES[] = {"ground", "laid", "stone", "wood", "plaster", "roof", "still"};
-static const float WEAR[] = {.05f, .025f, .05f, .018f, .02f, .012f, 0}, STEP[] = {.6f, 1.2f, 1.2f, 1.6f, 1.6f, 1.6f, 1e9f};
+enum Kind { GROUND, LAID, STONE, WOOD, PLASTER, ROOF, CLIFF, STILL, KINDS };
+static const char* NAMES[] = {"ground", "laid", "stone", "wood", "plaster", "roof", "cliff", "still"};
+static const float WEAR[] = {.05f, .025f, .05f, .018f, .02f, .012f, .05f, 0}, STEP[] = {.6f, 1.2f, 1.2f, 1.6f, 1.6f, 1.6f, .8f, 1e9f};
 
 static float hash3(int x, int y, int z) { uint32_t h = x * 374761393u + y * 668265263u + z * 2147483647u; h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xffffff) / 16777215.f; }
 static float value(V3 p) {
@@ -84,8 +88,42 @@ struct Work {
 };
 static V3 faceOf(const Mesh& m, const Tri& q) { return cross(m.v[q.v[1]].p - m.v[q.v[0]].p, m.v[q.v[2]].p - m.v[q.v[0]].p); }
 
+// Walls of single stones have pinholes where the corners of neighbours meet, and round corners make them wider. So every
+// such stone gets a body of mortar: a dark box inside it that reaches under its neighbours, only where there are any.
+struct Stone { V3 lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f}; float uv0[4] = {1e9f, 1e9f, 1e9f, 1e9f}, uv1[4] = {-1e9f, -1e9f, -1e9f, -1e9f}; double volume = 0; bool fine = true; Vert v; u8 s = 0; int faces = 0; };
+static float& ax(V3& v, int k) { return k == 0 ? v.x : k == 1 ? v.y : v.z; }
+static vector<Stone> findStones(const Work& w) {
+    const Mesh& m = w.m; uint32_t n; auto id = weld(m.v, n); vector<uint32_t> up(n); for (uint32_t i = 0; i < n; i++) up[i] = i;
+    auto root = [&](uint32_t i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; };
+    for (auto& q : w.t) { up[root(id[q.v[0]])] = root(id[q.v[1]]); up[root(id[q.v[1]])] = root(id[q.v[2]]); }
+    std::unordered_map<uint32_t, Stone> all;
+    for (auto& q : w.t) { auto& o = all[root(id[q.v[0]])]; if (!o.faces++) o.v = m.v[q.v[0]], o.s = q.s; o.fine &= q.s == o.s && w.kind[q.s] == STONE;
+        for (auto i : q.v) { V3 p = m.v[i].p; for (int k = 0; k < 3; k++) ax(o.lo, k) = std::min(ax(o.lo, k), ax(p, k)), ax(o.hi, k) = std::max(ax(o.hi, k), ax(p, k)); for (int k = 0; k < 4; k++) o.uv0[k] = std::min(o.uv0[k], m.v[i].uv[k]), o.uv1[k] = std::max(o.uv1[k], m.v[i].uv[k]); }
+        o.volume += dot(m.v[q.v[0]].p - o.v.p, cross(m.v[q.v[1]].p - o.v.p, m.v[q.v[2]].p - o.v.p)) / 6; }
+    vector<Stone> r; for (auto& x : all) { auto& o = x.second; V3 d = o.hi - o.lo; float big = std::max({d.x, d.y, d.z}), small = std::min({d.x, d.y, d.z}); if (o.fine && o.faces >= 8 && big < 4 && small > .08f && std::fabs(o.volume) > .7 * d.x * d.y * d.z) r.push_back(o); }
+    std::sort(r.begin(), r.end(), [](const Stone& a, const Stone& b) { return std::tie(a.lo.x, a.lo.y, a.lo.z) < std::tie(b.lo.x, b.lo.y, b.lo.z); });
+    return r;
+}
+static void mortar(Work& w, vector<Stone>& r) {
+    if (r.size() < 6) return; const float reach = .12f, under = .045f;
+    for (size_t i = 0; i < r.size(); i++) {
+        auto& a = r[i]; bool by[3][2] = {};
+        for (size_t j = 0; j < r.size(); j++) { if (j == i) continue; auto& b = r[j]; if (b.lo.x > a.hi.x + reach) break; if (b.hi.x < a.lo.x - reach) continue;
+            for (int k = 0; k < 3; k++) { int u = (k + 1) % 3, v = (k + 2) % 3; if (std::min(ax(a.hi, u), ax(b.hi, u)) - std::max(ax(a.lo, u), ax(b.lo, u)) < .05f || std::min(ax(a.hi, v), ax(b.hi, v)) - std::max(ax(a.lo, v), ax(b.lo, v)) < .05f) continue;
+                if (std::fabs(ax(b.lo, k) - ax(a.hi, k)) < reach) by[k][1] = true; if (std::fabs(ax(a.lo, k) - ax(b.hi, k)) < reach) by[k][0] = true; } }
+        int along = 0; for (int k = 0; k < 3; k++) along += by[k][0] || by[k][1]; if (along < 2) continue;            // a wall runs two ways; a lone row does not need it
+        V3 lo = a.lo, hi = a.hi; for (int k = 0; k < 3; k++) { float in = std::min(.13f, (ax(a.hi, k) - ax(a.lo, k)) * .4f); ax(lo, k) += by[k][0] ? -under : in; ax(hi, k) -= by[k][1] ? -under : in; }
+        for (int k = 0; k < 3; k++) for (int side = 0; side < 2; side++) {
+            int u = (k + 1) % 3, v = (k + 2) % 3; uint32_t first = (uint32_t)w.m.v.size();
+            for (int c = 0; c < 4; c++) { Vert h = a.v; float fu = c == 1 || c == 2, fv = c > 1; ax(h.p, k) = side ? ax(hi, k) : ax(lo, k); ax(h.p, u) = fu ? ax(hi, u) : ax(lo, u); ax(h.p, v) = fv ? ax(hi, v) : ax(lo, v);
+                h.n = {}; ax(h.n, k) = side ? 1.f : -1.f; for (int j = 0; j < 4; j++) { float f = .1f + .8f * (j & 1 ? fv : fu); h.uv[j] = a.uv0[j] + (a.uv1[j] - a.uv0[j]) * f; } for (auto& t : h.c) t *= .42f; w.m.v.push_back(h); }
+            bool turned = (a.volume > 0) == (side == 1); for (auto q : {std::array<uint32_t, 3>{0, 1, 2}, std::array<uint32_t, 3>{0, 2, 3}}) w.t.push_back(turned ? Tri{{first + q[0], first + q[1], first + q[2]}, a.s} : Tri{{first + q[0], first + q[2], first + q[1]}, a.s});
+        }
+    }
+}
 static void remaster(Work& w) {
     Mesh& m = w.m; for (size_t s = 0; s < m.s.size(); s++) for (size_t i = 0; i + 2 < m.s[s].idx.size(); i += 3) w.t.push_back({{m.s[s].idx[i], m.s[s].idx[i + 1], m.s[s].idx[i + 2]}, (u8)s});
+    auto stones = findStones(w);
     size_t before = w.t.size(), most; {
         double lawn = 0; for (auto& q : w.t) if (w.kind[q.s] == GROUND) lawn += len(faceOf(m, q)) * .5;
         most = before + (size_t)std::min(45000., 2500 + before * 3. + lawn * 5); }
@@ -147,6 +185,17 @@ static void remaster(Work& w) {
         V3 a = pos[p]; float s = d * d * (3 - 2 * d);
         push[p] = V3{value(a * .55f) * .30f + value(a * 1.7f + V3{9, 0, 0}) * .12f, 0, value(a * .55f + V3{0, 0, 31}) * .30f + value(a * 1.7f + V3{0, 5, 31}) * .12f} * s;
     }
+    // cliffs: every upright line of points is one bead on a string seen from above; the string is pulled smooth
+    vector<char> bent(n); {
+        std::unordered_map<int64_t, uint32_t> col; vector<uint32_t> of(n, UINT32_MAX); vector<V3> at0; vector<char> held; vector<vector<uint32_t>> next2;
+        auto beam = [](V3 p) { return ((int64_t)std::lround(p.x * 64) << 32) ^ (uint32_t)(int)std::lround(p.z * 64); };
+        auto place = [&](uint32_t p) { if (of[p] != UINT32_MAX) return of[p]; auto it = col.emplace(beam(pos[p]), (uint32_t)at0.size()); if (it.second) at0.push_back({pos[p].x, 0, pos[p].z}), held.push_back(0), next2.emplace_back(); return of[p] = it.first->second; };
+        for (auto& q : w.t) if (w.kind[q.s] == CLIFF && std::fabs(out(q).y) < .5f) for (int k = 0; k < 3; k++) { uint32_t a = place(id[q.v[k]]), c = place(id[q.v[(k + 1) % 3]]); bent[id[q.v[k]]] = 1; if (a != c) { next2[a].push_back(c); next2[c].push_back(a); } }
+        for (uint32_t p = 0; p < n; p++) if (mask[p]) { auto it = col.find(beam(pos[p])); if (it != col.end() && (open[p] || mask[p] & ~(1 << CLIFF | 1 << GROUND))) held[it->second] = 1; }
+        for (auto& l : next2) { std::sort(l.begin(), l.end()); l.erase(std::unique(l.begin(), l.end()), l.end()); }
+        auto now = at0; for (int turn = 0; turn < 20; turn++) { auto old = now; for (size_t i = 0; i < now.size(); i++) if (!held[i] && next2[i].size() > 1) { V3 c; for (auto j : next2[i]) c = c + old[j]; now[i] = old[i] + (c * (1.f / next2[i].size()) - old[i]) * .5f; V3 d = now[i] - at0[i]; float l = len(d); if (l > .38f) now[i] = at0[i] + d * (.38f / l); } }
+        for (uint32_t p = 0; p < n; p++) if (bent[p]) { auto i = of[p]; if (held[i]) { bent[p] = 0; continue; } V3 a = pos[p], d = now[i] - at0[i]; d.x += value(a * .9f) * .10f + value(a * 2.6f + V3{7, 0, 0}) * .05f; d.z += value(a * .9f + V3{0, 0, 23}) * .10f + value(a * 2.6f + V3{0, 7, 23}) * .05f; push[p] = d; }
+    }
     // shade: ground beside anything that rises from it, and the foot of what rises
     std::unordered_map<int64_t, vector<uint32_t>> foot; for (uint32_t p = 0; p < n; p++) if (up[p] < .5f && !(mask[p] & 1 << STILL)) foot[slot(pos[p].x, pos[p].z)].push_back(p);
     for (size_t i = 0; i < m.v.size(); i++) {
@@ -162,8 +211,12 @@ static void remaster(Work& w) {
         float det = e1.x * e2.z - e2.x * e1.z; if (std::fabs(det) < 1e-6f) continue;
         for (int k = 0; k < 3; k++) if (!done[q.v[k]]) { V3 d = push[id[q.v[k]]]; float s = (d.x * e2.z - e2.x * d.z) / det, r = (e1.x * d.z - d.x * e1.z) / det;
             for (int u = 0; u < 4; u++) m.v[q.v[k]].uv[u] += s * (o[1].uv[u] - o[0].uv[u]) + r * (o[2].uv[u] - o[0].uv[u]); done[q.v[k]] = 1; } }
+    // round light over the bent cliffs
+    { vector<V3> side(n); for (auto& q : w.t) if (w.kind[q.s] == CLIFF && std::fabs(out(q).y) < .5f) { V3 a = pos[id[q.v[0]]] + push[id[q.v[0]]], b = pos[id[q.v[1]]] + push[id[q.v[1]]], c = pos[id[q.v[2]]] + push[id[q.v[2]]], f = cross(b - a, c - a); if (dot(f, out(q)) < 0) f = f * -1; for (auto v : q.v) side[id[v]] = side[id[v]] + f; }
+      for (auto& q : w.t) if (w.kind[q.s] == CLIFF && std::fabs(out(q).y) < .5f) for (auto v : q.v) if (bent[id[v]]) m.v[v].n = unit(side[id[v]], m.v[v].n); }
     // round light over the worn edges
-    for (size_t i = 0; i < m.v.size(); i++) { uint32_t p = id[i]; if (at[p] && !open[p] && len(push[p]) > 0) { V3 s; for (auto& f : sides[p]) s = s + f; m.v[i].n = unit(m.v[i].n + unit(s, m.v[i].n) * 1.2f, m.v[i].n); } m.v[i].p = m.v[i].p + push[p]; }
+    for (size_t i = 0; i < m.v.size(); i++) { uint32_t p = id[i]; if (at[p] && !open[p] && !bent[p] && len(push[p]) > 0) { V3 s; for (auto& f : sides[p]) s = s + f; m.v[i].n = unit(m.v[i].n + unit(s, m.v[i].n) * 1.2f, m.v[i].n); } m.v[i].p = m.v[i].p + push[p]; }
+    mortar(w, stones);
     for (auto& s : m.s) s.idx.clear(); for (auto& q : w.t) for (auto v : q.v) m.s[q.s].idx.push_back(v);
 }
 int main(int argc, char** argv) {

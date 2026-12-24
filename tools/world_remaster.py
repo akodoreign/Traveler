@@ -16,7 +16,8 @@ import human_fit as hf  # noqa: E402
 WORK = Path("E:/TravelerStage/remaster")
 FOLDER = "resource/native_environment/"
 # first match wins; the surface's own name and its picture's name are both looked at
-WORDS = (("still", "water|river|sea|glass|shoji|paper|cloth|banner|flag|silk|curtain_cloth|noren|carpet|rug|flame|fire|glow|light|lamp|lantern|leaf|leaves|"
+WORDS = (("cliff", "^rs1_(rock|meadow|snow|earth|sand|ash)_s$|^rs1_rock$"),
+         ("still", "water|river|sea|glass|shoji|paper|cloth|banner|flag|silk|curtain_cloth|noren|carpet|rug|flame|fire|glow|light|lamp|lantern|leaf|leaves|"
                    "foliage|needle|blossom|petal|flower|reed|vine|ivy|rope|cord|crest|sign|kanji|mist|smoke|shadow$|gold|brass|bronze|iron|steel|metal|skull|bone|tatami|straw|mat$"),
          ("laid", "paving|pave|laid|walkstone|flag|cobble|step|stair|tile_floor|court"),
          ("roof", "roof|tile|thatch|shingle"),
