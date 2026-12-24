@@ -3,6 +3,7 @@ copied from the last manifest and a new, committed pack generation is hashed. (A
 commit with the packs first, `git push origin COMMIT:main`, when more than that has gathered.) Everything is hashed from the committed blobs.
 
     ../venv/Scripts/python -X utf8 -E tools/release_loose.py "message" [--push]        (work committed first)"""
+from concurrent.futures import ThreadPoolExecutor
 import datetime
 import json
 import os
@@ -15,7 +16,7 @@ PACKS = ("_tools/rpgcobo-tool/project/rtpacks/", "_tools/rpgcobo-tool/rtpack-too
 
 
 def main():
-    if subprocess.run(["git", "diff", "--quiet", "HEAD"]).returncode:
+    if subprocess.run(["git", "diff", "--quiet", "HEAD"]).returncode and "--dry" not in sys.argv:
         sys.exit("commit the work first")
     R.git("fetch", "-q", "origin", "main")
     if subprocess.run(["git", "merge-base", "--is-ancestor", "origin/main", "HEAD"]).returncode:
@@ -25,14 +26,17 @@ def main():
     changed = {ln.split("\t")[-1] for ln in R.git("diff", "--no-renames", "--name-status", last, "HEAD", "--", *PACKS).splitlines()}
     files = R.manifest_from_index()
     shards = {k.rsplit("/", 1)[1]: v for k, v in old["files"].items() if k.endswith(".pak")}
+    fresh = []
     for path in R.git("ls-files", "--", *PACKS).splitlines():
         if path in old["files"] and path not in changed:
             files[path] = old["files"][path]
         else:                                                   # a new generation, committed (route_repack.py append)
-            files[path] = [str(R.crc(path)), os.path.getsize(path)]
+            fresh.append(path)
+    with ThreadPoolExecutor(8) as pool:
+        files.update((path, [str(value), os.path.getsize(path)]) for path, value in zip(fresh, pool.map(R.crc, fresh)))
     index = json.load(open(PACKS[0] + "active.json", encoding="utf-8"))
     home = PACKS[0] + index["generation"] + "/"
-    if {home + k: v[0] for k, v in index["packs"].items()} != {k: v[1] for k, v in files.items() if k.endswith(".pak")}:
+    if {home + k: v[0] for k, v in index["packs"].items()} != {k: v[1] for k, v in files.items() if k.startswith(PACKS[0]) and k.endswith(".pak")}:
         sys.exit("the committed packs and active.json do not agree")
     reused = {k for k, v in files.items() if k.endswith(".pak") and shards.get(k.rsplit("/", 1)[1]) == v}   # (as the updater does)
     n = old["version"] + 1
