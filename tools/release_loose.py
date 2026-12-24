@@ -1,6 +1,6 @@
 """Release this checkout as the next game version: new and changed files stay loose, the entries of unchanged packs are
-copied from the last manifest and a new, committed pack generation is hashed. (Long uploads are cut off: put
-new packs into commits of about 500 MB and push those first, one by one, `git push origin COMMIT:main`.) Everything is hashed from the committed blobs.
+copied from the last manifest and a new, committed pack generation is hashed. (A push must
+stay under 2 GB: new packs beyond that go up first in commits of their own, always with `git -c pack.useSparse=false push`.) Everything is hashed from the committed blobs.
 
     ../venv/Scripts/python -X utf8 -E tools/release_loose.py "message" [--push]        (work committed first)"""
 from concurrent.futures import ThreadPoolExecutor
@@ -53,8 +53,8 @@ def main():
     json.dump({"version": n, "files": files}, open("rt_manifest.json", "w", newline="\n"), separators=(",", ":"), sort_keys=True)
     R.git("add", "version.json", "rt_manifest.json")
     R.git("commit", "-q", "-m", "Version %d: %s" % (n, sys.argv[1]), "-m", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
-    pushed = subprocess.run(["git", "-c", "pack.window=0", "push", "origin", "HEAD:main"], capture_output=True, text=True, encoding="utf-8")
-    if pushed.returncode:                                       # (over about 600 MB GitHub cuts the upload off: push in parts)
+    pushed = subprocess.run(["git", "-c", "pack.useSparse=false", "push", "origin", "HEAD:main"], capture_output=True, text=True, encoding="utf-8")
+    if pushed.returncode:                                       # (useSparse: git's shortcut sent every moved pack file again, 9 GB)
         sys.exit("NOT RELEASED, the push failed (the commit is here; push again):\n" + pushed.stderr[-1500:])
     print(R.git("log", "--oneline", "-1").strip())
 
