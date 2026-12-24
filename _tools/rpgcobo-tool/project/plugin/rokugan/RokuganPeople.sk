@@ -30,10 +30,19 @@ if( !("PEOPLE" in ::Rokugan)) ::Rokugan.PEOPLE <- {};
 	return null;
 };
 
+//	Is the Journal tracking something still open? (2026-12-23, Lion: a finished side quest stays tracked; counting it,
+//	the marker led a level 9 traveler on to the level 20 story while the Story box still asked for the three people.)
+::Rokugan.peopleTracked <- function(){
+	local tid = int( ::rpgvar["G1244"] || 0);
+	if( tid <= 0) return false;
+	foreach( list in [("JOURNAL_QUESTS" in this) ? this.JOURNAL_QUESTS : [], ("JOURNAL_SIDE" in this) ? this.JOURNAL_SIDE : []])
+		foreach( q in list) if( q.id == tid) return !::rpgvar[q.done];
+	return true;
+};
 ::Rokugan._rt_people_goal <- ::Rokugan.mkGoal;
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
 	local r = this.peopleRoad();
-	if( r && (storyOnly || int( ::rpgvar["G1244"] || 0) <= 0)){
+	if( r && (storyOnly || !this.peopleTracked())){
 		local m = this.peopleMark( r);
 		if( m && (m[0] in road.dist)) return [m[0], m[1], m[2]];
 	}
