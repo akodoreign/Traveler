@@ -23499,6 +23499,8 @@ def objective_pass(mp):
         i = t.find("Objective:")
         if i >= 0:
             s = t[i + len("Objective:"):].strip()
+            if s.endswith(")") and s.count("(") < s.count(")"):     # "(Objective: ...)" inside a line
+                s = s[:-1].rstrip()
             return (s[:1].upper() + s[1:]) or None, lv
         if t.startswith("Next:"):
             return _re.sub(r"\s*\(Recommended level \d+\)", "", t[len("Next:"):]).strip(), lv
