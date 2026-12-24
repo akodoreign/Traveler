@@ -3,7 +3,7 @@ Pictures: _art/preview/bot/hard/ ."""
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import playbot  # noqa: E402
-ALL = ["memory", "ink", "kitsuki", "rings", "yumi", "race", "yabusame", "go", "trial"]
+ALL = ["memory", "ink", "kitsuki", "rings", "yumi", "race", "yabusame", "go"]          # (the trial needs its court and its cast: tools/test_trial.py --hard)
 opt = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 kinds = sys.argv[1].split(",") if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else ALL
 tmp = os.path.join(playbot.TOOL, "tmp", "bot"); os.makedirs(tmp, exist_ok=True)

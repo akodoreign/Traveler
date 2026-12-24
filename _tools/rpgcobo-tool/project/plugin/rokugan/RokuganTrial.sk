@@ -54,7 +54,7 @@ local TABS = ["Testimony", "Evidence", "Profiles"];
 //	every frame from the actor's live position and facing (as RTSadaneCam does), so walks and emotes stay framed.
 //	kinds: close (3/4 on the face), wide (from the gallery to the dais), gallery (the reverse), judges (low, up at the
 //	dais), follow (a witness walking to the stand). punch = the OBJECTION! push-in; shake = the court rattled.
-local PI = 3.14159265, PUNCH_MS = 150.0;
+local PI = 3.14159265, PUNCH_MS = 150.0, SLAM = 130.0;
 class RTCourtCam extends ::RPGCamerawork
 {
 	subj = null; kind = "close"; fd = 3.6; yaw = 0.38; pit = 9.0; lift = 1.55; foc0 = null; head0 = 0.0;
@@ -98,9 +98,10 @@ local EMO_ACT = { angry = "point", determined = "nod", surprised = "surprise", w
 class RTTrial extends ::RTMini
 {
 	crActors = null; crHome = null; crStand = null; crCam = null; crLast = null; crWalk = null; crSaved = null;
+	crMissing = 0; crFindT = 0.0;
 	crPostWalk = null; gList = null; gBoxWide = true;
 	trD = null; trCred = 5; trRec = null; trT = 0; trStmt = 0; trTab = 0; trCur = 0; trTop = 0; trHelp = 0;
-	trDone = null; trMarks = null; trBroken = null; trPlanted = 0; trShared = false; trAgent = false; trVerdict = 0;
+	trDone = null; trMarks = null; trBroken = null; trPlanted = 0; trShared = false; trAgent = false; trVerdict = 0; trHold = 0;
 	trQueue = null; trQi = 0; trThen = null; trLineT = 0.0; trFx = 0.0; trShake = 0.0; trWrongN = 0; trStage = "";
 	trAiT = 0.0; trAiPlan = null; trShots = null; trRevealed = null; trSpeaker = ""; trEmo = "neutral";
 	gBg = null; gHdr = null; gTitle = null; gSub = null; gLant = null; gTabBg = null; gTabLbl = null; gTabCnt = null;
@@ -108,7 +109,7 @@ class RTTrial extends ::RTMini
 	gScrollBg = null; gScroll = null; gPickBg = null; gPickIcon = null; gPickGlyph = null; gPickName = null;
 	gPickDesc = null; gPickImg = null; gCount = null; gWitBox = null; gWitImg = null; gBadge = null; gBadgeLbl = null;
 	gBoxBg = null; gBoxName = null; gBoxNameBg = null; gBoxLines = null; gHint = null; gBust = null; gBustCache = null;
-	gBigBurst = null; gBigLbl = null; gBigSub = null; gPrompt = null; gThumbs = null; gArrow = null;
+	gStamps = null; gStampOn = null; gStampDown = false; gStampT = 0.0; gStampLen = 1.0; gPrompt = null; gThumbs = null; gArrow = null;
 
 	constructor( r){
 		super( r, 0x00000000);							//	(clear: the 3D court is the backdrop)
@@ -131,7 +132,16 @@ class RTTrial extends ::RTMini
 		local stg = ::rpgstage;
 		if( !stg || stg["battle"]){ log( "trial: no field stage - the court is not staged"); return; }
 		crSaved = stg.camwork;
+		courtFind();
+		shotWide( 0);
+	}
+	//	The game loads the people farthest from the player last (the witnesses wait at the other end of the court), so they
+	//	are looked for until everyone is here (user 2026-12-23: "white gravel court needs help"; six of thirteen were missing)
+	function courtFind(){
+		local stg = ::rpgstage, fresh = {}, n = 0, missing = 0;
+		if( !stg || !crActors) return;
 		foreach( name, c in trD.cast){
+			if( name in crActors || name == "Gallery") continue;
 			local obj = null;
 			if( tget( c, "player", false)) obj = stg["player3d"];
 			else if( tget( c, "mdl", "") != ""){
@@ -140,28 +150,31 @@ class RTTrial extends ::RTMini
 					obj = e.rp3d; break;
 				}
 			}
-			if( obj){ crActors[name] <- obj; crHome[name] <- Vector3D( obj.pos.x, obj.pos.y, obj.pos.z); }
+			if( obj){ crActors[name] <- obj; crHome[name] <- Vector3D( obj.pos.x, obj.pos.y, obj.pos.z); fresh[name] <- true; n++; }
+			else missing++;
 		}
-		local maid = actor( "Koharu"), face = "/resource/native_human/side_hostess_portrait_face";
-		if( maid && maid["nativeFace"] && maid["addNativePart"] && ::getResource( face .. ".pm") && ::getResource( face .. ".mdl")){
-			local original = maid.nativeFace, replacement = maid.addNativePart( face, null, 0);
-			original.setVisible( false);
-			maid.nativeFace = replacement;
-		}else log( "trial: Koharu's fitted replacement head is unavailable");
-		local na = 0, nc = 0;
-		foreach( k, v in crActors) na++;
-		foreach( k, v in trD.cast) nc++;
-		log( "trial: court staged, %d of %d actors" % [na, nc]);
-		foreach( name, c in trD.cast) if( !(name in crActors) && name != "Gallery")
-			log( "trial: no actor for %S (model %S)" % [name, tget( c, "mdl", "-")]);
+		crMissing = missing;
+		if( !n) return;
+		if( "Koharu" in fresh){
+			local maid = actor( "Koharu"), face = "/resource/native_human/side_hostess_portrait_face";
+			if( maid["nativeFace"] && maid["addNativePart"] && ::getResource( face .. ".pm") && ::getResource( face .. ".mdl")){
+				local original = maid.nativeFace, replacement = maid.addNativePart( face, null, 0);
+				original.setVisible( false);
+				maid.nativeFace = replacement;
+			}else log( "trial: Koharu's fitted replacement head is unavailable");
+		}
+		log( "trial: court staged, %d more here, %d still to come" % [n, missing]);
 		faceAll();
 		local judge = actor( "Isawa Rujo"), mat = actor( "Isawa Mieko");
-		if( mat && judge){									//	the witness stand: between the mat and the dais
+		if( mat && judge && !crStand){						//	the witness stand: between the mat and the dais
 			local a = mat.pos, b = judge.pos;
 			crStand = Vector3D( a.x + (b.x - a.x) * 0.42, a.y, a.z + (b.z - a.z) * 0.42);
 		}
-		if( mat) try{ ::Rokugan.closeupPlay( mat, "seiza"); }catch( ex){}
-		shotWide( 0);
+		if( mat && "Isawa Mieko" in fresh) try{ ::Rokugan.closeupPlay( mat, "seiza"); }catch( ex){}
+		if( trSpeaker != "" && trSpeaker in fresh){			//	(whoever is speaking just arrived: over to them)
+			if( gBust) gBust.v.setVisible( false);
+			gBust = null; shotOn( trSpeaker, 230);
+		}
 	}
 	//	everyone faces the way the court faces
 	function faceAll(){
@@ -384,16 +397,13 @@ class RTTrial extends ::RTMini
 		//	the button hints
 		rect( 0, H - 58, W, 58, C_INK); rect( 0, H - 58, W, 2, C_GOLD);
 		gHint = label( 20, H - 48, W - 40, 36, 19, C_PAPER2);
-		//	the big objection (centre), hidden
-		gBigBurst = [];
-		local cx = W / 2, cy = 300;
-		local burst = rect( cx - 350, cy - 90, 700, 180, 0xffffffff);
-		burst.setSprite( ::Rokugan.ui.spr( "msgbox"));
-		gBigBurst.append( burst);
-		gBigLbl = label( cx - 330, cy - 58, 660, 90, 80, C_PAPER, 1);
-		gBigLbl.setText( "異議あり!");
-		gBigSub = label( cx - 330, cy + 40, 660, 40, 28, C_GOLD2, 1);
-		gBigSub.setText( "OBJECTION!");
+		//	the signs that slam onto the screen (tools/build_trial_stamps.py), hidden
+		gStamps = {};
+		foreach( k in ["objection", "overruled", "drops"]){
+			local v = rect( 0, 0, 10, 10, 0xffffffff);
+			v.setSprite( ::Rokugan.ui.spr( "trial_stamp_" .. k));
+			gStamps[k] <- v;
+		}
 		showBig( false);
 	}
 	//	the box: full width under the court while people talk, beside the list during the cross-examination
@@ -406,9 +416,47 @@ class RTTrial extends ::RTMini
 		gPrompt.setRect( x0 + 22, 434, w - 40, 14);
 	}
 	function boxChars(){ return gBoxWide ? 90 : 58; }
-	function showBig( on){
-		foreach( v in gBigBurst) v.setVisible( on);
-		gBigLbl.setVisible( on); gBigSub.setVisible( on);
+	//	a sign comes down on the screen like a seal on paper (user 2026-12-23: "an animation that just stamps down the symbol
+	//	on the screen"): from far too big to its size in SLAM ms, squashed as it lands, ink flying, then it stands and fades
+	function placeBig(){
+		if( !gStampOn) return;
+		gStampT = gStampLen - trFx;
+		local red = gStampOn == "overruled", v = gStamps[gStampOn], d = gStamps.drops;
+		local bw = red ? 700.0 : 680.0, bh = red ? 440.0 : 340.0, cx = W / 2, cy = red ? 262.0 : 206.0;
+		local f = Math.min( 1.0, gStampT / SLAM), k = 1.0 + (1.0 - f * f * f) * 2.2, a = 0.25 + 0.75 * f, sx = 1.0, sy = 1.0;
+		local after = gStampT - SLAM;
+		if( shotname && !shotreq) foreach( i, at in [30.0, 170.0, 300.0, 750.0])			//	(tests: the slam in four pictures)
+			if( gStampT >= at && !((gStampOn .. i) in trShots)){ trShots[gStampOn .. i] <- true; shot( gStampOn .. i); break; }
+		if( after >= 0.0){
+			if( !gStampDown){ gStampDown = true; stampLands( red); }
+			local q = Math.max( 0.0, 1.0 - after / 130.0);
+			sx = 1.0 + 0.07 * q; sy = 1.0 - 0.10 * q;
+			local j = Math.max( 0.0, 1.0 - after / 420.0) * 13.0;
+			cx += Math.sin( after * 0.13) * j; cy += Math.cos( after * 0.10) * j * 0.6;
+			if( trFx < 170.0) a = Math.max( 0.0, trFx / 170.0);
+		}
+		v.setColor( 0xffffff00 | (a * 255.0).toint());
+		v.setRect( cx - bw * k * sx / 2, cy - bh * k * sy / 2, bw * k * sx, bh * k * sy);
+		local e = after / 380.0, fly = after >= 0.0 && e < 1.0;
+		d.setVisible( fly);
+		if( fly){
+			local g = 1.0 + 0.55 * (1.0 - (1.0 - e) * (1.0 - e));
+			d.setColor( (red ? 0xe0301800 : 0xf0c46000) | ((1.0 - e) * 255.0).toint());
+			d.setRect( W / 2 - bw * g / 2, cy - bh * g / 2, bw * g, bh * g);
+		}
+	}
+	function stampLands( red){
+		sfxPlay( red ? trD.sfx.gavel : trD.sfx.objection);
+		if( red) sfxPlay( trD.sfx.wrong);
+		trShake = red ? 600.0 : 420.0;
+		rattle( red ? 800.0 : 520.0);
+	}
+	function showBig( on, which = "objection"){
+		gStampOn = on ? which : null; gStampDown = false; gStampT = 0.0; gStampLen = trFx;
+		foreach( k, v in gStamps) v.setVisible( on && k == which);
+		if( !on) return;
+		foreach( k in ["drops", which]){ local v = gStamps[k]; v.removeFromParent(); root.addChild( v); }		//	(over everything)
+		placeBig();
 	}
 	function showPanel( on, title = "", lines = [], opts = [], sel = 0){
 		super.showPanel( on, title, lines, opts, sel);
@@ -525,10 +573,10 @@ class RTTrial extends ::RTMini
 		}
 		//	the lanterns
 		foreach( i, l in gLant){
-			l[0].setVisible( i >= trCred);
-			l[1].setVisible( i < trCred);
+			l[0].setVisible( i >= trCred + trHold);
+			l[1].setVisible( i < trCred + trHold);
 		}
-		gCount.setText( "Lanterns " .. trCred);
+		gCount.setText( "Lanterns " .. (trCred + trHold));
 		//	the statement counter and the badge
 		local vs = (trT < length( trD.testimonies)) ? visibleStatements() : [];
 		gArrow.setText( trStage == "cross" ? "‹‹  " .. (trStmt + 1) .. "  ››" : "");
@@ -585,9 +633,15 @@ class RTTrial extends ::RTMini
 			emote( sp, fx == "objection" ? "point" : (fx == "shake" ? "surprise" : tget( EMO_ACT, emo, "talk")));
 		}
 		if( fx == "objection"){
-			trFx = 950.0; showBig( true); sfxPlay( trD.sfx.objection); trShake = 420.0;
-			punchIn(); rattle( 520.0);
-			if( shotname && !("objection" in trShots) && trT >= 1){ trShots.objection <- true; shot( "objection"); }
+			trFx = 1150.0; showBig( true);
+			//	(user 2026-12-23: "he needs to scream OBJECTION in real voice")
+			if( "voiceSay" in ::Rokugan) try{ if( !::Rokugan.voiceSay( sp, "OBJECTION!", 1.25)) log( "trial: no shout for %S" % [sp]); }catch( ex){ printexception( ex); }
+			punchIn();
+		}
+		else if( fx == "overruled"){
+			trFx = 1450.0; showBig( true, "overruled"); trHold = 0; draw();
+			shotOn( sp, 0, { fd = 3.6, pit = -12.0 }); emote( sp, "point"); punchIn();
+			if( "voiceSay" in ::Rokugan) try{ if( !::Rokugan.voiceSay( sp, "OVERRULED!", 1.25)) log( "trial: no shout for %S" % [sp]); }catch( ex){ printexception( ex); }
 		}
 		else if( fx == "shake"){ trShake = 500.0; sfxPlay( trD.sfx.wrong); punchIn(); rattle( 600.0); }
 		else if( fx == "murmur"){ sfxPlay( trD.sfx.murmur); if( sp == "") shotGallery(); }
@@ -707,9 +761,12 @@ class RTTrial extends ::RTMini
 		return true;
 	}
 	function trPenalty( lines){
-		trCred--; trWrongN++;
-		sfxPlay( trD.sfx.wrong); trShake = 500.0;
-		local q = clone( lines);
+		//	(user 2026-12-23: "Judge needs an overruled though, has to stamp down the objection when the facts don't match")
+		//	the objection, the answer to it, the judge's OVERRULED! - and only then the lantern goes out
+		trCred--; trWrongN++; trHold = 1;
+		local q = [["Kitsuki Gendo", ["Then explain this.", "The court should look at this.", "Look at this, and say that again."][trCred % 3], "determined", "objection"]];
+		foreach( l in lines) q.append( l);
+		q.append( ["Isawa Rujo", "It does not match the facts. The objection is struck down.", "angry", "overruled"]);
 		local pool = trD.penalty;
 		foreach( l in pool[(5 - trCred + length( pool)) % length( pool)]) q.append( l);
 		if( trWrongN == 2) foreach( l in tget( testimony(), "hint", [])) q.append( l);
@@ -910,8 +967,9 @@ class RTTrial extends ::RTMini
 	//	input
 	function step( dt){
 		if( crWalk && length( crWalk)) stepWalks( dt);
+		else if( crMissing > 0){ crFindT += dt; if( crFindT > 250.0){ crFindT = 0.0; courtFind(); } }
 		if( state == "walk") return;							//	(a witness on the way to the stand)
-		if( trFx > 0.0){ trFx -= dt; if( trFx <= 0.0) showBig( false); }
+		if( trFx > 0.0){ trFx -= dt; if( trFx <= 0.0) showBig( false); else placeBig(); }
 		if( trShake > 0.0){
 			trShake -= dt;
 			if( gBust){ local o = trShake > 0.0 ? Math.sin( trShake * 0.09) * 12.0 : 0.0; gBust.v.setRect( gBust.x + o, gBust.y, gBust.w, gBust.h); }

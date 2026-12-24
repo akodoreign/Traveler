@@ -1,5 +1,5 @@
 """Engine test of the Phoenix trial (plugin RokuganTrial.sk, resource/trial/phoenix_trial.json) through playbot.
-python -E tools/test_trial.py CASE [CASE ...] | all        (cases below; shots: _art/preview/bot/trial_<case>/)
+python -E tools/test_trial.py CASE [CASE ...] | all  [--hard]        (cases below; shots: _art/preview/bot/trial_<case>/)
 
 The bot stands in Kyuden Isawa (M288) and runs ::Rokugan.miniGame("trial") from its thread exactly as an event would
 (tools/test_trial.sk). -rtmini picks the self-play route, -rttrialrec the court record (instead of the story flags, so
@@ -15,6 +15,9 @@ sys.path.insert(0, HERE)
 import playbot  # noqa: E402
 
 FULL = "all"
+HARD = "--hard" in sys.argv
+if HARD:
+    sys.argv.remove("--hard")
 NO_VOID = "E02,E04,E06,E07,E08,E11"                    # no splinters / lantern (void), no roster (premed)
 NO_LETTER = "E02,E03,E04,E06,E07,E08,E09"              # "The Consumer" never retrieved, no lens: the letter stands
 CASES = {   # name: (plan, record, expected result code, expected verdict, expected lanterns or None)
@@ -32,12 +35,13 @@ CASES = {   # name: (plan, record, expected result code, expected verdict, expec
 
 def run(case):
     plan, rec, want_r, want_v, want_l = CASES[case]
-    name = "trial_" + case
+    want_l = max(0, want_l - 2) if HARD and want_l is not None else want_l     # (Hard: three lanterns, not five)
+    name = "trial_" + case + ("_hard" if HARD else "")
     bx, bz = playbot.block("M653", 13, 27)              # the Council court, at the defense bench (3D: the cast on it)
     lines = ["wait 1500", "evalf ../../tools/test_trial.sk", "wait 1500", "shot after"]
     kept, timed_out = playbot.launch(name, "M653", bx, bz, lines, vars_="G1731,G1732", lv="40", lead="P104",
-                                     secs=600.0, quiet=True,
-                                     extra=["mini " + plan, "minishot " + name, "trialrec " + rec])
+                                     secs=600.0, quiet=True, fast="--normal" not in sys.argv,
+                                     extra=["mini " + plan, "minishot " + name, "trialrec " + rec] + (["minihard"] if HARD else []))
     res = None
     logp = os.path.join(HERE, "..", "_art", "preview", "bot", name, "log.txt")     # (playbot keeps only its own KEEP
     if os.path.exists(logp):                                                    #  lines: read the whole log)
@@ -57,7 +61,8 @@ def run(case):
 
 
 def main():
-    names = list(CASES) if not sys.argv[1:] or sys.argv[1] == "all" else sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--normal"]                      # (--normal: with the voices)
+    names = list(CASES) if not args or args[0] == "all" else args
     bad = [n for n in names if not run(n)]
     print("ALL PASS" if not bad else "FAILED: " + " ".join(bad))
     sys.exit(1 if bad else 0)
