@@ -151,7 +151,10 @@ static void dye(IWICImagingFactory* f, const Outfit& o, const std::string& out, 
             const Spot& t = o.spot[i]; auto& role = o.role[i]; float cloth = role[TOP] + role[LOWER] + role[ACCENT] * .5f, fold = std::clamp(c[0] / 40, .35f, 1.25f);
             auto lay = [&](F3 to_, float a, float keep) { float L = to_[0] * (keep + (1 - keep) * fold); c[0] += (L - c[0]) * a; c[1] += (to_[1] - c[1]) * a; c[2] += (to_[2] - c[2]) * a; };
             if (pat) {                      // the figure: a step towards the trim colour, lighter than its ground
-                float x = t.u * WEAVE, y = t.v * WEAVE; x -= std::floor(x / WEAVE) * WEAVE; y -= std::floor(y / WEAVE) * WEAVE; float p = (*pat)[((int)y & (WEAVE - 1)) * WEAVE + ((int)x & (WEAVE - 1))];
+                // One point of the picture covers about four threads: they are averaged (128 squares a repeat) and blended.
+                const int F = WEAVE / 128; float x = (t.u - std::floor(t.u)) * 128 - .5f, y = (t.v - std::floor(t.v)) * 128 - .5f; int x0 = (int)std::floor(x), y0 = (int)std::floor(y);
+                auto cell = [&](int cx, int cy) { float q = 0; for (int b = 0; b < F; b++) for (int a = 0; a < F; a++) q += (*pat)[(size_t)((cy & 127) * F + b) * WEAVE + (cx & 127) * F + a]; return q / (F * F); };
+                float fx = x - x0, fy = y - y0, p = (cell(x0, y0) * (1 - fx) + cell(x0 + 1, y0) * fx) * (1 - fy) + (cell(x0, y0 + 1) * (1 - fx) + cell(x0 + 1, y0 + 1) * fx) * fy;
                 F3 figure = {std::min(c[0] * 1.35f + 9, 92.f), c[1] * .6f + to[LACE][1] * .4f, c[2] * .6f + to[LACE][2] * .4f};
                 float a = p * strong * cloth; for (int k = 0; k < 3; k++) c[k] += (figure[k] - c[k]) * a;
             }
@@ -185,7 +188,7 @@ static void relief(IWICImagingFactory* f, const Outfit& o, const std::string& ou
         size_t i = (size_t)y * w + x; float a = 0; for (int q = -3; q <= 3; q += 3) for (int p = -3; p <= 3; p += 3) a += L(x + p, y + q);
         float cloth = o.role[i][TOP] + o.role[i][LOWER] + o.role[i][WHITE] + .5f * o.role[i][ACCENT];
         float weave = ((x + y) % 4 < 2 ? 1.f : -1.f) * ((x - y + 4096) % 8 < 4 ? 1.f : .6f);
-        H[i] = std::clamp(o.px[i][0] - a / 9, -14.f, 14.f) * .055f + weave * .10f * cloth;
+        H[i] = std::clamp(o.px[i][0] - a / 9, -14.f, 14.f) * .055f + weave * .05f * cloth;
     }
     auto at = [&](int x, int y) { return H[(size_t)((y + h) % h) * w + (x + w) % w]; };
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {

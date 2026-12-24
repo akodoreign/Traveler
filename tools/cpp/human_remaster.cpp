@@ -4,6 +4,7 @@
 // fitting); new ones are put on the curve between them (PN triangles), only where an outline would show a corner.
 // A person is about 113 units tall. Build: tools/cpp/build.bat
 #include "mesh.h"
+#include "hems.h"
 
 // The normals as they were authored, evened out over the seams between points in one place (within about 40 degrees).
 static void smooth(Mesh& m) {
@@ -237,6 +238,8 @@ static std::string job(const std::string& in, const std::string& out, const std:
     Mesh m = load(in); size_t before = tris(m), points = m.v.size();
     if (m.v.empty() || !before) { std::ifstream a(in, std::ios::binary); std::ofstream b(out, std::ios::binary); b << a.rdbuf(); return "copied"; }
     smooth(m);
+    vector<u8> cloth; if (m.weights && in.find("_decal") == std::string::npos) for (auto& k : kinds) cloth.push_back(k == "cloth" || k == "leather");
+    evenRims(m, cloth);
     // An outline corner shows from about 0.04 units (a tenth of a pixel in the field, one in the closest shot).
     size_t most = std::max<size_t>(before + 6000, before > 60000 ? before + before / 8 : before * 9 / 4);
     for (float lift : {.05f, .05f, .07f}) {
@@ -245,10 +248,10 @@ static std::string job(const std::string& in, const std::string& out, const std:
         if (tris(m) > most) { m = was; if (!refine(m, lift * 3, .5f) || tris(m) > most) { m = was; break; } }
     }
     fabric.resize(m.s.size(), 0); if (any && m.weights) wrap(m, fabric);
-    used(m); paint(m, kinds);
+    used(m); size_t hem = rollHems(m, cloth); paint(m, kinds);
     vector<std::array<float, 4>> t; if (m.tangents) t = tangents(m);
     save(m, out, m.tangents ? &t : nullptr);
-    char line[160]; snprintf(line, sizeof line, "points %zu -> %zu, triangles %zu -> %zu", points, m.v.size(), before, tris(m));
+    char line[160]; snprintf(line, sizeof line, "points %zu -> %zu, triangles %zu -> %zu, hems %zu", points, m.v.size(), before, tris(m), hem);
     return line;
 }
 

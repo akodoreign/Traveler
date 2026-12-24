@@ -129,6 +129,12 @@ local arms = armIndex ? decodeJSON( armIndex.loadData()) : null;
 	return wear;
 };
 
+// The crest a clan wears (tools/crests.py): embroidered on cloth, gilded on armour; one sheet a clan for every garment.
+local crestSheet = function( clan, item){
+	local hard = gear["hardCrests"] && gear.hardCrests[item];
+	local path = "/resource/native_gear/decal/" .. clan .. (hard ? "/crest_hard.png" : "/crest.png");
+	return ::getResource( path) ? path : "/resource/native_gear/decal/" .. clan .. "/" .. item .. ".png";
+};
 local gearPalette = function( key, clan){
 	if( !clan || clan == gear.palettes[key]) return GEAR .. "palette/" .. key .. ".png";
 	local cl = gear.clans.contains( clan) ? clan : "ronin";
@@ -501,7 +507,7 @@ class RokuganNativePicture extends RPG3DPicture
 					if( wear.costume && personal.contains(wear.costume) && item == wear.body) continue;
 					if( yosaishaori && item == "A111") continue;
 					if( shinobi && item == "A174") continue;
-					local sheet = GEAR .. "decal/" .. clan .. "/" .. item .. ".png";
+					local sheet = crestSheet( clan, item);
 					local fit = fittedHat && item == head ? "_yosai" : "";
 					nativeDecals .. addNativePart( GEAR .. item .. fit .. "_decal", sheet);
 				}
@@ -663,7 +669,7 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 		local decalItem = record["decal"];
 		local sheet = record["sheet"] ? TAILOR .. record.sheet :
-			decalItem ? GEAR .. "decal/" .. clan .. "/" .. decalItem .. ".png" : null;
+			decalItem ? crestSheet( clan, decalItem) : null;
 		if( sheet && ::getResource(sheet) && ::getResource(TAILOR .. crest .. ".pm"))
 			nativeDecals .. addNativePart( TAILOR .. crest, sheet);
 		return part;

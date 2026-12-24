@@ -36,12 +36,12 @@ static Image read(IWICImagingFactory* f, const std::string& path) {
     ok(c->CopyPixels(0, w * 4, (UINT)im.d.size(), im.d.data()), "pixels");
     return im;
 }
-static void write(IWICImagingFactory* f, const std::string& path, const Image& im) {
-    vector<uint8_t> bgr((size_t)im.w * im.h * 3);
-    for (size_t i = 0; i < (size_t)im.w * im.h; i++) for (int k = 0; k < 3; k++) bgr[i * 3 + k] = im.d[i * 4 + 2 - k];
-    Com<IWICStream> s; Com<IWICBitmapEncoder> e; Com<IWICBitmapFrameEncode> fr; WICPixelFormatGUID fmt = GUID_WICPixelFormat24bppBGR;
+static void write(IWICImagingFactory* f, const std::string& path, const Image& im, bool alpha = false) {
+    int n = alpha ? 4 : 3; vector<uint8_t> bgr((size_t)im.w * im.h * n);
+    for (size_t i = 0; i < (size_t)im.w * im.h; i++) { for (int k = 0; k < 3; k++) bgr[i * n + k] = im.d[i * 4 + 2 - k]; if (alpha) bgr[i * 4 + 3] = im.d[i * 4 + 3]; }
+    Com<IWICStream> s; Com<IWICBitmapEncoder> e; Com<IWICBitmapFrameEncode> fr; WICPixelFormatGUID fmt = alpha ? GUID_WICPixelFormat32bppBGRA : GUID_WICPixelFormat24bppBGR;
     ok(f->CreateStream(&s), "stream"); ok(s->InitializeFromFilename(wide(path).c_str(), GENERIC_WRITE), "cannot write the picture");
     ok(f->CreateEncoder(GUID_ContainerFormatPng, 0, &e), "encoder"); ok(e->Initialize(s.p, WICBitmapEncoderNoCache), "encoder");
     ok(e->CreateNewFrame(&fr, 0), "frame"); ok(fr->Initialize(0), "frame"); ok(fr->SetSize(im.w, im.h), "size"); ok(fr->SetPixelFormat(&fmt), "format");
-    ok(fr->WritePixels(im.h, im.w * 3, (UINT)bgr.size(), bgr.data()), "pixels"); ok(fr->Commit(), "commit"); ok(e->Commit(), "commit");
+    ok(fr->WritePixels(im.h, im.w * n, (UINT)bgr.size(), bgr.data()), "pixels"); ok(fr->Commit(), "commit"); ok(e->Commit(), "commit");
 }

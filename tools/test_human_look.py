@@ -25,6 +25,7 @@ def main():
     ap.add_argument("--party", default="")
     ap.add_argument("--name", default="look")
     ap.add_argument("--frames", action="store_true", help="count the frames drawn in four seconds (needs ::dbgframes++ in ShadowMap.performPass, SK3DRenderPass.sk)")
+    ap.add_argument("--script", help="a script file to run before the pictures")
     a = ap.parse_args()
     out = os.path.join(HERE, "..", "_art", "preview", "bot", a.name)
     os.makedirs(out, exist_ok=True)
@@ -38,11 +39,13 @@ def main():
         open(path, "w").write("local t0 = skGetTime(), n = ::dbgframes;\nsleep( 4000);\n"
                               'printf( "[RT] BOT evalf frames a second: %d\\n", (::dbgframes - n) * 1000 / (skGetTime() - t0));\n')
         steps += ["evalf " + os.path.abspath(path)]
+    if a.script:
+        steps.insert(1, "evalf " + os.path.abspath(a.script))
     bx, bz = (int(v) for v in a.at.split(","))
     kept, timed = playbot.launch(a.name, a.map, *playbot.block(a.map, bx, bz), steps, lead=a.lead, party=a.party, secs=55.0,
                                  quiet=True)
     for ln in kept:
-        if any(k in ln for k in ("evalf", "rror", "xception")):
+        if any(k in ln for k in ("evalf", "[RT] MIP", "rror", "xception")):
             print(ln[:200])
     print("--", "TIMED OUT" if timed else "finished")
     playbot.convert_shots(a.name, out)
