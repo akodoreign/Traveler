@@ -61,7 +61,9 @@ class RTMemory3D extends ::RTTable3D
 		try{
 			open();
 			makeRoom();
-			prop( "mini_canvas", 0.0, 0.03, 0.0, 0.0, 1.0).setVisible( false);
+			local cloth = prop( "mini_canvas", 0.0, 0.0, 0.3);			//	a dark cloth over the mats (user 2026-12-23: "needs a dark mode... im blinded")
+			cloth.scale << Vector3D( 6.4, 1.0, 6.4); cloth.matdirty = true;
+			foreach( q in cloth.mesh.face) q.m.tex0 = dark( "_cloth");
 			host = person( "EP384"); at( host, 0.0, 0.0, 2.35); face( host, 0.0, -1.0); play( host, "sit_table");
 			bars( "Ide Fujio's Faces of the Court", ["PAIRS", "MISSES"]);
 			view( 0.0, 0.1, -0.14, 5.9, 60.0, 0.0, true);
@@ -70,6 +72,11 @@ class RTMemory3D extends ::RTTable3D
 			intro();
 		}catch( ex){ close(); throw ex; }
 	}
+	function dark( id){											//	tools/build_memory_dark.py
+		local r = Texture();
+		r.load( ::getResource( "/resource/efx/memory_dark/" .. id .. ".webp").getContent(), 0);
+		return r;
+	}
 	//	a portrait on a coloured card (the busts have a clear background, which a solid card shows as black)
 	function cardFace( f, id){
 		if( !paper) paper = {};
@@ -77,8 +84,7 @@ class RTMemory3D extends ::RTTable3D
 		if( key in paper) return paper[key];
 		local r = f.tex;
 		try{
-			r = Texture();
-			r.load( ::getResource( "/resource/efx/memory_faces/" .. ::Rokugan.bustKey( f.name) .. ".webp").getContent(), 0);
+			r = dark( ::Rokugan.bustKey( f.name));
 		}catch( ex){ if( !paperErr){ paperErr = true; printexception( ex); } }
 		paper[key] <- r;
 		return r;
@@ -94,9 +100,10 @@ class RTMemory3D extends ::RTTable3D
 		shuffle( deck);
 		if( !cards){
 			cards = [];
-			local back = ::Rokugan.bustTexture( "/resource/efx/rt_memory_back.png");
+			local back = ::Rokugan.bustTexture( "/resource/efx/rt_memory_back.png"), edge = dark( "_edge");
 			for( local k = 0; k < MC * MR; k++){
 				local o = prop( "mini_card");
+				o.mesh.face[0].m.tex0 = edge;
 				if( back) o.mesh.face[2].m.tex0 = back;
 				cards.append( { o = o, id = 0, name = "", x = (k % MC - (MC - 1) * 0.5) * MDX, z = ((MR - 1) * 0.5 - k / MC) * MDZ, up = false, done = false, a = 0.0, fly = 0.0 });
 			}
