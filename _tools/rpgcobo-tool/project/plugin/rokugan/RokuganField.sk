@@ -980,6 +980,8 @@ local UPGRADES = { S172 = "S139" };			//	Goro SS2 The Bent Sword: Troll-Breaker 
 };
 
 //	See-through bubble (user: "a cutout effect like a bubble around the player for when they are behind things"):
+//	(2026-12-23: the scenery models have it too, technique pbr.cut in system/shader/pbr.skfx, RokuganEnvironmentKit.seeThrough;
+//	 off in the mini games)
 //	the block shader (src/shader/vox.skfx rt_cut, backup in _tools/data_orig) drops dithered pixels of anything
 //	standing between the camera and the player. It reads the player's feet from env.worldpos (uniform WORLDPOS);
 //	zero turns it off (battles, cutscene cameras that don't follow her).
@@ -989,7 +991,7 @@ local UPGRADES = { S172 = "S139" };			//	Goro SS2 The Bent Sword: Troll-Breaker 
 	::Rokugan.darkwaysGlint( this);
 	local env = view3d ? view3d.renderer.env : null;
 	if( !env) return;
-	if( this["battle"] || !player3d || ::arguments.indexOf( "-rtnocut") >= 0) env.worldpos = Vector3D( 0.0, 0.0, 0.0);
+	if( this["battle"] || !player3d || ::Rokugan["miniNow"] || ::arguments.indexOf( "-rtnocut") >= 0) env.worldpos = Vector3D( 0.0, 0.0, 0.0);
 	else env.worldpos = Vector3D( player3d.pos.x, player3d.pos.y, player3d.pos.z);
 };
 

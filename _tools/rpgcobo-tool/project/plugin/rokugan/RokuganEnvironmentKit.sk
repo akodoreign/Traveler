@@ -68,7 +68,7 @@ class RokuganEnvironmentKit {
                 printf("[RT] environment: missing story model %S\n",pose[0]);
                 continue;
             }
-            local object=add(pose[0],pose[1],pose[2],pose[3],pose[4],pose[5]);
+            local object=seeThrough(add(pose[0],pose[1],pose[2],pose[3],pose[4],pose[5]));
             storyPlacements.append([object,row.reqs,row["unless"],null]);
         }
         syncStoryPlacements();
@@ -87,9 +87,9 @@ class RokuganEnvironmentKit {
             if(row["leaves"]){
                 gate=[];
                 foreach(leaf in row.leaves)
-                    gate.append(add(leaf.model,leaf.x,row.y,row.z,1.0,0.0));
+                    gate.append(seeThrough(add(leaf.model,leaf.x,row.y,row.z,1.0,0.0)));
             }else{
-                gate=add(row.model,row.x,row.y,row.z,1.0,row["yaw"] || 0.0);
+                gate=seeThrough(add(row.model,row.x,row.y,row.z,1.0,row["yaw"] || 0.0));
             }
             local alongX=row["axis"]=="x";
             local cells=[];
@@ -112,7 +112,7 @@ class RokuganEnvironmentKit {
         foreach(key in [def["terrain"], def["water"]]){
             if(!key) continue;
             local part = add(key,0.0,0.0,0.0,1.0,0.0);
-            if(key==def["water"]) water = part;
+            if(key==def["water"]) water = part; else seeThrough(part);
         }
         if(water){
             local storm=def["waterMode"]=="storm";
@@ -138,6 +138,7 @@ class RokuganEnvironmentKit {
         foreach(row in def.placements){
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
             castShade(obj);
+            if(row[0]!="wind_grass" && row[0]!="coast_flowers") seeThrough(obj);
             if(length(row)>6 && row[6]>0.0)
                 vegetation.append([obj,row[5],row[1],row[3],row[6]]);
             else if(row[0]=="wind_grass" || row[0]=="coast_flowers")
@@ -180,8 +181,8 @@ class RokuganEnvironmentKit {
             if(door["stoop"])
                 add(door.stoop,door.x,door.grade,door.z,1.0,0.0);
             local models=door["models"] || ["town_door_frame","town_door_leaf"];
-            add(models[0],door.x,door.y,door.z,1.0,0.0);
-            local leaf=add(models[1],door.x+.073,door.y,door.z+.076,1.0,0.0);
+            seeThrough(add(models[0],door.x,door.y,door.z,1.0,0.0));
+            local leaf=seeThrough(add(models[1],door.x+.073,door.y,door.z+.076,1.0,0.0));
             if(door.event!=null) townDoors.append([door.event,leaf,null,door["alternateOpen"],door["swing"] || 52.0]);
         }
         foreach(fire in def["watchfires"] || []){
@@ -224,6 +225,17 @@ class RokuganEnvironmentKit {
                 if(f.m.visiblemask & SK_VISIBLE_OPAQUE) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
             obj.updateSortOffset();
         }catch(ex){ printexception(ex); }
+    }
+
+    //  (user 2026-12-23: "we lost the see through circle when walking around at some point") The circle that opens round a
+    //  traveler behind things was only in the block shader; since the houses, trees and hills are models it had nothing to
+    //  open. Scenery now draws with pbr.cut (system/shader/pbr.skfx); people keep pbr.basic, so nobody loses a hat to it.
+    function seeThrough(obj) {
+        try{
+            local cut=skFXFindTechnique("pbr.cut"), basic=skFXFindTechnique("pbr.basic");
+            foreach(f in obj.mesh.face) if(f.m.tec==basic) f.m.tec=cut;
+        }catch(ex){ printexception(ex); }
+        return obj;
     }
 
     function rideSwell(obj,row) {

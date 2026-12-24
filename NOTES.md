@@ -5913,3 +5913,8 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - Concoct: `RokuganConcoct.sk`. With A219 on, Sayo's School list opens with it: two things from the bag, one brew; it is a copy of one of her Remedies (`rt_recipe` spends both), what the first effect can't carry comes in onPostCommand. Her food and medicine heal a quarter more in battle.
 - Tests: `tools/test_cooking.py`, `tools/test_cook_inn.py M967 --dish 2`, `tools/test_concoct.py [ui]`.
 - Tune: "Mind the Leek!" (MU132; MU133 faster, for the Hard dishes): `tools/gen_music.py kitchen kitchen_hard`. An own melody; user: "cooking mama needs its own cooking mama inspired music". It stops short when a dish is ruined; the inn's music comes back at the end.
+
+## The see-through circle is back (2026-12-23)
+- User: "i noticeed we lost the see through circle when walking around at some point". It was only in the block shader (vox.skfx), and the scenery has been models (pbr.basic) since the map art pass. `system/shader/pbr.skfx` has a technique `pbr.cut` (the same circle, picture and depth pass, full shadows); `RokuganEnvironmentKit.seeThrough()` puts it on terrain, placements, doors, gates and story models. People keep pbr.basic. Off in battles and mini games. New scenery that is added outside the kit needs seeThrough() too.
+- Release: the updater must bring `system/shader/pbr.skfx` as well (like SK3DRenderPass.sk).
+- Test: `python tools/test_seethrough.py M103,M424,M101,M967 [--off]`.

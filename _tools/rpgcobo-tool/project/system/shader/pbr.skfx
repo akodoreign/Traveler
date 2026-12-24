@@ -5,6 +5,36 @@ module mod_transform;
 module mod_pbrg;
 module mod_pbrlighting;
 
+//	Rokugan Traveler: the see-through bubble round the traveler (user: "a cutout effect like a bubble around the player for
+//	when they are behind things"), for the scenery models. The same cut as the block shader's (src/shader/vox.skfx rt_cut):
+//	env.worldpos = the player's feet (plugin RokuganField, every field frame; 0 = off). Only the technique "pbr.cut" has it
+//	(RokuganEnvironmentKit puts it on the scenery): characters use "pbr.basic" and stay whole. Shadows keep the full shape.
+param rtcut
+{
+	uniform highp vec3 rt_ppos <id=WORLDPOS>;
+	uniform highp mat4 rt_vmat <id=VMAT>;
+	uniform highp mat4 rt_invv <id=ENV3MAT>;
+}
+
+define rtcut
+{
+	#define RT_CUT 1
+}
+
+fs rtcut
+{
+	bool rt_cut( in highp vec3 fv){
+		if( dot( rt_ppos, rt_ppos) < 0.0001) return false;
+		highp vec3 pv = ( rt_vmat * vec4( rt_ppos + vec3( 0.0, 0.8, 0.0), 1.0)).xyz;
+		if( length( fv) > length( pv) - 0.4) return false;
+		highp vec4 fw = rt_invv * vec4( fv, 1.0);
+		if( fw.y < rt_ppos.y + 0.35) return false;
+		highp float d = length( (fv.xy - pv.xy * (length( fv) / length( pv))) / vec2( 1.9, 2.1));
+		if( d > 1.0) return false;
+		return bayer4( gl_FragCoord.xy) < smoothstep( 1.0, 0.45, d);
+	}
+}
+
 param pbr
 {
 	attribute lowp vec4 in_col <id=COLOR1>;
@@ -48,6 +78,9 @@ vs pbr
 fs pbr
 {
 	void main(){
+		#ifdef RT_CUT
+		if( rt_cut( v_wvp)) discard;
+		#endif
 		//	base pass
 		mediump mat4 m = mtl;
 		mediump vec4 pix = vec4( 1.0, 1.0, 1.0, m[0].w);
@@ -109,6 +142,9 @@ param nocolor
 fs depth
 {
 	void main(){
+		#ifdef RT_CUT
+		if( rt_cut( v_wvp)) discard;
+		#endif
 		$(ALPHATEST && COLORTEX1){
 			highp vec4 pix = texture2D( coltex1 , v_uv.xy);
 			if( pix.w < alpharef) discard;
@@ -177,6 +213,79 @@ technique basic
 
 	pass(depth) {
 		using transform, texuvutil;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+	
+	pass(shadow) {
+		using transform, texuvutil;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+}
+
+technique cut
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+	
+	//	pbr deferred pass
+	pass {
+		using transform, bayer, texuvutil, rtcut;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		
+		passfilter = 1024;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	pbr forward pass
+	pass {
+		using transform, bayer, texuvutil, rtcut;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		
+		passfilter = 512;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	forward+tonemap pass = direct pass (default)
+	pass {
+		using transform, bayer, texuvutil, rtcut;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		
+		passfilter = 256;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+
+	//	legacy(=error) pass
+	pass {
+		using transform, bayer;
+		using pbrout_error;
+		
+		passfilter = 255;
+		param = pbr;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+
+	//	mode shaders
+
+	pass(depth) {
+		using transform, bayer, texuvutil, rtcut;
 		BLEND = OFF;
 		
 		param = nocolor;
