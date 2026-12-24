@@ -929,6 +929,11 @@ local LESSON_DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "
 				if( ex[4] > 3.0) gz = Math.max( ex[2] - ex[4] + 1.0, Math.min( ex[2] + ex[4] - 1.0, w0.z / 2.0));	//	its middle
 			}																//	(2026-11-23 Kudo: the middle's line missed the bridge)
 			if( ex){
+				if( w0 && ("navPath" in ::Rokugan) && (ex[3] > 3.0 || ex[4] > 3.0)){	//	(2026-12-23: M148's way north is a
+					local p_ = null;												//	strip the map's width but one gap in
+					try{ p_ = ::Rokugan.navPath( w0.x / 2.0, w0.z / 2.0, gx, gz); }catch( ex_){}	//	the rock: level with her
+					if( !p_){ gx = ex[1]; gz = ex[2]; }								//	was solid wall - take the middle)
+				}
 				::Rokugan.chaseWalk( gx, gz, 0.3);								//	(round walls and water: RokuganNav)
 				if( ::Rokugan.chaseStalled()) continue;
 				sleep( 400);

@@ -184,6 +184,23 @@ local chestSaid = function( mp, k, what){
 	local mp = st.mapid, oi = int( ::rpgvar["G1227"] || 0), open = this.cpRoad( mp), p0 = lead();
 	if( !p0) return null;
 	if( goal[0] != mp && this.chaseChests( st)) return "busy";
+	//	(2026-12-23: beaten on the Hida road, she went "shopping" at M163 straight back across it) no errand through a
+	//	map whose foes are far above her
+	{
+		local safe = {}, q = [mp];
+		safe[mp] <- 0;
+		for( local i = 0; i < length( q); i++){
+			if( !(q[i] in this.MK_LINKS)) continue;
+			foreach( nx in this.MK_LINKS[q[i]]){
+				if( (nx in safe) || !(nx in open.dist)) continue;
+				local l = levels( nx);
+				if( l && l[0] > p0.LV + 4) continue;
+				safe[nx] <- open.dist[nx];
+				q.append( nx);
+			}
+		}
+		open = { dist = safe, first = open.first };
+	}
 	//	1. Yosai
 	if( size() == 1 && !has( "P132") && p0.dataid != "P132"){
 		local m = nearest( open, C.errands["yosai"] || {}, prepLv ? 5 : 2, "yosai", oi);
@@ -259,7 +276,7 @@ local chestSaid = function( mp, k, what){
 	//	(2026-12-23: on M102, level 2-5, at level 1 she looked only at the next map, a town with no foes, walked on and lost)
 	local here = this.areaLevels( st.map), prep = prepLv > p0.LV && !("prep" in C.noTrain), lv = null;
 	//	(2026-12-23, retreat like a player: no training where the foes are far above her - she goes back to her own level)
-	if( here && here[0] > p0.LV + 5) here = null;
+	if( here && (here[0] > p0.LV + 5 || (prep && mid( here) > p0.LV + 1))) here = null;
 	if( prep){ lv = [prepLv, prepLv]; hop = "prep"; }
 	else if( here && p0.LV < mid( here) && !(mp in C.noTrain)){ lv = here; hop = mp; }
 	else if( hop && hop != mp) lv = levels( hop);
@@ -272,11 +289,12 @@ local chestSaid = function( mp, k, what){
 	//	(2026-12-23: the Hida road, M140, asks level 21 of a level 8: no player grinds that first, so she walks on and tries)
 	if( want > p0.LV + 5){ C.noTrain[hop] <- true; log( "CARE", "%s recommends level %d, she has %d: too far to train for, going on" % [hop, want, int( p0.LV)]); return null; }
 	if( !here){															//	no foes here: the nearest map with some it can beat
-		local best = null, bd = prep ? 9 : 4;							//	(beaten: she goes further back to train)
+		local best = null, bd = prep ? 9 : 4, bl = -1, far = bd;			//	(beaten: she goes further back to train)
 		foreach( m, d in open.dist){
-			if( d >= bd || m == hop) continue;
-			local l = levels( m);
-			if( l && l[0] <= p0.LV + 2 && (prep || p0.LV < mid( l))){ bd = d; best = m; }	//	(only where training starts: at level 8, M102 6-9 did not, and she walked M101-M102 to and fro for M140)
+			if( d >= far || m == hop) continue;
+			local l = levels( m);											//	(the strongest foes she can take, then
+			if( l && (prep ? mid( l) <= p0.LV + 1 : l[0] <= p0.LV + 2 && p0.LV < mid( l))			//	the nearest: level 6-9 taught a level 16 nothing)
+				&& (mid( l) > bl || (mid( l) == bl && d < bd))){ bd = d; bl = mid( l); best = m; }
 		}
 		if( !best){ C.noTrain[hop] <- true; log( "CARE", "%s recommends level %d, she has %d, and there is nowhere near to train" % [hop, want, int( p0.LV)]); return null; }
 		if( !(("train" .. best .. hop) in C.seen)){ C.seen["train" .. best .. hop] <- true; log( "CARE", "%s recommends level %d, she has %d: training on %s first" % [hop, want, int( p0.LV), best]); }
