@@ -5888,6 +5888,8 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - Ring extras in RokuganSumai.sk: no music (`bgmMute`), crowd from `tools/gen_crowd.py` (SE302-SE309, mixed from real recorded voices), loose cushions, the rally while a foe is down (`RALLY`), clips held by `act` must be let go before the next one (`::Rokugan.sumaiAct` in battles).
 - The engine keeps only 13 command line arguments: pack test flags into one `-rt "a b;c d"`.
 - `tools/check_placement.py`: trees and props inside houses or each other, all maps, from the files.
+- Stone lanterns: `tools/build_stone_lantern.py` (granite, own names: a packed file wins over a loose one of the same name; run again if a build brings the blue ones back).
+- Script quirk: `table[a || b ? x : y] <- v` always takes the second; put the choice in a local first.
 - Wrestling has health (200 each; the opponent 260 on Hard). An answered hold takes 10-15, a throw 28, a fall over the straw 45 (back in at seven, new drum), a finisher 85. Shizue only wins by a finisher's count of three, or a fall that empties the bar. At zero from anything else the opponent wobbles with 1 left and the finisher is ready. The commentators' lines are TALK in RokuganSumai.sk; new ones need a recording (tools/voice_recorder).
 
 ## Black 3D scenes: found (2026-12-23)

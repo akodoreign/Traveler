@@ -259,6 +259,22 @@ local localRay = function( obj, v){								//	a world direction in the model's o
 	return this.sumaiAct( rp, id, spd);								//	(each lets go of the one before: they hold their last frame)
 };
 //	She does the move on dmg.dst's own model; onHit lands it. False when it cannot be shown (the usual attack follows).
+//	the camera goes in on the two of them (in the battle's wide shot a throw is a finger high)
+class RokuganMawashiCamera extends RPGCameraMotion
+{
+	focus = null;
+	push = 0.0;
+	want = 6.0;
+
+	function update( dt){}								//	(the throw owns the clock)
+
+	function modifyCamera( cw){
+		if( !focus || push <= 0.0) return;
+		cw.to.add( Vector3D( focus).sub( cw.to).scale( push));
+		if( cw.zoom > want) cw.zoom += (want - cw.zoom) * push;
+	}
+}
+local mawashiCamera = RokuganMawashiCamera;
 ::Rokugan.mawashiThrow <- function( battle, rp, dst, move, onHit, pace = 1.0){
 	local S = STAGE[move], stage = ::rpgstage, body = rp["nativeBody"], prey = dst["nativeBody"];
 	if( !S || !body) return false;
@@ -272,6 +288,8 @@ local localRay = function( obj, v){								//	a world direction in the model's o
 	if( prey){ pHome = Vector3D( prey.pos); pRot = Quaternion(); pRot << prey.rot; }
 	local walk = ("fly" in S) ? 0.0 : 0.34, over = S.end + walk + 0.55, t0 = skGetTime(), ci = 0, hit = false, err = null, ran = false, shots = 0, was = 1.0, about = 0.0, face = 0.0;
 	local film = ::arguments.indexOf( "-rtshotthrow") >= 0;
+	local cw = stage["camwork"], shot = null, big = !!S["big"], eye = null;
+	if( cw instanceof RPGCameraworkFixed){ shot = mawashiCamera( {}); shot.want = Math.max( big ? 4.6 : 5.6, tall * 1.7 + 1.6); cw.addMotion( shot); }
 	log( "MAWASHI %S on %S: %.1f m away, %.1f m tall" % [move, dst.rpgobj ? dst.rpgobj.name : "?", D, tall]);
 	try{
 		while( ::rpgstage == stage && stage["battle"] == battle && rp.nativeBody == body){
@@ -299,6 +317,13 @@ local localRay = function( obj, v){								//	a world direction in the model's o
 			if( ("spin" in S) && t > S.spin[0] && t < S.spin[1]) turn += 6.2832 * 2.0 * smooth( (t - S.spin[0]) / (S.spin[1] - S.spin[0]));
 			body.rot.setHPB( Math.HPI + turn, 0.0, 0.0);
 			body.matdirty = true;
+			if( shot){										//	(between the two, nearer to the foe; a little low, so the panels below cover nothing)
+				local f = Vector3D( dst.pos).add( Vector3D( rp.pos).sub( dst.pos).scale( 0.30 + 0.32 * (1.0 - go * stop)));
+				f.y = dst.pos.y + tall * 0.42 + Math.min( up, 2.4) * 0.3 - shot.want * 0.07;
+				if( !eye) eye = f; else eye.add( Vector3D( f).sub( eye).scale( 0.12));
+				shot.focus = eye;
+				shot.push = smooth( Math.clamp( (T - 0.05) / 0.5, 0.0, 1.0)) * (1.0 - smooth( Math.clamp( (T - over + 0.6) / 0.6, 0.0, 1.0)));
+			}
 			while( ci < length( S.clips) && t >= S.clips[ci][0]){ this.mawashiClip( rp, S.clips[ci][1], S.clips[ci][2] * pace); ci++; }
 			//	it
 			if( prey){
@@ -322,6 +347,7 @@ local localRay = function( obj, v){								//	a world direction in the model's o
 			sleep( 16);
 		}
 	}catch( ex){ err = ex; }
+	if( shot && cw.cammots) cw.cammots.removeValue( shot);
 	body.pos( home); body.rot << homeRot; body.matdirty = true;
 	if( prey){ prey.pos( pHome); prey.rot << pRot; prey.matdirty = true; }
 	if( ::rpgstage == stage && stage["battle"] == battle && rp.nativeBody == body && !rp.rpgobj.isDead()){
