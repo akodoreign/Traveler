@@ -5918,3 +5918,9 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - User: "i noticeed we lost the see through circle when walking around at some point". It was only in the block shader (vox.skfx), and the scenery has been models (pbr.basic) since the map art pass. `system/shader/pbr.skfx` has a technique `pbr.cut` (the same circle, picture and depth pass, full shadows); `RokuganEnvironmentKit.seeThrough()` puts it on terrain, placements, doors, gates and story models. People keep pbr.basic. Off in battles and mini games. New scenery that is added outside the kit needs seeThrough() too.
 - Release: the updater must bring `system/shader/pbr.skfx` as well (like SK3DRenderPass.sk).
 - Test: `python tools/test_seethrough.py M103,M424,M101,M967 [--off]`.
+
+## First fights, help quests, Kyuden Hida after the war (2026-12-24, the user: "Yes to all three")
+- First fights: numbers in `tools/_foe_tuning.json`, tested alone, on auto, at the level a traveler really arrives with: Gendo Lv 1 (M309/M310: E426-E429), Sayo Lv 1 (alley ambush E521/E522), Rensei Lv 3-4 (M203/M204: E308-E312). Story and lines unchanged.
+- Help quests: `tools/people_quests.py` no longer closes an offer when the next chapter has begun; the three people ask until each is helped.
+- Kyuden Hida: `tools/castle_after.py` (safe to run again; needed after gen_data) gives M151 a second door for the time after Crab chapter 4 (G286), sends M500's way out back to M151 and the Winter Court's guests home. The gate's leaves open for either door: `also` beside `event` in a `portcullises` row of `native_environment/index.json`, read by `syncPortcullises`.
+- Test: `python -E tools/test_castle_after.py SAVE [--job] [--tour]`. The playtest bot will not walk on after a map change until the next `warp`; put one in the steps.
