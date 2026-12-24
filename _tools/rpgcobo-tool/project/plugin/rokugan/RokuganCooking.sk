@@ -195,7 +195,7 @@ class RTCooking extends ::RTTable3D
 	}
 	function act( a, id){ if( a) try{ ::Rokugan.closeupPlay( a, id); }catch( ex){ printexception( ex); } }
 	function faceOn( kind_, x = 0.0, y = 0.0, z = 0.0, s = 1.0, tilt = 0.0){
-		foreach( k in ["calm", "scared", "cross"]){ local o = O["face_" .. k]; o.setVisible( k == kind_); if( k == kind_){ o.scale << Vector3D( s, s, s); o.rot.setHPB( 0.0, 0.0, tilt); at( o, x, y, z); } }
+		foreach( k in ["calm", "scared", "cross"]){ local o = O["face_" .. k], fresh = k == kind_ && !o["visible"]; o.setVisible( k == kind_); if( k == kind_){ o.scale << Vector3D( s, s, s); o.rot.setHPB( 0.0, 0.0, tilt); at( o, x, y, z); if( fresh){ o.updateMatrix(); o.matdirty = true; } } }		//	(else its first picture is still at the old place)
 	}
 	function slipGag(){
 		if( kind == "pound" && ::rnd.nexti() % 3) speak( RABBIT[pawSlip ? "paw" : "stuck"]); else says( kind .. "_");
