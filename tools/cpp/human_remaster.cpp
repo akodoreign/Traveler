@@ -194,13 +194,17 @@ static void paint(Mesh& m, const vector<std::string>& kinds) {
     vector<int> kind(m.v.size(), 0);
     static const char* NAMES[] = {"plain", "skin", "cloth", "hair", "metal", "leather"};
     for (size_t s = 0; s < m.s.size(); s++) for (int k = 0; k < 6; k++) if (s < kinds.size() && kinds[s] == NAMES[k]) for (auto i : m.s[s].idx) kind[i] = k;
-    static const float RIDGE[] = {.05f, .03f, .09f, .12f, .20f, .13f}, FOLD[] = {.18f, .16f, .30f, .30f, .32f, .30f}, GRAIN[] = {.02f, .025f, .06f, .10f, .05f, .10f};
+    static const float RIDGE[] = {.05f, .07f, .09f, .12f, .20f, .13f}, FOLD[] = {.18f, .55f, .30f, .30f, .32f, .30f}, GRAIN[] = {.02f, .035f, .06f, .10f, .05f, .10f};
     for (size_t i = 0; i < m.v.size(); i++) {
         int k = kind[i]; uint32_t p = id[i]; float a = clampf(.36f + .70f * open[p], .36f, 1);
         float g = .93f - std::max(bend[p], 0.f) * FOLD[k] + std::max(-bend[p], 0.f) * RIDGE[k];
         g += (noise(pp[p] * .33f) * .65f + noise(pp[p] * 1.1f) * .35f - .5f) * 2 * GRAIN[k];
         float deep = 1 - a;                                 // skin glows red in its creases, everything else goes a little warm
         float tint[3] = {1 + deep * (k == 1 ? .42f : .12f), 1 - deep * (k == 1 ? .10f : 0), 1 - deep * (k == 1 ? .12f : .06f)};
+        if (k == 1) {                                       // living skin: blood under it here and there, warmer in the hollows
+            float flush = (noise(pp[p] * .16f + V3{40, 0, 0}) - .5f) * .16f + std::max(bend[p], 0.f) * .25f;
+            tint[1] -= flush * .55f; tint[2] -= flush * .75f;
+        }
         for (int c = 0; c < 3; c++) m.v[i].c[c] = clampf(a * g * tint[c], .12f, 1);
     }
 }

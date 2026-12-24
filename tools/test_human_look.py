@@ -24,6 +24,7 @@ def main():
     ap.add_argument("--lead", default="P107")
     ap.add_argument("--party", default="")
     ap.add_argument("--name", default="look")
+    ap.add_argument("--frames", action="store_true", help="count the frames drawn in four seconds (needs ::dbgframes++ in ShadowMap.performPass, SK3DRenderPass.sk)")
     a = ap.parse_args()
     out = os.path.join(HERE, "..", "_art", "preview", "bot", a.name)
     os.makedirs(out, exist_ok=True)
@@ -32,6 +33,11 @@ def main():
         path = os.path.join(out, tag + ".sk")
         open(path, "w").write(SCRIPT % (a.aim, frac))
         steps += ["evalf " + os.path.abspath(path), "wait 700", "shot %s_%s" % (a.name, tag)]
+    if a.frames:
+        path = os.path.join(out, "frames.sk")
+        open(path, "w").write("local t0 = skGetTime(), n = ::dbgframes;\nsleep( 4000);\n"
+                              'printf( "[RT] BOT evalf frames a second: %d\\n", (::dbgframes - n) * 1000 / (skGetTime() - t0));\n')
+        steps += ["evalf " + os.path.abspath(path)]
     bx, bz = (int(v) for v in a.at.split(","))
     kept, timed = playbot.launch(a.name, a.map, *playbot.block(a.map, bx, bz), steps, lead=a.lead, party=a.party, secs=55.0,
                                  quiet=True)

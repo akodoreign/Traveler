@@ -5924,3 +5924,16 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - Help quests: `tools/people_quests.py` no longer closes an offer when the next chapter has begun; the three people ask until each is helped.
 - Kyuden Hida: `tools/castle_after.py` (safe to run again; needed after gen_data) gives M151 a second door for the time after Crab chapter 4 (G286), sends M500's way out back to M151 and the Winter Court's guests home. The gate's leaves open for either door: `also` beside `event` in a `portcullises` row of `native_environment/index.json`, read by `syncPortcullises`.
 - Test: `python -E tools/test_castle_after.py SAVE [--job] [--tour]`. The playtest bot will not walk on after a map change until the next `warp`; put one in the steps.
+
+## People remastered in C++ (2026-12-24)
+- User: "use C++ to upscale, improve, and decal all human models", "the current look is like early ruinscape graphics, we want to shoot for the moon". No Blender; no before/after pictures.
+- `tools/cpp/build.bat` builds three tools (Visual Studio Build Tools 2022):
+  - `human_remaster.cpp`: rounds outlines (new points on the curve, old points stay, so hats and belts still fit; nothing longer than 9 units is rounded: spears swelled), evens normals, paints shading, folds, wear and living skin into a colour for every point (channel 2 of the .mdl, multiplied into the surface).
+  - `clan_dye.cpp`: tells cloth, cords, lacquer, gold, steel, leather and white apart in an outfit's own picture; only the first three take the clan's colours (`gear_palette.NATIVE_CLANS`). Wraps the clan's weave round the garment, dusts the hem, writes a shine map (`_shine.png`: red roughness, green metal; `texmap = 0x02030000`) and a finer relief.
+  - `fabric.cpp`, `weaves.h`: the weaves (asanoha, seigaiha, kikko, shippo, komon ...).
+- Pictures named `..._srgb` are read as sRGB, all others as plain linear light. Dyed pictures (`tex/<clan>/`) are linear; written as sRGB they look washed out.
+- Drivers: `tools/human_remaster.py extract | run [PATTERN or surface kind] | try | untry`, `tools/clan_dye.py [A108 ...]`. Sources and results: `E:/TravelerStage/remaster` in/ and out/. Always from in/, so running again never piles up. `try` edits `rtpacks/active.json`: `untry` before committing or releasing.
+- Everybody is put together from native_human and native_tailoring; `native_chara/*_body` and `*_outfit` are not remastered.
+- Light on people: `lighting_cel` in `system/shadermod/mod_pbrlighting.skfx` is soft now (it was three hard bands). Release: the updater must bring that file.
+- Battle foes in the five plain robes choose their dye one by one (`RokuganCommonerDyes.sk`, written by `tools/gen_commoner_dyes.py`; the pictures come from `clan_dye.py` now).
+- Look at people up close: `python -E tools/test_human_look.py --map M209 --at 40,20 --warp 66,27 --name crowd`.
