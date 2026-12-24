@@ -16,8 +16,11 @@ PACKS = ("_tools/rpgcobo-tool/project/rtpacks/", "_tools/rpgcobo-tool/rtpack-too
 
 
 def main():
-    if subprocess.run(["git", "diff", "--quiet", "HEAD"]).returncode and "--dry" not in sys.argv:
-        sys.exit("commit the work first")
+    # --leave PATH: an open edit that stays out of the release (loose files are hashed from the index, not the disk)
+    leave = {sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--leave"}
+    edited = set(R.git("diff", "--name-only", "HEAD").splitlines()) - leave
+    if edited and "--dry" not in sys.argv or R.git("diff", "--cached", "--name-only").strip():
+        sys.exit("commit the work first: " + ", ".join(sorted(edited)[:5]))
     R.git("fetch", "-q", "origin", "main")
     if subprocess.run(["git", "merge-base", "--is-ancestor", "origin/main", "HEAD"]).returncode:
         sys.exit("origin/main has commits this checkout lacks")
