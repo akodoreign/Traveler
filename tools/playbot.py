@@ -58,7 +58,14 @@ def convert_shots(name, out):
             Image.fromarray(arr[..., :3].copy(), "RGB").save(os.path.join(out, f[4:-4] + ".png"))
 
 
-def launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True):
+def launch(*a, **k):
+    """One game at a time in this folder; see _launch."""
+    import onlyone
+    with onlyone.lock("engine"):
+        return _launch(*a, **k)
+
+
+def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True):
     """Run the bot with raw step lines from built block bx, bz on map mid. Returns the log lines kept."""
     out = os.path.join(HERE, "..", "_art", "preview", "bot", name)
     os.makedirs(out, exist_ok=True)
