@@ -1108,7 +1108,7 @@ class reg.DrawToViewportPass extends reg.ImagePassBase
 			enabled = false;
 			return;
 		}
-		local aatype = 0;
+		local aatype = ::renderhint.antialias ? 1 : 0;		//	(was 0: no smoothing at all; the smaa pass above is unfinished)
 		local upscaletype = 1;
 		aapass = null;
 		upscalepass = drawpass = reg.DrawImagePass( {}); drawpass.setupPass( r);
@@ -1131,16 +1131,13 @@ class reg.DrawToViewportPass extends reg.ImagePassBase
 	function performPass( r){
 		if( r.upscale < 1.05){	//	アップスケール不要の場合はAAのみ行うか、AAもない場合はdrawpassにそのまま渡す
 			if( aapass){
-				aapass.target = null;
-				aapass.m.colormat = cmat;
-				aapass.performPass( r);
-			}else{
-				drawpass.m.colormat = cmat;
-				drawpass.performPass( r);
+				aapass.performPass( r);			//	(into its own picture: fxaa knows no colour matrix)
 			}
+			drawpass.m.colormat = cmat;
+			drawpass.performPass( r);
 		}else{
 			if( aapass){
-				aapass.target = upscalepass.m.tex0;	//	前にnull入れちゃってる場合あり、、、
+				//	前にnull入れちゃってる場合あり、、、
 				aapass.performPass( r);
 			}
 			upscalepass.m.colormat = cmat;

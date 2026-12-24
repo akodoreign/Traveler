@@ -60,6 +60,7 @@ class RenderHint
 {
 	maxreso = 1080;				//	最大解像度。これ以上はアップスケールで対応。
 	antialias = 1;				//	none, fxaa, smaa。
+	supersample = 1.0;			//	Rokugan: draw this much larger than the window (up to maxreso) and scale down: smooth, sharp edges
 	upscale = 1;				//	bilinear, sgsr。
 	ssao_reso = 0;				//	SSAOの解像度。半分、等倍
 	ssao_qua = 1;				//	fast, normal, quality
@@ -94,6 +95,7 @@ class SK3DRenderer
 	ocull = null;				//	OcclusionCulling maindisplistのオクルージョンカリング。クエリのタイミングはパスで。
 	
 	//	render resolution
+	supersample = 1.0;
 	rtreso = 1080;				//	1080pより上はアップスケールされる
 	rtw = -1;
 	rth = -1;
@@ -123,6 +125,7 @@ class SK3DRenderer
 	constructor( s){
 		scn = s;
 		finalvp = (0,0,0,0);
+		rtreso = ::renderhint.maxreso; supersample = ::renderhint.supersample;		//	(the saved quality level, from the first picture on)
 		displist = SK3DDisplayList();
 		temptargets = {};
 		camera = s.maincamera;
@@ -210,9 +213,10 @@ class SK3DRenderer
 	//	ビューポートサイズからレンダリング解像度を更新する。
 	function updateRenderResolution( vp){
 		local rt = #(0,0), ups = 1.0;
-		if( vp[3] > rtreso){
-			ups = float( vp[3])/rtreso;
-			rt.set( vp[2]*rtreso/vp[3], rtreso);
+		local high = Math.min( rtreso, int( vp[3] * supersample));
+		if( high != vp[3] && vp[3] > 0){
+			ups = float( vp[3])/high;
+			rt.set( vp[2]*high/vp[3], high);
 		}else{
 			rt.set( vp[2], vp[3]);
 		}
@@ -224,8 +228,9 @@ class SK3DRenderer
 
 	function updateRenderHint( h){
 		//	maxreso を適用する。
-		if( rtreso != h.maxreso){
+		if( rtreso != h.maxreso || supersample != h.supersample){
 			rtreso = h.maxreso;
+			supersample = h.supersample;
 			updateRenderResolution( finalvp);
 		}
 		mainpass.updateRenderHint( h, this);
