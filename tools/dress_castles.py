@@ -229,6 +229,8 @@ TREES = {"crab": ["castle_snow_pine_clear_root", "akodo_winter_pass_pine"], "cra
          "dragon": ["smi_prop_matsu", "traveler_diorama_maple"], "unicorn": ["iuchi_diorama_birch", "wls_prop_zelkova"], "togashi": ["smi_prop_matsu", "smi_prop_cedar"]}
 TALL = {"akodo_winter_pass_pine": 5.0, "capital_cherry": 3.4, "castle_snow_pine_clear_root": 3.6, "iuchi_diorama_autumn_maple": 3.6, "iuchi_diorama_birch": 3.4, "smi_prop_cedar": 5.4,
         "smi_prop_matsu": 4.9, "tortoise_prop_cedar": 5.0, "traveler_diorama_maple": 3.0, "traveler_diorama_pine": 3.2, "wls_prop_zelkova": 4.0, "yr400_prop_cherry": 4.6}      # metres
+# the yard maps are padded (gen_maps PAD_X 26, PAD_BOTTOM 4 cells): the dressing is drawn in plan metres and set down here
+PAD = (13.0, 2.0)
 SPOTS = [(5, 59), (16, 60), (26, 60), (36, 60), (60, 60), (70, 60), (80, 60), (91, 59), (4, 47), (92, 47), (4, 21), (92, 21), (4, 13), (92, 13)]
 
 
@@ -287,12 +289,12 @@ def dress_yards(ix, maps):
             if clan == "scorpion" and district in ("Training court", "Courtyard garden", "Guest pavilion", "Archive court", "Keep approach", "Shrine court"):
                 row["placements"] = old                                     # (Bayushi's Labyrinth: hedges, no avenue)
                 continue
-            new = [["mini_yard_%s%s" % (clan, "_approach" if district == "Keep approach" else ""), 0.0, 0.0, 0.0, 1.0, 0.0]]
+            new = [["mini_yard_%s%s" % (clan, "_approach" if district == "Keep approach" else ""), PAD[0], 0.0, PAD[1], 1.0, 0.0]]
             if len(old) < 60:                                               # the bare ones: trees along the edges
                 rng = np.random.default_rng(int(mid[1:]))
                 for x, z in SPOTS:
                     tree = TREES[clan][int(rng.integers(len(TREES[clan])))]
-                    new.append([tree, round(x / 2 + float(rng.uniform(-.4, .4)), 2), Y - (.3 if tree == "akodo_winter_pass_pine" else .05), round(z / 2 + float(rng.uniform(-.3, .3)), 2),
+                    new.append([tree, round(round(x / 2 + float(rng.uniform(-.4, .4)), 2) + PAD[0], 2), Y - (.3 if tree == "akodo_winter_pass_pine" else .05), round(round(z / 2 + float(rng.uniform(-.3, .3)), 2) + PAD[1], 2),
                                 round(float(rng.uniform(4.2, 5.4)) / TALL[tree], 2), round(float(rng.uniform(0, 6.2)), 2)])
             seen = {json.dumps(p) for p in new}
             row["placements"] = [p for p in old if json.dumps(p) not in seen] + new
