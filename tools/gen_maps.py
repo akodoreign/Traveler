@@ -23736,9 +23736,9 @@ def party_twin(e, f):
     not start with Hida Sachiko along): the same scene on an unseen spot, due only then."""
     t = copy.deepcopy(e)
     t["mdlid"] = "CE000"
-    t["reqs0"] = [flag(f) if r.get("lvar") == f else r for r in t["reqs0"]]
+    t["reqs0"] = [r for r in t.get("reqs0") or [] if r.get("lvar") != f] + [flag(f)]
     for pg in t.get("page") or []:
-        pg["reqs"] = [r for r in pg.get("reqs") or [] if r.get("lvar") != f] or None
+        pg["reqs"] = [r for r in pg.get("reqs") or [] if r.get("lvar") != f] + [flag(f)]
     return t
 
 
