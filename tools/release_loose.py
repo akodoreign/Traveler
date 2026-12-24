@@ -1,9 +1,11 @@
-"""Release this checkout as the next game version when the resource packs have not changed: new and changed files stay
-loose, the pack entries are copied from the last manifest. Everything is hashed from the committed blobs.
+"""Release this checkout as the next game version: new and changed files stay loose, the entries of unchanged packs are
+copied from the last manifest and a new, committed pack generation is hashed. (A push must stay under 2 GB: push the
+commit with the packs first, `git push origin COMMIT:main`, when more than that has gathered.) Everything is hashed from the committed blobs.
 
     ../venv/Scripts/python -X utf8 -E tools/release_loose.py "message" [--push]        (work committed first)"""
 import datetime
 import json
+import os
 import subprocess
 import sys
 
@@ -20,17 +22,24 @@ def main():
         sys.exit("origin/main has commits this checkout lacks")
     last = R.git("log", "-1", "--format=%H", "--", "version.json").strip()
     old = json.load(open("rt_manifest.json", encoding="utf-8"))
-    packs = sorted(k for k in old["files"] if k.startswith(PACKS))           # (older generations may have been cleaned out since)
-    changed = [ln.split("\t")[1] for ln in R.git("diff", "--name-status", last, "HEAD", "--", *PACKS).splitlines()]
-    if set(changed) & set(packs) or set(packs) - set(R.git("ls-files", "--", *PACKS).splitlines()):
-        sys.exit("the packs changed: use release_here.py --pack-generation")
+    changed = {ln.split("\t")[-1] for ln in R.git("diff", "--no-renames", "--name-status", last, "HEAD", "--", *PACKS).splitlines()}
     files = R.manifest_from_index()
-    files.update({k: v for k, v in old["files"].items() if k.startswith(PACKS)})
+    shards = {k.rsplit("/", 1)[1]: v for k, v in old["files"].items() if k.endswith(".pak")}
+    for path in R.git("ls-files", "--", *PACKS).splitlines():
+        if path in old["files"] and path not in changed:
+            files[path] = old["files"][path]
+        else:                                                   # a new generation, committed (route_repack.py append)
+            files[path] = [str(R.crc(path)), os.path.getsize(path)]
+    index = json.load(open(PACKS[0] + "active.json", encoding="utf-8"))
+    home = PACKS[0] + index["generation"] + "/"
+    if {home + k: v[0] for k, v in index["packs"].items()} != {k: v[1] for k, v in files.items() if k.endswith(".pak")}:
+        sys.exit("the committed packs and active.json do not agree")
+    reused = {k for k, v in files.items() if k.endswith(".pak") and shards.get(k.rsplit("/", 1)[1]) == v}   # (as the updater does)
     n = old["version"] + 1
     same = sum(files.get(k) == v for k, v in old["files"].items())
     print("version %d: %d files (%d as before, %d new or changed, %d gone; %.0f MB to fetch)" % (
         n, len(files), same, len(files) - same, sum(k not in files for k in old["files"]),
-        sum(v[1] for k, v in files.items() if old["files"].get(k) != v) / 1e6))
+        sum(v[1] for k, v in files.items() if old["files"].get(k) != v and k not in reused) / 1e6))
     if "--push" not in sys.argv:
         return
     json.dump({"version": n, "date": datetime.date.today().isoformat()}, open("version.json", "w", newline="\n"))
