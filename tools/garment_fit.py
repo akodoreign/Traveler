@@ -20,6 +20,10 @@ PATTERNS = [a for a in sys.argv[1:] if not a.startswith("--")]
 DIR = "resource/native_tailoring/"
 
 
+READ = hf.read
+hf.read = lambda n: (WORK / "out" / n).read_bytes() if n.endswith(".mot") and (WORK / "out" / n).exists() else READ(n)      # the new motions, with cloth bones
+
+
 def write_poses(path):
     todo = gc.poses()
     bones = sorted(hf.bind())
@@ -47,7 +51,8 @@ def source(name):
 
 
 def main():
-    names = sorted(n for n in hf.packs()[1] if n.startswith(DIR) and n.endswith(".mdl"))
+    names = {n for n in hf.packs()[1] if n.startswith(DIR) and n.endswith(".mdl")}
+    names = sorted(names | {p.relative_to(WORK / "garment_in").as_posix() for p in (WORK / "garment_in").rglob("*.mdl")})   # ("try" takes names out of the index)
     known, jobs = set(names), []
     for n in names:
         stem = n[:-4]
@@ -71,7 +76,7 @@ def main():
     jobs.sort(reverse=True)
     (WORK / "garment_jobs.txt").write_text("\n".join(j for _, j in jobs), encoding="utf8")
     print(len(jobs), "garments,", count, "poses", flush=True)
-    r = subprocess.run([str(HERE / "cpp/bin/garment_fit.exe"), str(WORK / "poses.bin"), str(WORK / "garment_jobs.txt"), "12"], capture_output=True, text=True)
+    r = subprocess.run([str(HERE / "cpp/bin/garment_fit.exe"), str(WORK / "poses.bin"), str(WORK / "garment_jobs.txt"), "8", *(str(WORK / "out/resource/native_human" / b) for b in ("shared_male.mdl", "shared_female.mdl"))], capture_output=True, text=True)
     (WORK / "garment_report.txt").write_text(r.stdout, encoding="utf8")
     lines = r.stdout.splitlines()
     print("\n".join(lines[:12] if len(lines) > 12 else lines), r.stderr.strip())

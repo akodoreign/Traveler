@@ -5,11 +5,11 @@
 //	The rig has fewer motions than a person: the missing ids play its nearest one.
 //
 local RIG = "EP101";
-local SKINS = "/resource/native_foe/tex/";							//	painted by tools/gen_ratling_skins.py
+local SKINS = "/resource/native_foe/tex/";							//	painted by tools/creature_forge.py (recipes EP351, EP354, EP357)
 local RATLINGS = {
-	EP351 = { name = "Squeak", rt_scale = [0.90, 0.86, 0.90], skin = "ep351_squeak.png" },
-	EP354 = { name = "Young nezumi", rt_scale = [0.74, 0.68, 0.74], skin = "ep354_young_nezumi.png" },
-	EP357 = { name = "Stich'Kik", rt_scale = [0.86, 1.04, 0.86], skin = "ep357_stichkik.png" }
+	EP351 = { name = "Squeak", rt_scale = [0.90, 0.86, 0.90], skin = "ep351_squeak_srgb.webp" },
+	EP354 = { name = "Young nezumi", rt_scale = [0.74, 0.68, 0.74], skin = "ep354_young_nezumi_srgb.webp" },
+	EP357 = { name = "Stich'Kik", rt_scale = [0.86, 1.04, 0.86], skin = "ep357_stichkik_srgb.webp" }
 };
 //	motion id -> the rig's own motion, and how fast
 local ALIAS = { run = ["walk", 1.6], dash = ["walk", 1.6], idle = ["stand", 1.0], sick = ["stand", 0.7], jump = ["guard", 1.0],

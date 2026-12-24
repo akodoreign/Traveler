@@ -5954,3 +5954,12 @@ All tools: `tools/cpp/*.cpp`, built with `tools/cpp/build.bat`; the python file 
 - Test: `tools/balance_encounters.py M140 --groups M140:5 --yosai with --strikes` photographs every blow and logs `LAND ... gap`.
 - Effects on native bodies used to appear at the feet: they have no pivot, so `getEffectPosition` in RokuganNativeChara.sk gives the middle of the body.
 - **Pushing**: always `git -c pack.useSparse=false push`; git's shortcut sends all moved pack files again (9 GB).
+
+## Icons: our own vector family (2026-12-24)
+
+Every icon is an SVG of our own (`tools/svg/icons`, made by the Python drawings beside it), rendered by `tools/cpp/svg_forge.cpp`.
+- `python -X utf8 -E tools/svg/bake_icons.py` does it all: SVGs, the two icon fonts, the battle signs, the codepoint table. It writes to `E:/TravelerStage/remaster/out/resource/{icon,efx/battleui,efx/rt}` and `plugin/rokugan/RokuganIconData.sk`. One group on a review sheet: `tools/svg/build_icons.py --only W --sheet OUT.png`.
+- Drawings: `weapons` W, `wear` A, `things` I, `emblems` (techniques: `SKILL` = sign, colour, rim, pips; J = callings), `marks` (statuses, menu signs, battle signs), `keys` (keyboard, mouse, three pads); `kit`, `shapes`, `glyphs`, `letters` are shared. A new weapon, armour or item needs a line `"W162": lambda: ...` in its file; without one it shows the engine's stock icon.
+- In the game: `RokuganIcons.sk` gives each entry of the data its own codepoint at load; `data/*.json` is not changed. `tools/svg/codepoints.json` keeps the codepoints for good.
+- The engine draws glyphs of any height up to 128 at the text's size; **256 crashes it**. 64 is cleanest at 16 to 24 px. Registering a layer replaces the whole layer, so usericon holds everything at once; `gen_status_icons.py` leaves the font alone when ours is there. It gives the statuses codepoints from E400 on in order: a new status needs its own drawing in `marks.py` STATUS.
+- `optical()` in bake_icons: things fill their box and thin ones (blades, spears) are drawn stouter for the lists.

@@ -118,6 +118,15 @@ static Mesh load(const std::string& path) {
     return m;
 }
 
+// How the hanging arm of the resting figure follows its bones: skin and every layer of cloth over it use the same shares, so
+// they bend together. arm: how much of the point belongs to the arm at all.
+struct ArmShare { float upper, fore, hand; };
+static ArmShare armShare(V3 p, float arm, bool hands) {
+    auto ramp = [](float x) { x = clampf(x, 0, 1); return x * x * (3 - 2 * x); };
+    float fore = ramp((80.f - p.y) / 7.f), dz = std::fabs(p.z) - 13.2f, hand = hands ? ramp((62.8f - p.y) / 2.2f) * ramp((3.4f - std::sqrt(p.x * p.x + dz * dz)) / 1.4f) : 0;
+    return {arm * (1 - fore), arm * fore * (1 - hand), arm * fore * hand};
+}
+
 static int snorm(float v) { return (int)std::lround(clampf(v, -1, 1) * 32767) & 65535; }
 
 static vector<std::array<float, 4>> tangents(const Mesh& m) {
@@ -183,7 +192,7 @@ static void save(const Mesh& given, const std::string& path, const vector<std::a
     }
     o.u4(0); o.b((int)m.bones.size());
     for (auto& b : m.bones) { o.u2((uint32_t)b.size()); o.d += b; }
-    o.d += m.tail;
+    o.d += m.tail.empty() ? std::string(9, 0) : m.tail;                    // the game reads nine closing bytes after the bones
     std::ofstream f(path, std::ios::binary); f.write(o.d.data(), o.d.size());
     if (!f) throw std::runtime_error("cannot write");
 }

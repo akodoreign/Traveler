@@ -350,12 +350,13 @@ UI.tickIcons <- function( r){
 	r.csig = sig;
 	foreach( v in r.icons) v.lbl.removeFromParent();
 	r.icons = [];
+	local step = Math.max( 14, Math.min( IC_STEP, 116 / Math.max( 1, length( list))));	//	more than five close up, off the HP
 	foreach( i, c in list){
 		if( i >= IC_MAX) break;
-		local x = IC_X + i * IC_STEP;
+		local x = IC_X + i * step;
 		local l = UI.lbl( r.row, x, IC_Y, IC_STEP, IC_STEP + 4, IC_SIZE, 0xffffffff);
 		l.setText( c.LV >= 2 ? sprintf( "%S\b%c", c.data.icon, 0xf7d0 + Math.min( c.LV - 2, 2)) : c.data.icon);
-		r.icons.append( { lbl = l, cond = c, x = x });
+		r.icons.append( { lbl = l, cond = c, x = x, w = i == Math.min( length( list), IC_MAX) - 1 ? IC_STEP : step });
 	}
 };
 UI.makeStatus <- function( ui){
@@ -410,7 +411,7 @@ UI.tickStatus <- function( b){
 			if( !r.row.visible) continue;
 			local p = ::getMousePos( 0, r.row);
 			foreach( v in r.icons){
-				if( p.x >= v.x && p.x < v.x + IC_STEP && p.y >= IC_Y && p.y < IC_Y + IC_STEP + 4){
+				if( p.x >= v.x && p.x < v.x + v.w && p.y >= IC_Y && p.y < IC_Y + IC_STEP + 4){
 					local q = ::getMousePos( 0, b.battleui);		//	the tip goes just above the pointer
 					hit = [v.cond, q.x, q.y - 10];
 					break;

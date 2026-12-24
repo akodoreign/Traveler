@@ -47,6 +47,8 @@ local ornamentRoot = "/resource/native_ornament/";
 local ornamentFile = ::getResource( ornamentRoot .. "index.json");
 local ornaments = ornamentFile ? decodeJSON( ornamentFile.loadData()) : {};
 local HUMAN = "/resource/native_human/";
+local underIndex = ::getResource( HUMAN .. "under/index.json");
+local underSkins = underIndex ? decodeJSON( underIndex.loadData()) : {};	//	person -> model of the body (tools/body_trim.py)
 local humanScale = .015 * .75;
 local humanFile = ::getResource( HUMAN .. "index.json");
 local humans = humanFile ? decodeJSON( humanFile.loadData()) : {};
@@ -167,6 +169,7 @@ local widthTranslation = Vector3D();
 class RokuganNativePicture extends RPG3DPicture
 {
 	nativeBody = null;
+	nativeSkin = null;				//	whose body (file in native_human), for wearUnder
 	nativeFace = null;
 	nativeBodyTemplate = null;
 	fieldTalkLabel = false;
@@ -396,6 +399,7 @@ class RokuganNativePicture extends RPG3DPicture
 		local person = modularPerson( key);
 		local skinShade = (key == "trav_sayo" || key == "trav_mitsue" || key == "trav_rensei" || key == "trav_gendo" || key == "side_yosai") ? 0 : 3;
 		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. (person["skin"] || key) .. ".pm" : ROOT .. key .. "_body.pm"), skinShade);
+		nativeSkin = person ? (person["skin"] || key) : null;
 		nativeBody.animlayers = null;
 		if( person){
 			nativeBody.setMotion( ::getMotionData( ::getResource( ROOT .. "motion_" .. spec.motion .. ".mot")));
@@ -660,6 +664,40 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 	}
 
+	//	The new clothes (tools/loom.py): what this person wears in place of an old outfit. Everyone picks one look by name and keeps it.
+	function sewnLook( record, clan){
+		local kinds = tailor["sewn"] ? tailor.sewn[record["mesh"]] : null;
+		if( kinds && record["palette"] == "A100_road") kinds = tailor.sewn["A100"];
+		if( !kinds) return null;
+		local wear = kinds[clan || "ronin"] || kinds["ronin"];
+		if( !wear) return null;
+		local body = nativeSkin ? underSkins[nativeSkin] : null;
+		local woman = body && (body.contains( "female") || body.contains( "sayo") || body.contains( "mitsue") || body.contains( "yosai") || body.contains( "grandmother"));
+		local looks = woman ? wear.f : wear.m, h = 7;
+		local who = "" .. (::Rokugan["dyeKey"] || nativeSkin || "");
+		if( who.startsWith( "trav_")) return looks[0];			//	what a traveler buys looks the same on everybody
+		foreach( c in who) h = (h * 31 + c) & 0x7fffffff;
+		return looks[(h >> 3) % length( looks)];
+	}
+
+	function addSewn( look, record, clan){
+		local part = addNativePart( TAILOR .. look[0], null, record["lighting"] ?? 3);
+		for( local i = 0; i < 2; i++){
+			local names = tailor.cloths[look[i + 1]], m = part.mesh.face[i].m;
+			local files = [look[i + 1] .. "_srgb.png", names[0] .. "_n.png", names[1] .. "_s.png"];
+			for( local k = 0; k < 3; k++){
+				local res = ::getResource( TAILOR .. "cloth/" .. files[k]);
+				if( !res) continue;
+				local t = ::getTexture( res);
+				if( k == 0) m.tex0 = t; else if( k == 1) m.tex1 = t; else m.tex2 = t;
+			}
+		}
+		local sheet = record["sheet"] ? TAILOR .. record.sheet : record["decal"] ? crestSheet( clan, record["decal"]) : null;
+		if( sheet && ::getResource( sheet) && ::getResource( TAILOR .. look[0] .. "_decal.pm"))
+			nativeDecals .. addNativePart( TAILOR .. look[0] .. "_decal", sheet);
+		return part;
+	}
+
 	function addTailoredPart( record, clan){
 		local dye = ("commonerDye" in ::Rokugan) ? ::Rokugan.commonerDye( record, clan) : null;	//	RokuganCommonerDyes.sk
 		local texture = record["dyed"] ? TAILOR .. "tex/" .. clan .. "/" .. (dye || record["palette"] || record.mesh) .. ".png" : null;
@@ -716,9 +754,51 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 	}
 
+	//	The whole body stays on under the clothes; only skin that an outfit closes in from every side is left out while it is worn
+	//	(tools/cpp/body_trim.cpp). No outfit: the body in its wraps, complete.
+	function wearUnder( model){
+		local body = nativeSkin ? underSkins[nativeSkin] : null;
+		local res = body ? ::getResource( HUMAN .. "under/" .. model .. "~" .. body .. ".tri") : null;
+		if( !res) return false;
+		local list = res.userdata;
+		if( !list){
+			local bb = res.loadData();
+			list = array( bb.getb());
+			foreach( i, e in list){
+				local kind = bb.getb();
+				list[i] = kind;
+				if( kind == 1){
+					local f = PolygonFace();
+					f.loadPolygonFace( bb);
+					list[i] = f;
+				}
+			}
+			res.flush();
+			res.userdata = list;
+		}
+		local face = nativeBody.mesh.face;
+		if( length( face) != length( list)) return false;
+		foreach( i, e in list){
+			if( e == 0) face[i].m.visiblemask = 0;
+			else if( e != 2){
+				face[i].idx = e.idx;
+				face[i].len = e.len;
+				face[i].mode = e.mode;
+			}
+		}
+		return true;
+	}
+
 	function setTailoredOutfit( record, clan){
-		nativeOutfit = addTailoredPart( record, clan);
+		local look = sewnLook( record, clan);
+		nativeOutfit = look ? addSewn( look, record, clan) : addTailoredPart( record, clan);
 		nativeTailoring = record.mesh;
+		if( look){
+			wearUnder( look[0]);
+			return;
+		}
+		local repaired = tailor["repaired"] || {};
+		if( wearUnder( repaired[record.mesh] || record.mesh)) return;
 		if( record["coverCore"]){
 			foreach( surface in nativeBody.mesh.face){
 				local material = surface.m.name;
@@ -1092,7 +1172,8 @@ class RokuganNativeFoe extends RokuganNativePicture
 		local cast = person && castKey && roster[castKey] ? modularPerson( castKey) : null;
 		if( cast && cast.base != person.base) cast = null;
 		local bodyKey = cast ? castKey : key;
-		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. ((cast || person)["skin"] || bodyKey) .. ".pm" : path), 0);
+		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. ((cast || person)["skin"] || bodyKey) .. ".pm" : path), person ? 0 : 3);			//	(creatures: soft light like clothes, tools/creature_forge.py)
+		nativeSkin = person ? ((cast || person)["skin"] || bodyKey) : null;
 		nativeBody.animlayers = null;
 		local family = weapon ? weapon.family : foeFidgetFamilies[key];
 		if( spec["human"]){

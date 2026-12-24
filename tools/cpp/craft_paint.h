@@ -92,9 +92,9 @@ static void paintBand(const Band& b, vector<Px>& px, int seed) {
             float f = fbm(u, vw, 160, 6, 3, 161), fib = step3(.7f, .85f, fbm(u, vw, 90, 30, 2, 162)); o.c = V3{.88f, .87f, .82f} * (.93f + .1f * f) * (1 - .1f * fib); o.rough = .86f; o.h = f * 1.2f + fib * .8f;
         } else if (n == "straw") {       // sedge laid side by side from the crown to the rim (v), stitched round
             float stalk = x / 8.f, f = stalk - std::floor(stalk), t = std::sin(PI * f), id = hash1((int)std::floor(stalk), 0, 171), g = noise(x * .35f, v * 24, 717, 0, 172), row = v * 13, rf = row - std::floor(row), st = std::exp(-std::pow((rf - .5f) / .10f, 2.f)) * (f > .25f && f < .8f && ((int)std::floor(stalk) & 1) ? 1.f : .35f);
-            o.c = mix(tone(222, 186, 112), tone(172, 128, 62), id * .7f + .3f * g) * (.45f + .55f * t); o.c = mix(o.c, tone(108, 72, 34), st * .5f); o.h = t * 4 * (1 - .55f * st); o.rough = .72f; o.ao = .5f + .5f * t;
+            o.c = mix(V3{1.0f, .95f, .84f}, V3{.66f, .54f, .40f}, id * .7f + .3f * g) * (.45f + .55f * t); o.c = mix(o.c, o.c * .4f, st * .5f); o.h = t * 4 * (1 - .55f * st); o.rough = .72f; o.ao = .5f + .5f * t;
         } else if (n == "ajiro") {       // flat strips plaited, two over two
-            int c = 16; int i = x / c, j = wrapi(y - PAD, 192) / c; bool over = wrapi(i - j, 4) < 2; float a = (x % c + .5f) / c, d = (wrapi(y - PAD, c) + .5f) / c, t = over ? d : a, l = over ? a : d; float prof = std::pow(std::sin(PI * clampf(t, .02f, .98f)), .4f); float g = over ? noise(x * .06f, y * .8f, 123, 0, 181) : noise(x * .8f, y * .06f, 1638, 0, 182); (void)l; o.c = mix(tone(212, 172, 102), tone(160, 114, 58), g) * (.55f + .45f * prof) * (over ? 1.f : .86f); o.h = prof * 4; o.rough = .55f; o.ao = .5f + .5f * prof;
+            int c = 16; int i = x / c, j = wrapi(y - PAD, 192) / c; bool over = wrapi(i - j, 4) < 2; float a = (x % c + .5f) / c, d = (wrapi(y - PAD, c) + .5f) / c, t = over ? d : a, l = over ? a : d; float prof = std::pow(std::sin(PI * clampf(t, .02f, .98f)), .4f); float g = over ? noise(x * .06f, y * .8f, 123, 0, 181) : noise(x * .8f, y * .06f, 1638, 0, 182); (void)l; o.c = mix(V3{1.0f, .95f, .86f}, V3{.70f, .59f, .46f}, g) * (.55f + .45f * prof) * (over ? 1.f : .86f); o.h = prof * 4; o.rough = .55f; o.ao = .5f + .5f * prof;
         } else if (n == "clothweave" || n == "linen") {
             int c = n == "linen" ? 6 : 4; int i = x / c, j = y / c; bool over = (i + j) & 1; float a = (x % c + .5f) / c, d = (y % c + .5f) / c, t = over ? std::sin(PI * d) : std::sin(PI * a), g = fbm(u, vw, 60, 6, 3, 191), slub = noise(x * .04f, (float)j, 82, 0, 192); o.c = V3{.84f, .84f, .84f} * (.74f + .26f * t) * (.88f + .18f * g + .08f * slub); o.h = t * 1.7f + slub; o.rough = .86f; o.ao = .8f + .2f * t;
         } else if (n == "brocade") {
@@ -128,9 +128,9 @@ static void paintFans(vector<Px>& px, int y0) {
     }
 }
 
-static void paintSheets(const char* list, const std::string& to) {
+static void paintSheets(const char* list, const std::string& to, void (*paint)(const Band&, vector<Px>&, int) = paintBand) {
     auto b = bandsOf(list); vector<Px> px((size_t)SHEET * SHEET); vector<std::thread> th; std::atomic<size_t> next{0};
-    auto work = [&] { for (size_t i; (i = next++) < b.size();) { if (b[i].name.rfind("fans", 0) == 0) continue; vector<Px> part((size_t)SHEET * b[i].h); paintBand(b[i], part, 0); std::copy(part.begin(), part.end(), px.begin() + (size_t)b[i].y * SHEET); } };
+    auto work = [&] { for (size_t i; (i = next++) < b.size();) { if (b[i].name.rfind("fans", 0) == 0) continue; vector<Px> part((size_t)SHEET * b[i].h); paint(b[i], part, 0); std::copy(part.begin(), part.end(), px.begin() + (size_t)b[i].y * SHEET); } };
     for (int i = 0; i < 4; i++) th.emplace_back(work); for (auto& t : th) t.join(); for (auto& x : b) if (x.name == "fans") paintFans(px, x.y);
     Image c, n, s; for (Image* i : {&c, &n, &s}) { i->w = i->h = SHEET; i->d.assign((size_t)SHEET * SHEET * 4, 255); }
     auto G = [](float v) { v = clampf(v, 0, 1); v = v <= .0031308f ? v * 12.92f : 1.055f * std::pow(v, 1 / 2.4f) - .055f; return (uint8_t)std::lround(v * 255); }; auto L = [](float v) { return (uint8_t)std::lround(clampf(v, 0, 1) * 255); };

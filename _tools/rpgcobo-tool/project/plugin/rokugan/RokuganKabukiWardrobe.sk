@@ -23,7 +23,12 @@ local hidePart = function( parts, node){
 	if( !a.alive) return;
 	foreach( entry in slot.hidden)
 		if( entry.node.alive) entry.node.setVisible( entry.visible);
-	foreach( entry in slot.surfaceMasks) entry.material.visiblemask = entry.before;
+	foreach( entry in slot.surfaceMasks){
+		entry.face.m.visiblemask = entry.before;
+		entry.face.idx = entry.idx;
+		entry.face.len = entry.len;
+		entry.face.mode = entry.mode;
+	}
 	if( a.nativeOutfit == slot.clothes) a.nativeOutfit = slot.originalOutfit;
 	if( a.nativeMask == slot.mask) a.nativeMask = slot.originalMask;
 	if( slot.blade && a.nativeWeapon == slot.blade) a.nativeWeapon = slot.originalWeapon;
@@ -81,13 +86,10 @@ local switchStreamers = function( slot, motion){
 		}
 		if( actor.nativeDecals) foreach( node in actor.nativeDecals) hidePart( slot.hidden, node);
 		if( actor.nativeOrnaments) foreach( node in actor.nativeOrnaments) hidePart( slot.hidden, node);
-		foreach( group in actor.nativeBody.mesh.face){
-			local surface = group.m;
-			if( surface.name == "c807060_core" || surface.name == "cece8de_wrap"){
-				slot.surfaceMasks.append( { material = surface, before = surface.visiblemask } );
-				surface.visiblemask = 0;
-			}
-		}
+		foreach( group in actor.nativeBody.mesh.face)
+			slot.surfaceMasks.append( { face = group, before = group.m.visiblemask, idx = group.idx, len = group.len, mode = group.mode } );
+		if( !actor.wearUnder( CAST[role] .. "_kabuki")) foreach( group in actor.nativeBody.mesh.face)
+			if( group.m.name == "c807060_core" || group.m.name == "cece8de_wrap") group.m.visiblemask = 0;
 		actor.nativeOutfit = slot.clothes;
 		actor.nativeMask = slot.mask;
 		return slot;

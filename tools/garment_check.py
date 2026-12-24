@@ -22,7 +22,7 @@ def poses(step=16):
         last = max(len(p["keys"]) + p["start"] for p in parts)
         for f in range(0, last, step):
             world = hf.frame(bank, f)
-            sign = np.concatenate([world[n][:3, :3].ravel() for n in world])
+            sign = np.concatenate([world[n][:3, :3].ravel() for n in world if not n.startswith("skirt")])
             if all(np.abs(sign - s).max() > .35 for s in seen if len(s) == len(sign)):
                 seen.append(sign)
                 out.append((bank, f))
