@@ -19,7 +19,7 @@ for k, q in enumerate(road["quests"]):
     first = first or (mid, pos)
     hm, h = q["hunt"]
     talk = ["warp %s %d %d" % (mid, pos[0], pos[2] - 4 if pos[2] > 30 or mid == "M130" else pos[2] + 4), "wait 900"]
-    steps += talk + (["shot ask%d" % k] if "--shots" in sys.argv else []) + ["talkto %d %d" % (pos[0], pos[2]), "until %s 12000" % taken,
+    steps += talk + (["shot ask%d" % k] if "--shots" in sys.argv else []) + ["answer 0", "talkto %d %d" % (pos[0], pos[2]), "until %s 12000" % taken,
                      "warp %s %d %d" % (hm, h[0] - 9, h[2]), "wait 900"] + (["shot hunt%d" % k] if "--shots" in sys.argv else []) + [
         "goto %d %d 9000" % (h[0], h[2]), "until %s 60000" % hunted] + talk + ["talkto %d %d" % (pos[0], pos[2]), "until %s 12000" % done, "wait 1500"]
 steps += ["vars " + " ".join([f for k in range(3) for f in pq.flags_of(r, k)] + [opened]), "shot end"]

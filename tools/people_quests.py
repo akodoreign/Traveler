@@ -43,6 +43,14 @@ def old_talk(g, pages):
     return out
 
 
+NAMES = ("Hana", "Goro", "Isao", "Kenta", "Ume")                        # ("Widow Hana", but "the fishwife")
+
+
+def title_name(who):
+    own = who in ("Gonbei", "Tk'ria", "Akari") or any(n in who.split() for n in NAMES)
+    return who if own else "the " + who.lower()
+
+
 def quest_pages(g, r, road, k, q, old=None):
     """first: a flag of the story that this person's older talk sets - that talk comes before the quest if it has not been held.
     keep: the older talk (a shop, a hint) stays within reach while the quest runs, and afterwards."""
@@ -53,7 +61,7 @@ def quest_pages(g, r, road, k, q, old=None):
     end = [g.narrate(road["last"])] if k == 2 else []
     return [
         pg(([g.if_([req(q["first"], False)], copy.deepcopy(old[0]["cmdblock"]))] if q.get("first") else []) +
-           [g.narrate("Help for %s: %s" % (who if who[0].isupper() and " " not in who else "the " + who.lower(), q["title"])),
+           [g.narrate("Help for %s: %s" % (title_name(who), q["title"])),
             g.narrate(q["pre"]), g.say(who, q["offer"]),
             g.choices(("\"I'll go.\"", [g.setf(taken), g.setf("G1244", 0), g.narrate(q["go"])]), ("\"Not yet.\"", []))],
            before + [req(taken, False)]),

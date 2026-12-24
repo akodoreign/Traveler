@@ -123,7 +123,7 @@ local CROWD = ["EP541", "EP574", "EP462", "EP549", "EP1107", "EP463", "EP340", "
 ///////////////////////////////////////////////////////////////////////////////
 //	The bout, on the tournament ground (tools/build_sumai_arena.py): a stage of its own (RokuganStage3D.sk), so nothing of
 //	the hall can stand in the way of the camera. x along the ring, z away from the camera, y up.
-local HPW = 482.0, FINISH = 85.0, FALL = 45.0;		//	(a health bar's width; what a finishing move and a fall over the straw take, of 200)
+local HPW = 482.0, FINISH = 90.0, FALL = 40.0;		//	(a health bar's width; what a finishing move and a fall over the straw take, of 400)
 local TOP = 0.55;									//	(the clay's height: build_sumai_arena.py TOP)
 local SEATS = [];									//	[x, z, y, row] of the stands
 foreach( i, r in [[5.95, 0.35], [7.10, 0.85], [8.25, 1.35]]){
@@ -136,7 +136,7 @@ class RTSumai extends ::RTStage3D
 	crowd = null; flying = null; paper = null; glides = null; rings = null; oldBgm = null; bgm = null;
 	spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; tellT = 0.0; tellMax = 1.0; nextTell = 0.0; runN = 0; feetN = 0; story = 0.0; storyT = 0.0;
 	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; finMax = 4200.0; seatT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; talkSp = null; midT = 0.0; edgeT = 0.0;
-	hpM = 200.0; hpF = 200.0; mxM = 200.0; mxF = 200.0; ghM = 200.0; ghF = 200.0; halfway = false; lastLegs = false; myLegs = false; falls = 0; gHpM = null; gHpF = null; gGhM = null; gGhF = null;	//	health
+	hpM = 400.0; hpF = 400.0; mxM = 400.0; mxF = 400.0; ghM = 400.0; ghF = 400.0; halfway = false; lastLegs = false; myLegs = false; falls = 0; gHpM = null; gHpF = null; gGhM = null; gGhF = null;	//	health
 	lastLine = null; fromX = 0.0; elapsed = 0.0; aiT = 0.0; bouncing = 0.0; saved = false; kicked = false; ropeN = 0; ropeT = 0.0; ropeGoal = 9; skippable = false; showT = 0.0;
 	gBar = null; gBarM = null; gBarF = null; gNameL = null; gNameR = null; gHype = null; gHypeL = null; gTellBg = null; gArrow = null; gRing = null; gTellW = null; gTellD = null; gTime = null;
 	gBig = null; gBig2 = null; gBigBg = null; gTalkBg = null; gTalkN = null; gTalk = null; gHint = null; gHintBg = null; gSeq = null; gCall = null; gFlash = null; flashT = 0.0;
@@ -451,7 +451,7 @@ class RTSumai extends ::RTStage3D
 	function run( steps, name = "cine"){ cine = steps; cineI = 0; state = name; st = 0.0; skippable = false; hints(); }
 	function reset(){
 		spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; runN = 0; feetN = 0; story = 0.0; storyT = 7000.0; busy = 0.0; busyThen = null; flexing = false;
-		mxM = 200.0; mxF = hard ? 260.0 : 200.0; hpM = ghM = mxM; hpF = ghF = mxF; halfway = lastLegs = myLegs = false; falls = 0;
+		mxM = 400.0; mxF = hard ? 520.0 : 400.0; hpM = ghM = mxM; hpF = ghF = mxF; halfway = lastLegs = myLegs = false; falls = 0;
 		finSeq = null; elapsed = 0.0; edgeT = 0.0; midT = 6000.0; saved = false; kicked = false;
 		showTell( null); showSeq(); big( ""); drawBars(); hints();
 		foreach( o in [me, foe]) o.setVisible( true);
@@ -545,10 +545,10 @@ class RTSumai extends ::RTStage3D
 		local mx = spos * 1.55;
 		if( ok){
 			runN++;
-			hype = Math.min( 100.0, hype + (runN >= 3 ? 26.0 : 20.0));
+			hype = Math.min( 100.0, hype + (runN >= 3 ? 16.0 : 12.0));
 			sfx( "SE209"); cheer( 700.0);
 			impact( mx, TOP + 0.9, -0.2, 0.45);
-			if( !(h.k == "left" && runN >= 2) && hurt( false, h.k == "right" ? 15.0 : runN >= 3 ? 13.0 : 10.0)) wobble();
+			if( !(h.k == "left" && runN >= 2) && hurt( false, h.k == "right" ? 12.0 : runN >= 3 ? 10.0 : 8.0)) wobble();
 			if( kind == "sumai_wall" && feetN < 3){
 				clinching( 520.0, "sumai_block", "sumai_stagger", 1.1, 1.4);
 				feetN++;
@@ -556,7 +556,7 @@ class RTSumai extends ::RTStage3D
 				if( feetN == 3){ sfx( "SE300"); cheer( 2600.0); impact( mx + 0.4, TOP, -0.1, 1.6); big( "THE LEFT FOOT!", "Now push!", 1700.0); lookAt( 3.9, 10.0, 0.45, mx + 0.4); shot( "foot"); }
 				else big( feetN == 1 ? "A twitch..." : "The toes...", "", 800.0);
 			}else{
-				sposV += 0.42;
+				sposV += 0.30;
 				if( kind == "sumai_matsu" && runN == 3){ runPast(); return; }
 				if( h.k == "left" && runN >= 2){ throwDown( true); return; }
 				if( h.k == "right") clinching( 1050.0, "sumai_headlock", "sumai_headlocked");
@@ -573,7 +573,7 @@ class RTSumai extends ::RTStage3D
 			sposV -= (flexing ? 0.66 : 0.50) * (hard ? 1.15 : 1.0);
 			local posed = flexing, thrown = h && h.k == "left" && !posed && spos > -0.7;
 			flexing = false;
-			if( !thrown && hurt( true, posed ? 20.0 : hard ? 15.0 : 12.0)){ ringOut( false); return; }
+			if( !thrown && hurt( true, posed ? 34.0 : hard ? 28.0 : 22.0)){ ringOut( false); return; }
 			if( thrown){ throwDown( false); return; }
 			if( h && h.k == "right") clinching( 1050.0, "sumai_headlocked", "sumai_headlock");
 			else clinching( 620.0, "sumai_stagger", h ? h.a : "sumai_shove", 1.2, 1.1);
@@ -590,7 +590,7 @@ class RTSumai extends ::RTStage3D
 			[0.0, function(){ s.put( a, x - w * 0.26); s.put( b, x + w * 0.26); s.square(); act( a, "sumai_hurl", 0.9, 0.05); act( b, "sumai_hurled", 0.9, 0.05);
 				s.glide( b, to, -0.12, 560.0, 130.0); s.lookAt( 4.5, 3.0, 1.15, x, w * -0.30); sfx( "SE228"); }],
 			[430.0, function(){ s.shot( mine ? "throw" : "thrown"); }],
-			[690.0, function(){ if( s.hurt( !mine, mine ? 28.0 : 24.0) && mine) s.wobble(); s.impact( to, TOP, -0.12, 1.3); sfx( "SE200"); sfx( "SE111"); s.big( mine ? "BELT THROW!" : "OVER SHE GOES!", "", 1200.0); s.talk( mine ? "toss" : "bad"); s.cheer( mine ? 2400.0 : 500.0); }],
+			[690.0, function(){ if( s.hurt( !mine, mine ? 22.0 : 38.0) && mine) s.wobble(); s.impact( to, TOP, -0.12, 1.3); sfx( "SE200"); sfx( "SE111"); s.big( mine ? "BELT THROW!" : "OVER SHE GOES!", "", 1200.0); s.talk( mine ? "toss" : "bad"); s.cheer( mine ? 2400.0 : 500.0); }],
 			[1150.0, function(){ act( b, "sumai_flat", 1.0, 0.1); act( a, mine ? "sumai_strut" : "sumai_flex", 1.2, 0.15); s.toCam( a); }],
 			[1900.0, function(){ act( b, "sumai_rise", 1.25, 0.1); }],
 			[2700.0, function(){ if( s.hpM <= 0.0){ s.lose(); return; } s.state = "bout"; s.st = 0.0; s.spos = Math.clamp( s.spos + w * 0.20, -0.86, 0.86); s.sposV = w * 0.15; s.nextTell = 1100.0; s.fromX = 0.7; s.calm( true); s.cam.fd = 6.2;
@@ -731,7 +731,7 @@ class RTSumai extends ::RTStage3D
 	function climb( won){									//	still some health: back in before the count of ten, and the drum again
 		local s = this, o = won ? foe : me, sg = won ? 1.0 : -1.0;
 		run( [
-			[0.0, function(){ act( o, "sumai_rise", 1.1, 0.1); s.lookAt( 6.0, 7.0, 1.1, sg * 3.2, 0.1); act( s.ref, "sumai_count", 1.0, 0.1); s.big( "FIVE... SIX...", "", 1300.0); sfx( "SE215"); s.talk( won ? "back" : "backme"); }],
+			[0.0, function(){ act( o, "sumai_rise", 1.1, 0.1); s.glide( won ? s.me : s.foe, sg * -0.6, 0.0, 900.0); s.lookAt( 6.0, 7.0, 1.1, sg * 3.2, 0.1); act( s.ref, "sumai_count", 1.0, 0.1); s.big( "FIVE... SIX...", "", 1300.0); sfx( "SE215"); s.talk( won ? "back" : "backme"); }],
 			[1500.0, function(){ s.glide( o, sg * 1.6, 0.0, 800.0, 0.0, TOP); act( o, "sumai_charge", 0.8, 0.1); s.big( "BACK IN AT SEVEN!", "", 1700.0); s.cheer( 2600.0); sfx( "SE300"); }],
 			[2300.0, function(){ s.shot( won ? "climb" : "climbed"); act( o, "sumai_ready", 1.0, 0.15); }],
 			[3300.0, function(){ s.saved = false; s.feetN = s.lastLegs ? 3 : 0; s.still( s.ref); s.put( s.ref, 0.0, 1.75); s.ready(); }]], "finmove");
@@ -810,7 +810,7 @@ class RTSumai extends ::RTStage3D
 		stageStep( dt);
 		glideStep( dt);
 		if( ghM != hpM || ghF != hpF){						//	(the pale part catches up)
-			ghM = Math.max( hpM, ghM - dt * 0.03); ghF = Math.max( hpF, ghF - dt * 0.03);
+			ghM = Math.max( hpM, ghM - dt * 0.05); ghF = Math.max( hpF, ghF - dt * 0.05);
 			drawBars();
 		}
 		crowdStep( dt);
@@ -868,7 +868,7 @@ class RTSumai extends ::RTStage3D
 		if( busy > 0.0){
 			busy -= dt;
 			if( busy <= 0.0){
-				if( busyThen == "flexed"){ flexing = false; hype = Math.min( 100.0, hype + 34.0); if( hype >= 100.0) hot(); cheer( 1200.0); }
+				if( busyThen == "flexed"){ flexing = false; hype = Math.min( 100.0, hype + 22.0); if( hype >= 100.0) hot(); cheer( 1200.0); }
 				idle();
 			}
 		}
@@ -892,8 +892,8 @@ class RTSumai extends ::RTStage3D
 		local rooted = kind == "sumai_wall" && feetN < 3;
 		if( hit.fire && !flexing){
 			if( hype >= 100.0 && !rooted){ finisher(); return; }
-			sposV += rooted ? 0.012 : story > 0.0 ? 0.16 : 0.075;
-			if( spos > 0.25 && hurt( false, 0.35)){ wobble(); hot(); }
+			sposV += rooted ? 0.012 : story > 0.0 ? 0.13 : 0.056;
+			if( spos > 0.25 && hurt( false, 0.15)){ wobble(); hot(); }
 			if( irand( 3) == 0) burst( "sumai_clod", spos * 1.55 - 0.7, TOP + 0.04, -0.15, 1, 0.9, 1.1);
 		}
 		sposV -= (story > 0.0 ? 0.0 : cfg.push * (hard ? 1.22 : 1.0) * (busy > 0.0 ? 0.3 : 1.0) * 4.2) * dt * 0.001;
