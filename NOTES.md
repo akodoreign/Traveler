@@ -5884,6 +5884,10 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 ## Hard for every mini game, and the wrestling ground (2026-12-23)
 - The opening panel's button "Hard" sets `RTMini.hard`; each class reads it. Winning on Hard pays 800 zeni more (`HARD_PRIZE` in RokuganMini.sk). `tools/test_hard.py` lets them play themselves (`-rtmini lose,win -rtminihard`). The Game of Masks has none: its rivals grow by level.
 - Wrestling: own ground (`tools/build_sumai_arena.py`), moves in `tools/blender/sumai_moves.py`, `tools/test_sumai.py`.
+- Mawashi (user 2026-12-23): `tools/mawashi_quest.py` owns belts A211-A218, six castle rivals, the steward and arts S984-S991 -> `resource/sumai/mawashi.json`, data files, `native_gear/gear.json` (an item not listed there as "body" is worn but never drawn). `tools/build_mawashi.py [--preview]` makes meshes and cloths, opponents in clan colours (`clan_<clan>`, any clan). `RokuganMawashi.sk`: spotting, prizes, bare-handed arts, Void finishers on the foe's own model (`STAGE`: beats of the foe, clips and path of hers). Tests: `tools/test_mawashi.py`, `tools/test_throw.py`.
+- Ring extras in RokuganSumai.sk: no music (`bgmMute`), crowd from `tools/gen_crowd.py` (SE302-SE309, mixed from real recorded voices), loose cushions, the rally while a foe is down (`RALLY`), clips held by `act` must be let go before the next one (`::Rokugan.sumaiAct` in battles).
+- The engine keeps only 13 command line arguments: pack test flags into one `-rt "a b;c d"`.
+- `tools/check_placement.py`: trees and props inside houses or each other, all maps, from the files.
 - Wrestling has health (200 each; the opponent 260 on Hard). An answered hold takes 10-15, a throw 28, a fall over the straw 45 (back in at seven, new drum), a finisher 85. Shizue only wins by a finisher's count of three, or a fall that empties the bar. At zero from anything else the opponent wobbles with 1 left and the finisher is ready. The commentators' lines are TALK in RokuganSumai.sk; new ones need a recording (tools/voice_recorder).
 
 ## Black 3D scenes: found (2026-12-23)

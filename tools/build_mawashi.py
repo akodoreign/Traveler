@@ -23,7 +23,7 @@ from paint_outfits import OUT, PROJECT
 HERE = Path(__file__).resolve().parent
 N = 1024
 CLANS = ("lion",)                                                          # (its wearers are all Lions)
-SKIN = (251, 199, 168)
+SKIN = (254, 194, 158)
 # atlas cells: x0, y0, x1, y1 in 0..1 (top left origin)
 CELL = {"torso": (0, 0, .5, .5), "arm": (.5, 0, 1, .25), "leg": (.5, .25, 1, .625), "foot": (.5, .625, .75, .75),
         "belt": (0, .5, .5, .625), "knot": (0, .625, .25, .75), "strap": (.25, .625, .5, .75), "cord": (.75, .625, .875, .75),

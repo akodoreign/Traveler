@@ -12,7 +12,7 @@ arg = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 crown = "crown" in sys.argv
 many = arg("all", "").split(",") if "all" in sys.argv else []
 i = next((int(a) for a in sys.argv[1:] if a.isdigit() and len(a) == 1), 0)
-plan = next((a for a in sys.argv if a in ("win", "lose", "fin", "slow")), "fin")
+plan = next((a for a in sys.argv if a in ("win", "lose", "fin", "slow", "toss")), "fin")
 secs = float(arg("--secs", 150))
 r = mq.RIVALS[i]
 name = "maw_" + ("all_" + many[0] if many else "crown" if crown else r["id"] + ("_" + arg("--belt", "") if "--belt" in sys.argv else ""))

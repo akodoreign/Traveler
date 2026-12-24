@@ -488,7 +488,7 @@ class RTSumai extends ::RTStage3D
 		gTalkBg = [plate( W / 2 - 440, H - 112, 880, 62)];
 		gTalkN = label( W / 2 - 422, H - 107, 300, 24, 17, 0xe8b23aff, 0);
 		gTalk = label( W / 2 - 422, H - 85, 850, 34, 23, 0xffffffff, 0);
-		gTalk2 = label( W / 2 - 422, H - 89, 850, 24, 18, 0xffffffff, 0); gTalk3 = label( W / 2 - 422, H - 70, 850, 24, 18, 0xffffffff, 0);
+		gTalk2 = label( W / 2 - 422, H - 90, 850, 22, 17, 0xffffffff, 0); gTalk3 = label( W / 2 - 422, H - 73, 850, 22, 17, 0xffffffff, 0);
 		gHintBg = art( "bar", W / 2 - 400, H - 47, 800, 40);
 		gHint = label( 0, H - 40, W, 30, 18, 0xffffffff, 1);
 		gSeq = [];
@@ -757,6 +757,7 @@ class RTSumai extends ::RTStage3D
 	}
 	//	the other one is flat: play to the seats, but not for too long
 	function rally( x, w){
+		log( "sumai: rally" );
 		state = "rally"; st = 0.0; rallyT = rallyMax = frand( 2600.0, 3400.0) * (hard ? 0.72 : 1.0); rallyX = x; rallyW = w; rallyN = {}; poseT = 0.0;
 		put( me, x + w * 0.95, 0.25); toCam( me); act( me, "sumai_strut", 1.1, 0.15);
 		lookAt( 4.3, 2.0, 1.05, x + w * 0.55, -0.2);
@@ -784,11 +785,12 @@ class RTSumai extends ::RTStage3D
 			later( 620.0, function(){ shot( "rally_" .. k); }.bindenv( this));
 			break;
 		}
-		if( hit.fire && poseT <= 0.0){ rallyEnd( false); return; }
+		if( hit.fire && poseT <= 0.0 && rallyMax - rallyT > 1000.0){ rallyEnd( false); return; }		//	(whoever is still tapping from the push means nothing by it)
 		if( rallyT <= 0.0) rallyEnd( poseT > 0.0);
 	}
 	function rallyEnd( late){
 		local s = this, w = rallyW;
+		log( "sumai: rally over, %d kinds, hype %d%S" % [length( rallyN), int( hype), late ? ", too long" : ""]);
 		gTime.setVisible( false);
 		if( rallyT > 700.0) act( foe, "sumai_rise", 1.5, 0.1);
 		run( [
@@ -979,7 +981,7 @@ class RTSumai extends ::RTStage3D
 		run( [
 			[0.0, function(){ s.put( s.me, x - 0.3); s.put( s.foe, x + 0.3); s.square(); act( s.me, "sumai_hurl", 1.0, 0.05); act( s.foe, "sumai_hurled", 1.0, 0.05); s.glide( s.foe, x, -0.1, 520.0, 130.0); s.lookAt( 4.8, 3.0, 1.1, x); sfx( "SE228"); }],
 			[650.0, function(){ s.impact( x, TOP, -0.1, 1.2); sfx( "SE200"); act( s.foe, "sumai_flat", 1.0, 0.1); s.face( s.foe, 0.0, -1.0); }],
-			[1000.0, function(){ s.put( s.me, x + 0.55, -0.15); s.toCam( s.me); act( s.me, "sumai_windup", 1.0, 0.15); s.talk( "fin_elbow"); s.big( "THE ELBOW OF THE PEOPLE", "", 2600.0); s.lookAt( 3.5, 0.0, 1.25, x + 0.35, -0.15); s.cheer( 7000.0); s.shout( "SE309", 0.9, true); }],
+			[1000.0, function(){ s.put( s.me, x + 0.55, -0.15); s.toCam( s.me); act( s.me, "sumai_windup", 1.0, 0.15); s.talk( "fin_elbow"); s.big( "THE PEOPLE'S ELBOW", "", 2600.0); s.lookAt( 3.5, 0.0, 1.25, x + 0.35, -0.15); s.cheer( 7000.0); s.shout( "SE309", 0.9, true); }],
 			[1900.0, function(){ s.shot( "sleeve"); s.fling( 4); }],
 			[3250.0, function(){ act( s.me, "run", 1.35, 0.1); s.face( s.me, 1.0, 0.0); s.glide( s.me, 2.05, -0.15, 560.0); s.lookAt( 6.4, 0.0, 1.1, 0.0, 0.0); sfx( "SE215"); }],
 			[3830.0, function(){ s.cam.shake = 140.0; sfx( "SE202"); s.face( s.me, -1.0, 0.0); act( s.me, "run", 1.45, 0.05); s.glide( s.me, -2.05, -0.55, 900.0); s.shot( "run"); }],
@@ -1119,7 +1121,7 @@ class RTSumai extends ::RTStage3D
 			if( tell && !tell.feint && tellT < tellMax * 0.45 && busy <= 0.0) aidown[tell.k] <- true;
 			else if( aiT > (m == "slow" ? 420.0 : 150.0)){ aiT = 0.0; aidown.fire <- true; }
 		}
-		if( state == "rally" && poseT <= 0.0 && aiT > 260.0){ aiT = 0.0; aidown[ rallyT > 1500.0 || m == "slow" ? KEYS4[(length( rallyN) + falls) % 4] : "fire"] <- true; }
+		if( state == "rally" && poseT <= 0.0 && aiT > 260.0){ aiT = 0.0; local rk = (rallyT > 1500.0 || m == "slow") ? KEYS4[(length( rallyN) + falls) % 4] : "fire"; aidown[rk] <- true; }		//	(a choice inside [ ] <- always gives the second)
 		if( state == "rope" && aiT > 120.0){ aiT = 0.0; aidown.fire <- true; }
 		if( state == "fin" && finSeq && aiT > 260.0){ aiT = 0.0; aidown[finSeq[finI]] <- true; }
 	}
