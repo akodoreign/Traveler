@@ -5,6 +5,7 @@ It wraps tools/rt_packs.py (sparse overlay builds) and prepares tools/release_he
 
     python -E tools/route_repack.py plan              # what would go in / come out, push estimate (writes nothing)
     python -E tools/route_repack.py build             # build the overlay generation in .route-repack/out/
+    python -E tools/route_repack.py append FOLDER    # a folder of reviewed assets as new shards behind the old ones
     python -E tools/route_repack.py untrack           # untrack committed loose copies now packed (pack-only rule)
     python -E tools/route_repack.py prune-generations # after the release: git rm every generation but the active one
     python -E tools/route_repack.py clean-loose       # after the release: delete loose files byte-identical to the pack
@@ -186,6 +187,22 @@ def build():
     return final
 
 
+def append(folder):
+    """Every native asset under FOLDER/resource goes in as reviewed (the remastered people: E:/TravelerStage/remaster/out);
+    the old shards stay as they are and new ones follow, so players fetch only what is new."""
+    _, gen_dir = active()
+    out = WORK / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    final = rt_packs.build(Path(folder), out, previous=gen_dir, overlay=True, append=True)
+    new = json.loads((final / "active.json").read_bytes())
+    fresh = sorted(set(new["packs"]) - set(json.loads((PACKS / "active.json").read_bytes())["packs"]))
+    print(f"built {final.name}: {len(new['entries'])} entries, {len(new['packs'])} shards; {len(fresh)} new shards "
+          f"({sum(new['packs'][k][0] for k in fresh) / 1e6:.0f} MB to fetch)")
+    (WORK / "last-build.json").write_text(json.dumps({"generation": final.name, "path": str(final), "fresh_shards": fresh},
+                                                     indent=1), encoding="utf-8")
+    return final
+
+
 def untrack():
     """Pack-only releases refuse packed assets still in the Git index: untrack (never delete) those."""
     last = json.loads((WORK / "last-build.json").read_text())
@@ -235,5 +252,5 @@ def clean_loose():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "plan"
-    {"plan": plan, "build": build, "untrack": untrack, "prune-generations": prune_generations,
+    {"append": lambda: append(sys.argv[2]), "plan": plan, "build": build, "untrack": untrack, "prune-generations": prune_generations,
      "clean-loose": clean_loose}[cmd]()

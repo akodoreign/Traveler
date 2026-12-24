@@ -140,7 +140,12 @@ static vector<std::array<float, 4>> tangents(const Mesh& m) {
     return out;
 }
 
-static void save(const Mesh& m, const std::string& path, const vector<std::array<float, 4>>* keepTan) {
+// Numbers are rounded to what an eye could never tell (a hundredth of a millimetre on a person): files pack far better.
+static void save(const Mesh& given, const std::string& path, const vector<std::array<float, 4>>* keepTan) {
+    Mesh m = given; float big = 0; for (auto& v : m.v) big = std::max({big, std::fabs(v.p.x), std::fabs(v.p.y), std::fabs(v.p.z)});
+    const float grid = std::exp2(std::ceil(std::log2(std::max(big, 1e-6f))) - 17), one = 1 / grid;
+    auto dir = [](float x) { return (uint32_t)(std::clamp((int)std::lround(clampf(x, -1, 1) * 256) * 128, -32767, 32767) & 65535); };
+    for (auto& v : m.v) { v.p = {std::round(v.p.x * one) * grid, std::round(v.p.y * one) * grid, std::round(v.p.z * one) * grid}; if (!m.uvshort) for (float& u : v.uv) u = std::round(u * 16384) / 16384; }
     struct Ch { int role, type, norm, dim, bytes; };
     vector<Ch> ch = {{0, 1, 0, 3, 16}, {1, 4, 1, 3, 8}, {2, 5, 1, 4, 4}};
     if (m.uvdim) ch.push_back({4, m.uvshort ? 3 : 1, m.uvshort, m.uvdim, m.uvdim * (m.uvshort ? 2 : 4)});
@@ -157,7 +162,7 @@ static void save(const Mesh& m, const std::string& path, const vector<std::array
             const Vert& v = m.v[i];
             switch (c.role) {
             case 0: o.f4(v.p.x); o.f4(v.p.y); o.f4(v.p.z); break;
-            case 1: o.u2(snorm(v.n.x)); o.u2(snorm(v.n.y)); o.u2(snorm(v.n.z)); break;
+            case 1: o.u2(dir(v.n.x)); o.u2(dir(v.n.y)); o.u2(dir(v.n.z)); break;
             case 2: for (int k = 0; k < 3; k++) o.b((int)std::lround(clampf(v.c[k], 0, 1) * 255)); o.b(255); break;
             case 4: for (int k = 0; k < m.uvdim; k++) if (m.uvshort) o.u2((uint32_t)std::lround(clampf(v.uv[k], 0, 1) * 65535)); else o.f4(v.uv[k]); break;
             case 6: for (auto& w : v.w) o.b(w.second > 0 ? w.first : 0); break;
@@ -165,15 +170,15 @@ static void save(const Mesh& m, const std::string& path, const vector<std::array
                 int q[4], sum = 0; for (int k = 0; k < 4; k++) sum += q[k] = (int)std::lround(v.w[k].second * 255);
                 if (sum) q[0] += 255 - sum;
                 for (int x : q) o.b(x); break; }
-            case 8: for (float x : (*keepTan)[i]) o.u2(snorm(x)); break;
+            case 8: for (float x : (*keepTan)[i]) o.u2(dir(x)); break;
             }
         }
     }
     o.u4(0); o.b((int)m.s.size());
     for (auto& s : m.s) {
-        bool big = n > 65535;
-        o.b(4); o.b(0); o.b(0); o.b(big ? 7 : 3); o.u4((uint32_t)s.idx.size() * (big ? 4 : 2)); o.u4((uint32_t)s.idx.size());
-        for (auto i : s.idx) if (big) o.u4(i); else o.u2(i);
+        bool wide = n > 65535;
+        o.b(4); o.b(0); o.b(0); o.b(wide ? 7 : 3); o.u4((uint32_t)s.idx.size() * (wide ? 4 : 2)); o.u4((uint32_t)s.idx.size());
+        for (auto i : s.idx) if (wide) o.u4(i); else o.u2(i);
         o.u4(0);
     }
     o.u4(0); o.b((int)m.bones.size());
