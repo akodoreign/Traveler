@@ -5943,3 +5943,14 @@ User: "make sure to mention all licenses in the read.me files so that you know w
 - Light on people: `lighting_cel` in `system/shadermod/mod_pbrlighting.skfx` is soft now (it was three hard bands). Release: the updater must bring that file.
 - Battle foes in the five plain robes choose their dye one by one (`RokuganCommonerDyes.sk`, written by `tools/gen_commoner_dyes.py`; the pictures come from `clan_dye.py` now).
 - Look at people up close: `python -E tools/test_human_look.py --map M209 --at 40,20 --warp 66,27 --name crowd`.
+
+## Version 182: skin, places, motions, effects and hits in C++ (2026-12-24)
+All tools: `tools/cpp/*.cpp`, built with `tools/cpp/build.bat`; the python file of the same name lists the jobs. Originals and results live in `E:/TravelerStage/remaster`, always painted from the originals.
+- **Skin** (`skin_match`): heads, hands and bodies share one skin tone; written to native_human.
+- **Places** (`world_remaster`): 2,947 models. Stones get rounded edges and a dark mortar core behind the joints (`mortar`), cliffs (`rs1_rock`, `*_s`) curved lines; thin posts are left thin.
+- **Motions** (`motion_remaster`): eight poses for every old one. The engine stretches the clock itself: custom value `fine` in the .mot, `::motionFine` in PolygonMesh.sk, `integrateBonePoses` in SK3DObject.sk. Clips end 1/8 frame early (every clip used to run into the first pose of the next one). roster.json and native_foe/index.json carry the clip ends.
+- **Effects** (`effect_forge`): the old symbol becomes the source of a small flow simulation (12 matters: fire, water, air, earth, jade, ice, lightning, void, shade, steel, wood, light), 32 frames in one strip. Without names it paints everything again (~40 s); `--data` only rewrites the .ptd files. `SHAPES` are the engine's own shapes in efx/tex.
+- **Clean hits** (`RokuganCleanHits.sk`, before all other attackAction wrappers): melee runs in to the weapon's reach, `contactIn` waits until the tip is furthest out, `bodyPoint`/`strikePoint` give places on the living body. Reach is read from the clip itself (`strikeOf` plays it silently). Weapon ends and creature outlines: `tools/weapon_tips.py` (run after adding a weapon or creature). Foes' thrown, sung and cast arts are listed in `farSkills` and stay in place.
+- Test: `tools/balance_encounters.py M140 --groups M140:5 --yosai with --strikes` photographs every blow and logs `LAND ... gap`.
+- Effects on native bodies used to appear at the feet: they have no pivot, so `getEffectPosition` in RokuganNativeChara.sk gives the middle of the body.
+- **Pushing**: always `git -c pack.useSparse=false push`; git's shortcut sends all moved pack files again (9 GB).
