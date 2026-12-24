@@ -167,12 +167,14 @@ RUNTIME = r"""
 //	clan's own dye).
 ::Rokugan.DYE_VARIANTS <- { peasant = 4, eta = 1, ronin = 4 };
 ::Rokugan.dyeKey <- null;
+::Rokugan.dyeRegion <- null;
 ::Rokugan.commonerDye <- function( record, clan){
 	try{
 		if( !record || !record["dyed"] || !(record.mesh in this.DYE_MESHES) || record["palette"] || !(clan in this.DYE_VARIANTS))
 			return null;
 		local key = this.dyeKey || "", mid = ::rpgstage ? ::rpgstage["mapid"] : null;
-		local region = clan == "ronin" ? "any" : (mid && (mid in this.DYE_REGION) ? this.DYE_REGION[mid] : null);
+		if( mid && (mid in this.DYE_REGION)) this.dyeRegion = this.DYE_REGION[mid];	//	an arena lies in no region: the last one counts
+		local region = clan == "ronin" ? "any" : this.dyeRegion;
 		if( !region) return null;
 		local h = 0;
 		foreach( c in key) h = (h * 31 + c) & 0x7fffffff;
@@ -194,6 +196,8 @@ RUNTIME = r"""
 			key = file.slice( 0, file.len() - 4).split( "__")[0];
 		}
 	}catch( ex){}
+	local mid = ::rpgstage ? ::rpgstage["mapid"] : null;
+	if( mid && (mid in ::Rokugan.DYE_REGION)) ::Rokugan.dyeRegion = ::Rokugan.DYE_REGION[mid];
 	::Rokugan.dyeKey = key;
 	local r = ::Rokugan._rt_create_dye( v, player);
 	::Rokugan.dyeKey = null;

@@ -45,7 +45,7 @@ static Vert between(const Vert& a, const Vert& b) {
 }
 
 // One round: every edge that bends is split on its curve. Both sides of an edge decide the same, so nothing tears.
-static size_t refine(Mesh& m, float lift, float shortest) {
+static size_t refine(Mesh& m, float lift, float shortest, float most = .55f) {
     uint32_t n; auto id = weld(m.v, n);
     vector<V3> pn(n), pp(n); vector<u8> sharp(n, 0); vector<int> first(n, -1);
     for (size_t i = 0; i < m.v.size(); i++) { pn[id[i]] = pn[id[i]] + m.v[i].n; pp[id[i]] = m.v[i].p; }
@@ -66,7 +66,7 @@ static size_t refine(Mesh& m, float lift, float shortest) {
         float s = len(shift);
         if (s < lift || l > 9) continue;                                // (a spear shaft or a blade is not a sleeve)
         if (sharp[a] || sharp[b] || used != 2) shift = {};              // a hem or a hard edge keeps its line
-        else if (s > std::min(l * .13f, .55f)) shift = shift * (std::min(l * .13f, .55f) / s);
+        else if (s > std::min(l * .13f, most)) shift = shift * (std::min(l * .13f, most) / s);
         cuts[k] = {true, shift};
     }
     if (cuts.empty()) return 0;
@@ -242,10 +242,11 @@ static std::string job(const std::string& in, const std::string& out, const std:
     evenRims(m, cloth);
     // An outline corner shows from about 0.04 units (a tenth of a pixel in the field, one in the closest shot).
     size_t most = std::max<size_t>(before + 6000, before > 60000 ? before + before / 8 : before * 9 / 4);
+    bool prop = std::all_of(kinds.begin(), kinds.end(), [](auto& k) { return k == "plain"; });      // books, boards: flat stays flat
     for (float lift : {.05f, .05f, .07f}) {
         Mesh was = m;
-        if (!refine(m, lift, .35f)) break;
-        if (tris(m) > most) { m = was; if (!refine(m, lift * 3, .5f) || tris(m) > most) { m = was; break; } }
+        if (!refine(m, lift, .35f, prop ? .12f : .55f)) break;
+        if (tris(m) > most) { m = was; if (!refine(m, lift * 3, .5f, prop ? .12f : .55f) || tris(m) > most) { m = was; break; } }
     }
     fabric.resize(m.s.size(), 0); if (any && m.weights) wrap(m, fabric);
     used(m); size_t hem = rollHems(m, cloth); paint(m, kinds);

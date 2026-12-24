@@ -95,6 +95,10 @@ def main(only):
         for file, palette in commoners(key):
             if hf.exists(TEX + file):
                 (out / file).parent.mkdir(exist_ok=True)
+                if re.fullmatch(r"\w+/A\d+\.png", file):                # an outfit without variants, or a place of no region
+                    if file.startswith("ronin/"):
+                        palette = RONIN[int(key[1:]) % 4]
+                    palette = [[(v / 255) ** (2.2 if file.startswith("ronin/") else 1.8) * 255 for v in c] for c in palette]
                 lines.append("\t".join(["dye", str(out / file), ";".join(",".join(f"{v:.1f}" for v in c) for c in palette),
                                         "plain", FOLK[sum(map(ord, file)) % len(FOLK)]]))
     (WORK / "dye_jobs.txt").write_text("\n".join(lines), encoding="utf8")
