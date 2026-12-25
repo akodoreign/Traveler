@@ -81,7 +81,7 @@ def places():
                 dest[mid] = (x + dx, z + dz)
                 break
     # The ordinary arrival tiles here trigger dialogue and a second map move.
-    dest.update(M212=(43, 10), M236=(15, 10))
+    dest.update(M212=(40, 10.5), M236=(15, 10))
     return {k: v for k, v in dest.items() if k in data}
 
 

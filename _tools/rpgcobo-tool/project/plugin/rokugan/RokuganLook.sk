@@ -122,6 +122,24 @@ runsk( srcdir .. "/RokuganCostumes.sk");
 
 ::RPG3DObject._rt_create_look <- ::RPG3DObject.create3DObject;
 ::RPG3DObject.create3DObject <- function( v){
+	// The coffer shares CV036's hinge animation, event state and collision.
+	// Both meshes are in bind space. Keep the stock pair if either fails to load.
+	if( v && v["mdlid"] == "CV036" && !v["mdl"]){
+		local chest = ::RPG3DObject._rt_create_look( v);
+		if( chest && chest["pmmap"]) try{
+			local base = ::getPolygonMesh( "/resource/native_environment/coffer_base.pm");
+			local lid = ::getPolygonMesh( "/resource/native_environment/coffer_lid.pm");
+			base.pivot = Vector3D( 0, 0, 0);
+			lid.pivot = Vector3D( 0, 0, 0);
+			foreach( mesh in [base, lid]) foreach( face in mesh.face){
+				face.m.visiblemask = face.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+			}
+			chest.pmmap = { btm0 = base, top0 = lid };
+			chest.materials = null;
+			chest.updatePartsVisibles();
+		}catch( ex){ printexception( ex); }
+		return chest;
+	}
 	if( v && (v["mdl"] || v["mdlid"])){
 		local wearer = v["mdl"] ? null : ::Rokugan.lookPlayerOf( v);
 		local native = ::Rokugan.createNativeChara( v, wearer);
