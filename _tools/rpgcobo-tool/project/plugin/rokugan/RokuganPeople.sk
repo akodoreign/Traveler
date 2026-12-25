@@ -53,10 +53,14 @@ if( !("PEOPLE" in ::Rokugan)) ::Rokugan.PEOPLE <- {};
 ::Rokugan.peopleWas <- null;											//	{ i, text }
 ::Rokugan.peopleTick <- function(){
 	if( !::rpgstat || !("OBJECTIVES" in this)) return;
+	this.coastTrack();
 	local r = this.peopleRoad(), oi = int( ::rpgvar["G1227"] || 0) - 1;
 	if( r){
 		local lead = ::rpgstat.members.find( @( v) v), n = this.peopleDone( r);
-		if( n >= length( r.quests) || ::rpgvar[r.end] || (lead && lead.LV >= r.enough)){
+		// The original three coastal requests still award G1780. Honor
+		// existing saves as well as new turn-ins without replaying rewards.
+		local coast = r.open == "G2511" && ::rpgvar["G1780"];
+		if( coast || n >= length( r.quests) || ::rpgvar[r.end] || (lead && lead.LV >= r.enough)){
 			::rpgvar[r.open] = true;
 			log( "people: the road is open (%d of %d helped, level %d)" % [n, length( r.quests), lead ? lead.LV : 0]);
 			r = null;

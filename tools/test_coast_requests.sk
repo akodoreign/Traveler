@@ -1,0 +1,23 @@
+// Read actual Journal and on-map target after each coast errand action.
+local r=::Rokugan, cur=::rpgstage.mapid;
+local g=r.mkGoal(cur,r.mkRoad(cur));
+local tracked=r.journalTracked();
+local tabs=r.journalTabs(), available=r.journalFilters()[0].entries;
+local phase=r["coastTestPhase"] ?? 0;
+r.coastTestPhase <- phase+1;
+local has=function(id){ return !!tabs[1].find(@(q) q.id==id); };
+if(phase==0 && (!has(272) || has(273))) throw "Mio should be available before Kenta";
+if(phase==0){
+	// Simulate a saved partial turn-in, and a deliberate return to Story.
+	::rpgvar["G1244"]=274;
+	r.coastTrack();
+	if(::rpgvar["G1244"]!=272) throw "A partial coast save should point to Mio";
+	::rpgvar["G1244"]=0;
+	r.coastTrack();
+	if(::rpgvar["G1244"]!=0) throw "Do not hijack the chosen Story target";
+}
+if(::rpgvar["G1775"] && !::rpgvar["G1778"] && !has(273)) throw "The ledger should be available now";
+if(::rpgvar["G1780"] && (!has(274) || !::rpgvar["G2511"])) throw "Gate is not open";
+printf("[COAST] %S %d %S %.1f %.1f %S %S %S\n",cur,int(::rpgvar["G1244"]||0),g?g[0]:"none",g?g[1]:0.0,g?g[2]:0.0,
+    ""..!!::rpgvar["G2511"],tracked?tracked[0]:"main",tracked?tracked[1]:"");
+flushStdOut();

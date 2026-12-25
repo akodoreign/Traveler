@@ -792,7 +792,7 @@ local LESSON_DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "
 				if( qid in ::Rokugan.MK_QUEST){
 					local targets = ::Rokugan.MK_QUEST[qid];
 					local qs = ::Rokugan.JOURNAL_QUESTS.filter( @( v) v.id == qid);
-					local ix = length( qs) && ::rpgvar[qs[0].taken] && !::rpgvar[qs[0].hunted] ? 3 : 0;
+					local ix = length( qs) ? ::Rokugan.journalQuestTargetIndex( qs[0]) : 0;
 					goal = [targets[ix], targets[ix+1], targets[ix+2]];
 				}
 			}else goal = ::Rokugan.mkGoal( mp, road);

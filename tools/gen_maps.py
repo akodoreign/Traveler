@@ -23081,6 +23081,7 @@ def _pair_ward_returns(maps, rebuilt):
 
 
 def register(specs, events):
+    import stage_quests
     clear_doorways(specs, events)
     mpath = os.path.join(PROJ, "data", "map.json")
     mp = json.load(open(mpath, encoding="utf-8"))
@@ -23133,6 +23134,7 @@ def register(specs, events):
                 g.update(row[3] if len(row) > 3 else {})                    # rt_if / rt_ifnot (plugin RokuganField)
                 groups.append(g)
             e["encount"], e["encntrate"] = groups, ENC_RATES.get(sp.mid, ENC_RATE)
+        stage_quests.retain_coast(sp.mid, e["event"], previous)
         mp[sp.mid] = e
     ladder_hint_pass(mp)
     chapter_end_pass(mp)
@@ -23142,7 +23144,6 @@ def register(specs, events):
     resume_pass(mp)
     # Split only after chapter/journal/restore processing. The route graph must
     # see the real stair and runner even when just one source map was rebuilt.
-    import stage_quests
     stage_quests.register(mp, PROJ)
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)

@@ -1,5 +1,6 @@
 """Install event staging on the final map data. Safe to repeat after partial builds."""
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import kudo_staging as kudo
@@ -32,6 +33,34 @@ def write_objectives(project):
 def apply(maps, gvars):
     kudo.apply(maps, gvars)
     phoenix.apply(maps, gvars)
+
+
+def retain_coast(mid, fresh, previous):
+    """Keep the installed coast extensions when replacing either parent map.
+
+    The four cave maps, the two trails into them and their givers were added
+    directly to map.json. gen_maps.make still ends at the old town limits.
+    """
+    anchors = {
+        "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
+        "M630": {82: "M182", 83: "G1773", 84: "G1776"},
+    }
+    if mid not in anchors or previous is None:
+        return
+    prior = previous["event"]
+    if mid == "M630" and "G2402" in str(fresh.get("#82#")):
+        # The generator allocates the barrel at 82. In shipped saves it is
+        # 85, and 82 is the marsh trail. Keep both identities.
+        if "#85#" in fresh or "G2402" not in str(prior.get("#85#")):
+            raise ValueError("Check the Harbor Ward barrel and trail slots")
+        fresh["#85#"] = fresh.pop("#82#")
+    for n, identity in anchors[mid].items():
+        eid = f"#{n}#"
+        if identity in str(fresh.get(eid)):
+            continue
+        if eid in fresh or identity not in str(prior.get(eid)):
+            raise ValueError(f"Check coast event {mid} {eid} ({identity}) before rebuilding")
+        fresh[eid] = deepcopy(prior[eid])
 
 
 def register(maps, root):

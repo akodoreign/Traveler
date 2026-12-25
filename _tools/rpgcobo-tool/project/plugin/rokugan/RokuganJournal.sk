@@ -82,11 +82,13 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	if( has( q.done)) return { id = -1, title = q.title, text = "Done." .. (q.job ? " (Job learned: "
 		.. ::conf.job[q.job].name .. ")" : ""), done = true };
 	local text = has( q.hunted) ? q.back : has( q.taken) ? q.hunt : q.offer .. " (Not taken yet.)";
+	if( q["step"] && has( q.taken) && !has( q.hunted) && has( q.step)) text = q.nextHunt;
 	if( q.job) text = text .. " Reward: the " .. ::conf.job[q.job].name .. " job, for every traveler.";
 	return { id = q.id, title = q.title, text = text, done = false };
 };
 ::Rokugan.journalQuestTargetIndex <- function( q){
-	return (has( q.taken) && !has( q.hunted)) ? 3 : 0;
+	if( !has( q.taken) || has( q.hunted)) return 0;
+	return q["step"] && has( q.step) ? 6 : 3;
 };
 ::Rokugan.jobUnlockText <- function( jid){
 	local j = ::conf.job[jid];

@@ -94,6 +94,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganSeamstressData.sk");	//	Mitsue's disguise upgrades as quests (tools/seamstresses.py)
 	runsk( srcdir .. "/RokuganSeamstress.sk");
 	runsk( srcdir .. "/RokuganPeopleData.sk");	//	three people to help before a much harder chapter (tools/people_quests.py)
+	runsk( srcdir .. "/RokuganCoastRequests.sk");	//	original Kaiu Wall requests and their saved tracking IDs
 	runsk( srcdir .. "/RokuganPeople.sk");		//	(after RokuganMarker and RokuganJournal), and the word of warning where foes are far too strong
 	runsk( srcdir .. "/RokuganBust.sk");		//	dialog busts behind the message box (after RokuganField: wraps showMessage)
 	runsk( srcdir .. "/RokuganCloseup.sk");	//	conversation emotes + close-ups (act / zoom on a line; after RokuganBust: wraps showMessage)
