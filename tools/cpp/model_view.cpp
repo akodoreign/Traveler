@@ -1,5 +1,5 @@
 // Draws models (.pm) into a picture without the game: for judging the craft tools' work close up.
-//   model_view OUT.png WIDTH HEIGHT TURN TILT MAGNIFY ROOT[;ROOT...] MODEL.pm[@dx,dy,dz[,turn]] ...
+//   model_view OUT.png WIDTH HEIGHT TURN TILT MAGNIFY ROOT[;ROOT...] [--transparent] MODEL.pm[@dx,dy,dz[,turn]] ...
 // ROOTs are searched in order for the model's files ("resource/..."). TURN 0 looks along -x (a person's front), 90 along -z.
 // MAGNIFY: units over the picture's height, 0 = whatever fits; "MAG,X,Y" looks at that point of the picture plane. The light copies the game's (mod_pbrlighting, shading_cel).
 #include "png.h"
@@ -21,7 +21,8 @@ int main(int argc, char** argv) try {
     ok(CoCreateInstance(CLSID_WICImagingFactory, 0, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&f)), "imaging");
     std::map<std::string, std::unique_ptr<Image>> pics;
     vector<Part> parts;
-    for (int a = 8; a < argc; a++) {
+    bool transparent = std::string(argv[8]) == "--transparent";
+    for (int a = transparent ? 9 : 8; a < argc; a++) {
         std::string n = argv[a]; float d[4] = {0, 0, 0, 0}; auto at = n.find('@');
         if (at != std::string::npos) { sscanf_s(n.c_str() + at, "@%f,%f,%f,%f", d, d + 1, d + 2, d + 3); n.resize(at); }
         std::string t; { std::ifstream in(find(n), std::ios::binary); std::stringstream ss; ss << in.rdbuf(); t = ss.str(); }
@@ -81,7 +82,19 @@ int main(int argc, char** argv) try {
         }
     }
     Image im; im.w = W; im.h = H; im.d.resize((size_t)W * H * 4, 255);
-    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { float r[3] = {0, 0, 0}; for (int j = 0; j < S * S; j++) { V3 c = out[(size_t)(y * S + j / S) * w + x * S + j % S]; r[0] += std::min(c.x, 1.5f); r[1] += std::min(c.y, 1.5f); r[2] += std::min(c.z, 1.5f); } for (int k = 0; k < 3; k++) im.at(x, y)[k] = (uint8_t)std::lround(gam(r[k] / (S * S)) * 255); }
-    write(f.p, argv[1], im); size_t tris = 0; for (auto& p : parts) for (auto& s : p.m.s) tris += s.idx.size() / 3;
+    // Straight alpha from the subpixel depth mask, so edges composite on any judge card.
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+        float r[3] = {}; int hits = 0;
+        for (int j = 0; j < S * S; j++) {
+            size_t pixel = (size_t)(y * S + j / S) * w + x * S + j % S;
+            if (transparent && depth[pixel] == 1e9f) continue;
+            hits++;
+            V3 c = out[pixel];
+            for (int k = 0; k < 3; k++) r[k] += std::min(c[k], 1.5f);
+        }
+        for (int k = 0; k < 3; k++) im.at(x, y)[k] = hits ? (uint8_t)std::lround(gam(r[k] / hits) * 255) : 0;
+        im.at(x, y)[3] = (uint8_t)std::lround(255.f * hits / (S * S));
+    }
+    write(f.p, argv[1], im, transparent); size_t tris = 0; for (auto& p : parts) for (auto& s : p.m.s) tris += s.idx.size() / 3;
     printf("%zu triangles, %d of them seen from behind\n", tris, back); return 0;
 } catch (std::exception& e) { fprintf(stderr, "%s\n", e.what()); return 1; }

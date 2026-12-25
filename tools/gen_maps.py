@@ -21612,6 +21612,11 @@ MUSIC_RULES = [
 ]
 
 
+# Sound variations for the Kaiu garrison and the five court gardens.
+MUSIC_OVERRIDE.update(dict.fromkeys(("M101", "M110", "M111", "M112", "M113"), "watch"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M143", "M211", "M281", "M345", "M391"), "garden"))
+
+
 def music_for(sp):
     import gen_music as _mu
     if sp.mid in MUSIC_OVERRIDE:

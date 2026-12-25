@@ -1,6 +1,9 @@
 // Paints the materials of armour (armour_sheet.h): lacquered scales, plates, hammered iron, mail, gilt, lacing, leather, fur.
 //   smith FOLDER      -> FOLDER/armour_color_srgb.png, armour_normal.png, armour_shine.png
 // Everything is grey and takes its colour from the garment. Build: tools/cpp/one.bat smith
+#ifdef UJI_PLATES
+#define TRAVELER_SHEET_SIZE 4096
+#endif
 #include "craft_paint.h"
 #include "armour_sheet.h"
 static float bump(float x) { return std::sqrt(clampf(1 - x * x, 0, 1)); }
@@ -43,4 +46,15 @@ static void smithBand(const Band& b, vector<Px>& px, int) {
         px[(size_t)y * W + x] = o;
     }
 }
-int main(int argc, char** argv) { if (argc != 2) return 1; paintSheets(ARMOUR, std::string(argv[1]) + "/armour", smithBand); return 0; }
+int main(int argc, char** argv) {
+    if(argc != 2) return 1;
+#ifdef UJI_PLATES
+    // Paint at native 4K resolution. Keep the tailor's material-band UVs.
+    std::stringstream scaled;
+    for (const auto& band : bandsOf(ARMOUR)) scaled << band.name << " " << 2 * band.h << " ";
+    paintSheets(scaled.str().c_str(), std::string(argv[1]) + "/side_uji_plates", smithBand);
+#else
+    paintSheets(ARMOUR, std::string(argv[1]) + "/armour", smithBand);
+#endif
+    return 0;
+}

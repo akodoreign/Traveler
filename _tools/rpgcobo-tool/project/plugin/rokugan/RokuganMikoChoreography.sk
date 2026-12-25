@@ -92,7 +92,7 @@ local MikoPoseUpdate = class extends SK3DObject
 	}
 };
 
-local beginPerformance = function( actor, score, songMs, now){
+local beginPerformance = function( actor, score, songMs){
 	local resource = ::getResource( NATIVE .. "natsuko_miko_" .. score.name .. ".mot");
 	local motion = resource ? ::getMotionData( resource) : null;
 	if( !motion || !motion.partsmap) return null;
@@ -130,18 +130,7 @@ local beginPerformance = function( actor, score, songMs, now){
 	return { actor = actor, model = model, score = score, body = body, prop = prop, silk = silk, joints = joints, tassels = tassels,
 		previousBodyLayers = previousBodyLayers, driver = null, frame = 0.0,
 		sleeves = sleeves, looseTails = looseTails,
-		ms = songMs, clock = songMs, now = now, contacts = contacts, nextStep = 0, nextTrace = 0 };
-};
-
-local advancePresentation = function( active, songMs, now){
-	local elapsed = Math.max( 0.0, now - active.now);
-	// A menu or lost frame should not flush the entire wall-clock delay into a pose.
-	if( elapsed > 90.0) elapsed = Math.clamp( songMs - active.clock, 0.0, 40.0);
-	local ahead = songMs - (active.ms + elapsed);
-	local speed = Math.clamp( 1.0 + ahead * 0.0045, 0.72, 1.28);
-	active.ms = Math.min( active.score.lengthMs, active.ms + elapsed * speed);
-	active.now = now;
-	active.clock = songMs;
+		ms = songMs, clock = ::Rokugan.stageClock( songMs), feel = null, contacts = contacts, nextStep = 0, nextTrace = 0 };
 };
 
 local playFootContacts = function( active){
@@ -213,6 +202,7 @@ local applyFinalRigPose = function( active){
 	active.body.animating = false;
 	active.body.frametime = frame;
 	actor.animlayers.integrateBonePoses( active.model.bones, active.model.gmat, true);
+	if( active.feel) active.feel.weightShift( active.model);
 	actor.updateTravelerWidth();
 	actor.animating = active.model.animating = true;
 	if( actor.nativeFace) actor.nativeFace.animating = true;
@@ -225,25 +215,31 @@ local applyFinalRigPose = function( active){
 	if( active.tassels) ::Rokugan.mikoTasselPose( active.tassels, frame);
 	if( active.sleeves) ::Rokugan.mikoSleevePose( active.sleeves, frame);
 	if( active.looseTails) ::Rokugan.mikoLooseTailPose( active.looseTails, frame);
+	if( active.feel && active.feel.dip > 0.0){
+		if( active.silk) active.feel.weightShift( active.prop);
+		foreach( slot in [active.tassels, active.sleeves, active.looseTails])
+			if( slot) active.feel.weightShift( slot.node);
+	}
 	tracePose( active, frame);
 };
 
-::Rokugan.mikoPerform <- function( hard, songMs){
+::Rokugan.mikoPerform <- function( hard, songMs, feel = null){
 	local actor = ::Rokugan.danceActor();
 	if( !actor || !("nativeKey" in actor) || actor.nativeKey != "trav_natsuko"){
 		::Rokugan.mikoRelease();
 		return false;
 	}
-	local score = scores[hard ? 1 : 0], now = skGetTime();
+	local score = scores[hard ? 1 : 0];
 	local active = performance.active;
 	if( !active || active.actor != actor || active.score != score){
 		::Rokugan.mikoRelease();
-		active = beginPerformance( actor, score, songMs, now);
+		active = beginPerformance( actor, score, songMs);
 		performance.active = active;
 		if( !active) return false;
-	}else{
-		advancePresentation( active, songMs, now);
 	}
+	active.feel = feel;
+	local ms = ::Rokugan.advanceStageClock( active.clock, songMs);
+	active.ms = Math.min( score.lengthMs, feel ? feel.sample( ms) : ms);
 	active.frame = Math.clamp( active.ms * FPS / 1000.0, 0.0, score.lastFrame);
 	if( !active.driver){
 		// The scene visits actor children in insertion order. Commit the final pose

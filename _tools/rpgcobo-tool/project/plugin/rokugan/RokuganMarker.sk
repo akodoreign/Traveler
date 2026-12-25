@@ -151,6 +151,8 @@
 //	after a night at an inn (macro X014): the rest objective's own scene - on its map (moving there first), the event at
 //	the beat's spot is run
 ::Rokugan.innRestQuest <- function(){
+	// Both the free inn macro and the Crimson Blossom room call this only after resting.
+	this.innMorning();
 	if( !this.mkIsRest()) return;
 	local st = ::rpgstage;
 	if( !st) return;
