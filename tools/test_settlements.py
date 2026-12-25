@@ -139,6 +139,9 @@ class ScorpionRouteTests(unittest.TestCase):
 
 
 class SettlementExpansionTests(unittest.TestCase):
+    # Towns whose shipped landing predates new story actors in the generator.
+    # Keep the old ID with the old town, even when regenerating only its ward.
+    OLD_LANDINGS = {("M205", "M632"): 126, ("M285", "M637"): 190, ("M379", "M645"): 135}
     # half-width, half-height, half-depth
     FITTED_EXITS = {("M297", "M638"): [1.4, 3.0, 0.8],      # the coast road to the Tide Shrine Ward
                     ("M430", "M650"): [1.4, 1.5, 0.8],      # the Wounded Lion's south trail
@@ -295,14 +298,35 @@ class SettlementExpansionTests(unittest.TestCase):
                     self.assertIn(sea_mid, json.dumps(island_events.ev))
                     self.assertIn("cmd_mapmove", json.dumps(island_events.ev))
 
+    def test_partial_rebuilds_keep_the_installed_landing(self):
+        from copy import deepcopy
+        for (town, ward), old in self.OLD_LANDINGS.items():
+            region, index = gm._REGION_BY_SOURCE[town]
+            _, generated = gm.make(town)
+            current = region["entry"][index]
+            self.assertEqual(ward, region["mid"])
+            for sides in ((ward,), (town,), (town, ward)):
+                with self.subTest(town=town, ward=ward, rebuilt=sides):
+                    maps = {mid: deepcopy(self.maps[mid]) for mid in (town, ward)}
+                    rebuild = {mid: deepcopy(generated if mid == town else self.outdoor[ward][1])
+                               for mid in sides}
+                    gm._pair_ward_returns(maps, rebuild)
+                    for mid, events in rebuild.items():
+                        maps[mid]["event"] = events.ev
+                    expected = current if town in sides else old
+                    destinations = [e["dest"]["evid"] for e in maps[ward]["event"].values()
+                                    if e.get("role") == "portal" and e["dest"]["mapid"] == town]
+                    self.assertEqual(destinations, [expected])
+                    dest = maps[town]["event"][f"#{expected}#"]
+                    self.assertTrue(any(p.get("memo") == "landing" for p in dest.get("page", ())))
+
     def test_persisted_routes_preserve_story_event_ids(self):
         project_maps = json.loads((Path(gm.PROJ) / "data" / "map.json").read_text(encoding="utf-8"))
         for region in self.regions:
             for source in region["sources"]:
                 with self.subTest(source=source, destination=region["mid"]):
                     source_events = project_maps[source]["event"]
-                    # (2026-11-22) the way to the ward is an edge strip; the ward's way back lands on the town's
-                    # landing spot, which keeps the id the generator gives it
+                    # The way to the ward is an edge strip. Return to the installed town's landing.
                     self.assertTrue(any(event.get("role") == "portal"
                                         and event.get("dest", {}).get("mapid") == region["mid"]
                                         for event in source_events.values()), (source, "no way to the ward"))
@@ -310,8 +334,9 @@ class SettlementExpansionTests(unittest.TestCase):
                         event for event in project_maps[region["mid"]]["event"].values()
                         if event.get("role") == "portal"
                         and event.get("dest", {}).get("mapid") == source)
-                    self.assertEqual(return_event["dest"]["evid"],
-                                     region["entry"][region["sources"].index(source)])
+                    current = region["entry"][region["sources"].index(source)]
+                    installed = self.OLD_LANDINGS.get((source, region["mid"]), current)
+                    self.assertEqual(return_event["dest"]["evid"], installed)
                     landing = source_events["#%d#" % return_event["dest"]["evid"]]
                     self.assertTrue(landing["role"] == "portal" or any(
                         p.get("memo") == "landing" for p in landing.get("page", [])), (source, "not a landing"))

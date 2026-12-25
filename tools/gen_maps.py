@@ -23044,10 +23044,47 @@ def clear_doorways(specs, events):
     print("doorways: %d people moved off doors (%s)" % (len(moved), ", ".join(moved[:12]) + (" ..." if len(moved) > 12 else "")))
 
 
+def _pair_ward_returns(maps, rebuilt):
+    """Resolve both ends against the maps actually being installed.
+
+    Making a ward calls make(town) for planning. That temporary town can
+    have a new landing number even though the installed town is unchanged.
+    """
+    def returns(events, town):
+        return [e["dest"] for e in events.values()
+                if e.get("role") == "portal" and e["dest"]["mapid"] == town]
+
+    for town, (region, index) in _REGION_BY_SOURCE.items():
+        ward = region["mid"]
+        if town not in rebuilt and ward not in rebuilt:
+            continue
+        if town in rebuilt:
+            entry = region["entry"][index]
+            town_events = rebuilt[town].ev
+        else:
+            town_events = maps[town]["event"]
+            old = {d["evid"] for d in returns(maps.get(ward, {}).get("event", {}), town)}
+            if len(old) > 1:
+                raise ValueError(f"Conflicting landings from {ward} to {town}")
+            entry = next(iter(old)) if old else region["entry"][index]
+        target = town_events.get(f"#{entry}#", {})
+        if not (target.get("role") == "portal" and target["dest"]["mapid"] == ward
+                or any(p.get("memo") == "landing" for p in target.get("page", ()))):
+            raise ValueError(f"Missing landing from {ward} to {town} event {entry}")
+        if ward in rebuilt or ward in maps:
+            ward_events = rebuilt[ward].ev if ward in rebuilt else maps[ward]["event"]
+            links = returns(ward_events, town)
+            if not links:
+                raise ValueError(f"Missing return from {ward} to {town}")
+            for link in links:
+                link["evid"] = entry
+
+
 def register(specs, events):
     clear_doorways(specs, events)
     mpath = os.path.join(PROJ, "data", "map.json")
     mp = json.load(open(mpath, encoding="utf-8"))
+    _pair_ward_returns(mp, events)
     base = mp["M001"]
     for sp in specs:
         if sp.mid in BATTLE_SPECS:
