@@ -12,7 +12,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 RES = HERE.parent / "_tools/rpgcobo-tool/project/resource"
 WORK = Path("E:/TravelerStage/remaster")
-SETS = {"bust": (1.0, 900, 91), "mapbg": (.6, 1000, 90), "efx/memory_faces": (.8, 300, 90), "efx/memory_dark": (.8, 300, 90)}   # ink, tall enough already, quality
+SETS = {"bust": (1.0, 900, 91), "mapbg": (.6, 0, 90), "efx/memory_faces": (.8, 300, 90), "efx/memory_dark": (.8, 300, 90)}   # ink, tall enough already, quality
 
 
 def pack(job):

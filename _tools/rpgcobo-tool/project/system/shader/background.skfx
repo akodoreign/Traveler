@@ -13,6 +13,7 @@ param def
 	uniform mediump samplerCube ibltex <id=ENVTEX, MIN_FILTER=LINEAR_MIP, MAG_FILTER=LINEAR, WRAP_S=CLAMP, WRAP_T=CLAMP, WRAP_R=CLAMP>;
 	
 	uniform mediump mat4 dirlit <id=ENV1MAT>;
+	uniform highp mat4 cloudTime <id=MISC1MAT>;
 	uniform highp mat4 invpmat <id=ENV2MAT>;
 	uniform mediump mat3 invvmat3 <id=ENV4MAT>;
 	
@@ -74,6 +75,19 @@ fs tex_srgb
 //	width, tiled mirror-wise all the way round (no seam). Lit as the sky is (night maps get darker), a little hazed.
 fs tex_pano
 {
+    // A continuous veil of high cirrus. Sample in world direction so a pan
+    // through the repeated edge of a landscape never reverses the wind.
+    highp float skyhash( highp vec2 p){
+        highp vec3 a = fract( p.xyx * vec3( 0.1031, 0.1030, 0.0973));
+        a += dot( a, a.yzx + 33.33);
+        return fract( (a.x + a.y) * a.z);
+    }
+    highp float skygrain( highp vec2 p){
+        highp vec2 k = floor( p), f = fract( p);
+        f = f * f * (3.0-2.0*f);
+        return mix( mix( skyhash( k), skyhash( k+vec2(1.0,0.0)), f.x),
+                    mix( skyhash( k+vec2(0.0,1.0)), skyhash( k+vec2(1.0)), f.x), f.y);
+    }
 	void main(){
 		highp vec3 wn = normalize( v_wn);
 		highp float th = atan( wn.z, wn.x);
@@ -111,7 +125,23 @@ fs tex_pano
 			highp vec3 land = pano_day + vec3( 1.10, 0.52, 0.14) * step( 0.90, lr) * roof * smoothstep( 0.30, 0.10, length( fract( lc) - 0.5));
 			pano_day = mix( pano_day, mix( land, deep, sky), color.w);
 		}
-		pix.xyz = pano_day * 3.6 * dirlit[2].y;	//	(2026-12-22: x 3.6; a painted day sky reached the screen at 40% of its brightness)
+		// Limit wind and silver edging to the lit sky in the painting. The
+        // silhouette of a pagoda, the mountains and indoor scenery stand still.
+        highp float airy = (1.0 - smoothstep( 0.13, 0.34, pano_v)) *
+            smoothstep( 0.49, 0.75, max( pix.z, pix.y));
+        if( airy > 0.005){
+            highp float t = cloudTime[0][0];
+            highp vec2 wind = vec2( t * 0.026, t * 0.005);
+            highp vec2 at = wn.xz * (6.0 + pano_v * 14.0) + vec2( 0.0, pano_v * 5.0);
+            highp float broad = skygrain( at - wind);
+            highp vec2 fine = at * vec2( 1.9, 3.7) + broad * vec2(1.2, 1.9) - wind * 2.45;
+            highp float cloud = broad * 0.56 + 0.29 * skygrain( fine) + 0.15 * skygrain( fine*2.13 - wind);
+            highp float veil = smoothstep( 0.39, 0.84, cloud) * airy;
+            highp vec3 lit = mix( vec3( 0.98, 0.96, 0.91) * dirlit[3].xyz * color.xyz * 2.0,
+                                vec3( 0.18, 0.26, 0.45), color.w);
+            pano_day = mix( pano_day, lit, veil * (0.19 + 0.16*color.w));
+        }
+        pix.xyz = pano_day * 3.6 * dirlit[2].y;	//	(2026-12-22: x 3.6; a painted day sky reached the screen at 40% of its brightness)
 		pix.w = 1.0;
 		FRAGOUT
 	}
