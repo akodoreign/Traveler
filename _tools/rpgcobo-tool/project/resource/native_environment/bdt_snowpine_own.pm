@@ -1,7 +1,41 @@
 return {
-modeldata = "bdt_snowpine.mdl"
-bnd = [-0.0164, 1.7739, -0.0299, 1.5394, 1.8113, 1.3003]
+modeldata = "bdt_snowpine_own.mdl"
+bnd = [0.047, 1.741, -0.103, 1.434, 1.844, 1.456]
 material = [
-  { name = "m" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.95 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/castle_snow_pine.png" texture1 = null texture2 = null }
+  {
+    name = "wood"
+    tec = "leaf.wood"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 1.0
+    metal = 1.0
+    mparam = 0xff000000
+    texmap = 0x02030000
+    texture0 = "tex/nf_bark_pine_grey_srgb.webp"
+    texture1 = "tex/nf_bark_pine_grey_normal.webp"
+    texture2 = "tex/nf_bark_pine_grey_matter.webp"
+  }
+  {
+    name = "leaf"
+    tec = "leaf.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.95
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0x00030000
+    cullface = SK_OFF
+    alphatest = 1
+    texture0 = "tex/nf_pine_snow_srgb.webp"
+    texture1 = "tex/nf_pine_snow_normal.webp"
+  }
+  {
+    name = "snow"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xf2f6ffff
+    rough = 0.85
+    metal = 0.0
+  }
 ]
 }

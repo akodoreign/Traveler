@@ -7,65 +7,65 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_dark.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_wood1_n.png"
+    texture2 = "tex/sf_wood1_s.png"
   }
   {
     name = "paper"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_paper.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_paper2_n.png"
+    texture2 = "tex/sf_paper2_s.png"
   }
   {
     name = "banner_crane"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_banner_crane.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_banner_crane_sfn.png"
+    texture2 = "tex/mini_banner_crane_sfs.png"
   }
   {
     name = "wood"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_wood.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_wood0_n.png"
+    texture2 = "tex/sf_wood0_s.png"
   }
   {
     name = "g_cream"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_g_cream.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_plaster2_n.png"
+    texture2 = "tex/sf_plaster2_s.png"
   }
   {
     name = "gold"
@@ -85,104 +85,104 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_g_teal.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_g_teal_sfn.png"
+    texture2 = "tex/mini_g_teal_sfs.png"
   }
   {
     name = "g_violet"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_g_violet.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_g_violet_sfn.png"
+    texture2 = "tex/mini_g_violet_sfs.png"
   }
   {
     name = "g_blue"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_g_blue.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_g_blue_sfn.png"
+    texture2 = "tex/mini_g_blue_sfs.png"
   }
   {
     name = "g_orange"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_g_orange.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_g_orange_sfn.png"
+    texture2 = "tex/mini_g_orange_sfs.png"
   }
   {
     name = "lacquer"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.3500
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_lacquer.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_lacquer2_n.png"
+    texture2 = "tex/sf_lacquer2_s.png"
   }
   {
     name = "barrel"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_barrel.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_barrel_sfn.png"
+    texture2 = "tex/mini_barrel_sfs.png"
   }
   {
     name = "g_red"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_g_red.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_g_red_sfn.png"
+    texture2 = "tex/mini_g_red_sfs.png"
   }
   {
     name = "rug_crane"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_rug_crane.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_rug_crane_sfn.png"
+    texture2 = "tex/mini_rug_crane_sfs.png"
   }
 ]
 }

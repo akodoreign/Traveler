@@ -7,13 +7,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8600
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/m153_hida_siege_cellar_cedar.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_wood1_n.png"
+    texture2 = "tex/sf_wood1_s.png"
   }
   {
     name = "m153_hida_siege_cellar_rust"
@@ -33,26 +33,26 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/m153_hida_siege_cellar_iron.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_iron0_n.png"
+    texture2 = "tex/sf_iron0_s.png"
   }
   {
     name = "m153_hida_siege_cellar_amber"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.7700
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/m153_hida_siege_cellar_amber.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/m153_hida_siege_cellar_amber_sfn.png"
+    texture2 = "tex/m153_hida_siege_cellar_amber_sfs.png"
   }
 ]
 }

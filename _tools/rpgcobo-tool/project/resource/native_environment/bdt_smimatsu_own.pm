@@ -1,7 +1,33 @@
 return {
-modeldata = "bdt_smimatsu.mdl"
-bnd = [0.0215, 2.4463, -0.0614, 1.9341, 2.4032, 1.7379]
+modeldata = "bdt_smimatsu_own.mdl"
+bnd = [0.124, 2.375, -0.079, 1.785, 2.524, 1.54]
 material = [
-  { name = "m" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.95 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/smi_prop_matsu.png" texture1 = null texture2 = null }
+  {
+    name = "wood"
+    tec = "leaf.wood"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 1.0
+    metal = 1.0
+    mparam = 0xff000000
+    texmap = 0x02030000
+    texture0 = "tex/nf_bark_pine_srgb.webp"
+    texture1 = "tex/nf_bark_pine_normal.webp"
+    texture2 = "tex/nf_bark_pine_matter.webp"
+  }
+  {
+    name = "leaf"
+    tec = "leaf.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.95
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0x00030000
+    cullface = SK_OFF
+    alphatest = 1
+    texture0 = "tex/nf_matsu_srgb.webp"
+    texture1 = "tex/nf_matsu_normal.webp"
+  }
 ]
 }

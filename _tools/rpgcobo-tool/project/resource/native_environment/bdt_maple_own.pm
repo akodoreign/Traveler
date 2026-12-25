@@ -1,7 +1,33 @@
 return {
-modeldata = "bdt_maple.mdl"
-bnd = [-0.011, 1.9866, -0.0247, 1.2026, 1.075, 1.0503]
+modeldata = "bdt_maple_own.mdl"
+bnd = [-0.025, 1.489, 0.054, 1.146, 1.602, 1.102]
 material = [
-  { name = "m" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.95 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/traveler_diorama_maple.png" texture1 = null texture2 = null }
+  {
+    name = "wood"
+    tec = "leaf.wood"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 1.0
+    metal = 1.0
+    mparam = 0xff000000
+    texmap = 0x02030000
+    texture0 = "tex/nf_bark_maple_srgb.webp"
+    texture1 = "tex/nf_bark_maple_normal.webp"
+    texture2 = "tex/nf_bark_maple_matter.webp"
+  }
+  {
+    name = "leaf"
+    tec = "leaf.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.95
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0x00030000
+    cullface = SK_OFF
+    alphatest = 1
+    texture0 = "tex/nf_maple_red_srgb.webp"
+    texture1 = "tex/nf_maple_red_normal.webp"
+  }
 ]
 }

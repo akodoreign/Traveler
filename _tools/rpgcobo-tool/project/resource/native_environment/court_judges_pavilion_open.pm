@@ -7,13 +7,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9400
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/court_judges_pavilion.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/court_judges_pavilion_sfn.png"
+    texture2 = "tex/court_judges_pavilion_sfs.png"
   }
 ]
 }

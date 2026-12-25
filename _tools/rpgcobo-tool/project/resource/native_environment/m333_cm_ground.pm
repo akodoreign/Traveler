@@ -7,13 +7,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9300
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/m333_yr400_ground.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/m333_yr400_ground_sfn.png"
+    texture2 = "tex/m333_yr400_ground_sfs.png"
   }
   {
     name = "m333_rounded_ridge"
@@ -33,26 +33,26 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8900
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/yr400_cliff.png"
-    texture1 = "tex/yr400_scan_n.png"
-    texture2 = null
+    texture1 = "tex/sf_rock2_n.png"
+    texture2 = "tex/sf_rock2_s.png"
   }
   {
     name = "yr400_stone"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8900
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/yr400_stone.png"
-    texture1 = "tex/yr400_scan_n.png"
-    texture2 = null
+    texture1 = "tex/sf_rock0_n.png"
+    texture2 = "tex/sf_rock0_s.png"
   }
   {
     name = "yr400_char"
@@ -72,52 +72,52 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8900
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/yr400_paint.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_lacquer1_n.png"
+    texture2 = "tex/sf_lacquer1_s.png"
   }
   {
     name = "yr400_wood"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8900
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/yr400_wood.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_wood0_n.png"
+    texture2 = "tex/sf_wood0_s.png"
   }
   {
     name = "yr400_roof"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8900
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/yr400_roof.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_roof1_n.png"
+    texture2 = "tex/sf_roof1_s.png"
   }
   {
     name = "yr400_gold"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.8900
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/yr400_gold.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_gold1_n.png"
+    texture2 = "tex/sf_gold1_s.png"
   }
 ]
 }

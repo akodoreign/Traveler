@@ -1,7 +1,33 @@
 return {
-modeldata = "bdt_birch.mdl"
-bnd = [-0.0044, 1.8606, 0.0405, 1.0318, 1.498, 0.874]
+modeldata = "bdt_birch_own.mdl"
+bnd = [-0.115, 1.65, 0.038, 0.872, 1.743, 0.627]
 material = [
-  { name = "m" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.95 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/iuchi_diorama_birch.png" texture1 = null texture2 = null }
+  {
+    name = "wood"
+    tec = "leaf.wood"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 1.0
+    metal = 1.0
+    mparam = 0xff000000
+    texmap = 0x02030000
+    texture0 = "tex/nf_bark_birch_srgb.webp"
+    texture1 = "tex/nf_bark_birch_normal.webp"
+    texture2 = "tex/nf_bark_birch_matter.webp"
+  }
+  {
+    name = "leaf"
+    tec = "leaf.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.95
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0x00030000
+    cullface = SK_OFF
+    alphatest = 1
+    texture0 = "tex/nf_birch_amber_srgb.webp"
+    texture1 = "tex/nf_birch_amber_normal.webp"
+  }
 ]
 }
