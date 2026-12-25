@@ -195,7 +195,8 @@ class TurnBattleRunner extends BattleRunnerBase
 		//	コマンド選択
 		local self = this;
 		local cmds = pc.getBattleCommandList().map( @( v){
-			return !v.cmddef ? v : { ...v, grayout=@() v.cmddef.isDisabled( v.bcmd, pc)?"on":"off", };
+			return !v.cmddef ? v : { ...v, grayout=@() (v.cmddef.isDisabled( v.bcmd, pc) ||
+				(::Rokugan["lessonCommand"] && !::Rokugan.lessonCommand( pc, v))) ? "on" : "off", };
 		});
 		local cmdidx = pc.etc["cmdidx"] || 0;
 		battleui.bindValue( "cmdlist", cmds);
@@ -211,6 +212,9 @@ class TurnBattleRunner extends BattleRunnerBase
 		//	
 		local cmditem = RPGMain.uiLoop( {
 			"action" : @( e){
+				if( ::Rokugan["lessonCommand"] && !::Rokugan.lessonCommand( pc, e.item)){
+					playSound( "SE002"); return;
+				}
 				if( e.item["cmddef"]){
 					return e.item;
 				}else{
@@ -218,6 +222,7 @@ class TurnBattleRunner extends BattleRunnerBase
 				}
 			}	//	cmds[idx]が返ってくる
 			"back" : @( e){
+				if( ::Rokugan["lesson"] && ::Rokugan.lesson.on) return;
 				playSound( "SE004");
 				return "back";
 			}

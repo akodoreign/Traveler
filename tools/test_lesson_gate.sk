@@ -1,0 +1,23 @@
+// Run while overlapping the west gate before Yosai gives permission to leave.
+local st = ::rpgstage, t = ::Rokugan.lesson;
+if( !t.on || st.mapid != "M098") throw "Training village was left early";
+local door = st.getEvent( 4);
+if( !door || door.eventTriggerable()) throw "West portal is active";
+if( ::rootview.findChild( "menu_main")) throw "Opened the main menu before hiring";
+if( ::Rokugan.lessonMenu( "menu_item") || ::Rokugan.lessonMenu( "menu_equip")) throw "Unrelated menu action accepted";
+if( ::Rokugan.photoCan( false)) throw "Photo mode interrupted the lesson";
+if( ::rpgvar["G293"] || "hired" in t.did || "talked" in t.did || "map2" in t.did) throw "Progress leaked across tasks";
+if( !t.sp || !t.sp.isPlaying()) throw "Yosai's opening clip did not reach the player";
+printf( "[RT] LESSON gate and opening audio passed\n");
+// Press before his first line ends and hold it through the whole next line.
+::Rokugan.botSet( "delete", true);
+local start = skGetTime();
+while( t.on && skGetTime( start) < 35000 &&
+	(t.step == 0 || !t.begun || !t.playing || (t.sp && t.sp.isPlaying()))) sleep( 80);
+sleep( 1550);
+if( !t.on || t.step != 1 || t.ending || !t.releaseSkip || t.leave != 0.0) throw "Early hold skipped the lesson";
+::Rokugan.botSet( "delete", false);
+sleep( 350);
+if( t.releaseSkip) throw "Fresh skip did not unlock";
+printf( "[RT] LESSON held skip safely through speech\n");
+flushStdOut();

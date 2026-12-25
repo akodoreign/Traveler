@@ -2,7 +2,7 @@
 //	works, with click along and highlighting, this plays only as an option when new game is selected" / "i wanted just a
 //	complete segway" / "to a mock battle/etc" / "right then they can pick a travler to start"): one unbroken talk over real
 //	play, in a training yard of its own (M098, M097) with the real menu, a real hireling and a real mock battle. Yosai
-//	never stops the player; a line waits only for what the player does. The last one hands over to the narrator, who
+//	guides one action at a time. The last line hands over to the narrator, who
 //	introduces the eight travelers. Read by RokuganTutorial.sk; tools/tutorial_lines.py lists the lines for the recorder.
 //	(user: "or even some light 4th wall breaking": the buttons, the glowing circles, the samurai's health)
 //	    till  what ends the step: "voice" (he has said it), or the player's own doing (RokuganTutorial.sk TILL)
@@ -26,7 +26,7 @@
 		say = "See? He knows things. The innkeeper over there knows where the beds are. A night's sleep mends everything but your purse, and you can save your journey there, or at any shrine or waystone. A flowerpot! Two!" },
 	{ till = "hired", glow = "hire", tip = "Z: talk, and hire him",
 		say = "At inns you'll also meet folk who'll fight beside you for a few zeni. This one lost a bet with me about a goose, so today he's free. Go and get him!" },
-	{ till = "menu", glow = "", tip = "C: open the menu",
+	{ till = "menu", glow = "", tip = "Open your bag",
 		say = "Now there are two of you, and he still won't carry your things. Quick, open your pack. I think I left my lunch in it." },
 	{ till = "voice", glow = "items", tip = "Items",
 		say = "Items! Rice balls, salves, something for poison. Eat before you're dead. After is much harder. Not that one, that one's my lunch." },

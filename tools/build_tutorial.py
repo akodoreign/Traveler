@@ -115,7 +115,7 @@ def maps(mj):
         say("", "Rokugan is waiting."),
         {"backenable": False, "cmd": "cmd_choices", "cmdblocks": [[], [
             script("::Rokugan.tutorialBegin();"),
-            {"cmd": "cmd_mapmove", "dest": {"mapid": "M098", "pos": [24.0, None, 14.0, 0.0]}, "remap": True, "wipe": 1},
+            {"cmd": "cmd_mapmove", "dest": {"mapid": "M098", "pos": [24.0, None, 10.75, 0.0]}, "remap": True, "wipe": 1},
             {"cmd": "cmd_wait", "time": 600000}]],
          "pos": {"left": 400, "right": 400, "y": 380},
          "text0": "Begin the story", "text1": "First, a lesson with Togashi Yosai"}]],

@@ -72,7 +72,10 @@ walked, the finale opens — and after it, a post-game in the deep Shadowlands.
 
 1. Download this repository (**Code → Download ZIP**, or `git clone`) and unpack it anywhere.
 2. Double-click **`Play Rokugan Traveler.bat`**.
-3. On the title screen choose **New Game**, then the traveler whose road you want to walk.
+3. Choose **New Game**. Start the story or follow Togashi Yosai's optional voiced lesson, then pick your traveler.
+
+During the lesson, follow the prompt beside Yosai's name. The west gate opens when he sends you to the practice road.
+After Yosai finishes speaking, hold **Delete** or **View/Select** on a controller to skip to the story.
 
 If the window closes or stays black, try **Play Traveler - Laptop.bat** from the extracted game
 folder. It starts windowed at 960×540 or smaller, uses low graphics and skips cached shaders.

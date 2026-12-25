@@ -1186,6 +1186,7 @@ class RTPhoto
 //	when it may open, and the ways in
 ::Rokugan.photo <- null;
 ::Rokugan.photoCan <- function( paused){
+	if( this["lesson"] && this.lesson.on) return false;
 	local st = ::rpgstage;
 	if( this["photo"] || !st || !st["scn"] || !st["view3d"] || !st["bw"] || !st["camwork"] || !st["map"] || st["paused"]) return false;
 	if( !::rpgstat || this["miniNow"] || ::RPGMain["locklayer"]) return false;
