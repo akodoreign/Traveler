@@ -59,10 +59,22 @@ def convert_shots(name, out):
 
 
 def launch(*a, **k):
-    """One game at a time in this folder; see _launch."""
+    """One game at a time per engine folder: takes whichever is free, the main one or the second window (-w2: the same project
+    through a link, its own tmp and savedata); see _launch."""
     import onlyone
-    with onlyone.lock("engine"):
-        return _launch(*a, **k)
+    global TOOL
+    benches = [(gm.TOOL, "engine")] + ([(gm.TOOL + "-w2", "engine2")] if os.path.exists(os.path.join(gm.TOOL + "-w2", "rpgcobo.exe")) else [])
+    while True:
+        for folder, name in benches:
+            if engine_lock.running(folder):
+                continue
+            try:
+                with onlyone.lock(name, 0):
+                    TOOL = folder
+                    return _launch(*a, **k)
+            except TimeoutError:
+                pass
+        time.sleep(1)
 
 
 def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True):
@@ -74,7 +86,7 @@ def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", sec
     for f in os.listdir(shots):
         if f.startswith("bot_%s_" % name):
             os.remove(os.path.join(shots, f))
-    engine_lock.wait_free()                                              # (single-instance engine: never kill one this script did not start)
+    engine_lock.wait_free(cwd=TOOL)                                              # (single-instance engine: never kill one this script did not start)
     packed = ["bot " + "|".join(ln.replace(" ", ",") for ln in lines)]
     if choice:
         packed.append("choice " + choice)

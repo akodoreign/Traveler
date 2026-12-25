@@ -72,7 +72,7 @@ def main():
     for kinds in index.get("sewn", {}).values():                            # the new clothes (tools/loom.py)
         for wear in kinds.values():
             for look in wear["m"] + wear["f"]:
-                meshes[look[0]] = set(bodies)
+                meshes[look[3] if len(look) > 3 else look[0]] = set(bodies)
     for n in listing:                                                       # the wrestlers' belts bring their own bare body (RokuganMawashi.sk)
         stem = n.rsplit("/", 1)[1][:-4]
         if n.startswith("resource/native_tailoring/mawashi_") and "_decal" not in stem and stem + "_fit" not in index["repaired"].values():
@@ -81,7 +81,7 @@ def main():
     write_poses(poses)
     lines = []
     for name, wear in sorted(meshes.items()):
-        if patterns and not any(p in name for p in patterns):
+        if set(patterns) - {"-L_"} and not any(p in name for p in patterns) or "-L_" in patterns and name.startswith("L_"):
             continue
         cloth = newest(f"resource/native_tailoring/{name}.mdl")
         for b in sorted(wear):
@@ -90,7 +90,7 @@ def main():
             lines.append("\t".join((str(cloth), str(newest(f"resource/native_human/{b}.mdl")), str(out), "-")))
     (WORK / "out" / OUT / "index.json").write_text(json.dumps(skins, indent=1), encoding="utf8")
     (WORK / "trim_jobs.txt").write_text("\n".join(lines) + "\n", encoding="utf8")
-    r = subprocess.run([HERE / "cpp/bin/body_trim.exe", poses, WORK / "trim_jobs.txt", "10"], capture_output=True, text=True)
+    r = subprocess.run([HERE / "cpp/bin/body_trim.exe", poses, WORK / "trim_jobs.txt", "6"], capture_output=True, text=True)
     rows = r.stdout.splitlines()
     print("\n".join(rows[:10]), r.stderr)
     print(len(rows), "of", len(lines), "under-bodies;", sum("FAILED" in x for x in rows), "failed")

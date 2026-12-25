@@ -1,0 +1,1285 @@
+//	RokuganPhoto.sk : photo mode. A free camera over the map (or over a paused battle), the party in chosen places and
+//	poses, a few looks and frames, and a sharp PNG in the Photos folder beside the saves.
+//	Opened with P (pad: press both sticks) in the field, or from the pause screen (P, pad Y, or its button).
+//
+//	The stage is never changed: the travelers in the picture are doubles, made here and removed on leaving, while the real
+//	ones are only hidden. The 3D view is drawn into a picture of our own and put on the screen by the shader below, so the
+//	look and the frame are the same on the screen and in the file.
+//
+//	Test access: ::Rokugan.photo is the open session (null: closed); ::Rokugan.photoOpen( false) opens it from a script.
+
+import VirtualKeyCode;
+import ModifiersMask;
+import GamepadButtonCode;
+
+local KEYS = {
+	up = [VK_UP], down = [VK_DOWN], left = [VK_LEFT], right = [VK_RIGHT],
+	shoot = [VK_ENTER, VK_SPACE], hide = [VK_TAB], reset = [VK_C], leave = [VK_P],
+	pgup = [VK_PAGE_UP], pgdn = [VK_PAGE_DOWN], p1 = [VK_1], p2 = [VK_2], p3 = [VK_3], p4 = [VK_4],
+	west = [VK_A], east = [VK_D], north = [VK_W], south = [VK_S], rise = [VK_E], sink = [VK_Q],
+	oleft = [VK_J], oright = [VK_L], oup = [VK_I], odown = [VK_K], near = [VK_R, VK_ADD], far = [VK_F, VK_SUBTRACT],
+	slow = [VK_SHIFT] };
+local PADS = { up = BTN_UP, down = BTN_DOWN, left = BTN_LEFT, right = BTN_RIGHT, shoot = BTN_A, leave = BTN_B,
+	reset = BTN_X, hide = BTN_Y, pgup = BTN_LB, pgdn = BTN_RB, sink = BTN_LS, rise = BTN_RS };
+local BOTS = { up = "up", down = "down", left = "left", right = "right", shoot = "enter" };		//	(the bot's short names)
+local EDGES = ["up", "down", "left", "right", "shoot", "hide", "reset", "leave", "pgup", "pgdn", "p1", "p2", "p3", "p4"];
+
+local T = {
+	title = { en = "Photo mode", ja = "フォトモード" },
+	camera = { en = "Camera", ja = "カメラ" }, figures = { en = "Travelers", ja = "仲間" },
+	look = { en = "Look", ja = "色合い" }, frame = { en = "Frame", ja = "額" },
+	world = { en = "World", ja = "まわり" }, still = { en = "Stands still", ja = "静止" }, living = { en = "Keeps living", ja = "動く" },
+	dist = { en = "Distance", ja = "距離" }, lens = { en = "Lens", ja = "レンズ" }, roll = { en = "Tilt", ja = "傾き" },
+	blur = { en = "Soft background", ja = "背景ぼかし" }, off = { en = "Off", ja = "なし" }, on = { en = "On", ja = "あり" },
+	aim = { en = "Aim at", ja = "ピント" }, free = { en = "Free", ja = "自由" }, party = { en = "The party", ja = "全員" },
+	grid = { en = "Guide lines", ja = "補助線" }, reset = { en = "Reset the camera", ja = "カメラを戻す" },
+	who = { en = "Who", ja = "だれ" }, everyone = { en = "Everyone", ja = "全員" }, inpic = { en = "In the picture", ja = "写す" },
+	yes = { en = "Yes", ja = "はい" }, no = { en = "No", ja = "いいえ" },
+	place = { en = "Places", ja = "ならび" }, asis = { en = "As they were", ja = "そのまま" }, line = { en = "A line", ja = "一列" },
+	wedge = { en = "Leader in front", ja = "先頭を中心に" }, rows = { en = "Two rows", ja = "二列" }, arc = { en = "Half circle", ja = "半円" },
+	gaze = { en = "Facing", ja = "向き" }, gcam = { en = "The camera", ja = "カメラ" }, gahead = { en = "Straight ahead", ja = "正面" },
+	geach = { en = "Each other", ja = "たがい" },
+	pose = { en = "Pose", ja = "ポーズ" }, mixed = { en = "Mixed", ja = "それぞれ" },
+	moment = { en = "Moment", ja = "瞬間" }, motion = { en = "Movement", ja = "動き" }, held = { en = "Held", ja = "止める" }, plays = { en = "Moving", ja = "動かす" },
+	turn = { en = "Turn", ja = "回す" }, side = { en = "Step left / right", ja = "左右へ" }, depth = { en = "Step near / far", ja = "前後へ" },
+	weapon = { en = "Weapon", ja = "武器" }, others = { en = "Other people", ja = "まわりの人" }, foes = { en = "Foes", ja = "敵" },
+	shown = { en = "Shown", ja = "写す" }, hidden = { en = "Hidden", ja = "かくす" },
+	filter = { en = "Style", ja = "画風" }, strength = { en = "Strength", ja = "強さ" }, bright = { en = "Brightness", ja = "明るさ" },
+	f0 = { en = "Natural", ja = "自然" }, f1 = { en = "Vivid", ja = "あざやか" }, f2 = { en = "Warm sunset", ja = "夕焼け" },
+	f3 = { en = "Moonlit", ja = "月夜" }, f4 = { en = "Ink painting", ja = "水墨画" }, f5 = { en = "Woodblock print", ja = "浮世絵" }, f6 = { en = "Old paper", ja = "古い紙" },
+	border = { en = "Border", ja = "額ぶち" }, b0 = { en = "None", ja = "なし" }, b1 = { en = "Hanging scroll", ja = "掛け軸" }, b2 = { en = "Clan lacquer", ja = "家紋" },
+	colours = { en = "Colours", ja = "色" }, caption = { en = "Title", ja = "題" }, where = { en = "Name of the place", ja = "場所の名" },
+	c1 = { en = "The Travelers", ja = "旅の仲間" }, c2 = { en = "On the road", ja = "旅の空" }, c3 = { en = "Victory", ja = "勝利" },
+	c4 = { en = "Old friends", ja = "ふるい友" }, c5 = { en = "A quiet moment", ja = "静かなひととき" }, names = { en = "Their names", ja = "みんなの名" },
+	shoot = { en = "Take the picture", ja = "撮影する" }, leave = { en = "Leave", ja = "やめる" },
+	saving = { en = "Developing the picture ...", ja = "現像しています…" }, saved = { en = "Saved: %s", ja = "保存しました：%s" },
+	failed = { en = "The picture could not be saved.", ja = "保存できませんでした。" },
+	k_mouse = { en = "Mouse", ja = "マウス" }, k_wheel = { en = "Wheel", ja = "ホイール" },
+	h_move = { en = "Move", ja = "移動" }, h_turn = { en = "Look around", ja = "見まわす" }, h_zoom = { en = "Closer / farther", ja = "近く／遠く" },
+	h_high = { en = "Lower / higher", ja = "下／上" }, h_menu = { en = "Choose", ja = "選ぶ" }, h_hide = { en = "Hide this", ja = "表示を消す" },
+	h_shoot = { en = "Picture", ja = "撮影" }, h_leave = { en = "Leave", ja = "やめる" }, h_page = { en = "Page", ja = "ページ" },
+	p_asis = { en = "As in this moment", ja = "この瞬間のまま" }, p_stand = { en = "Standing", ja = "立つ" }, p_arms = { en = "Arms crossed", ja = "腕を組む" },
+	p_think = { en = "Thinking", ja = "考える" }, p_talk = { en = "Talking", ja = "話す" }, p_laugh = { en = "Laughing", ja = "笑う" },
+	p_point = { en = "Pointing", ja = "指さす" }, p_shrug = { en = "Shrugging", ja = "肩をすくめる" }, p_scratch = { en = "Scratching the head", ja = "頭をかく" },
+	p_face = { en = "Hand to the face", ja = "顔に手" }, p_surprise = { en = "Surprised", ja = "驚く" }, p_wave = { en = "Waving", ja = "手をふる" },
+	p_bow = { en = "Bowing", ja = "お辞儀" }, p_seiza = { en = "Sitting, formal", ja = "正座" },
+	p_seat = { en = "Seated, proud", ja = "どっしり座る" }, p_cheer = { en = "Cheering", ja = "喝采" }, p_flex = { en = "Showing strength", ja = "力こぶ" },
+	p_strut = { en = "Swaggering", ja = "いばる" }, p_walk = { en = "Walking", ja = "歩く" }, p_run = { en = "Running", ja = "走る" },
+	p_fight = { en = "Ready to fight", ja = "構え" }, p_guard = { en = "On guard", ja = "守り" }, p_slash = { en = "Slash", ja = "斬る" },
+	p_over = { en = "Overhead cut", ja = "振りおろす" }, p_thrust = { en = "Thrust", ja = "突く" }, p_draw = { en = "Drawing cut", ja = "居合" },
+	p_strong = { en = "Mighty blow", ja = "渾身の一撃" }, p_rally = { en = "Rallying cry", ja = "鬨の声" }, p_cast = { en = "Calling the kami", ja = "祈り" },
+	p_void = { en = "Touching the Void", ja = "虚空" }, p_sign = { en = "Signature move", ja = "得意技" },
+	p_celeb = { en = "Celebration", ja = "勝利のポーズ" }, p_dup = { en = "Dance: arms high", ja = "舞：上" }, p_dleft = { en = "Dance: left", ja = "舞：左" },
+	p_dright = { en = "Dance: right", ja = "舞：右" }, p_dend = { en = "Dance: finale", ja = "舞：結び" }, p_mie = { en = "Kabuki stare", ja = "見得" }, p_mie2 = { en = "Grand kabuki stare", ja = "大見得" },
+	clan_own = { en = "The leader's clan", ja = "先頭の一族" } };
+local L = @( k) ::lang( T[k]);
+
+//	pose: [text, clips to try, the moment it opens at, loops]
+local POSES = [
+	["p_stand", ["stand"], 0.1], ["p_arms", ["crossarms_hold"], 0.0], ["p_think", ["think"], 0.9], ["p_talk", ["talk"], 0.5],
+	["p_laugh", ["laugh"], 0.9], ["p_point", ["point_hold"], 0.0], ["p_shrug", ["shrug_hold"], 0.0], ["p_scratch", ["scratch_hold"], 0.0],
+	["p_face", ["facepalm_hold"], 0.0], ["p_surprise", ["surprise"], 0.9], ["p_wave", ["sumai_wave"], 0.5], ["p_bow", ["rei_full", "rei"], 0.5],
+	["p_seiza", ["seiza"], 0.9], ["p_seat", ["court_throne"], 0.5], ["p_cheer", ["sumai_cheer"], 0.5], ["p_flex", ["sumai_flex"], 0.5],
+	["p_strut", ["sumai_brag"], 0.5], ["p_walk", ["walk"], 0.3], ["p_run", ["dash", "run"], 0.3],
+	["p_fight", ["fight"], 0.2], ["p_guard", ["guard"], 0.5], ["p_slash", ["atk_slash"], 0.5], ["p_over", ["atk_overhead"], 0.2],
+	["p_thrust", ["atk_thrust"], 0.7], ["p_draw", ["atk_draw"], 0.6], ["p_strong", ["critical"], 0.5], ["p_rally", ["hida_rally"], 0.6],
+	["p_cast", ["cast_area", "spell"], 0.9], ["p_void", ["void_critical"], 0.5], ["p_sign", null, 0.6], ["p_celeb", null, 0.8],
+	["p_dup", ["dance_up"], 0.5], ["p_dleft", ["dance_left"], 0.5], ["p_dright", ["dance_right"], 0.5], ["p_dend", ["dance_finale"], 0.95],
+	["p_mie", ["kabuki_mie"], 0.85], ["p_mie2", ["kabuki_grand_mie"], 0.9] ];
+
+local CLANS = {			//	ground, thread (the cloth and the lacquer of the frames)
+	crab = [0x1f3d63, 0x9fb4c8], crane = [0x3f86b8, 0xf0f6fa], dragon = [0x1d5a40, 0xd9b45c], lion = [0x8a4a12, 0xf0c65a],
+	phoenix = [0xa3341a, 0xf5a63c], scorpion = [0x7a1018, 0x2a1216], unicorn = [0x4d2768, 0xd8c06a], mantis = [0x0e5a5c, 0xc9d86a],
+	imperial = [0x2f6a34, 0xf2d060], ronin = [0x2a3a6a, 0xcfd6e6] };
+local CLANLIST = ["crab", "crane", "dragon", "lion", "mantis", "phoenix", "scorpion", "unicorn", "imperial", "ronin"];
+local CLANNAME = { crab = { en = "Crab", ja = "蟹" }, crane = { en = "Crane", ja = "鶴" }, dragon = { en = "Dragon", ja = "龍" }, lion = { en = "Lion", ja = "獅子" },
+	phoenix = { en = "Phoenix", ja = "不死鳥" }, scorpion = { en = "Scorpion", ja = "蠍" }, unicorn = { en = "Unicorn", ja = "一角獣" }, mantis = { en = "Mantis", ja = "蟷螂" },
+	imperial = { en = "Imperial", ja = "皇家" }, ronin = { en = "Ronin", ja = "浪人" } };
+local FAMILIES = { Hida = "crab", Hiruma = "crab", Kaiu = "crab", Yasuki = "crab", Kuni = "crab", Kakita = "crane", Doji = "crane", Daidoji = "crane", Asahina = "crane",
+	Kitsuki = "dragon", Togashi = "dragon", Mirumoto = "dragon", Tamori = "dragon", Akodo = "lion", Matsu = "lion", Ikoma = "lion", Kitsu = "lion", Lion = "lion",
+	Isawa = "phoenix", Shiba = "phoenix", Asako = "phoenix", Shosuro = "scorpion", Bayushi = "scorpion", Soshi = "scorpion", Yogo = "scorpion",
+	Ide = "unicorn", Shinjo = "unicorn", Utaku = "unicorn", Moto = "unicorn", Iuchi = "unicorn", Yoritomo = "mantis", Moshi = "mantis", Tsuruchi = "mantis",
+	Seppun = "imperial", Otomo = "imperial", Miya = "imperial" };
+
+local LENS = [18, 24, 28, 35, 42, 50, 65, 85, 105, 135];			//	millimetres of a small-picture camera
+local lensFov = @( mm) 2.0 * Math.atan( 12.0 / mm) / Math.DTOR;
+local fabs = @( v) v < 0 ? -v : v;
+local clamp = @( v, a, b) v < a ? a : v > b ? b : v;
+local INK = 0x0e1730e8, GOLD = 0xe2bd66ff, PALE = 0xf4f0e2ff, DIMC = 0xa9b6d4ff, WARM = 0xffe08aff;
+local COLS = 11;													//	rows of the panel
+
+///////////////////////////////////////////////////////////////////////////////
+//	The shader (photo.skfx). grade: the picture, its style and its frame. rowsub: PNG's row filter "sub" (each pixel less its
+//	left neighbour), done by the graphics card so that a large picture is written without a stutter.
+local FX = { ok = null, grade = null, sub = null, quad = null, mons = {}, skins = null };
+local fxReady = function(){
+	if( FX.ok != null) return FX.ok;
+	FX.ok = false;
+	try{
+		local fx = skFXCompile( ::getResource( "/plugin/rokugan/photo.skfx").loadData(), "photo.skfx");
+		skFXRegisterModule( "photo", fx);
+		foreach( k, tec in { grade = "photo.grade", sub = "photo.rowsub" }){
+			local m = Material();
+			m.tec = skFXFindTechnique( tec);
+			m.cullface = m.depthtest = m.depthmask = 0;
+			m.miscmat0 = Matrix(); m.miscmat1 = Matrix();
+			FX[k] = m;
+		}
+		FX.quad = SK3DRenderer.PassRegistory.ImagePassBase._getImageMesh();
+		FX.ok = true;
+	}catch( ex){ printexception( ex); }
+	return FX.ok;
+};
+local monOf = function( clan){
+	if( clan in FX.mons) return FX.mons[clan];
+	local t = null;
+	try{
+		local r = ::getResource( "/resource/efx/photo/mon_" .. clan .. ".png");
+		if( r){ t = Texture(); t.load( r.getContent(), 0); }
+	}catch( ex){ printexception( ex); t = null; }
+	FX.mons[clan] <- t;
+	return t;
+};
+//	Under an outfit the game leaves out skin that calm moves never show; with the arms raised a hand would stand free of its
+//	sleeve. The doubles get their arms back, elbow to wrist (tools/photo_assets.py).
+local wholeArms = function( a){
+	if( !a["nativeOutfit"] || !a["nativeBody"] || !a["nativeSkin"]) return;
+	if( !FX.skins){
+		local r = ::getResource( "/resource/native_human/under/index.json");
+		FX.skins = r ? decodeJSON( r.loadData()) : {};
+	}
+	local body = FX.skins[a.nativeSkin], res = body ? ::getResource( "/resource/efx/photo/arm_" .. body .. ".tri") : null;
+	if( !res) return;
+	local bb = res.loadData(), mesh = a.nativeBody.mesh, n = bb.geti(), k = bb.getb(), have = length( mesh.face), more = [];
+	if( k != have || n != mesh.vtx.len()) { printf( "[RT] photo: the arms of %S are of another model\n", body); return; }
+	for( local i = 0; i < k; i++) if( bb.getb() == 1){
+		local f = PolygonFace();
+		f.loadPolygonFace( bb);
+		f.m = mesh.face[i].m;
+		if( f.m.visiblemask) more.append( f);
+	}
+	foreach( f in more) mesh.face.append( f);
+};
+local quad = function( m, x, y, w, h){								//	the whole target (or a part of the window)
+	skSetViewport( x, y, w, h);
+	skBindVertexBuffer( FX.quad.vtx);
+	skDrawIndexBuffer( m, SK_TRIANGLESTRIP, FX.quad.face[skGetRenderTarget() ? 1 : 0].idx);
+};
+local cap = function( list){ local s = ""; foreach( k in list) s = s .. char( 0xec00 + k); return s; };	//	key caps, from the icons of the game's font
+local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
+
+///////////////////////////////////////////////////////////////////////////////
+//	The camera the stage uses while photo mode is open: a focus point, turn, pitch, tilt, distance and lens
+class RTPhotoCam extends ::RPGCamerawork
+{
+	constructor( cur){
+		data = {};
+		fovy = cur.fovy; znear = Math.min( cur.znear, 0.1); zfar = Math.max( cur.zfar, 140.0); zoom = cur.zoom;
+	}
+	function updateBody( stage, dt){}
+	function recover( stage){}
+}
+::RTPhotoCam <- RTPhotoCam;
+
+//	The 3D view, seen through the photo shader
+class RTPhotoView extends SKImageView
+{
+	own = null;
+	constructor( o){
+		super( ::Rokugan.miniSpriteWhite());
+		own = o;
+	}
+	function render(){ own.renderLive( this); }
+}
+::RTPhotoView <- RTPhotoView;
+
+///////////////////////////////////////////////////////////////////////////////
+class RTPhoto
+{
+	st = null; frompause = false; living = false; err = null; closing = false;
+	layer = null; view = null; ui = null; capt = null; gridv = null; flash = null; msg = null; msgt = 0.0; hint = null; haspad = null;
+	W = 1280.0; H = 720.0;
+	vis = null; old = null;
+	cam = null; foc = null; yaw = 0.0; pit = 0.0; roll = 0.0; fd = 10.0; dshow = 10.0; lens = 5; eye0 = null; start = null; box = null; good = null;
+	blur = 2; aim = 0; grid = false;
+	figs = null; sel = 0; formation = 0; ahead = 0.0; crowd = null; crowdOn = true; things = null;
+	style = 0; strength = 10; bright = 0; border = 0; clan = 0; caption = 0; where = false;
+	page = 0; row = 0; pages = null; hidden = false; rows = null; tabs = null; tabv = null; panel = null;
+	keys = null; prev = null; hit = null; rep = null; mouse = null; wheel = 0;
+	tex = null; saving = false; lastFile = null;
+	stackfn = null; ev = null;
+
+	///////////////////////////////////////////////////////////////////////////
+	//	open and close
+	constructor( paused){
+		frompause = paused;
+		st = ::rpgstage;
+		vis = []; figs = []; crowd = []; old = {}; keys = {}; prev = {}; hit = {}; rep = { k = null, t = 0.0 };
+		ev = { evid = "photo" };
+		foreach( k in EDGES){ prev[k] <- true; hit[k] <- false; }		//	(what opened it is still held)
+	}
+	function open(){
+		local r = st.view3d.renderer, cw = st.camwork, main = ::rootview.findChild( "mainlayer");
+		//	what is changed, and how it was
+		old.camwork <- cw; old.camfade <- st.camfade; old.gpui <- ::gpui.enabled; old.timescale <- st["timescale"];
+		old.reso <- [r.rtreso, r.supersample]; old.worldpos <- r.env.worldpos ? Vector3D( r.env.worldpos) : null;
+		old.mini <- ::Rokugan["miniNow"];
+		old.dof <- null;
+		if( cw.fovy <= 0.0) throw "photo mode: no perspective here";
+		if( !fxReady()) throw "photo mode: the shader did not compile";
+		//	the doubles' originals
+		findFigures();
+		findCrowd();
+		findThings();
+		//	the camera starts where the game's stands
+		cam = ::RTPhotoCam( cw);
+		foc = Vector3D( cw.to); yaw = cw.hpb[0]; pit = cw.hpb[1]; roll = 0.0; fd = cw.focaldist();
+		local mm = 12.0 / Math.tan( cw.fovy * 0.5 * Math.DTOR), bd = 999.0;
+		foreach( i, v in LENS) if( fabs( v - mm) < bd){ bd = fabs( v - mm); lens = i; }
+		eye0 = eyeAt( fd);
+		local lead = length( figs) ? figs[0].pos : foc;
+		foc = Vector3D( lead.x, lead.y + 0.9, lead.z);				//	(on the leader; the same direction and nearly the same size)
+		local bw = st.bw;
+		box = [Math.min( -1.0, eye0.x - 1.0), Math.max( bw.w * 0.5 + 1.0, eye0.x + 1.0), Math.min( -1.0, eye0.z - 1.0), Math.max( bw.d * 0.5 + 1.0, eye0.z + 1.0), eye0.y + 30.0];
+		fd = Math.min( fd, 11.0);
+		dshow = fd;
+		start = [Vector3D( foc), yaw, pit, fd, lens];
+		st.camfade = null;
+		st.camwork = cam;
+		r.env.worldpos = Vector3D( 0.0, 0.0, 0.0);						//	(no window cut into the houses in front)
+		::Rokugan.miniNow <- { game = "photo" };						//	(the map's own signs keep away)
+		if( !st["battle"]) st.mainevent = ev;							//	(no meetings, no fights, no steps)
+		dofTo();
+		applyCam( 0.0);
+		//	the interface
+		foreach( c in main.children) hide( c);
+		stackfn = function( n, e){ return true; };
+		::RPGMain.uistack.append( stackfn);
+		::gpui.enableGPUI( false);
+		buildUI( main);
+		printf( "[RT] photo mode: %S, %d figures, %d others, battle %S, from the pause %S\n", st["mapid"], length( figs), length( crowd), !!st["battle"], frompause);
+	}
+	function hide( o){ if( o && o["visible"]){ vis.append( [o, true]); o.setVisible( false); } }
+	//	every step on its own: whatever failed, the rest is still put back
+	function close(){
+		if( closing) return;
+		closing = true;
+		local self = this, step = function( f){ try{ f(); }catch( ex){ printexception( ex); } };
+		step( @(){ if( self.layer) self.layer.removeFromParent(); });
+		step( @(){ foreach( f in self.figs) if( f.twin){ self.st.scn.removeObject( f.twin); f.twin = null; } });
+		step( @(){ foreach( f in self.figs) if( f.orig) f.orig.setVisible( f.was); });
+		step( @(){ foreach( c in self.crowd) c[0].setVisible( true); });
+		step( @(){ foreach( v in self.vis) v[0].setVisible( v[1]); });
+		step( @(){ self.dofBack(); });
+		step( @(){ local r = self.st.view3d.renderer; r.rtreso = self.old.reso[0]; r.supersample = self.old.reso[1]; if( self.old.worldpos) r.env.worldpos = self.old.worldpos; });
+		step( @(){ if( self.st["camwork"] == self.cam){ self.st.camwork = self.old.camwork; self.st.camfade = self.old.camfade; } });
+		step( @(){ if( self.st["mainevent"] == self.ev) self.st.mainevent = null; });
+		step( @(){ ::Rokugan.miniNow <- self.old["mini"]; });
+		step( @(){ if( self.stackfn) ::RPGMain.uistack.removeValue( self.stackfn); });
+		step( @(){ if( "gpui" in self.old) ::gpui.enableGPUI( self.old.gpui); });
+		if( ::Rokugan["photo"] == this) ::Rokugan.photo <- null;
+		if( ::rpgstage == st && !st["paused"]){
+			step( @(){ self.st.updateCamerawork( 1); self.st.view3d.repaint(); });
+			if( frompause) step( @(){ ::RPGMain.setPaused( true); });
+		}
+		printf( "[RT] photo mode closed\n");
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	the travelers
+	function findFigures(){
+		local mem = ::rpgstat.members.filter( @( v) v), b = st["battle"], lead = st["player3d"], follow = [];
+		if( !b) try{ if( ::Rokugan.pfol.stage == st) follow = ::Rokugan.pfol.objs; }catch( ex){}
+		local k = 0;
+		foreach( i, p in mem){
+			local cp = ::conf.player[p.dataid], mdl = cp ? cp["mdlid"] : null, o = null;
+			if( !mdl) continue;
+			if( b){
+				o = b.getChara3D( p);
+				if( p.isDead() || !o) continue;							//	(the fallen are left as they are)
+			}else if( i == 0) o = lead;
+			else if( k < length( follow)) o = follow[k++];
+			local at = o ? o.pos : lead ? lead.pos : null;
+			if( !at) continue;
+			figs.append( { p = p, mdl = mdl, name = "" .. p.name, orig = o, was = o ? !!o.visible : false, twin = null, on = o ? !!o.visible : false,
+				pos0 = Vector3D( at), pos = Vector3D( at), dir0 = o ? o.dir : 0.0, dir = o ? o.dir : 0.0, base = 0.0, turn = 0.0, gaze = 0,
+				poses = null, pose = o ? 0 : 1, at = 0.0, play = false, layer = null, clip = null, weapon = true, moved = !o, frame = -1.0, ready = null });
+		}
+	}
+	function findCrowd(){
+		local list = [];
+		if( st["battle"]){ foreach( o in st.battle.chara3ds) if( st.battle.enemies.contains( o["rpgobj"])) list.append( o); }
+		else foreach( e in st.events){ local o = e["rp3d"]; if( o && ("nativeKey" in o) && o.nativeKey) list.append( o); }
+		foreach( o in list) if( o["visible"]) crowd.append( [o]);
+	}
+	//	everything that stands about, so that nobody is put into it (and the lens not into people)
+	function findThings(){
+		things = [];
+		local mine = figs.map( @( f) f.orig), self = this, add = { f = null };
+		add.f = function( o, deep){
+			if( !o || mine.contains( o) || !o["gbnd"]) return;
+			self.things.append( o);
+			if( !o["nativeKey"] && deep < 4 && o["children"]) foreach( c in o.children) add.f( c, deep + 1);
+		};
+		foreach( o in st.scn.objs) if( o["visible"]) add.f( o, 0);
+	}
+	function taken( v){
+		foreach( o in things){
+			local b = o.gbnd;
+			if( !o.visible || b.s < 0.12 || b.r > 3.0 || b.t > 3.0 || b.y + b.s < v.y + 0.25 || b.y - b.s > v.y + 1.7) continue;
+			if( Math.abs( b.x - v.x) < b.r + 0.32 && Math.abs( b.z - v.z) < b.t + 0.32) return true;
+		}
+		return false;
+	}
+	function crowdShow( b){ crowdOn = b; foreach( c in crowd) c[0].setVisible( b); }
+
+	function posesOf( f){
+		if( f.poses) return f.poses;
+		makeTwin( f);
+		local a = f.twin, map = a["animemap"] || {}, out = [];
+		if( f.orig) out.append( { key = "p_asis", clip = null, at = 0.0 });
+		foreach( q in POSES){
+			if( q[0] == "p_celeb"){
+				local c = a["celebration"];
+				if( c) foreach( name, v in c.variants) out.append( { key = "p_celeb", clip = "celeb", chain = v.chain, at = q[2] });
+				else if( a["nativeVictoryKind"] && "_native_victory" in map) out.append( { key = "p_celeb", clip = "victory", map = "_native_victory", at = 0.5 });
+				continue;
+			}
+			local ids = q[1];
+			if( !ids){														//	their own special move
+				ids = [];
+				foreach( id, v in map) if( id.startsWith( "hero_")) ids.append( id);
+				try{ if( f.p.dataid in ::Rokugan.COMP_VOID) ids.append( ::Rokugan.COMP_VOID[f.p.dataid].clip); }catch( ex){}
+			}
+			foreach( id in ids) if( id in map){ out.append( { key = q[0], clip = id, at = q[2] }); break; }
+		}
+		local n = 0, i = 0;
+		foreach( q in out) if( q.key == "p_celeb") n++;
+		foreach( q in out) if( q.key == "p_celeb") q.no <- n > 1 ? ++i : 0;
+		if( !length( out)) out.append( { key = "p_stand", clip = null, at = 0.0 });
+		f.poses = out;
+		if( !f.orig) f.pose = 0;
+		return out;
+	}
+	//	a double of the traveler (as the followers on the map are made)
+	function makeTwin( f){
+		if( f.twin) return f.twin;
+		local a = ::RPG3DObject.create3DObject( { mdlid = f.mdl, rt_wearer = f.p });
+		try{ wholeArms( a); }catch( ex){ printexception( ex); }
+		st.scn.addObject( a);
+		f.twin = a;
+		local map = a["animemap"];
+		if( map) foreach( bank in ["KABUKI_CLIPS", "SUMAI_CLIPS", "DANCE_CLIPS"]) if( bank in ::Rokugan)
+			foreach( id, c in ::Rokugan[bank]) if( !(id in map) && a["nativeBody"]) map[id] <- { st = c[0], en = c[1], spd = 30.0, loop = c[2], replay = true };
+		if( f.orig) a.scale( f.orig.scale);
+		a.setVisible( false);
+		return a;
+	}
+	function setPose( f, i, at = null){
+		local list = posesOf( f);
+		f.pose = clamp( i, 0, length( list) - 1);
+		f.at = at != null ? at : list[f.pose].at;
+		f.clip = null; f.layer = null;
+		if( f.twin["celebrationProps"]) f.twin.showCelebrationProps( [], 0.0);
+		showFigure( f);
+	}
+	function findPose( f, key, no = 0){
+		local list = posesOf( f), any = -1;
+		foreach( i, q in list) if( q.key == key){
+			if( !no || q["no"] == no) return i;
+			any = i;
+		}
+		return any;
+	}
+	//	true: the double stands in for the traveler
+	function doubled( f){ return f.moved || !f.orig || posesOf( f)[f.pose].clip != null; }
+	function showFigure( f){
+		local d = doubled( f);
+		if( f.orig) f.orig.setVisible( f.on && !d);
+		if( f.twin){
+			f.twin.setVisible( f.on && d);
+			if( f.twin["nativeWeapon"] && f.on && d) f.twin.nativeWeapon.setVisible( f.weapon);
+			if( d) f.clip = null;
+		}
+	}
+	//	the clip of the pose, held at its moment
+	function clipLen( a, id){ local m = a.animemap[id]; return Math.max( 1.0, (m.en - m.st) * 1000.0 / (m.spd || 30.0)); }
+	function holdPose( f, dt){
+		local a = f.twin, q = posesOf( f)[f.pose], id = q.clip, map = a["animemap"], t = f.at;
+		if( !map) return;
+		if( !id) id = st["battle"] ? "fight" : "stand";					//	(as it was, but moved)
+		stance( f, id == "fight");
+		if( id == "celeb"){												//	a chain of clips: find the one on at this moment
+			local total = 0.0, segs = [];
+			foreach( s in q.chain){ local ms = clipLen( a, "_native_victory_" .. s); segs.append( [s, ms]); total += ms; }
+			if( f.play && dt > 0.0){ f.at = t = t + dt / total; if( t > 1.0) f.at = t = t - int( t); }
+			local ms = t * total * 0.9999, k = 0;
+			while( k < length( segs) - 1 && ms >= segs[k][1]){ ms -= segs[k][1]; k++; }
+			playClip( f, "_native_victory_" .. segs[k][0], null, ms / segs[k][1]);
+			a.showCelebrationProps( a.celebration.segments[segs[k][0]].props, ms);
+			return;
+		}
+		local real = q["map"] || (id == "fight" && a["battleIdleClip"]) || id;
+		if( !(real in map)) return;
+		if( f.play && dt > 0.0){ f.at = t = t + dt / clipLen( a, real); if( t > 1.0) f.at = t = t - int( t); }
+		playClip( f, id, real, t);
+	}
+	//	the ready stance of a fight is lent to the double only while it stands ready
+	function stance( f, on){
+		local a = f.twin, id = a["battleIdleClip"];
+		if( !id || on == !!f.ready || !a["animemap"] || !(id in a.animemap)) return;
+		if( on){
+			f.ready = clone a.animemap[id];
+			a.startBattleStance();
+		}else{
+			a.inBattleStance = false; a.battleReadyMotion = null;
+			a.animemap[id] = f.ready;
+			f.ready = null;
+			if( a["fidgetProps"]) foreach( p in a.fidgetProps) p.setVisible( false);
+		}
+		f.clip = null;
+	}
+	function playClip( f, id, real, t){
+		local a = f.twin, m = a.animemap[real || id];
+		if( f.clip != id || !f.layer || a.animlayers.layers[0] != f.layer){
+			local top = a.animlayers.layers[0];
+			if( top) try{ top.locked = 0; }catch( ex){}
+			f.layer = a.anime2( { id = id });
+			f.clip = id; f.frame = -1.0;
+			if( !f.layer) return;
+			a.animlayers.layers[1] = null;								//	(no fading from the last pose)
+		}
+		//	(the layer keeps its own clock and overwrites frametime: it is given a clip of one moment instead)
+		local at = Math.lerp( float( m.st), float( m.en), clamp( t, 0.0, 0.999));
+		if( at != f.frame){ f.layer.setAnime( at, at + 0.001, 0.001, false); f.frame = at; }
+	}
+	function facing( f){
+		local e = cam.getEye( Vector3D()), d = f.dir0;
+		if( f.gaze == 1 && fabs( e.x - f.pos.x) + fabs( e.z - f.pos.z) > 0.05) d = aimdir( f.pos, e);
+		else if( f.gaze == 2) d = ahead;
+		else if( f.gaze == 3){
+			local c = centre();
+			d = fabs( c.x - f.pos.x) + fabs( c.z - f.pos.z) > 0.15 ? aimdir( f.pos, c) : ahead;
+		}
+		return d + f.turn;
+	}
+	function centre(){
+		local c = Vector3D( 0, 0, 0), n = 0;
+		foreach( f in figs) if( f.on){ c.add( f.pos); n++; }
+		return n ? c.scale( 1.0 / n) : Vector3D( foc);
+	}
+	function stepFigures( dt){
+		local list = [];
+		foreach( f in figs) if( f.twin && f.on && doubled( f)){
+			local a = f.twin;
+			a.pos( f.pos.x, f.pos.y, f.pos.z);
+			a.setDir( facing( f));
+			a.matdirty = true;
+			holdPose( f, dt);
+			list.append( a);
+		}
+		if( length( list) && !(living && !st["battle"])) st.scn.updateObjects( dt, list, false);
+	}
+	//	a held clip counts as at rest: say that the bodies and clothes moved, or the last pose stays on the skin
+	function wake( o){
+		o.animating = true;
+		if( o["children"]) foreach( c in o.children) wake( c);
+	}
+	function wakeFigures(){ foreach( f in figs) if( f.twin && f.on && doubled( f)) wake( f.twin); }
+	function touch( f){ if( !f.moved){ f.moved = true; makeTwin( f); showFigure( f); } }
+	function chosen(){ return sel ? [figs[sel - 1]] : figs; }
+
+	//	formations: seen from the camera, the leader in the middle or in front
+	function form( k){
+		formation = k;
+		if( !k){
+			foreach( f in figs){ f.pos( f.pos0); f.gaze = 0; f.turn = 0.0; f.moved = !f.orig; if( f.poses || !f.orig) showFigure( f); }
+			return;
+		}
+		local list = figs.filter( @( f) f.on), n = length( list);
+		if( !n) return;
+		local anchor = Vector3D( figs[0].pos0), e = cam.getEye( Vector3D()), slots = [];
+		ahead = aimdir( anchor, e);
+		if( k == 1) for( local i = 0; i < n; i++) slots.append( [(i % 2 ? 1 : -1) * ((i + 1) / 2) * 0.95 + (n % 2 ? 0.0 : -0.475), 0.0]);
+		if( k == 2) for( local i = 0; i < n; i++) slots.append( [(i % 2 ? 1 : -1) * ((i + 1) / 2) * 0.88, -0.62 * ((i + 1) / 2)]);
+		if( k == 3){
+			local front = n / 2 + n % 2, back = n - front;
+			for( local i = 0; i < front; i++) slots.append( [(i % 2 ? 1 : -1) * ((i + 1) / 2) * 1.05 + (front % 2 ? 0.0 : -0.525), 0.0]);
+			for( local i = 0; i < back; i++) slots.append( [(i % 2 ? 1 : -1) * ((i + 1) / 2) * 1.05 + (back % 2 ? 0.0 : -0.525) + (front % 2 == back % 2 ? 0.52 : 0.0), -1.05]);
+		}
+		if( k == 4){
+			local rad = Math.max( 1.1, n * 0.42);
+			for( local i = 0; i < n; i++){
+				local u = n < 2 ? 0.0 : (i % 2 ? 1 : -1) * ((i + 1) / 2) * (2.6 / (n - 1)) + (n % 2 ? 0.0 : -1.3 / (n - 1));
+				slots.append( [Math.sin( u) * rad, (1.0 - Math.cos( u)) * rad]);
+			}
+		}
+		//	all of it a step out from a wall, if there is one at their backs (its foot is not as straight as its blocks)
+		local best = 0.0, most = -1;
+		foreach( out in [0.0, 0.5, 1.0, 1.5, 2.0, 2.6, -0.6, -1.2]){
+			local good = 0;
+			foreach( q in slots){
+				local v = Vector3D( -q[0], 0.0, q[1] + out).rotate( ahead, 0, 0).add( anchor);
+				if( ground( v, anchor.y, 0.9) && !taken( v)) good++;
+			}
+			if( good > most){ most = good; best = out; }
+		}
+		if( best != 0.0){
+			local v = ground( Vector3D( 0.0, 0.0, best).rotate( ahead, 0, 0).add( anchor), anchor.y);
+			if( v) anchor = v;
+		}
+		foreach( i, f in list){
+			local p = null;
+			for( local s = 1.0; s > 0.1 && !p; s -= 0.2) foreach( out in [0.0, 0.7, -0.7, 1.4]){	//	something in the way: a step out, then closer in
+				if( p) continue;
+				local v = Vector3D( slots[i][0] * -s, 0.0, slots[i][1] * s + out).rotate( ahead, 0, 0).add( anchor);
+				p = ground( v, anchor.y);
+				if( p && taken( p)) p = null;
+				if( p) foreach( j, g in list) if( j < i && p && g.pos.hypot( p) < 0.5) p = null;
+			}
+			f.pos( p || anchor);
+			f.gaze = k == 4 ? 3 : 2; f.turn = 0.0;
+			touch( f);
+		}
+	}
+	function solid( x, y, z){
+		local bw = st.bw, bx = int( x * 2.0), by = int( y * 2.0), bz = int( z * 2.0);
+		if( x < 0.0 || z < 0.0 || y < 0.0 || bx >= bw.w || bz >= bw.d || by >= bw.h) return false;
+		return !!(bw.blockat( bx, by, bz) & 0xffff);
+	}
+	function floorAt( x, z, y, dy){
+		local ref = null;
+		foreach( f in figs) if( !ref && f.orig && f.orig["scn"]) ref = f.orig;
+		if( !ref) ref = st["player3d"];
+		return ref ? ::Rokugan.floorAt( ref, x, z, y, dy) : null;
+	}
+	function ground( v, y, clear = 0.3){
+		local gy = floorAt( v.x, v.z, y + 0.6, -2.4);
+		//	(a surface right where the search began is the side of something solid)
+		if( gy == null || gy > y + 0.56 || solid( v.x, gy + 0.6, v.z) || solid( v.x, gy + 1.2, v.z)) return null;
+		foreach( d in [[1, 0], [-1, 0], [0, 1], [0, -1]]) if( solid( v.x + d[0] * clear, gy + 0.6, v.z + d[1] * clear)) return null;
+		return Vector3D( v.x, gy, v.z);
+	}
+	function nudge( dx, dz){												//	seen from the camera: right, nearer
+		foreach( f in chosen()){
+			if( !f.on) continue;
+			local v = Vector3D( dx, 0.0, -dz).rotate( yaw, 0, 0).add( f.pos), p = ground( v, f.pos.y);
+			if( !p) continue;
+			if( !f.moved && f.gaze == 0) f.dir0 = f.orig ? f.orig.dir : f.dir0;
+			f.pos( p);
+			touch( f);
+		}
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	the camera
+	function eyeAt( d){ return Vector3D( 0, 0, -d).rotate( Vector3D( yaw, pit, 0.0)).add( foc); }
+	function floorY( x, z){
+		local bw = st.bw, bx = int( clamp( x * 2.0, 0.0, bw.w - 1.0)), bz = int( clamp( z * 2.0, 0.0, bw.d - 1.0)), y = 0.0;
+		try{ y = bw.getFloorY( bx, bz) * 0.5; }catch( ex){}
+		return y;
+	}
+	function free( e){
+		if( e.x < box[0] || e.x > box[1] || e.z < box[2] || e.z > box[3] || e.y > box[4]) return false;
+		if( e.y < floorY( e.x, e.z) + 0.25) return false;
+		if( !st["battle"] && e.y < foc.y + 6.0){							//	(the floor people walk on lies above its blocks)
+			local gy = floorAt( e.x, e.z, e.y + 0.5, -0.8);
+			if( gy != null && e.y < gy + 0.25) return false;
+		}
+		return !solid( e.x, e.y, e.z) && !solid( e.x, e.y - 0.22, e.z) && !behind( e);
+	}
+	//	the lens never goes into somebody's clothes: a pillar round everyone in the picture
+	function inBody( e){
+		foreach( f in figs) if( f.on && pillar( doubled( f) ? f.twin : f.orig, e)) return true;
+		foreach( o in things) if( o["nativeKey"] && o.visible && pillar( o, e)) return true;
+		return false;
+	}
+	function pillar( o, e){
+		if( !o) return false;
+		local b = o.gbnd, r = Math.max( 0.58, Math.min( b.r, b.t)), dx = e.x - o.pos.x, dz = e.z - o.pos.z;
+		return dx * dx + dz * dz < r * r && e.y > o.pos.y - 0.3 && e.y < Math.max( o.pos.y + 1.95, b.y + b.s) + 0.15;
+	}
+	function ray( a, b){ return !!st.b3world.rayTest( 1, a, b, -1, 0xa00, b3Result( 4)).len(); }		//	(objects and the map)
+	//	a roof, a wall or a tree right before the lens, or the lens inside it; or a floor between the lens and what it looks at
+	function behind( e){
+		if( !st["b3world"]) return false;
+		local on = Vector3D( foc).sub( e), len = on.length();
+		if( len < 1.0) return false;
+		on.scale( 0.7 / len).add( e);
+		if( ray( e, on) || ray( on, e)) return true;
+		return e.y < foc.y && ray( Vector3D( e.x, foc.y, e.z), Vector3D( e.x, e.y - 0.22, e.z));
+	}
+	//	nothing of what it looks at can be seen from there (a crate or a lantern in the way does no harm)
+	function covered( e){
+		if( !st["b3world"]) return false;
+		local side = Vector3D( 0.7, 0.0, 0.0).rotate( yaw, 0, 0);
+		foreach( q in [[0.0, 0.0], [0.0, 1.1], [1.0, 0.3], [-1.0, 0.3]]){
+			if( !ray( e, Vector3D( foc.x + side.x * q[0], foc.y + q[1], foc.z + side.z * q[0]))) return false;
+		}
+		return true;
+	}
+	function applyCam( dt){
+		local bw = st.bw;
+		while( yaw > Math.PI) yaw -= 2.0 * Math.PI;
+		while( yaw < -Math.PI) yaw += 2.0 * Math.PI;
+		pit = clamp( pit, -32.0 * Math.DTOR, 86.0 * Math.DTOR);
+		fd = clamp( fd, 0.9, 45.0);
+		foc.x = clamp( foc.x, 0.3, bw.w * 0.5 - 0.3); foc.z = clamp( foc.z, 0.3, bw.d * 0.5 - 0.3);
+		local fy = floorY( foc.x, foc.z), n = 0;
+		foc.y = clamp( foc.y, fy + 0.1, Math.max( fy + 14.0, start ? start[0].y + 10.0 : 0.0));
+		while( solid( foc.x, foc.y, foc.z) && n++ < 24) foc.y += 0.25;
+		local d = fd, low = 0.0;
+		if( st["battle"]){ low = 1000.0; foreach( f in figs) low = Math.min( low, f.pos0.y); }
+		local fits = function( e){ return !(st["battle"] && e.y < low + 0.2) && !inBody( e) && free( e); }.bindenv( this);
+		while( d > 0.8 && !(fits( eyeAt( d)) && !covered( eyeAt( d)))) d -= Math.max( 0.1, d * 0.03);	//	never under the ground, in a wall or off the map
+		if( d <= 0.8){ d = fd; while( d > 0.8 && !fits( eyeAt( d))) d -= Math.max( 0.1, d * 0.03); }	//	(aimed at something closed in: let it be)
+		if( d <= 0.8){ d = fd; while( d < fd + 6.0 && !fits( eyeAt( d))) d += 0.1; if( d >= fd + 6.0) d = 0.0; }
+		if( d > 0.0) good = [Vector3D( foc), yaw, pit, d];
+		else if( good){ foc( good[0]); yaw = good[1]; pit = good[2]; d = good[3]; }	//	(no room at all: it stays where it was)
+		else d = fd;
+		dshow = d < dshow || dt <= 0.0 ? d : dshow + (d - dshow) * Math.min( 1.0, dt * 0.010);
+		if( dshow != d && !fits( eyeAt( dshow))) dshow = d;				//	(gliding back out does not lead through walls or people)
+		cam.fovy = lensFov( LENS[lens]);
+		cam.to( foc); cam.hpb( yaw, pit, roll * Math.DTOR);
+		cam.zoom = cam.focaldistToZoom( dshow);
+	}
+	//	a different lens keeps the size of what is in focus, as a photographer walks back
+	function setLens( i){
+		i = clamp( i, 0, length( LENS) - 1);
+		local k = LENS[i] * 1.0 / LENS[lens];
+		lens = i;
+		fd = clamp( fd * k, 0.9, 45.0);
+	}
+	function aimAt( i){
+		aim = i;
+		if( !i) return;
+		local c = i == 1 ? centre() : figs[i - 2].pos;
+		foc( c.x, c.y + (i == 1 ? 0.95 : 1.15), c.z);
+		if( i > 1 && fd > 7.0) fd = 5.5 * LENS[lens] / 45.0;
+	}
+	function resetCam(){
+		foc( start[0]); yaw = start[1]; pit = start[2]; fd = start[3]; lens = start[4]; roll = 0.0; aim = 0;
+	}
+	function dofPass(){
+		local mp = st.view3d.renderer.mainpass, pp = mp ? mp["pbrpostpass"] : null;
+		return pp ? pp["dofblurpass"] : null;
+	}
+	function dofTo(){
+		local d = dofPass();
+		if( !d || !d["ps"]) return;
+		if( !old.dof) old.dof = [d, d.enabled, d.ps["blur"], d.ps["dofrange"]];
+		local on = blur > 0;
+		if( d.enabled != on){ d.enabled = on; st.view3d.renderer.mainpass.pbrpostpass.dirty = true; }
+		if( on){
+			d.ps.blur = 0.25 + blur * 0.11;
+			d.ps.dofrange = Math.max( 0.4, dshow * (2.6 / (blur + 1.0)));
+		}
+	}
+	function dofBack(){
+		if( !old["dof"]) return;
+		local d = old.dof[0];
+		d.ps.blur = old.dof[2]; d.ps.dofrange = old.dof[3];
+		if( d.enabled != old.dof[1]){ d.enabled = old.dof[1]; st.view3d.renderer.mainpass.pbrpostpass.dirty = true; }
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	drawing
+	function clanKey(){ return clan ? CLANLIST[clan - 1] : leaderClan(); }
+	function leaderClan(){
+		if( !length( figs)) return "ronin";
+		local w = figs[0].name.split( " ")[0];
+		return FAMILIES[w] || "ronin";
+	}
+	function setGrade( src, w, h){
+		local m = FX.grade, a = m.miscmat0, b = m.miscmat1, c = CLANS[clanKey()];
+		m.tex0 = src;
+		m.tex1 = border == 2 ? monOf( clanKey()) : null;
+		a[0] = style * 1.0; a[1] = strength * 0.1; a[2] = Math.pow( 2.0, bright * -0.12); a[3] = border * 1.0;
+		a[4] = 1.0 / w; a[5] = 1.0 / h; a[6] = h / 1080.0; a[7] = 720.0 / h;
+		foreach( i, col in c){
+			b[i * 4] = ((col >> 16) & 255) / 255.0; b[i * 4 + 1] = ((col >> 8) & 255) / 255.0; b[i * 4 + 2] = (col & 255) / 255.0; b[i * 4 + 3] = 1.0;
+		}
+		return m;
+	}
+	function draw3d( target, w, h){
+		local rt = skGetRenderTarget(), vp = (0, 0, 0, 0);
+		skGetViewport( vp);
+		skPushRenderStates();
+		skSetRenderTarget( target);
+		skSetViewport( 0, 0, w, h);
+		st.view3d.renderer.render( (0, 0, w, h));
+		skSetRenderTarget( rt);
+		skSetViewport( vp);
+		skPopRenderStates();
+	}
+	function renderLive( v){
+		if( err || closing) return;
+		local rt = null, vp = (0, 0, 0, 0);
+		try{
+			rt = skGetRenderTarget();
+			skGetViewport( vp);
+			local m = Matrix(), b = Rect2D();
+			skGetMatrix( 4, m);
+			b.set( 0.0, 0.0, v.bnd.w, v.bnd.h); b.transform( m);
+			local x = (b.x + 1.0) * 0.5 * vp[2] + vp[0], w = b.w * 0.5 * vp[2], h = b.h * 0.5 * vp[3], y = (b.y + 1.0) * 0.5 * vp[3] + (rt ? 0 : vp[1]);
+			if( !rt) y = vp[3] - (h + y);
+			x = Math.round( x); y = Math.round( y); w = Math.round( w); h = Math.round( h);
+			if( w < 8 || h < 8) return;
+			if( !tex || tex.width != w || tex.height != h){ tex = Texture(); tex.create( w, h, SK_RGBA8, 2, 0); }
+			draw3d( tex, w, h);
+			skPushRenderStates();
+			quad( setGrade( tex, w, h), x, y, w, h);
+			skSetViewport( vp);
+			skPopRenderStates();
+		}catch( ex){
+			printexception( ex);
+			err = "render";												//	(frame() leaves photo mode)
+			skSetRenderTarget( rt);
+			skSetViewport( vp);
+		}
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	taking the picture
+	function shoot(){
+		if( saving || closing) return;
+		saving = true;
+		flash.setColor( 0xffffffff); flash.setVisible( true);
+		sfx( "SE_PHOTO" in ::conf._resource["snd"] ? "SE_PHOTO" : "SE004");
+		say( L( "saving"), 60000.0);
+		local self = this;
+		newthread().start( function(){
+			local name = null;
+			try{ name = self.develop(); }catch( ex){ printexception( ex); }
+			self.saving = false;
+			self.lastFile = name;
+			if( self.closing) return;
+			if( name) self.say( L( "saved") % name, 6000.0);
+			else self.say( L( "failed"), 6000.0);
+		});
+	}
+	function photoSize(){
+		local a = tex.width * 1.0 / tex.height, q = 2;
+		try{ q = ::renderhint.maxreso >= 1080 ? 2 : 1; }catch( ex){}
+		local h = q == 2 ? 2160 : 1440, w = int( h * a * 0.5 + 0.5) * 2;
+		if( w > 7680){ w = 7680; h = int( w / a * 0.5) * 2; }
+		return [w, h];
+	}
+	function develop(){
+		local size = photoSize(), out = null, r = st.view3d.renderer, t0 = skGetTime();
+		for( local n = 0; n < 3 && !out; n++){							//	a card with little memory: a smaller picture
+			if( n) size = n == 1 ? [int( size[0] * 0.667) & ~1, int( size[1] * 0.667) & ~1] : [tex.width, tex.height];
+			try{ out = print3( size[0], size[1]); }catch( ex){ printexception( ex); out = null; }
+		}
+		if( !out) return null;
+		local w = size[0], h = size[1], pb = PixelBuffer(), n = 0;
+		while( !pb.readPixels( out, 0, 0, w, h)){
+			if( ++n > 240) throw "photo: the picture could not be read back";
+			suspend();
+		}
+		while( !pb.isDone()) suspend();
+		local px = pb.getData(), raw = ByteBuffer(w * h * 4 + h);
+		px.pos = 0;
+		for( local y = 0; y < h; y++){									//	each row: the filter's number, then its bytes
+			raw.putb( 1);
+			raw.putBuffer( px, w * 4);
+			if( (y & 511) == 511) suspend();
+		}
+		raw.pos = 0;
+		local z = ByteBuffer(), job = compressZAsync( raw, z, 6);
+		while( job.tryget() == undefined) suspend();
+		z.pos = 0;
+		local png = ByteBuffer();
+		png.endian = 1;
+		foreach( b in [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) png.putb( b);
+		local head = ByteBuffer(); head.endian = 1;
+		head.puti( w); head.puti( h);
+		foreach( b in [8, 6, 0, 0, 0]) head.putb( b);
+		chunk( png, "IHDR", head); chunk( png, "IDAT", z); chunk( png, "IEND", ByteBuffer());
+		png.pos = 0;
+		//	Photos/2026-12-24_001.png
+		local dir = FileRef( ::savedir, "Photos"), now = Date(), day = "%04d-%02d-%02d" % [now.tm_year + 1900, now.tm_mon + 1, now.tm_mday], k = 1;
+		if( !dir.exists()) dir.mkdirs();
+		dir.refresh();
+		foreach( f in dir.getList( day .. "_*.png")){
+			local v = 0;
+			try{ v = int( f.name.slice( length( day) + 1, length( f.name) - 4)); }catch( ex){}
+			if( v >= k) k = v + 1;
+		}
+		local name = day .. "_" .. ("%03d" % [k]) .. ".png", f = FileRef( dir, name);
+		f.save( png);
+		printf( "[RT] photo %S %dx%d %d bytes, %d ms\n", f.nativepath, w, h, png.size, skGetTime( t0));
+		return "Photos/" .. name .. "   (" .. dir.nativepath.split( "\\").join( "/") .. ")";
+	}
+	function chunk( png, id, data){
+		local c = ByteBuffer();
+		data.pos = 0;
+		c.putText( id);
+		if( data.size) c.putBuffer( data);
+		c.pos = 0;
+		png.puti( data.size);
+		png.putBuffer( c);
+		c.pos = 0;
+		png.puti( c.crc32( 0));
+	}
+	//	the picture at w x h: the world, its style and frame, the lettering; then PNG's row filter
+	function print3( w, h){
+		local scene = Texture(), pic = Texture(), out = Texture(), r = st.view3d.renderer, bad = null;
+		foreach( t in [scene, pic, out]) if( !t.create( w, h, SK_RGBA8, 2, 0)) throw "photo: no memory for " .. w .. "x" .. h;
+		if( !skBeginRender()) throw "photo: busy";
+		local rt = skGetRenderTarget(), vp = (0, 0, 0, 0);
+		skGetViewport( vp);
+		skPushRenderStates();
+		try{
+			r.rtreso = h; r.supersample = 1.0;
+			draw3d( scene, w, h);
+			skSetRenderTarget( pic);
+			quad( setGrade( scene, w, h), 0, 0, w, h);
+			if( capt.visible){
+				skPushMatrix( 0, 1, 2);
+				skSetMatrix( SK_VIEW, layer.getInvMatrix());
+				skSetMatrix( SK_PROJECTION, Matrix.fromOrtho( 0, layer.bnd.w, layer.bnd.h, 0, -2000, 2000));
+				capt.renderAll();
+				skPopMatrix( 2, 1, 0);
+			}
+			skSetRenderTarget( out);
+			local m = FX.sub;
+			m.tex0 = pic; m.miscmat0[4] = 1.0 / w; m.miscmat0[5] = 1.0 / h;
+			quad( m, 0, 0, w, h);
+		}catch( ex){ printexception( ex); bad = ex; }
+		skSetRenderTarget( rt);
+		skSetViewport( vp);
+		skPopRenderStates();
+		skEndRender();
+		r.rtreso = old.reso[0]; r.supersample = old.reso[1];
+		if( bad) throw "photo: not drawn";
+		return out;
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	the panel
+	function img( par, art, x, y, w, h, col = 0xffffffff){
+		local v = ::SKImageView( art ? ::Rokugan.miniArt( art) : ::Rokugan.miniSpriteWhite());
+		v.enabled = false; v.setRect( x, y, w, h); v.setColor( col);
+		par.addChild( v);
+		return v;
+	}
+	function text( par, x, y, w, h, size, col, align = 0){
+		local v = SKLabelView( "", FontAttribute( Fonts.get( "ui"), size, col, SK_FONT_BOLD));
+		v.enabled = false; v.setRect( x, y, w, h);
+		v.textbox.align = align;
+		par.addChild( v);
+		return v;
+	}
+	function group( par){
+		local g = SKGroupView();
+		g.enabled = false; g.setRect( 0, 0, W, H);
+		par.addChild( g);
+		return g;
+	}
+	function buildUI( main){
+		W = main.bnd.w; H = main.bnd.h;
+		layer = SKGroupView();
+		layer.setRect( 0, 0, W, H);
+		main.addChild( layer);
+		view = ::RTPhotoView( this);
+		view.enabled = false; view.setRect( 0, 0, W, H);
+		layer.addChild( view);
+		capt = group( layer);
+		gridv = group( layer);
+		foreach( k in [1, 2]){
+			img( gridv, null, W * k / 3.0 - 0.75, 0, 1.5, H, 0xffffff70);
+			img( gridv, null, 0, H * k / 3.0 - 0.75, W, 1.5, 0xffffff70);
+		}
+		gridv.setVisible( false);
+		ui = group( layer);
+		//	page tabs and rows
+		local x = 22.0, y = 22.0, w = 388.0;
+		panel = [x, y, w, 104.0 + COLS * 33.0];
+		img( ui, null, x, y, w, panel[3], INK);
+		img( ui, null, x, y, w, 2, GOLD); img( ui, null, x, y + panel[3] - 2, w, 2, GOLD);
+		img( ui, null, x, y, 2, panel[3], GOLD); img( ui, null, x + w - 2, y, 2, panel[3], GOLD);
+		text( ui, x + 16, y + 10, w - 32, 30, 21, 0xf1ddaaff).setText( L( "title"));
+		tabs = [];
+		foreach( i, k in ["camera", "figures", "look", "frame"]){
+			local tx = x + 8 + i * (w - 16) / 4.0, tw = (w - 16) / 4.0;
+			local bg = img( ui, null, tx + 2, y + 44, tw - 4, 32, 0x24345cff), lb = text( ui, tx, y + 50, tw, 24, 16, PALE, 1);
+			lb.setText( L( k));
+			tabs.append( [bg, lb, tx, tw]);
+		}
+		rows = [];
+		for( local i = 0; i < COLS; i++){
+			local ry = y + 88 + i * 33.0;
+			rows.append( { y = ry, bg = img( ui, null, x + 8, ry, w - 16, 31, 0x3a5490ff), name = text( ui, x + 18, ry + 5, 180, 26, 16, PALE),
+				val = text( ui, x + 196, ry + 5, 152, 26, 16, 0xffffffff, 1), lt = text( ui, x + 176, ry + 5, 22, 26, 16, GOLD, 1), gt = text( ui, x + 348, ry + 5, 22, 26, 16, GOLD, 1),
+				bar = img( ui, null, x + 200, ry + 26, 0, 3, GOLD), last = "", lastn = "" });
+			rows[i].lt.setText( "<"); rows[i].gt.setText( ">");
+		}
+		img( ui, null, 0, H - 40, W, 40, 0x0e1730c8);
+		hint = text( ui, 8, H - 32, W - 16, 28, 14, PALE, 1);
+		msg = text( layer, 60, 22, W - 90, 60, 18, 0xffffffff, 2);
+		msg.setVisible( false);
+		flash = img( layer, null, 0, 0, W, H, 0xffffffff);
+		flash.setVisible( false);
+		buildPages();
+		refresh();
+		layer.enabled = true;
+		layer.addEventListener( MOUSE_EVENT, onMouse, this);
+	}
+	function onMouse( e){
+		if( e.id == MOUSE_WHEEL_MOVED) wheel += e.count > 0 ? 1 : -1;
+	}
+	function say( s, ms){
+		msg.setText( s); msg.setVisible( true); msgt = ms;
+	}
+	//	a row: name, text(), change( direction) and, for a slider, part() from 0 to 1
+	function buildPages(){
+		local self = this, yn = @( b) L( b ? "yes" : "no"), wrap = @( i, d, n) (i + d + n) % n;
+		local shootrow = { name = "shoot", act = @() self.shoot() }, leaverow = { name = "leave", act = @() self.close() };
+		local camera = [
+			{ name = "dist", text = @() "%.1f m" % [self.fd], change = function( d){ self.fd = clamp( self.fd * (1.0 - d * 0.05), 0.9, 45.0); }, slide = true, part = @() 1.0 - (self.fd - 0.9) / 44.1 },
+			{ name = "lens", text = @() "%d mm" % [LENS[self.lens]], change = @( d) self.setLens( self.lens + d) },
+			{ name = "roll", text = @() "%d°" % [int( Math.round( self.roll))], change = function( d){ self.roll = clamp( self.roll + d, -45.0, 45.0); }, slide = true, part = @() (self.roll + 45.0) / 90.0 },
+			{ name = "blur", text = @() self.blur ? "" .. self.blur : L( "off"), change = function( d){ self.blur = clamp( self.blur + d, 0, 10); }, part = @() self.blur / 10.0 },
+			{ name = "aim", text = @() !self.aim ? L( "free") : self.aim == 1 ? L( "party") : self.figs[self.aim - 2].name, change = @( d) self.aimAt( wrap( self.aim, d, length( self.figs) + 2)) },
+			{ name = "grid", text = @() L( self.grid ? "on" : "off"), change = function( d){ self.grid = !self.grid; } } ];
+		if( !st["battle"]) camera.append( { name = "world", text = @() L( self.living ? "living" : "still"), change = function( d){ self.living = !self.living; } });
+		camera.append( { name = "reset", act = @() self.resetCam() });
+		local each = function( fn){ foreach( f in self.chosen()) if( f.on) fn( f); };
+		local one = @() self.sel ? self.figs[self.sel - 1] : self.figs.find( @( f) f.on) || self.figs[0];
+		local people = [
+			{ name = "who", text = @() self.sel ? self.figs[self.sel - 1].name : L( "everyone"), change = function( d){ self.sel = wrap( self.sel, d, length( self.figs) + 1); } },
+			{ name = "inpic", text = @() yn( self.sel ? one().on : !!self.figs.find( @( f) f.on)), change = function( d){
+				local b = self.sel ? !one().on : !self.figs.find( @( f) f.on);
+				foreach( f in self.chosen()){ f.on = b; if( b && !f.orig) self.posesOf( f); self.showFigure( f); }
+				if( b && self.formation) self.form( self.formation);
+			} },
+			{ name = "place", text = @() L( ["asis", "line", "wedge", "rows", "arc"][self.formation]), change = @( d) self.form( wrap( self.formation, d, 5)) },
+			{ name = "gaze", text = @() L( ["asis", "gcam", "gahead", "geach"][one().gaze]), change = function( d){
+				local g = wrap( one().gaze, d, 4);
+				if( !self.formation) self.ahead = self.figs[0].dir0;
+				each( function( f){ f.gaze = g; f.turn = 0.0; self.touch( f); });
+			} },
+			{ name = "pose", text = @() self.poseText( one()), change = @( d) self.changePose( d) },
+			{ name = "moment", text = @() "%d %%" % [int( one().at * 100.0 + 0.5)], change = function( d){ each( function( f){ f.play = false; f.at = clamp( f.at + d * 0.02, 0.0, 1.0); }); }, slide = true, part = @() one().at },
+			{ name = "motion", text = @() L( one().play ? "plays" : "held"), change = function( d){ local b = !one().play; each( function( f){ f.play = b; }); } },
+			{ name = "turn", text = @() "%d°" % [int( Math.round( one().turn / Math.DTOR))], change = function( d){ each( function( f){ f.turn += d * 5.0 * Math.DTOR; if( f.turn > Math.PI) f.turn -= 2.0 * Math.PI; if( f.turn < -Math.PI) f.turn += 2.0 * Math.PI; self.touch( f); }); }, slide = true },
+			{ name = "side", text = @() "", change = @( d) self.nudge( d * 0.08, 0.0), slide = true },
+			{ name = "depth", text = @() "", change = @( d) self.nudge( 0.0, d * 0.08), slide = true },
+			{ name = "weapon", text = @() L( one().weapon ? "shown" : "hidden"), change = function( d){ local b = !one().weapon; each( function( f){ f.weapon = b; self.touch( f); self.showFigure( f); }); } } ];
+		local looks = [
+			{ name = "filter", text = @() L( "f" .. self.style), change = function( d){ self.style = wrap( self.style, d, 7); self.letters(); } },
+			{ name = "strength", text = @() "%d %%" % [self.strength * 10], change = function( d){ self.strength = clamp( self.strength + d, 1, 10); self.letters(); }, part = @() self.strength / 10.0 },
+			{ name = "bright", text = @() (self.bright > 0 ? "+" : "") .. self.bright, change = function( d){ self.bright = clamp( self.bright + d, -5, 8); }, part = @() (self.bright + 5) / 13.0 } ];
+		if( length( crowd)) looks.append( { name = st["battle"] ? "foes" : "others", text = @() L( self.crowdOn ? "shown" : "hidden"), change = @( d) self.crowdShow( !self.crowdOn) });
+		local frames = [
+			{ name = "border", text = @() L( "b" .. self.border), change = function( d){ self.border = wrap( self.border, d, 3); self.letters(); } },
+			{ name = "colours", text = @() self.clan ? ::lang( CLANNAME[CLANLIST[self.clan - 1]]) : L( "clan_own"), change = function( d){ self.clan = wrap( self.clan, d, length( CLANLIST) + 1); self.letters(); } },
+			{ name = "caption", text = @() self.caption ? self.captionText() : L( "b0"), change = function( d){ self.caption = wrap( self.caption, d, 8); self.letters(); } },
+			{ name = "where", text = @() yn( self.where), change = function( d){ self.where = !self.where; self.letters(); } } ];
+		pages = [camera, length( figs) ? people : [], looks, frames];
+		foreach( i, p in pages) if( i != 1){ p.append( shootrow); p.append( leaverow); }
+	}
+	function poseText( f){
+		if( !f.poses) return L( "p_asis");
+		local q = f.poses[f.pose];
+		return L( q.key) .. (q["no"] ? " " .. q.no : "");
+	}
+	function changePose( d){
+		local list = chosen().filter( @( f) f.on);
+		if( !length( list)) return;
+		local f0 = list[0], all = posesOf( f0), i = (f0.pose + d + length( all)) % length( all), q = all[i];
+		setPose( f0, i);
+		foreach( f in list) if( f != f0){								//	the others take the same pose, if they have it
+			local k = findPose( f, q.key, q["no"] || 0);
+			if( k >= 0) setPose( f, k);
+		}
+	}
+	function captionText(){
+		if( !caption) return "";
+		if( caption <= 5) return L( "c" .. caption);
+		if( caption == 6) return length( figs) ? figs[0].name : "";
+		return figs.filter( @( f) f.on).map( @( f) f.name).join( ", ");
+	}
+	function placeName(){
+		local n = st.map ? st.map["name"] : null;
+		return n ? "" .. (typeof( n) == "table" ? ::lang( n) : n) : "";
+	}
+	//	the title and the place in the picture's lower left corner, clear of the frame
+	function letters(){
+		foreach( c in clone capt.children) c.removeFromParent();
+		local a = captionText(), b = where ? placeName() : "";
+		if( a == "" && b == "") return;
+		local x = border == 1 ? 66.0 : border == 2 ? 84.0 : 40.0, y = H - (border == 1 ? 96.0 : border == 2 ? 52.0 : 34.0);
+		local ink = style == 4 && strength > 4;							//	(on the paper of the ink painting: dark letters)
+		local put = function( s, size, col, top){
+			if( ink) col = 0x2a2024ff;
+			foreach( o in [[2.0, 2.4, ink ? 0xfff8e460 : 0x0a0f20c8], [0.0, 0.0, col]]) text( capt, x + o[0], top + o[1], W - 2 * x, size * 1.5, size, o[2]).setText( s);
+		}.bindenv( this);
+		if( b != ""){ put( b, a != "" ? 20 : 26, 0xf6f0dcff, y - (a != "" ? 28.0 : 36.0)); y -= a != "" ? 32.0 : 0.0; }
+		if( a != ""){
+			put( a, length( a) > 40 ? 24 : 34, 0xffe3a0ff, y - (length( a) > 40 ? 34.0 : 46.0));
+		}
+	}
+	function refresh(){
+		local list = pages[page];
+		foreach( i, t in tabs){ t[0].setColor( i == page ? 0xd9b45cff : 0x24345cff); t[1].setColor( i == page ? 0x1b1626ff : PALE); }
+		if( row >= length( list)) row = Math.max( 0, length( list) - 1);
+		foreach( i, r in rows){
+			local d = i < length( list) ? list[i] : null, on = i == row && d, act = d && ("act" in d);
+			r.bg.setVisible( !!d); if( d) r.bg.setColor( on ? 0x4766acff : 0x1a2747ff);
+			local n = d ? L( d.name) : "", v = d && !act ? d.text() : "";
+			if( n != r.lastn){ r.name.setText( n); r.lastn = n; }
+			if( v != r.last){ r.val.setText( v); r.last = v; }
+			r.name.setColor( act ? WARM : on ? 0xffffffff : PALE);
+			r.lt.setVisible( !!d && !act); r.gt.setVisible( !!d && !act);
+			local p = d && ("part" in d) ? clamp( d.part(), 0.0, 1.0) : 0.0;
+			r.bar.setVisible( p > 0.0);
+			if( p > 0.0) r.bar.setRect( panel[0] + 200, r.y + 26, 144.0 * p, 3);
+		}
+		gridv.setVisible( grid && !saving);
+	}
+	function drawHint(){
+		local pad = haspad, ic = @( b) ::buttonicon( b), s = "", add = null;
+		local list = pad ? [["L", "h_move"], ["R", "h_turn"], [ic( -3), "h_zoom"], ["L3 / R3", "h_high"], [ic( -1), "h_menu"], [ic( -2), "h_page"], [ic( BTN_A), "h_shoot"], [ic( BTN_Y), "h_hide"], [ic( BTN_B), "h_leave"]]
+			: [[cap( [VK_W, VK_A, VK_S, VK_D]), "h_move"], [L( "k_mouse"), "h_turn"], [L( "k_wheel"), "h_zoom"], [cap( [VK_Q, VK_E]), "h_high"], [cap( [VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN]), "h_menu"],
+				[cap( [VK_1]) .. "-" .. cap( [VK_4]), "h_page"], [cap( [VK_ENTER]), "h_shoot"], [cap( [VK_TAB]), "h_hide"], [cap( [VK_P]), "h_leave"]];
+		foreach( q in list) s = s .. (s == "" ? "" : "     ") .. q[0] .. " " .. L( q[1]);
+		hint.setText( s);
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	input
+	function gp(){
+		local dev = null;
+		try{ dev = ::gpui.getGPUIDevice(); }catch( ex){}
+		return dev ? dev["gp"] : null;
+	}
+	function down( k){
+		foreach( vk in KEYS[k]) if( skIsKeyPressed( vk)) return true;
+		local bot = "botkeys" in ::Rokugan ? ::Rokugan.botkeys : null;
+		if( bot && ((k in bot) && k != "leave" || ("photo_" .. k) in bot || (k in BOTS && BOTS[k] in bot))) return true;
+		return false;
+	}
+	function readKeys( dt){
+		local g = gp(), mask = g ? g["buttonmask"] || 0 : 0;
+		if( haspad != !!g){ haspad = !!g; drawHint(); }
+		foreach( k, v in KEYS) keys[k] <- down( k) || (k in PADS && !!(mask & (1 << PADS[k])));
+		foreach( k in EDGES){ hit[k] = keys[k] && !prev[k]; prev[k] = keys[k]; }
+		//	a held arrow repeats
+		local h = null;
+		foreach( k in ["up", "down", "left", "right"]) if( keys[k]) h = k;
+		if( h != rep.k){ rep.k = h; rep.t = 380.0; }
+		else if( h){ rep.t -= dt; if( rep.t <= 0.0){ hit[h] = true; rep.t = 60.0; } }
+		return g;
+	}
+	function changeRow( d){
+		local list = pages[page], r = row < length( list) ? list[row] : null;
+		if( !r) return;
+		if( "act" in r){ return; }
+		r.change( d);
+		if( !r["slide"]) sfx( "SE001");
+	}
+	function control( dt){
+		local g = readKeys( dt), k = dt * 0.001 * (keys.slow ? 0.25 : 1.0), menu = !hidden;
+		if( hit.leave){ close(); return; }
+		if( hit.hide){ hidden = !hidden; ui.setVisible( !hidden); }
+		for( local i = 0; i < 4; i++) if( hit["p" .. (i + 1)]){ page = i; row = 0; }
+		if( hit.pgup){ page = (page + 3) % 4; row = 0; }
+		if( hit.pgdn){ page = (page + 1) % 4; row = 0; }
+		if( hit.reset) resetCam();
+		if( menu){
+			local n = length( pages[page]);
+			if( n && hit.up){ row = (row + n - 1) % n; sfx( "SE001"); }
+			if( n && hit.down){ row = (row + 1) % n; sfx( "SE001"); }
+			if( hit.left) changeRow( -1);
+			if( hit.right) changeRow( 1);
+		}
+		if( hit.shoot){
+			local list = pages[page], r = menu && row < length( list) ? list[row] : null;
+			if( r && ("act" in r) && r.name != "shoot"){ r.act(); if( closing) return; }
+			else shoot();
+		}
+		//	the camera: keys, then sticks, then the mouse
+		local on = @( a) keys[a] ? 1.0 : 0.0;
+		local mx = on( "east") - on( "west"), mz = on( "north") - on( "south"), my = on( "rise") - on( "sink");
+		local ox = on( "oright") - on( "oleft"), oy = on( "oup") - on( "odown"), zo = on( "near") - on( "far");
+		if( !menu){ ox += on( "right") - on( "left"); oy += on( "up") - on( "down"); }
+		if( g){
+			local ax = function( id){ local v = g["axis" .. id] || 0.0; return fabs( v) < 0.16 ? 0.0 : v * fabs( v); };
+			mx += ax( 0); mz += ax( 1); ox += ax( 2); oy += ax( 3); zo += ax( 5) - ax( 4);
+		}
+		local sp = k * (1.2 + fd * 0.45);
+		pan( mx * sp, my * sp * 0.7, mz * sp);
+		yaw -= ox * k * 1.5; pit += oy * k * 1.1;
+		if( zo != 0.0) fd *= Math.pow( 0.35, zo * k);
+		mouseStep();
+		if( wheel){ fd *= Math.pow( 0.9, wheel); wheel = 0; }
+	}
+	function pan( x, y, z){
+		if( x == 0.0 && y == 0.0 && z == 0.0) return;
+		foc.add( Vector3D( x, 0.0, z).rotate( yaw, 0, 0));
+		foc.y += y;
+		aim = 0;
+	}
+	function mouseStep(){
+		local m = null;
+		try{ m = ::rootview.mouses[0]; }catch( ex){}
+		if( !m) return;
+		local k = W / (::rootview.bnd.w * ::rootview.scale.x), x = m.mousex * k, y = m.mousey * k, b = (m.modifiers & BUTTON1_MASK) ? 1 : (m.modifiers & BUTTON2_MASK) ? 2 : 0;
+		if( !mouse) mouse = { x = x, y = y, b = b, drag = 0 };			//	(a button still down from opening it does nothing)
+		local dx = x - mouse.x, dy = y - mouse.y, press = b && !mouse.b;
+		if( !b) mouse.drag = 0;
+		if( press){
+			mouse.drag = b;
+			if( !hidden && x >= panel[0] && x < panel[0] + panel[2] && y >= panel[1] && y < panel[1] + panel[3]){ mouse.drag = 0; clickPanel( x, y); }
+		}else if( mouse.drag == 1){ yaw -= dx * 0.0055; pit += dy * 0.0045; }
+		else if( mouse.drag == 2){ local s = fd * 2.0 * Math.tan( cam.fovy * 0.5 * Math.DTOR) / H; pan( -dx * s, dy * s, 0.0); }
+		mouse.x = x; mouse.y = y; mouse.b = b;
+	}
+	function clickPanel( x, y){
+		if( y >= panel[1] + 44 && y < panel[1] + 78){
+			foreach( i, t in tabs) if( x >= t[2] && x < t[2] + t[3]){ page = i; row = 0; sfx( "SE001"); }
+			return;
+		}
+		foreach( i, r in rows) if( y >= r.y && y < r.y + 33.0 && i < length( pages[page])){
+			row = i;
+			local d = pages[page][i];
+			if( "act" in d) d.act();
+			else if( x > panel[0] + 172) changeRow( x < panel[0] + 272 ? -1 : 1);
+		}
+	}
+
+	///////////////////////////////////////////////////////////////////////////
+	//	one picture of the game while photo mode is open (instead of RPGStage.updateStageBody)
+	function frame( dt, body){
+		if( err) throw "photo mode: " .. err;
+		if( ::RPGMain["locklayer"]){ close(); return; }
+		control( dt);
+		if( closing) return;
+		applyCam( dt);
+		dofTo();
+		stepFigures( dt);
+		if( living && !st["battle"]){
+			if( st.mainevent != ev){ close(); return; }						//	(the story wants the stage)
+			body( dt);
+		}else{
+			st.updateCamerawork( dt);
+			if( st["bw3d"]) st.bw3d.checkUpdateInCameraMesh( st.cam);
+		}
+		if( closing) return;
+		wakeFigures();
+		if( flash.visible){
+			fade += dt;
+			local a = int( 255.0 * Math.max( 0.0, 1.0 - fade / 320.0));
+			if( a <= 0){ flash.setVisible( false); fade = 0.0; } else flash.setColor( 0xffffff00 | a);
+		}
+		if( msgt > 0.0){ msgt -= dt; if( msgt <= 0.0) msg.setVisible( false); }
+		if( !hidden) refresh(); else gridv.setVisible( false);
+		view.repaint();
+	}
+	fade = 0.0;
+}
+::RTPhoto <- RTPhoto;
+
+///////////////////////////////////////////////////////////////////////////////
+//	when it may open, and the ways in
+::Rokugan.photo <- null;
+::Rokugan.photoCan <- function( paused){
+	local st = ::rpgstage;
+	if( this["photo"] || !st || !st["scn"] || !st["view3d"] || !st["bw"] || !st["camwork"] || !st["map"] || st["paused"]) return false;
+	if( !::rpgstat || this["miniNow"] || ::RPGMain["locklayer"]) return false;
+	if( st["battle"]) return paused;									//	(a fight: only while it is paused)
+	if( !st["player3d"] || st["mainevent"] || st["ctrlock"] || length( ::RPGMain.uistack)) return false;	//	(nor over the menu)
+	return !!st.stat.statmap["menuopenable"];							//	(where the menu is shut, so is the camera: stages of the story)
+};
+::Rokugan.photoOpen <- function( paused){
+	if( !this.photoCan( paused)) return false;
+	if( paused) ::RPGMain.setPaused( false);
+	local s = null;
+	try{
+		s = ::RTPhoto( paused);
+		this.photo <- s;
+		s.open();
+		return true;
+	}catch( ex){
+		printexception( ex);
+		if( s) s.close();
+	}
+	return false;
+};
+local HELD = { p = true, sticks = true };
+::Rokugan.photoKey <- function(){										//	P, or both sticks pressed: once a press
+	local p = skIsKeyPressed( VK_P) || ("botkeys" in this && "photo" in this.botkeys), g = null, m = 0;
+	try{ g = ::gpui.getGPUIDevice()["gp"]; m = g ? g["buttonmask"] || 0 : 0; }catch( ex){}
+	local s = !!(m & (1 << BTN_LS)) && !!(m & (1 << BTN_RS));
+	local now = (p && !HELD.p) || (s && !HELD.sticks);
+	HELD.p = p; HELD.sticks = s;
+	return now;
+};
+::RPGStage._rt_photo_stage <- ::RPGStage.updateStage;
+::RPGStage.updateStage <- function( dt){
+	local ph = ::Rokugan["photo"];
+	if( ph){
+		if( ph.st == this) try{ ph.frame( dt, this.updateStageBody.bindenv( this)); return; }
+		catch( ex){ printexception( ex); ph.close(); return; }
+		ph.close();
+	}
+	if( ::Rokugan.photoKey() && !this["battle"] && ::Rokugan.photoCan( false)){ ::Rokugan.photoOpen( false); return; }
+	return this._rt_photo_stage( dt);
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	The pause screen: a button over "Return to Title", for the mouse, P and pad Y
+local PAUSE = { bg = null, label = null, box = null, w = 1280.0, down = true, y = true };
+local pauseButton = function( s){
+	PAUSE.bg = PAUSE.label = null;
+	::Rokugan.photoKey();												//	(a key already held does not count)
+	PAUSE.down = PAUSE.y = true;
+	if( !::Rokugan.photoCan( true)) return;
+	local by = s.view.findChild( "btn_gotitle");
+	if( !by || !by.parent) return;
+	local g = SKGroupView(), bg = SKImageView( ::Rokugan.miniSpriteWhite()), g0 = ::gpui.getGPUIDevice()["gp"];
+	local w = by.bnd.w, h = by.bnd.h, x = by.pos.x + by.bnd.x, y = by.pos.y + by.bnd.y - 56.0;
+	g.enabled = false; g.setRect( x, y, w, h);
+	try{ g.stretchalign = by.stretchalign; }catch( ex){}
+	bg.enabled = false; bg.setRect( 0, 0, w, h); bg.setColor( 0xffffff18);
+	g.addChild( bg);
+	local lb = SKLabelView( "", FontAttribute( Fonts.get( "ui"), 22, 0xffe3a0ff, 0));
+	lb.enabled = false; lb.setRect( 0, 5, w, h); lb.textbox.align = 1;
+	g.addChild( lb);
+	lb.setText( (::virtualpad["visible"] ? "" : (g0 ? ::buttonicon( BTN_Y) : cap( [VK_P])) .. "   ") .. L( "title"));
+	by.parent.addChild( g);
+	PAUSE.bg = bg; PAUSE.label = lb;
+};
+local pauseStep = function(){
+	if( !PAUSE.bg) return;
+	local go = ::Rokugan.photoKey(), g = null, m = null, over = false;
+	try{ g = ::gpui.getGPUIDevice()["gp"]; m = ::rootview.mouses[0]; }catch( ex){}
+	local y = !!((g ? g["buttonmask"] || 0 : 0) & (1 << BTN_Y));
+	if( y && !PAUSE.y) go = true;
+	PAUSE.y = y;
+	if( m){
+		local b = !!(m.modifiers & BUTTON1_MASK), r = Rect2D();
+		r.set( 0.0, 0.0, PAUSE.bg.bnd.w, PAUSE.bg.bnd.h); r.transform( PAUSE.bg.mat);
+		over = m.mousex >= r.x && m.mousex < r.x + r.w && m.mousey >= r.y && m.mousey < r.y + r.h;
+		if( b && !PAUSE.down && over) go = true;
+		PAUSE.down = b;
+	}
+	PAUSE.bg.setColor( over ? 0xffffff40 : 0xffffff18);
+	if( go){ PAUSE.bg = null; ::Rokugan.photoOpen( true); }
+};
+//	Esc / Back leaves photo mode instead of pausing the game
+::RPGMain._rt_photo_pause <- ::RPGMain.setPaused;
+::RPGMain.setPaused <- function( b){
+	if( b && ::Rokugan["photo"]){ ::Rokugan.photo.close(); return; }
+	local was = this["pause"], out = this._rt_photo_pause( b), now = this["pause"];
+	if( now && !was) try{
+		pauseButton( now);
+		if( PAUSE.bg) newthread().start( function(){
+			try{ while( ::RPGMain["pause"] == now && PAUSE.bg){ suspend(); if( ::RPGMain["pause"] == now) pauseStep(); } }
+			catch( ex){ printexception( ex); }
+		});
+	}catch( ex){ printexception( ex); }
+	return out;
+};

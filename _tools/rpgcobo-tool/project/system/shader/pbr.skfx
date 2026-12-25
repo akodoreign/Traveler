@@ -125,7 +125,11 @@ fs pbr
 
 param nocolor
 {
+	attribute lowp vec4 in_col <id=COLOR1>;		//	(vs pbr reads it: without it, models with point colours had no depth and no shadow)
 	attribute mediump vec4 in_uv <id=UV1>;		//	vec4( uv0, uv1)
+
+	uniform sampler2D coltex1 <id=COLORTEX1>;
+	uniform lowp float alpharef<ID=ALPHAREF>;
 	
 	uniform highp mat4 uvmat <id=UVMAT>;
 	uniform highp vec3 zrange <id=DEPTHRANGE, scale=(1.0,65535.0)>;
@@ -135,6 +139,7 @@ param nocolor
 	varying highp vec4 v_wvpp;
 	varying highp vec4 v_uv;
 	varying lowp vec4 v_tan;
+	varying mediump vec4 v_col;
 	
 	fragout highp vec4 fragcolor;
 }

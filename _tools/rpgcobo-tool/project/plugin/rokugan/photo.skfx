@@ -1,0 +1,267 @@
+//	photo.skfx : photo mode's shader (RokuganPhoto.sk loads it).
+declare photo;
+
+param img
+{
+	attribute highp vec4 in_pos <ID=POSITION>;
+	attribute highp vec4 in_uv <id=UV1>;
+	uniform highp sampler2D coltex1 <id=COLORTEX1, WRAP_S=CLAMP, WRAP_T=CLAMP, MIN_FILTER=LINEAR, MAG_FILTER=LINEAR>;
+	uniform highp sampler2D coltex2 <id=COLORTEX2, WRAP_S=CLAMP, WRAP_T=CLAMP, MIN_FILTER=LINEAR, MAG_FILTER=LINEAR>;
+	uniform highp mat4 p1 <id=MISC1MAT>;
+	uniform highp mat4 p2 <id=MISC2MAT>;
+	varying highp vec4 v_uv;
+	fragout highp vec4 fragcolor;
+}
+
+vs def
+{
+	void main(){
+		gl_Position = in_pos;
+		v_uv = in_uv;
+	}
+}
+
+fs grade
+{
+	const highp vec3 LUMA = vec3( 0.299, 0.587, 0.114);
+	highp float lum( highp vec3 c){ return dot( c, LUMA); }
+	highp vec3 tap( highp vec2 uv){ return clamp( texture2D( coltex1, uv).xyz, 0.0, 1.0); }
+	highp float hash( highp vec2 p){
+		highp vec3 q = fract( vec3( p.xyx) * 0.1031);
+		q += dot( q, q.yzx + 33.33);
+		return fract( (q.x + q.y) * q.z);
+	}
+	highp float noise( highp vec2 p){
+		highp vec2 i = floor( p), f = fract( p);
+		f = f * f * (3.0 - 2.0 * f);
+		return mix( mix( hash( i), hash( i + vec2( 1.0, 0.0)), f.x), mix( hash( i + vec2( 0.0, 1.0)), hash( i + vec2( 1.0, 1.0)), f.x), f.y);
+	}
+	highp float cloudy( highp vec2 p){ return noise( p) * 0.5 + noise( p * 2.1 + 7.3) * 0.3 + noise( p * 4.3 + 1.7) * 0.2; }
+	highp vec3 satur( highp vec3 c, highp float s){ return clamp( mix( vec3( lum( c)), c, s), 0.0, 1.0); }
+
+	//	brush strokes: of the four squares around the pixel, the evenest one
+	highp vec3 painted( highp vec2 uv, highp vec2 d){
+		highp vec3 best = vec3( 0.0);
+		highp float low = 1000.0;
+		for( int k = 0; k < 4; k++){
+			highp vec2 s = vec2( (k == 1 || k == 3) ? 1.0 : -1.0, k >= 2 ? 1.0 : -1.0);
+			highp vec3 m = vec3( 0.0), v = vec3( 0.0);
+			for( int y = 0; y < 4; y++) for( int x = 0; x < 4; x++){
+				highp vec3 c = tap( uv + vec2( float( x), float( y)) * s * d);
+				m += c; v += c * c;
+			}
+			m /= 16.0; v = v / 16.0 - m * m;
+			highp float e = v.x + v.y + v.z;
+			if( e < low){ low = e; best = m; }
+		}
+		return best;
+	}
+	//	outlines
+	highp float lines( highp vec2 uv, highp vec2 d){
+		highp float a = lum( tap( uv + d * vec2( -1.0, -1.0))), b = lum( tap( uv + d * vec2( 0.0, -1.0))), c = lum( tap( uv + d * vec2( 1.0, -1.0)));
+		highp float e = lum( tap( uv + d * vec2( -1.0, 0.0))), f = lum( tap( uv + d * vec2( 1.0, 0.0)));
+		highp float g = lum( tap( uv + d * vec2( -1.0, 1.0))), h = lum( tap( uv + d * vec2( 0.0, 1.0))), i = lum( tap( uv + d * vec2( 1.0, 1.0)));
+		highp float x = c + 2.0 * f + i - a - 2.0 * e - g, y = g + 2.0 * h + i - a - 2.0 * b - c;
+		return sqrt( x * x + y * y);
+	}
+	highp float steps( highp float v, highp float n){
+		highp float q = v * n;
+		return (floor( q) + smoothstep( 0.30, 0.70, fract( q))) / n;
+	}
+
+	highp vec3 style( int mode, highp vec2 uv, highp vec2 px, highp float s, highp vec2 q, highp vec2 size){
+		highp vec3 c = tap( uv);
+		if( mode == 1){										//	vivid
+			c = satur( c, 1.34);
+			return clamp( mix( c, c * c * (3.0 - 2.0 * c), 0.28) * 1.03, 0.0, 1.0);
+		}
+		if( mode == 2){										//	warm sunset
+			highp float l = lum( c);
+			c = satur( c, 1.10);
+			c = c * mix( vec3( 1.02, 0.93, 0.90), vec3( 1.16, 0.99, 0.74), smoothstep( 0.05, 0.85, l));
+			highp float glow = smoothstep( 1.0, 0.0, uv.y) * 0.16;
+			return clamp( 1.0 - (1.0 - c) * (1.0 - vec3( 1.0, 0.52, 0.20) * glow), 0.0, 1.0);
+		}
+		if( mode == 3){										//	moonlit: silver light on blue, the shadows lifted
+			highp float l = lum( c);
+			highp vec3 n = mix( vec3( 0.07, 0.12, 0.27), vec3( 0.86, 0.94, 1.0), pow( l, 0.92));
+			c = mix( n, c * vec3( 0.74, 0.90, 1.18), 0.38);
+			return clamp( c, 0.0, 1.0);
+		}
+		if( mode == 4){										//	ink painting
+			highp float wob = noise( q * 0.09) - 0.5;
+			highp vec2 at = uv + px * s * wob * 5.0;
+			highp vec3 m = painted( at, px * s * 1.7);
+			highp float l = lum( m), e = lines( at, px * s * 1.3);
+			highp float w = steps( clamp( l * 1.16 + 0.02 + wob * 0.07, 0.0, 1.0), 5.0);
+			highp vec3 paper = vec3( 0.965, 0.938, 0.870) - (cloudy( q * 0.035) - 0.5) * 0.05 - (noise( q * vec2( 0.9, 0.16)) - 0.5) * 0.022;
+			highp vec3 ink = vec3( 0.115, 0.125, 0.165);
+			highp vec3 r = mix( ink, paper, 0.10 + 0.90 * pow( w, 0.85));
+			r += (m - vec3( l)) * 0.42;						//	a breath of colour stays in the washes
+			r = mix( r, ink, smoothstep( 0.22, 0.85, e) * 0.80);
+			highp vec2 b = min( q, size - q);
+			highp float edge = min( b.x, b.y) + (cloudy( q * 0.022) - 0.5) * 62.0;
+			return clamp( mix( paper, r, smoothstep( 4.0, 46.0, edge)), 0.0, 1.0);
+		}
+		if( mode == 5){										//	woodblock print: flat colours, indigo outlines, paper grain
+			highp vec3 m = satur( painted( uv, px * s * 1.6), 1.30);
+			highp float l = lum( m), e = lines( uv, px * s * 1.2);
+			highp float w = steps( pow( l, 0.90), 6.0) + 0.04;
+			m = clamp( m * (w / max( l, 0.03)), 0.0, 1.0);
+			m = mix( m, m * vec3( 1.02, 0.985, 0.90) + vec3( 0.03, 0.025, 0.0), 0.8);
+			m = mix( m, vec3( 0.10, 0.13, 0.27), smoothstep( 0.24, 0.75, e) * 0.85);
+			m += (noise( q * vec2( 0.35, 2.2)) - 0.5) * 0.045;
+			return clamp( m, 0.0, 1.0);
+		}
+		if( mode == 6){										//	old paper
+			highp float l = lum( c);
+			highp vec3 r = mix( vec3( 0.19, 0.12, 0.08), vec3( 1.0, 0.945, 0.82), pow( l, 0.88));
+			r += (cloudy( q * 0.02) - 0.5) * 0.06 + (hash( floor( q * 1.5)) - 0.5) * 0.028;
+			highp vec2 b = q / size - 0.5;
+			return clamp( r * (1.0 - dot( b, b) * 0.32), 0.0, 1.0);
+		}
+		return c;
+	}
+
+	highp float band( highp float d, highp float a, highp float b, highp float aa){ return smoothstep( a - aa, a + aa, d) * (1.0 - smoothstep( b - aa, b + aa, d)); }
+	const highp vec3 GOLD = vec3( 0.90, 0.72, 0.36);
+
+	//	woven waves (seigaiha): rows of scales, each row half a scale aside and in front of the one above
+	highp float waves( highp vec2 p, highp float r, highp float aa){
+		highp float t = 0.0;
+		for( int k = 0; k < 3; k++){
+			highp float row = floor( p.y / (r * 0.5)) + float( k);
+			highp vec2 c = vec2( (floor( p.x / (2.0 * r) + 0.5 * mod( row, 2.0)) + 0.5 - 0.5 * mod( row, 2.0)) * 2.0 * r, row * r * 0.5 + r * 0.5);
+			highp float d = length( p - c);
+			if( d < r){
+				t = 0.0;
+				t = max( t, band( d, r * 0.90, r * 1.1, aa));
+				t = max( t, band( d, r * 0.60, r * 0.70, aa));
+				t = max( t, band( d, r * 0.30, r * 0.42, aa));
+			}
+		}
+		return t;
+	}
+	highp vec3 cloth( highp vec2 q, highp vec3 ground, highp vec3 thread, highp float aa){
+		highp float w = waves( q, 11.0, max( aa, 0.35));
+		highp float weave = 0.5 + 0.25 * sin( q.x * 5.2) + 0.25 * sin( q.y * 5.2);
+		highp vec3 c = mix( ground, mix( ground, thread, 0.72), w);
+		return c * (0.93 + 0.13 * mix( 0.5, weave, clamp( 1.6 - aa * 2.0, 0.0, 1.0))) * (0.96 + 0.08 * cloudy( q * 0.03));
+	}
+
+	highp vec3 scroll( highp vec3 c, highp vec2 q, highp vec2 size, highp float aa, highp vec3 ground, highp vec3 thread){
+		highp vec4 m = vec4( 40.0, 66.0, 40.0, 74.0);		//	left, top, right, bottom
+		highp vec2 lo = q - m.xy, hi = size - m.zw - q;
+		highp float ins = min( min( lo.x, lo.y), min( hi.x, hi.y));		//	inside the picture: above zero
+		highp vec3 r = c * (1.0 - 0.38 * smoothstep( 13.0, 0.0, min( lo.x, lo.y)) - 0.10 * smoothstep( 6.0, 0.0, min( hi.x, hi.y)));
+		if( ins < 1.0){
+			highp vec3 f = cloth( q, ground, thread, aa);
+			highp float top = q.y, bot = size.y - q.y;
+			//	a plain silk band above and below, between gold cords
+			highp float bandy = min( top - 26.0, bot - 34.0);
+			highp float plain = 1.0 - smoothstep( 21.0 - aa, 21.0 + aa, bandy);
+			f = mix( f, mix( ground * 0.62, thread * 0.5, 0.10) * (0.95 + 0.07 * sin( q.x * 5.2)), plain);
+			f = mix( f, GOLD * (0.86 + 0.20 * sin( (q.x + bandy) * 1.6)), band( bandy, 19.5, 22.5, aa));
+			f = mix( f, GOLD * (0.86 + 0.20 * sin( (q.x + q.y) * 1.6)), band( ins, -4.2, -1.4, aa));
+			f *= 1.0 - 0.30 * smoothstep( 10.0, 0.0, q.x) - 0.30 * smoothstep( 10.0, 0.0, size.x - q.x);
+			//	the wooden rods, with gilded ends
+			highp float rt = 21.0, rb = 28.0;
+			highp vec2 ry = vec2( top - 4.0, rt);
+			if( bot < top) ry = vec2( bot - 5.0, rb);
+			highp float along = min( q.x, size.x - q.x);
+			highp float v = ry.x / ry.y;
+			f *= 1.0 - 0.40 * smoothstep( 9.0, 0.0, ry.x - ry.y);
+			if( v > -0.3 && v < 1.0){
+				highp float y = clamp( (bot < top ? 1.0 - v : v) * 2.0 - 1.0, -1.0, 1.0), up = sqrt( max( 0.0, 1.0 - y * y));
+				highp float light = clamp( up * 0.62 - y * 0.52, 0.0, 1.0), shine = pow( clamp( up * 0.80 - y * 0.60, 0.0, 1.0), 24.0);
+				highp float grain = noise( vec2( q.x * 0.035, y * 7.0 + noise( q * 0.02) * 3.0));
+				highp vec3 wood = mix( vec3( 0.36, 0.16, 0.08), vec3( 0.62, 0.32, 0.15), grain) * (0.35 + 0.95 * light) + shine * 0.35;
+				highp vec3 cap = GOLD * (0.42 + 0.92 * light) + shine * 0.65;
+				cap = mix( cap, cap * 0.55, band( along, 21.0, 23.0, aa) + band( along, 27.0, 28.5, aa));
+				wood = mix( cap, wood, smoothstep( 33.0 - aa, 33.0 + aa, along));
+				f = mix( f, wood, smoothstep( 0.0 - aa / ry.y, 0.0 + aa / ry.y, v) * (1.0 - smoothstep( 1.0 - 2.0 * aa / ry.y, 1.0, v)));
+			}
+			if( min( top - 4.0, bot - 5.0) < 0.0) f = mix( ground * 0.34, f, smoothstep( -aa, aa, min( top - 4.0, bot - 5.0)));
+			r = mix( f, r, smoothstep( -aa, aa, ins));
+		}
+		return r;
+	}
+
+	highp vec3 lacquer( highp vec3 c, highp vec2 q, highp vec2 size, highp float aa, highp vec3 ground, highp vec3 thread){
+		highp vec2 b = min( q, size - q);
+		highp float d = min( b.x, b.y);
+		highp vec3 r = c * (1.0 - 0.34 * smoothstep( 34.0, 20.0, d));
+		highp float side = b.x < b.y ? (q.x < size.x * 0.5 ? 1.0 : -0.55) : (q.y < size.y * 0.5 ? 1.0 : -0.75);
+		highp vec3 lac = ground * (0.72 + 0.30 * sin( clamp( d / 20.0, 0.0, 1.0) * 3.14159) + 0.10 * side) + 0.10 * pow( clamp( 1.0 - abs( d - 6.5) / 4.0, 0.0, 1.0), 3.0);
+		highp float along = b.x < b.y ? q.y - size.y * 0.5 : q.x - size.x * 0.5;
+		//	small gilded blossoms along the lacquer
+		highp vec2 w = vec2( mod( along + 24.0, 48.0) - 24.0, d - 10.0);
+		highp float an = atan( w.y, w.x), pet = 3.1 + 1.0 * cos( an * 5.0);
+		lac = mix( lac, mix( GOLD, thread, 0.35), (1.0 - smoothstep( pet - aa, pet + aa, length( w))) * 0.85);
+		r = mix( lac, r, smoothstep( 20.0 - aa, 20.0 + aa, d));
+		highp vec3 gold = GOLD * (0.94 + 0.12 * sin( (q.x + q.y) * 0.05)) + 0.05 * side;
+		highp float g = max( band( d, 19.0, 21.4, aa), band( d, 25.0, 26.2, aa));
+		g = max( g, 1.0 - smoothstep( 1.6 - aa, 1.6 + aa, d));
+		//	corners: interlocked squares
+		highp float s1 = max( abs( b.x - 38.0), abs( b.y - 38.0)), s2 = max( abs( b.x - 52.0), abs( b.y - 52.0));
+		if( b.x < 74.0 && b.y < 74.0){
+			g = max( g, band( s1, 11.8, 13.4, aa));
+			g = max( g, band( s2, 11.8, 13.4, aa));
+			g = max( g, 1.0 - smoothstep( 3.2 - aa, 3.2 + aa, abs( b.x - 45.0) + abs( b.y - 45.0)));
+		}
+		r = mix( r, gold, clamp( g, 0.0, 1.0));
+		//	the crest, on a disc over the lower border
+		highp vec2 p = q - vec2( size.x * 0.5, size.y - 50.0);
+		highp float rd = length( p);
+		if( rd < 60.0){
+			r *= 1.0 - 0.45 * smoothstep( 56.0, 42.0, length( p - vec2( 1.0, 3.0)));
+			highp vec3 disc = ground * (0.66 + 0.24 * clamp( -p.y / 42.0, -1.0, 1.0));
+			$(COLORTEX2) {
+				highp vec4 t = texture2D( coltex2, p / 78.0 + 0.5);
+				disc = mix( disc, t.xyz, t.w * (1.0 - smoothstep( 38.5, 39.5, rd)));
+			}
+			disc = mix( disc, gold * (0.90 + 0.25 * clamp( -(p.x + p.y) / 60.0, -1.0, 1.0)), band( rd, 40.0, 43.5, aa));
+			r = mix( disc, r, smoothstep( 43.5 - aa, 43.5 + aa, rd));
+		}
+		return r;
+	}
+
+	void main(){
+		//	p1: [style, strength, brightness, frame] [1/w, 1/h, h / 1080, 720 / h] [shift, -, -, -]
+		highp vec2 uv = v_uv.xy, px = p1[1].xy;
+		highp vec2 size = vec2( 720.0 * px.y / px.x, 720.0), q = uv * size;
+		highp float aa = p1[1].w * 0.75;
+		int mode = int( p1[0].x + 0.5), fr = int( p1[0].w + 0.5);
+		highp vec3 c = tap( uv);
+		if( mode > 0) c = mix( c, style( mode, uv, px, p1[1].z, q, size), p1[0].y);
+		c = pow( clamp( c, 0.0, 1.0), vec3( p1[0].z));
+		if( fr == 1) c = scroll( c, q, size, aa, p2[0].xyz, p2[1].xyz);
+		if( fr == 2) c = lacquer( c, q, size, aa, p2[0].xyz, p2[1].xyz);
+		fragcolor = vec4( clamp( c, 0.0, 1.0), 1.0);
+	}
+}
+
+fs rowsub
+{
+	void main(){
+		highp vec2 uv = v_uv.xy, px = p1[1].xy;
+		highp vec4 a = floor( texture2D( coltex1, uv) * 255.0 + 0.5), b = vec4( 0.0);
+		a.w = 255.0;
+		if( uv.x > px.x){
+			b = floor( texture2D( coltex1, uv - vec2( px.x, 0.0)) * 255.0 + 0.5);
+			b.w = 255.0;
+		}
+		highp vec4 d = a - b;
+		d += 256.0 * (1.0 - step( vec4( -0.25), d));
+		fragcolor = d / 255.0;
+	}
+}
+
+technique grade
+{
+	pass { CULLFACE = OFF; param = img; vs = def; fs = grade; }
+}
+technique rowsub
+{
+	pass { CULLFACE = OFF; param = img; vs = def; fs = rowsub; }
+}
