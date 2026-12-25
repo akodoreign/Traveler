@@ -1,0 +1,642 @@
+//	RokuganTownLife.sk : the towns live (user 2026-12-24: "a town livelyness pass. Have the villagers do things in patterns").
+//	Who lives where, their trades, their day, their walks and what stands about is planned beforehand by tools/town_life.py
+//	(plugin/rokugan/townlife/<map>.json); this file lets them do it by the clock of RokuganDayNight.sk (noon without it).
+//	People of the story, quests and shops are map events and stay where they are: residents come on top of them. They are
+//	events of their own (they can be spoken to), never in a save, never in the way: the party walks through them if need be,
+//	but they step aside first. At home = sunk far below the ground, out of sight. Those out of the picture only count time.
+//	Moves: resource/native_chara/town.mot (RokuganTownMoves.sk, tools/town_motion.py), things: resource/town (tools/town_forge.py).
+//	-rtnotown leaves it all out (tests); ::Rokugan.townSay() prints where everybody is.
+
+local srcdir = dirname( callee().getSourceName());
+local MOT = "/resource/native_chara/town.mot", TOWN = "/resource/town/";
+local U = 0.0140625;														//	metres on the field for a unit of the models
+//	how fast each walk goes (m/s) and what the same person does standing still with the same thing in hand
+local PACE = { t_go = 0.92, t_carry = 0.80, t_load = 0.68, t_yoke = 0.76, t_lamp = 0.78, t_spear = 0.84, t_chase = 1.75 };
+local STILL = { t_go = "t_idle", t_carry = "t_carry_stand", t_load = "t_load_stand", t_yoke = "t_yoke_stand", t_lamp = "t_lamp_stand", t_spear = "t_spear_stand", t_chase = "t_idle" };
+local HANDS = { t_carry = "h_tray_greens", t_load = "h_load_wood", t_yoke = "h_yoke_water", t_lamp = "h_lamp" };
+local HOLDS = { t_sweep = true, t_hoe = true, t_hammer = true, t_yoke = true, t_yoke_stand = true, t_carry = true, t_carry_stand = true, t_load = true, t_load_stand = true, t_fish = true, t_kite = true,
+	t_fan = true, t_plant = true, t_stir = true, t_drink = true, t_lamp = true, t_lamp_stand = true, t_spear = true, t_spear_stand = true };
+local BOWS = { t_idle = true, talk = true, nod = true, t_call = true, think = true, laugh = true };		//	what one leaves off to bow to a passing samurai
+local DOWN = -60.0;
+
+::Rokugan.town <- { stage = null, data = null, folk = [], beasts = [], hour = 12.0, last = -1, t = 0.0, mot = null, solid = 0, scene = false, off = ::arguments.indexOf( "-rtnotown") >= 0 };
+
+local v_0 = Vector3D();
+local frand = @( a, b) ::rnd.nextf( a, b);
+local hypot = function( a, b){ return Math.sqrt( a * a + b * b); };
+local norm = function( a){ while( a > Math.PI) a -= Math.PI * 2.0; while( a < -Math.PI) a += Math.PI * 2.0; return a; };
+local near = function( v, to, step){ return v < to ? Math.min( to, v + step) : Math.max( to, v - step); };
+
+::Rokugan.townHour <- function(){
+	local st = this.town.stage;
+	try{
+		if( ("DN_FIXED" in this) && st && (st.mapid in this.DN_FIXED)) return float( this.DN_FIXED[st.mapid]);
+		if( "clock" in this) return float( this.clock.hour());
+	}catch( ex){}
+	return 12.0;
+};
+
+//	what somebody does at that hour: the number of the round (0 = at home)
+local dueAt = function( d, h){
+	local r = d.day[length( d.day) - 1][1];
+	foreach( v in d.day) if( v[0] <= h) r = v[1];
+	return r;
+};
+
+//	the ground there: the top of the map's own blocks, water (paddies) left out
+local ground = function( x, z){
+	local bw = ::rpgstage.bw, bx = int( x * 2.0), bz = int( z * 2.0);
+	if( bx < 0 || bz < 0 || bx >= bw.w || bz >= bw.d) return 0.0;
+	for( local y = bw.h - 1; y >= 0; y--){
+		local b = bw.blockat( bx, y, bz);
+		if( !(b & 0xffff) || (::Block.getFlags( b) & 4)) continue;
+		return (y + 1) * 0.5;
+	}
+	return 0.0;
+};
+local shut = function( x, z){
+	local bw = ::rpgstage.bw, bx = int( x * 2.0), bz = int( z * 2.0);
+	return bx < 0 || bz < 0 || bx >= bw.w || bz >= bw.d || (bw.bmp && !!bw.bmp.get( bx, bz));
+};
+
+//	--------------------------------------------------------------------------------------------------- one resident
+class RTTownAction extends EventMoveAction
+{
+	rp3d = null; ev = null; d = null; me = null;
+	loop = 0; stp = 0; mode = "home";										//	stop, walk, home
+	seq = 0; left = 0.0;													//	the act going on and how long still (s)
+	way = null; to = null; at = 0; run = 0.0; seglen = 0.0;					//	the walk: points [x, z, room], the leg, metres into it
+	x = 0.0; z = 0.0; y = 0.0; cell = -1; dir = 0.0; off = 0.0; offto = 0.0; px = 0.0; pz = 0.0;
+	clip = null; tool = null; tools = null; thing = null; things = null;
+	awake = true; asleep = 0.0; wait = 0.0; bow = 0.0; bowed = 0.0; talk = false; small = 1.0; goclip = "t_go"; gotool = null;
+	lx = 0.0; lz = 0.0; hidden = false; stuck = 0.0; edge = null; vis = true;
+
+	constructor( p){
+		rp3d = p; ev = p.event; d = ev.data.town; tools = {}; things = {};
+		local b = rp3d["b3body"];
+		if( b) b.setCollisionFilter( b.group, b.mask & ~0x100);				//	the party walks through, the scenery does not matter (planned ways)
+		try{ rp3d.fieldFidget = null; if( rp3d["nativeWeapon"]) rp3d.nativeWeapon.setVisible( false); }catch( ex){}
+		small = d.k == "child" ? 1.2 : 1.0;									//	short legs step more often
+		settle();
+	}
+
+	//	where they would be at this hour, all at once (the map was entered, the clock jumped)
+	function settle(){
+		loop = dueAt( d, ::Rokugan.town.hour);
+		local l = d.loops[loop];
+		stp = loop && length( l) > 1 ? int( frand( 0.0, length( l) - 0.01)) : 0;
+		way = null; off = offto = 0.0; wait = 0.0; px = pz = 0.0; bow = 0.0;
+		if( loop == 0){ goHome(); return; }
+		arrive( l[stp]);
+		left = left * frand( 0.2, 1.0);
+	}
+
+	function goHome(){
+		mode = "home"; stp = 0;
+		local p = d.loops[0][0].p;
+		x = p[0]; z = p[1]; dir = p[2]; y = ground( x, z);
+		show( null); hold( null);
+		hide( true);
+	}
+	function hide( b){
+		hidden = b;
+		rp3d.setVisible( !b); vis = !b;
+		if( b) hold( null);
+		put();
+	}
+
+	function arrive( s){
+		mode = "stop"; way = null; to = null;
+		x = s.p[0]; z = s.p[1]; off = offto = 0.0; px = pz = 0.0;
+		y = ground( x, z) + (s["y"] || 0.0); cell = -1;
+		dir = s.p[2]; seq = -1; left = 0.0;
+		if( hidden) hide( false);
+		next();
+	}
+
+	function here(){ return d.loops[loop][stp]; }
+
+	//	the next thing to do at this place; when all is done, on to the next place
+	function next(){
+		local s = here(), n = length( s.a);
+		seq++;
+		if( seq >= n){
+			local due = dueAt( d, ::Rokugan.town.hour), l = d.loops[loop];
+			if( due != loop && stp == 0){ change( due); return; }
+			if( length( l) > 1){ leave( s["w"] || [], (stp + 1) % length( l), loop, s); return; }
+			seq = 0;
+		}
+		if( !n){ left = 1.0; play( "t_idle"); hold( null); return; }
+		local a = s.a[seq];
+		left = float( a.s) * frand( 0.85, 1.15);
+		play( a.c); hold( a["t"]); show( a["o"]);
+	}
+
+	//	to another round: by the planned ways, if need be through the ones between
+	function change( due){
+		local from = loop, seen = {}, q = [from], head = 0;
+		seen[from] <- null;
+		while( head < length( q) && !(due in seen)){
+			local k = q[head++];
+			foreach( key, w in d.links){
+				local i = key.indexOf( ">"), a = int( key.slice( 0, i)), b = int( key.slice( i + 1));
+				if( a == k && !(b in seen)){ seen[b] <- a; q.append( b); }
+			}
+		}
+		if( !(due in seen)){ settle(); return; }
+		local step = due;
+		while( seen[step] != from && seen[step] != null) step = seen[step];
+		leave( d.links[from + ">" + step], 0, step, null);
+	}
+
+	//	off along W (points) to stop S of round L; FROM: the stop left behind (its walk and what is carried)
+	function leave( w, s, l, from){
+		show( null);
+		local a = [[x, z, 0.0]], e = d.loops[l][s];
+		foreach( v in w) a.append( v);
+		a.append( [e.p[0], e.p[1], 0.0]);
+		goclip = from ? from.g : (d.k == "guard" ? "t_spear" : "t_go");
+		gotool = from ? from["t"] : null;
+		if( !gotool && (goclip in HANDS)) gotool = HANDS[goclip];
+		if( d.k == "guard" && !from) gotool = d.loops[1][0]["t"];
+		if( gotool == null && goclip == "t_spear") goclip = "t_go";
+		if( hidden) hide( false);
+		way = a; at = 0; run = 0.0; to = [l, s]; mode = "walk"; wait = 0.0; stuck = 0.0;
+		local f = a[1];
+		seglen = hypot( f[0] - x, f[1] - z);
+		cell = -1;
+		play( goclip); hold( gotool);
+	}
+
+	//	----------------------------------------------------------- how it looks
+	function play( id){
+		if( id == clip) return;
+		clip = id;
+		local c = ::Rokugan.TOWN_CLIPS[id];
+		if( !c){ rp3d.anime2( { id = id}); return; }
+		local spd = 30.0;
+		if( id in PACE) spd = 30.0 * PACE[id] * ((c[1] - c[0]) / 30.0) / Math.max( 0.1, c[3]) * small;
+		rp3d.animemap[id] <- { st = c[0], en = c[1], spd = spd, loop = c[2], replay = true };
+		local al = rp3d.anime2( { id = id});
+		if( !al) return;
+		al.partsmap = ::Rokugan.town.mot.partsmap;
+		if( c[2]) al.frametime = Math.lerp( float( c[0]), float( c[1]), frand( 0.0, 0.95));	//	nobody keeps step with the neighbour
+	}
+	function hold( n){
+		if( n == tool) return;
+		if( tool && tools[tool]) tools[tool].setVisible( false);
+		tool = n;
+		if( !n) return;
+		if( !(n in tools)){
+			local part = null;
+			if( ::getResource( TOWN .. n .. ".pm")){
+				part = rp3d.addNativePart( TOWN .. n, null, 0);
+				foreach( m in part.getMaterials()) m.mtype = 0;
+			}
+			tools[n] <- part;
+		}
+		if( tools[n]) tools[n].setVisible( true);
+	}
+	//	a thing beside them: the top on the ground, the kite in the air
+	function show( n){
+		if( n == thing) return;
+		if( thing && things[thing]) foreach( o in things[thing]) o.setVisible( false);
+		thing = n;
+		if( !n) return;
+		if( !(n in things)){
+			local l = [];
+			foreach( k in (n.startsWith( "kite") ? [n, "string"] : [n])){
+				local o = SK3DObject( TOWN .. k .. ".pm");
+				o.scale( U); ::rpgstage.scn.addObject( o); l.append( o);
+			}
+			things[n] <- l;
+		}
+		foreach( o in things[n]) o.setVisible( true);
+	}
+	function moveThing( dt){
+		if( !thing) return;
+		local l = things[thing], t = ::Rokugan.town.t;
+		if( length( l) == 1){												//	the top wanders a little and leans as it slows
+			local k = 0.42 + 0.05 * Math.sin( t * 1.7);
+			l[0].pos( x + px + Math.sin( dir) * k + 0.05 * Math.sin( t * 2.3), y, z + pz + Math.cos( dir) * k);
+			l[0].rot.setHPB( t * 23.0, 0.05 + 0.04 * Math.sin( t * 9.0), 0.0);
+			l[0].matdirty = true;
+			return;
+		}
+		local sw = Math.sin( t * 0.6) * 0.9 + Math.sin( t * 1.37) * 0.35, up = 3.3 + 0.35 * Math.sin( t * 0.83);
+		local s = Math.sin( dir), c = Math.cos( dir), f = 1.9 + 0.2 * Math.sin( t * 0.5);
+		local hx = x + s * 0.23, hy = y + 0.98, hz = z + c * 0.23, kx = x + s * f + c * sw, ky = y + up, kz = z + c * f - s * sw;
+		l[0].pos( kx, ky, kz); l[0].rot.setHPB( dir + Math.PI + 0.12 * Math.sin( t * 2.1), -0.45, 0.16 * Math.sin( t * 1.9)); l[0].matdirty = true;
+		local dx = kx - hx, dy = ky - hy, dz = kz - hz, flat = hypot( dx, dz), len = hypot( flat, dy);
+		l[1].pos( hx, hy, hz); l[1].rot.setHPB( Math.atan2( dx, dz), Math.atan2( flat, dy), 0.0); l[1].scale( U, len, U); l[1].matdirty = true;
+	}
+	function put(){
+		rp3d.pos( x + px, hidden ? DOWN : y, z + pz);
+		rp3d.dir = dir; rp3d.matdirty = true;
+	}
+
+	//	----------------------------------------------------------- time passes
+	function updateAction( ms){
+		local T = ::Rokugan.town, dt = ms * 0.001;
+		if( T.stage != ::rpgstage || !T.stage) return;
+		if( dt > 0.25) dt = 0.25;
+		if( talk) return;
+		if( mode == "home"){
+			left -= dt;
+			if( left > 0.0) return;
+			left = 0.5;
+			if( T.scene) return;
+			local due = dueAt( d, T.hour);
+			if( due) change( due);
+			return;
+		}
+		if( !awake){														//	out of the picture: time in big steps
+			asleep += dt;
+			if( asleep < 0.3) return;
+			dt = asleep; asleep = 0.0;
+		}
+		if( mode == "stop") stay( dt); else walk( dt);
+		if( awake) moveThing( dt);
+	}
+
+	function stay( dt){
+		local T = ::Rokugan.town;
+		if( bow > 0.0){														//	bowing: turned to the passer-by, then back to work
+			bow -= dt;
+			if( bow <= 0.0){ local a = here().a; clip = null; if( length( a)) play( a[seq].c); }
+		}else{
+			left -= dt;
+			if( left <= 0.0 && !(T.scene && length( d.loops[loop]) > 1)) { next(); if( mode != "stop") return; }
+			dir = turned( dir, here().p[2], dt * 4.0);
+		}
+		if( !awake) return;
+		//	make room for whoever walks into them
+		local P = ::rpgstage.player3d.pos, dx = x + px - P.x, dz = z + pz - P.z, q = hypot( dx, dz);
+		local tx = 0.0, tz = 0.0;
+		if( q < 0.62 && !here()["y"] && Math.abs( P.y - y) < 1.0 && !(d.k == "farmer")){
+			if( q < 0.05){ dx = Math.cos( dir); dz = -Math.sin( dir); q = 1.0; }
+			tx = px + dx / q * 0.5; tz = pz + dz / q * 0.5;
+			local m = hypot( tx, tz);
+			if( m > 0.75){ tx = tx * 0.75 / m; tz = tz * 0.75 / m; }
+			if( shut( x + tx, z + tz)){ tx = -dz / q * 0.6; tz = dx / q * 0.6; if( shut( x + tx, z + tz)){ tx = -tx; tz = -tz; if( shut( x + tx, z + tz)) tx = tz = 0.0; } }
+		}else if( q < 1.1){ tx = px; tz = pz; }								//	not back at once
+		if( tx != px || tz != pz){
+			local ex = tx - px, ez = tz - pz, e = hypot( ex, ez), s = dt * 0.95;
+			if( e <= s){ px = tx; pz = tz; if( stuck > 0.0){ stuck = 0.0; clip = null; local a = here().a; if( length( a)) play( a[seq].c); } }
+			else{ px += ex / e * s; pz += ez / e * s; if( e > 0.15 && bow <= 0.0){ stuck = 1.0; if( !(clip in PACE)) play( tool && (clip in HOLDS) && d.k == "guard" ? "t_spear" : "t_go"); } }
+		}
+		//	commoners bow to a samurai who comes by
+		if( bow <= 0.0 && q < 2.3 && q > 0.8 && T.t > bowed && (clip in BOWS) && !tool && d.k != "guard" && !T.scene){
+			bowed = T.t + frand( 60.0, 150.0); bow = 2.2;
+			play( d.k == "child" ? "nod" : "rei");
+		}
+		if( bow > 0.0) dir = turned( dir, Math.atan2( P.x - x - px, P.z - z - pz), dt * 5.0);
+		put();
+	}
+
+	function turned( a, b, k){ return norm( a + norm( b - a) * Math.min( 1.0, k)); }
+
+	//	who is close ahead: [how far, how far to the side] in the direction of the leg, or null
+	function ahead( ux, uz){
+		local T = ::Rokugan.town, best = null, hx = x, hz = z;
+		foreach( o in T.near){
+			if( o[0] == this) continue;
+			local dx = o[1] - hx, dz = o[2] - hz, f = dx * ux + dz * uz;
+			if( f < 0.05 || f > 1.7) continue;
+			local s = dx * uz - dz * ux;									//	to the right of the way
+			if( Math.abs( s - off) > 0.62) continue;
+			if( !best || f < best[0]) best = [f, s, o[3]];
+		}
+		return best;
+	}
+
+	function walk( dt){
+		local T = ::Rokugan.town, v = PACE[goclip] || 0.9;
+		local a = way[at], b = way[at + 1], ux = 0.0, uz = 1.0;
+		if( seglen > 0.001){ ux = (b[0] - a[0]) / seglen; uz = (b[1] - a[1]) / seglen; }
+		local room = Math.max( 0.0, Math.max( a[2], b[2]) - 0.1), go = true;
+		if( T.scene){ go = false; }
+		else if( awake){
+			offto = Math.min( 0.24, room);									//	everybody keeps to one side: two who meet pass each other
+			local o = ahead( ux, uz);
+			if( o){
+				local r = o[1] + 0.68, l = o[1] - 0.68;
+				if( r <= room && (Math.abs( r - off) <= Math.abs( l - off) + 0.3 || -l > room)) offto = r;
+				else if( -l <= room) offto = l;
+				else if( o[0] < 0.75){ wait += dt; if( wait < 3.0) go = false; }
+				if( o[0] < 0.45 && Math.abs( o[1] - off) < 0.4 && wait < 3.0){ wait += dt; go = false; }
+			}else wait = Math.max( 0.0, wait - dt * 0.5);
+		}
+		play( go ? goclip : STILL[goclip] || "t_idle");
+		if( go) run += v * dt;
+		off = near( off, offto, dt * 0.55);
+		while( run >= seglen){
+			run -= seglen; at++;
+			if( at + 1 >= length( way)){
+				local g = to;
+				loop = g[0]; stp = g[1];
+				if( loop == 0) goHome(); else arrive( here());
+				return;
+			}
+			a = way[at]; b = way[at + 1]; seglen = hypot( b[0] - a[0], b[1] - a[1]);
+			if( seglen > 0.001){ ux = (b[0] - a[0]) / seglen; uz = (b[1] - a[1]) / seglen; }
+		}
+		local k = off;
+		if( at == 0) k *= Math.min( 1.0, run / 0.8);						//	out of the place and into the next one without a jump
+		if( at + 2 >= length( way)) k *= Math.min( 1.0, (seglen - run) / 0.8);
+		local nx = a[0] + ux * run + uz * k, nz = a[1] + uz * run - ux * k;
+		if( px != 0.0 || pz != 0.0){ px = near( px, 0.0, dt * 0.6); pz = near( pz, 0.0, dt * 0.6); }
+		local mx = nx - x, mz = nz - z;
+		if( mx * mx + mz * mz > 0.000001) dir = turned( dir, Math.atan2( mx, mz), dt * 7.0);
+		x = nx; z = nz;
+		local c = int( x * 2.0) * 4096 + int( z * 2.0);
+		if( c != cell){ cell = c; seglen = seglen; me = ground( x, z); }
+		if( me != null) y = near( y, me, dt * (Math.abs( me - y) > 0.8 ? 9.0 : 2.2));
+		if( awake) put(); else { rp3d.pos( x, y, z); rp3d.dir = dir; rp3d.matdirty = true; }
+	}
+
+	function finish(){ foreach( l in things) if( l) foreach( o in l) o.setVisible( false); }
+}
+::Rokugan.TownAction <- RTTownAction;
+
+class RTTownEvent extends ::RPGStageEventRunner
+{
+	function getEventSnapshot(){ return null; }								//	nothing of this in a save
+	function spawnDistantCheck( p){ return true; }
+	function despawnDistantCheck( p){ return false; }
+	function setPage( p){
+		local isnew = p && !rp3d;
+		super.setPage( p);
+		if( isnew && rp3d) rp3d.mainaction = ::Rokugan.TownAction( rp3d);
+	}
+	function eventTriggerable(){
+		local a = rp3d ? rp3d.mainaction : null;
+		return super.eventTriggerable() && !(a && a["hidden"]);
+	}
+	function run_running(){
+		local a = rp3d.mainaction, P = ::rpgstage.player3d.pos, c = a.clip;
+		a.talk = true;
+		local d0 = a.dir, aim = Math.atan2( P.x - rp3d.pos.x, P.z - rp3d.pos.z);
+		local busy = a.mode == "stop" && a.here()["y"];						//	who sits stays seated
+		if( !busy){ rp3d.dir = a.dir = aim; rp3d.matdirty = true; }
+		a.play( a.mode == "walk" ? STILL[a.goclip] || "t_idle" : (busy || a.tool) && a.d.k != "guard" ? c : a.tool ? "t_spear_stand" : "talk");
+		//	(what they say: the day's words by day, the evening's after dark, never the same twice running)
+		local h = ::Rokugan.townHour(), l = h > 18.5 || h < 5.5 ? a.d.late : a.d.say;
+		if( a.d["night"] && a.clip == "t_doze") l = a.d.night;
+		a.d["said"] = ((a.d["said"] ?? -1) + 1) % length( l);
+		local talk0 = page.cmdblock[0];
+		talk0.text = l[a.d.said];
+		page.cmdblock = [talk0];
+		//	in some homes a small thing for the road, once
+		local g = a.d["gift"], key = "RTGIFT_" .. ::rpgstage.mapid, vars = ::rpgstat["gvarmap"];
+		if( g && vars && !vars[key] && l != a.d["night"]){
+			vars[key] <- true;
+			page.cmdblock.append( { cmd = "cmd_showmsg", key = "message_talk", name = a.d.name, text = g[1], uiclose = 2 });
+			page.cmdblock.append( { cmd = "cmd_itemop", LV = 1, itemid = g[0], num = 1, op = 0 });
+		}
+		mode = 2;
+		try{
+			rpgstage.mainevent = this;
+			runCommandBlock( page.cmdblock, makewvar());
+		}catch( ex){ printexception( ex); }
+		if( rpgstage.mainevent == this) rpgstage.mainevent = null;
+		trgcooltime = 300;
+		finishEventRunning();
+		a.talk = false; a.dir = d0; a.clip = null;
+		if( a.mode == "walk") a.play( a.goclip); else if( length( a.here().a)) a.play( a.here().a[Math.max( 0, a.seq)].c); else a.play( "t_idle");
+		return run_scout();
+	}
+}
+::Rokugan.TownEvent <- RTTownEvent;
+
+//	--------------------------------------------------------------------------------------------------- animals
+//	put together from a body, a head, legs and a tail that are turned here (all look along +x)
+class RTTownBeast
+{
+	kind = null; parts = null; k = 1.0; bird = false;
+	x = 0.0; z = 0.0; y = 0.0; dir = 0.0; hx = 0.0; hz = 0.0; r = 0.0; way = null; at = 0; fwd = 1;
+	tx = 0.0; tz = 0.0; rest = 1.0; step = 0.0; going = false; v = 0.4; peck = 0.0; sit = null; vis = true;
+	constructor( row){
+		kind = row[0]; x = hx = row[1]; z = hz = row[2]; y = ground( x, z); dir = frand( -3.0, 3.0);
+		bird = kind == "hen" || kind == "cock";
+		local add = function( n){ local o = SK3DObject( TOWN .. n .. ".pm"); o.scale( U); ::rpgstage.scn.addObject( o); foreach( f in o.mesh.face) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER; return o; };
+		if( kind.startsWith( "cat")){ parts = []; sit = add( kind .. "_sit"); sit.pos( x, y, z); dir = frand( -2.6, -0.4); sit.rot.setHPB( dir, 0.0, 0.0); return; }
+		parts = [add( kind .. "_body"), add( kind .. "_head")];
+		for( local i = 0; i < (bird ? 2 : 4); i++) parts.append( add( kind .. "_leg"));
+		if( !bird) parts.append( add( kind .. "_tail"));
+		k = kind.startsWith( "dog") ? 1.75 : 1.0;
+		if( bird) r = row[3];
+		else{ way = [[row[1], row[2]]]; foreach( p in row[5]) way.append( p); way.append( [row[3], row[4]]); v = 1.1; }
+		tx = x; tz = z; rest = frand( 0.5, 6.0);
+	}
+	function part( o, ox, oy, oz, pitch){									//	OX.. in units, forward is +x
+		local f = Math.sin( dir), g = Math.cos( dir);						//	(dir: 0 looks along +z like the people)
+		o.pos( x + (f * ox + g * oz) * U, y + oy * U, z + (g * ox - f * oz) * U);
+		o.rot.setHPB( dir - Math.HPI, 0.0, pitch); o.matdirty = true;
+	}
+	function update( dt){
+		local cam = ::rpgstage.cam, see = cam.isInside( v_0( x, y, z), 1.5);
+		if( see != vis){ vis = see; foreach( o in parts) o.setVisible( see); if( sit) sit.setVisible( see); }
+		if( sit) return;
+		local P = ::rpgstage.player3d.pos, px = x - P.x, pz = z - P.z, q = hypot( px, pz);
+		if( bird && q < 1.0 && q > 0.01){									//	out of the way, flapping
+			going = true; rest = 0.0; v = 1.5; tx = x + px / q * 0.9; tz = z + pz / q * 0.9;
+			if( shut( tx, tz)){ tx = hx; tz = hz; }
+		}
+		if( going){
+			local dx = tx - x, dz = tz - z, l = hypot( dx, dz), s = v * dt;
+			dir = norm( dir + norm( Math.atan2( dx, dz) - dir) * Math.min( 1.0, dt * 8.0));
+			step += s;
+			if( l <= s || l < 0.02){
+				going = false; rest = bird ? frand( 1.0, 5.0) : 0.0; v = bird ? 0.38 : v;
+				if( way){ at += fwd; if( at <= 0 || at >= length( way) - 1){ fwd = -fwd; rest = frand( 5.0, 16.0); } }
+			}else if( !(q < 0.45 && !bird)){ x += dx / l * s; z += dz / l * s; }
+			local g = ground( x, z); y = near( y, g, dt * 3.0);
+		}else{
+			rest -= dt;
+			if( rest <= 0.0){
+				going = true;
+				if( way){ local n = at + fwd; if( n < 0 || n >= length( way)){ fwd = -fwd; n = at + fwd; } tx = way[n][0]; tz = way[n][1]; }
+				else{
+					local a = frand( -3.14, 3.14), m = frand( 0.2, r);
+					tx = hx + Math.sin( a) * m; tz = hz + Math.cos( a) * m;
+					if( shut( tx, tz) || Math.abs( ground( tx, tz) - y) > 0.1){ tx = hx; tz = hz; }
+				}
+			}
+		}
+		if( !vis) return;
+		local t = ::Rokugan.town.t, w = going ? Math.sin( step * (bird ? 38.0 : 11.5 / k * 1.75)) : 0.0;
+		if( bird){
+			local down = !going && Math.sin( t * 1.3 + hx) > 0.1 ? Math.abs( Math.sin( t * 7.0 + hz)) : 0.0;	//	picking grain
+			part( parts[0], 0.0, going ? 0.25 * Math.abs( w) : 0.0, 0.0, -0.28 * down);
+			part( parts[1], 7.4 + 1.2 * w + 3.0 * down, 16.8 - 10.5 * down, 0.0, -1.1 * down);
+			part( parts[2], 0.0, 5.7, 2.0, 0.6 * w); part( parts[3], 0.0, 5.7, -2.0, -0.6 * w);
+		}else{
+			part( parts[0], 0.0, going ? 0.35 * k * Math.abs( w) : 0.0, 0.0, 0.0);
+			part( parts[1], 10.4 * k, (17.2 + 0.5 * w) * k, 0.0, going ? 0.05 * w : 0.10 * Math.sin( t * 0.9 + hx));
+			part( parts[2], 6.4 * k, 12.2 * k, 2.1 * k, 0.55 * w); part( parts[3], 6.4 * k, 12.2 * k, -2.1 * k, -0.55 * w);
+			part( parts[4], -6.2 * k, 12.4 * k, 2.1 * k, -0.55 * w); part( parts[5], -6.2 * k, 12.4 * k, -2.1 * k, 0.55 * w);
+			part( parts[6], -9.0 * k, 14.6 * k, 0.0, 0.18 * Math.sin( t * (rest > 0.0 ? 9.0 : 5.0)));
+		}
+	}
+}
+::Rokugan.TownBeast <- RTTownBeast;
+
+//	--------------------------------------------------------------------------------------------------- smoke and petals
+//	Smoke over hearths, forges and steamers by day; petals or leaves that drift past wherever the party is.
+local PUFFS = 7, DRIFT = 34, BOX = [11.0, 5.0, 9.0];
+local HEARTH = { kamado = [0.62, 1.0, 0.0], forge = [0.75, 1.25, 0.0], steamer = [0.95, 0.75, 0.0] };	//	[where it starts, how much]
+class RTTownAir
+{
+	puffs = null; leaves = null; wind = 0.0;
+	constructor( st, data){
+		puffs = []; leaves = [];
+		local tex = ::getTexture( ::getResource( TOWN .. "smoke.png"));
+		if( tex) foreach( p in data.props){
+			local n = p[0].slice( length( TOWN));
+			if( !p[0].startsWith( TOWN) || !(n in HEARTH)) continue;
+			for( local i = 0; i < PUFFS; i++){
+				local o = SK3DObject( ::PrimitiveMeshes.createPlane( 0.5, -0.5, false)), f = o.mesh.face[0], m = f.m = clone f.m;
+				m.tec = skFXFindTechnique( "decal.def"); m.tex0 = tex; m.blend = SK_MIX; m.visiblemask = SK_VISIBLE_DECAL; m.depthmask = false; m.alphatest = false; m.cullface = SK_OFF; m.Kd = 0;
+				o.updateSortOffset();
+				o.setVisible( false); st.scn.addObject( o);
+				puffs.append( { o = o, m = m, x = p[1], y = p[2] + HEARTH[n][0], z = p[3], k = HEARTH[n][1], a = i / float( PUFFS), s = frand( 0.0, 6.0), on = false });
+			}
+		}
+		local w = st.stat.statmap["weather"], snow = w && ["snow", "rain"].contains( "" .. w["type"]);
+		if( snow || data["house"]) return;
+		local kinds = { lion = ["leaf_gold", "leaf_red"], dragon = ["leaf_red", "leaf_gold"], scorpion = ["leaf_red", "petal_white"], unicorn = ["leaf_gold", "petal_white"], crab = ["petal_white", "petal_pink"] }[data.region] ?? ["petal_pink", "petal_white"];
+		for( local i = 0; i < DRIFT; i++){
+			local n = TOWN .. kinds[i % 3 ? 0 : 1] .. ".pm";
+			if( !::getResource( n)) break;
+			local o = SK3DObject( n); o.scale( U * frand( 1.5, 2.1)); st.scn.addObject( o);
+			leaves.append( { o = o, x = frand( 0.0, BOX[0] * 2.0), y = frand( 0.0, BOX[1]), z = frand( 0.0, BOX[2] * 2.0), v = frand( 0.32, 0.6), s = frand( 0.0, 6.28), r = frand( 1.0, 2.4) });
+		}
+	}
+	function update( dt){
+		local T = ::Rokugan.town, t = T.t, h = T.hour, P = ::rpgstage.player3d.pos, cam = ::rpgstage.cam;
+		local fire = h > 5.5 && h < 20.5, day = Math.min( 1.0, Math.max( 0.0, Math.min( h - 5.0, 19.5 - h)));	//	(grey-blue after dark, or it would shine)
+		foreach( p in puffs){
+			local see = fire && cam.isInside( v_0( p.x, p.y + 0.8, p.z), 1.6);
+			if( see != p.on){ p.on = see; p.o.setVisible( see); }
+			if( !see) continue;
+			p.a += dt * 0.24; if( p.a >= 1.0){ p.a -= 1.0; p.s = frand( 0.0, 6.0); }
+			local a = p.a, g = int( 110.0 + 130.0 * day);
+			p.o.pos( p.x + Math.sin( p.s + a * 3.0) * 0.12 * a + 0.5 * a * a, p.y + 1.9 * a, p.z + Math.cos( p.s) * 0.1 * a);
+			p.o.scale( (0.22 + 0.72 * a) * p.k); p.o.rot.setHPB( 0.0, 0.45, p.s + a * 0.9); p.o.matdirty = true;
+			p.m.Kd = (g << 24) | (g << 16) | (Math.min( 255, g + 10) << 8) | int( 250.0 * Math.min( 1.0, a * 6.0) * Math.pow( 1.0 - a, 0.8));
+		}
+		foreach( p in leaves){
+			p.x += dt * (0.55 + 0.3 * Math.sin( t * 0.31)) ; p.z += dt * 0.12 * Math.sin( t * 0.7 + p.s); p.y -= dt * p.v;
+			if( p.y < 0.0){ p.y += BOX[1]; p.x = frand( 0.0, BOX[0] * 2.0); }
+			local a = p.x - P.x, c = p.z - P.z, lx = BOX[0] * 2.0, lz = BOX[2] * 2.0;		//	the box goes along with the party; each leaf keeps its place in the world
+			a = a - Math.floor( a / lx) * lx - BOX[0]; c = c - Math.floor( c / lz) * lz - BOX[2] + 1.0;
+			p.o.pos( P.x + a + 0.22 * Math.sin( t * p.r + p.s), P.y + p.y, P.z + c);
+			p.o.rot.setHPB( p.s + t * 0.7 * p.r, 0.7 * Math.sin( t * p.r + p.s), 0.8 * Math.cos( t * 1.3 * p.r + p.s)); p.o.matdirty = true;
+		}
+	}
+}
+::Rokugan.TownAir <- RTTownAir;
+
+//	--------------------------------------------------------------------------------------------------- the town
+::Rokugan.townBuild <- function( st){
+	local T = this.town;
+	T.stage = st; T.data = null; T.folk = []; T.beasts = []; T.near <- []; T.scene = false; T.last = -1; T.look <- 0.0;
+	if( T.off || !st["scn"] || !st["bw"] || st["battle"]) return;
+	local ref = ::getResource( srcdir .. "/townlife/" .. st.mapid .. ".json");
+	if( !ref) return;
+	if( ::rpgvar["G1644"]) return;											//	the siege: nobody sweeps the street
+	local d = decodeJSON( ref.loadData()), t0 = skGetTime(), n = 0;
+	T.data = d; T.mot = ::getMotionData( ::getResource( MOT)); T.hour = this.townHour();
+	foreach( p in d.props){
+		if( !::getResource( p[0] .. ".pm")){ printf( "[RT] town: missing %S\n", p[0]); continue; }
+		local o = SK3DObject( p[0] .. ".pm");
+		o.pos( p[1], p[2], p[3]);
+		o.scale( p[0].startsWith( TOWN) ? U * (p[5] || 1.0) : (p[5] || 1.0));
+		o.rot.setHPB( p[4], 0.0, 0.0);
+		st.scn.addObject( o);
+		foreach( f in o.mesh.face) if( f.m.visiblemask & SK_VISIBLE_OPAQUE) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+		n++;
+	}
+	this.townShut( st, d.solid);
+	foreach( i, p in d.folk){
+		this.bustgeneric[p.name] <- { child = "npc_servant", guard = "npc_gate_guard" }[p.k] ?? (["fishseller", "laundress", "granny", "cook", "weaver", "bunseller"].contains( p.k) ? "npc_village_herbalist" : "npc_servant");
+		local ed = { mdlid = p.mdl, name = p.name, role = "villager", pos = [int( p.loops[0][0].p[0] * 2.0), 4, int( p.loops[0][0].p[1] * 2.0), 2], flags = 1, col = 0, movespd = 4, spawndist = 5, town = p, rt_scale = p.k == "child" ? 0.88 : 1.0,
+			page = [{ trigger = 2, cmdblock = [{ cmd = "cmd_showmsg", key = "message_talk", name = p.name, text = p.say[0], uiclose = 2 }] }] };
+		local e = this.TownEvent( 1700000 + i, ed, st, null);
+		st.events.append( e);
+		e.start();
+		if( e["rp3d"]) T.folk.append( e.rp3d.mainaction);
+		else T.folk.append( e);
+	}
+	foreach( b in d.beasts) try{ T.beasts.append( this.TownBeast( b)); }catch( ex){ printexception( ex); }
+	T.air <- null; try{ T.air = this.TownAir( st, d); }catch( ex){ printexception( ex); }
+	printf( "[RT] town life: %S, %d residents, %d things, %d animals, hour %.1f, %d ms\n", st.mapid, length( T.folk), n, length( T.beasts), T.hour, skGetTime( t0));
+};
+
+//	stands, forge, well ...: no-entry cells, as the closed roads do it (RokuganRoadBlocks.sk)
+::Rokugan.townShut <- function( st, cells){
+	if( !length( cells)) return;
+	local w = st.bw.w, h = st.bw.d, bmp = st.bw.bmp || Bitmap( w, h);
+	foreach( c in cells) if( c[0] >= 0 && c[1] >= 0 && c[0] < w && c[1] < h) bmp.set( c[0], c[1], 1);
+	st.bw.bmp = bmp;
+	st.bwcol.ref.setBarriorMap( Bitmap( w, h));
+	st.bwcol.ref.setBarriorMap( bmp);
+	local p = st["player3d"];												//	a save made where a stand is now
+	if( p && shut( p.pos.x, p.pos.z)){
+		local q = this.nearestFloor( p, p.pos.x, p.pos.z, p.pos.y);
+		if( q){ p.pos( q.x, q.y, q.z); p.matdirty = true; printf( "[RT] town life: stepped clear of a stand\n"); }
+	}
+};
+
+::Rokugan.townUpdate <- function( st, ms){
+	local T = this.town;
+	if( T.stage != st || !T.data) return;
+	local dt = ms * 0.001;
+	T.t += dt;
+	local h = this.townHour(), jump = Math.abs( h - T.hour);
+	if( jump > 12.0) jump = 24.0 - jump;
+	T.hour = h;
+	//	a scene is on (not somebody spoken to): whoever walks, waits
+	local ev = st["mainevent"], trig = ev ? (ev["page"] ? ev.page["trigger"] : 0) : -1;
+	T.scene = ev != null && !(ev instanceof ::Rokugan.TownEvent) && trig != 1 && trig != 2;
+	T.look -= dt;
+	local slow = T.look <= 0.0;
+	if( slow) T.look = 0.25;
+	local near_ = [], P = st.player3d.pos;
+	near_.append( [null, P.x, P.z, true]);
+	try{ foreach( o in this.pfol.objs) near_.append( [null, o.pos.x, o.pos.z, true]); }catch( ex){}
+	foreach( i, a in T.folk){
+		if( a instanceof ::Rokugan.TownEvent){ if( a["rp3d"]) T.folk[i] = a = a.rp3d.mainaction; else continue; }
+		if( jump > 0.6 && !a.talk) a.settle();
+		if( slow){
+			local see = !a.hidden && st.cam.isInside( v_0( a.x, a.y, a.z), 1.6);
+			if( see != a.awake){
+				a.awake = see;
+				if( !a.hidden){ a.rp3d.setVisible( see); if( a.tool && a.tools[a.tool]) a.tools[a.tool].setVisible( see); if( a.thing) foreach( o in a.things[a.thing]) o.setVisible( see); }
+			}
+		}
+		if( a.awake && !a.hidden) near_.append( [a, a.x + a.px, a.z + a.pz, false]);
+	}
+	T.near = near_;
+	foreach( b in T.beasts) b.update( dt);
+	if( T["air"]) T.air.update( dt);
+};
+
+::Rokugan.townSay <- function(){
+	foreach( a in this.town.folk) if( !(a instanceof ::Rokugan.TownEvent))
+		printf( "[TOWN] %05.2f %s %s loop %d stop %d %s %.2f %.2f clip %s%s\n", this.town.hour, a.d.k, a.d.name, a.loop, a.stp, a.mode, a.x + a.px, a.z + a.pz, "" .. a.clip, a.wait > 2.0 ? " WAITS" : "");
+};
+
+::RPGStage._rt_town_launch <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	local out = this._rt_town_launch( opt);
+	try{ ::Rokugan.townBuild( this); }catch( ex){ printexception( ex); }
+	return out;
+};
+::RPGStage._rt_town_body <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	this._rt_town_body( dt);
+	try{ ::Rokugan.townUpdate( this, dt); }catch( ex){ printexception( ex); }
+};
+printf( "Rokugan town life loaded\n");

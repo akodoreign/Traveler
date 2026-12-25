@@ -358,6 +358,7 @@ class SK3DObject extends SK3DRenderNode
 		local bones = array( length( wn));
 		foreach( l, n in wn){
 			local j = findBone( n);
+			if( !j && n.startsWith( "skirt")) j = findBone( "pelvis");		//	a motion without cloth bones: the skirt goes with the hips
 			bones[l] = j;
 		}
 		if( m.bones) m.bones.resize(0);

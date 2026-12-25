@@ -172,7 +172,7 @@ class SettingMap
 		case "item": case "skill":
 			sb .. "[U][-]";
 			if( data["skilltype"] == "unusable"){
-				sb .. "使用不能";
+				sb .. "Cannot be used here";
 			}else{
 				sb .. ::RPGSystem.getSkillBattleInfo( data, null);
 			}

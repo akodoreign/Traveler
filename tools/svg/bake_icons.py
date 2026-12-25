@@ -129,6 +129,7 @@ def main():
     jobs = ["atlas|%s/icon/usericon|%d|%s/_user.txt" % (out, SIZE, HERE), "atlas|%s/icon/vkicon|%d|%s/_vk.txt" % (out, KEY, HERE)]
     pics = {"efx/battleui/w_%s.png" % n: ("B_" + n, 96) for n in list(marks.WEAK) + ["crystal", "unknown"]}
     pics.update({"efx/battleui/shield.png": ("B_shield", 96), "efx/battleui/gem_on.png": ("B_gem_on", 64), "efx/battleui/gem_off.png": ("B_gem_off", 64), "efx/rt/side_story_question.png": ("B_question", 140)})
+    pics.update({"efx/rt/clock_%s.png" % n: ("B_clock_" + n, 128) for n in ("dawn", "day", "dusk", "night")})
     for name, (n, size) in pics.items():
         jobs.append("png|%s|%s/%s|%d|0" % (svg(n), out, name, size))
     for name in list(pics) + ["icon/%s.%s" % (a, b) for a in ("usericon", "vkicon", "deficon") for b in ("bin", "json")]:

@@ -1302,7 +1302,7 @@ S04_WIN = after_line(script_scene("crab-ch1", "S04", start_at="[IF Sumai won]"),
                                                                         "Apparently.")]
 
 
-def sumai_bout():
+def sumai_gonta():
     """Natsuko's Sumai with Gonta (b_hidden_ones_sumai): bare hands vs. M001 group 6; a loss recovers and returns
     to the choice; after two losses Gonta lets her win (production S04)."""
     return [script('::Rokugan.sumaiBegin( "P100"); ::Rokugan.soloBegin( "P100");'),   # (user: solo + hireling)
@@ -1333,7 +1333,7 @@ def WALL_LOST():
 
 def gonta_menu():
     return [choices(
-        ("Sumai with him.", sumai_bout()),
+        ("Sumai with him.", sumai_gonta()),
         ("Look around the camp first.", [say("Gonta", "Look all you like. Nothing here worth stealing.")]),
         ("Leave.", [setf("G016"), setf("G021"),
                     narrate("Natsuko walks back up the trail. Behind her, the guards start down the ridge."),
@@ -5646,7 +5646,8 @@ def garden_port():
     ev.talk(90, 19, EP_SERVICE["merchant"], [(None, [
         say("Harbour master", "The land-bridge? Low tide only. Take a chart, Kakita-sama: it'll save you a soaking.")] +
         got("I143", "a Tide Chart") + [setf("G363")]), ([flag("G363")], [
-            say("Harbour master", "Low tide at dawn and dusk. The chart says so, and the chart is never wrong.")])])
+            say("Harbour master", "Low tide at dawn and dusk. The chart says so, and the chart is never wrong."),
+            narrate("On the chart: low water at the hour of the Hare, about dawn, and at the hour of the Rooster, about dusk.")])])
     shrine_rites(ev, 70, 28, "Suitengu's shrine. Shells and dried fish on the offering step: sailors' prayers.",
                  "Rensei kneels and listens to the tide come in and go out.")
     ev.scene(98, 16, "G384", globals().get("S07_CR2", []), after="G361")      # S07 (defined further down)
@@ -5754,17 +5755,9 @@ S02_HALL = (cr2("S02", start_at="(The Crab hall at Yasuki Yashiki.", stop_at="[I
 
 # ---- M212 the tidal land-bridge (storyboard F-4: low tide only; the Tide Chart). Danger 20-25 (border row)
 def tide_gate(here):
-    """A bridgehead: the first one you step onto asks you to wait for low tide; the far one lets you off."""
-    wait = [if_([flag("G363")],
-                [narrate("The Tide Chart says low water within the hour. Rensei waits on the bridgehead.")],
-                [narrate("Nobody here knows the tides. Rensei waits on the bridgehead until the sand shows. (A Tide "
-                         "Chart, from the Garden Under Shadow harbour master, would say when.)")])] + DARK + [
-        narrate("Low tide. The causeway is dry."), setf("G376")]
-    return [(None, [narrate("The causeway to the %s is under water." % here),
-                    choices(("Wait for low tide.", wait), ("Not now.", [step_back(0, 0)]))]),
-            ([flag("G376")], [])]                       # (tester 2026-11-11: this page used to clear G376 - stood on
-                                                        # after waiting, the bridgehead flipped pages and re-fired for
-                                                        # ever: wait, dry, under water, wait... The shore clears it now.)
+    """A bridgehead of the dry causeway. (2026-12-24: the tide goes by the clock, RokuganDayNight.sk: whoever stands here
+    came at low water, so nobody is asked any more; the question is on the drowned causeway, tide_submerged.)"""
+    return [(None, []), ([flag("G376")], [])]
 
 
 def tide_ashore():
@@ -5789,13 +5782,15 @@ def tide_submerged():
     for x, shore, landing, retreat in ((6,"Crab",6,-1.5),(113,"Crane",113,1.5)):
         enter = go("M212",landing,16)
         ev.talk(x,16,"CE000",[(None,[
-            narrate("The causeway to the %s side is under water." % shore),
-            choices(("Wait for low tide.",[
-                if_([flag("G363")],
-                    [narrate("The Tide Chart says low water within the hour. Rensei waits on the bridgehead.")],
-                    [narrate("Rensei waits on the bridgehead until the sand shows.")]),
-                setf("G376"),enter,
-            ]),("Not now.",[step_back(retreat,0)])),
+            {"cmd": "cmd_script", "desc": "RT the tide of the hour", "code": "W = ::Rokugan.tideLow();"},
+            if_([{"lvar": "W", "op": "==", "rvar": False}],[
+                narrate("The causeway to the %s side is under water." % shore),
+                choices(("Wait for low tide.",[
+                    if_([flag("G363")],[],[narrate("Rensei waits on the bridgehead until the sand shows.")]),
+                    {"cmd": "cmd_script", "desc": "RT wait for the tide", "code": "::Rokugan.tideWait( this);"},
+                ]),("Not now.",[step_back(retreat,0),{"cmd": "cmd_ret"}])),
+            ]),
+            setf("G376"),enter,
         ])],trigger=5)
     return m,ev
 

@@ -12,25 +12,28 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import travellers                                                           # the travellers' own clothes
+import armoury                                                              # the armours: recipes, colours, who wears them
 WORK = Path("E:/TravelerStage/remaster")
 OUT = WORK / "out/resource/native_tailoring"
 INDEX = HERE.parent / "_tools/rpgcobo-tool/project/resource/native_tailoring/index.json"
 BODIES = ["shared_male", "shared_female", "trav_rensei_body_hd", "trav_gendo_body_hd", "trav_mitsue_body_hd", "trav_sayo_body_hd",
           "side_yosai_body_hd", "side_grandmother_soft_body"]
 
-TABI = "shoes to=9.5"
+TABI = "shoes grain=1.2 to=9.5"
 STRAW = "cover from=6 to=23 bind=3.2 ease=.7 tint=#a08a62 | shoes to=8.5 tint=#b8a684 soletint=#8a6a30 thong=#6a4a20"
 BOOT = "cover from=6 to=26 ease=.9 tint=#3a2416 | shoes to=9.5 tint=#3a2416 soletint=#1c120a thong=#3a2416"
 STYLES = {
     # men of the clans
     "L_kamishimo": "robe hem=63 ease=.6 cuff=64 wide=1.5 bag=6 | trousers hem=6 full=3 pleat=1.6 split=24 | collar layers=3 | wings | sash from=64 to=69 | bow style=1 | crest | " + TABI,
-    "L_haori": "robe hem=63 ease=.5 cuff=66 wide=1.1 bag=3 | trousers hem=6 full=2.6 pleat=1.4 split=26 | collar layers=2 | sash from=63 to=68 | robe open=17 hem=33 ease=.8 waist=.15 cuff=65 wide=1.6 bag=7 neck=84 fold=1 | crest | " + TABI,
+    "L_haori": "robe grain=1.25 hem=63 ease=.5 cuff=66 wide=1.1 bag=3 | trousers hem=6 full=2.6 pleat=1.4 split=26 | collar layers=2 | sash from=63 to=68 | robe open=17 hem=33 ease=.8 waist=.15 cuff=65 wide=1.6 bag=7 neck=84 fold=1 | crest | " + TABI,
     "L_scholar": "robe hem=7 ease=.9 flare=.08 fold=1.4 cuff=64 wide=1.8 bag=9 border=4 cuffband=2.6 | collar layers=3 | sash from=63 to=69 cloth=1 | bow style=1 | crest | " + TABI,
     "L_vest": "robe hem=8 ease=.6 flare=.05 fold=1.2 cuff=65 wide=1.4 bag=6 cloth=1 | collar layers=2 cloth=0 | sash from=63 to=69 | robe vest=1 open=13 hem=14 ease=.9 waist=.2 neck=84 fold=1.2 flare=.06 cloth=0 border=3 | crest | " + TABI,
     "L_shugenja": "robe hem=6 ease=1 flare=.09 fold=1.6 cuff=63.5 wide=2.2 bag=11 border=5 cuffband=4 | collar layers=4 | sash from=62 to=70 cord=1 | apron half=4.2 hem=15 | bow style=1 ends=10 | crest | " + TABI,
     "L_ward": "robe hem=7 ease=.8 flare=.07 fold=1.3 cuff=64.5 wide=1.7 bag=7 cuffband=3 | collar layers=3 | sash from=62 to=69 cord=1 | kesa half=3.2 | bow style=1 | " + TABI,
     "L_rider": "trousers top=65 hem=16 full=2.2 gather=21 cloth=1 | robe hem=37 ease=.6 flare=.05 fold=1.1 cuff=67 wide=.5 border=3 cuffband=2.5 | collar layers=2 | sash from=62 to=69 cord=1 | " + BOOT,
-    "L_grand": "robe hem=5 ease=.9 flare=.09 fold=1.6 cuff=63 wide=2.2 bag=12 border=5 | collar layers=5 | sash from=63 to=70 cord=1 | robe open=16 hem=8 ease=1 waist=.1 cuff=64 wide=2.6 bag=12 neck=85 fold=1.4 flare=.10 cloth=1 border=3 | crest | " + TABI,
+    "L_grand": "robe grain=1.5 hem=5 ease=.9 flare=.09 fold=1.6 cuff=63 wide=2.2 bag=12 border=5 | collar layers=5 | sash from=63 to=70 cord=1 | robe open=16 hem=8 ease=1 waist=.1 cuff=64 wide=2.6 bag=12 neck=85 fold=1.4 flare=.10 cloth=1 border=3 | crest | " + TABI,
     # women of the clans
     "L_kimono": "robe hem=6 ease=.6 flare=.045 fold=.9 cuff=65 wide=1.4 bag=8 border=6 | collar layers=3 | sash from=61.5 to=71.5 cord=1 | bow style=2 | crest | " + TABI,
     "L_furisode": "robe hem=5 ease=.6 flare=.055 fold=1 cuff=61 wide=1.5 bag=12 border=8 cuffband=5 | collar layers=4 half=1.35 | sash from=61 to=72 cord=1 cordtint=#e0b24a | bow style=2 | " + TABI,
@@ -45,6 +48,15 @@ STYLES = {
     "L_maid": "robe hem=12 ease=.5 flare=.035 fold=.8 cuff=69 wide=1 bag=1 | collar layers=2 | sash from=62 to=68 | apron half=7.4 hem=20 | bow style=2 | " + "shoes to=8 tint=#d8cbb0 soletint=#8a6a34 thong=#7a2a20",
     "L_poor": "trousers top=65 hem=14 full=.8 pleat=.3 cloth=1 | robe hem=22 ease=.4 flare=.02 fold=.9 cuff=69 wide=.8 neck=76 | collar layers=1 half=1 | sash from=63 to=65.5 thick=.3 | " + "shoes to=5 tint=#9a7a4a soletint=#6a4a20 thong=#4a3418",
 }
+JUBAN = "trousers grain=1.6 hem=%s full=.45 ease=.25 pleat=.22 cloth=2 tint=%s | "     # the under-robe: it follows the legs, a wide stance shows cloth and never skin
+for _n, _t in {"L_kamishimo": "#d8d4c8", "L_haori": "#d8d4c8", "L_scholar": "#e0dace", "L_vest": "#e0dace", "L_shugenja": "#ece6da", "L_ward": "#e0dace", "L_grand": "#ece6da", "L_kimono": "#f0e8dc",
+               "L_furisode": "#f0e4dc", "L_kimonohaori": "#ece6da", "L_ronin": "#a89a80", "L_merchant": "#d0c4ac", "L_wife": "#d8ccb8", "L_maid": "#e0d6c4"}.items():
+    _j = JUBAN % (9 if "to=9.5" in STYLES[_n] else 7, _t)
+    if _n in ("L_kamishimo", "L_haori", "L_ronin"):                             # under a hakama: of the same cloth
+        _j = _j.replace(f"cloth=2 tint={_t}", "cloth=1")
+    else:
+        _j = _j.replace(" | ", f" upper=17 overcloth={1 if _n == 'L_vest' else 0} | ")
+    STYLES[_n] = _j + STYLES[_n]
 
 # colour: the ground, the pattern, a second colour, gold thread 0..1
 CLAN = {
@@ -88,6 +100,7 @@ def cloths():
         c[f"ronind_{i}"] = ("stripe", 13, "%02x%02x%02x" % tuple(int(int(a[j:j + 2], 16) * .5) for j in (0, 2, 4)), a, a, 0, 0, .5)
     for i, (a, b) in enumerate(POOR):
         c[f"poor_{i}"] = ("hemp", 24, a, b, b, 0, 0, .9)
+    c.update(travellers.CLOTHS)
     return c
 
 
@@ -129,6 +142,9 @@ def sewn():
     w["A111"]["ronin"] = {"m": [["L_ward", "ronin_4", "ronind_3"]], "f": [["L_ward", "ronin_3", "ronind_4"]]}
     w["A111"]["peasant"] = {"m": [["L_ward", "folk_2", "folkd_4"]], "f": [["L_ward", "folk_3", "folkd_0"]]}
     w["A167"]["ronin"] = w["A167"]["peasant"] = w["A167"]["imperial"]
+    w.update(armoury.sewn())
+    travellers.register(armoury)
+    w.update(travellers.sewn())
     for old, new in (("A124_miyoshi", "A124"), ("A124_sono_kagemaro", "A127"), ("A167_kusada", "A124"), ("A167_yachiko", "A167"), ("shared_A124_4k_male", "A124"), ("shared_A167_4k_male", "A167")):
         w[old] = w[new]
     return w
@@ -184,11 +200,18 @@ def pm(name, materials):
     return "/// tools/loom.py\nreturn {\nmodeldata = \"%s.mdl\"\nbnd = [0.000000,52.500000,0.000000,125.000000,112.500000,125.000000]\n\nmaterial = [\n%s]\n}\n" % (name, materials)
 
 
+def surfaces(style):
+    """how many surfaces the sewn model has: its .pm must name as many materials, or nobody who wears it loads"""
+    from borders import world
+    return len(world.smdl((OUT / f"{style}.mdl").read_bytes())[1])
+
+
 def main(only):
     (OUT / "cloth").mkdir(parents=True, exist_ok=True)
     c, w = cloths(), sewn()
+    STYLES.update(armoury.STYLES)
     looks = [look for clans in w.values() for v in clans.values() for part in v.values() for look in part]
-    used = {x for look in looks for x in look[1:]}
+    used = {x for look in looks for x in look[1:3]}
     jobs, seen = [], set()
     for n in sorted(used):
         v = c[n]
@@ -200,18 +223,36 @@ def main(only):
     (WORK / "loom/cloth.txt").write_text("\n".join(jobs), encoding="utf8")
     print(subprocess.run([str(HERE / "cpp/bin/weave.exe"), str(WORK / "loom/cloth.txt"), "6"], capture_output=True, text=True).stdout.strip())
     names = [n for n in STYLES if not only or n in only]
+    if any(x[0] in armoury.LOOKS for x in looks) and not (OUT / "cloth/armour_color_srgb.png").exists():
+        print(subprocess.run([str(HERE / "cpp/bin/smith.exe"), (OUT / "cloth").as_posix()], capture_output=True, text=True).stderr)
     bodies = [(WORK / f"out/resource/native_human/{b}.mdl").as_posix() for b in BODIES]
     (WORK / "loom/styles.txt").write_text("\n".join(n + " " + STYLES[n] for n in names), encoding="utf8")
     r = subprocess.run([str(HERE / "cpp/bin/loom.exe"), "wear", str(WORK / "loom/styles.txt"), "4", OUT.as_posix(), *bodies], capture_output=True, text=True)
     print(r.stdout.strip(), r.stderr.strip())
+    for n, (style, colours, _) in armoury.LOOKS.items():                       # one model, many colours: a .pm for each
+        look = next((x for x in looks if x[0] == n), None)
+        if not look:
+            continue
+        text = pm(style, "".join(MATERIAL % (k, x, *relief(c[x])) for k, x in zip(("main", "second"), look[1:])) + FIXED + (armoury.materials(colours) if surfaces(style) == 8 else ""))
+        (OUT / f"{n}.pm").write_text(text, encoding="utf8", newline="\n")
+        if (OUT / f"{style}_decal.mdl").exists():
+            (OUT / f"{n}_decal.pm").write_text(pm(style + "_decal", CREST), encoding="utf8", newline="\n")
     for n in names:
+        if n in armoury.STYLES:
+            continue
         look = next(x for x in looks if x[0] == n)
         text = pm(n, "".join(MATERIAL % (k, x, *relief(c[x])) for k, x in zip(("main", "second"), look[1:])) + FIXED)
         (OUT / f"{n}.pm").write_text(text, encoding="utf8", newline="\n")
         if (OUT / f"{n}_decal.mdl").exists():
             (OUT / f"{n}_decal.pm").write_text(pm(n + "_decal", CREST), encoding="utf8", newline="\n")
+    for f in sorted(OUT.glob("L_*.pm")):                                         # the check before the list goes out
+        text = f.read_text(encoding="utf8")
+        n, k = text.count("\ttec = "), surfaces(re.search(r'modeldata = "(.+)\.mdl"', text)[1])
+        if n != k:
+            raise SystemExit(f"{f.name}: {n} materials, {k} surfaces; index.json not written")
     d = json.loads(INDEX.read_text(encoding="utf8"))
     d["sewn"] = w
+    travellers.records(d)
     d["cloths"] = {n: list(relief(c[n])) for n in sorted(used)}
     INDEX.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False), encoding="utf8", newline="\n")
     return r.returncode

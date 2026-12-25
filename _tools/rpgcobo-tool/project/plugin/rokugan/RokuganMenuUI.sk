@@ -69,6 +69,10 @@ local showView = ::RPGMain.showView;
 ::RPGMain.showView <- function( t ){
 	local themed = inMainMenu() && t["uipath"] && (t.uipath in MENU_VIEWS);
 	local view = showView( t );
+	if( view && t["uipath"] == "menu_item.ui" ){									// (a long description takes a second line)
+		local d = view.findChild( "desclbl" );
+		if( d && d instanceof ::SKLabelView ) d.setParam( WRAPTEXT, 2 );
+	}
 	if( themed ){
 		styleTree.visit( view );
 		if( t.uipath == "dialog_selchara.ui" ) fitCharacterNames( view );
@@ -83,4 +87,20 @@ local showView = ::RPGMain.showView;
 		} );
 	}
 	return view;
+};
+
+//	a long name runs up to its number, not into it ("The Mountain Does Not Move", 2026-12-24): where a list shows a number
+//	on the right, the name's box ends before it and the letters close up to fit
+::RPGListView._rt_setListItems <- ::RPGListView.setListItems;
+::RPGListView.setListItems <- function( a){
+	this._rt_setListItems( a);
+	foreach( r in this.rows) foreach( c in r.children){
+		local l = c.findChild( "lbl"), n = c.findChild( "rlbl");
+		if( !l || !n || !l["textbox"] || !n["text"]) continue;
+		local w = length( "" .. n.text) ? n.bnd.w - 32.0 : n.bnd.w;					//	(both labels have the row's width)
+		if( l.bnd.w > n.bnd.w || l.bnd.w == w) continue;
+		l.setStretchRect( l.bnd.x, l.bnd.y, w, l.bnd.h);
+		l.updateLayout();
+		if( w < n.bnd.w) { l.setParam( WRAPTEXT, 3); l.setParam( AUTOFITWEIGHT, 0.0); }
+	}
 };

@@ -64,6 +64,8 @@ def launch(*a, **k):
     import onlyone
     global TOOL
     benches = [(gm.TOOL, "engine")] + ([(gm.TOOL + "-w2", "engine2")] if os.path.exists(os.path.join(gm.TOOL + "-w2", "rpgcobo.exe")) else [])
+    if os.environ.get("TRAVELER_WINDOW"):                                 # a long job in a window of its own (-w3), so that it blocks nobody
+        benches = [(gm.TOOL + "-" + os.environ["TRAVELER_WINDOW"], "engine-" + os.environ["TRAVELER_WINDOW"])]
     while True:
         for folder, name in benches:
             if engine_lock.running(folder):

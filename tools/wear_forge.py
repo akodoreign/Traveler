@@ -35,6 +35,19 @@ LOCKS = {"side_shinobu": 47, "side_rika": 50, "side_yuko": 50}          # long h
 BARE = {"side_osuko", "side_onaka", "side_shinobu", "side_bantaro"}         # (their portraits show no mask: RokuganNativeChara leaves it off)
 
 
+# the helmets of foes: colours and crest of the man; rim, low: height of the brow and of the lowest lame
+KABUTO = {
+    "EP129_hunyuan_kabuto_cords_fit": dict(rim=111.6, low=104.3, chin=101.2, plate="2f5a4c", lame="24483f", trim="c4d4e4", lace="b8683c", cord="b8683c", leather="3f7a66", crest="wave", size=1.5, wings=1.5, plates=16),
+    "EP137_hunyuan_kabuto_cords_fit": dict(rim=113.6, low=106.5, chin=101.6, plate="4a1c30", lame="3a1626", lace="c89a3a", cord="c89a3a", leather="7a2238", crest="sun", wings=1.5, finial="ball", plates=16, rivets=0),
+    "EP143_hunyuan_kabuto_cords_fit": dict(rim=112.4, low=105.4, chin=101.2, plate="1c4a40", lame="163a33", lace="c89a3a", cord="c89a3a", leather="7a2238", crest="sun", wings=1.5, finial="ball", plates=16, rivets=0),
+    "EP411_hunyuan_kabuto_cords_fit": dict(rim=112.6, low=105.4, chin=101.4, plate="5a2418", lame="46180f", lace="e0a83c", cord="c89a3a", leather="a06a1c", crest="horns", wings=1.5, finial="ball", plates=20, rivets=0),
+    "EP414_hunyuan_kabuto_cords_fit": dict(rim=113.0, low=105.6, chin=101.6, plate="343c54", lame="2a3044", trim="c8ccd8", lace="b82a22", cord="b82a22", leather="8a2018", crest="crab", crestskin="lacquer", crestcolor="c8281c", ridges=0, wings=1.5, plates=14, rivets=6),
+    "EP415_hunyuan_kabuto_cords_fit": dict(rim=114.6, low=106.8, chin=102, plate="3c4866", lame="303a54", trim="c8ccd8", lace="b82a22", cord="b82a22", leather="8a2018", crest="crab", crestskin="lacquer", crestcolor="c8281c", ridges=0, wings=1.5, plates=14, rivets=6),
+    "EP419_hunyuan_kabuto_cords": dict(rim=113.8, low=105, chin=101.4, knot=117.4, plate="1a6a58", lame="145446", lace="e0b040", cord="e0b040", leather="1f7a8a", crest="mantis", size=1.3, wings=1.5, plates=18, rivets=4),
+    "side_kisada_portrait_kabuto": dict(rim=112.2, low=104.0, chin=101.2, plate="26324e", lame="22304c", trim="5a78c4", metal="lacquer", lace="3a5aa0", cord="8a6a48", crest="diamonds", crestskin="gesso", crestcolor="e8ecf6", finial="spike", wings=0, ridges=0, rivets=0, plates=8, tall=1.12, peak=1.5, bow=0),
+}
+
+
 def lit(colour, least=.27):
     """A near-black dye, just light enough that its weave and folds can be seen."""
     r = rgb(colour)
@@ -136,6 +149,14 @@ def recipes():
             out[own] = half(p["face"], *look(old(own)[1]))
     for name, (face, colour) in CLOTH.items():
         out[HUMAN + name] = half(face, colour, "cloth")
+    for name, spec in KABUTO.items():
+        user = next(p for p in people.values() if p.get("hat") == name)
+        face = user.get("hatFace") or user["face"]
+        out[HUMAN + name] = "kabuto", dict(face=head(face)[0], **spec)
+        if "knot" in spec:                                                          # a topknot is pressed flat beneath the bowl
+            m = hf.Mesh(head(face)[0].read_bytes())
+            m.stream[hf.POSITION][:, 1] = np.minimum(m.stream[hf.POSITION][:, 1], spec["knot"])
+            (OUT / (HUMAN + face + ".mdl")).write_bytes(bytes(m.data))
     return out
 
 

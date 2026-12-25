@@ -1,0 +1,64 @@
+//	Made by tools/town_houses.py: the homes behind doors that used to be shut. Loaded after the marker, compass, day and night
+//	and dye lists, which are made elsewhere and know nothing of these rooms. [home, town, the door in town (x, z), the way out (x, z), room of, clan, chapter]
+local HOUSES = [
+	["M654", "M103", 47.0, 8.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M655", "M103", 38.5, 17.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M656", "M151", 38.5, 7.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M657", "M151", 21.0, 7.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M658", "M151", 46.5, 7.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M659", "M151", 30.5, 7.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M660", "M151", 57.0, 14.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M661", "M151", 20.0, 14.0, 9.0, 4.0, "M905", "crab", "P100"],
+	["M662", "M213", 59.5, 2.5, 9.0, 4.0, "M905", "crab", "P101"],
+	["M663", "M241", 42.0, 11.0, 9.0, 4.0, "M921", "lion", "P103"],
+	["M664", "M288", 59.5, 16.5, 8.0, 4.0, "M938", "phoenix", "P104"],
+	["M665", "M315", 39.0, 11.0, 9.5, 4.0, "M945", "mantis", "P102"],
+	["M666", "M349", 30.5, 16.5, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M667", "M349", 57.5, 16.5, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M668", "M349", 17.5, 12.5, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M669", "M349", 55.0, 12.5, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M670", "M351", 62.5, 12.5, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M671", "M362", 46.0, 12.0, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M672", "M387", 53.0, 12.5, 10.5, 4.0, "M958", "unicorn", "P106"],
+	["M673", "M387", 28.0, 12.0, 10.5, 4.0, "M958", "unicorn", "P106"],
+	["M674", "M372", 19.5, 11.0, 8.5, 4.0, "M932", "dragon", "P105"],
+	["M675", "M372", 43.5, 11.0, 8.5, 4.0, "M932", "dragon", "P105"],
+	["M676", "M375", 26.5, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+	["M677", "M375", 53.5, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+	["M678", "M375", 18.5, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+	["M679", "M375", 45.5, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+	["M680", "M379", 59.5, 12.5, 9.5, 4.0, "M962", "dragon", "P105"],
+	["M681", "M379", 45.5, 12.5, 9.5, 4.0, "M962", "dragon", "P105"],
+	["M682", "M396", 47.0, 11.0, 10.5, 4.0, "M958", "unicorn", "P106"],
+	["M683", "M396", 26.0, 11.0, 10.5, 4.0, "M958", "unicorn", "P106"],
+	["M684", "M415", 43.0, 12.5, 9.5, 4.0, "M967", "crane", "P107"],
+	["M685", "M416", 51.5, 12.0, 9.5, 3.5, "M979", "crane", "P107"],
+	["M686", "M424", 19.5, 13.5, 9.5, 4.0, "M967", "crane", "P107"],
+	["M687", "M430", 16.5, 12.5, 9.5, 3.5, "M975", "lion", "P107"],
+	["M688", "M374", 55.0, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+	["M689", "M374", 17.5, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+	["M690", "M374", 49.0, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+	["M691", "M374", 24.0, 12.0, 10.5, 4.0, "M958", "unicorn", "P105"],
+];
+::Rokugan.TOWN_HOMES <- {};
+foreach( h in HOUSES){
+	local R = ::Rokugan;
+	R.TOWN_HOMES[h[0]] <- { town = h[1], room = h[6] };
+	if( "MK_EXITS" in R){ if( !(h[1] in R.MK_EXITS)) R.MK_EXITS[h[1]] <- []; R.MK_EXITS[h[1]].append( [h[0], h[2], h[3], 1.4, 0.8]); R.MK_EXITS[h[0]] <- [[h[1], h[4], h[5], 1.4, 0.9]]; }
+	if( "MK_LINKS" in R){ if( !(h[1] in R.MK_LINKS)) R.MK_LINKS[h[1]] <- []; R.MK_LINKS[h[1]].append( h[0]); R.MK_LINKS[h[0]] <- [h[1]]; }
+	if( ("MK_PATH" in R) && h[8]) R.MK_PATH[h[0]] <- h[8];
+	if( "MK_INTERIORS" in R) R.MK_INTERIORS[h[0]] <- true;
+	if( "DN_IN" in R) R.DN_IN[h[0]] <- 1;
+	if( "DYE_REGION" in R) R.DYE_REGION[h[0]] <- h[7];
+}
+//	roofs and yards round the room: those of the inn whose room it is (borders.json)
+if( "bordersBuild" in ::Rokugan){
+	::Rokugan._homes_borders <- ::Rokugan.bordersBuild;
+	::Rokugan.bordersBuild <- function( st){
+		local h = this.TOWN_HOMES[st.mapid];
+		if( !h) return this._homes_borders( st);
+		this._homes_borders( { mapid = h.room, scn = st["scn"] });
+		this.borders.stage = st;
+	};
+}
+printf( "Rokugan homes loaded: %d\n", length( HOUSES));

@@ -93,3 +93,24 @@ P_["ice_shard"] = lambda C, A: F("M-6,-38L14,-18L10,34H-16L-20,-14Z", C) + F("M1
 ICONS["B_question"] = lambda: (r(3, 3, 94, 122, "#1d1420", None, 0, rx=17) + r(9, 9, 82, 110, lin("#fff3a8", "#ffd448", "#f0a020", a=80), None, 0, rx=12) + r(12.5, 12.5, 75, 103, "none", "#fffbe0", 2.4, rx=9, opacity=.8)
                               + ln("M29,45Q28,24 50,23Q73,24 71,45Q69,57 57,63Q50,67 50,80", "#1d1420", 15) + c(50, 100, 8.8, "#1d1420", None))
 SIZES = {"B_question": (100, 128)}
+
+# ---- the hour, for the field screen: a round window on the sky (RokuganDayNight.sk)
+def sky(top, mid, low, *inside, rim="#f3d58c"):
+    ring = lin("#fff4cc", rim, "#a8743a", a=60)
+    return c(64, 64, 60, "#120d1a", None, opacity=.55) + clip("M10,64A54,54 0 1 1 118,64A54,54 0 1 1 10,64Z", r(8, 8, 112, 112, lin(top, mid, low, a=90), None), *inside) + c(64, 64, 54, "none", ring, 5)
+
+
+def rays(x, y, r1, r2, col, n=12, w=5):
+    return "".join(ln("M%s,%sL%s,%s" % tuple(round(v, 2) for v in (x + r1 * math.cos(a), y + r1 * math.sin(a), x + r2 * math.cos(a), y + r2 * math.sin(a))), col, w) for a in (i * 2 * math.pi / n for i in range(n)))
+
+
+def sunball(x, y, r_, a, b, halo):
+    return glow(x, y, r_ * 2.3, halo, .95) + c(x, y, r_, rad("#fffdf0", a, b, cx=.4, cy=.35, r=.8), None)
+
+
+SEA = lambda a, b: r(0, 84, 128, 50, lin(a, b, a=90), None)
+ICONS["B_clock_dawn"] = lambda: sky("#5a5fb8", "#f08fb0", "#ffd9a0", glow(64, 84, 70, "#fff0c0", .8), rays(64, 84, 32, 46, "#fff3d0", 16, 4), sunball(64, 84, 23, "#ffe2a0", "#ff9a78", "#ffd0a0"), SEA("#c8688c", "#4a3a78"), ln("M44,93H84M52,101H76M58,109H70", "#ffe4bc", 3.4))
+ICONS["B_clock_day"] = lambda: sky("#1f78d8", "#5cb4f0", "#c4ecff", rays(64, 62, 31, 42, "#ffe98a", 12, 6), sunball(64, 62, 24, "#ffe066", "#ff9c20", "#fff2b0"), p("M4,112Q10,92 30,96Q38,82 56,92Q74,86 78,102Q92,96 98,112V128H4Z", "#ffffff", None, opacity=.95))
+ICONS["B_clock_dusk"] = lambda: sky("#3a2368", "#c43a58", "#ffb050", glow(64, 82, 66, "#ffb060", .8), sunball(64, 82, 25, "#ffc060", "#f0402c", "#ff8a50"), SEA("#8c2850", "#2a1a4c"), ln("M42,93H86M50,101H78M57,109H71", "#ffb87a", 3.4), p("M22,46Q29,38 35,46Q41,38 48,46Q41,43 35,50Q29,43 22,46Z", "#2a1238", None))
+ICONS["B_clock_night"] = lambda: sky("#0c1440", "#24409a", "#5a7ad8", glow(60, 62, 56, "#a8c4ff", .75), p("M74,30A34,34 0 1 0 98,80A28,28 0 0 1 74,30Z", lin("#ffffff", "#fdf0b8", "#d8b45c", a=60), None), "".join(p(star(x, y, 4, s, s * .28), "#ffffff", None) for x, y, s in ((94, 40, 10), (102, 62, 5), (34, 32, 6), (26, 84, 4.5), (84, 100, 5))), rim="#cfdcff")
+SIZES.update({"B_clock_%s" % n: (128, 128) for n in ("dawn", "day", "dusk", "night")})

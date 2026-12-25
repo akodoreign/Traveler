@@ -520,7 +520,7 @@ def crab_items(it):
                                        "and you measure yourself against the ideal samurai. (Key item)"),
             ("I141", "Pleasant Eaves Tax Ledger", "Lord Goroso's taxes on the village, year by year. They have tripled."),
             ("I142", "Morishu's Inro", "A letter inside, to his mother. Never sent."),
-            ("I143", "Tide Chart", "The harbour master's chart: the land-bridge is open at low tide, dawn and dusk."),
+            ("I143", "Tide Chart", "The harbour master's chart: the land-bridge is open at low tide, dawn and dusk (the hours of the Hare and the Rooster)."),
             # Crane Ch3 (production/crane-ch3.md)
             ("I144", "Tadanobu's Letters", "From Chihaya's sash: a Lion patron pays the White Squid to bleed the Crane "
                                            "coast. Signed Matsu Tadanobu."),

@@ -186,6 +186,7 @@ class RokuganNativePicture extends RPG3DPicture
 	nativeMask = null;
 	nativeCape = null;
 	nativeKey = null;
+	nativeCast = null;				//	a named foe on a shared model (for the portrait)
 	ratling = null;			//	RokuganRatlings.sk: the ratling this body stands for
 	kneelMotion = null;		//	a human foe's borrowed kneel (RokuganNativeFoe.yieldKneeling)
 	nativeGear = null;
@@ -665,7 +666,13 @@ class RokuganNativePicture extends RPG3DPicture
 	}
 
 	//	The new clothes (tools/loom.py): what this person wears in place of an old outfit. Everyone picks one look by name and keeps it.
+	//	(a garment whose model is missing is no reason for a figure to be: the outfit of before is worn instead)
 	function sewnLook( record, clan){
+		local look = sewnChoice( record, clan);
+		return look && ::getResource( TAILOR .. look[0] .. ".pm") && ::getResource( TAILOR .. (length( look) > 3 ? look[3] : look[0]) .. ".mdl") ? look : null;
+	}
+
+	function sewnChoice( record, clan){
 		local kinds = tailor["sewn"] ? tailor.sewn[record["mesh"]] : null;
 		if( kinds && record["palette"] == "A100_road") kinds = tailor.sewn["A100"];
 		if( !kinds) return null;
@@ -794,7 +801,7 @@ class RokuganNativePicture extends RPG3DPicture
 		nativeOutfit = look ? addSewn( look, record, clan) : addTailoredPart( record, clan);
 		nativeTailoring = record.mesh;
 		if( look){
-			wearUnder( look[0]);
+			wearUnder( length( look) > 3 ? look[3] : look[0]);			//	(an armour in many clans' colours is one model)
 			return;
 		}
 		local repaired = tailor["repaired"] || {};
@@ -1172,6 +1179,7 @@ class RokuganNativeFoe extends RokuganNativePicture
 		local cast = person && castKey && roster[castKey] ? modularPerson( castKey) : null;
 		if( cast && cast.base != person.base) cast = null;
 		local bodyKey = cast ? castKey : key;
+		nativeCast = cast ? castKey : null;
 		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. ((cast || person)["skin"] || bodyKey) .. ".pm" : path), person ? 0 : 3);			//	(creatures: soft light like clothes, tools/creature_forge.py)
 		nativeSkin = person ? ((cast || person)["skin"] || bodyKey) : null;
 		nativeBody.animlayers = null;

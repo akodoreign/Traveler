@@ -1,0 +1,578 @@
+//	RokuganDayNight.sk - the clock of Rokugan, the light of the hour, and the tides of the land-bridge (owner 2026-12-24:
+//	"add day night cycles, lets do every 5 minutes is an hour" / "besides fixed times" / "so we can set the land bridge to
+//	use it as well" / "Rokugan is always considered beautiful even when deadly").
+//
+//	THE CLOCK		::Rokugan.clock (for everybody: townspeople, shops, quests)
+//		clock.hour()		0.0 .. 24.0 (18.5 = half past six in the evening)		clock.day()		days gone by (int)
+//		clock.isNight()		true from 19:00 to 5:00						clock.part()	"dawn" "day" "dusk" "night"
+//		clock.name()		"Hare" "Dragon" .. "Tiger" (two of our hours each; the Hare is 5 to 7)
+//		clock.onHour( f)	f( hour, clock) each time a new hour (0..23) begins, and once after a load or a jump
+//		clock.turnTo( h)	time goes on to the next h o'clock (never back)			clock.speed		1.0; bigger = faster (tests)
+//	Five minutes of play are an hour. It runs only while the party walks about: not in menus, scenes, battles, mini-games,
+//	nor on a map that belongs to one hour of the story (DN_FIXED / DN_AT: it goes on from that hour when they leave).
+//	A line of narration that names an hour ("Dusk. The Wall gate.") turns the clock to it (DN_SCENES).
+//	Saved as ::rpgstat.gvarmap["RTCLOCK"] (hours since the start); a save without it begins at eight in the morning.
+//
+//	THE LIGHT		noon is every map's own light, untouched. KEYS below says how the hours differ from it: sun, sky light, haze,
+//	exposure, glow. All of that is read by the renderer each frame, so it glides; the render setting itself is never changed
+//	(changing it a second time leaves the scene black now and then). Rooms, caves and the Shadowlands keep theirs (DN_IN).
+//	Battle maps take the hour as well, on a gentler scale that never falls below the arena's own brightness (ARENA).
+//	After dark lanterns burn brighter, paper windows glow, and there are fireflies where there is water.
+//
+//	THE TIDE		low water around dawn and dusk: the hours of the Hare and of the Rooster (and half an hour on either side).
+//	M212 is the dry causeway, M236 the drowned one; a step onto either finds the one of the hour. Whoever is out there when
+//	the sea comes back is on the nearer shore a moment later, safe. While the story needs the crossing it stays dry.
+//
+//	Tests: -rtclock 18.5 (start at that hour), -rtclockspeed 60, -rtclock0 (no sign on the screen), -rtnodaynight (light as before)
+
+local HOURMS = 300000.0;												//	an hour of the clock, in ms of play
+local START = 8.0;
+local NAMES = ["Rat", "Ox", "Tiger", "Hare", "Dragon", "Serpent", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Boar"];
+local arg = function( n){ local i = ::arguments.indexOf( n); return i >= 0 && i + 1 < length( ::arguments) ? float( ::arguments[i + 1]) : null; };
+local has = @( n) ::arguments.indexOf( n) >= 0;
+local fl = @( v) Math.floor( v), fabs = @( v) v < 0 ? -v : v;
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	the clock
+
+::Rokugan.clock <- {
+	speed = 1.0, hooks = [], seen = null, seenstat = null, forced = null,
+	function total(){														//	hours since the first midnight
+		local m = ::rpgstat ? ::rpgstat["gvarmap"] : null;
+		if( !m) return START;
+		local v = m["RTCLOCK"];
+		if( v == null || v == undefined){ v = this.forced != null ? this.forced : START; m["RTCLOCK"] <- float( v); }
+		return float( v);
+	}
+	function setTotal( v){ if( ::rpgstat && ::rpgstat["gvarmap"]) ::rpgstat.gvarmap["RTCLOCK"] <- float( v); }
+	function hour(){ local t = this.total(); return t - fl( t / 24.0) * 24.0; }
+	function day(){ return int( fl( this.total() / 24.0)); }
+	function name(){ return NAMES[int( fl( (this.hour() + 1.0) / 2.0)) % 12]; }
+	function isNight(){ local h = this.hour(); return h >= 19.0 || h < 5.0; }
+	function part(){ local h = this.hour(); return h < 5.0 || h >= 19.0 ? "night" : (h < 7.0 ? "dawn" : (h < 17.0 ? "day" : "dusk")); }
+	function until( h){ local d = h - this.hour(); return d < 0.0 ? d + 24.0 : d; }
+	function turnTo( h, atonce = false){
+		local d = this.until( h);
+		if( d > 23.75) d = 0.0;											//	(it has only just gone by)
+		if( d > 0.0) this.setTotal( this.total() + d);
+		if( atonce) ::Rokugan.dn.snap = true;
+		this.check();
+	}
+	function onHour( f){ this.hooks.append( f); }
+	function check(){
+		local h = int( fl( this.hour()));
+		if( this.seen == h && this.seenstat == ::rpgstat) return;
+		this.seen = h; this.seenstat = ::rpgstat;
+		foreach( f in this.hooks) try{ f( h, this); }catch( ex){ printexception( ex); }
+	}
+};
+if( arg( "-rtclock") != null) ::Rokugan.clock.forced = arg( "-rtclock");
+if( arg( "-rtclockspeed") != null) ::Rokugan.clock.speed = arg( "-rtclockspeed");
+
+//	what is a map to the clock?  "in" its own light  "fixed" its own light and hour  "at" an hour, in the hour's light
+//	"arena"  "live"
+::Rokugan.dnKind <- function( mid){
+	if( mid in this.DN_FIXED) return "fixed";
+	if( mid in this.DN_AT) return "at";
+	if( mid in this.DN_ARENAS) return "arena";
+	if( mid in this.DN_IN || mid.len() < 4 || mid.slice( 0, 2) == "M8") return "in";
+	return "live";
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	the light of the hours. One row per hour; between the rows it glides.
+//	  sun  colour and how much of it (0 = the map's own sun) | strength x | azimuth, height in degrees (null: the map's own)
+//	  sky  colour of the light from the sky, how much, strength x (diffuse, mirror)
+//	  haze colour (1.0 = as bright as the map's own haze), how much, thickness x
+//	  ev   exposure (less = brighter) | glow x | night 0..1 (stars, windows) | lamps: strength added | the painted view: tint r g b
+local HOURS = [
+//	  hour   sun                      k    x      az    alt    sky                      k    x     x     haze                     k    x     ev    glow  night lamps view
+	[  0.0, [0.46, 0.60, 1.00], 1.0, 0.62, -28.0, 54.0, [0.34, 0.48, 1.00], 1.00, 0.66, 0.62, [0.07, 0.14, 0.40], 1.0, 1.25, -0.16, 2.0, 1.0, 5600.0, [0.30, 0.42, 0.86]],
+	[  4.2, [0.48, 0.60, 1.00], 1.0, 0.60, -62.0, 42.0, [0.36, 0.48, 1.00], 1.00, 0.66, 0.62, [0.10, 0.16, 0.42], 1.0, 1.35, -0.16, 2.0, 1.0, 5600.0, [0.34, 0.44, 0.86]],
+	[  5.0, [0.80, 0.60, 1.00], 1.0, 0.44, -70.0, 30.0, [0.58, 0.54, 1.00], 0.95, 0.84, 0.75, [0.46, 0.32, 0.62], 1.0, 1.50, -0.12, 1.9, 0.62, 3600.0, [0.62, 0.52, 0.90]],
+	[  5.5, [1.00, 0.52, 0.60], 1.0, 0.95,  74.0, 24.0, [0.86, 0.70, 1.00], 0.95, 1.12, 1.10, [0.98, 0.52, 0.66], 1.0, 1.60, -0.22, 1.8, 0.20, 1280.0, [1.02, 0.68, 0.84]],
+	[  6.3, [1.00, 0.64, 0.56], 1.0, 1.35,  70.0, 28.0, [0.94, 0.82, 1.00], 0.90, 1.14, 1.15, [1.04, 0.70, 0.72], 1.0, 1.40, -0.22, 1.6, 0.00, 0.0, [1.08, 0.82, 0.86]],
+	[  7.6, [1.00, 0.82, 0.60], 0.9, 1.22,  58.0, 36.0, [0.92, 0.92, 1.00], 0.70, 1.00, 1.00, [0.98, 0.92, 0.94], 0.7, 1.10, -0.10, 1.2, 0.00, 0.0, [1.03, 0.97, 0.95]],
+	[  9.5, [1.00, 0.96, 0.86], 0.5, 1.12,   null, null, [0.90, 0.97, 1.00], 0.30, 1.00, 1.00, [1.00, 1.00, 1.00], 0.0, 0.90, -0.06, 1.0, 0.00, 0.0, [1.00, 1.00, 1.00]],
+	[ 13.5, [1.00, 0.96, 0.86], 0.5, 1.12,   null, null, [0.90, 0.97, 1.00], 0.30, 1.00, 1.00, [1.00, 1.00, 1.00], 0.0, 0.90, -0.06, 1.0, 0.00, 0.0, [1.00, 1.00, 1.00]],
+	[ 15.6, [1.00, 0.80, 0.46], 0.9, 1.18, -44.0, 38.0, [1.00, 0.94, 0.88], 0.60, 1.00, 1.00, [1.00, 0.90, 0.74], 0.6, 1.05,  0.00, 1.2, 0.00, 0.0, [1.08, 0.98, 0.84]],
+	[ 17.0, [1.00, 0.70, 0.30], 1.0, 1.42, -64.0, 28.0, [0.94, 0.88, 1.00], 0.80, 1.06, 1.10, [1.04, 0.72, 0.44], 1.0, 1.25, -0.12, 1.6, 0.00, 320.0, [1.16, 0.86, 0.60]],
+	[ 18.1, [1.00, 0.42, 0.24], 1.0, 1.42, -74.0, 23.0, [0.78, 0.66, 1.00], 0.95, 1.12, 1.15, [1.02, 0.42, 0.42], 1.0, 1.50, -0.22, 2.0, 0.10, 2240.0, [1.16, 0.58, 0.52]],
+	[ 18.7, [0.92, 0.42, 0.62], 1.0, 0.72, -78.0, 20.0, [0.62, 0.54, 1.00], 1.00, 0.96, 0.95, [0.54, 0.28, 0.60], 1.0, 1.45, -0.22, 2.0, 0.45, 4000.0, [0.76, 0.48, 0.80]],
+	[ 19.4, [0.52, 0.58, 1.00], 1.0, 0.50,  60.0, 34.0, [0.42, 0.50, 1.00], 1.00, 0.72, 0.68, [0.16, 0.20, 0.50], 1.0, 1.35, -0.16, 2.0, 0.90, 5440.0, [0.42, 0.46, 0.88]],
+	[ 20.4, [0.46, 0.60, 1.00], 1.0, 0.62,  44.0, 46.0, [0.35, 0.48, 1.00], 1.00, 0.66, 0.62, [0.08, 0.15, 0.42], 1.0, 1.25, -0.16, 2.0, 1.0, 5600.0, [0.32, 0.43, 0.86]]
+];
+//	in battle: how much of the hour's strength, colours and haze shows. The exposure then makes up for whatever light the hour's
+//	colours take away (share: the sun's part of the light on the ground), so that a fight at night is as bright as one at noon
+local ARENA = { sun = 0.40, skyk = 0.85, haze = 0.0, share = 0.78, over = -0.06 };
+local ARENADAY = { color = [1.0, 0.953, 0.863], power = 9.02, head = -38.0, pitch = 52.0, ibl = [0.949, 0.965, 1.0], ibldiff = 640.0 };
+
+local mixn = @( a, b, w) a + (b - a) * w;
+local mixa = @( a, b, w) [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w];
+local torgb = @( c) [((c >> 24) & 255) / 255.0, ((c >> 16) & 255) / 255.0, ((c >> 8) & 255) / 255.0];
+local luma = @( c) c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+local byte = @( v) int( Math.clamp( v, 0.0, 1.0) * 255.0 + 0.5);
+local tocol = @( a) (byte( a[0]) << 24) | (byte( a[1]) << 16) | (byte( a[2]) << 8) | 255;
+//	a direction towards the light: azimuth from the south (where the camera stands), + = east
+local tosun = function( az, alt){
+	local a = az * Math.DTOR, h = alt * Math.DTOR, c = Math.cos( h);
+	return [Math.sin( a) * c, Math.sin( h), -Math.cos( a) * c];
+};
+
+::Rokugan.dn <- { stage = null, env = null, base = null, kind = "", look = null, snap = true, last = -1.0, from = null, mats = [], lit = -1.0,
+	weather = null, fire = false, t = 0.0, tideMoving = false, tideWarned = false, err = false, bases = [], lights = [], known = {} };
+
+//	the row for an hour, for a map whose own light is b
+local lookAt = function( h, b){
+	local n = length( HOURS), i = n - 1;
+	for( local k = 0; k < n; k++) if( HOURS[k][0] <= h) i = k;
+	local p = HOURS[i], q = HOURS[(i + 1) % n], h1 = q[0] <= p[0] ? q[0] + 24.0 : q[0];
+	local w = Math.clamp( (h - p[0]) / (h1 - p[0]), 0.0, 1.0);
+	w = w * w * (3.0 - 2.0 * w);
+	local dir = @( r) r[4] == null ? b.dir : tosun( r[4], r[5]);
+	local s = b["arena"], k = s ? ARENA.sun : 1.0;
+	local d = mixa( dir( p), dir( q), w), l = Math.sqrt( d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+	if( l < 0.05){ d = [0.0, 1.0, 0.0]; l = 1.0; }
+	local sun = mixa( mixa( b.sun, p[1], p[2]), mixa( b.sun, q[1], q[2]), w);
+	local sky = mixa( mixa( b.ibl, p[6], p[7]), mixa( b.ibl, q[6], q[7]), w);
+	local hz = @( r) mixa( b.fog, [r[10][0] * b.fogtop, r[10][1] * b.fogtop, r[10][2] * b.fogtop], r[11] * (s ? ARENA.haze : 1.0));
+	local night = mixn( p[15], q[15], w);
+	local power = b.power * (1.0 + (mixn( p[3], q[3], w) - 1.0) * k), ev = b.ev + mixn( p[13], q[13], w);
+	if( s){
+		sky = mixa( b.ibl, sky, ARENA.skyk);
+		local e = ARENA.share * (luma( sun) * power * Math.max( 0.1, d[1] / l)) / Math.max( 0.001, luma( b.sun) * b.power * Math.max( 0.1, b.dir[1]))
+			+ (1.0 - ARENA.share) * luma( sky) / Math.max( 0.001, luma( b.ibl));
+		ev = b.ev + ARENA.over + Math.clamp( 1.18 * Math.log2( Math.max( 0.05, e)), -1.6, 0.0);
+	}
+	return {
+		dir = [d[0] / l, d[1] / l, d[2] / l], sun = sun, power = power, sky = sky,
+		diff = b.diff * (s ? 1.0 : mixn( p[8], q[8], w)), spec = b.spec * (s ? 1.0 : mixn( p[9], q[9], w)),
+		fog = mixa( hz( p), hz( q), w), dens = b.dens * (s ? 1.0 : mixn( p[12], q[12], w)),
+		ev = ev, glow = mixn( p[14], q[14], w), night = night,
+		lamps = mixn( p[16], q[16], w), view = mixa( p[17], q[17], w)
+	};
+};
+local glide = function( a, b, w){
+	foreach( k, v in b) a[k] = typeof( v) == SS_ARRAY ? mixa( a[k], v, w) : mixn( a[k], v, w);
+	return a;
+};
+
+//	the map's own light, before the clock touches it (a new stage, or a render setting that was changed)
+local own = function( st, kind){
+	local r = st.view3d.renderer, e = r.env, li = e.envlights && length( e.envlights) ? e.envlights[0] : null;
+	if( !li || !r["mainpass"] || !r.mainpass["litprepass"] || !r.mainpass["exp"]) return null;
+	local lp = r.mainpass.litprepass, f = e["fog"], pp = r.mainpass["pbrpostpass"];
+	local b = { arena = kind == "arena", snow = !!(st.mapid in ::Rokugan.DN_SNOW), li = li, lp = lp, exp = r.mainpass.exp, fogo = f, pp = null, bg = null,
+		sun = torgb( li.color), power = li.power, dir = [li.vx, li.vy, li.vz], ibl = torgb( lp.iblcolor), diff = float( lp.ibldiff), spec = float( lp.iblspec),
+		fog = [0.0, 0.0, 0.0], fogtop = 0.0, dens = 0.0, ev = float( r.mainpass.exp.ev100), bloom = null };
+	if( f && f["color"] != null){
+		b.fog = [f.color.x, f.color.y, f.color.z]; b.dens = f.density;
+		b.fogtop = Math.max( b.fog[0], Math.max( b.fog[1], b.fog[2]));
+	}else b.fogo = null;
+	local fx = e.data ? e.data["postfx"] : null;
+	if( fx && fx["bloompow"] && pp && !b.arena){ b.pp = pp; b.bloom = [fx["bloomthrs"] || 0.8, fx.bloompow, fx["bloomblur"] || 3.5]; }
+	local bg = r["bgpass"];
+	if( bg && (bg instanceof ::RTPanoBackgroundPass)) b.bg = bg.m;
+	if( b.arena && ::Rokugan.DN_ARENAS[st.mapid] == "dusk"){					//	(lit for the evening whatever the hour: from the plain day)
+		b.sun = ARENADAY.color; b.power = Math.max( ARENADAY.power, b.power); b.dir = null;
+		b.ibl = ARENADAY.ibl; b.diff = Math.max( ARENADAY.ibldiff, b.diff);
+		b.dir = tosun( 38.0, 52.0);
+	}
+	return b;
+};
+
+local apply = function( b, L, open = 0.0){
+	local li = b.li, lp = b.lp;
+	li.vx = L.dir[0]; li.vy = L.dir[1]; li.vz = L.dir[2];
+	li.color = li.scolor = tocol( L.sun); li.power = L.power;
+	lp.iblcolor = tocol( L.sky); lp.ibldiff = L.diff; lp.iblspec = L.spec;
+	if( b.fogo){ b.fogo.color( L.fog[0], L.fog[1], L.fog[2]); b.fogo.density = L.dens; }
+	b.exp.ev100 = b.exp.curev = b.exp.tgtev = L.ev + open;
+	if( b.pp) b.pp.setBloom( mixn( b.bloom[0], 0.62, L.night), b.bloom[1] * L.glow, b.bloom[2]);
+	if( b.bg){
+		b.bg.misccol0 = (byte( L.view[0] * 0.5) << 24) | (byte( L.view[1] * 0.5) << 16) | (byte( L.view[2] * 0.5) << 8) | byte( L.night);
+	}
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	after dark: lanterns, paper windows, fireflies
+
+//	[part of the material's name, emission after dark, its colour then (null: its own)]
+local GLOWS = [["paper", 78, [1.0, 0.56, 0.17]], ["shoji", 78, [1.0, 0.56, 0.17]], ["window", 70, [1.0, 0.56, 0.17]], ["glow", 96, null], ["andon", 90, [1.0, 0.60, 0.22]], ["lantern_light", 90, null]];
+local matsBack = function(){
+	local D = ::Rokugan.dn;
+	foreach( r in D.mats) try{ r[0].mparam = r[1]; r[0].basecol = r[4]; }catch( ex){}
+	foreach( r in D.lights) r[0].k1 = r[1];
+	D.mats = []; D.lit = -1.0;
+};
+local matsFind = function( st){
+	local D = ::Rokugan.dn, n = 0;												//	(only what has come since the last look)
+	foreach( o in st.scn.objs){
+		if( !o || (o in D.known)) continue;
+		D.known[o] <- true;
+		if( !o["mesh"] || !o.mesh["face"]) continue;
+		foreach( f in o.mesh.face){
+			local m = f["m"], nm = m ? m["name"] : null;
+			if( !nm) continue;
+			nm = "" .. nm;
+			foreach( g in GLOWS) if( nm.indexOf( g[0]) >= 0){
+				if( D.mats.find( @( r) r[0] == m)) break;
+				local p = m.mparam, em = (p >> 16) & 255;
+				D.mats.append( [m, p, em, Math.max( em, g[1]), m.basecol, g[2]]);
+				D.lit = -1.0;
+				break;
+			}
+		}
+	}
+	//	lights that belong to the map's events (lamps, camp fires)
+	foreach( l in st.scn.lights) if( !(typeof( l) == SS_ARRAY) && !(l in D.known)){
+		D.known[l] <- true;
+		if( l["type"] == 2 && l["k1"]) D.lights.append( [l, l.k1]);
+	}
+};
+local lampsTo = function( st, x, night){
+	local D = ::Rokugan.dn, kit = st["rtEnvironmentKit"];
+	if( kit) kit.lampNight = x;
+	foreach( r in D.lights) r[0].k1 = r[1] * (1.0 + 0.70 * night);
+	if( fabs( night - D.lit) < 0.02 && !(night == 0.0 && D.lit != 0.0) && D.lit >= 0.0) return;
+	D.lit = night;
+	foreach( r in D.mats){
+		r[0].mparam = (r[1] & 0xff00ffff) | (int( r[2] + (r[3] - r[2]) * night) << 16);
+		if( r[5]) r[0].basecol = tocol( mixa( torgb( r[4]), r[5], night));
+	}
+};
+local FIREFLY = { type = "particle", spd = 0.05, size = 0.11, dens = 0.30, col1 = 0xd6ff5cff, col2 = 0xffe27aff };
+local fliesTo = function( st, on, atonce){
+	local D = ::Rokugan.dn, r = st.view3d.renderer;
+	if( D.fire == on) return;
+	D.fire = on;
+	local w = on ? FIREFLY : (st.stat.statmap["weather"] || {});
+	if( atonce) r.setWeather( w); else r.fadeWeather( w, 6000);
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	never murky: a light meter looks at every twentieth picture (meter.skfx; the engine's own AutoExposurePass counts wrongly),
+//	and the exposure opens or closes until its middle tone lies between two marks for the hour. So a map of dark ground is as
+//	bright by day as one of pale sand, and the night can be read everywhere. Slow on the maps; in an arena only the first
+//	looks count, so nothing breathes while they fight.
+
+//	            day            deepest night
+local TONES = [[0.24, 0.50], [0.125, 0.26]];
+local ARENATONE = [0.36, 1.0];
+
+class RTLightMeter extends ::SK3DRenderPass
+{
+	static MW = 32; static MH = 18;
+	exp = null; tex = null; pb = null; m = null; quad = null; frames = 0; busy = false; bad = false;
+	mid = null;																	//	the last reading: the middle tone as if at EV 0
+	constructor( e){
+		super( null);
+		exp = e;
+	}
+	function performPass( r){
+		if( bad || busy || ++frames % 20 != 4) return;
+		try{
+			local src = r.findRenderTarget( "hdcolortex");
+			if( !src) return;
+			if( !tex){
+				skFXRegisterModule( "meter", skFXCompile( ::getResource( "/plugin/rokugan/meter.skfx").loadData(), "meter.skfx"));
+				m = createMaterial( "meter.light");
+				quad = ::SK3DRenderer.PassRegistory.ImagePassBase._getImageMesh();
+				(tex = Texture()).create( MW, MH, SK_RGBA8, 1, 0, null);
+				pb = PixelBuffer();
+			}
+			m.tex0 = src;
+			r.setRenderTarget( tex, null);
+			skBindVertexBuffer( quad.vtx);
+			skDrawIndexBuffer( m, SK_TRIANGLESTRIP, quad.face[r.currenttarget ? 1 : 0].idx);
+			busy = true;
+			newthread().start( @( ev) this.read( ev), this, exp.curev);
+		}catch( ex){ bad = true; printexception( ex); }
+	}
+	function read( ev){
+		try{
+			local n = 0;
+			while( !pb.readPixels( tex, 0, 0, MW, MH)){ if( ++n > 60){ busy = false; return; } suspend(); }
+			while( !pb.isDone()) suspend();
+			local bb = pb.getData(), a = [];
+			bb.pos = 0;
+			for( local i = 0; i < MW * MH; i++) a.append( bb.geti() & 255);
+			a.sort();
+			local v = (a[MW * MH * 9 / 20] + a[MW * MH / 2] + a[MW * MH * 11 / 20]) / 3.0;
+			mid = Math.exp2( v / 255.0 * 16.0 - 10.0 + ev);						//	(exposure is 2^-ev)
+		}catch( ex){ bad = true; printexception( ex); }
+		busy = false;
+	}
+}
+::Rokugan.LightMeter <- RTLightMeter;
+local meterOn = function( st, b){
+	local D = ::Rokugan.dn, r = st.view3d.renderer;
+	D.meter <- null; D.open <- 0.0; D.want <- 0.0; D.looks <- 0;
+	if( b.exp.autoexposure || !r.mainpass["autoexppass"]) return;
+	D.meter = r.mainpass.autoexppass = ::Rokugan.LightMeter( b.exp);
+};
+//	how far the exposure is opened now (- = brighter)
+local meterRead = function( b, L, dt){
+	local D = ::Rokugan.dn, p = D.meter;
+	if( !p) return 0.0;
+	if( p.mid != null){
+		local mid = p.mid * Math.exp2( -L.ev);									//	the middle tone at the hour's own exposure
+		p.mid = null;
+		D.mid <- mid; ++D.looks;
+		if( !b.arena || D.looks <= 3){
+			local dark = Math.sqrt( Math.max( 0.0, L.night));						//	(dusk and dawn lie well between)
+			local lo = b.arena ? ARENATONE[0] : mixn( TONES[0][0], TONES[1][0], dark) * (b.snow ? 1.45 : 1.0), hi = b.arena ? ARENATONE[1] : mixn( TONES[0][1], TONES[1][1], dark) * (b.snow ? 1.3 : 1.0);
+			local x = mid < lo ? Math.log2( Math.max( 0.001, mid) / lo) : (mid > hi ? Math.log2( mid / hi) : 0.0);
+			D.want = Math.clamp( x, -1.8, b.arena ? 0.0 : 0.5);
+			if( D.looks <= 3) D.open = D.want;									//	(behind the wipe)
+		}
+	}
+	D.open += (D.want - D.open) * (1.0 - Math.exp( -dt / 2500.0));
+	return D.open;
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	every frame
+
+::Rokugan.dnFree <- function( st){											//	is the party walking about?
+	return !st["battle"] && !st["mainevent"] && !this["miniNow"] && !!st["map"] && !::rootview.findChild( "menu_main") && !::rootview.findChild( "menu_sub");
+};
+::Rokugan.dnTick <- function( st, dt){
+	local D = this.dn, C = this.clock, mid = "" .. (st["mapid"] || "");
+	if( !::rpgstat || !mid.len()) return;
+	local kind = this.dnKind( mid);
+	if( D.stage != st){
+		D.stage = st; D.env = null; D.snap = true; D.fire = false; D.tideWarned = false; D.kind = kind;
+		if( kind == "fixed") C.turnTo( this.DN_FIXED[mid]);
+		if( kind == "at") C.turnTo( this.DN_AT[mid]);
+		if( kind == "arena" && D.from && this.dnKind( D.from) == "in") D.kind = "in";
+		D.seen <- -1; D.seent <- 0.0; 
+		matsBack(); D.known = {}; D.lights = [];
+	}
+	//	the lanterns and windows: once the map's things are in the scene (they come in a while after the map after a load)
+	D.seent += dt;
+	if( D.seen < 0 || D.seent > 700.0){
+		D.seent = 0.0;
+		local n = length( st.scn.objs) + length( st.scn.lights) * 1000;
+		if( n != D.seen){ matsFind( st); D.seen = n; }
+	}
+	local free = this.dnFree( st);
+	if( free && kind != "fixed" && kind != "at" && mid != "M000"){
+		C.setTotal( C.total() + dt * C.speed / HOURMS);
+		C.check();
+	}
+	if( mid == "M212") this.tideTick( st, free);
+	this.dnSign( st, free, dt);
+	if( D.kind == "in" || D.kind == "fixed" || has( "-rtnodaynight")) return;
+	local mini = this["miniNow"];
+	if( mini && mini["game"] != "photo") return;								//	(a mini-game's own stage has its own light)
+	local env = st.view3d.renderer.env;
+	if( D.env != env){
+		D.env = env; D.snap = true;
+		//	back from a fight: the same stage again, still in the light it was left in - its own light is remembered
+		D.base = null;
+		foreach( x in D.bases) if( x[0] == env) D.base = x[1];
+		if( !D.base){
+			D.base = own( st, D.kind);
+			D.bases.append( [env, D.base]);
+			if( length( D.bases) > 4) D.bases = D.bases.slice( length( D.bases) - 4);
+		}
+		if( D.base) meterOn( st, D.base);
+		if( D.base) printf( "[RT] hour: %S %S %.2f (%S), %d lamps, %d windows\n", mid, D.kind, C.hour(), C.name(), length( D.lights), length( D.mats));
+	}
+	if( !D.base) return;
+	local h = C.hour();
+	D.t += dt;
+	if( !D.snap && D.t < 40.0 ) return;
+	local w = 1.0 - Math.exp( -D.t / 900.0), L = lookAt( h, D.base), at = D.snap || !D.look;
+	local dt1 = D.t; D.t = 0.0;
+	D.look = at ? L : glide( D.look, L, w);
+	apply( D.base, D.look, meterRead( D.base, D.look, dt1));
+	if( D.kind != "arena"){
+		lampsTo( st, D.look.lamps, D.look.night);
+		if( (mid in this.DN_WATER) && !(mid in this.DN_SNOW)) fliesTo( st, D.look.night > (D.fire ? 0.3 : 0.6), at);
+	}
+	D.snap = false;
+};
+
+::RPGStage._rt_daynight_launch <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	::Rokugan.dn.from = ::rpgstage ? ::rpgstage["mapid"] : null;
+	return this._rt_daynight_launch( opt);
+};
+::RPGStage._rt_daynight_update <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	local r = this._rt_daynight_update( dt);
+	if( ::rpgstage == this) try{ ::Rokugan.dnTick( this, dt); }catch( ex){ if( !::Rokugan.dn.err){ ::Rokugan.dn.err = true; printexception( ex); } }
+	return r;
+};
+
+//	a line that names an hour, and the innkeeper's two
+local INN_REST = "Then rest well. The bath is hot and the futon is clean.", INN_WAKE = "Good morning! Safe travels - and do come back.";
+foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]){
+	cls._rt_dn_showMessage <- cls.showMessage;
+	cls.showMessage <- function( cmd){
+		local t = cmd["text"];
+		if( t && !cmd["name"] && length( "" .. t) > 5){
+			t = "" .. t;
+			if( length( t) > 60) t = t.substring( 0, 60);
+			if( t in ::Rokugan.DN_SCENES){
+				::Rokugan.clock.turnTo( ::Rokugan.DN_SCENES[t]);
+				printf( "[RT] hour: the story says %.1f (%S)\n", ::Rokugan.DN_SCENES[t], ::Rokugan.clock.name());
+			}
+		}
+		if( t == INN_REST){														//	(macro X014: a room for the night)
+			local r = this._rt_dn_showMessage( cmd);
+			::Rokugan.innAsk( this);
+			return r;
+		}
+		if( t == INN_WAKE && ::Rokugan.innUntil != 8.0){
+			cmd = clone cmd;
+			cmd.text = ::Rokugan.innWake();
+		}
+		return this._rt_dn_showMessage( cmd);
+	};
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	the sign on the field screen: a small window on the sky and the hour's name, under the compass
+
+local SG = { views = [], root = null, on = false, key = "", tex = {}, icon = null, label = null, bar = null };
+local signView = function( path){
+	if( !(path in SG.tex)){
+		local img = ::getResource( path).getContent();
+		img.premultAlpha();
+		local t = Texture();
+		t.load( img, 0);
+		SG.tex[path] <- t;
+	}
+	local sp = Sprite( SG.tex[path]);
+	sp.blend = SK_PMAMIX;
+	return sp;
+};
+::Rokugan.dnSign <- function( st, free, dt){
+	if( has( "-rtclock0") || !::rootview) return;
+	local root = ::rootview.findChild( "stageui"), mid = "" .. st.mapid;
+	if( !root) return;
+	local on = free && mid.slice( 0, 2) != "M8" && mid != "M000" && ::arguments.indexOf( "-rthud0") < 0;
+	if( !on){
+		if( SG.on) foreach( v in SG.views) v.setVisible( false);
+		SG.on = false;
+		return;
+	}
+	local W = 176, H = 30, x = root.bnd.w - 18 - W, y = 18 + 92 + 10;
+	if( SG.root != root){
+		foreach( v in SG.views) if( v) v.removeFromParent();
+		SG.views = []; SG.root = root; SG.key = "";
+		local add = function( path, a, b, c, d, col){
+			local v = ::SKImageView( signView( path));
+			v.enabled = false; v.setRect( a, b, c, d);
+			if( col) v.setColor( col);
+			root.addChild( v); SG.views.append( v);
+			return v;
+		};
+		local white = "/resource/efx/battleui/white.png";
+		add( white, x + 14, y + 3, W - 14, H - 6, 0x0c101a78);
+		add( white, x + 14, y + H - 4, W - 14, 1, 0xffffff30);
+		SG.bar = add( white, x + 34, y + H - 4, 2, 1, 0xf3d58cff);
+		SG.icon = add( "/resource/efx/rt/clock_day.png", x - 1, y - 1, H + 2, H + 2, null);
+		local v = SKLabelView( "", FontAttribute( Fonts.get( "ui"), 14, 0xf4efe2f0, SK_FONT_BOLD));
+		v.enabled = false; v.bnd.set( x + 38, y + 6, W - 38, 18);
+		root.addChild( v); SG.views.append( v); SG.label = v;
+	}
+	local C = ::Rokugan.clock, part = C.part(), nm = C.name(), h = C.hour();
+	local w = int( (W - 34) * ((h + 1.0) / 2.0 - fl( (h + 1.0) / 2.0)));
+	local key = part .. nm .. w;
+	if( key != SG.key){
+		SG.key = key;
+		SG.icon.setSprite( signView( "/resource/efx/rt/clock_" .. part .. ".png"));
+		SG.icon.setRect( x - 1, y - 1, H + 2, H + 2);
+		SG.label.setText( "Hour " .. ("of the " .. nm));
+		SG.bar.setRect( x + 34, y + H - 4, Math.max( 1, w), 1);
+	}
+	if( !SG.on) foreach( v in SG.views) v.setVisible( true);
+	SG.on = true;
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	the tide
+
+local LOWS = [6.0, 18.0], HALF = 1.5;
+::Rokugan.tideStory <- function(){ return !!::rpgvar["G347"] && !::rpgvar["G352"]; };		//	(Crane chapter 2: across, the dinner, and back)
+::Rokugan.tideLeft <- function(){															//	hours until the sea is back (0: it is)
+	local h = this.clock.hour();
+	foreach( l in LOWS) if( fabs( h - l) < HALF) return l + HALF - h;
+	return 0.0;
+};
+::Rokugan.tideLow <- function(){ return this.tideStory() || this.tideLeft() > 0.0; };
+::Rokugan.tideNext <- function(){															//	the hour's name of the next low water
+	return this.clock.until( LOWS[0]) < this.clock.until( LOWS[1]) ? "Hare" : "Rooster";
+};
+//	"Wait for low tide." (the bridgeheads of M236)
+::Rokugan.tideWait <- function( runner = null){
+	if( this.tideLow()) return;
+	local n = this.tideNext();
+	if( runner && ::rpgvar["G363"]) runner.showMessage( { key = "message_talk", name = "", uiclose = 2,
+		text = "The Tide Chart says low water at the hour of the " .. n .. ". The party waits on the bridgehead." });
+	this.clock.turnTo( (n == "Hare" ? LOWS[0] : LOWS[1]) - HALF + 0.25, true);
+	printf( "[RT] tide: waited until %.2f\n", this.clock.hour());
+};
+//	out on the causeway when the sea comes back
+::Rokugan.tideTick <- function( st, free){
+	local D = this.dn;
+	if( !free || D.tideMoving || this.tideStory() || !st["player3d"]) return;
+	local left = this.tideLeft();
+	if( left > 0.35) return;
+	if( left > 0.0){
+		if( !D.tideWarned){
+			D.tideWarned = true;
+			this.hudNotice( "The tide is turning. The causeway will be under water soon.", 9000);
+		}
+		return;
+	}
+	local west = st.player3d.pos.x < st.bw.w * 0.25;									//	(blocks are half a metre)
+	D.tideMoving = true;
+	printf( "[RT] tide: the sea is back, ashore on the %S side from x=%.1f\n", west ? "Crane" : "Crab", st.player3d.pos.x);
+	this.hudNotice( "The sea comes in over the sand. Everyone is safe on the " .. (west ? "Crane" : "Crab") .. " shore. Low water again at the hour of the " .. this.tideNext() .. ".", 12000);
+	newthread().start( function(){
+		try{
+			::RPGMain.moveMap( { dest = { mapid = "M236", evid = west ? 1 : 2 }, wipe = 1, remap = true });
+			for( local t = 0; t < 20000 && ::rpgstage.mapid == "M212"; t += 200) sleep( 200);
+		}catch( ex){ printexception( ex); }
+		::Rokugan.dn.tideMoving = false;
+	});
+};
+//	the way onto the bridge leads to the causeway of the hour
+::RPGMain._rt_dn_moveMap <- ::RPGMain.moveMap;
+::RPGMain.moveMap <- function( cmd){
+	local d = cmd["dest"];
+	if( d && !cmd["isload"] && (d["mapid"] == "M236" || d["mapid"] == "M212") && d["evid"]){
+		local to = ::Rokugan.tideLow() ? "M212" : "M236";
+		if( d.mapid != to){
+			cmd = clone cmd;
+			cmd.dest = { mapid = to, evid = d.evid };
+			printf( "[RT] tide: %S at %.2f\n", to == "M212" ? "low" : "high", ::Rokugan.clock.hour());
+		}
+	}
+	return this._rt_dn_moveMap( cmd);
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//	a night, or a nap, at an inn (macro X014): the guest says until when. Price and rest are what they were.
+
+::Rokugan.innUntil <- 8.0;
+::Rokugan.innAsk <- function( runner){
+	this.innUntil = 8.0;
+	local r = runner.showChoices( { cmd = "cmd_choices", backenable = false, pos = { left = 430, right = 430, y = 300 },
+		text0 = "Sleep until morning.", text1 = "Rest until noon.", text2 = "Rest until evening.", text3 = "Rest until nightfall." });
+	this.innUntil = [8.0, 12.0, 17.0, 20.5][Math.clamp( int( r || 0), 0, 3)];
+	this.clock.turnTo( this.innUntil);
+	printf( "[RT] hour: slept until %.1f (%S)\n", this.clock.hour(), this.clock.name());
+};
+::Rokugan.innWake <- function(){
+	local h = this.innUntil;
+	return h < 13.0 ? "It's noon, traveler. Safe travels - and do come back."
+		: (h < 18.0 ? "Good evening! The lamps are just being lit. Safe travels - and do come back." : "Good evening, traveler. The moon is up. Safe travels - and do come back.");
+};
+
+printf( "Rokugan day and night loaded: %d maps keep their light, %d their hour, %d lines name one\n", length( ::Rokugan.DN_IN), length( ::Rokugan.DN_FIXED) + length( ::Rokugan.DN_AT), length( ::Rokugan.DN_SCENES));
