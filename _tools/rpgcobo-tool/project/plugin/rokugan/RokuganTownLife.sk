@@ -8,6 +8,7 @@
 //	-rtnotown leaves it all out (tests); ::Rokugan.townSay() prints where everybody is.
 
 local srcdir = dirname( callee().getSourceName());
+runsk( srcdir .. "/RokuganTownWeek.sk");
 local MOT = "/resource/native_chara/town.mot", TOWN = "/resource/town/";
 local U = 0.0140625;														//	metres on the field for a unit of the models
 //	how fast each walk goes (m/s) and what the same person does standing still with the same thing in hand
@@ -19,7 +20,7 @@ local HOLDS = { t_sweep = true, t_hoe = true, t_hammer = true, t_yoke = true, t_
 local BOWS = { t_idle = true, talk = true, nod = true, t_call = true, think = true, laugh = true };		//	what one leaves off to bow to a passing samurai
 local DOWN = -60.0;
 
-::Rokugan.town <- { stage = null, data = null, folk = [], beasts = [], hour = 12.0, last = -1, t = 0.0, mot = null, solid = 0, scene = false, off = ::arguments.indexOf( "-rtnotown") >= 0 };
+::Rokugan.town <- { stage = null, data = null, folk = [], beasts = [], hour = 12.0, day = 0, last = -1, t = 0.0, mot = null, solid = 0, scene = false, off = ::arguments.indexOf( "-rtnotown") >= 0 };
 
 local v_0 = Vector3D();
 local frand = @( a, b) ::rnd.nextf( a, b);
@@ -36,12 +37,9 @@ local near = function( v, to, step){ return v < to ? Math.min( to, v + step) : M
 	return 12.0;
 };
 
-//	what somebody does at that hour: the number of the round (0 = at home)
-local dueAt = function( d, h){
-	local r = d.day[length( d.day) - 1][1];
-	foreach( v in d.day) if( v[0] <= h) r = v[1];
-	return r;
-};
+local townDay = @() ("clock" in ::Rokugan) ? ::Rokugan.clock.day() : 0;
+local dueAt = @( d, h) ::Rokugan.townWeek.due( d, ::Rokugan.town.day, h);
+local atHome = @( d) ::Rokugan.townWeek.sleeping( d, ::Rokugan.town.hour) ? "sleep" : "home";
 
 //	the ground there: the top of the map's own blocks, water (paddies) left out
 local ground = function( x, z){
@@ -63,7 +61,7 @@ local shut = function( x, z){
 class RTTownAction extends EventMoveAction
 {
 	rp3d = null; ev = null; d = null; me = null;
-	loop = 0; stp = 0; mode = "home";										//	stop, walk, home
+	loop = 0; stp = 0; mode = "home";										//	stop, walk, home, sleep
 	seq = 0; left = 0.0;													//	the act going on and how long still (s)
 	way = null; to = null; at = 0; run = 0.0; seglen = 0.0;					//	the walk: points [x, z, room], the leg, metres into it
 	x = 0.0; z = 0.0; y = 0.0; cell = -1; dir = 0.0; off = 0.0; offto = 0.0; px = 0.0; pz = 0.0;
@@ -87,12 +85,23 @@ class RTTownAction extends EventMoveAction
 		stp = loop && length( l) > 1 ? int( frand( 0.0, length( l) - 0.01)) : 0;
 		way = null; off = offto = 0.0; wait = 0.0; px = pz = 0.0; bow = 0.0;
 		if( loop == 0){ goHome(); return; }
+		// On entry and after a clock skip, spread visitors over the free
+		// stops on their own route. Several rounds share one market stall.
+		for( local i = 0; i < length( l) - 1; i++){
+			local p = l[stp].p, busy = false;
+			foreach( other in ::Rokugan.town.folk){
+				if( other == this || other instanceof ::Rokugan.TownEvent || other.hidden) continue;
+				if( hypot( p[0] - other.x, p[1] - other.z) < 0.65){ busy = true; break; }
+			}
+			if( !busy) break;
+			stp = (stp + 1) % length( l);
+		}
 		arrive( l[stp]);
 		left = left * frand( 0.2, 1.0);
 	}
 
 	function goHome(){
-		mode = "home"; stp = 0;
+		mode = atHome( d); stp = 0; left = 0.0;
 		local p = d.loops[0][0].p;
 		x = p[0]; z = p[1]; dir = p[2]; y = ground( x, z);
 		show( null); hold( null);
@@ -156,6 +165,8 @@ class RTTownAction extends EventMoveAction
 		foreach( v in w) a.append( v);
 		a.append( [e.p[0], e.p[1], 0.0]);
 		goclip = from ? from.g : (d.k == "guard" ? "t_spear" : "t_go");
+		// Use the same lantern on the way to the stall and back home.
+		if( !from && (d.k == "lamp" || (d.routine["lantern"] && (loop == d.routine.lantern || l == d.routine.lantern)))) goclip = "t_lamp";
 		gotool = from ? from["t"] : null;
 		if( !gotool && (goclip in HANDS)) gotool = HANDS[goclip];
 		if( d.k == "guard" && !from) gotool = d.loops[1][0]["t"];
@@ -241,13 +252,13 @@ class RTTownAction extends EventMoveAction
 		if( T.stage != ::rpgstage || !T.stage) return;
 		if( dt > 0.25) dt = 0.25;
 		if( talk) return;
-		if( mode == "home"){
+		if( mode == "home" || mode == "sleep"){
 			left -= dt;
 			if( left > 0.0) return;
 			left = 0.5;
 			if( T.scene) return;
 			local due = dueAt( d, T.hour);
-			if( due) change( due);
+			if( due) change( due); else mode = atHome( d);
 			return;
 		}
 		if( !awake){														//	out of the picture: time in big steps
@@ -547,7 +558,7 @@ class RTTownAir
 	if( !ref) return;
 	if( ::rpgvar["G1644"]) return;											//	the siege: nobody sweeps the street
 	local d = decodeJSON( ref.loadData()), t0 = skGetTime(), n = 0;
-	T.data = d; T.mot = ::getMotionData( ::getResource( MOT)); T.hour = this.townHour();
+	T.data = d; T.mot = ::getMotionData( ::getResource( MOT)); T.hour = this.townHour(); T.day = townDay();
 	foreach( p in d.props){
 		if( !::getResource( p[0] .. ".pm")){ printf( "[RT] town: missing %S\n", p[0]); continue; }
 		local o = SK3DObject( p[0] .. ".pm");
@@ -560,6 +571,7 @@ class RTTownAir
 	}
 	this.townShut( st, d.solid);
 	foreach( i, p in d.folk){
+		this.townWeek.plan( p, d);
 		this.bustgeneric[p.name] <- { child = "npc_servant", guard = "npc_gate_guard" }[p.k] ?? (["fishseller", "laundress", "granny", "cook", "weaver", "bunseller"].contains( p.k) ? "npc_village_herbalist" : "npc_servant");
 		local ed = { mdlid = p.mdl, name = p.name, role = "villager", pos = [int( p.loops[0][0].p[0] * 2.0), 4, int( p.loops[0][0].p[1] * 2.0), 2], flags = 1, col = 0, movespd = 4, spawndist = 5, town = p, rt_scale = p.k == "child" ? 0.88 : 1.0,
 			page = [{ trigger = 2, cmdblock = [{ cmd = "cmd_showmsg", key = "message_talk", name = p.name, text = p.say[0], uiclose = 2 }] }] };
@@ -594,9 +606,11 @@ class RTTownAir
 	if( T.stage != st || !T.data) return;
 	local dt = ms * 0.001;
 	T.t += dt;
-	local h = this.townHour(), jump = Math.abs( h - T.hour);
-	if( jump > 12.0) jump = 24.0 - jump;
-	T.hour = h;
+	local h = this.townHour(), day = townDay();
+	// A normal midnight barely advances time. An inn stay or a whole-day
+	// skip may land on the same hour with an entirely different routine.
+	local jump = Math.abs( (day - T.day) * 24.0 + h - T.hour);
+	T.hour = h; T.day = day;
 	//	a scene is on (not somebody spoken to): whoever walks, waits
 	local ev = st["mainevent"], trig = ev ? (ev["page"] ? ev.page["trigger"] : 0) : -1;
 	T.scene = ev != null && !(ev instanceof ::Rokugan.TownEvent) && trig != 1 && trig != 2;
@@ -624,6 +638,7 @@ class RTTownAir
 };
 
 ::Rokugan.townSay <- function(){
+	printf( "[TOWN] day %d, weekday %d\n", this.town.day, this.town.day % 7 + 1);
 	foreach( a in this.town.folk) if( !(a instanceof ::Rokugan.TownEvent))
 		printf( "[TOWN] %05.2f %s %s loop %d stop %d %s %.2f %.2f clip %s%s\n", this.town.hour, a.d.k, a.d.name, a.loop, a.stp, a.mode, a.x + a.px, a.z + a.pz, "" .. a.clip, a.wait > 2.0 ? " WAITS" : "");
 };

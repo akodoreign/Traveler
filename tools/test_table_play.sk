@@ -1,0 +1,88 @@
+// Engine checks for board picking, pause/resume, and stroke timing.
+newthread().start( @(){
+	sleep( 1200);
+	local check = function( ok, text){ if( !ok) throw text; };
+	local keys = ["up", "right", "down", "left"];
+	foreach( kind in ["memory", "ink", "go", "kitsuki", "rings"]){
+		local which = kind;
+		newthread().start( @(){
+			sleep( 180);
+			local g = ::Rokugan.miniNow;
+			if( !g) return;
+			try{
+				g.showPanel( false);
+				g.hard = true;
+				g.chosen( 0);
+				if( which == "go" || which == "kitsuki" || which == "rings"){
+					sleep( 1200);
+					::Rokugan.rtshot( "tmp/rt_shot/bot_tableplay_" .. which .. ".raw");
+				}
+				if( which == "memory"){
+					foreach( i, c in g.cards){
+						local pt = g.project( c.x, 0.05, c.z);
+						check( g.cellAt( pt[0], pt[1], 8, 0.345, 0.405, 0.05, 0.46) == i, "card projection");
+					}
+					check( g.cellAt( 50, 50, 8, 0.345, 0.405, 0.05, 0.46) == -1, "off table");
+					g.st = 1300.0; g.askQuit(); g.st = 8500.0; g.showPanel( false); g.chosen( 0);
+					check( g.state == "preview" && g.st == 1300.0, "preview resume");
+					g.st = 3000.0; g.step( 16.0);
+					check( g.state == "play" && g.most() == 26, "hard preview");
+					local same = null, other = null;
+					foreach( i, c in g.cards) if( i > 0){ if( c.id == g.cards[0].id) same = i; else other = i; }
+					g.flip( 0); g.flip( other);
+					check( g.peek > 0.0 && g.portraits[1][2].visible, "compare cards");
+					g.peek = 2.0; g.step( 16.0);
+					check( g.misses == 1 && !g.portraits[0][2].visible, "hide mismatch");
+					g.flip( 0); g.flip( same);
+					check( g.matched == 1 && g.streak == 1 && !g.cards[g.cur].done, "matching and focus");
+					g.deal(); check( !g.streak && !g.best && !g.matched, "new deal");
+				}else if( which == "ink"){
+					local before = clone g.seq, x = g.sx, z = g.sz;
+					g.state = "play";
+					local wrong = keys[(before[0] + 1) % 4];
+					g.hit[wrong] = true; g.step( 16.0); g.hit[wrong] = false;
+					check( g.lives == 1 && g.replay, "one slip");
+					g.st = 1200.0; g.step( 16.0);
+					check( g.state == "show" && g.sx == x && g.sz == z, "same starting mark");
+					foreach( i, code in before) check( g.seq[i] == code, "same path");
+					g.state = "play"; g.at_ = length( g.seq);
+					g.stroke( before[0], 170.0);
+					g.hit.up = true; g.step( 16.0); g.hit.up = false;
+					check( g.queue == null, "no stray stroke on next design");
+				}else if( which == "kitsuki"){
+					g.st = 14999.5; check( !g.clock(), "early timeout");
+					g.st = 15000.0; check( g.clock(), "late timeout");
+					g.step( 16.0); g.step( 16.0);
+					check( g.wrong == 1 && g.timedOut == 1 && g.state == "next", "one timeout");
+				}else if( which == "rings"){
+					local old = clone g.on;
+					for( local i = 0; i < 5; i++){
+						g.sel = i; g.turnPieces( 16.0);
+						check( g.forecast == i && g.moves == 0, "forecast selection");
+						foreach( j, v in old) check( g.on[j] == v, "preview changes board");
+					}
+				}else{
+					for( local i = 0; i < 81; i++){
+						local pt = g.project( g.sxOf( i), 0.87, g.szOf( i));
+						check( g.cellAt( pt[0], pt[1], 9, 0.15, 0.15, 0.87, 0.5) == i, "Go projection");
+					}
+					g.cur = 40; g.inspectPoint(); check( g.cueColour == 0x8ff08cff, "open point");
+					g.cur = 24; g.inspectPoint(); check( g.cueColour == 0xabe3ffff, "handicap stone");
+					g.ko = 41; g.cur = 41; g.inspectPoint(); check( g.cueColour == 0xff977aff, "ko");
+					g.ko = -1; g.bd[1] = 2; g.bd[2] = g.bd[10] = 1;
+					g.cur = 0; g.inspectPoint(); check( g.cueColour == 0xffde85ff && g.bd[1] == 2 && !g.bd[0], "capture preview");
+					g.hit.right = true; g.prev.right = true;
+					local pos = g.gridInput( 16, 40, 9, 0.15, 0.15, 0.87, 0.5);
+					g.hit.right = false;
+					check( pos == 41 && g.gridInput( 150, pos, 9, 0.15, 0.15, 0.87, 0.5) == 41, "single move");
+					check( g.gridInput( 190, pos, 9, 0.15, 0.15, 0.87, 0.5) == 42, "held direction");
+				}
+				printf( "[TABLETEST] PASS %S\n", which);
+			}catch( ex){ printexception( ex); printf( "[TABLETEST] FAIL %S %S\n", which, "" .. ex); }
+			g.done = true;
+		});
+		::Rokugan.miniGame( kind);
+		sleep( 120);
+	}
+	::rpgvar["G499"] = true;
+});
