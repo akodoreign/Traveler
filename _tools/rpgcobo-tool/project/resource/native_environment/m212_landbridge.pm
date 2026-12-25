@@ -1,6 +1,6 @@
 return {
 modeldata = "m212_landbridge.mdl"
-bnd = [43.0, 1.32, 13.0, 43.0, 0.34, 13.0]
+bnd = [43.0000, 1.2271, 13.0000, 43.0200, 1.1631, 13.0200]
 material = [
   {
     name = "tidal_sand"
@@ -40,6 +40,19 @@ material = [
     texture0 = "tex/cliff.png"
     texture1 = "tex/sf_rock3_n.png"
     texture2 = "tex/sf_rock3_s.png"
+  }
+  {
+    name = "tidal_details"
+    tec = "pbr.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.82
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0
+    texture0 = null
+    texture1 = null
+    texture2 = null
   }
 ]
 }

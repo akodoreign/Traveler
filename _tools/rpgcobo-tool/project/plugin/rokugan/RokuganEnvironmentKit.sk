@@ -1,3 +1,4 @@
+runsk( dirname( callee().getSourceName()) .. "/RokuganWater.sk");
 local environmentRoot = "/resource/native_environment/";
 local environmentResource = ::getResource(environmentRoot .. "index.json");
 local environmentMaps = environmentResource ? decodeJSON(environmentResource.loadData()) : {};
@@ -10,6 +11,7 @@ class RokuganEnvironmentKit {
     pondFish = null;
     seconds = 0.0;
     accumulator = 0.0;
+    waves = null;
     waterFrame = -1;
     waterTextures = null;
     waterSeconds = 7.6;
@@ -136,6 +138,7 @@ class RokuganEnvironmentKit {
                 local ref = ::getResource(environmentRoot .. "tex/" .. prefix .. ("%02d" % frame) .. ".png");
                 waterTextures.append(::getTexture(ref));
             }
+            waves = ::Rokugan.makeWaves(stage.mapid,water,waterTextures,waterSeconds);
         }
         foreach(row in def.placements){
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
@@ -418,6 +421,7 @@ class RokuganEnvironmentKit {
             }
         }
         seconds += dt * .001;
+        if(waves) waves.update(seconds);
         foreach(pair in pondFish){
             local fish=pair[0], row=pair[1];
             local a=seconds*row[7]+row[8], sway=Math.sin(a*8.0);
@@ -448,7 +452,7 @@ class RokuganEnvironmentKit {
             entry[3]=frame;
         }
         accumulator = 0;
-        if(water){
+        if(water && !waves){
             local frame = int(seconds*length(waterTextures)/waterSeconds) % length(waterTextures);
             if(frame!=waterFrame){
                 water.mesh.face[0].m.tex0 = waterTextures[frame];

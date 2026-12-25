@@ -36,7 +36,12 @@ if( ::arguments.indexOf( "-rtnoborders") >= 0) rows = {};
 	}
 	foreach( r in row["s"] || []){
 		local o = add( r);
-		if( o){ me.sea.append( o); ++n; }
+		if( o){
+			local kit = st["rtEnvironmentKit"];
+			if( kit && kit.waves) kit.waves.bind( o);
+			else me.sea.append( o);
+			++n;
+		}
 	}
 	printf( "[RT] borders: %S, %d pieces\n", st.mapid, n);
 };

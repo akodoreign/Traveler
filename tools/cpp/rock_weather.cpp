@@ -13,10 +13,17 @@ static float noise(V3 q) { int x = (int)std::floor(q.x), y = (int)std::floor(q.y
 static float ax(V3 v, int a) { return a == 0 ? v.x : a == 1 ? v.y : v.z; }
 static int64_t k3(V3 p) { return ((int64_t)std::lround(p.x * 200) & 0x1fffff) << 42 | ((int64_t)std::lround(p.y * 200) & 0x1fffff) << 21 | ((int64_t)std::lround(p.z * 200) & 0x1fffff); }
 
+#include "maze_rock.h"
+
 static std::string work(const std::string& in, const std::string& out, const std::string& flags) {
-    Mesh m = load(in); vector<int> natural; { std::stringstream ss(flags); int r; while (ss >> r) natural.push_back(r); } natural.resize(m.s.size(), 0);
-    auto get = [&](uint32_t i) { P q; q.p = m.v[i].p; for (int k = 0; k < 4; k++) q.uv[k] = m.v[i].uv[k]; for (int k = 0; k < 3; k++) q.c[k] = m.v[i].c[k]; return q; };
-    vector<T3> tri; std::set<int> co[3]; V3 lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f};
+    Mesh m = load(in);
+    if (flags.rfind("maze:",0)==0) return maze(m,flags.substr(5),out);
+    vector<int> natural; { std::stringstream ss(flags); int r; while (ss >> r) natural.push_back(r); } natural.resize(m.s.size(), 0);
+    auto get = [&](uint32_t i) { P q; q.p = m.v[i].p;
+        // Undo tiny clearance offsets at shared seams of the source blocks.
+        auto snap = [](float v) { float g = std::round(v * 2) * .5f; return std::abs(g - v) < .021f ? g : v; };
+        q.p = {snap(q.p.x), snap(q.p.y), snap(q.p.z)}; for (int k = 0; k < 4; k++) q.uv[k] = m.v[i].uv[k]; for (int k = 0; k < 3; k++) q.c[k] = m.v[i].c[k]; return q; };
+    vector<T3> tri; V3 lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f};
     std::set<std::pair<int, int>> built;
     for (size_t s = 0; s < m.s.size(); s++) { auto& I = m.s[s].idx; for (size_t i = 0; i + 2 < I.size(); i += 3) {
         T3 t; for (int k = 0; k < 3; k++) t.p[k] = get(I[i + k]); t.s = (int)s; V3 n = cross(t.p[1].p - t.p[0].p, t.p[2].p - t.p[0].p); float l = len(n); if (l < 1e-9f) continue; t.n = n * (1 / l);
@@ -24,10 +31,18 @@ static std::string work(const std::string& in, const std::string& out, const std
         if (!natural[s]) { float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; for (auto& q : t.p) { x0 = std::min(x0, q.p.x); x1 = std::max(x1, q.p.x); z0 = std::min(z0, q.p.z); z1 = std::max(z1, q.p.z); }
             for (int x = (int)std::floor(x0 * 4) - 1; x <= (int)std::floor(x1 * 4) + 1; x++) for (int z = (int)std::floor(z0 * 4) - 1; z <= (int)std::floor(z1 * 4) + 1; z++) built.insert({x, z}); continue; }
         if (t.n.y < -.9f) continue;                                                     // undersides: nobody sees them
-        for (auto& q : t.p) { for (int a = 0; a < 3; a++) co[a].insert((int)std::lround(ax(q.p, a) * 100)); lo = {std::min(lo.x, q.p.x), std::min(lo.y, q.p.y), std::min(lo.z, q.p.z)}; hi = {std::max(hi.x, q.p.x), std::max(hi.y, q.p.y), std::max(hi.z, q.p.z)}; }
+        for (auto& q : t.p) { for (int a = 0; a < 3; a++) lo = {std::min(lo.x, q.p.x), std::min(lo.y, q.p.y), std::min(lo.z, q.p.z)}; hi = {std::max(hi.x, q.p.x), std::max(hi.y, q.p.y), std::max(hi.z, q.p.z)}; }
         tri.push_back(t); } }
     if (tri.empty()) return "";
-    vector<float> plane[3]; for (int a = 0; a < 3; a++) { int last = INT32_MIN; for (int c : co[a]) { if (last != INT32_MIN) { int g = c - last, n = (int)std::ceil(g / 60.f); for (int i = 1; i < n; i++) plane[a].push_back((last + g * (float)i / n) / 100); } plane[a].push_back(c / 100.f); last = c; } }
+    // The old inflated model has thousands of slightly different coordinate
+    // values on the land. Cutting every face by every one of those planes
+    // is quadratic and creates sub-millimetre splinters. Cut on shared half
+    // metre stations through the scene, then subdivide the weathered areas.
+    vector<float> plane[3];
+    for (int a = 0; a < 3; a++) {
+        int first = (int)std::floor(ax(lo, a) * 2), last = (int)std::ceil(ax(hi, a) * 2);
+        for (int i = first; i <= last; i++) plane[a].push_back(i * .5f);
+    }
     // which half-metre columns hold a wall: only there is the ground cut up
     std::set<std::pair<int, int>> dirty;
     for (auto& t : tri) if (std::fabs(t.n.y) < .9f) { float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; for (auto& q : t.p) { x0 = std::min(x0, q.p.x); x1 = std::max(x1, q.p.x); z0 = std::min(z0, q.p.z); z1 = std::max(z1, q.p.z); }
@@ -41,7 +56,7 @@ static std::string work(const std::string& in, const std::string& out, const std
             float b0[3], b1[3]; for (int a = 0; a < 3; a++) { b0[a] = std::min({ax(t.p[0].p, a), ax(t.p[1].p, a), ax(t.p[2].p, a)}); b1[a] = std::max({ax(t.p[0].p, a), ax(t.p[1].p, a), ax(t.p[2].p, a)}); }
             bool near_ = std::fabs(t.n.y) < .9f || t.p[0].p.y > base + .9f; if (!near_) for (int x = (int)std::floor(b0[0] * 2); !near_ && x <= (int)std::floor(b1[0] * 2); x++) for (int z = (int)std::floor(b0[2] * 2); z <= (int)std::floor(b1[2] * 2); z++) if (dirty.count({x, z})) { near_ = true; break; }
             if (near_) for (int a = 0; a < 3 && cut < 0; a++) { auto i = std::upper_bound(plane[a].begin(), plane[a].end(), b0[a] + .004f), j = std::lower_bound(plane[a].begin(), plane[a].end(), b1[a] - .004f); if (i < j) { cut = a; at = *(i + (j - i) / 2); } }
-            if (cut < 0) { piece.push_back(t); continue; }
+            if (cut < 0) { if (piece.size() > 450000) throw std::runtime_error("unexpected mesh density"); piece.push_back(t); continue; }
             P side[2][4]; int n[2] = {0, 0};
             for (int k = 0; k < 3; k++) { const P &A = t.p[k], &B = t.p[(k + 1) % 3]; float da = ax(A.p, cut) - at, db = ax(B.p, cut) - at; bool za = std::fabs(da) < .003f, zb = std::fabs(db) < .003f;
                 if (za) { side[0][n[0]++] = A; side[1][n[1]++] = A; } else side[da > 0][n[da > 0]++] = A;
@@ -50,7 +65,7 @@ static std::string work(const std::string& in, const std::string& out, const std
         } }
     // where two blocks touch, both faces go
     auto cell = [&](const T3& t, int& a) { a = std::fabs(t.n.x) > .99f ? 0 : std::fabs(t.n.z) > .99f ? 2 : -1; V3 c = (t.p[0].p + t.p[1].p + t.p[2].p) * (1 / 3.f); auto w = [&](int b) { return (int64_t)(std::upper_bound(plane[b].begin(), plane[b].end(), ax(c, b)) - plane[b].begin()); };
-        if (a < 0) return (int64_t)-1; int b = a == 0 ? 2 : 0; return (int64_t)a << 60 | (int64_t)(std::lround(ax(c, a) * 25) & 0xfffff) << 36 | w(b) << 18 | w(1); };
+        if (a < 0) return (int64_t)-1; int b = a == 0 ? 2 : 0; return (int64_t)a << 60 | (int64_t)(std::lround(ax(c, a) * 1000) & 0xfffff) << 36 | w(b) << 18 | w(1); };
     std::unordered_map<int64_t, int> way; for (auto& t : piece) { int a; auto k = cell(t, a); if (k >= 0) way[k] |= ax(t.n, a) > 0 ? 1 : 2; }
     { vector<T3> q; for (auto& t : piece) { int a; auto k = cell(t, a); if (k >= 0 && way[k] == 3) continue; q.push_back(t); } piece.swap(q); }
     // points that share a place
@@ -92,7 +107,15 @@ static std::string work(const std::string& in, const std::string& out, const std
     for (size_t s = 0; s < m.s.size(); s++) if (!natural[s]) { std::unordered_map<uint32_t, uint32_t> w; for (auto i : m.s[s].idx) { auto q = w.find(i); if (q == w.end()) { q = w.emplace(i, (uint32_t)o.v.size()).first; o.v.push_back(m.v[i]); } o.s[s].idx.push_back(q->second); } }
     for (size_t i = 0; i < f.size(); i++) { auto& t = piece[i]; auto& g = f[i]; bool gr = t.n.y > .9f && !(high[g[0]] && high[g[1]] && high[g[2]]); V3 face = turned(i); if (len(face) < 1e-7f) continue;
         for (int k = 0; k < 3; k++) { std::array<int, 5> key{g[k], t.s * 2 + gr, (int)std::lround(t.p[k].uv[0] * 1000), (int)std::lround(t.p[k].uv[1] * 1000), (int)std::lround(t.p[k].c[0] * 60)}; auto q = had.find(key);
-            if (q == had.end()) { Vert v; v.p = at[g[k]]; v.n = unit(gr ? ng[g[k]] : nr[g[k]]); for (int j = 0; j < 4; j++) v.uv[j] = t.p[k].uv[j]; for (int j = 0; j < 3; j++) v.c[j] = t.p[k].c[j]; q = had.emplace(key, (uint32_t)o.v.size()).first; o.v.push_back(v); }
+            if (q == had.end()) { Vert v; v.p = at[g[k]]; v.n = unit(gr ? ng[g[k]] : nr[g[k]]); for (int j = 0; j < 4; j++) v.uv[j] = t.p[k].uv[j]; for (int j = 0; j < 3; j++) v.c[j] = t.p[k].c[j];
+                if (!gr && !pin[g[k]]) {
+                    float layer = v.p.y * 9.2f + noise(v.p * .39f) * 2.2f;
+                    float vein = .80f + .10f * noise(v.p * 1.4f) + .085f * std::cos(layer);
+                    float grit = clampf(.92f + .12f * v.n.y + .11f * noise(v.p * .58f), .65f, 1);
+                    v.c[0] *= vein * grit;
+                    v.c[1] *= (.47f+.55f*vein) * grit;
+                    v.c[2] *= (.63f+.43f*vein) * grit;
+                } q = had.emplace(key, (uint32_t)o.v.size()).first; o.v.push_back(v); }
             o.s[t.s].idx.push_back(q->second); } }
     for (auto& s : o.s) if (s.idx.empty()) s.idx = {0, 0, 0};
     save(o, out, nullptr); size_t was = 0, is = 0; for (auto& s : m.s) was += s.idx.size() / 3; for (auto& s : o.s) is += s.idx.size() / 3;

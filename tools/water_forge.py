@@ -4,6 +4,7 @@ plugin/rokugan/RokuganWaterData.sk. Run it again after a map's ground, water or 
     python -X utf8 -E tools/water_forge.py [MAP ...]"""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from functools import lru_cache
 import re
 import subprocess
 import sys
@@ -32,19 +33,22 @@ def kind_of(row):
     return next((k for k, w in KINDS if re.search(w, s)), "river")
 
 
+@lru_cache(None)
 def mesh_file(model):
     """the model's .mdl as a file on disk (newest: results before the game's)"""
     text = hf.read(f"{ENV}{model}.pm").decode("utf8", "replace")
     name = re.search(r'modeldata = "([^"]+)"', text)[1]
     out = TMP / name
-    if not out.exists():
-        out.write_bytes(hf.read(ENV + name))
+    out.write_bytes(hf.read(ENV + name))
     return out
 
 
 def job(m, row, border):
-    b = world.blocks(m)
-    lines, W, D = [], b["W"] / 2, b["D"] / 2
+    # Arenas, title and hidden grids have no entry in blocks.npz.
+    # Never rasterize the hidden tide-gate collision helpers as islands.
+    b = None if row.get("hideStockScenery") or m in ("M212", "M236") else world.blocks(m)
+    size = world.MAPS[m]["size"]
+    lines, W, D = [], size[0] / 2, size[2] / 2
     water = hf.Mesh(mesh_file(row["water"]).read_bytes()).points
     lo, hi = water.min(0), water.max(0)
     for r in border.get("s", []):
@@ -53,7 +57,9 @@ def job(m, row, border):
     if row.get("hideStockScenery") and row.get("terrain"):
         p = hf.Mesh(mesh_file(row["terrain"]).read_bytes()).points
         W, D = max(W, p[:, 0].max()), max(D, p[:, 2].max())
-    x0, z0, x1, z1 = max(lo[0], -24.), max(lo[2], -24.), min(hi[0], W + 24.), min(hi[2], D + 24.)
+    x0, z0, x1, z1 = max(lo[0]-3, -24.), max(lo[2]-3, -24.), min(hi[0]+3, W + 24.), min(hi[2]+3, D + 24.)
+    if not x1 > x0 or not z1 > z0:
+        raise ValueError(f"{m}: the water is entirely outside the playable grid")
     cells = int(np.clip((x1 - x0) * 9, 64, 1024))
     if (z1 - z0) / (x1 - x0) * cells > 1024:
         cells = int(1024 * (x1 - x0) / (z1 - z0))
@@ -61,7 +67,7 @@ def job(m, row, border):
     lines += [f"water {mesh_file(row['water'])}"] + [f"water {mesh_file(r[0])}" for r in border.get("s", [])]
     if row.get("terrain"):
         lines.append(f"land {mesh_file(row['terrain'])}")
-    if not row.get("hideStockScenery"):
+    if b is not None:
         f = TMP / f"{m}.blocks"
         f.write_bytes(np.clip(b["top"], 0, 255).astype("u1").tobytes())
         lines.append(f"blocks {f} {b['W']} {b['D']}")
@@ -80,8 +86,7 @@ def job(m, row, border):
 
 def main(only):
     TMP.mkdir(exist_ok=True)
-    for f in TMP.glob("*.mdl"):
-        f.unlink()
+    mesh_file.cache_clear()
     OUT.mkdir(parents=True, exist_ok=True)
     subprocess.run([EXE, "ripple", TMP / "ripple.png", "512"], check=True)
     Image.open(TMP / "ripple.png").convert("RGB").save(OUT / "nw_ripple.png", optimize=True)
@@ -95,15 +100,15 @@ def main(only):
         if only and m not in only:
             continue
         kind, rect = kind_of(r), None
-        if kind not in ("lava", "still", "chart"):
+        if kind not in ("lava", "still", "chart", "blood"):
             rect = job(m, r, border.get(m) or {})
         rows[m] = '{ kind = "%s"%s }' % (kind, "" if rect is None else ", rect = [%.3f, %.3f, %.3f, %.3f]" % tuple(rect))
 
     def one(m):
         r = subprocess.run([EXE, "shore", TMP / f"{m}.png", TMP / f"{m}.txt"], capture_output=True, text=True)
         if r.returncode:
-            return m, r.stderr
-        Image.open(TMP / f"{m}.png").convert("RGB").save(OUT / f"nw_{m}.webp", quality=90, method=5)
+            raise RuntimeError(f"{m}: {r.stderr}")
+        Image.open(TMP / f"{m}.png").convert("RGB").save(OUT / f"nw_{m}.webp", lossless=True, method=4)
         return m, r.stdout.strip()
     with ThreadPoolExecutor(4) as pool:
         for m, s in pool.map(one, [m for m in rows if "rect" in rows[m] and (not only or m in only)]):
