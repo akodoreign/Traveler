@@ -1,0 +1,88 @@
+"""Install event staging on the final map data. Safe to repeat after partial builds."""
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import kudo_staging as kudo
+import phoenix_rendezvous as phoenix
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
+STEPS = kudo.OBJECTIVES + phoenix.OBJECTIVES + ("Leave the governor's rooms by the southwest stair.", phoenix.ESCORT)
+
+
+def put(path, body):
+    if not path.exists() or path.read_bytes() != body:
+        path.write_bytes(body)
+
+
+def write_objectives(project):
+    registry = HERE / "_objectives.json"
+    rows = json.loads(registry.read_bytes())
+    for n, text in enumerate(STEPS, 250):
+        if n == len(rows) + 1:
+            rows.append(text)
+        if n > len(rows) or rows[n-1] != text:
+            raise ValueError(f"Resolve story objective ID {n} before rebuilding")
+    put(registry, json.dumps(rows, ensure_ascii=False, indent=0).replace("\n", "\r\n").encode())
+    out = project / "plugin/rokugan/RokuganObjectives.sk"
+    head = out.read_text(encoding="utf-8").splitlines()[:2]
+    put(out, ("\r\n".join(head + ["\t" + json.dumps(t, ensure_ascii=False) + "," for t in rows] + ["];", ""])).encode())
+
+
+def apply(maps, gvars):
+    kudo.apply(maps, gvars)
+    phoenix.apply(maps, gvars)
+
+
+def retain_coast(mid, fresh, previous):
+    """Keep the installed coast extensions when replacing either parent map.
+
+    The four cave maps, the two trails into them and their givers were added
+    directly to map.json. gen_maps.make still ends at the old town limits.
+    """
+    anchors = {
+        "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
+        "M630": {82: "M182", 83: "G1773", 84: "G1776"},
+    }
+    if mid not in anchors or previous is None:
+        return
+    prior = previous["event"]
+    if mid == "M630" and "G2402" in str(fresh.get("#82#")):
+        # The generator allocates the barrel at 82. In shipped saves it is
+        # 85, and 82 is the marsh trail. Keep both identities.
+        if "#85#" in fresh or "G2402" not in str(prior.get("#85#")):
+            raise ValueError("Check the Harbor Ward barrel and trail slots")
+        fresh["#85#"] = fresh.pop("#82#")
+    for n, identity in anchors[mid].items():
+        eid = f"#{n}#"
+        if identity in str(fresh.get(eid)):
+            continue
+        if eid in fresh or identity not in str(prior.get(eid)):
+            raise ValueError(f"Check coast event {mid} {eid} ({identity}) before rebuilding")
+        fresh[eid] = deepcopy(prior[eid])
+
+
+def register(maps, root):
+    project = Path(root)
+    flags = project / "data/gvar.json"
+    gvars = json.loads(flags.read_bytes())
+    apply(maps, gvars)
+    put(flags, json.dumps(gvars, ensure_ascii=False, indent=2).encode())
+    write_objectives(project)
+    kudo.write_room(project)
+
+
+def install(project=PROJECT):
+    data = project / "data"
+    files = [data / name for name in ("map.json", "gvar.json")]
+    values = [json.loads(f.read_bytes()) for f in files]
+    apply(*values)
+    write_objectives(project)
+    kudo.write_room(project)
+    for path, value in zip(files, values):
+        put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
+
+
+if __name__ == "__main__":
+    install()

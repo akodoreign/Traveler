@@ -22485,7 +22485,7 @@ def marker_pass(mp):
     # Kudo's investigation talks do not announce a new objective, but must be finished before the next scene.
     investigating = [["G845", "==", True], ["G876", "==", True], ["G853", "==", False]]
     for mid, done, extra in (
-            ("M352", "G849", []),
+            ("M352", "G1900" if "G1900" in str(mp.get("M352")) else "G849", []),
             ("M351", "G850", [["G849", "==", True], ["G851", "<", 2]]),
             ("M352", "G852", [["G849", "==", True], ["G851", "<", 2]])):
         if mid not in mp:
@@ -22631,7 +22631,7 @@ def marker_pass(mp):
                     '::Rokugan.MK_GATES["M491>M464"].append([["G1207","==",true]]);\n')
         # (user 2026-12-12: the compass turns purple when the objective is in a building - RokuganCompass.cpInterior)
         # every interior map: the INTERIORS rooms, the embedded ROOM_OFS rooms and the generated service interiors
-        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT) if k in mp)
+        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT) | {"M373"} if k in mp)
         # its own file (plugin.sk loads it after this one), so an older build rewriting this file can't drop it
         with open(os.path.join(PROJ, "plugin", "rokugan", "RokuganCompassData.sk"), "w", encoding="utf-8",
                      newline="\n") as cf:
@@ -23044,10 +23044,48 @@ def clear_doorways(specs, events):
     print("doorways: %d people moved off doors (%s)" % (len(moved), ", ".join(moved[:12]) + (" ..." if len(moved) > 12 else "")))
 
 
+def _pair_ward_returns(maps, rebuilt):
+    """Resolve both ends against the maps actually being installed.
+
+    Making a ward calls make(town) for planning. That temporary town can
+    have a new landing number even though the installed town is unchanged.
+    """
+    def returns(events, town):
+        return [e["dest"] for e in events.values()
+                if e.get("role") == "portal" and e["dest"]["mapid"] == town]
+
+    for town, (region, index) in _REGION_BY_SOURCE.items():
+        ward = region["mid"]
+        if town not in rebuilt and ward not in rebuilt:
+            continue
+        if town in rebuilt:
+            entry = region["entry"][index]
+            town_events = rebuilt[town].ev
+        else:
+            town_events = maps[town]["event"]
+            old = {d["evid"] for d in returns(maps.get(ward, {}).get("event", {}), town)}
+            if len(old) > 1:
+                raise ValueError(f"Conflicting landings from {ward} to {town}")
+            entry = next(iter(old)) if old else region["entry"][index]
+        target = town_events.get(f"#{entry}#", {})
+        if not (target.get("role") == "portal" and target["dest"]["mapid"] == ward
+                or any(p.get("memo") == "landing" for p in target.get("page", ()))):
+            raise ValueError(f"Missing landing from {ward} to {town} event {entry}")
+        if ward in rebuilt or ward in maps:
+            ward_events = rebuilt[ward].ev if ward in rebuilt else maps[ward]["event"]
+            links = returns(ward_events, town)
+            if not links:
+                raise ValueError(f"Missing return from {ward} to {town}")
+            for link in links:
+                link["evid"] = entry
+
+
 def register(specs, events):
+    import stage_quests
     clear_doorways(specs, events)
     mpath = os.path.join(PROJ, "data", "map.json")
     mp = json.load(open(mpath, encoding="utf-8"))
+    _pair_ward_returns(mp, events)
     base = mp["M001"]
     for sp in specs:
         if sp.mid in BATTLE_SPECS:
@@ -23096,6 +23134,7 @@ def register(specs, events):
                 g.update(row[3] if len(row) > 3 else {})                    # rt_if / rt_ifnot (plugin RokuganField)
                 groups.append(g)
             e["encount"], e["encntrate"] = groups, ENC_RATES.get(sp.mid, ENC_RATE)
+        stage_quests.retain_coast(sp.mid, e["event"], previous)
         mp[sp.mid] = e
     ladder_hint_pass(mp)
     chapter_end_pass(mp)
@@ -23103,6 +23142,9 @@ def register(specs, events):
     journal_pass(mp)
     route_pass()
     resume_pass(mp)
+    # Split only after chapter/journal/restore processing. The route graph must
+    # see the real stair and runner even when just one source map was rebuilt.
+    stage_quests.register(mp, PROJ)
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five

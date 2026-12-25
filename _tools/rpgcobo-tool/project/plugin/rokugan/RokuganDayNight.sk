@@ -71,7 +71,40 @@ if( arg( "-rtclockspeed") != null) ::Rokugan.clock.speed = arg( "-rtclockspeed")
 
 //	what is a map to the clock?  "in" its own light  "fixed" its own light and hour  "at" an hour, in the hour's light
 //	"arena"  "live"
+// Called only after a player accepts a wait. A missed appointment rolls into
+// tomorrow. Keep the absolute day counter, hour hooks and sky in sync.
+::Rokugan.waitForSceneHour <- function( hour){
+    local c = this.clock;
+    c.setTotal( c.total() + c.until( hour));
+    this.dn.snap = true;
+    c.check();
+};
+
+// Event IDs are local to this stage. The calling page provides the pauses,
+// so two people can move at once and the event runner owns action cleanup.
+::Rokugan.sceneWalk <- function( id, x, z, seconds){
+    local st = ::rpgstage, ev = st.getEvent( id);
+    if( !ev || !ev.rp3d || !st.mainevent || seconds <= 0.0){
+        printf( "[RT] missing scene actor %S #%d\n", st.mapid, id);
+        return false;
+    }
+    local p = ev.rp3d.pos, dx = x - p.x, dz = z - p.z;
+    local speed = Math.sqrt( dx*dx + dz*dz) / seconds;
+    if( speed < 0.05) return true;
+    // Static map actors have no floor collider. walkTo would treat a desk or
+    // doorway as a drop and continue falling. All scene lanes are level.
+    local actor = ev.rp3d, heading = Math.atan2(dx, dz);
+    actor.dir = heading;
+    actor.matdirty = true;
+    st.mainevent.setManualAction(actor);
+    actor.anime2({id = speed >= 4.5 ? "run" : "walk"});
+    st.mainevent.moveChara({who = ev, pos = [dx, dz], movespd = speed, dirbase = 0,
+        movetype = "obj", rot = [heading / Math.DTOR, 0.0, 0.0], easing = 0, wait = false});
+    return true;
+};
+
 ::Rokugan.dnKind <- function( mid){
+    if( mid == "M373") return "in";
 	if( mid in this.DN_FIXED) return "fixed";
 	if( mid in this.DN_AT) return "at";
 	if( mid in this.DN_ARENAS) return "arena";

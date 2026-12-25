@@ -94,6 +94,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganSeamstressData.sk");	//	Mitsue's disguise upgrades as quests (tools/seamstresses.py)
 	runsk( srcdir .. "/RokuganSeamstress.sk");
 	runsk( srcdir .. "/RokuganPeopleData.sk");	//	three people to help before a much harder chapter (tools/people_quests.py)
+	runsk( srcdir .. "/RokuganCoastRequests.sk");	//	original Kaiu Wall requests and their saved tracking IDs
 	runsk( srcdir .. "/RokuganPeople.sk");		//	(after RokuganMarker and RokuganJournal), and the word of warning where foes are far too strong
 	runsk( srcdir .. "/RokuganBust.sk");		//	dialog busts behind the message box (after RokuganField: wraps showMessage)
 	runsk( srcdir .. "/RokuganCloseup.sk");	//	conversation emotes + close-ups (act / zoom on a line; after RokuganBust: wraps showMessage)
@@ -147,6 +148,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganTownMoves.sk");	//	the clips of the townsfolk (tools/town_motion.py)
 	runsk( srcdir .. "/RokuganTownHouses.sk");	//	the homes behind doors that used to be shut (tools/town_houses.py; after the marker, compass, dye and clock lists)
 	try{ runsk( srcdir .. "/RokuganTownLife.sk"); }catch( ex){ printexception( ex); }	//	residents with a trade and a day, animals, noren, stands (tools/town_life.py; after the clock)
+	runsk( srcdir .. "/RokuganSceneProps.sk");
 	runsk( srcdir .. "/RokuganColoursData.sk");	//	what each map needs to shine (tools/map_colours.py)
 	runsk( srcdir .. "/RokuganColours.sk");		//	exposure, richness and white balance of each map (after the clock)
 	runsk( srcdir .. "/RokuganIconData.sk");	//	a picture for every weapon, item and technique (tools/svg/bake_icons.py)
