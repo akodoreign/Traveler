@@ -21,6 +21,56 @@ local PI = 3.14159265, DIRS = ["up", "right", "down", "left"];
 class RTTable3D extends ::RTStage3D
 {
 	ltop = null; lmsg = null; ltitle_ = null; tt = 0.0; beads = null;
+	lastPointer = null; repeatDir = null; repeatMs = 0.0;
+	// Project onto the actual board plane. A click on the HUD or in a gap
+	// must never play at the previous keyboard selection.
+	function cellAt( px, py, n, dx, dz, plane, margin){
+		local b = basis(), d = ray( px, py, b);
+		if( d.y >= -0.001) return -1;
+		local t = (plane - b.e.y) / d.y;
+		local u = (b.e.x + d.x * t) / dx + n * 0.5, v = n * 0.5 - (b.e.z + d.z * t) / dz;
+		if( u < 0 || v < 0 || u >= n || v >= n) return -1;
+		if( fabs( u - int( u) - 0.5) > margin || fabs( v - int( v) - 0.5) > margin) return -1;
+		return int( v) * n + int( u);
+	}
+	function gridInput( dt, index, n, dx, dz, plane, margin){
+		local dir = null;
+		foreach( key in DIRS) if( hit[key]) dir = key;
+		if( dir){ repeatDir = dir; repeatMs = 330.0; }
+		else if( repeatDir && prev[repeatDir]){
+			repeatMs -= dt;
+			if( repeatMs <= 0){ dir = repeatDir; repeatMs = 105.0; }
+		}else repeatDir = null;
+		if( dir){
+			local x = index % n, y = int( index / n);
+			if( dir == "left") x = (x + n - 1) % n;
+			if( dir == "right") x = (x + 1) % n;
+			if( dir == "up") y = (y + n - 1) % n;
+			if( dir == "down") y = (y + 1) % n;
+			index = y * n + x; sfx( "SE001");
+		}
+		local click = mousebtn && hit.fire;
+		if( click) hit.fire = false;
+		try{
+			local m = ::rootview.mouses[0], scale = W / (::rootview.bnd.w * ::rootview.scale.x);
+			local x = m.mousex * scale, y = m.mousey * scale;
+			if( click || (!dir && lastPointer && fabs( x - lastPointer[0]) + fabs( y - lastPointer[1]) > 1.5)){
+				local k = cellAt( x, y, n, dx, dz, plane, margin);
+				if( k >= 0){ index = k; if( click) hit.fire = true; }
+			}
+			lastPointer = [x, y];
+		}catch( ex){}
+		return index;
+	}
+	// For labels and unevenly spaced objects, only the visible target is clickable.
+	function clickPoint(){
+		if( !mousebtn || !hit.fire) return null;
+		hit.fire = false;
+		try{
+			local m = ::rootview.mouses[0], scale = W / (::rootview.bnd.w * ::rootview.scale.x);
+			return [m.mousex * scale, m.mousey * scale];
+		}catch( ex){ return null; }
+	}
 	function makeRoom(){
 		prop( "mini_room");
 		foreach( q in [[-9.5, 11.0, 1.15], [8.0, 13.0, 1.3], [0.5, 16.5, 1.2]]) tryProp( "capital_cherry", q[0], -0.35, q[1], q[0], q[2]);
@@ -55,6 +105,7 @@ local MC = 8, MR = 8, MPAIRS = 32, MMISS = 40, MDX = 0.345, MDZ = 0.405;
 class RTMemory3D extends ::RTTable3D
 {
 	cards = null; cur = 0; openc = null; misses = 0; matched = 0; hits = 0; flips = 0; peek = 0.0; aiT = 0.0; aiPlan = null; host = null; resumeState = null; first = true; paper = null; paperErr = false;
+	portraits = null; streak = 0; best = 0; resumeMs = 0.0; revealMs = 0.0; previewBar = null;
 
 	constructor( r){
 		super( r, "memory");
@@ -65,7 +116,16 @@ class RTMemory3D extends ::RTTable3D
 			cloth.scale << Vector3D( 6.4, 1.0, 6.4); cloth.matdirty = true;
 			foreach( q in cloth.mesh.face) q.m.tex0 = dark( "_cloth");
 			host = person( "EP384"); at( host, 0.0, 0.0, 2.35); face( host, 0.0, -1.0); play( host, "sit_table");
-			bars( "Ide Fujio's Faces of the Court", ["PAIRS", "MISSES"]);
+			bars( "Ide Fujio's Faces of the Court", ["PAIRS", "MISSES", "STREAK"]);
+			portraits = [];
+			foreach( x in [70, W - 302]){
+				local rim = plate( x, 204, 232, 288);
+				local title = label( x, 223, 232, 26, 17, 0xffe08aff, 1);
+				local img = art( "dot", x, 250, 1, 1);
+				local who = label( x - 6, 441, 244, 30, 18, 0xfff1ccff, 1);
+				portraits.append( [rim, title, img, who]);
+			}
+			previewBar = rect( W / 2 - 220, H - 80, 440, 4, 0xffdf8aff);
 			view( 0.0, 0.1, -0.14, 5.9, 60.0, 0.0, true);
 			deal();
 			buildPanel();
@@ -93,7 +153,21 @@ class RTMemory3D extends ::RTTable3D
 		for( local i = length( a) - 1; i > 0; i--){ local j = irand( i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
 		return a;
 	}
+	function hideFaces(){
+		foreach( row in portraits) foreach( v in row) v.setVisible( false);
+		revealMs = 0.0;
+	}
+	function showFace( side, c, caption, colour){
+		local row = portraits[side], img = row[2], tex = c.tex;
+		foreach( v in row) v.setVisible( true);
+		row[1].setText( caption); row[1].setColor( colour);
+		img.setSprite( Sprite( tex)); img.sp.blend = SK_PMAMIX;
+		local scale = Math.min( 204.0 / tex.width, 186.0 / tex.height);
+		img.setRect( (side ? W - 186 : 186) - tex.width * scale * 0.5, 435 - tex.height * scale, tex.width * scale, tex.height * scale);
+		row[3].setText( c.name);
+	}
 	function deal(){
+		hideFaces(); previewBar.setVisible( false); streak = 0; best = 0; repeatDir = null;
 		local f = ::RTMemory.faces.call( this), deck = [];
 		paper = {};
 		foreach( i, v in f){ deck.append( i); deck.append( i); }
@@ -109,14 +183,14 @@ class RTMemory3D extends ::RTTable3D
 			}
 		}
 		foreach( k, c in cards){
-			c.id = deck[k]; c.name = f[c.id].name; c.up = false; c.done = false; c.a = 0.0; c.fly = 0.0;
+			c.id = deck[k]; c.tex <- f[c.id].tex; c.name = f[c.id].name; c.up = false; c.done = false; c.a = 0.0; c.fly = 0.0;
 			c.o.mesh.face[1].m.tex0 = cardFace( f[c.id], c.id); c.o.setVisible( true);
 		}
 		cur = 0; openc = []; misses = 0; matched = 0; peek = 0.0; hits = 0; flips = 0; aiPlan = null; aiT = 0.0;
 		lmsg.setText( ""); headline();
 	}
 	function most(){ return hard ? 26 : MMISS; }
-	function headline(){ setChip( 0, matched .. " / " .. MPAIRS); setChip( 1, misses .. " / " .. most(), misses > most() - 8 ? 0xff9a7aff : 0xffffffff); }
+	function headline(){ setChip( 2, streak, streak >= 3 ? 0xffe08aff : 0xffffffff); setChip( 0, matched .. " / " .. MPAIRS); setChip( 1, misses .. " / " .. most(), misses > most() - 8 ? 0xff9a7aff : 0xffffffff); }
 	function intro(){
 		state = "intro";
 		showPanel( true, "Faces of the Court", [
@@ -131,15 +205,27 @@ class RTMemory3D extends ::RTTable3D
 		local c = cards[k];
 		if( c.up || c.done || length( openc) >= 2) return;
 		c.up = true; openc.append( k); flips++; sfx( "SE000");
-		if( length( openc) == 1){ lmsg.setText( c.name .. "..."); return; }
+		if( length( openc) == 1){
+			hideFaces(); showFace( 0, c, "FIND THE PAIR", 0xffe08aff);
+			lmsg.setText( c.name .. "..."); return; }
 		local a = cards[openc[0]], b = cards[openc[1]];
-		if( a.id == b.id){
+		local pair = a.id == b.id;
+		showFace( 1, b, pair ? "A MATCH" : "DIFFERENT", pair ? 0x95edb4ff : 0xffab92ff);
+		if( pair){
+			streak++; best = Math.max( best, streak); revealMs = 950.0;
+			showFace( 0, a, "A MATCH", 0x95edb4ff);
 			a.done = b.done = true; openc = []; matched++; hits++;
 			lmsg.setText( "Fujio: " .. (::Rokugan.MEMORY_LINES.hit[(hits - 1) % 4] % [a.name]));
 			later( 420.0, function(){ foreach( q in [a, b]) burst( "mini_bit_gold", q.x, 0.3, q.z, 5, 0.9, 2.2); }.bindenv( this));
 			sfx( "SE003");
+			// Move off the captured card to the closest remaining face.
+			local distance = MC + MR;
+			foreach( i, q in cards) if( !q.done){
+				local d = fabs( i % MC - k % MC) + fabs( int( i / MC) - int( k / MC));
+				if( d < distance){ distance = d; cur = i; }
+			}
 		}else{
-			peek = 1100.0;
+			streak = 0; peek = 1100.0;
 			lmsg.setText( a.name .. " and " .. b.name .. ".   Fujio: " .. ::Rokugan.MEMORY_LINES.miss[misses % 5]);
 		}
 		headline();
@@ -175,17 +261,21 @@ class RTMemory3D extends ::RTTable3D
 		cursorFrame( state == "play", c.x, 0.10, c.z, 0.35, 0.41);
 	}
 	function askQuit(){
-		resumeState = state; state = "quit";
+		resumeState = state; resumeMs = st; previewBar.setVisible( false); state = "quit";
 		showPanel( true, "Put the cards away?", ["\"Leaving already? The faces will keep.\"", "", "Pairs " .. matched .. " of " .. MPAIRS .. ".", ""], ["Keep playing", "Stop"]);
 	}
 	function step( dt){
 		stageStep( dt); tt += dt;
 		if( cards) turnPieces( dt);
 		if( state == "preview"){
-			lmsg.setText( "Memorize the faces...  " .. Math.max( 5 - int( st / 1000.0), 1));
+			local duration = hard ? 3000.0 : 5000.0;
+			previewBar.setVisible( true);
+			previewBar.setRect( W / 2 - 220, H - 80, 440 * clamp( 1.0 - st / duration, 0.0, 1.0), 4);
+			lmsg.setText( "Memorize the faces...  " .. Math.max( int( (duration - st + 999) / 1000.0), 1));
 			if( shotname && st > 2500.0 && st - dt <= 2500.0) shot( "preview");
 			if( hit.back){ askQuit(); return; }
-			if( st >= (hard ? 3000.0 : 5000.0)){
+			if( st >= duration){
+				previewBar.setVisible( false);
 				foreach( c in cards) c.up = false;
 				state = "play"; st = 0.0; sfx( "SE000");
 				lmsg.setText( "Fujio: \"Now - who was who?\"");
@@ -195,38 +285,36 @@ class RTMemory3D extends ::RTTable3D
 		}
 		if( state != "play") return;
 		if( hit.back){ askQuit(); return; }
+		if( revealMs > 0.0){ revealMs -= dt; if( revealMs <= 0.0) hideFaces(); }
 		aiStep( dt); playShot( dt, 3000.0);
 		if( peek > 0.0){
 			peek -= dt;
 			if( peek <= 0.0){
 				foreach( k in openc) cards[k].up = false;
-				openc = []; misses++; sfx( "SE004"); headline();
+				hideFaces(); openc = []; misses++; sfx( "SE004"); headline();
 				if( misses >= most()) finish( false);
 			}
 			return;
 		}
-		local x = cur % MC, y = cur / MC;
-		if( hit.left){ x = (x + MC - 1) % MC; sfx( "SE001"); }
-		if( hit.right){ x = (x + 1) % MC; sfx( "SE001"); }
-		if( hit.up){ y = (y + MR - 1) % MR; sfx( "SE001"); }
-		if( hit.down){ y = (y + 1) % MR; sfx( "SE001"); }
-		cur = y * MC + x;
+		if( !aiMode()) cur = gridInput( dt, cur, MC, MDX, MDZ, 0.05, 0.46);
 		if( hit.fire) flip( cur);
 		if( matched >= MPAIRS) finish( true);
 	}
 	function finish( won){
 		log( "memory: round %d over, %S (%d pairs, %d misses, %d flips, %.1f s)" % [round + 1, won ? "won" : "lost", matched, misses, flips, st / 1000.0]);
 		aidown = {}; state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
+		hideFaces(); previewBar.setVisible( false);
+		local summary = "Best streak " .. best .. "     Cards turned " .. flips;
 		if( won) showPanel( true, "Every face in its place!", ["\"Thirty-two pairs, and only " .. misses .. " stumbles!\"",
-			"\"I'll never confuse them again. Well. Rarely.\"", "Ide Fujio scribbles a note in the margin.", ""], ["Done"]);
+			"\"I'll never confuse them again. Well. Rarely.\"", "Ide Fujio scribbles a note in the margin.", summary], ["Done"]);
 		else showPanel( true, "The faces win.", ["\"Even you mixed up the Kakita and the Doji. Everyone does.\"",
-			"\"Shall I shuffle them again?\"", "", "Try again?"], ["Yes", "No"]);
+			"\"Shall I shuffle them again?\"", summary, "Try again?"], ["Yes", "No"]);
 		shot( state);
 	}
 	function chosen( i){
-		if( state == "intro"){ state = "preview"; st = 0.0; foreach( c in cards) c.up = true; return; }
+		if( state == "intro"){ state = "preview"; st = 0.0; headline(); foreach( c in cards) c.up = true; return; }
 		if( state == "quit"){
-			if( i == 0){ state = resumeState; return; }
+			if( i == 0){ state = resumeState; st = resumeMs; return; }
 			log( "memory: put away at %d pairs, %d misses" % [matched, misses]);
 			result = 2; done = true; return;
 		}
@@ -237,12 +325,12 @@ class RTMemory3D extends ::RTTable3D
 ::RTMemory3D <- RTMemory3D;
 
 ///////////////////////////////////////////////////////////////////////////////
-//	The Ise Zumi's ink: one unbroken line on a 5 x 4 grid of points
+//	The Ise Zumi's ink: one unbroken line on a 5 x 3 grid of points
 local LENS = [3, 4, 5, 6, 7, 8], LENSH = [4, 5, 6, 7, 8, 9], INAMES = ["the crane's wing", "the river", "the tiger's stripe", "the coiled dragon", "the burning phoenix", "Togashi's own mon"];
 local IG = 0.25, IDX = [0, 1, 0, -1], IDZ = [1, 0, -1, 0], IY = 0.47;
 class RTInk3D extends ::RTTable3D
 {
-	seq = null; sx = 0; sz = 0; at_ = 0; lives = 3; design = 0; showI = 0; brushN = null; dots = null; dn = 0; mv = null; host = null; me = null; aiT = 0.0; bx = 0.0; bz = 0.0; queue = null;
+	seq = null; sx = 0; sz = 0; at_ = 0; lives = 3; design = 0; showI = 0; brushN = null; dots = null; dn = 0; mv = null; host = null; me = null; aiT = 0.0; bx = 0.0; bz = 0.0; queue = null; progress = null; originMark = null; replay = false;
 
 	constructor( r){
 		super( r, "ink");
@@ -256,6 +344,13 @@ class RTInk3D extends ::RTTable3D
 			dots = [];
 			for( local i = 0; i < 130; i++){ local d = prop( "mini_dot"); d.setVisible( false); dots.append( d); }
 			bars( "The Ise Zumi's Ink", ["DESIGN", "SLIPS"], [["move", "draw a stroke"]]);
+			progress = [];
+			for( local i = 0; i < 9; i++){
+				local v = art( "gem", 0, 0, 26, 26);
+				v.setVisible( false); progress.append( v);
+			}
+			originMark = art( "ring", 0, 0, 30, 30, 0xffbf54ff);
+			originMark.setVisible( false);
 			view( 0.0, 0.55, 0.15, 3.7, 42.0, 0.0, true);
 			brushTo( 0.0, 0.0, 0.25);
 			buildPanel();
@@ -275,8 +370,9 @@ class RTInk3D extends ::RTTable3D
 	}
 	function wipe(){ foreach( d in dots) d.setVisible( false); dn = 0; }
 	function newRound(){
-		wipe();
-		while( true){											//	a line that stays on the skin and never doubles back
+		wipe(); queue = null;
+		// A slip repeats the same path, including its starting corner.
+		while( !replay){											//	a line that stays on the skin and never doubles back
 			seq = [];
 			local x = irand( 5) - 2, z = irand( 3) - 1, last = -1, used = {};
 			sx = x; sz = z; used[x * 10 + z] <- true;
@@ -293,6 +389,11 @@ class RTInk3D extends ::RTTable3D
 			}
 			if( length( seq) == lens()) break;
 		}
+		replay = false;
+		foreach( i, v in progress){
+			v.setVisible( i < length( seq));
+			v.setRect( W * 0.5 + 32 * (i - length( seq) * 0.5) + 3, H - 150, 26, 26);
+		}
 		at_ = 0; showI = 0; mv = null; state = "show"; st = 0.0;
 		brushTo( sx * IG, sz * IG, 0.0);
 		play( host, "brush", 0.7);
@@ -301,11 +402,22 @@ class RTInk3D extends ::RTTable3D
 	}
 	function lens(){ return hard ? LENSH[design] : LENS[design]; }
 	function headline(){ setChip( 0, (design + 1) .. " / " .. length( LENS)); setChip( 1, ((hard ? 2 : 3) - lives) .. (hard ? " / 2" : " / 3"), lives < 2 ? 0xff9a7aff : 0xffffffff); }
+	function showProgress(){
+		local watching = state == "show";
+		local n = watching ? showI : at_;
+		foreach( i, v in progress){
+			if( !v.visible) continue;
+			v.setColor( i < n ? (watching ? 0xffdb85ff : 0x80e8c4ff) : i == n ? 0xffffffff : 0x878ba8aa);
+		}
+		local p = project( sx * IG, IY + 0.01, sz * IG);
+		originMark.setVisible( watching || state == "play");
+		originMark.setRect( p[0] - 15, p[1] - 15, 30, 30);
+	}
 	function stroke( k, ms){ mv = { x = bx, z = bz, k = k, t = 0.0, T = ms, d = 0 }; }
 	function drawStroke( dt){									//	true while the brush moves
 		if( !mv) return false;
 		mv.t += dt;
-		local f = Math.min( 1.0, mv.t / mv.T), x = mv.x + IDX[mv.k] * IG * f, z = mv.z + IDZ[mv.k] * IG * f;
+		local f = smooth( mv.t / mv.T), x = mv.x + IDX[mv.k] * IG * f, z = mv.z + IDZ[mv.k] * IG * f;
 		while( mv.d <= int( f * 10.0) && dn < length( dots)){
 			local g = mv.d / 10.0, o = dots[dn], s = 0.42 + 0.16 * Math.sin( g * PI);
 			o.scale << Vector3D( s, 1.0, s);
@@ -318,6 +430,7 @@ class RTInk3D extends ::RTTable3D
 	}
 	function step( dt){
 		stageStep( dt); tt += dt; playShot( dt);
+		if( seq && (state == "play" || state == "show" || state == "pause")) showProgress();
 		if( state == "pause"){ if( st > 1100.0) newRound(); return; }
 		if( state == "show"){
 			if( drawStroke( dt)) return;
@@ -328,7 +441,7 @@ class RTInk3D extends ::RTTable3D
 			}else if( st > 900.0 + design * 120.0){
 				if( shotname && design == 3) shot( "design");
 				wipe(); brushTo( sx * IG, sz * IG, 0.0); state = "play"; st = 0.0; at_ = 0; aiT = 300.0;
-				lmsg.setText( "Your brush. Draw it from the first stroke.");
+				lmsg.setText( "Your turn. Start at the gold ring.");
 				play( me, "brush", 0.8);
 			}
 			return;
@@ -336,11 +449,13 @@ class RTInk3D extends ::RTTable3D
 		if( state != "play") return;
 		if( hit.back){ finish( false); return; }
 		if( drawStroke( dt)){									//	(an arrow pressed while the brush moves counts next)
-			for( local i = 0; i < 4; i++) if( hit[DIRS[i]]) queue = i;
+			if( queue == null && at_ < length( seq)){
+				foreach( i, dir in DIRS) if( hit[dir]){ queue = i; break; }
+			}
 			return;
 		}
 		if( at_ >= length( seq)){
-			design++;
+			queue = null; design++;
 			burst( "mini_bit_gold", 0.0, 0.6, 0.0, 10, 1.2, 2.4);
 			if( design >= length( LENS)){ finish( true); return; }
 			lmsg.setText( "\"Good. Again, longer.\""); sfx( "SE003"); state = "pause"; st = 0.0;
@@ -351,8 +466,8 @@ class RTInk3D extends ::RTTable3D
 			aiT -= dt;
 			if( aiT <= 0.0){ aiT = 220.0; k = m == "win" ? seq[at_] : (seq[at_] + 1) % 4; }
 		}else{
-			foreach( i, d in DIRS) if( hit[d]) k = i;
-			if( k < 0 && queue != null) k = queue;
+			if( queue != null) k = queue;
+			else foreach( i, d in DIRS) if( hit[d]){ k = i; break; }
 		}
 		queue = null;
 		if( k < 0) return;
@@ -360,13 +475,17 @@ class RTInk3D extends ::RTTable3D
 		lives--; sfx( "SE004"); headline(); cam.shake = 260.0;
 		burst( "mini_bit_paper", bx, IY + 0.05, bz, 8, 0.8, 1.6);
 		if( lives <= 0){ finish( false); return; }
+		replay = true;
 		lmsg.setText( "The brush slips. \"Again. Watch from the first stroke.\""); state = "pause"; st = 0.0;
 	}
 	function finish( won){
+		foreach( v in progress) v.setVisible( false);
+		originMark.setVisible( false); replay = false; queue = null;
+		local report = "Designs completed " .. design .. " / 6     Slips " .. ((hard ? 2 : 3) - lives);
 		log( "ink: round %d over, %S (design %d, %d slips)" % [round + 1, won ? "won" : "lost", Math.min( design + 1, 6), (hard ? 2 : 3) - lives]);
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
-		if( won) showPanel( true, "The ink takes.", ["\"Six designs. Your hand didn't argue with mine once.\"", "The tattooist bows over the last stroke.", "", ""], ["Done"]);
-		else showPanel( true, "The ink dries.", ["\"The skin remembers mistakes too. That's what makes it honest.\"", "", "", "Try again?"], ["Yes", "No"]);
+		if( won) showPanel( true, "The ink takes.", [lives == (hard ? 2 : 3) ? "\"Six designs. Your hand didn't argue with mine once.\"" : "\"Six designs. You kept your hand steady in the end.\"", "The tattooist bows over the last stroke.", report, ""], ["Done"]);
+		else showPanel( true, "The ink dries.", ["\"The skin remembers mistakes too. That's what makes it honest.\"", report, "", "Try again?"], ["Yes", "No"]);
 		shot( state);
 	}
 	function chosen( i){
@@ -382,7 +501,7 @@ class RTInk3D extends ::RTTable3D
 local WITNESS = ["EP541", "EP574", "EP549", "EP462", "EP1127", "EP463"];
 class RTKitsuki3D extends ::RTTable3D
 {
-	order = null; idx = 0; sel = 0; right = 0; wrong = 0; wit = null; clue = null; tags = null; lwho = null; lsays = null; aiT = 0.0; host = null; me = null; squirm = 0.0; bg = null;
+	order = null; idx = 0; sel = 0; right = 0; wrong = 0; wit = null; clue = null; tags = null; lwho = null; lsays = null; aiT = 0.0; host = null; me = null; squirm = 0.0; bg = null; sand = null; lift = null; timedOut = 0;
 
 	constructor( r){
 		super( r, "kitsuki");
@@ -393,10 +512,12 @@ class RTKitsuki3D extends ::RTTable3D
 			host = person( "EP679"); at( host, 1.95, 0.0, 0.7); face( host, -1.0, -0.6);
 			me = hero(); at( me, -1.95, 0.0, 0.5); face( me, 1.0, 0.1);
 			wit = [];
-			foreach( w in WITNESS){ local a = null; try{ a = person( w); }catch( ex){} if( !a) a = person( "EP541"); at( a, 0.0, 0.0, 1.55); face( a, 0.0, -1.0); a.setVisible( false); wit.append( a); }
+			foreach( w in WITNESS){ local a = null; try{ a = person( w); }catch( ex){} if( !a) a = person( "EP541"); at( a, 0.0, 0.0, 1.28); face( a, 0.0, -1.0); a.setVisible( false); wit.append( a); }
 			clue = [];
 			for( local c = 0; c < 6; c++){ local l = []; for( local k = 0; k < 4; k++){ local o = prop( "mini_ev_%d%d" % [c, k], 0.0, 0.0, 0.0, 0.0, 1.25); o.setVisible( false); l.append( o); } clue.append( l); }
-			bars( "The Kitsuki Method", ["CASE", "RIGHT", "WRONG"]);
+			bars( "The Kitsuki Method", ["CASE", "RIGHT", "WRONG", "TIME"]);
+			sand = rect( W / 2 - 330, 181, 660, 4, 0xffde85ff);
+			lift = [0.0,0.0,0.0,0.0];
 			bg = [art( "tag", W / 2 - 430, 98, 860, 86)];
 			lwho = label( W / 2 - 400, 108, 800, 30, 19, 0xffe08aff, 1); lsays = label( W / 2 - 400, 136, 800, 36, 24, 0xffffffff, 1);
 			tags = [];
@@ -404,13 +525,14 @@ class RTKitsuki3D extends ::RTTable3D
 				local x = W / 2 - 596 + i * 300;
 				tags.append( [art( "tag", x - 4, H - 150, 300, 76), label( x, H - 142, 292, 28, 18, 0xffffffff, 1), label( x, H - 116, 292, 28, 18, 0xffffffff, 1), false]);
 			}
-			view( 0.0, 0.66, 0.25, 4.7, 24.0, 0.0, true);
+			view( 0.0, 0.82, 0.25, 4.7, 24.0, 0.0, true);
 			hide_();
 			buildPanel();
 			intro();
 		}catch( ex){ close(); throw ex; }
 	}
 	function hide_(){
+		sand.setVisible( false);
 		foreach( v in bg) v.setVisible( false);
 		lwho.setVisible( false); lsays.setVisible( false);
 		foreach( t in tags) foreach( v in t.slice( 0, 3)) v.setVisible( false);
@@ -427,18 +549,23 @@ class RTKitsuki3D extends ::RTTable3D
 	function begin(){
 		order = [0, 1, 2, 3, 4, 5];
 		for( local i = 5; i > 0; i--){ local j = irand( i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
-		idx = 0; right = 0; wrong = 0; showCase();
+		idx = 0; right = 0; wrong = 0; timedOut = 0; showCase();
+	}
+	function refreshHints(){
+		if( state == "play" && lmsg) lmsg.setText( "Which clue contradicts the witness?     " .. ctl( "lr") .. "  Choose     " .. ctl( "fire") .. "  Present");
 	}
 	function showCase(){
 		local n = order[idx], c = ::Rokugan.KITSUKI_CASES[n];
 		sel = 0; state = "play"; st = 0.0; squirm = 0.0;
 		foreach( i, w in wit) w.setVisible( i == n);
-		at( wit[n], 0.0, 0.0, 1.55); face( wit[n], 0.0, -1.0);
+		at( wit[n], 0.0, 0.0, 1.28); face( wit[n], 0.0, -1.0);
 		foreach( i, l in clue) foreach( o in l) o.setVisible( i == n);
 		foreach( v in bg) v.setVisible( true);
 		lwho.setVisible( true); lsays.setVisible( true);
 		lwho.setText( c[0]); lsays.setText( c[1]);
-		lmsg.setText( "Which clue makes that false? (" .. ctl( "lr") .. ", " .. ctl( "fire") .. ")");
+		refreshHints();
+		sand.setVisible( hard); setChip( 3, hard ? "15 s" : "Free");
+		foreach( i, v in lift) lift[i] = 0.0;
 		foreach( i, t in tags){
 			local words = c[2][i].split( " "), one = "", two = "", wide = c[2][i].len() > 28;
 			foreach( w in words){ if( two == "" && (!wide || (one.len() + w.len()) < 27)) one = one == "" ? w : one .. " " .. w; else two = two == "" ? w : two .. " " .. w; }
@@ -446,29 +573,33 @@ class RTKitsuki3D extends ::RTTable3D
 			t[1].setText( one); t[2].setText( two);
 		}
 		cam.fd = 6.2;
-		headline(); lay();
+		headline(); lay( 0.0);
 	}
 	function headline(){ setChip( 0, (idx + 1) .. " / 6"); setChip( 1, right, 0x8ff08cff); setChip( 2, wrong, wrong ? 0xff9a7aff : 0xffffffff); }
 	function clock(){										//	Hard: the witness only waits so long
 		if( !hard) return false;
-		local n = Math.max( 0, int( (15900.0 - st) / 1000.0));
-		setChip( 0, (idx + 1) .. " / 6   " .. n .. " s", n < 6 ? 0xff9a7aff : 0xffffffff);
-		return n <= 0;
+		local left = Math.max( 0.0, 15000.0 - st), n = 15 - int( (15000.0 - left) / 1000.0);
+		local tint = left < 5000.0 ? 0xff9a7aff : 0xffde85ff;
+		setChip( 3, n .. " s", tint);
+		sand.setRect( W / 2 - 330, 181, Math.max( 1.0, 660 * left / 15000.0), 4);
+		sand.setColor( tint);
+		return left <= 0.0;
 	}
-	function lay(){												//	the clues; the chosen one lifts and turns
+	function lay( dt){												//	the clues; the chosen one lifts and turns
 		if( state != "play" && state != "next") return;
 		local n = order[idx];
 		foreach( k, o in clue[n]){
 			local x = -0.93 + k * 0.62, on = k == sel;
-			o.rot.setHPB( on ? tt * 0.0012 : 0.0, 0.0, 0.0);
-			at( o, x, 0.53 + (on ? 0.10 + 0.02 * Math.sin( tt * 0.004) : 0.0), -0.12);
+			lift[k] += ((on ? 1.0 : 0.0) - lift[k]) * dt / (65.0 + dt);
+			o.rot.setHPB( lift[k] * 0.55 * Math.sin( tt * 0.0018), 0.0, 0.0);
+			at( o, x, 0.53 + lift[k] * (0.10 + 0.02 * Math.sin( tt * 0.004)), -0.12);
 			local t = tags[k];
 			if( t[3] != on){ t[3] = on; t[0].setSprite( ::Rokugan.miniArt( on ? "tag_on" : "tag")); t[0].setColor( 0xffffffff); }
 		}
 	}
 	function step( dt){
 		stageStep( dt); tt += dt; playShot( dt);
-		lay();
+		lay( dt);
 		if( squirm > 0.0 && idx < 6){									//	caught: the witness shakes
 			squirm -= dt;
 			at( wit[order[idx]], Math.sin( tt * 0.05) * 0.03, 0.0, 1.55 + 0.1 * Math.min( 1.0, (2600.0 - squirm) / 500.0));
@@ -479,7 +610,7 @@ class RTKitsuki3D extends ::RTTable3D
 		}
 		if( state != "play") return;
 		if( hit.back){ wrong = 6; finish(); return; }
-		if( clock()){ sel = (::Rokugan.KITSUKI_CASES[order[idx]][3] + 1) % 4; answer(); return; }
+		if( clock()){ timedOut++; answer( true); return; }
 		local m = aiMode();
 		if( m){
 			aiT -= dt;
@@ -491,15 +622,24 @@ class RTKitsuki3D extends ::RTTable3D
 		}
 		if( hit.left || hit.up){ sel = (sel + 3) % 4; sfx( "SE001"); }
 		if( hit.right || hit.down){ sel = (sel + 1) % 4; sfx( "SE001"); }
+		local pt = clickPoint();
+		if( pt) foreach( i, tag in tags){
+			local p = project( -0.93 + i * 0.62, 0.63, -0.12);
+			local card = fabs( pt[0] - (W / 2 - 450 + i * 300)) <= 146 && pt[1] >= H - 150 && pt[1] <= H - 74;
+			if( card || (fabs( p[0] - pt[0]) < 58 && fabs( p[1] - pt[1]) < 72)){
+				sel = i; answer(); return;
+			}
+		}
 		if( hit.fire) answer();
 	}
-	function answer(){
+	function answer( timeout = false){
+		sand.setVisible( false);
 		local c = ::Rokugan.KITSUKI_CASES[order[idx]];
-		if( sel == c[3]){
+		if( !timeout && sel == c[3]){
 			right++; sfx( "SE003"); lmsg.setText( "Yes. " .. c[4]); squirm = 2600.0;
 			burst( "mini_bit_gold", -0.93 + sel * 0.62, 0.8, -0.1, 10, 1.2, 2.4);
 			pop( 0.55, 1.05, 1.5, "!?", 0xff5a3aff, 54);
-		}else{ wrong++; sfx( "SE004"); cam.shake = 240.0; lmsg.setText( "No. " .. c[4]); sel = c[3]; }
+		}else{ wrong++; sfx( "SE004"); cam.shake = 240.0; lmsg.setText( (timeout ? "Time up. " : "No. ") .. c[4]); sel = c[3]; }
 		state = "next"; st = 0.0; headline();
 	}
 	function finish(){
@@ -509,7 +649,7 @@ class RTKitsuki3D extends ::RTTable3D
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
 		hide_();
 		if( won) showPanel( true, "Case closed.", ["\"Evidence over testimony. You'd make a Kitsuki yet.\"", "Right " .. right .. " of 6.", "", ""], ["Done"]);
-		else showPanel( true, "The witnesses walk free.", ["\"You believed people. It's a kind fault.\"", "Right " .. right .. " of 6. " .. (hard ? "All six" : "Five") .. " are needed.", "", "Try again?"], ["Yes", "No"]);
+		else showPanel( true, "The witnesses walk free.", ["\"You believed people. It's a kind fault.\"", "Right " .. right .. " of 6. " .. (hard ? "All six" : "Five") .. " are needed.", timedOut ? "Time expired on " .. timedOut .. " of 6." : "", "Try again?"], ["Yes", "No"]);
 		shot( state);
 	}
 	function chosen( i){
@@ -527,6 +667,7 @@ local ECOLS = [0x9be05aff, 0x5ab8ffff, 0xff7a3aff, 0xe8f4ffff, 0xc07affff], PRES
 class RTRings3D extends ::RTTable3D
 {
 	on = null; sel = 0; moves = 0; limit = 0; trial = 0; rings = null; tags = null; rtag = null; me = null; host = null; aiT = 0.0; aiPlan = null;
+	forecast = null;
 
 	constructor( r){
 		super( r, "rings");
@@ -557,7 +698,7 @@ class RTRings3D extends ::RTTable3D
 		showPanel( true, "The Five Rings", [
 			"\"The elements lean on each other. Touch one, and its neighbours move.\"",
 			@( ui) ui.ctl( "lr") .. ": choose a ring.   " .. ui.ctl( "fire") .. ": touch it.",
-			"It turns, and so do the two beside it.",
+			"It turns with its neighbours. A + stands up, a - tips over.",
 			"Stand all five up within the moves allowed. Three trials.",
 			"Hard: more turned over, and hardly a move to spare."], ["Begin", "Hard"]);
 		setChip( 0, "1 / 3"); setChip( 1, "0");
@@ -578,12 +719,19 @@ class RTRings3D extends ::RTTable3D
 			if( any) break;
 		}
 		aiPlan = used; moves = 0; limit = hard ? PRESSH[trial] + 1 : PRESS[trial] + 3; sel = 0; state = "play"; st = 0.0; aiT = 700.0;
-		lmsg.setText( "\"Balance them.\"  (the starred rings will turn)");
+		forecast = null;
 		headline();
 	}
 	function headline(){ setChip( 0, Math.min( trial + 1, 3) .. " / 3"); setChip( 1, moves .. " / " .. limit, moves >= limit - 1 ? 0xff9a7aff : 0xffffffff); }
 	function turnPieces( dt){
 		local b = basis(), live = state == "play";
+		if( live && forecast != sel){
+			local count = 0, after = 0, future = clone on;
+			press( sel, future);
+			foreach( i, yes in on){ if( yes) count++; if( future[i]) after++; }
+			lmsg.setText( count .. " upright     /     Touch " .. ENAMES[sel] .. " for " .. after .. " upright     /     " .. (limit - moves) .. (limit - moves == 1 ? " move left" : " moves left"));
+			forecast = sel;
+		}
 		foreach( i, r in rings){
 			local want = on[i] ? 1.0 : 0.0;
 			r.k = r.k < want ? Math.min( want, r.k + dt / 420.0) : Math.max( want, r.k - dt / 420.0);
@@ -592,8 +740,8 @@ class RTRings3D extends ::RTTable3D
 			//	balanced: upright and turning; unbalanced: tipped back and trembling
 			r.o.rot.setHPB( k * r.spin, (1.0 - k) * 1.15 + (1.0 - k) * Math.sin( tt * 0.012 + i) * 0.03, 0.0);
 			at( r.o, r.x, 0.17 + k * 0.10 + k * 0.05 * Math.sin( tt * 0.002 + i), r.z);
-			local near = live && (i == sel || i == (sel + 1) % 5 || i == (sel + 4) % 5), p = project( r.x, 0.16, r.z - 0.66, b);
-			tags[i].setText( (near ? "* " : "") .. ENAMES[i] .. (near ? " *" : ""));
+			local near = live && (i == sel || i == (sel + 1) % 5 || i == (sel + 4) % 5), p = project( r.x, 0.16, r.z - 1.06, b);
+			tags[i].setText( (i == sel && live ? "> " : "") .. ENAMES[i] .. (near ? (on[i] ? "  -" : "  +") : ""));
 			tags[i].setRect( p[0] - 100, p[1] - 16, 200, 32); tags[i].setColor( on[i] ? ECOLS[i] : 0xffffffff);
 			tags[i].setVisible( !pon); rtag[i].setRect( p[0] - 75, p[1] - 20, 150, 40); rtag[i].setVisible( !pon);
 		}
@@ -618,9 +766,16 @@ class RTRings3D extends ::RTTable3D
 		}else{
 			if( hit.right || hit.down){ sel = (sel + 1) % 5; sfx( "SE001"); }
 			if( hit.left || hit.up){ sel = (sel + 4) % 5; sfx( "SE001"); }
+			local pt = clickPoint();
+			if( pt) foreach( i, r in rings){
+				local p = project( r.x, 0.16, r.z - 1.06), centre = project( r.x, 0.92, r.z);
+				if( (fabs( pt[0] - p[0]) < 75 && fabs( pt[1] - p[1]) < 20) ||
+					(fabs( pt[0] - centre[0]) < 62 && fabs( pt[1] - centre[1]) < 68)){ k = i; sel = i; break; }
+			}
 			if( hit.fire) k = sel;
 		}
 		if( k < 0) return;
+		forecast = null;
 		press( k, on); moves++; sfx( "SE000"); play( me, "touch", 1.6); headline();
 		burst( "mini_bit_gold", rings[k].x, 1.2, rings[k].z, 6, 1.4, 2.4);
 		local all = true;
@@ -653,7 +808,7 @@ local GN = 9, GS = 1.5, GC = 0.1 * GS, GTOP = 0.42 + 0.30 * GS;
 class RTGo3D extends ::RTTable3D
 {
 	bd = null; ko = -1; turn = 1; moveNo = 0; cur = 40; lastM = -1; passed = 0; capB = 0; capW = 0; aiT = 0.0;
-	st1 = null; st2 = null; drop = null; me = null; nishi = null; ghost = null; side = null; marks = null; territory = null;
+	st1 = null; st2 = null; drop = null; me = null; nishi = null; guide = null; inspected = -1; inspectedMove = -1; cueColour = 0; marks = null; territory = null;
 
 	constructor( r){
 		super( r, "go");
@@ -669,7 +824,10 @@ class RTGo3D extends ::RTTable3D
 				st1.append( prop( "mini_stone_black", x, GTOP, z, 0.0, GS)); st2.append( prop( "mini_stone_white", x, GTOP, z, 0.0, GS)); drop.append( 1.0);
 				st1[i].setVisible( false); st2[i].setVisible( false);
 			}
-			bars( "Go with Nishi", ["BLACK (YOU)", "WHITE (NISHI)", "MOVE"], [["move", "aim"], ["fire", "place a stone"], ["back", "pass"]]);
+			bars( "Go with Nishi", ["BLACK TAKES", "WHITE TAKES", "MOVE"], [["move", "aim"], ["fire", "place a stone"], ["back", "pass"]]);
+			guide = [plate( 52, 130, 262, 100), label( 56, 144, 254, 34, 22, 0xffe08aff, 1),
+				label( 56, 181, 254, 30, 18, 0xfff1ccff, 1)];
+			foreach( v in guide) v.setVisible( false);
 			marks = [];
 			for( local i = 0; i < 24; i++){ local v = art( "dot", 0, 0, 10, 10, 0xff4030ff); v.setVisible( false); marks.append( v); }
 			view( 0.0, 0.66, 0.0, 3.15, 54.0, 0.0, true);
@@ -691,7 +849,32 @@ class RTGo3D extends ::RTTable3D
 			"Hard: Nishi begins with two stones on the board."], ["Take Black", "Hard"]);
 		shot( "intro");
 	}
+	function inspectPoint(){
+		local on = state == "play" && turn == 1 && !pon;
+		foreach( v in guide) v.setVisible( on);
+		if( !on || (inspected == cur && inspectedMove == moveNo)) return;
+		inspected = cur; inspectedMove = moveNo;
+		local column = ["A","B","C","D","E","F","G","H","J"][cur % GN], row = GN - int( cur / GN);
+		local rules = ::Rokugan.GO_RULES, move = rules.play( bd, cur, 1, ko);
+		local caption = "", detail = "";
+		if( bd[cur]){
+			local group = rules.group( bd, cur), size = length( group.stones);
+			caption = bd[cur] == 1 ? "Black" : "White";
+			detail = size .. (size == 1 ? " stone" : " stones") .. "   /   " .. group.libs .. (group.libs == 1 ? " liberty" : " liberties");
+			cueColour = group.libs == 1 ? 0xff977aff : 0xabe3ffff;
+		}else if( !move){
+			caption = "Blocked"; detail = cur == ko ? "Ko. Play elsewhere." : "No liberties.";
+			cueColour = 0xff977aff;
+		}else{
+			caption = "Black to play";
+			detail = move.captured ? "Capture " .. move.captured .. (move.captured == 1 ? " stone" : " stones") : "Open intersection";
+			cueColour = move.captured ? 0xffde85ff : 0x8ff08cff;
+		}
+		guide[1].setText( column .. row .. "    " .. caption); guide[1].setColor( cueColour);
+		guide[2].setText( detail);
+	}
 	function newGame(){
+		inspected = -1; repeatDir = null;
 		bd = array( GN * GN, 0);
 		if( hard) bd[2 * GN + 6] = bd[6 * GN + 2] = 2;
 		ko = -1; turn = 1; moveNo = 0; cur = 40; lastM = -1; passed = 0; capB = 0; capW = 0; territory = null;
@@ -703,7 +886,7 @@ class RTGo3D extends ::RTTable3D
 		for( local i = 0; i < GN * GN; i++){
 			st1[i].setVisible( bd[i] == 1); st2[i].setVisible( bd[i] == 2);
 		}
-		setChip( 0, capB, turn == 1 ? 0xffe08aff : 0xffffffff); setChip( 1, capW .. " +6.5", turn == 2 ? 0xffe08aff : 0xffffffff); setChip( 2, moveNo + 1);
+		setChip( 0, capB, turn == 1 ? 0xffe08aff : 0xffffffff); setChip( 1, capW, turn == 2 ? 0xffe08aff : 0xffffffff); setChip( 2, moveNo + 1);
 	}
 	function moveStones( dt){
 		local b = basis(), n = 0;
@@ -713,6 +896,7 @@ class RTGo3D extends ::RTTable3D
 			at( o, sxOf( i), GTOP + k * k * 0.5, szOf( i));
 		}
 		foreach( v in marks) v.setVisible( false);
+		inspectPoint();
 		if( pon && state != "won" && state != "lost"){ cursorFrame( false); return; }
 		if( lastM >= 0 && state != "won" && state != "lost"){
 			local p = project( sxOf( lastM), GTOP + 0.045, szOf( lastM), b);
@@ -731,7 +915,7 @@ class RTGo3D extends ::RTTable3D
 				}
 			}
 		}
-		cursorFrame( state == "play" && turn == 1, sxOf( cur), GTOP + 0.01, szOf( cur), GC * 0.95, GC * 0.95, bd[cur] == 0 ? 0x40ff70ff : 0xff6a4aff);
+		cursorFrame( state == "play" && turn == 1, sxOf( cur), GTOP + 0.01, szOf( cur), GC * 0.95, GC * 0.95, cueColour);
 	}
 	function gesture( a){ play( a, "place_stone", 1.5); later( 640.0, function(){ if( stg) play( a, "sit_table"); }.bindenv( this)); }
 	function playMove( i, c){
@@ -774,12 +958,7 @@ class RTGo3D extends ::RTTable3D
 			nishiNext( 120.0);
 			return;
 		}
-		local x = cur % GN, y = cur / GN;
-		if( hit.left){ x = (x + GN - 1) % GN; sfx( "SE001"); }
-		if( hit.right){ x = (x + 1) % GN; sfx( "SE001"); }
-		if( hit.up){ y = (y + GN - 1) % GN; sfx( "SE001"); }
-		if( hit.down){ y = (y + 1) % GN; sfx( "SE001"); }
-		cur = y * GN + x;
+		cur = gridInput( dt, cur, GN, GC, GC, GTOP, 0.5);
 		if( hit.back){
 			state = "askpass";
 			showPanel( true, "Pass?", ["\"Passing is a move too. Two in a row and we count.\"", "", "", ""], ["Pass", "Keep playing"]);
@@ -799,7 +978,8 @@ class RTGo3D extends ::RTTable3D
 		local sc = ::Rokugan.GO_RULES.score( bd), won = sc[0] > sc[1];
 		log( "go: round %d over, %S (black %d, white %.1f, %d moves, captures %d / %d)" % [round + 1, won ? "won" : "lost", sc[0], sc[1], moveNo, capB, capW]);
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
-		local line = "Black " .. sc[0] .. ", White " .. sc[1] .. " (with komi).";
+		setChip( 2, moveNo);
+		local line = "Area score    Black " .. sc[0] .. "    White " .. sc[1] .. " (includes 6.5 komi)";
 		if( won) showPanel( true, "Black wins.", [line, "\"...Again. No - not again. I'd lose again.\"", "Nishi sweeps the stones into their bowls, smiling.", ""], ["Done"]);
 		else showPanel( true, "White wins.", [line, "\"You played the left edge like Kafu does. Don't.\"", "", "Another game?"], ["Yes", "No"]);
 		shot( state);

@@ -130,7 +130,9 @@ def land(m, style, kinds=(), dense=1., extra=(), looks=None):
         FILES["bdr_%s_w.pm" % m] = pm("bdr_%s_w" % m, lo, hi, [("water", .35, k.replace("tex/", "", 1) if k != "sea" else "bdr_sea.png") for k in order]).encode()
         (row.setdefault("s", []) if "sea" not in order else row["m"]).append(["bdr_%s_w" % m, 0, 0, 0, 1, 0])
     row["m"] += [list(p) for p in extra(L)] if callable(extra) else list(extra)
-    row["m"] += L.grow(kinds, dense)[:64]
+    # The underground market and its two temple galleries have bare rock rims.
+    if m not in {"M364", "M365", "M366"}:
+        row["m"] += L.grow(kinds, dense)[:64]
     ROWS[m] = row
     return L
 

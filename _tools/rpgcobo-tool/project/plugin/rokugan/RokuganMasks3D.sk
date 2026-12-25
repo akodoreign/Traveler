@@ -14,8 +14,9 @@ local hexcol = function( c){ return (c[0] << 24) | (c[1] << 16) | (c[2] << 8) | 
 
 class RTSadane3D extends ::RTStage3D
 {
+	badges = null; swapBadges = null;
 	presses = null; meActor = null; foeActor = null; was = null;
-	lFoeName = null; lFoeMask = null; foeChip = null; foeBar = null; lMeMask = null; lMeComp = null; meChip = null; meBar = null; meXpBar = null;
+	lFoeName = null; lFoeMask = null; foeChip = null; foeBar = null; lMeMask = null; lMeComp = null; meChip = null; meBar = null; meXpBar = null; meXp = null;
 	lSpk = null; lCap = null; lCmd = null; lHint = null; lDesc = null; hi = null; pips = null;
 	foeShown = 1.0; foeWant = 1.0; meShown = 1.0; meWant = 1.0; BARW = 372.0;
 	mine3 = null; his3 = null;										//	the two spirits
@@ -27,10 +28,45 @@ class RTSadane3D extends ::RTStage3D
 		super( r, "sadane");
 		presses = []; needles = {}; pips = [[], []];
 	}
-	//	a = Mitsue, b = the rival: the map's own two actors walk onto the stage and are put back by close()
-	function build( a, b){
+	// Keep the full fighting space even in narrow passages. Both rivals and
+	// passing strangers use the same district setting.
+	function venue( kind, key){
+		local mid = stg.mapid;
+		if( kind == "tournament" || (kind == "rival" && mid == "M524")){
+			prop( "mini_masks_stage");
+			return "THE THEATER";
+		}
+		if( mid == "M364"){
+			prop( "mini_sadane_market");
+			local stalls = { iron = "bell_forge", cedar = "mask_workshop", ink = "market_stall", silk = "mask_teashop", jade = "porch_shop" };
+			prop( "scorp2_" .. (stalls[key] || "market_stall"), 0.0, 0.0, 7.8, PI);
+			foreach( d in [-1, 1]){
+				prop( "scorp2_cave_buttress", d * 5.6, 0.0, 8.1, d * 0.38);
+				prop( "scorp2_m_kamen_mask_display", d * 3.9, 0.0, 5.3, PI - d * 0.38, 1.25);
+				prop( "scorp2_m_kamen_hospitality_lantern", d * 1.72, 0.0, 5.5);
+			}
+			return "MASK MARKET";
+		}
+		if( ["M521", "M522", "M523", "M524"].contains( mid)){
+			prop( "mini_sadane_keep");
+			prop( "scorp2_bayushi_mon", 0.0, 1.0, 5.9);
+			foreach( d in [-1, 1]) prop( "scorp2_v_castle_paper_andon", d * 4.4, 0.0, 5.25, 0.0, 1.6);
+			return "THE KEEP";
+		}
+		local maze = ["M581", "M582", "M583", "M584", "M586", "M587", "M588", "M589"].contains( mid);
+		prop( maze ? "mini_sadane_garden" : "mini_sadane_gate");
+		if( !maze) prop( "scorp2_bayushi_gatehouse", 0.0, 0.0, 7.6);
+		foreach( d in [-1, 1]){
+			prop( "iuchi_diorama_autumn_maple", d * 5.0, 0.0, 8.3, d * 0.8, 1.65);
+			prop( "tortoise_prop_cedar", d * 2.6, 0.0, 12.0, d * 0.6, 1.7);
+			prop( "scorp2_m_bayushi_scarlet_lantern", d * (maze ? 1.86 : 4.65), 0.0, 5.05);
+		}
+		return maze ? "BAYUSHI GARDEN" : "CASTLE GATE";
+	}
+	function build( a, b, kind, key){
 		open();
-		prop( "mini_masks_stage");
+		local place = venue( kind, key);
+		log( "sadane ring: " .. place);
 		was = [];
 		foreach( o in [a, b]){
 			was.append( { o = o, x = o.pos.x, y = o.pos.y, z = o.pos.z, dir = o.dir });
@@ -40,30 +76,32 @@ class RTSadane3D extends ::RTStage3D
 		}
 		if( hidden.indexOf( a) < 0) hidden.append( a);
 		meActor = a; foeActor = b;
-		stand( a, -3.0, -2.5, 1.0, 0.8); stand( b, 3.2, 2.7, -1.0, -0.8);
-		foreach( i, q in [[-5.9, 0.4], [-6.0, 2.2], [-5.0, 3.9], [5.9, 0.2], [6.1, 1.9], [5.3, 4.3]]) try{	//	the hall looks on
+		stand( a, -2.08, -0.64, 1.0, 0.30); stand( b, 2.10, 0.66, -1.0, -0.30);
+		if( place == "THE THEATER") foreach( i, q in [[-5.9, 0.4], [-6.0, 2.2], [-5.0, 3.9], [5.9, 0.2], [6.1, 1.9], [5.3, 4.3]]) try{	//	the hall looks on
 			local g = person( GUESTS[i]);
 			at( g, q[0], 0.0, q[1]); face( g, -q[0], 0.6 - q[1]); play( g, "sit_table");
 		}catch( ex){}
-		view( 0.15, 1.42, 0.0, 9.6, 9.0, 0.0, true);
+		view( 0.0, 1.01, 0.0, 6.58, 13.0, 0.0, true);
 		cam.sway = 0.018;
-		hud();
+		hud( place);
 	}
 	function stand( o, x, z, dx, dz){
 		at( o, x, 0.0, z);
 		try{ o.prevpos << o.pos; }catch( ex){}
 		face( o, dx, dz);
 	}
-	function hud(){
+	function hud( place){
 		plate( W - 480, 20, 456, 100); plate( 24, 20, 456, 100);
-		lMeMask = label( 46, 28, 416, 30, 22, 0xfff1ccff); lMeComp = label( 46, 58, 300, 26, 17, 0xc9d4f0ff);
-		lFoeName = label( W - 458, 28, 416, 30, 22, 0xfff1ccff); lFoeMask = label( W - 458, 58, 416, 26, 17, 0xc9d4f0ff);
+		badges = [art( "mask_metal", 40, 29, 52, 52), art( "mask_metal", W - 464, 29, 52, 52)];
+		lMeMask = label( 100, 28, 239, 30, 21, 0xfff1ccff); lMeComp = label( 100, 58, 275, 26, 17, 0xc9d4f0ff);
+		lFoeName = label( W - 404, 28, 360, 30, 22, 0xfff1ccff); lFoeMask = label( W - 404, 58, 273, 26, 15, 0xc9d4f0ff);
 		art( "track", 42, 85, BARW + 44, 22); art( "track", W - 462, 85, BARW + 44, 22);
 		meChip = art( "gem", 46, 82, 28, 28); foeChip = art( "gem", W - 458, 82, 28, 28);
 		meBar = art( "fillw", 80, 91, BARW, 10); foeBar = art( "fillw", W - 424, 91, BARW, 10);
-		meXpBar = rect( 80, 104, 1, 3, 0x8fc8ffff);
+		meXpBar = rect( 80, 104, 1, 4, 0x8fc8ffff);
+		meXp = label( 342, 32, 120, 25, 15, 0xabe3ffff, 1);
 		//	the hall's favour, between the two
-		label( W / 2 - 130, 20, 260, 22, 15, 0xffe6b0ff, 1).setText( "THE HALL");
+		label( W / 2 - 130, 20, 260, 22, 15, 0xffe6b0ff, 1).setText( place);
 		art( "track", W / 2 - 124, 44, 248, 20);
 		favBar = art( "fill", W / 2 - 119, 49, 1, 10);
 		favL = label( W / 2 - 160, 66, 320, 24, 15, 0xffffffff, 1);
@@ -76,9 +114,14 @@ class RTSadane3D extends ::RTStage3D
 		for( local i = 0; i < 3; i++) lCap.append( label( 46, H - 109 + i * 27, W - 580, 28, 20, 0xffffffff));
 		plate( W - 480, H - 206, 456, 182);
 		hi = art( "btn_on", 0, 0, 10, 10); hi.setVisible( false);
-		lCmd = [];
+		lCmd = []; swapBadges = [];
+		for( local i = 0; i < 5; i++){
+			local icon = art( "mask_metal", W - 439, H - 196 + i * 29, 28, 28);
+			icon.setVisible( false); swapBadges.append( icon);
+		}
 		for( local i = 0; i < 5; i++) lCmd.append( label( W - 410, H - 196 + i * 29, 372, 28, 19, 0xffffffff));
 		lHint = label( W - 480, H - 50, 456, 24, 15, 0xb9c6ecff, 1);
+		setupLights();
 		ringt = art( "ring", 0, 0, 10, 10, 0xffffffff); ringv = art( "ring", 0, 0, 10, 10, 0xffd84aff);
 		ringt.setVisible( false); ringv.setVisible( false);
 		buildPanel();
@@ -96,11 +139,34 @@ class RTSadane3D extends ::RTStage3D
 		local ls = ::Rokugan.sadaneWrap( t, 66);
 		foreach( i, v in lCap) v.setText( i < length( ls) ? ls[i] : "");
 	}
+	// Between commands, keep the move and the result beside the dialogue.
+	function status( text, detail){
+		lCmd[3].setText( text); lCmd[4].setText( detail);
+	}
+	function announce( fromMine, element, move, last){
+		menu( [], 0);
+		lCmd[0].setText( last ? "The Last Word" : move.name);
+		lCmd[0].setColor( 0xffdc83ff);
+		local kind = move.fx == "stun" ? "Stun" : move.fx == "drain" ? "Drain" : move.fx == "quick" ? "Quick" :
+			move.power >= 65 ? "Heavy" : move.power ? "Barb" : "Technique";
+		lCmd[1].setText( element .. "    " .. kind .. "    " .. (fromMine ? "Mitsue" : "Rival"));
+		lCmd[1].setColor( 0xc9d4f0ff);
+		if( move.power){
+			lCmd[2].setText( "Power " .. move.power .. "     Hit " .. (last ? 100 : move.acc) .. "%");
+			status( fromMine ? "Sharpen your barb" : "Keep your composure", "Watch the white ring");
+		}else status( "", move.fx == "heal" ? "Restore composure" : move.fx == "wit+" ? "Raise wit" :
+			move.fx == "poise-" ? "Lower poise" : "Lower timing");
+		lCmd[3].setColor( 0x9aeeffff);
+	}
 	function menu( items, sel){
 		hi.setVisible( length( items) > 0);
+		lHint.setVisible( length( items) > 0);
 		if( length( items)) hi.setRect( W - 474, H - 203 + sel * 29 - 4, 444, 48);
 		foreach( i, v in lCmd){
-			if( i >= length( items)){ v.setText( ""); continue; }
+			local element = i < length( items) ? items[i]["element"] : null;
+			swapBadges[i].setVisible( !!element);
+			if( element) swapBadges[i].setSprite( ::Rokugan.miniArt( "mask_" .. element.toLowerCase()));
+			if( i >= length( items)){ v.setText( ""); v.setColor( 0xffffffff); continue; }
 			v.setText( items[i].text);
 			v.setColor( i == sel ? 0x3a1c14ff : items[i]["off"] ? 0x7f86a4ff : items[i]["gold"] ? 0xffd84aff : 0xffffffff);
 		}
@@ -108,12 +174,16 @@ class RTSadane3D extends ::RTStage3D
 	//	info = { name, mask, type, lv, comp, max, xp, xpmax, pips = [comp > 0, ...] }
 	function side( mineSide, q){
 		local col = hexcol( ::Rokugan.sadaneData().colour[q.type]);
+		badges[mineSide ? 0 : 1].setSprite( ::Rokugan.miniArt( "mask_" .. q.type.toLowerCase()));
 		if( mineSide){
-			lMeMask.setText( q.mask .. "   Lv " .. q.lv); lMeComp.setText( q.type .. "    composure " .. q.comp .. " / " .. q.max);
+			lMeMask.setText( q.mask); lMeComp.setText( "Lv " .. q.lv .. "    " .. q.type .. "    " .. q.comp .. " / " .. q.max);
 			meChip.setColor( col); meWant = q.comp * 1.0 / q.max;
-			meXpBar.setRect( 80, 104, Math.max( 1.0, BARW * Math.min( 1.0, q.xp * 1.0 / q.xpmax)), 3);
+			meXp.setText( q.xpmax ? "XP " .. q.xp .. " / " .. q.xpmax : "MAX");
+			local fraction = q.xpmax ? Math.min( 1.0, q.xp * 1.0 / q.xpmax) : 1.0;
+			meXpBar.setVisible( fraction > 0.0);
+			meXpBar.setRect( 80, 104, Math.max( 1.0, BARW * fraction), 4);
 		}else{
-			lFoeName.setText( q.name); lFoeMask.setText( q.mask .. "   Lv " .. q.lv .. "    " .. q.type);
+			lFoeName.setText( q.name); lFoeMask.setText( q.mask .. "  Lv " .. q.lv .. "  " .. q.type);
 			foeChip.setColor( col); foeWant = q.comp * 1.0 / q.max;
 		}
 		local ps = pips[mineSide ? 0 : 1], n = length( q.pips);
@@ -142,8 +212,8 @@ class RTSadane3D extends ::RTStage3D
 	function spirit( mineSide, key, type){
 		local old = mineSide ? mine3 : his3, t = type.toLowerCase();
 		if( old){ old.o.setVisible( false); old.tail.setVisible( false); }
-		local s = { mine = mineSide, type = t, act = "in", t = 0.0, x = mineSide ? -1.45 : 1.75, y = mineSide ? 1.72 : 2.25, z = mineSide ? -0.9 : 1.9,
-			h = mineSide ? -0.80 : 0.34, sc = mineSide ? 0.80 : 0.86, ph = mineSide ? 0.0 : 2.0, lag = 0.0 };
+		local s = { mine = mineSide, type = t, tint = hexcol( ::Rokugan.sadaneData().colour[type]), act = "in", t = 0.0, x = mineSide ? -1.36 : 1.36, y = 1.48, z = mineSide ? -0.54 : 0.42,
+			h = mineSide ? -0.72 : 0.64, sc = 0.141, ph = mineSide ? 0.0 : 2.0, lag = 0.0 };
 		s.o <- prop( "mini_mask_" .. key, s.x, s.y, s.z); s.tail <- prop( "mini_spirit_" .. t, s.x, s.y, s.z);
 		if( mineSide) mine3 = s; else his3 = s;
 		pose( s, 0.0);
@@ -152,19 +222,141 @@ class RTSadane3D extends ::RTStage3D
 	}
 	function mood( mineSide, a){ local s = mineSide ? mine3 : his3; if( s && s.act != "fall"){ s.act = a; s.t = 0.0; } }
 	//	a barb flies from one side; the ring closes on the other. The duel waits for `struck`, then reads `grade`
-	function strike( fromMine, last){
+	function strike( fromMine, last, fx, power){
 		local a = fromMine ? mine3 : his3, b = fromMine ? his3 : mine3;
 		grade = 0; struck = false;
-		fl = { from = a, to = b, t = -340.0, mine = fromMine, done = false, n = last ? 9 : 5, last = last };
+		fl = { from = a, to = b, t = -340.0, fx = fx, mine = fromMine, done = false, n = last ? 9 : power >= 65 ? 6 : 4, last = last, heavy = power >= 65 };
 		a.act = "lunge"; a.t = 0.0;
+		lCmd[4].setText( ctl( "fire") .. " as the rings meet");
 		if( !(a.type in needles)) needles[a.type] <- [];
 		local q = needles[a.type];
-		while( length( q) < 9) q.append( prop( "mini_orb_" .. a.type));
+		while( length( q) < 9) q.append( prop( "mini_orb_" .. a.type, 0.0, 0.0, 0.0, 0.0, 0.48));
 		foreach( o in q) o.setVisible( false);
 	}
 	function damage( onMine, n, col){
 		local s = onMine ? mine3 : his3;
 		pop( s.x, s.y + 0.75, s.z - 0.3, "" .. n, col, 38);
+	}
+	// Each mask that spoke gets a row. The first press fills the bars if they
+	// are still moving, then Continue dismisses the results.
+	results = null;
+	function report( outcome, rows){
+		menu( [], 0); tell( null); matchup( null); caption( "", "");
+		results = []; after = null; lightStep( 0.0); okd = false; presses = [];
+		local h = 192 + length( rows) * 94, y = (H - h) / 2;
+		showPanel( true, outcome == 1 ? "Victory" : outcome == 2 ? "Defeat" : "Withdrew", [], ["Continue"]);
+		panelEase( 260.0);
+		// The regular panel has a painted divider. On taller panels keep
+		// the divider below the title regardless of the number of masks.
+		if( length( rows) > 1){
+			pbg.setSprite( ::Rokugan.miniArt( "plate_c"));
+			local margin = 8.0 * h / 170.0;
+			pbg.setRect( W / 2 - 439, y - margin, 878, h + 2 * margin);
+			rect( W / 2 - 238, y + 70, 476, 2, 0xffde97ff);
+		}else pbg.setRect( W / 2 - 466, y - 40, 932, h + 80);
+		ptitle.setRect( W / 2 - 400, y + 17, 800, 49);
+		pbtn[0].setRect( W / 2 - 165, y + h - 88, 330, 76);
+		popts[0].setRect( W / 2 - 165, y + h - 66, 330, 36);
+		foreach( i, row in rows){
+			local x = W / 2 - 382, top = y + 82 + i * 94, up = row.lv > row.was;
+			art( "mask_" .. row.type.toLowerCase(), x, top + 3, 62, 62);
+			label( x + 76, top, 290, 32, 22, 0xfff1ccff).setText( row.name);
+			label( x + 371, top, 224, 32, 21, up ? 0xffdc76ff : 0xd5e4ffff).setText(
+				up ? "Lv " .. row.was .. "  >  Lv " .. row.lv : "Lv " .. row.lv);
+			label( x + 592, top, 160, 32, 21, 0x9aebffff, 1).setText( "+" .. row.gain .. " XP");
+			art( "track", x + 72, top + 36, 514, 21);
+			local bar = art( "fillw", x + 78, top + 42, 1, 9, 0x76deffff);
+			label( x + 586, top + 34, 174, 25, 17, 0xe0ebffff, 1).setText( row.progress);
+			local msg = label( x + 76, top + 60, 680, 26, 17, 0xa9f5afff);
+			msg.setText( up ? (row.learned != "" ? "Learned " .. row.learned .. "     " : "") .. row.growth : "");
+			results.append( { data = row, bar = bar, x = x + 78, y = top + 42, msg = msg } );
+		}
+		fillResults();
+	}
+	function fillResults(){
+		local k = Math.min( 1.0, st / 1080.0);
+		foreach( v in results){
+			local d = v.data, up = d.lv > d.was;
+			local f = up ? (k < 0.72 ? d.start + (1.0 - d.start) * k / 0.72 : d.finish * (k - 0.72) / 0.28) : d.start + (d.finish - d.start) * k;
+			v.bar.setVisible( f > 0.0);
+			v.bar.setRect( v.x, v.y, Math.max( 1.0, f * 502.0), 9);
+			v.bar.setColor( up && k < 0.72 ? 0xffd86cff : 0x76deffff);
+			v.msg.setVisible( k >= 0.72);
+		}
+	}
+	function panelStep( dt){
+		if( results && st < 1080.0 && hit.fire){ st = 1080.0; fillResults(); return; }
+		super.panelStep( dt);
+	}
+	// Reuse the same light sprites across turns. The moving head follows the
+	// 3D trajectory, including the camera shake and the extra Last Word arc.
+	lights = null; after = null; halos = null; crest = null;
+	function setupLights(){
+		lights = []; halos = [];
+		crest = art( "duel_metal", 0, 0, 1, 1); crest.setVisible( false);
+		for( local i = 0; i < 36; i++){
+			local v = art( i < 18 ? "duel_glow" : "duel_star", 0, 0, 1, 1);
+			v.setVisible( false); lights.append( v);
+		}
+		for( local i = 0; i < 3; i++){ local v = art( "ring", 0, 0, 1, 1); v.setVisible( false); halos.append( v); }
+	}
+	function shine( v, x, y, size, col, alpha){
+		v.setVisible( true); v.setRect( x-size/2, y-size/2, size, size);
+		v.setColor( (col & 0xffffff00) | int( Math.min( 255.0, Math.max( 0.0, alpha * 255.0))));
+	}
+	function pulse( s, target, fx, force = 0.0){
+		if( force > 0.0) crest.setSprite( ::Rokugan.miniArt( "duel_" .. target.type));
+		after = { a = s, b = target, fx = fx, t = 0.0, force = force };
+	}
+	function lightStep( dt){
+		if( !lights) return;
+		foreach( v in lights) v.setVisible( false);
+		foreach( v in halos) v.setVisible( false);
+		crest.setVisible( false);
+		if( fl && fl.t >= -340.0 && fl.t < FLY){
+			local a = fl.from, b = fl.to, col = a.tint, f = fl.t / FLY;
+			if( f < 0){
+				local p = project( a.x, a.y, a.z), k = -fl.t / 340.0;
+				shine( halos[0], p[0], p[1], 55 + 126*k, col, 1.0-k);
+				shine( lights[0], p[0], p[1], 200 - k*130, col, (1.0-k)*0.65);
+			}else for( local i = 0; i < 18; i++){
+				local t = f - i * (fl.fx == "quick" ? 0.018 : 0.012);
+				if( t < 0.0) continue;
+				local u = t*t*(3.0-2.0*t), w = 1.0 - i/18.0;
+				local p = project( a.x+(b.x-a.x)*u, a.y+(b.y-a.y)*u+Math.sin( t*PI)*0.55, a.z+(b.z-a.z)*u);
+				local size = (fl.last ? 202 : fl.heavy ? 158 : 116)*w;
+				shine( lights[i], p[0], p[1], size, col, 0.88*w);
+				shine( lights[18+i], p[0], p[1]+Math.sin( 24*t)*i*0.9, size*(i ? 0.33 : 1.0), 0xfff8daff, w);
+			}
+		}
+		if( !after) return;
+		local v = after, a = v.a, b = v.b, p = project( a.x, a.y, a.z), q = project( b.x, b.y, b.z);
+		v.t += dt;
+		local t = Math.min( 1.0, v.t / (v.fx == "stun" ? 1250.0 : 790.0)), f = 1.0-t;
+		local col = v.fx == "drain" || v.fx == "heal" ? 0x61ffcfff : v.fx == "stun" ? 0xffcc44ff : b.tint;
+		if( v.force > 0.0){
+			local k = Math.min( 1.0, v.t / 560.0);
+			local radius = (90.0+147.0*(1.0-(1.0-k)*(1.0-k)))*v.force;
+			shine( crest, p[0], p[1], radius, 0xffffffff, 1.0-k*k);
+		}
+		if( v.fx != "miss"){
+			shine( halos[1], p[0], p[1], 62+174*(1-f*f), col, f*f);
+			shine( halos[2], p[0], p[1], 48+138*t, 0xfff5d5ff, f*f);
+		}
+		for( local i = 0; i < 18; i++){
+			local h = i * 2.40, r = 24 + (1-f*f) * (38+i*4), x = p[0]+Math.cos(h)*r, y = p[1]+Math.sin(h)*r+45*t*t;
+			if( v.fx == "stun"){
+				if( i >= 6) break;
+				x = p[0]+47*Math.cos( i*PI/3+t*9); y = p[1]-42+13*Math.sin( i*PI/3+t*9);
+			}else if( v.fx == "drain"){
+				local k = Math.max( 0.0, Math.min( 1.0, t*1.4-i*0.021));
+				x = p[0]+(q[0]-p[0])*k; y = p[1]+(q[1]-p[1])*k+Math.sin( k*PI)*(64+22*Math.cos(h));
+			}else if( v.fx == "miss"){ x = p[0] + 100*t + i*4; y = p[1]+60*Math.sin(h)*t; }
+			else if( v.fx == "heal" || v.fx == "wit+"){ x = p[0]+56*Math.cos(h); y = p[1]+30*Math.sin(h)+42-126*t; }
+			shine( lights[i], x, y, 58*f+15, col, f*0.87);
+			shine( lights[18+i], x, y, (v.fx == "stun" ? 43 : 28)*f+8, 0xfff9daff, Math.min( 1.0, 2*f));
+		}
+		if( t >= 1.0) after = null;
 	}
 	function howTo(){
 		okd = false;
@@ -179,7 +371,7 @@ class RTSadane3D extends ::RTStage3D
 	//	---- every frame
 	function pose( s, dt){
 		s.t += dt;
-		local t = s.t, x = s.x, y = s.y + 0.09 * Math.sin( st * 0.0021 + s.ph), z = s.z, h = s.h, p = 0.05 * Math.sin( st * 0.0016 + s.ph), b = 0.05 * Math.sin( st * 0.0013 + s.ph);
+		local t = s.t, x = s.x, y = s.y + 0.046 * Math.sin( st * 0.0021 + s.ph), z = s.z, h = s.h, p = 0.05 * Math.sin( st * 0.0016 + s.ph), b = 0.05 * Math.sin( st * 0.0013 + s.ph);
 		local sc = s.sc, d = s.mine ? 1.0 : -1.0;
 		if( s.act == "in"){
 			local k = Math.min( 1.0, t / 520.0), e = 1.0 - (1.0 - k) * (1.0 - k);
@@ -190,12 +382,12 @@ class RTSadane3D extends ::RTStage3D
 			if( k < 1.0){ x -= d * 0.45 * Math.sin( k * PI * 0.5); p -= 0.25 * k; }
 			else{
 				local q = Math.min( 1.0, (t - 340.0) / 460.0), f = Math.sin( q * PI);
-				x += d * (0.95 * f - 0.45 * (1.0 - q)); z += d * 0.8 * f; p += 0.30 * f; sc *= 1.0 + 0.12 * f;
+				x += d * (0.68 * f - 0.18 * (1.0 - q)); z += d * 0.22 * f; p += 0.30 * f; sc *= 1.0 + 0.12 * f;
 				if( q >= 1.0) s.act = "";
 			}
 		}else if( s.act == "hit"){
 			local k = Math.min( 1.0, t / 620.0), f = (1.0 - k) * (1.0 - k);
-			x -= d * 0.55 * f; z -= d * 0.3 * f; b += Math.sin( t * 0.045) * 0.42 * f; p -= 0.35 * f;
+			x -= d * 0.21 * f; z -= d * 0.09 * f; b += Math.sin( t * 0.045) * 0.42 * f; p -= 0.35 * f;
 			if( k >= 1.0) s.act = "";
 		}else if( s.act == "glance"){							//	turned aside: a small toss of the head
 			local k = Math.min( 1.0, t / 480.0);
@@ -232,7 +424,7 @@ class RTSadane3D extends ::RTStage3D
 			at( o, a.x + (b.x - a.x) * e + sw * 0.4, a.y + (b.y - a.y) * e + up, a.z + (b.z - a.z) * e + sw);
 		}
 		//	the ring
-		local c = project( b.x, b.y, b.z), k = fl.t / land, R = 74.0, r = R + (1.0 - k) * 210.0;
+		local c = project( b.x, b.y, b.z), k = fl.t / land, R = 48.0, r = R + (1.0 - k) * 170.0;
 		if( !fl.done){
 			ringt.setVisible( true); ringv.setVisible( true);
 			ringt.setRect( c[0] - R, c[1] - R, R * 2, R * 2);
@@ -243,12 +435,17 @@ class RTSadane3D extends ::RTStage3D
 				grade = fabs( off) < 75.0 ? 2 : fabs( off) < 170.0 ? 1 : 0;
 				ringv.setColor( grade == 2 ? 0x8affa0ff : grade ? 0xffffffff : 0xff6a5aff);
 				sfx( grade == 2 ? "SE011" : grade ? "SE003" : "SE004");
-				pop( b.x, b.y + 1.05, b.z, grade == 2 ? (fl.mine ? "Cutting!" : "Not a flicker!") : grade ? (fl.mine ? "Sharp." : "Steady.") : "Too soon",
+				pop( b.x, b.y + 0.42, b.z, grade == 2 ? (fl.mine ? "Cutting!" : "Not a flicker!") : grade ? (fl.mine ? "Sharp." : "Steady.") : "Too soon",
 					grade == 2 ? 0x9dffb0ff : grade ? 0xffffffff : 0xffa08aff, 34);
 			}
 		}
-		if( fl.t >= land && b.act != "hit" && !("landed" in fl)){ fl.landed <- true; cam.shake = fl.last ? 420.0 : 170.0; burst( "mini_orb_" .. a.type, b.x, b.y, b.z - 0.3, fl.last ? 16 : 7, 2.2, 2.2); }
-		if( fl.t >= land + 170.0){
+		if( fl.t >= land && !("landed" in fl)){
+			fl.landed <- true;
+			pulse( b, a, fl.fx, fl.last ? 1.55 : fl.heavy ? 1.24 : 1.0);
+			cam.shake = fl.last ? 420.0 : fl.heavy ? 265.0 : 145.0;
+			burst( "mini_orb_" .. a.type, b.x, b.y, b.z - 0.3, fl.last ? 10 : fl.heavy ? 6 : 3, 2.2, 2.2);
+		}
+		if( fl.t >= land + 70.0){
 			ringt.setVisible( false); ringv.setVisible( false); ringv.setColor( 0xffd84aff);
 			foreach( o in q) o.setVisible( false);
 			fl = null; struck = true; presses = [];
@@ -259,6 +456,7 @@ class RTSadane3D extends ::RTStage3D
 		if( !pon) foreach( k in ["up", "down", "left", "right", "fire", "back"]) if( hit[k]) presses.append( k);
 		foreach( s in [mine3, his3]) if( s) pose( s, dt);
 		if( fl) flight( dt);
+		if( results) fillResults(); else lightStep( dt);
 		local k = Math.min( 1.0, dt / 260.0), bar = @( v) v > 0.5 ? 0x74e08aff : v > 0.2 ? 0xffc84aff : 0xff5a4aff;
 		foeShown += (foeWant - foeShown) * k; meShown += (meWant - meShown) * k; favShown += (fav - favShown) * k;
 		if( foeBar){
@@ -267,8 +465,8 @@ class RTSadane3D extends ::RTStage3D
 			favBar.setRect( W / 2 - 119, 49, Math.max( 1.0, 238.0 * favShown / 100.0), 10);
 			favBar.setColor( fav >= 100.0 && (int( skGetTime() / 220) & 1) ? 0xffffffff : 0xffd070ff);
 			if( his3 && tellL.visible){
-				local c = project( his3.x, his3.y + 1.25, his3.z);
-				local tx = Math.min( W - 330.0, c[0] + 96.0), ty = Math.max( 150.0, c[1] + 24.0);	//	(beside the mask, clear of the plates)
+				local c = project( his3.x, his3.y + 0.60, his3.z);
+				local tx = Math.min( W - 330.0, c[0] + 96.0), ty = Math.max( 145.0, c[1] - 9.0);	//	(beside the mask, clear of the plates)
 				tellBg.setRect( tx, ty, 320, 42); tellL.setRect( tx, ty + 10, 320, 24);
 			}
 		}

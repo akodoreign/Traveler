@@ -49,7 +49,8 @@ local save = function( st){ ::rpgvar["G1650"] = st; };
 local stepMul = @( s) s >= 0 ? 1.0 + 0.25 * s : 1.0 / (1.0 + 0.25 * (-s));
 local maxComp = @( key, lv) int( sdata().masks[key].base[0] * (0.8 + 0.12 * lv));
 local stat = @( key, i, lv) sdata().masks[key].base[i] * (0.6 + 0.07 * lv);
-local xpNext = @( lv) 8 * lv + 2 * lv * lv;
+// A level-three starter earns its next level in the first market win.
+local xpNext = @( lv) lv <= 3 ? [0, 6, 8, 11][lv] : 10 + 2 * (lv - 2) * (lv - 2);
 local known = function( key, lv){
 	local out = [];
 	foreach( b in sdata().masks[key].barbs) if( b.lv <= lv) out.append( b);
@@ -262,7 +263,7 @@ class RTSadane extends ::RTMini
 
 local Side = function( name, masks, mine){
 	//	masks: [{ key, lv, comp, xp? }]
-	return { name = name, masks = masks, cur = 0, mine = mine, wit = 0, poise = 0, timing = 0, played = {} };
+	return { name = name, masks = masks, cur = 0, mine = mine, wit = 0, poise = 0, timing = 0, played = {}, stunned = false, steady = false };
 };
 local curMask = @( s) s.masks[s.cur];
 local alive = function( s){
@@ -271,16 +272,16 @@ local alive = function( s){
 	return n;
 };
 
-local FXNAME = { heal = "gather composure", ["poise-"] = "shake their poise", ["timing-"] = "spoil their timing", ["wit+"] = "sharpen your wit" };
+local FXNAME = { stun = "Stun", drain = "Drain", quick = "Quick", heal = "gather composure", ["poise-"] = "shake their poise", ["timing-"] = "spoil their timing", ["wit+"] = "sharpen your wit" };
 //	what a rival's manner gives away before the move (stage only)
-local TELLS = { hit = "Their fan snaps shut", heal = "They breathe out slowly", ["poise-"] = "They look you up and down", ["timing-"] = "They tap one finger",
+local TELLS = { stun = "They hold up a finger", drain = "They open a palm", quick = "Their lips barely move", hit = "Their fan snaps shut", heal = "They breathe out slowly", ["poise-"] = "They look you up and down", ["timing-"] = "They tap one finger",
 	["wit+"] = "They smile at somebody else" };
 local LASTWORD = 1.6;
 class SadaneDuel
 {
 	runner = null; ui = null; me = null; foe = null; meActor = null; foeActor = null;
 	auto = null; kind = "stranger"; withdrawn = false;
-	picN = 0; stage = false; fav = 0;							//	stage: ui is RTSadane3D; fav: the hall's favour, 100 = the Last Word
+	picN = 0; shotFlight = false; stage = false; fav = 0;							//	stage: ui is RTSadane3D; fav: the hall's favour, 100 = the Last Word
 
 	constructor( r, a, b, ma, fa, k){
 		runner = r; me = a; foe = b; meActor = ma; foeActor = fa; kind = k;
@@ -304,7 +305,7 @@ class SadaneDuel
 			ui.side( false, { name = foe.name, mask = fk.name, type = fk.type, lv = fm.lv, comp = fm.comp, max = maxComp( fm.key, fm.lv),
 				pips = foe.masks.map( @( m) m.comp > 0) });
 			ui.side( true, { mask = mk.name, type = mk.type, lv = mm.lv, comp = mm.comp, max = maxComp( mm.key, mm.lv), xp = mm.xp,
-				xpmax = xpNext( mm.lv), pips = me.masks.map( @( m) m.comp > 0) });
+				xpmax = mm.lv >= d.rules.maxlevel ? 0 : xpNext( mm.lv), pips = me.masks.map( @( m) m.comp > 0) });
 			ui.matchup( mult( mk.type, fk.type)); ui.favour( fav);
 			return;
 		}
@@ -317,7 +318,7 @@ class SadaneDuel
 		ui.lMeComp.setText( "Composure %d / %d" % [mm.comp, maxComp( mm.key, mm.lv)]);
 		ui.meChip.setColor( hexcol( d.colour[mk.type]));
 		ui.meWant = mm.comp * 1.0 / maxComp( mm.key, mm.lv);
-		ui.meXpBar.setRect( ui.W - 444, ui.H - 244, ui.BARW * Math.min( 1.0, mm.xp * 1.0 / xpNext( mm.lv)), 4);
+		ui.meXpBar.setRect( ui.W - 444, ui.H - 244, ui.BARW * (mm.lv >= d.rules.maxlevel ? 1.0 : Math.min( 1.0, mm.xp * 1.0 / xpNext( mm.lv))), 4);
 	}
 	//	A list menu; returns the index chosen, or -1 on back (if cancel is allowed).
 	function choose( items, cancel, autopick = 0){
@@ -346,11 +347,13 @@ class SadaneDuel
 		}
 	}
 	function barbItems( side){
-		local d = sdata(), m = curMask( side), out = [], ft = d.masks[curMask( side == me ? foe : me).key].type;
+		local m = curMask( side), out = [], other = side == me ? foe : me;
 		foreach( b in known( m.key, m.lv)){
-			local t = d.masks[m.key].type;
-			out.append( { text = b.name .. (b.power ? "   " .. b.power : "") .. (b.fx ? "   " .. FXNAME[b.fx] : ""),
-				desc = "\"" .. b.line .. "\"", barb = b } );
+			local note = b.fx == "stun" ? (other.steady || other.stunned ? "Stun resisted this turn." : "Steal their next action.") :
+				b.fx == "quick" ? "Speak before ordinary barbs." : b.fx == "drain" ? "Recover half the damage dealt." : "";
+			local info = b.power ? "Power " .. b.power .. "     Hit " .. b.acc .. "%     " .. note : FXNAME[b.fx];
+			out.append( { text = b.name .. (b.fx ? "   " .. FXNAME[b.fx] : "   " .. b.acc .. "%"),
+				desc = info .. "   \"" .. b.line .. "\"", barb = b } );
 		}
 		return out;
 	}
@@ -361,6 +364,9 @@ class SadaneDuel
 		local bs = known( m.key, m.lv), pick = 0, score = -1.0;
 		foreach( i, b in bs){
 			local s = b.power * mult( t, ot) * b.acc / 100.0;
+			if( b.fx == "stun" && !other.steady && !other.stunned && m.comp > 0) s += 30.0;
+			if( b.fx == "drain" && m.comp < maxComp( m.key, m.lv) * 0.7) s *= 1.45;
+			if( b.fx == "quick" && om.comp < maxComp( om.key, om.lv) * 0.3) s *= 1.65;
 			if( b.fx == "heal") s = m.comp < maxComp( m.key, m.lv) * 0.4 ? 60.0 : 0.0;
 			else if( b.fx == "poise-") s = other.poise > -2 ? 24.0 : 0.0;
 			else if( b.fx == "timing-") s = other.timing > -2 ? 18.0 : 0.0;
@@ -377,20 +383,38 @@ class SadaneDuel
 		local t = d.masks[m.key].type, mk = d.masks[m.key];
 		act( actorOf( side), b.fx == "heal" ? "nod" : b.fx == "wit+" ? "laugh" : b.fx == "timing-" ? "shrug" :
 			b.fx == "poise-" ? "crossarms" : "point");
+		if( stage) ui.announce( side == me, t, b, last);
 		say( nameOf( side) .. (last ? " - the Last Word" : " (" .. mk.name .. ") - " .. b.name), b.line, stage ? 2100 : 2600);
-		local miss = !last && ::rnd.nextf( 0.0, 100.0) >= b.acc, grade = 0;
+		local miss = !last && b.acc < 100 && ::rnd.nextf( 0.0, 100.0) >= b.acc, grade = 0;
 		if( stage && b.power > 0 && !miss){								//	the barb flies; press as the ring closes
-			ui.strike( side == me, last);
+			local effect = b.fx;
+			if( effect == "stun" && (other.steady || other.stunned)) effect = null;
+			ui.strike( side == me, last, effect, b.power);
+			if( ui.shotname && !shotFlight){
+				shotFlight = true;
+				sleep( 620); shotNow( "flight");
+				sleep( 445); shotNow( "impact");
+			}
 			local t0 = skGetTime();
 			while( !ui.struck && !ui.done && skGetTime() - t0 < 4000) sleep( 16);
 			grade = ui.grade;
 		}
 		if( miss){
 			if( side == me) favour( -8);
-			if( stage) ui.mood( side != me, "glance");
+			if( stage){
+				local target = side == me ? ui.his3 : ui.mine3;
+				ui.status( "Miss", "No composure lost");
+				ui.mood( side != me, "glance"); ui.pulse( target, target, "miss");
+				ui.pop( target.x, target.y, target.z, "Miss", 0xbde1ffff, 26);
+			}
 			act( actorOf( other), "laugh");
 			say( "", "The barb falls flat. Somebody coughs.", 1400);
 			return;
+		}
+		if( stage && !b.power){
+			local own = b.fx == "heal" || b.fx == "wit+";
+			local target = (side == me) == own ? ui.mine3 : ui.his3;
+			ui.pulse( target, target, b.fx);
 		}
 		if( b.fx == "heal"){
 			local mx = maxComp( m.key, m.lv);
@@ -421,17 +445,32 @@ class SadaneDuel
 		if( side == me) dmg *= [1.0, 1.12, 1.25][grade];					//	on the ring: a sharper barb...
 		else dmg *= [1.0, 0.82, 0.65][grade];								//	...or a steadier face
 		dmg = Math.max( 1, int( dmg + 0.5));
-		om.comp = Math.max( 0, om.comp - dmg);
+		dmg = Math.min( om.comp, dmg);
+		om.comp -= dmg;
+		local restored = 0;
+		if( b.fx == "drain"){
+			restored = Math.min( maxComp( m.key, m.lv) - m.comp, int( dmg / 2));
+			m.comp += restored;
+		}
+		if( b.fx == "stun" && om.comp > 0 && !other.steady) other.stunned = true;
 		if( side == me && !last) favour( (mu > 1.0 ? 24 : mu < 1.0 ? 4 : 14) + grade * 7);
 		else if( side != me && grade == 2) favour( 10);
 		if( stage){
 			ui.mood( other == me, mu < 1.0 && om.comp > 0 ? "glance" : "hit");
+			local note = b.fx == "drain" ? "+" .. restored .. " composure restored" :
+				b.fx == "stun" && om.comp > 0 ? (other.steady ? "Stun resisted" : "Stunned for one turn") :
+				mu > 1.0 ? "Element advantage" : mu < 1.0 ? "Element resisted" : "Even match";
+			ui.status( "-" .. dmg .. " composure", om.comp > 0 ? note : "Lost face");
 			ui.damage( other == me, dmg, mu > 1.0 ? 0xffd84aff : mu < 1.0 ? 0xb8c4e0ff : 0xffffffff);
 		}
 		draw();
+		if( restored > 0) say( "", mk.name .. " regains " .. restored .. " composure.", 1050);
 		if( mu > 1.0){ act( actorOf( other), "surprise"); say( "", "It cuts deep. Fans flutter all down the hall. (x2)", 1600); }
 		else if( mu < 1.0){ act( actorOf( other), "laugh"); say( "", "It glances off. " .. d.masks[om.key].name .. " barely notices. (x0.5)", 1600); }
-		else act( actorOf( other), "scratch");
+		else{
+			act( actorOf( other), "scratch");
+			if( stage && !auto && !restored && om.comp > 0) wait( 700);
+		}
 		if( om.comp <= 0){
 			act( actorOf( other), "facepalm");
 			if( stage) ui.mood( other == me, "fall");
@@ -450,9 +489,10 @@ class SadaneDuel
 		local d = sdata(), gain = 6 + 5 * fallen.lv;
 		foreach( i, m in me.masks){
 			if( !(i in me.played) || m.comp <= 0) continue;
-			local g = i == me.cur ? gain : gain / 2;
+			local g = i == me.cur ? gain : int( gain / 2);
 			if( m.lv >= d.rules.maxlevel) continue;
-			m.xp += g;
+			m.xp += g; m.earned <- (m["earned"] || 0) + g;
+			if( stage && i == me.cur) ui.pop( ui.mine3.x, ui.mine3.y + 0.20, ui.mine3.z, "+" .. g .. " XP", 0x9addffff, 24);
 			while( m.lv < d.rules.maxlevel && m.xp >= xpNext( m.lv)){
 				m.xp -= xpNext( m.lv);
 				local old = maxComp( m.key, m.lv);
@@ -461,13 +501,15 @@ class SadaneDuel
 				sfx( "SE011");
 				local learned = "";
 				foreach( b in d.masks[m.key].barbs) if( b.lv == m.lv) learned = " It learns " .. b.name .. ".";
+				if( m.lv == d.rules.maxlevel) m.xp = 0;
+				draw();
 				say( "", d.masks[m.key].name .. " rises to Lv " .. m.lv .. "." .. learned, 2000);
 			}
 		}
 		draw();
 	}
 	function swapIn( side, i, quiet = false){
-		side.cur = i; side.played[i] <- true;
+		side.cur = i; side.played[i] <- true; side.stunned = side.steady = false;
 		side.wit = side.poise = side.timing = 0;
 		local m = curMask( side), mk = sdata().masks[m.key];
 		act( actorOf( side), "think");
@@ -480,7 +522,7 @@ class SadaneDuel
 		local d = sdata(), out = [];
 		foreach( i, m in me.masks){
 			local mk = d.masks[m.key];
-			out.append( { text = "%s  Lv%d  %s  %d/%d" % [mk.name, m.lv, mk.type, m.comp, maxComp( m.key, m.lv)],
+			out.append( { element = mk.type, text = "%s  Lv%d  %s  %d/%d" % [mk.name, m.lv, mk.type, m.comp, maxComp( m.key, m.lv)],
 				off = m.comp <= 0 || (i == me.cur && !forced) || (i == me.cur && m.comp <= 0),
 				desc = mk.type .. ". Fears " .. (length( d.fears[mk.type]) ? d.fears[mk.type][0] : "nothing") .. ". " .. mk.type .. " resistance " .. wardPercent(m.lv) .. "%." });
 		}
@@ -497,22 +539,22 @@ class SadaneDuel
 		while( true){
 			local theirs = { barb = pickBarb( foe, kind != "stranger") };
 			if( stage){
-				local tk = theirs.barb.power > 0 ? "hit" : theirs.barb.fx;
+				local tk = theirs.barb.fx || "hit";
 				if( kind == "rival" && curMask( foe).lv >= 8 && ::rnd.nextf( 0.0, 100.0) < 20.0)		//	(Scorpions lie)
 					tk = ["hit", "heal", "poise-", "timing-", "wit+"][int( ::rnd.nextf( 0.0, 4.99))];
-				ui.tell( TELLS[tk]);
+				ui.tell( foe.stunned ? "Lost for words" : TELLS[tk]);
 			}
 			//	Mitsue's command
-			local mine = null;
+			local mine = me.stunned ? { skip = true } : null;
 			while( !mine){
 				ui.caption( "", "What does Mitsue do?");
 				local cmds = [{ text = "Barb", desc = "Speak. Press as the ring closes and the barb cuts deeper." },
 					{ text = "Swap masks", off = alive( me) < 2, desc = "Change faces. It costs the turn, but the right mask turns the match." }];
-				if( kind == "stranger") cmds.append( { text = "Withdraw", desc = "Bow out. Nothing won, nothing lost." });
+				if( kind == "stranger" || kind == "merchant") cmds.append( { text = "Withdraw", desc = "Bow out. Nothing won, nothing lost." });
 				local lw = fav >= 100 ? lastWord() : null;
 				if( lw) cmds.append( { text = "The Last Word", gold = true, desc = "Every fan in the hall is still. \"" .. lw.line .. "\"" });
 				local c = choose( cmds, false, lw ? length( cmds) - 1 : 0);
-				if( lw && c == length( cmds) - 1){ mine = { barb = lw, last = true }; fav = 0; }
+				if( lw && c == length( cmds) - 1){ mine = { barb = lw, last = true }; }
 				else if( c == 0){
 					local items = barbItems( me);
 					local b = choose( items, true, 0);
@@ -536,11 +578,20 @@ class SadaneDuel
 			//	order: a swap goes first; else Timing
 			local mt = stat( curMask( me).key, 3, curMask( me).lv) * stepMul( me.timing);
 			local ft = stat( curMask( foe).key, 3, curMask( foe).lv) * stepMul( foe.timing);
-			local meFirst = ("swap" in mine) || mt > ft || (mt == ft && ::rnd.nextf( 0.0, 1.0) < 0.5);
+			local quick = "barb" in mine && mine.barb.fx == "quick", fast = theirs.barb.fx == "quick";
+			local meFirst = ("swap" in mine) || (quick != fast ? quick : (mt > ft || (mt == ft && ::rnd.nextf( 0.0, 1.0) < 0.5)));
 			local order = meFirst ? [[me, mine], [foe, theirs]] : [[foe, theirs], [me, mine]];
 			foreach( o in order){
 				local side = o[0], a = o[1];
 				if( curMask( side).comp <= 0) continue;			//	lost face before its turn
+				// A stun can interrupt a chosen move or carry over if the target already spoke.
+				if( side.stunned){
+					side.stunned = false; side.steady = true;
+					say( "", sdata().masks[curMask( side).key].name .. " is lost for words. One turn missed.", 1350);
+					continue;
+				}
+				side.steady = false;
+				if( a["last"]) fav = 0;
 				if( "swap" in a) swapIn( side, a.swap);
 				else barb( side, a.barb, !!a["last"]);
 				if( !alive( foe) || !alive( me)) break;
@@ -625,6 +676,7 @@ local writeBack = function( st, side){
 	foreach( m in side.masks) if( m.key in st.owned){
 		local o = st.owned[m.key];
 		o.lv = m.lv; o.xp = m.xp; o.comp = m.comp;
+		log( "sadane: %S Lv%d XP %d" % [m.key, o.lv, o.xp]);
 	}
 };
 
@@ -653,10 +705,14 @@ local writeBack = function( st, side){
 	me.played[me.cur] <- true; foeSide.played[0] <- true;
 	try{ runner.setManualAction( meActor); }catch( ex){}
 	faceEach( meActor, foeActor);
-	local ui = null, r = 0;
+	local ui = null, r = 0, oldBgm = null, score = null;
+	try{
+		oldBgm = ::getBGMID();
+		score = ::playBGMID( "MU138");
+	}catch( ex){ printexception( ex); }
 	try{
 		try{														//	the masks' own stage; the castle floor if it cannot open
-			if( ::["RTSadane3D"] && !::Rokugan["sadaneFlat"]){ ui = ::RTSadane3D( root); ui.build( meActor, foeActor); }
+			if( ::["RTSadane3D"] && !::Rokugan["sadaneFlat"]){ ui = ::RTSadane3D( root); ui.build( meActor, foeActor, kind, curMask( foeSide).key); }
 		}catch( ex){ printexception( ex); try{ ui.close(); }catch( e2){} ui = null; }
 		local on3d = ui != null;
 		if( !ui){ camOn( meActor, foeActor); ui = ::RTSadane( root); }
@@ -682,12 +738,34 @@ local writeBack = function( st, side){
 		if( ui.shotname) du.shotNow( r == 1 ? "won" : "lost");
 		if( r == 1){ du.act( meActor, "rei"); du.say( "", "The hall murmurs. Mitsue's mask has the last word.", 1800); }
 		else if( r == 2){ du.act( meActor, "rei"); du.say( "", "Mitsue bows. The last word is theirs, tonight.", 1800); }
+		if( on3d && r){
+			local rows = [], d = sdata();
+			foreach( i, m in me.masks){
+				if( !(i in me.played)) continue;
+				local prev = st.owned[m.key], mk = d.masks[m.key], learned = "", full = m.lv >= d.rules.maxlevel;
+				foreach( b in mk.barbs) if( b.lv > prev.lv && b.lv <= m.lv)
+					learned = learned .. (learned == "" ? "" : ", ") .. b.name;
+				rows.append( { name = mk.name, type = mk.type, was = prev.lv, lv = m.lv, gain = m["earned"] || 0,
+					growth = "+" .. (maxComp( m.key, m.lv) - maxComp( m.key, prev.lv)) .. " max composure     +" ..
+						(wardPercent( m.lv) - wardPercent( prev.lv)) .. "% " .. mk.type .. " resistance",
+					start = prev.lv >= d.rules.maxlevel ? 1.0 : Math.min( 1.0, prev.xp * 1.0 / xpNext( prev.lv)),
+					finish = full ? 1.0 : m.xp * 1.0 / xpNext( m.lv), learned = learned,
+					progress = full ? "MAX" : m.xp .. " / " .. xpNext( m.lv) .. " XP" } );
+			}
+			try{
+				ui.report( r, rows);
+				if( ui.shotname){ sleep( 930); du.shotNow( "results"); }
+				while( !ui.okd && !ui.done) sleep( 16);
+			}catch( ex){ printexception( ex); }
+		}
 	}catch( ex){
 		printexception( ex);
 		log( "sadane: duel error");
 		r = 0;
 	}
 	try{ if( ui) ui.close(); }catch( ex){}
+	try{ if( score) score.fadeout( 300); }catch( ex){}
+	try{ if( oldBgm) ::fadeBGMID( oldBgm, 650); }catch( ex){ printexception( ex); }
 	try{ ::Rokugan.closeupPlay( meActor, "stand"); ::Rokugan.closeupPlay( foeActor, "stand"); }catch( ex){}
 	if( !(ui && ui["mine3d"])) camOff();
 	local taught = "taught" in st;
@@ -805,6 +883,50 @@ local money = function( n){
 	}
 	try{ actor.pos( actor.pos.x, actor.pos.y - 60.0, actor.pos.z); }catch( ex){}	//	(gone until it spawns again)
 	::Rokugan.sadaneCool = skGetTime() + 9000;
+};
+
+// A playable mask counts in the sleeve, on the stand, in the pack or worn.
+// Looking at the gate must not unlock the castle game or change the sleeve.
+::Rokugan.hasGardenMask <- function(){
+	local st = this.sadaneState();
+	foreach( key, mask in sdata().masks){
+		if( key in st.owned || ("item" in mask && ::rpgstat.countItems( mask.item) > 0)) return true;
+	}
+	return false;
+};
+
+// The escort arrives at the keep stair (M585). Its household passage to
+// North Garden stays open. Guard all four ways from safe ground into hedges.
+local hedges = { M581 = true, M582 = true, M583 = true, M584 = true, M586 = true };
+::RPGStageEventRunner._rt_beforeGarden <- ::RPGStageEventRunner.moveMap;
+::RPGStageEventRunner.moveMap <- function( cmd){
+	local dest = cmd["dest"];
+	if( dest && dest["mapid"] in hedges && !(stage.mapid in hedges) && data["role"] == "portal" &&
+		!::Rokugan.hasGardenMask()){
+		if( stage.mapid == "M520"){
+			talk( this, "Bayushi guard", "A mask is required to walk the garden. Speak to me by the gate for an escort to the castle.");
+			return;
+		}
+		talk( this, "Bayushi guard", "The garden paths are for masked guests. Shall I walk you back to reception?");
+		local choice = showChoices( { text0 = "Stay here.", text1 = "Return to reception.", backenable = false, cmdblocks = [[], []] });
+		if( choice != 1) return;
+		cmd = clone cmd;
+		cmd.dest = { mapid = "M520", evid = 4 };
+	}
+	return this._rt_beforeGarden( cmd);
+};
+
+// The market can teach Sadane before Kagero opens the castle game. The event
+// awards the actual item once, and advances the story only on victory.
+::Rokugan.sadaneMerchant <- function( runner, name, key){
+	runner.wvar.W = 0;
+	this.sadaneSync();
+	local st = this.sadaneState();
+	if( !length( st.sleeve)) return;
+	if( !alive( sleeveSide( st))) this.sadaneRest();
+	local lv = key == "jade" ? 4 : (length( st.owned) == 1 ? 1 : 3);
+	local rival = Side( name, [{ key = key, lv = lv, comp = maxComp( key, lv), xp = 0 }], false);
+	runner.wvar.W = this.sadaneDuel( runner, rival, runner.rp3d, "merchant");
 };
 
 //	The keeper opens the game: the first mask is her own half-mask.

@@ -64,7 +64,7 @@ class Town:
         self.wet = self.any > self.top
         self.region = region
         self.rng = random.Random(zlib.crc32(mid.encode()))
-        self.props, self.taken, self.notes = [], [], []
+        self.props, self.taken, self.notes, self.groups = [], [], [], []
         self.events, self.doors, self.exits, self.people = [], [], [], []
         for k, e in self.map["event"].items():
             if e.get("moveaction") == "rt_follow":
@@ -267,7 +267,7 @@ class Town:
             i = j
         return [[round(x * .5 + .25, 2), round(z * .5 + .25, 2), round(min(1.2, max(0, self.clear[z, x] - 1) * .5), 1)] for x, z in out]
 
-    def path(self, a, b):
+    def path(self, a, b, include_approach=False):
         """from point a to point b (cells, may be fractional); None when there is no way"""
         s, t = self.snap(a[0], a[1]), self.snap(b[0], b[1])
         if s and t and not (self.reach[s[1], s[0]] and self.reach[t[1], t[0]]):
@@ -276,11 +276,13 @@ class Town:
         if c is None:
             return None
         p = self.tidy(c)
+        if include_approach:
+            return p
         return p[1:-1] if len(p) > 2 else []
 
     # --------------------------------------------------------------------------------------------- places
-    def fits(self, spec, x, z, h, stand=True):
-        """can this place be set up with its middle at x, z? -> (cells it fills, the stops) or None"""
+    def footprint(self, spec, x, z, h):
+        """Occupied cells for a group of props at an arbitrary heading."""
         fill = np.zeros((self.d, self.w), bool)
         f, r = (math.sin(h), math.cos(h)), (math.cos(h), -math.sin(h))
 
@@ -292,6 +294,15 @@ class Town:
                 cs = [at(p[1] + a, p[2] + b) for a in (-hw, hw) for b in (-hd, hd)]
                 xs, zs = [c[0] for c in cs], [c[1] for c in cs]
                 fill |= self.rect(min(xs) + .3, min(zs) + .3, max(xs) - .3, max(zs) - .3)
+        return fill
+
+    def fits(self, spec, x, z, h, stand=True):
+        """can this place be set up with its middle at x, z? -> (cells it fills, the stops) or None"""
+        fill = self.footprint(spec, x, z, h)
+        f, r = (math.sin(h), math.cos(h)), (math.cos(h), -math.sin(h))
+
+        def at(u, v):
+            return x + (r[0] * u + f[0] * v) * 2, z + (r[1] * u + f[1] * v) * 2
         if (fill & (~self.free | self.zone | self.used)).any():
             return None
         for k in np.argwhere(fill):
@@ -335,6 +346,8 @@ class Town:
             self.refresh()
             f, r = (math.sin(h), math.cos(h)), (math.cos(h), -math.sin(h))
             gy = self.height(x, z)
+            if spec["props"]:
+                self.groups.append((len(self.props), spec, x, z, h, stops))
             for p in spec["props"]:
                 u, v = p[1], p[2]
                 self.add(p[0], x * .5 + r[0] * u + f[0] * v, z * .5 + r[1] * u + f[1] * v, h + (p[5] if len(p) > 5 else 0), p[3], y=gy)
@@ -941,9 +954,9 @@ def main():
             continue
         t = Town(m, maps, index, blocks, region.get(m, "crane"), MARKS.get(m, ()))
         t.beasts = []
-        folk = plan(t)
-        for q in folk:
-            q["name"] = q["name"]
+        from town_market import move, temple_plan
+        folk = temple_plan(t, index, blocks, MARKS.get(m, ())) if m == "M365" else plan(t)
+        move(t, folk, blocks[m][2])
         cells = [[int(x), int(z)] for z, x in np.argwhere(t.fills)]
         (OUT / (m + ".json")).write_text(json.dumps(dict(map=m, region=t.region, folk=folk, props=t.props, solid=cells, beasts=t.beasts), ensure_ascii=False, separators=(",", ":")), encoding="utf8", newline="\n")
         total += len(folk)

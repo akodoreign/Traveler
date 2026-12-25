@@ -444403,94 +444403,133 @@
               {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
-                "text": "The Labyrinth is Kaiu's gift to our founder. Our guests find it amusing. Some find the keep.",
+                "text": "You'll need a mask to walk the garden. The tournament players may challenge you at every turn. I can escort you straight to the castle if you prefer.",
                 "name": "Bayushi guard",
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The masked ones in there will want a game of you. It is only a game.",
-                "name": "Bayushi guard",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.hasGardenMask();"
               },
               {
-                "cmd": "cmd_choices",
-                "backenable": false,
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "North, then. Mind the corners: they are not where they look.",
-                      "name": "Bayushi guard",
-                      "uiclose": 2
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "North, then. Mind the corners. They move when you blink.",
+                            "name": "Bayushi guard",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "As you wish. Stay close. Don't count the turns.",
+                            "name": "Bayushi guard",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1767",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M585",
+                              "pos": [
+                                37.0,
+                                null,
+                                14.0,
+                                0.0
+                              ]
+                            },
+                            "wipe": 1,
+                            "remap": true
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Walk the Labyrinth.",
+                      "text1": "Escort me to the castle.",
+                      "text2": "I'll stay here."
                     }
                   ],
                   [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "As you wish. Stay close. Don't count the turns.",
+                      "text": "Soshi Kagero can get you started here at reception.",
                       "name": "Bayushi guard",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1767",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M585",
-                        "pos": [
-                          37.0,
-                          null,
-                          14.0,
-                          0.0
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "cmdblocks": [
+                        [],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "As you wish. Stay close. Don't count the turns.",
+                            "name": "Bayushi guard",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1767",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M585",
+                              "pos": [
+                                37.0,
+                                null,
+                                14.0,
+                                0.0
+                              ]
+                            },
+                            "wipe": 1,
+                            "remap": true
+                          }
                         ]
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
                       },
-                      "wipe": 1,
-                      "remap": true
+                      "text0": "I'll look for a mask.",
+                      "text1": "Escort me to the castle."
                     }
                   ]
-                ],
-                "pos": {
-                  "left": 412,
-                  "right": 412,
-                  "y": 380
-                },
-                "text0": "Walk the Labyrinth.",
-                "text1": "Take the household way to the keep."
-              }
-            ]
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "trigger": 2,
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G1767",
-                "op": "==",
-                "rvar": true
-              }
-            ],
-            "standani": null,
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The household way is open to you now. North garden, then the keep approach.",
-                "name": "Bayushi guard",
-                "uiclose": 2
+                ]
               }
             ]
           }
@@ -989462,88 +989501,241 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The forge. A hulking Crab in a scorched steel mask sets down a blade and lets it cool.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kaiu Naname",
-                "text": "I forged the first masks. I'd rather not forge more.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "He puts a sheet of iron in the fire anyway, without asking.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kaiu Naname",
-                "text": "Here. Please don't keep it on long.",
-                "uiclose": 2
-              },
-              {
-                "LV": 1,
-                "cmd": "cmd_itemop",
-                "itemid": "A145",
-                "num": 1,
-                "op": 0
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Got Iron Mask.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G884",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G883",
-                "op": "+=",
-                "rvar": 1
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_equipop",
-                      "equipmyown": true,
-                      "itemid": "A145",
-                      "playerid": "P105",
-                      "slot": 4
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kaiu Naname",
+                      "text": "Not one dent in this iron at the Bayushi Garden tournament. Think you can leave a mark?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sadaneMerchant( this, \"Kaiu Naname\", \"iron\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Kaiu Naname",
+                                  "text": "There. Just below the eye. You earned it.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "A145",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got Iron Mask.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G884",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G883",
+                                  "op": "+=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_equipop",
+                                        "equipmyown": true,
+                                        "itemid": "A145",
+                                        "playerid": "P105",
+                                        "slot": 4
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Mitsue puts on the iron mask. Her own face goes away.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Put it on now.",
+                                  "text1": "Keep it for later."
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Kaiu Naname",
+                                  "text": "I'll keep it here for your next visit.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Challenge for the Iron Mask.",
+                      "text1": "Leave."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
-                      "text": "Mitsue puts on the iron mask. Her own face goes away.",
+                      "name": "Kaiu Naname",
+                      "text": "Iron, cedar, ink or silk. The four of us will give you one mask between us. Win the rest in duels.",
                       "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The forge. A hulking Crab in a scorched steel mask sets down a blade and lets it cool.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Kaiu Naname",
+                            "text": "I forged the first masks. I'd rather not forge more.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "He puts a sheet of iron in the fire anyway, without asking.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Kaiu Naname",
+                            "text": "Here. Please don't keep it on long.",
+                            "uiclose": 2
+                          },
+                          {
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "A145",
+                            "num": 1,
+                            "op": 0
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Got Iron Mask.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G884",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G883",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_equipop",
+                                  "equipmyown": true,
+                                  "itemid": "A145",
+                                  "playerid": "P105",
+                                  "slot": 4
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Mitsue puts on the iron mask. Her own face goes away.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Put it on now.",
+                            "text1": "Keep it for later."
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Choose the Iron Mask for free.",
+                      "text1": "Look at the other masks."
                     }
-                  ],
-                  []
+                  ]
                 ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Put it on now.",
-                "text1": "Keep it for later."
+                "reqs": [
+                  {
+                    "lvar": "G883",
+                    "op": ">=",
+                    "rvar": 1
+                  }
+                ]
               }
             ],
             "memo": "",
@@ -989912,13 +990104,6 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The Badger carver, Ichiro Itami, a stone mask worn smooth. He pulls a box of carved masks from under the table and refuses money with one raised hand.",
-                "uiclose": 2
-              },
-              {
                 "cmd": "cmd_if",
                 "cmdblocks": [
                   [
@@ -989926,8 +990111,115 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Ichiro Itami",
-                      "text": "You surround yourself with questionable company, sama. You are welcome to my wares. Please don't trouble me again.",
+                      "text": "They laughed when I took cedar to the Bayushi Garden tournament. By sundown they were asking for my chisel. Care to try it?",
                       "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sadaneMerchant( this, \"Ichiro Itami\", \"cedar\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Ichiro Itami",
+                                  "text": "A clean cut. Take the cedar.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "A146",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got Cedar Mask.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G885",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G883",
+                                  "op": "+=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_equipop",
+                                        "equipmyown": true,
+                                        "itemid": "A146",
+                                        "playerid": "P105",
+                                        "slot": 4
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Mitsue puts on the cedar mask. Her own face goes away.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Put it on now.",
+                                  "text1": "Keep it for later."
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Ichiro Itami",
+                                  "text": "I'll keep it here for your next visit.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Challenge for the Cedar Mask.",
+                      "text1": "Leave."
                     }
                   ],
                   [
@@ -989935,74 +990227,127 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Ichiro Itami",
-                      "text": "Wood is light in the heat. Take it.",
+                      "text": "One free mask in this market, sama. Iron, cedar, ink or silk. Choose mine and you must play for the others.",
                       "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The Badger carver, Ichiro Itami, a stone mask worn smooth. He pulls a box of carved masks from under the table and refuses money with one raised hand.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Ichiro Itami",
+                                  "text": "You surround yourself with questionable company, sama. You are welcome to my wares. Please don't trouble me again.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Ichiro Itami",
+                                  "text": "Wood is light in the heat. Take it.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G881",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ]
+                          },
+                          {
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "A146",
+                            "num": 1,
+                            "op": 0
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Got Cedar Mask.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G885",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G883",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_equipop",
+                                  "equipmyown": true,
+                                  "itemid": "A146",
+                                  "playerid": "P105",
+                                  "slot": 4
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Mitsue puts on the cedar mask. Her own face goes away.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Put it on now.",
+                            "text1": "Keep it for later."
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Choose the Cedar Mask for free.",
+                      "text1": "Look at the other masks."
                     }
                   ]
                 ],
                 "reqs": [
                   {
-                    "lvar": "G881",
-                    "op": "==",
-                    "rvar": true
+                    "lvar": "G883",
+                    "op": ">=",
+                    "rvar": 1
                   }
                 ]
-              },
-              {
-                "LV": 1,
-                "cmd": "cmd_itemop",
-                "itemid": "A146",
-                "num": 1,
-                "op": 0
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Got Cedar Mask.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G885",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G883",
-                "op": "+=",
-                "rvar": 1
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_equipop",
-                      "equipmyown": true,
-                      "itemid": "A146",
-                      "playerid": "P105",
-                      "slot": 4
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Mitsue puts on the cedar mask. Her own face goes away.",
-                      "uiclose": 2
-                    }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Put it on now.",
-                "text1": "Keep it for later."
               }
             ],
             "memo": "",
@@ -990343,102 +990688,261 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "A Dragon monk with no mask: his face is a tattoo of a stone wall. Jars of ink all round him.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Togashi Sumi",
-                "text": "You seek Master Giseiki?",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "emo": "worried",
-                "key": "message_talk",
-                "name": "Shosuro Mitsue",
-                "text": "...I'm not wearing him.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Togashi Sumi",
-                "text": "He's on the face of the one who wears him. Yet.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Togashi Sumi",
-                "text": "A mask that washes off. Mostly. Sit still.",
-                "uiclose": 2
-              },
-              {
-                "LV": 1,
-                "cmd": "cmd_itemop",
-                "itemid": "A147",
-                "num": 1,
-                "op": 0
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Got Ink Mask.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G886",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G883",
-                "op": "+=",
-                "rvar": 1
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_equipop",
-                      "equipmyown": true,
-                      "itemid": "A147",
-                      "playerid": "P105",
-                      "slot": 4
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Togashi Sumi",
+                      "text": "I kept the score at the Bayushi Garden tournament. There's room on my wrist for one more name.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sadaneMerchant( this, \"Togashi Sumi\", \"ink\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Togashi Sumi",
+                                  "text": "Hold still. I'll put your victory beside mine.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "A147",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got Ink Mask.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G886",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G883",
+                                  "op": "+=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_equipop",
+                                        "equipmyown": true,
+                                        "itemid": "A147",
+                                        "playerid": "P105",
+                                        "slot": 4
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Mitsue puts on the ink mask. Her own face goes away.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Put it on now.",
+                                  "text1": "Keep it for later."
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G902",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Togashi Sumi",
+                                  "text": "I'll keep it here for your next visit.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Challenge for the Ink Mask.",
+                      "text1": "Leave."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
-                      "text": "Mitsue puts on the ink mask. Her own face goes away.",
+                      "name": "Togashi Sumi",
+                      "text": "Four gifts to choose from. Iron, cedar, ink and silk. Only one is free. The other three must be won.",
                       "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "A Dragon monk with no mask: his face is a tattoo of a stone wall. Jars of ink all round him.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Togashi Sumi",
+                            "text": "You seek Master Giseiki?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "worried",
+                            "key": "message_talk",
+                            "name": "Shosuro Mitsue",
+                            "text": "...I'm not wearing him.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Togashi Sumi",
+                            "text": "He's on the face of the one who wears him. Yet.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Togashi Sumi",
+                            "text": "A mask that washes off. Mostly. Sit still.",
+                            "uiclose": 2
+                          },
+                          {
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "A147",
+                            "num": 1,
+                            "op": 0
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Got Ink Mask.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G886",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G883",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_equipop",
+                                  "equipmyown": true,
+                                  "itemid": "A147",
+                                  "playerid": "P105",
+                                  "slot": 4
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Mitsue puts on the ink mask. Her own face goes away.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Put it on now.",
+                            "text1": "Keep it for later."
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G902",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Choose the Ink Mask for free.",
+                      "text1": "Look at the other masks."
                     }
-                  ],
-                  []
+                  ]
                 ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Put it on now.",
-                "text1": "Keep it for later."
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G902",
-                "op": "=",
-                "rvar": true
+                "reqs": [
+                  {
+                    "lvar": "G883",
+                    "op": ">=",
+                    "rvar": 1
+                  }
+                ]
               }
             ],
             "memo": "",
@@ -990779,81 +991283,234 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Bayushi Shiruko",
-                "text": "Silks, dyes, perfumes. And faces, for those who've mislaid theirs.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Bayushi Shiruko",
-                "text": "A Crane magistrate bought a kimono from me three days ago. Alone. It brought out her eyes.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Bayushi Shiruko",
-                "text": "Silk. Soft. Fears nothing but stone, and stone fears it.",
-                "uiclose": 2
-              },
-              {
-                "LV": 1,
-                "cmd": "cmd_itemop",
-                "itemid": "A148",
-                "num": 1,
-                "op": 0
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Got Silk Mask.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G887",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G883",
-                "op": "+=",
-                "rvar": 1
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_equipop",
-                      "equipmyown": true,
-                      "itemid": "A148",
-                      "playerid": "P105",
-                      "slot": 4
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Bayushi Shiruko",
+                      "text": "At the Bayushi Garden tournament, a single whisper carried across the pond. Shall we see how far yours travels?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sadaneMerchant( this, \"Bayushi Shiruko\", \"silk\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Bayushi Shiruko",
+                                  "text": "Even the fish heard that one. The silk is yours.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "A148",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got Silk Mask.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G887",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G883",
+                                  "op": "+=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_equipop",
+                                        "equipmyown": true,
+                                        "itemid": "A148",
+                                        "playerid": "P105",
+                                        "slot": 4
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Mitsue puts on the silk mask. Her own face goes away.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Put it on now.",
+                                  "text1": "Keep it for later."
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Bayushi Shiruko",
+                                  "text": "I'll keep it here for your next visit.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Challenge for the Silk Mask.",
+                      "text1": "Leave."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
-                      "text": "Mitsue puts on the silk mask. Her own face goes away.",
+                      "name": "Bayushi Shiruko",
+                      "text": "Take your time. We give you just one of the four for free. Iron, cedar, ink or silk. After that, we play.",
                       "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Bayushi Shiruko",
+                            "text": "Silks, dyes, perfumes. And faces, for those who've mislaid theirs.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Bayushi Shiruko",
+                            "text": "A Crane magistrate bought a kimono from me three days ago. Alone. It brought out her eyes.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Bayushi Shiruko",
+                            "text": "Silk. Soft. Fears nothing but stone, and stone fears it.",
+                            "uiclose": 2
+                          },
+                          {
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "A148",
+                            "num": 1,
+                            "op": 0
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Got Silk Mask.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G887",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G883",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_equipop",
+                                  "equipmyown": true,
+                                  "itemid": "A148",
+                                  "playerid": "P105",
+                                  "slot": 4
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Mitsue puts on the silk mask. Her own face goes away.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Put it on now.",
+                            "text1": "Keep it for later."
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Choose the Silk Mask for free.",
+                      "text1": "Look at the other masks."
                     }
-                  ],
-                  []
+                  ]
                 ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Put it on now.",
-                "text1": "Keep it for later."
+                "reqs": [
+                  {
+                    "lvar": "G883",
+                    "op": ">=",
+                    "rvar": 1
+                  }
+                ]
               }
             ],
             "memo": "",
@@ -991201,90 +991858,257 @@
                 "uiclose": 2
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_if",
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Yasuki Kasamashi",
+                      "text": "I won this jade at the Bayushi Garden tournament. You can buy it, or you can make me regret that boast.",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
                       "cmdblocks": [
                         [
                           {
-                            "amount": 2500,
-                            "cmd": "cmd_moneyop",
-                            "op": 1
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sadaneMerchant( this, \"Yasuki Kasamashi\", \"jade\");",
+                            "desc": "SCRIPT"
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Yasuki Kasamashi",
-                            "text": "You'll forget your name, then.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "happy",
-                            "key": "message_talk",
-                            "name": "Shosuro Mitsue",
-                            "text": "I have several.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Yasuki Kasamashi",
-                            "text": "Scorpion!",
-                            "uiclose": 2
-                          },
-                          {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "A149",
-                            "num": 1,
-                            "op": 0
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got Jade Mask.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G901",
-                            "op": "=",
-                            "rvar": true
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "A wager is a wager. Mind the glass. I mean, the jade.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "A149",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got Jade Mask.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G901",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "I'll keep it here for your next visit.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
                           }
                         ],
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Yasuki Kasamashi",
-                            "text": "Real jade costs real money, sama.",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "amount": 2500,
+                                  "cmd": "cmd_moneyop",
+                                  "op": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "You'll forget your name, then.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "happy",
+                                  "key": "message_talk",
+                                  "name": "Shosuro Mitsue",
+                                  "text": "I have several.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "Scorpion!",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "A149",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got Jade Mask.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G901",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "Real jade costs real money, sama.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "MONEY",
+                                "op": ">=",
+                                "rvar": 2500
+                              }
+                            ]
                           }
-                        ]
+                        ],
+                        []
                       ],
-                      "reqs": [
-                        {
-                          "lvar": "MONEY",
-                          "op": ">=",
-                          "rvar": 2500
-                        }
-                      ]
+                      "pos": {
+                        "left": 412,
+                        "right": 412,
+                        "y": 380
+                      },
+                      "text0": "Challenge for the Jade Mask.",
+                      "text1": "Buy his real jade mask. (2500 zeni)",
+                      "text2": "Leave."
                     }
                   ],
-                  []
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "amount": 2500,
+                                  "cmd": "cmd_moneyop",
+                                  "op": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "You'll forget your name, then.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "happy",
+                                  "key": "message_talk",
+                                  "name": "Shosuro Mitsue",
+                                  "text": "I have several.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "Scorpion!",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "A149",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got Jade Mask.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G901",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yasuki Kasamashi",
+                                  "text": "Real jade costs real money, sama.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "MONEY",
+                                "op": ">=",
+                                "rvar": 2500
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 412,
+                        "right": 412,
+                        "y": 380
+                      },
+                      "text0": "Buy his real jade mask. (2500 zeni)",
+                      "text1": "Leave him."
+                    }
+                  ]
                 ],
-                "pos": {
-                  "left": 412,
-                  "right": 412,
-                  "y": 380
-                },
-                "text0": "Buy his real jade mask. (2500 zeni)",
-                "text1": "Leave him."
+                "reqs": [
+                  {
+                    "lvar": "G883",
+                    "op": ">=",
+                    "rvar": 1
+                  }
+                ]
               }
             ],
             "memo": "",

@@ -13352,57 +13352,96 @@ def mask_market_cave(m):
     m.blk[open_] = STONEW
 
 
+def market_offer(key, speaker, invitation, victory, reward, first, buy=None):
+    """The first story mask is a gift. Jade has a separate paid route and never advances the collapse."""
+    duel = [script('::Rokugan.sadaneMerchant( this, "%s", "%s");' % (FULL_NAMES.get(speaker, speaker), key)),
+            if_([flag("W", 1)], [say(speaker, victory)] + reward,
+                [say(speaker, "I'll keep it here for your next visit.")])]
+    options = [("Challenge for the %s Mask." % key.title(), duel)]
+    if buy:
+        options.append(buy)
+    else:
+        offers = {
+            "iron": "Iron, cedar, ink or silk. The four of us will give you one mask between us. Win the rest in duels.",
+            "cedar": "One free mask in this market, sama. Iron, cedar, ink or silk. Choose mine and you must play for the others.",
+            "ink": "Four gifts to choose from. Iron, cedar, ink and silk. Only one is free. The other three must be won.",
+            "silk": "Take your time. We give you just one of the four for free. Iron, cedar, ink or silk. After that, we play.",
+        }
+        first = [say(speaker, offers[key]),
+                 choices(("Choose the %s Mask for free." % key.title(), first),
+                         ("Look at the other masks.", []))]
+    options.append(("Leave.", []))
+    return [if_([{"lvar": "G883", "op": ">=", "rvar": 1}],
+                [say(speaker, invitation), choices(*options)], first)]
+
+
 def merchant_district():
     m = MapSpec("M364", "Kamen no Toshi - the Merchant District (under the streets)", 108, 44, base=STONEW, y=3)
     mask_market_cave(m)
     ev = Events(m)
     ev.portal(4, 22, "M362", 3, d=1)                                        # event 1: the ladder up to the hatch
     ev.scene(56, 20, "G899", COLLAPSE, after=[{"lvar": "G883", "op": ">=", "rvar": 2}])
+    reward = mask_vendor("A145", "Iron Mask", "G884")
+    first = [narrate("The forge. A hulking Crab in a scorched steel mask sets down a blade and lets it cool."),
+            say("Naname", "I forged the first masks. I'd rather not forge more."),
+            narrate("He puts a sheet of iron in the fire anyway, without asking."),
+            say("Naname", "Here. Please don't keep it on long.")] + reward
     ev.talk(28, 29, SC["naname"], [
-        (None, [narrate("The forge. A hulking Crab in a scorched steel mask sets down a blade and lets it cool."),
-                say("Naname", "I forged the first masks. I'd rather not forge more."),
-                narrate("He puts a sheet of iron in the fire anyway, without asking."),
-                say("Naname", "Here. Please don't keep it on long.")] + mask_vendor("A145", "Iron Mask", "G884")),
+        (None, market_offer("iron", "Naname",
+                            "Not one dent in this iron at the Bayushi Garden tournament. Think you can leave a mark?",
+                            "There. Just below the eye. You earned it.", reward, first)),
         ([flag("G884")], [masked(), if_([flag("W")],
                                         [say("Naname", "Giseiki and I made the first ones together. He'd want you to "
                                                        "know that the masks were never meant to be kept.")],
                                         [say("Naname", "Put it back on, or take it off for good. Halfway is "
                                                        "worst.")])])])
+    reward = mask_vendor("A146", "Cedar Mask", "G885")
+    first = [narrate("The Badger carver, Ichiro Itami, a stone mask worn smooth. He pulls a box of carved masks from "
+                    "under the table and refuses money with one raised hand."),
+            if_([flag("G881")], [say("Itami", "You surround yourself with questionable company, sama. You are "
+                                              "welcome to my wares. Please don't trouble me again.")],
+                [say("Itami", "Wood is light in the heat. Take it.")])] + reward
     ev.talk(44, 21, SC["itami"], [
-        (None, [narrate("The Badger carver, Ichiro Itami, a stone mask worn smooth. He pulls a box of carved masks from "
-                        "under the table and refuses money with one raised hand."),
-                if_([flag("G881")], [say("Itami", "You surround yourself with questionable company, sama. You are "
-                                                  "welcome to my wares. Please don't trouble me again.")],
-                    [say("Itami", "Wood is light in the heat. Take it.")])] +
-         mask_vendor("A146", "Cedar Mask", "G885")),
+        (None, market_offer("cedar", "Itami",
+                            "They laughed when I took cedar to the Bayushi Garden tournament. By sundown they were asking for my chisel. Care to try it?",
+                            "A clean cut. Take the cedar.", reward, first)),
         ([flag("G885")], [say("Itami", "(smiling; the smile never reaches the mask) I know nothing, sama.")])])
+    reward = mask_vendor("A147", "Ink Mask", "G886") + [setf("G902")]
+    first = [narrate("A Dragon monk with no mask: his face is a tattoo of a stone wall. Jars of ink all round him."),
+            say("Sumi", "You seek Master Giseiki?"),
+            say("Mitsue", "(holding up the red-and-black mask) ...I'm not wearing him."),
+            say("Sumi", "He's on the face of the one who wears him. (smiling) Yet."),
+            say("Sumi", "A mask that washes off. Mostly. Sit still.")] + reward
     ev.talk(53, 21, SC["sumi"], [
-        (None, [narrate("A Dragon monk with no mask: his face is a tattoo of a stone wall. Jars of ink all round him."),
-                say("Sumi", "You seek Master Giseiki?"),
-                say("Mitsue", "(holding up the red-and-black mask) ...I'm not wearing him."),
-                say("Sumi", "He's on the face of the one who wears him. (smiling) Yet."),
-                say("Sumi", "A mask that washes off. Mostly. Sit still.")] +
-         mask_vendor("A147", "Ink Mask", "G886") + [setf("G902")]),
+        (None, market_offer("ink", "Sumi",
+                            "I kept the score at the Bayushi Garden tournament. There's room on my wrist for one more name.",
+                            "Hold still. I'll put your victory beside mine.", reward, first)),
         ([flag("G886")], [say("Sumi", "Ink is water. Water is patient. Be patient, Shosuro.")])])
+    reward = mask_vendor("A148", "Silk Mask", "G887")
+    first = [say("Shiruko", "Silks, dyes, perfumes. And faces, for those who've mislaid theirs."),
+            say("Shiruko", "A Crane magistrate bought a kimono from me three days ago. Alone. It brought out her "
+                           "eyes."),
+            say("Shiruko", "Silk. Soft. Fears nothing but stone, and stone fears it.")] + reward
     ev.talk(62, 21, SC["shiruko"], [
-        (None, [say("Shiruko", "Silks, dyes, perfumes. And faces, for those who've mislaid theirs."),
-                say("Shiruko", "A Crane magistrate bought a kimono from me three days ago. Alone. It brought out her "
-                               "eyes."),
-                say("Shiruko", "Silk. Soft. Fears nothing but stone, and stone fears it.")] +
-         mask_vendor("A148", "Silk Mask", "G887")),
+        (None, market_offer("silk", "Shiruko",
+                            "At the Bayushi Garden tournament, a single whisper carried across the pond. Shall we see how far yours travels?",
+                            "Even the fish heard that one. The silk is yours.", reward, first)),
         ([flag("G887")], [say("Shiruko", "The temple gatekeeper is stone. He'll bow to silk. They always do.")])])
-    ev.talk(71, 21, SC["kasamashi"], [
-        (None, [say("Kasamashi", "Jade! Genuine jade! (lowering his voice) Except mine. Mine's real. That's why I "
-                                 "still remember my name."),
-                choices(("Buy his real jade mask. (2500 zeni)",
+    buy = ("Buy his real jade mask. (2500 zeni)",
                          [if_([{"lvar": "MONEY", "op": ">=", "rvar": 2500}],
                               [{"cmd": "cmd_moneyop", "op": 1, "amount": 2500},
                                say("Kasamashi", "You'll forget your name, then."),
                                say("Mitsue", "I have several."),
                                say("Kasamashi", "(laughing behind a glass mask) Scorpion!")] +
                               got("A149", "Jade Mask") + [setf("G901")],
-                              [say("Kasamashi", "Real jade costs real money, sama.")])]),
-                        ("Leave him.", []))]),
+                              [say("Kasamashi", "Real jade costs real money, sama.")])])
+    ev.talk(71, 21, SC["kasamashi"], [
+        (None, [say("Kasamashi", "Jade! Genuine jade! (lowering his voice) Except mine. Mine's real. That's why I "
+                                 "still remember my name.")] +
+         market_offer("jade", "Kasamashi",
+                      "I won this jade at the Bayushi Garden tournament. You can buy it, or you can make me regret that boast.",
+                      "A wager is a wager. Mind the glass. I mean, the jade.",
+                      got("A149", "Jade Mask") + [setf("G901")], [choices(buy, ("Leave him.", []))], buy)),
         ([flag("G901")], [say("Kasamashi", "Glass! Genuine glass! ...What? It's honest glass.")])])
     ev.npc(80, 18, SC["hagane"], "Fine art by the finest Crane artisans. Not trinkets, like that Yasuki fishmonger "
                                  "over there.")
@@ -24042,23 +24081,27 @@ def _labyrinth_closed(castle, a, b):
     return False
 
 
+def bayushi_guard(done, keep):
+    escort = ("Escort me to the castle.",
+              [say("Bayushi guard", "As you wish. Stay close. Don't count the turns."),
+               setf(done), go(keep, 48, 24)])
+    walk = ("Walk the Labyrinth.", [say("Bayushi guard", "North, then. Mind the corners. They move when you blink.")])
+    leave = ("I'll stay here.", [])
+    return [say("Bayushi guard", "You'll need a mask to walk the garden. The tournament players may challenge you "
+                                 "at every turn. I can escort you straight to the castle if you prefer."),
+            script("W = ::Rokugan.hasGardenMask();"),
+            if_([flag("W")], [choices(walk, escort, leave)],
+                [say("Bayushi guard", "Soshi Kagero can get you started here at reception."),
+                 choices(("I'll look for a mask.", []), escort)])]
+
+
 def labyrinth_yard(castle, col, row, m, ev):
     lab = LABYRINTH.get(castle["name"])
     if not lab:
         return
     if (col, row) == (1, 0):                                # reception: the guard who knows the household way
         done = lab["done"]
-        ev.talk(54, 58, SC["gatekeeper"], [
-            (None, [say("Bayushi guard", "The Labyrinth is Kaiu's gift to our founder. Our guests find it "
-                                         "amusing. Some find the keep."),
-                    say("Bayushi guard", "The masked ones in there will want a game of you. It is only a game."),
-                    choices(("Walk the Labyrinth.", [say("Bayushi guard", "North, then. Mind the corners: "
-                                                                          "they are not where they look.")]),
-                            ("Take the household way to the keep.",
-                             [say("Bayushi guard", "As you wish. Stay close. Don't count the turns."), setf(done),
-                              go(castle["grounds"][1, 2], 48, 24)]))]),
-            ([flag(done)], [say("Bayushi guard", "The household way is open to you now. North garden, then the "
-                                                 "keep approach.")])])
+        ev.talk(54, 58, SC["gatekeeper"], [(None, bayushi_guard(done, castle["grounds"][1, 2]))])
         return
     if (col, row) == (1, 2):                                # the keep approach: reaching it opens the household way
         ev.scene(48, 26, lab["done"], [narrate("The last hedge gives way to the keep stair. Behind you, a "
