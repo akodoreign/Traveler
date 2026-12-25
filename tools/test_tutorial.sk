@@ -1,5 +1,26 @@
 //	Plays Yosai's lesson as a pupil who does what he says (tools/test_tutorial.py). Runs inside the game (bot step evalf).
+import GamepadType;
+import GamepadButtonCode;
+import VirtualKeyCode;
 ::Rokugan.rtauto = false;
+local hint = function( pad, icons, keys, expected){
+	local label = ::Rokugan.lessonButton( BTN_X, pad, icons, keys);
+	if( label != expected) throw "Bad bag hint: " .. label;
+	printf( "[RT] TUT bag hint %S\n", label);
+};
+hint( null, 0, [VK_C, VK_TAB], "C or Tab");
+hint( null, 0, [VK_I], "I");
+hint( GAMEPAD_XINPUT, 0, [], "X");
+hint( GAMEPAD_DS4, 0, [], "Square");
+hint( GAMEPAD_SWITCH, 0, [], "X (top button)");
+hint( GAMEPAD_XINPUT, 2, [], "Square");
+hint( GAMEPAD_DS4, 3, [], "X");
+local pad = { type = GAMEPAD_DS4, buttonmask = 0, axis0 = 0.0, axis1 = 0.0 };
+if( ::Rokugan.lessonDevice( pad, false) != GAMEPAD_DS4 || ::Rokugan.lessonDevice( pad, true) != null)
+	throw "Keyboard did not take over from an idle controller";
+pad.axis0 = 0.8;
+if( ::Rokugan.lessonDevice( pad, false) != GAMEPAD_DS4 || ::Rokugan.lessonDevice( null, false) != null)
+	throw "Controller reconnect or disconnect failed";
 local T = ::Rokugan.lesson, STEPS = ::Rokugan.TUTORIAL, DOES = { hit = "Attack", suki = "Attack", void = "Void", defend = "Defend",
 	support = "Support", won = "Attack" };
 local log( s){ printf( "[RT] TUT %s\n", s); }

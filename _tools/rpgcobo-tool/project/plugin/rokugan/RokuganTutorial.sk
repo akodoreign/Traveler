@@ -12,6 +12,7 @@
 import VirtualKeyCode;
 import ControlID;
 import GamepadButtonCode;
+import GamepadType;
 
 local VILLAGE = "M098", ROAD = "M097", PUPIL = "P107", NEWBLADE = "W110", STRAWMAN = "Straw Samurai";
 local NAME = "Togashi Yosai";
@@ -27,6 +28,71 @@ local T = { on = false, done = false, snap = null, step = -1, begun = false, did
 	wob = 0.0, t = 0.0, fade = 0.0, ending = false, layout = "", playing = false, returning = false, releaseSkip = false };
 ::Rokugan.lesson <- T;
 
+// Field controls use BTN_X for the pack on every controller. Nintendo's
+// X is the upper button. Dance games instead bind lanes by position.
+local devices = { pad = false, family = null, stick = false, mask = 0, keyboard = false };
+local fieldKeys = function( button){
+	local custom = ::clientconf["keyboard"];
+	local a = (custom && custom[button]) || ClientConfig.def_keybtnmap[button];
+	return typeof( a) == SS_ARRAY ? a : [a];
+};
+local keyName = function( k){
+	if( (k >= VK_A && k <= VK_Z) || (k >= 48 && k <= 57)) return char( k);
+	switch( k){
+	case VK_TAB: return "Tab";
+	case VK_ENTER: return "Enter";
+	case VK_SHIFT: return "Shift";
+	case VK_SPACE: return "Space";
+	case VK_ESCAPE: return "Esc";
+	case VK_LEFT: return "Left";
+	case VK_RIGHT: return "Right";
+	case VK_UP: return "Up";
+	case VK_DOWN: return "Down";
+	}
+	return char( 0xec00 + k);
+};
+::Rokugan.lessonButton <- function( button, family, icons, keys){
+	if( family != null){
+		if( icons) family = icons == 2 ? GAMEPAD_DS4 : GAMEPAD_XINPUT;
+		if( family == GAMEPAD_DS4) return button == BTN_X ? "Square" : (button == BTN_A ? "Cross" : "Circle");
+		if( family == GAMEPAD_SWITCH && button == BTN_X) return "X (top button)";
+		return button == BTN_X ? "X" : (button == BTN_A ? "A" : "B");
+	}
+	local label = "";
+	foreach( key in keys){
+		if( button == BTN_A && key == VK_SPACE) continue;	// reserved for jumping in the field
+		label = label .. (label == "" ? "" : " or ") .. keyName( key);
+	}
+	return label;
+};
+::Rokugan.lessonDevice <- function( gp, keys){
+	if( !gp){
+		devices.pad = false; devices.family = null; devices.mask = 0; devices.stick = false;
+	}else{
+		local mask = gp["buttonmask"] || 0;
+		local stick = Math.abs( gp["axis0"] || 0.0) > 0.38 || Math.abs( gp["axis1"] || 0.0) > 0.38;
+		if( gp.type != devices.family || (mask & devices.mask) != mask || (stick && !devices.stick)) devices.pad = true;
+		if( keys && !devices.keyboard) devices.pad = false;
+		devices.family = gp.type; devices.mask = mask; devices.stick = stick;
+	}
+	devices.keyboard = keys;
+	return devices.pad ? devices.family : null;
+};
+local readDevice = function(){
+	local dev = ::gpui ? ::gpui.getGPUIDevice() : null, gp = dev ? dev["gp"] : null;
+	local keys = false;
+	if( gp){
+		foreach( k in [VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT, VK_W, VK_A, VK_S, VK_D, VK_DELETE])
+			if( skIsKeyPressed( k)) keys = true;
+		foreach( b in [BTN_X, BTN_A, BTN_B]) foreach( k in fieldKeys( b)) if( skIsKeyPressed( k)) keys = true;
+	}
+	return ::Rokugan.lessonDevice( gp, keys);
+};
+local button = function( code, family){
+	local icons = (::clientconf["control"] && ::clientconf.control["padicons"]) || 0;
+	return ::Rokugan.lessonButton( code, family, icons, fieldKeys( code));
+};
+
 ///////////////////////////////////////////////////////////////////////////////
 //	Beginning and end
 
@@ -40,6 +106,7 @@ local prepare = function(){
 	T.on = true; T.step = 0; T.begun = false; T.did = {}; T.sp = null; T.gap = 600.0; T.spot0 = null; T.menuopen = false;
 	T.leave = 0.0; T.hits = 0; T.nags = 0; T.nagt = 0.0; T.shown = ""; T.ending = false; T.done = false;
 	T.returning = false; T.playing = false; T.releaseSkip = false;
+	::Rokugan.lessonDevice( null, false);
 };
 local dress = function(){								//	the pupil, a purse, something in the pack, and the hidden blade
 	::Rokugan.pathBegin( PUPIL);
@@ -539,6 +606,10 @@ local tick = function( st, dt){
 	}
 	show( talk ? "" : step.say);
 	local glow = step.glow, tip = step.tip;
+	local family = readDevice();
+	if( step.till == "talked") tip = button( BTN_A, family) .. " to talk";
+	if( step.till == "hired") tip = button( BTN_A, family) .. " to hire the ronin";
+	if( step.till == "closed") tip = button( BTN_B, family) .. " to close the bag";
 	if( glow == "equip" && shownView( "menu_sub")) tip = "Weapon slot, then the new blade";
 	local task = focus();
 	local cue = task in CUES ? CUES[task] : "Listen";
@@ -548,6 +619,17 @@ local tick = function( st, dt){
 	}
 	T.name.setText( NAME .. "   /   " .. cue);
 	glowAt( talk ? null : target( st, glow), tip, dt);
+	// There is no menu row to circle until the player opens the bag.
+	if( !talk && (task == "menu" || (task == "equipped" && !inMenu()) || task == "moved")){
+		local prompt = task == "moved" ? (family == null ? "Move with WASD or the arrow keys" : "Move with the left stick or D-pad")
+			: "Press " .. button( BTN_X, family) .. " to open your bag";
+		local tw = wide( prompt, 17) + 32.0, x = (T.root.bnd.w - tw) * 0.5, y = T.root.bnd.h - 118.0;
+		T.tipbg.setRect( x, y, tw, 34);
+		T.tip.setRect( x + 15, y + 6, tw, 24);
+		T.tip.setText( prompt);
+		T.tipbg.setVisible( true);
+		T.tip.setVisible( true);
+	}
 	local over = !speaking();
 	T.leaveview.setText( !over ? "Skip available after this line" :
 		(T.releaseSkip ? "Release the skip button first" : "Hold Delete or View/Select to skip"));

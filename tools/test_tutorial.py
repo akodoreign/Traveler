@@ -36,7 +36,11 @@ def main():
     if voices:
         ok = ok and "LESSON says: " in log and "LESSON shows: " not in log
     ok = ok and "TUT step 23 won" in log and "TUT picks Attack" in log.split("TUT step 23 won")[-1]
-    ok = ok and not any(s in log for s in ("compile error", " threw ", "Throwed in thread", "no command ", "already done:"))
+    # The normal engine exit from TurnBattleRunner uses wakeupThrow("battleend").
+    errors = re.sub(r'(?m)^Throwed in thread ""TurnBattle Thread"": "battleend"\s*$', '', log)
+    ok = ok and not any(s in errors for s in ("compile error", " threw ", "Throwed in thread", "no command ", "already done:"))
+    if voices:
+        ok = ok and "HEAR CUT" not in log.split("LESSON done")[0]
     print("lesson:", "OK" if ok else "FAILED", steps, "lines")
     raise SystemExit(0 if ok else 1)
 
