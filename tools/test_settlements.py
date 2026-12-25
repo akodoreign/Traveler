@@ -63,43 +63,34 @@ class ScorpionRouteTests(unittest.TestCase):
                                  gm.choices(("Many Faces: become a teahouse servant.", [])))
 
     def test_governor_retry_is_guaranteed_and_disguise_stays_available_until_the_reveal(self):
+        import kudo_staging as kudo
         project = Path(gm.PROJ)
-        maps = json.loads((project / "data" / "map.json").read_text(encoding="utf-8"))
-        pages = maps["M352"]["event"]["#5#"]["page"]
-
-        def page_for(flags):
-            return next(page for page in reversed(pages)
-                        if all(flags.get(req["lvar"], False) == req["rvar"] for req in page.get("reqs") or []))
-
-        old_failed = {"G848": True}
-        retry = page_for(old_failed)
-        self.assertEqual(page_for({}), retry)
-        choice = next(command for command in retry["cmdblock"] if command["cmd"] == "cmd_choices")
-        self.assertEqual(choice["text0"], "Eavesdrop (100%)")
-        self.assertIn(gm.setf("W"), choice["cmdblocks"][0])
-        self.assertNotIn("Rokugan.roll", json.dumps(choice["cmdblocks"][0]))
-        success = next(command for command in choice["cmdblocks"][0] if command["cmd"] == "cmd_if")["cmdblocks"][0]
-        self.assertIn(gm.setf("G858"), success)
-        self.assertIn(gm.setf("G851", 1, "+="), success)
-        self.assertIn('"lvar": "G849", "op": "=", "rvar": true', json.dumps(success))
-        repeat = page_for(old_failed | {"G858": True})
-        self.assertIn("Many Faces: take the kitchen servant's place.", json.dumps(repeat))
-        self.assertNotIn('"lvar": "G851"', json.dumps(repeat))
-        revealed = page_for(old_failed | {"G858": True, "G849": True})
-        self.assertNotIn("cmd_choices", json.dumps(revealed))
-        gvars = json.loads((project / "data" / "gvar.json").read_text(encoding="utf-8"))
-        self.assertEqual(gvars["G858"]["defval"], False)
-        _, events = gm.make("M352")
-        generated = {"M352": {"event": {"#5#": events.ev["#5#"]}}}
-        with patch.dict(gm.MAP_PATH, {"M352": "P105"}):
-            gm.gesture_pass(generated)
-        # map.json then gets the build's later text passes: bust moods (apply_bust_emotions) and dialog fixes
-        import apply_dialog_fixes as fixes
-        text = json.dumps(generated["M352"]["event"]["#5#"]["page"])
-        for old, new in fixes.EAVES:
-            text = text.replace(json.dumps(old)[1:-1], json.dumps(new)[1:-1])
-        text = text.replace("In School, Trickster borrows", "In battle, under School, Trickster borrows")    # (docs/SCRIPT_CHANGES.md)
-        self.assertEqual(fixes._strip_dir(json.loads(text)), fixes._strip_dir(pages))
+        maps = json.loads((project / "data/map.json").read_bytes())
+        gvars = json.loads((project / "data/gvar.json").read_bytes())
+        ev = maps["M352"]["event"]
+        listen = ev["#190#"]["page"][0]
+        self.assertIn(kudo.flag("G1900"), listen["reqs"])
+        self.assertIn(kudo.flag("G858", False), listen["reqs"])
+        self.assertFalse(any(r["lvar"] == "G848" for r in listen["reqs"]))
+        self.assertIn(kudo.setv("G1900"), ev["#5#"]["page"][0]["cmdblock"][1]["cmdblocks"][0])
+        self.assertEqual(listen["cmdblock"][0]["text0"], "Eavesdrop (100%)")
+        branches = listen["cmdblock"][0]["cmdblocks"][0][1]["cmdblocks"]
+        self.assertEqual(branches[1][0]["cmdblocks"][1], [])
+        for accepted in (branches[0], branches[1][0]["cmdblocks"][0][1:]):
+            self.assertIn(gm.setf("W"), accepted)
+            self.assertNotIn("Rokugan.roll", str(accepted))
+            success = next(c for c in accepted if c["cmd"] == "cmd_if")["cmdblocks"][0]
+            self.assertIn(gm.setf("G858"), success)
+            self.assertEqual(success.count(gm.setf("G851", 1, "+=")), 1)
+            self.assertNotIn("G849", str(success))
+        self.assertNotIn("G851", str(ev["#5#"]["page"][1]))
+        self.assertIn("Many Faces: take her place.", str(ev["#7#"]))
+        self.assertNotIn("G858", str(ev["#7#"]))
+        self.assertIn(kudo.flag("G849"), ev["#7#"]["page"][-1]["reqs"])
+        self.assertIn("takeDisguise", str(ev["#2#"]))
+        self.assertNotIn("takeDisguise", str(ev["#7#"]))
+        self.assertIn(kudo.flag("G1901"), ev["#2#"]["page"][0]["reqs"])
+        self.assertIs(gvars["G858"]["defval"], False)
 
     def test_story_road_from_bayushi_leads_to_traitors_grove(self):
         project = Path(gm.PROJ)
@@ -132,7 +123,7 @@ class ScorpionRouteTests(unittest.TestCase):
         beats = json.loads(generated.split("::Rokugan.MK_BEATS <- ", 1)[1].split(";", 1)[0])
         shipped = (project / "plugin" / "rokugan" / "RokuganMarkerData.sk").read_text(encoding="utf-8")
         shipped_beats = json.loads(shipped.split("::Rokugan.MK_BEATS <- ", 1)[1].split(";", 1)[0])
-        for mid, done in (("M352", "G849"), ("M351", "G850"), ("M352", "G852")):
+        for mid, done in (("M352", "G1900"), ("M351", "G850"), ("M352", "G852")):
             with self.subTest(conversation=done):
                 event = next(event for event in maps[mid]["event"].values()
                              if json.dumps(gm.setf(done)) in json.dumps(event))
@@ -142,7 +133,7 @@ class ScorpionRouteTests(unittest.TestCase):
                 self.assertEqual(beat[:3], [mid, event["pos"][0] / 2.0, event["pos"][2] / 2.0])
                 for prerequisite in (["G845", "==", True], ["G876", "==", True], ["G853", "==", False]):
                     self.assertIn(prerequisite, beat[3])
-                if done != "G849":
+                if done != "G1900":
                     self.assertIn(["G849", "==", True], beat[3])
                     self.assertIn(["G851", "<", 2], beat[3])
 

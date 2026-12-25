@@ -1,0 +1,77 @@
+// Story props belong to this stage and this portrait. A change of disguise or
+// loading a game upstairs rebuilds the carry pose from the quest flags.
+::RPGStage.rtSupper <- null;
+::RPGStage.rtStorySet <- null;
+::RPGStage.rtStoryPropsUpdate <- ::RPGStage.updateStageBody;
+
+local motion = function(){
+    return ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+};
+local carry = function(actor, show, slot){
+    if(slot && (!show || slot.actor != actor)){
+        slot.tray.setVisible(false);
+        slot.actor.animemap = slot.normal;
+        local previous = slot.actor.animlayers.layers[0];
+        if(previous) previous.id = "_put_plate";
+        slot.actor.anime2({id="stand"});
+        return null;
+    }
+    if(!show || !actor || !actor["nativeBody"]) return null;
+    if(!slot){
+        local tray = actor.addNativePart("/resource/town/h_tray_fish", null, 0);
+        foreach(m in tray.getMaterials()) m.mtype = 0;
+        slot = {actor=actor, tray=tray, normal=actor.animemap, mot=motion()};
+        // Replace just this figure's walking and resting actions. The player's
+        // normal movement code still chooses the action and controls speed.
+        actor.animemap = clone actor.animemap;
+        foreach(id in ["stand","stand_f","stand_b","walk","run"]){
+            local c = ::Rokugan.TOWN_CLIPS[id == "walk" || id == "run" ? "t_carry" : "t_carry_stand"];
+            actor.animemap[id] <- {st=c[0], en=c[1], loop=true, spd=30.0, replay=false};
+        }
+        local active = actor.animlayers.layers[0];
+        if(active) active.id = "_take_plate";
+        actor.anime2({id="stand"});
+    }
+    local layer = actor.animlayers.layers[0];
+    local posed = layer && ["stand","stand_f","stand_b","walk","run"].contains(layer.id);
+    if(posed) layer.partsmap = slot.mot.partsmap;
+    slot.tray.setVisible(posed && actor.visible);
+    return slot;
+};
+
+::Rokugan.sceneAction <- function(id, key){
+    local ev = ::rpgstage.getEvent(id), a = ev ? ev["rp3d"] : null;
+    if(!a) return;
+    if(key in this.TOWN_CLIPS){
+        local c=this.TOWN_CLIPS[key];
+        a.animemap[key] <- {st=c[0], en=c[1], spd=30.0, loop=false, replay=true};
+        local layer = a.anime2({id=key});
+        if(layer) layer.partsmap=motion().partsmap;
+    }else a.anime2({id=key});
+};
+
+::RPGStage.updateStageBody <- function(dt){
+    this.rtStoryPropsUpdate(dt);
+    if(!rtEnvironmentKit) return;
+    if(mapid == "M940"){
+        if(!rtStorySet){
+            local table = rtEnvironmentKit.add("hoshi_tea_table",5.4,1.08,4.85,0.65,0.0);
+            rtEnvironmentKit.castShade(table);
+            rtStorySet = rtEnvironmentKit.add("scorp2_m_hoshi_tea_bowl",5.62,1.29,4.86,0.92,0.0);
+        }
+        rtStorySet.setVisible(!!::rpgvar["G1926"]);
+    }
+    if(mapid == "M353" && !rtStorySet && ::rpgvar["G1906"]){
+        rtStorySet = rtEnvironmentKit.add("mini_bit_paper",4.93,1.91,9.24,0.8,0.2);
+    }
+    if(mapid == "M352" || mapid == "M373"){
+        if(mapid == "M352" && !rtStorySet){
+            rtStorySet = rtEnvironmentKit.add("snake_den_harbour_stair",13.16,1.07,8.72,0.86,1.571);
+            rtEnvironmentKit.castShade(rtStorySet);
+        }
+        local owns = ::rpgvar["G1901"] && !::rpgvar["G1902"] && !::rpgvar["G849"];
+        local servant = mapid == "M352" ? getEvent(7) : null;
+        local actor = owns ? player3d : (servant ? servant["rp3d"] : null);
+        rtSupper = carry(actor, !::rpgvar["G849"] && !::rpgvar["G1902"], rtSupper);
+    }
+};

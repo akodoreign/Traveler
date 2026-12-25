@@ -22485,7 +22485,7 @@ def marker_pass(mp):
     # Kudo's investigation talks do not announce a new objective, but must be finished before the next scene.
     investigating = [["G845", "==", True], ["G876", "==", True], ["G853", "==", False]]
     for mid, done, extra in (
-            ("M352", "G849", []),
+            ("M352", "G1900" if "G1900" in str(mp.get("M352")) else "G849", []),
             ("M351", "G850", [["G849", "==", True], ["G851", "<", 2]]),
             ("M352", "G852", [["G849", "==", True], ["G851", "<", 2]])):
         if mid not in mp:
@@ -22631,7 +22631,7 @@ def marker_pass(mp):
                     '::Rokugan.MK_GATES["M491>M464"].append([["G1207","==",true]]);\n')
         # (user 2026-12-12: the compass turns purple when the objective is in a building - RokuganCompass.cpInterior)
         # every interior map: the INTERIORS rooms, the embedded ROOM_OFS rooms and the generated service interiors
-        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT) if k in mp)
+        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT) | {"M373"} if k in mp)
         # its own file (plugin.sk loads it after this one), so an older build rewriting this file can't drop it
         with open(os.path.join(PROJ, "plugin", "rokugan", "RokuganCompassData.sk"), "w", encoding="utf-8",
                      newline="\n") as cf:
@@ -23103,6 +23103,10 @@ def register(specs, events):
     journal_pass(mp)
     route_pass()
     resume_pass(mp)
+    # Split only after chapter/journal/restore processing. The route graph must
+    # see the real stair and runner even when just one source map was rebuilt.
+    import stage_quests
+    stage_quests.register(mp, PROJ)
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five

@@ -47,6 +47,14 @@
 };
 
 //	the goal: [map, x, z] or null
+::Rokugan.phoenixGoal <- function( pid, cur, road){
+    if( pid != "P104" || !::rpgvar["G701"] || ::rpgvar["G1731"]) return null;
+    local goal = !::rpgvar["G1920"] ? ["M297", 53.0, 4.0] :
+                 !::rpgvar["G1925"] ? ["M297", 47.0, 11.0] :
+                 !::rpgvar["G1921"] ? ["M297", 45.0, 10.5] : ["M940", 6.0, 5.5];
+    return (goal[0] in road.dist) ? goal : null;
+};
+
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
 	local tid = int( ::rpgvar["G1244"] || 0);
 	if( ::rpgvar["G1801"] && tid >= 11 && tid <= 15){
@@ -87,6 +95,20 @@
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
+	local rendezvous = this.phoenixGoal( pid, cur, road);
+	if( rendezvous) return rendezvous;
+    if( pid == "P105" && ::rpgvar["G845"] && ::rpgvar["G876"] && !::rpgvar["G853"] && ("M352" in road.dist)){
+        if( ::rpgvar["G1902"] && !::rpgvar["G849"]) return ["M373", 3.0, 6.0];
+        if( ::rpgvar["G1901"] && !::rpgvar["G849"])
+            return cur == "M373" ? ["M373", 8.0, 8.5] : ["M352", 13.0, 8.5];
+        if( !::rpgvar["G849"]){
+            if( ::rpgvar["G858"]) return ["M352", 4.5, 10.0];
+            if( ::rpgvar["G1900"]) return ["M352", 6.5, 10.5];
+            return ["M352", 8.0, 8.5];
+        }
+        if( ::rpgvar["G851"] < 2) return !::rpgvar["G850"] ? ["M351", 16.0, 6.0] : ["M352", 10.0, 8.0];
+        return ::rpgvar["G1903"] ? ["M353", 7.5, 8.0] : ["M351", 17.0, 8.0];
+    }
 	if( pid == "P101" && ::rpgvar["G1760"] && !::rpgvar["G392"] && ("M222" in road.dist)){
 		local targets = this.MK_COVE_REPAIR;
 		if( !::rpgvar["G1761"]) return targets[0];
