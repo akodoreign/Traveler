@@ -9,6 +9,15 @@
 local Reg = SK3DRenderer.PassRegistory;
 ::Rokugan.backdropCache <- {};										//	path -> Texture (maps share pictures)
 
+// One clock in real seconds. Maps keep the same wind when crossing a boundary.
+local skyTime = Matrix();
+skyTime[0] = 0.0;
+::RPGStage._rt_sky_update <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+    if( this == ::rpgstage) skyTime[0] += Math.min( dt * 0.001, 0.1);
+    return this._rt_sky_update( dt);
+};
+
 class RTPanoBackgroundPass extends Reg.SkyboxBackgroundPass
 {
 	constructor( tex){
@@ -19,6 +28,7 @@ class RTPanoBackgroundPass extends Reg.SkyboxBackgroundPass
 		m.depthtest = SK_LEQUAL;
 		m.misccol0 = 0x80808000;				//	tint (0x80 = as painted) and night 0..255 (RokuganDayNight.sk)
 		m.tex0 = tex;
+		m.miscmat0 = skyTime;
 	}
 }
 ::RTPanoBackgroundPass <- RTPanoBackgroundPass;
@@ -29,7 +39,9 @@ class RTPanoBackgroundPass extends Reg.SkyboxBackgroundPass
 	local t = Texture();
 	t.load( img, 0);
 	//	a long session doesn't hoard them. (A table has no clear(): that threw, so from the 26th picture on no map had one)
-	if( length( this.backdropCache) > 24) this.backdropCache = {};
+	// Double-size panoramas have four times as many pixels as the old art.
+    // Keep roughly the same GPU memory budget even after many map changes.
+    if( length( this.backdropCache) >= 6) this.backdropCache = {};
 	this.backdropCache[path] <- t;
 	return t;
 };
