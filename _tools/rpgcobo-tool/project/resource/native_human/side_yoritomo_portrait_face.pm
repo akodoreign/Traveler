@@ -1,5 +1,5 @@
 ///  PolygonMesh converted by Blender.
-/// 
+///
 return {
 modeldata = "side_yoritomo_portrait_face.mdl"
 bnd = [3.000000,117.500000,0.000000,22.000000,27.500000,22.000000]
@@ -17,6 +17,19 @@ material = [
 		texture0 = "tex/side_yoritomo_portrait_face_srgb.png"
 		texture1 = "tex/side_yoritomo_portrait_face_n.png"
 		texture2 = "tex/side_yoritomo_portrait_face_s.png"
+	}
+	{
+		name = "c807060_neck"
+		tec = "pbr.basic"
+		mtype = 0
+		basecol = 0xc86538ff
+		rough = 0.740000
+		metal = 0.000000
+		mparam = 0xff000000
+		texmap = 0x00000000
+		texture0 = null
+		texture1 = null
+		texture2 = null
 	}
 ]
 }

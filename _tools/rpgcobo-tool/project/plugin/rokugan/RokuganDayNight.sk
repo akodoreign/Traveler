@@ -334,6 +334,23 @@ local meterRead = function( b, L, dt){
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //	every frame
 
+// Let the map select its normal music. Only trade a paired exploration cue
+// for its outdoor night variation. Scene, combat and performance tracks own
+// their own playback, including when the player returns from a minigame.
+local nightThemes = {
+	MU101 = "MU136", MU106 = "MU136", MU134 = "MU136",
+	MU102 = "MU137", MU107 = "MU137", MU108 = "MU137", MU135 = "MU137"
+};
+::Rokugan.outdoorMusic <- function( st, night){
+	local day = st.map["bgmid"];
+	if( !day || !(day in nightThemes)) return;
+	local alternate = nightThemes[day], current = ::getBGMID();
+	if( current != day && current != alternate) return;
+	local wanted = night ? alternate : day;
+	if( current == wanted || !::conf._resource.bgm[wanted]) return;
+	::fadeBGMID( wanted, 1400);
+};
+
 ::Rokugan.dnFree <- function( st){											//	is the party walking about?
 	return !st["battle"] && !st["mainevent"] && !this["miniNow"] && !!st["map"] && !::rootview.findChild( "menu_main") && !::rootview.findChild( "menu_sub");
 };
@@ -360,6 +377,7 @@ local meterRead = function( b, L, dt){
 	if( free && kind != "fixed" && kind != "at" && mid != "M000"){
 		C.setTotal( C.total() + dt * C.speed / HOURMS);
 		C.check();
+		if( kind == "live" && !has( "-rtnodaynight")) this.outdoorMusic( st, C.isNight());
 	}
 	if( mid == "M212") this.tideTick( st, free);
 	this.dnSign( st, free, dt);
@@ -407,8 +425,7 @@ local meterRead = function( b, L, dt){
 	return r;
 };
 
-//	a line that names an hour, and the innkeeper's two
-local INN_REST = "Then rest well. The bath is hot and the futon is clean.", INN_WAKE = "Good morning! Safe travels - and do come back.";
+// A line of narration can set a story hour. Inns advance on completed stays.
 foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]){
 	cls._rt_dn_showMessage <- cls.showMessage;
 	cls.showMessage <- function( cmd){
@@ -420,15 +437,6 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 				::Rokugan.clock.turnTo( ::Rokugan.DN_SCENES[t]);
 				printf( "[RT] hour: the story says %.1f (%S)\n", ::Rokugan.DN_SCENES[t], ::Rokugan.clock.name());
 			}
-		}
-		if( t == INN_REST){														//	(macro X014: a room for the night)
-			local r = this._rt_dn_showMessage( cmd);
-			::Rokugan.innAsk( this);
-			return r;
-		}
-		if( t == INN_WAKE && ::Rokugan.innUntil != 8.0){
-			cmd = clone cmd;
-			cmd.text = ::Rokugan.innWake();
 		}
 		return this._rt_dn_showMessage( cmd);
 	};
@@ -558,21 +566,14 @@ local LOWS = [6.0, 18.0], HALF = 1.5;
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//	a night, or a nap, at an inn (macro X014): the guest says until when. Price and rest are what they were.
-
-::Rokugan.innUntil <- 8.0;
-::Rokugan.innAsk <- function( runner){
-	this.innUntil = 8.0;
-	local r = runner.showChoices( { cmd = "cmd_choices", backenable = false, pos = { left = 430, right = 430, y = 300 },
-		text0 = "Sleep until morning.", text1 = "Rest until noon.", text2 = "Rest until evening.", text3 = "Rest until nightfall." });
-	this.innUntil = [8.0, 12.0, 17.0, 20.5][Math.clamp( int( r || 0), 0, 3)];
-	this.clock.turnTo( this.innUntil);
-	printf( "[RT] hour: slept until %.1f (%S)\n", this.clock.hour(), this.clock.name());
-};
-::Rokugan.innWake <- function(){
-	local h = this.innUntil;
-	return h < 13.0 ? "It's noon, traveler. Safe travels - and do come back."
-		: (h < 18.0 ? "Good evening! The lamps are just being lit. Safe travels - and do come back." : "Good evening, traveler. The moon is up. Safe travels - and do come back.");
+// A stay always advances the calendar, including a stay before dawn or at 06:00.
+::Rokugan.innMorning <- function(){
+	local c = this.clock;
+	c.setTotal( (c.day() + 1) * 24.0 + 6.0);
+	this.dn.snap = true;
+	c.seen = null;
+	c.check();
+	printf( "[RT] inn wake day %d at %.1f (%S)\n", c.day(), c.hour(), c.name());
 };
 
 printf( "Rokugan day and night loaded: %d maps keep their light, %d their hour, %d lines name one\n", length( ::Rokugan.DN_IN), length( ::Rokugan.DN_FIXED) + length( ::Rokugan.DN_AT), length( ::Rokugan.DN_SCENES));

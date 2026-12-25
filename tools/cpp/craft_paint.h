@@ -6,7 +6,10 @@
 #include "craft.h"
 struct Px { V3 c{.5f, .5f, .5f}; float h = 0, rough = .6f, metal = 0, ao = 1; };
 struct Band { std::string name; int y = 0, h = 0; };
-static const int SHEET = 2048, PAD = 5;
+#ifndef TRAVELER_SHEET_SIZE
+#define TRAVELER_SHEET_SIZE 2048
+#endif
+static const int SHEET = TRAVELER_SHEET_SIZE, PAD = 5 * SHEET / 2048;
 static vector<Band> bandsOf(const char* list) { vector<Band> b; std::stringstream s(list); std::string n; int h, y = 0; while (s >> n >> h) { b.push_back({n, y, h}); y += h; } if (y > SHEET) throw std::runtime_error("the picture is too small: " + std::to_string(y)); return b; }
 static const char* ARMS = "suguha 96 notare 96 gunome 96 choji 96 tanto 96 steel 64 iron 96 ironcarved 96 gold 64 karakusa 112 ray 72 braid 56 cord 48 lacquer 80 makieblack 128 makiered 128 oak 128 bamboo 96 rattan 72 leather 72 bone 72 jade 72 rope 48 paper 64";
 static const char* WEAR = "straw 256 ajiro 192 clothweave 128 brocade 160 linen 96 lacquer 96 gold 64 cord 48 rope 48 fur 64 gesso 128 wood 128 paper 64 fans 256 fansb 256";

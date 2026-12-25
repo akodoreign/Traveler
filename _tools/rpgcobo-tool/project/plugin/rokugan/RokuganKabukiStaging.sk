@@ -8,7 +8,7 @@ local sets = [null, "kabuki_act_komatsu", "kabuki_act_mirror", "kabuki_act_blade
 local roles = { trav_rensei = "guard", side_actor_a = "steward", side_actor_b = "bride", side_actor_c = "komatsu" };
 local state = { stage = null, origin = null, dir = 0.0, principal = null, cast = null, leadShapeY = null, leadVisualBase = null,
 	scenery = null, setNumber = 0, panels = null, change = null, entrance = null, act = 0, deadline = 0.0,
-	frame = 0.0, song = 0.0, clock = 0.0, now = 0.0 };
+	frame = 0.0, song = 0.0, clock = null, feel = null, leadFrame = 0.0 };
 local SCREEN_TIME = 680.0, COVER_TIME = 150.0;
 
 local retire = function( object){
@@ -79,12 +79,13 @@ local showPanels = function( visible){
 	if( state.panels) foreach( panel in state.panels) panel.setVisible( visible);
 };
 
-local poseJointBank = function( actor, layer, frame){
+local poseJointBank = function( actor, layer, frame, feel){
 	local model = actor.nativeBody;
 	if( actor.animlayers.layers[0] != layer) actor.setAnimeLayer( layer);
 	layer.animating = false;
 	layer.frametime = frame;
 	actor.animlayers.integrateBonePoses( model.bones, model.gmat, true);
+	if( feel) feel.weightShift( model);
 	actor.updateTravelerWidth();
 	if( actor.widthPose){
 		// The field width setting should widen the actor around the pelvis while
@@ -116,13 +117,18 @@ local KabukiPoseUpdate = class extends SK3DObject
 
 local poseMember = function( member){
 	plantVisual( member.actor, member.visualBase, member.visualFloor);
-	poseJointBank( member.actor, member.layer, state.frame);
+	local lead = member.actor == state.principal;
+	local frame = lead ? state.leadFrame : state.frame;
+	poseJointBank( member.actor, member.layer, frame, lead ? state.feel : null);
 	if( member.pebble){
 		member.pebble.setVisible( state.song >= 21850.0);
 		member.pebble.animating = true;
 	}
 	if( member.blade) member.blade.animating = true;
-	if( member.wardrobe && ("kabukiWardrobePose" in ::Rokugan)) ::Rokugan.kabukiWardrobePose( member.wardrobe, state.frame);
+	if( member.wardrobe && ("kabukiWardrobePose" in ::Rokugan)){
+		::Rokugan.kabukiWardrobePose( member.wardrobe, frame);
+		if( lead && state.feel && member.wardrobe.layer) state.feel.weightShift( member.wardrobe.streamers);
+	}
 };
 
 local collectCast = function(){
@@ -196,6 +202,7 @@ local disableMember = function( member){
 	showPanels( false);
 	if( state.cast) foreach( member in state.cast) disableMember( member);
 	state.act = 0;
+	state.feel = state.clock = null;
 	state.cast = null;
 };
 
@@ -214,8 +221,8 @@ local switchScore = function( act){
 	if( !first || !state.principal || !state.stage) return false;
 	if( !state.cast) state.cast = collectCast();
 	local count = 0, dressed = 0;
-	state.frame = state.song = state.clock = 0.0;
-	state.now = skGetTime();
+	state.frame = state.leadFrame = state.song = 0.0;
+	state.clock = state.feel = null;
 	foreach( member in state.cast){
 		local actor = member.actor;
 		local path = MOT .. member.role .. "_" .. act .. ".mot";
@@ -316,15 +323,14 @@ local switchScore = function( act){
 	return false;
 };
 
-::Rokugan.kabukiPerform <- function( act, songMs){
+::Rokugan.kabukiPerform <- function( act, songMs, feel = null){
 	if( state.stage != ::rpgstage || !switchScore( act)) return false;
-	local now = skGetTime(), elapsed = Math.max( 0.0, now - state.now);
-	if( elapsed > 90.0) elapsed = Math.clamp( songMs - state.clock, 0.0, 40.0);
-	if( state.clock <= 0.0) state.song = songMs;
-	else state.song += elapsed * Math.clamp( 1.0 + (songMs - state.song - elapsed) * 0.0045, 0.72, 1.28);
-	state.now = now;
-	state.clock = songMs;
+	if( !state.clock || songMs <= 0.0 || state.clock.last <= 0.0) state.clock = ::Rokugan.stageClock( songMs);
+	state.song = ::Rokugan.advanceStageClock( state.clock, songMs);
+	state.feel = feel;
+	local leadMs = feel ? feel.sample( state.song) : state.song;
 	state.frame = Math.clamp( state.song * 0.03, 0.0, state.deadline);
+	state.leadFrame = Math.clamp( leadMs * 0.03, 0.0, state.deadline);
 	return true;
 };
 

@@ -17,6 +17,7 @@ local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
 
 ///////////////////////////////////////////////////////////////////////////////
 //	Natsuko's dance clips (frame ranges in natsuko_dance.mot; tools/blender/natsuko_dance.py prints this table)
+runsk( dirname( callee().getSourceName()) .. "/RokuganDanceFeel.sk");
 local DANCE_BANK = "/resource/native_chara/natsuko_dance.mot";
 ::Rokugan.DANCE_CLIPS <- {
 	dance_idle = [0, 29, true], dance_left = [30, 44, false], dance_right = [45, 59, false],
@@ -146,7 +147,7 @@ local restoreDanceStage = function( exit = null){
 		rp.pos( s.x, s.y, s.z);
 		rp.setDir( dir);
 		rp.matdirty = true;
-		stage.setCamerawork( { dzoom = zoom, dpos = [DANCE_CAM_SHIFT, 0.0, 0.0], fade = 600 });
+		stage.setCamerawork( { dzoom = zoom + 0.9, dpos = [DANCE_CAM_SHIFT, 0.0, 0.0], fade = 600 });
 		::Rokugan.danceAnim( "dance_idle");
 		log( "dance: Hiruma fitted with %S at %.2f %.2f" % [MIKO_ARMOR, s.x, s.z]);
 		return true;
@@ -294,7 +295,7 @@ local GRADES = ["Laughed at", "B", "A", "S"];
 
 class RTDance extends ::RTMini
 {
-	hard = false; practice = false; chart = null; notes = null; next = 0; songMs = -1000.0; started = false;
+	hard = false; feel = null; practice = false; chart = null; notes = null; next = 0; songMs = -1000.0; started = false;
 	waitMs = 0.0; bgm = null; oldBgm = null; speed = 0.4; perfWin = 80.0; goodWin = 150.0; recY = 96.0;
 	laneX = null; LW = 60.0; threads = null; recs = null; flash = null; ljudge = null; lcombo = null; lmeter = null; meter = null;
 	busts = null; lreact = null; combo = 0; best = 0; nPerf = 0; nGood = 0; nMiss = 0; missRun = 0;
@@ -334,32 +335,28 @@ class RTDance extends ::RTMini
 			recs.append( pic( "mark_" .. LANE_NAMES[k], x, recY - 36, LW, LW));
 			flash.append( 0.0);
 		}
-		ljudge = label( x0 - 260, recY - 30, 236, 40, 30, 0xf4e2b0ff, 2);			//	(beside the marks: the arrows never cross it)
-		lcombo = label( x0 - 260, recY + 8, 236, 30, 22, 0xfff4d8ff, 2);
+		feel = RTDanceFeel( this, x0, "Miko" .. (hard ? "   /   Hard" : "   /   Easy"), chart.length);
+		ljudge = label( x0 - 188, recY - 65, 168, 40, 28, 0xf4e2b0ff, 1);			//	(beside the marks: the arrows never cross it)
+		lcombo = label( x0 - 188, recY - 28, 168, 30, 20, 0xfff4d8ff, 1);
 		//	the judges, top left: bust, name, their live reaction; and a grace meter under them
 		foreach( i, j in JUDGES){
 			local x = 24.0 + i * 128.0, y = 16.0;
 			lreact.append( null);
 			cards[i] = { t = 0.0, view = plate( x - 3, y - 3, 118, 136), glow = pic( "glow", x - 40, y - 30, 192, 192, 0xffd98a00) };
-			local key = ("bustKey" in ::Rokugan) ? ::Rokugan.bustKey( j.name) : null;
-			local tex = key ? ::Rokugan.bustTexture( "/resource/bust/" .. key .. "/neutral.png") : null;
-			if( tex){
-				local s = Math.min( 112.0 / tex.width, 130.0 / tex.height);
-				local img = ::SKImageView( Sprite( tex));
-				img.sp.blend = SK_PMAMIX; img.enabled = false;
-				img.setRect( x + (112 - tex.width * s) / 2, y, tex.width * s, tex.height * s);
-				root.addChild( img); views.append( img);
-			}
-			local n = label( x - 3, y + 134, 118, 22, 16, 0xf4e2b0ff, 1);
+			feel.addJudge( this, x, y, ["yakamo", "takakana", "kurako"][i]);
+			rect( x - 5, y + 135, 122, 23, 0x11162bda);
+			local n = label( x - 5, y + 135, 122, 22, 14, 0xf4e2b0ff, 1);
 			n.setText( j.name);
 			local rl = label( x - 3, y + 156, 118, 24, 18, 0xf4f0e6ff, 1);
 			rl.setText( "");
 			lreact[i] = rl;
 		}
+		rect( 22, 221, 378, 26, 0x11162bc8);
 		art( "track", 22, 204, 378, 18);
 		meter = art( "fill", 26, 208, 1, 10);
-		lmeter = label( 24, 222, 374, 24, 16, 0xd9c9a0ff, 0);
+		lmeter = label( 30, 222, 362, 24, 16, 0xffedc9ff, 0);
 		buildPanel();
+		feel.help = ::RPGMain.buttonhelp( null);
 		intro();
 	}
 	function pic( name, x, y, w, h, col = 0xffffffff, into = null){
@@ -502,6 +499,7 @@ class RTDance extends ::RTMini
 		local a = fabs( dt);
 		if( a <= perfWin){ nPerf++; ljudge.setText( "Perfect"); ljudge.setColor( 0xffe08aff); }
 		else{ nGood++; ljudge.setText( "Good"); ljudge.setColor( 0xb8d0a0ff); }
+		feel.showHit( songMs, songMs - n.t, goodWin, fabs( dt) <= perfWin);
 		combo++; missRun = 0;
 		if( combo > best) best = combo;
 		if( firstPerformance && combo == 10) foreach( i, v in JUDGE_LIVE) react( i, v[1]);
@@ -530,6 +528,8 @@ class RTDance extends ::RTMini
 		n.done = true;
 		dropViews( n);
 		nMiss++; combo = 0; missRun++;
+		feel.clearHit();
+		if( scoreActive) feel.falter( n.lane, false);
 		ljudge.setText( "Miss"); ljudge.setColor( 0xd8443cff);
 		if( firstPerformance && missRun == 4) foreach( i, v in JUDGE_LIVE) react( i, v[3]);
 		if( !scoreActive && songMs - lastMiss > 700.0){ ::Rokugan.danceAnim( "dance_stumble", 1.3); lastMove = songMs; }
@@ -550,6 +550,14 @@ class RTDance extends ::RTMini
 			if( d <= goodWin && d < bestD){ bestN = n; bestD = d; }
 		}
 		if( bestN) judge( bestN, bestN.t - songMs);
+		else if( scoreActive){
+			// A stray key during a rest should not disturb the dancer.
+			for( local k = next; k < length( notes); k++){
+				local n = notes[k];
+				if( n.t - songMs > goodWin) break;
+				if( !n.done && fabs( n.t - songMs) <= goodWin){ feel.falter( lane, true); break; }
+			}
+		}
 	}
 	function drawNotes(){
 		for( local k = next; k < length( notes); k++){
@@ -576,7 +584,9 @@ class RTDance extends ::RTMini
 		meter.setRect( 26, 208, Math.max( 1.0, 370.0 * acc), 10);
 		meter.setColor( acc >= 0.9 ? 0xffe08aff : acc >= 0.75 ? 0xb8d0a0ff : acc >= 0.55 ? 0xc9a45cff : 0xd8443cff);
 		lmeter.setText( "Grace %d%%" % [int( acc * 100.0 + 0.5)]);
-		lcombo.setText( combo >= 4 ? "%d in a row" % [combo] : "");
+		feel.liveScores( this, tot);
+		feel.draw( songMs, tot, length( notes));
+		lcombo.setText( combo >= 2 ? "%d chain" % [combo] : "");
 	}
 	function aiStep( dt){
 		local m = aiMode();
@@ -596,7 +606,7 @@ class RTDance extends ::RTMini
 			if( hit.back){ askQuit(); return; }
 			clock( dt);
 			if( !started) return;
-			scoreActive = ("mikoPerform" in ::Rokugan) && ::Rokugan.mikoPerform( hard, songMs);
+			scoreActive = ("mikoPerform" in ::Rokugan) && ::Rokugan.mikoPerform( hard, songMs, feel);
 			aiStep( dt);
 			for( local k = 0; k < 4; k++) if( hit[LANE_NAMES[k]]) press( k);
 			for( local k = next; k < length( notes); k++){
@@ -637,10 +647,8 @@ class RTDance extends ::RTMini
 		mikoQualified = !quit && hard && hits * 5 >= tot * 9;
 		grade = quit ? 0 : acc >= 0.90 ? 3 : acc >= 0.75 ? 2 : acc >= 0.55 ? 1 : 0;
 		if( !hard && grade > 2) grade = 2;								//	(Easy tops out at A)
-		local base = acc * 10.0;
-		scores = [Math.clamp( int( base * 0.6 + 4.0 * best / tot + 0.5), 0, 10),	//	Yakamo: the run, the nerve
-			Math.clamp( int( 10.0 * nPerf / tot + 0.5), 0, 10),						//	Takakana: only the exact ones
-			Math.clamp( int( base + 1.0 + 0.5), 0, 10)];								//	Kurako: generous
+		scores = feel.marks( false, nPerf, nGood, best, tot);
+		feel.verdict( scores);
 		log( "dance: over - perfect %d good %d miss %d, best %d, acc %.2f, grade %S, judges %d %d %d" % [nPerf, nGood,
 			nMiss, best, acc, GRADES[grade], scores[0], scores[1], scores[2]]);
 		try{ if( bgm) bgm.fadeout( 1200); }catch( ex){}
@@ -654,6 +662,7 @@ class RTDance extends ::RTMini
 			shed( 30 + 20 * grade, h[0], h[1], 1.9);
 		}
 		foreach( i, v in JUDGE_SAYS) react( i, "");
+		feel.clearHit();
 		ljudge.setText( firstPerformance && grade < 1 && !quit ? "The court laughs." : "");
 		shot( "end");
 	}
@@ -696,6 +705,9 @@ class RTDance extends ::RTMini
 		}
 	}
 	function close(){
+		if( ::Rokugan.miniNow == this) ::Rokugan.miniNow = null;
+		if( feel) ::RPGMain.buttonhelp( feel.help);
+		if( fakepad){ fakepad = false; ::gpui.gpdevice = null; }
 		restoreDanceStage();
 		foreach( n in notes) dropViews( n);
 		try{ if( bgm) bgm.fadeout( 300); }catch( ex){}

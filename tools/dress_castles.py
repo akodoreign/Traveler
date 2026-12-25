@@ -251,9 +251,11 @@ def nobori(g, x, y, clan, lean):
         g.quad(q[::-1], [(0, v1), (1, v1), (1, v0), (0, v0)][::1], "carpet_" + clan)
 
 
-def yard(clan, approach):
+def yard(clan, approach, kabuki=False):
     g = B.Geometry()
     for z in (5, 19, 25) if approach else (5, 19, 25, 39, 45, 51, 58):
+        if kabuki and z > 39:  # Keep the front pair, clear the stage and its wings.
+            continue
         nobori(g, 20.6, z / 2, clan, -1)
         nobori(g, 27.4, z / 2, clan, 1)
     for x in (8, 18, 28, 36, 60, 68, 78, 88):
@@ -269,7 +271,7 @@ def yard(clan, approach):
             o = [(24 + (q[0] - 24) * k, 16 + (q[1] - 16) * k) for q in ((a, b), (c, d))]
             g.quad([(a, b, Y + .08), (*o[0], Y + .08), (*o[1], Y + .08), (c, d, Y + .08)], [(0, 0), (0, .3), (.4, .3), (.4, 0)], "stone")
             g.quad([(*o[0], Y - .02), (*o[1], Y - .02), (*o[1], Y + .08), (*o[0], Y + .08)], [(0, 0), (.4, 0), (.4, .1), (0, .1)], "stone")
-    B.put("yard_%s%s" % (clan, "_approach" if approach else ""), g)
+    B.put("yard_%s%s" % (clan, "_kabuki" if kabuki else "_approach" if approach else ""), g)
 
 
 def dress_yards(ix, maps):
@@ -279,6 +281,8 @@ def dress_yards(ix, maps):
     for clan, castle in names.items():
         yard(clan, False)
         yard(clan, True)
+        if clan == "crane":
+            yard(clan, False, kabuki=True)
         for mid, m in maps.items():
             if not (isinstance(m, dict) and "M500" <= mid < "M700" and m.get("name", "").startswith(castle + " - ")
                     and (m["size"][0], m["size"][2]) == (148, 80)):
@@ -289,7 +293,8 @@ def dress_yards(ix, maps):
             if clan == "scorpion" and district in ("Training court", "Courtyard garden", "Guest pavilion", "Archive court", "Keep approach", "Shrine court"):
                 row["placements"] = old                                     # (Bayushi's Labyrinth: hedges, no avenue)
                 continue
-            new = [["mini_yard_%s%s" % (clan, "_approach" if district == "Keep approach" else ""), PAD[0], 0.0, PAD[1], 1.0, 0.0]]
+            variant = "_kabuki" if mid == "M555" else "_approach" if district == "Keep approach" else ""
+            new = [["mini_yard_%s%s" % (clan, variant), PAD[0], 0.0, PAD[1], 1.0, 0.0]]
             if len(old) < 60:                                               # the bare ones: trees along the edges
                 rng = np.random.default_rng(int(mid[1:]))
                 for x, z in SPOTS:
