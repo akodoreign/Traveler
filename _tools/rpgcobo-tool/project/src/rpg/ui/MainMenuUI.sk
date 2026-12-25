@@ -102,7 +102,8 @@ local showMainMenuUI( prms){
 				local disable = false;
 				return {
 					_name=_name, lbl=(stat==1)?"":v.lbl, key=v.key, stat=stat, ui=v, disable=stat!=3, order=v["order"]??99,
-					grayout= (stat==2) ? "on" : @() (~grayptr && ~menuptr!=_name) ? "on" : "off"
+					grayout= (stat==2) ? "on" : @() ((~grayptr && ~menuptr!=_name) ||
+						(::Rokugan["lessonMenu"] && !::Rokugan.lessonMenu( v.key))) ? "on" : "off"
 				}
 			}).sort( @( v) v.order),
 			//	メンバーリスト。メニュー項目にはまずキャラ選択をするメニューがあり、それの対応で選択可能なリストになる
@@ -134,13 +135,13 @@ BACK_TO_MENUSEL:
 	//	メニュー選択
 	local menuitem = RPGMain.uiLoop( {
 		"action" : @( e){
-			if( e.item["disable"]){ ::playSound( "SE002"); return; }
+			if( e.item["disable"] || (::Rokugan["lessonMenu"] && !::Rokugan.lessonMenu( e.item.key))){ ::playSound( "SE002"); return; }
 			::playSound( "SE001");
 			return e.item;
 		}
 		"select" : @( e){ if( e.item["ui"]) menuptr << e.item._name; }
-		"back" : @( e){ ::playSound( "SE004"); return "back"; }
-		"option" : @( e){ ::playSound( "SE004"); return "back"; }
+		"back" : @( e){ if( ::Rokugan["lessonMenu"] && !::Rokugan.lessonMenu( "back")) return; ::playSound( "SE004"); return "back"; }
+		"option" : @( e){ if( ::Rokugan["lessonMenu"] && !::Rokugan.lessonMenu( "back")) return; ::playSound( "SE004"); return "back"; }
 	});
 	if( menuitem == "back"){
 		view.actionAndDie( "hide");
@@ -650,6 +651,9 @@ RPGSystem.ui ..
 		local orgeqs = clone p1.equips;
 		local selslot = RPGMain.uiLoop( {
 			"action" : @( e){	//	スロット、最強装備、すべて外すが来る
+				if( ::Rokugan["lesson"] && ::Rokugan.lesson.on && (!e["item"] || e.item["slotidx"] != 0)){
+					::playSound( "SE002"); return;
+				}
 				if( e["name"] == "undress"){
 					undress( p0); undress( p1); swapequips( orgeqs, p0.equips); orgeqs.clear()...p0.equips;
 					::playSound( "SE003");
@@ -726,10 +730,13 @@ RPGSystem.ui ..
 		descfont.fontsize = 16;
 		description.setParam( FONT, descfont );
 		view.action( "equipsel").waitAction();
-		view.focusTo( "cureq");
+		view.focusTo( ::Rokugan["lesson"] && ::Rokugan.lesson.on ? "eqW110" : "cureq");
 		//
 		local ret = RPGMain.uiLoop( {
 			"action" : @( e){	//	装備するアイテム
+				if( ::Rokugan["lesson"] && ::Rokugan.lesson.on && (!e.item["item"] || e.item.item.dataid != "W110")){
+					::playSound( "SE002"); return;
+				}
 				::playSound( e.src.name=="cureq" ? "SE001" : "SE003");
 				if( "item" in e.item){	//	select経由せずに"action"が来る場合あり。。。
 					reseteq( p1, orgeqs);
@@ -765,6 +772,11 @@ RPGSystem.ui ..
 				local rems = p0.setEquip( slotidx, selitem);
 				if( slotidx == 3 && p0.dataid == "P105") ::Rokugan.fitDisguiseHead(p0,::Rokugan.disguise(p0));
 				foreach( eq in rems) swapequip( eq, null);
+				if( ::Rokugan["lesson"] && ::Rokugan.lesson.on && selitem && selitem.dataid == "W110"){
+					::Rokugan.tutorialDid( "equipped");
+					view.actionAndDie( "hide");
+					return true;
+				}
 			}
 		}
 		view.action( "slotsel").waitAction();

@@ -9,26 +9,34 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import playbot  # noqa: E402
+import tutorial_voice  # noqa: E402
 
 
 def main():
+    tutorial_voice.audit()
     voices = "--voices" in sys.argv
     secs = float(sys.argv[sys.argv.index("--secs") + 1]) if "--secs" in sys.argv else 420.0
     playbot.start_pos = lambda mid, bx, bz: "[19.0,3.5,3.5,0.0]"
     fight = "--fight" in sys.argv                                         # only the second half: the road west and the fight
     if fight:
         playbot.start_pos = lambda mid, bx, bz: "[80.0,3.5,14.0,0.0]"
-        lines = ["evalf ../../tools/test_tutorial_fight.sk", "evalf ../../tools/test_tutorial.sk", "untilmap M099 %d" % int(secs * 1000), "wait 7000"]
+        lines = ["evalf ../../tools/test_tutorial_fight.sk", "evalf ../../tools/test_tutorial.sk", "evalf ../../tools/test_lesson_return.sk", "wait 7000"]
     else:
-        lines = ["evalf ../../tools/test_tutorial.sk", "wait 2000", "answer 1", "untilmap M098 60000", "untilmap M099 %d" % int(secs * 1000), "wait 7000"]
+        lines = ["evalf ../../tools/test_tutorial.sk", "wait 2000", "answer 1", "untilmap M098 60000", "evalf ../../tools/test_lesson_return.sk", "wait 7000"]
     playbot.launch("tutorial", "M097" if fight else "M099", 38, 7, lines, vars_="G000", lv="1", secs=secs, quiet=True, choice="1", fast=not voices,
-                   extra=["rthear"] if voices else [])
+                   extra=["hear"] if voices else [], hidden=True)
     log = open(os.path.join(HERE, "..", "_art", "preview", "bot", "tutorial", "log.txt"), errors="replace").read()
     for ln in log.splitlines():
         if re.search(r"LESSON|\bTUT\b|rror|xception|line \d+|SUKI!|weak hit|BOT finished|CHOICE", ln):
             print(ln[ln.find("[RT]"):][:170] if "[RT]" in ln else ln[:170])
     steps = len(re.findall(r"LESSON (?:says|shows): ", log))
-    ok = "LESSON done" in log and re.search(r"after: map (?!M09[78])", log) and "xception" not in re.sub(r"(?m)^(?:serializable class|Failed to load sharedstat).*$", "", log)
+    ok = "LESSON restored the prologue" in log and "LESSON done" in log and re.search(r"after: map (?!M09[78])", log) and "xception" not in re.sub(r"(?m)^(?:serializable class|Failed to load sharedstat).*$", "", log)
+    if not fight:
+        ok = ok and "commits the training blade" in log and "LESSON player: equipped" in log
+    if voices:
+        ok = ok and "LESSON says: " in log and "LESSON shows: " not in log
+    ok = ok and "TUT step 23 won" in log and "TUT picks Attack" in log.split("TUT step 23 won")[-1]
+    ok = ok and not any(s in log for s in ("compile error", " threw ", "Throwed in thread", "no command ", "already done:"))
     print("lesson:", "OK" if ok else "FAILED", steps, "lines")
     raise SystemExit(0 if ok else 1)
 
