@@ -1,5 +1,5 @@
 // Shared stage presentation for the shrine dance and the four kabuki acts.
-// Neither the scoring clock nor the chart is adjusted by this module.
+// Both dances use one continuous timeline for lane movement and hit tests.
 ::Rokugan.stageClock <- function( ms){
 	return { ms = ms, last = ms, now = skGetTime(), speed = 1.0 };
 };
@@ -21,8 +21,133 @@ local ease = function( t){
 	return t*t*(3.0 - 2.0*t);
 };
 
+import GamepadButtonCode;
+import GamepadType;
+
+// Left, bottom, top, right. The native Switch profile maps by printed letter.
+local FACE = [BTN_X, BTN_A, BTN_Y, BTN_B];
+local SWITCH_FACE = [BTN_Y, BTN_B, BTN_X, BTN_A];
+local LANES = ["left", "down", "up", "right"];
+local XBOX = [0x439dffff, 0x68cc56ff, 0xffce38ff, 0xf25148ff];
+local PS = [0xf097ccff, 0x77afffff, 0x60dfbaff, 0xff7777ff];
+
 class RTDanceFeel
 {
+	// tell() can jump hundreds of milliseconds into the next decode buffer for
+	// a single frame. Filter the phase error, never seek the chart to a sample.
+	frameMs = 16.667; drift = 0.0; priorError = 0.0; olderError = 0.0;
+	function clock( view, dt){
+		local t = view.tellMs();
+		if( !view.started){
+			view.waitMs += dt;
+			if( t <= 0.0 && view.waitMs <= 1500.0) return;
+			view.started = true;
+			view.songMs = t > 0.0 && t < 150.0 ? t : 0.0;
+			return;
+		}
+		// Adapt to frame rate without replaying a long frame followed by a
+		// tiny catch-up frame as a lurch. The clock only runs during play.
+		local sampleMs = Math.clamp( dt, frameMs * 0.65, frameMs * 1.5);
+		frameMs += (sampleMs - frameMs) * 0.25;
+		local predicted = view.songMs + frameMs;
+		local error = t > 0.0 ? t - predicted : 0.0;
+		// The music may loop during the last note's exit.
+		if( predicted >= view.chart.length - 500.0 && error < -400.0) error = 0.0;
+		local median = Math.clamp( error, Math.min( priorError, olderError), Math.max( priorError, olderError));
+		olderError = priorError;
+		priorError = error;
+		local target = Math.clamp( median / 280.0, -0.045, 0.045);
+		drift += (target - drift) * frameMs / (75.0 + frameMs);
+		view.songMs = predicted + frameMs * drift;
+	}
+	// Set up the label and trail just once. Moving their transforms keeps
+	// the glyph layout and horizontal centre fixed throughout the approach.
+	function drawNotes( view, palette){
+		for( local k = view.next; k < length( view.notes); k++){
+			local n = view.notes[k];
+			local distance = (n.t - view.songMs) * view.speed;
+			local y = view.recY + distance;
+			if( y > view.H + 72) break;
+			if( n.done) continue;
+			local lane = n.lane;
+			if( !n.views){
+				local trail = ::SKImageView( ::Rokugan.danceArt( "trail"));
+				local head = note( lane, view.game == "kabuki" ? "note_k_" : "note_");
+				n.views = [trail, head];
+				trail.setRect( view.laneX[lane] + 4, y - 7, view.LW - 8, view.LW * 1.7);
+				head.setRect( view.laneX[lane] - 3, y - 33, view.LW + 6, view.LW + 6);
+				foreach( v in n.views){ v.enabled = false; view.root.addChild( v); }
+			}
+			local trail = n.views[0], head = n.views[1];
+			trail.pos.y = y - 7; trail.matdirty = true;
+			head.pos.y = y - 33; head.matdirty = true;
+			// Let a late note leave the rail smoothly below the score strip.
+			local fade = 1.0 - ease( (-distance - 5.0) / (view.goodWin * view.speed - 5.0));
+			local tint = ((colour( lane, palette) >> 1) & 0x7f7f7f00) + 0x7f7f7f00;
+			trail.setColor( tint | int( 185.0 * fade));
+			if( fade < 1.0){
+				local alpha = 0xffffff00 | int( 255.0 * fade);
+				if( view.haspad) head.textbox.colormask = alpha;
+				else head.setColor( alpha);
+			}
+		}
+		while( view.next < length( view.notes) && view.notes[view.next].done) view.next++;
+	}
+	previous = 0; targets = null; device = null; iconMode = 0; buttons = null; colours = null;
+	function controls( view){
+		// Track the menu button that started/resumed play too. Holding it
+		// across the transition must never count as a step.
+		local pressed = view.padmask & ~previous;
+		previous = view.padmask;
+		local pad = view.padType;
+		if( pad != device || view.padIcons != iconMode){
+			refresh( view, pad);
+			if( view.state == "intro") view.refreshHints();
+		}
+		if( view.state != "play" && view.state != "set_change") return;
+		if( view.padmask & (1 << BTN_B)) view.hit.back = false;
+		if( pressed & (1 << BTN_START)) view.hit.back = true;
+		if( view.hit.back){
+			// Don't let a simultaneous step answer the quit dialog.
+			view.hit.fire = false;
+			foreach( key in LANES) view.hit[key] = false;
+			return;
+		}
+		if( pressed) foreach( k, b in buttons) if( pressed & (1 << b)) view.hit[LANES[k]] = true;
+	}
+	function refresh( view, pad){
+		device = pad; iconMode = view.padIcons;
+		buttons = pad == GAMEPAD_SWITCH ? SWITCH_FACE : FACE;
+		colours = null;
+		if( view.haspad){
+			// Use the same family as Options > Button Icons, including Steam Input.
+			local family = pad;
+			if( iconMode) family = iconMode == 2 ? GAMEPAD_DS4 : GAMEPAD_XINPUT;
+			if( family != GAMEPAD_SWITCH) colours = family == GAMEPAD_DS4 ? PS : XBOX;
+		}
+		foreach( k, v in targets){
+			view.recs[k].setVisible( !view.haspad);
+			v.setVisible( view.haspad);
+			if( view.haspad) v.setText( ::buttonicon( buttons[k], true));
+		}
+		// Recreate only live sprites. The chart and scoring clock stay intact.
+		foreach( n in view.notes) if( n.views) view.dropViews( n);
+	}
+	function colour( k, palette){ return (colours || palette)[k]; }
+	function note( k, prefix){
+		if( device == null) return ::SKImageView( ::Rokugan.danceArt( prefix .. LANES[k]));
+		local v = SKLabelView( "", FontAttribute( Fonts.get( "ui"), 48, 0xffffffff, SK_FONT_BOLD));
+		v.textbox.align = 1;
+		v.setText( ::buttonicon( buttons[k]));
+		return v;
+	}
+	function instructions( view){
+		if( !view.haspad) return "Press the arrow keys or WASD as notes reach the top.";
+		local icons = "";
+		foreach( b in buttons) icons = icons .. ::buttonicon( b) .. " ";
+		return "Press " .. icons .. "as notes reach the top.";
+	}
+	function stopKey( view){ return view.haspad ? ::buttonicon( BTN_START) : view.ctl( "stop"); }
 	judges = null; judged = 0; priorMiss = 0; priorPerfect = 0;
 	function addJudge( view, x0, y0, key){
 		if( !judges) judges = [];
@@ -101,6 +226,10 @@ class RTDanceFeel
 	constructor( view, lane, title, duration){
 		// Keep the centre of the stage transparent. The narrow score strip
 		// lives above the four receptors, with the timing guide to their left.
+		previous = view.padmask;
+		targets = [];
+		foreach( x0 in view.laneX) targets.append( view.label( x0 - 3, view.recY - 33, 66, 66, 44, 0xffffffff, 1));
+		refresh( view, view.padType);
 		laneStart = lane + 4;
 		lengthMs = Math.max( 1.0, duration);
 		view.plate( lane - 5, 10, 274, 42);

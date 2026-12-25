@@ -77,7 +77,10 @@ def cheer_sit(t):
 
 
 M.CLIPS = M.CLIPS + (("pound_up", 40, True, pound_up), ("pound_hit", 16, False, pound_hit), ("pound_tug", 30, False, pound_tug), ("chop", 10, False, chop),
-                     ("stir_loop", 24, True, stir_loop), ("fan_loop", 14, True, fan_loop), ("pour_hold", 30, True, pour_hold), ("panic", 36, False, panic), ("cheer_sit", 45, False, cheer_sit))
+                     ("stir_loop", 24, True, stir_loop), ("fan_loop", 14, True, fan_loop), ("pour_hold", 30, True, pour_hold), ("panic", 36, False, panic), ("cheer_sit", 45, False, cheer_sit),
+                     # Append only. The existing minigames share the preceding frame ranges.
+                     ("ride_approach", 14, True, lambda t: M.ride_track(t, -60.)),
+                     ("ride_past", 14, True, lambda t: M.ride_track(t, 22.)))
 
 if __name__ == "__main__":
     out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()

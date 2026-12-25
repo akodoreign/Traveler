@@ -53,11 +53,10 @@ local miniArt = function( name){
 ::Rokugan.miniSpriteWhite <- miniSprite;						//	(RokuganDance.sk draws its arrows with it)
 local KEYMAP = { left = [VK_LEFT, VK_A], right = [VK_RIGHT, VK_D], up = [VK_UP, VK_W], down = [VK_DOWN, VK_S],
 	fire = [VK_Z, VK_SPACE, VK_ENTER], back = [VK_X, VK_ESCAPE] };
-//	Pads (user 2026-11-22: "xbox/ps5/steamdeck control options ... including the mini games"): the engine maps Xbox
-//	(XInput, also the Steam Deck through Steam Input) and PS4 / PS5 pads (conf/gamepad.json) onto one layout, so A is
-//	the bottom face button (Cross on PlayStation) and B the right one (Circle). D-pad or left stick move; LB / RB
-//	(L1 / R1) and the triggers also count as left / right - the race gallops on the shoulders.
-local PADMAP = { left = [BTN_LEFT, BTN_LB], right = [BTN_RIGHT, BTN_RB], up = [BTN_UP], down = [BTN_DOWN],
+// XInput (including Steam Input), PlayStation and native Switch use the engine's
+// logical A for action and B for back. Switch maps by printed letter. Dance uses
+// all four face positions during play. Support digital and analogue triggers.
+local PADMAP = { left = [BTN_LEFT, BTN_LB, BTN_ZL], right = [BTN_RIGHT, BTN_RB, BTN_ZR], up = [BTN_UP], down = [BTN_DOWN],
 	fire = [BTN_A], back = [BTN_B] };
 local STICK_ON = 0.55, STICK_OFF = 0.35, TRIG_ON = 0.5;		//	(a hysteresis band so a resting stick never chatters)
 local BOTMAP = { left = ["left"], right = ["right"], up = ["up"], down = ["down"], fire = ["z", "space", "enter"],
@@ -102,7 +101,7 @@ class RTMini extends SKImageView
 		if( i >= 0 && i + 1 < length( ::arguments)) aiq = ::arguments[i+1].split( ",").filter( @( v) v != "");
 		i = ::arguments.indexOf( "-rtminishot");
 		if( i >= 0 && i + 1 < length( ::arguments)) shotname = ::arguments[i+1];
-		i = ::arguments.indexOf( "-rtfakepad");			//	test only: a pad of type N (1 Xbox, 2 PlayStation) for
+		i = ::arguments.indexOf( "-rtfakepad");			//	test only: a pad of type N (1 Xbox / Steam Input, 2 PlayStation, 3 Switch) for
 		if( i >= 0 && i + 1 < length( ::arguments) && !::gpui.gpdevice){	//	the glyph prompts; gone again on close
 			fakepad = true;
 			::gpui.gpdevice = { gp = { type = int( ::arguments[i+1]), buttonmask = 0, axis0 = 0.0, axis1 = 0.0, axis2 = 0.0,
@@ -174,11 +173,16 @@ class RTMini extends SKImageView
 	//	key caps: [[what, "text"], ...]; what = fire / back / move / lr, or a literal cap
 	function keys( defs, cx, y){
 		keydefs = defs; keycx = cx; keyy = y;
-		if( keyrow) foreach( v in keyrow) v.removeFromParent();
+		if( keyrow){
+			foreach( v in keyrow) v.removeFromParent();
+			views = views.filter( @( v) keyrow.indexOf( v) < 0);
+		}
 		keyrow = [];
 		local at = 0.0, list = [], gp = haspad;
 		foreach( d in defs){
-			local k = gp || !(d[0] in KEYCAPS) ? ctl( d[0]) : KEYCAPS[d[0]], kw = (!gp && k.len() <= 2) ? 46.0 : (gp ? 60.0 : Math.max( 86.0, 26.0 + k.len() * 10.5));
+			local k = gp || !(d[0] in KEYCAPS) ? ctl( d[0]) : KEYCAPS[d[0]];
+			local kw = k.len() <= 2 ? 46.0 : Math.max( 86.0, 26.0 + k.len() * 10.5);
+			if( gp) kw = d[0] == "move" ? 120.0 : d[0] == "lr" ? 166.0 : 48.0;
 			local tw = 14.0 + d[1].len() * 10.2;
 			list.append( [at, k, kw, d[1], tw]);
 			at += kw + tw + 24.0;
@@ -200,6 +204,7 @@ class RTMini extends SKImageView
 		root.addChild( v); views.append( v);
 		return v;
 	}
+	padType = null; padIcons = 0; panelHints = null;
 	padmask = 0; mousebtn = false; stick = null; ax = 0.0; ay = 0.0; haspad = false;
 	function isDown( k){
 		foreach( vk in KEYMAP[k]) if( skIsKeyPressed( vk)) return true;
@@ -212,12 +217,13 @@ class RTMini extends SKImageView
 	function readDevices(){
 		padmask = 0; mousebtn = false; ax = 0.0; ay = 0.0;
 		if( !stick) stick = { left = false, right = false, up = false, down = false };
-		local had = haspad;
-		haspad = false;
+		local oldType = padType, oldIcons = padIcons;
+		haspad = false; padType = null; padIcons = 0;
 		try{
 			local dev = ::gpui ? ::gpui.getGPUIDevice() : null, gp = dev ? dev["gp"] : null;
 			if( gp){
-				haspad = true;
+				haspad = true; padType = gp.type;
+				try{ padIcons = ::clientconf.control["padicons"] || 0; }catch( ex){}
 				if( gp["buttonmask"]) padmask = gp["buttonmask"];
 				//	left stick (axis0 right +, axis1 up +); the right stick aims too, for the Yumi
 				local lx = gp["axis0"] || 0.0, ly = gp["axis1"] || 0.0, rx = gp["axis2"] || 0.0, ry = gp["axis3"] || 0.0;
@@ -232,15 +238,22 @@ class RTMini extends SKImageView
 			}
 		}catch( ex){}
 		try{ mousebtn = !!(::rootview.mouses[0].modifiers & BUTTON1_MASK); }catch( ex){}
-		if( had != haspad) try{ if( keydefs) keys( keydefs, keycx, keyy); refreshHints(); }catch( ex){ printexception( ex); }	//	(a pad plugged in / pulled)
+		// A direct switch between two pads never passes through keyboard mode.
+		if( oldType != padType || oldIcons != padIcons){
+			if( keydefs) keys( keydefs, keycx, keyy);
+			if( pon && panelHints) foreach( i, getLine in panelHints) plines[i].setText( getLine( this));
+			if( "fire" in prev) refreshHints();
+		}
 	}
 	//	The control prompt for a pad (the engine's glyphs: Xbox, PlayStation or the Deck, Options > Button Icons) or
 	//	for the keyboard. fire / back / move / lr / stop.
 	function ctl( what){
-		local gp = false;
-		try{ gp = !!::gpui.getGPUIDevice()["gp"]; }catch( ex){}
 		local ic = @( b) ::buttonicon( b);
-		if( gp) switch( what){
+		if( haspad) switch( what){
+			case "left": return ic( BTN_LEFT);
+			case "right": return ic( BTN_RIGHT);
+			case "up": return ic( BTN_UP);
+			case "down": return ic( BTN_DOWN);
 			case "fire": return ic( BTN_A);
 			case "back": return ic( BTN_B);
 			case "move": return ic( -1) .. " / stick";
@@ -305,6 +318,7 @@ class RTMini extends SKImageView
 		showPanel( false);
 	}
 	function showPanel( on, title = "", lines = [], opts = [], sel = 0){
+		panelHints = null;
 		pon = on; psel = sel; pn = length( opts);
 		foreach( v in pall) v.setVisible( on);
 		foreach( i, v in pbtn) v.setVisible( on && i < pn);
@@ -313,7 +327,16 @@ class RTMini extends SKImageView
 		if( !on) return;
 		ptitle.setText( title);
 		pstep = length( lines) > 5 ? 23 : length( lines) > 4 ? 27 : 32;
-		foreach( i, v in plines) v.setText( i < length( lines) ? lines[i] : "");
+		// Only rows with controls need repainting when a pad changes.
+		foreach( i, v in plines){
+			local row = i < length( lines) ? lines[i] : "";
+			if( typeof( row) == SS_CLOSURE){
+				if( !panelHints) panelHints = {};
+				panelHints[i] <- row;
+				row = row( this);
+			}
+			v.setText( row);
+		}
 		popts[1].setVisible( pn > 1); popts[2].setVisible( pn > 2);
 		popt = opts;
 		drawOpts();
@@ -745,7 +768,7 @@ class RTRace extends RTMini
 		state = "intro";
 		showPanel( true, "Three Laps of the Yard", [
 			"Kitsu Takeo's saddle rides on this. Beat the Matsu rider.",
-			"Tap " .. ctl( "lr") .. " in turn to gallop: left, right, left...",
+			@( ui) "Tap " .. ui.ctl( "lr") .. " in turn to gallop: left, right, left...",
 			"(Or right, left. Any order, as long as it changes.)",
 			"Hitting the same side twice makes the horse stumble."], ["Mount up"]);
 		shot( "intro");
@@ -981,7 +1004,7 @@ class RTMemory extends RTMini
 		showPanel( true, "Faces of the Court", [
 			"\"Sixty-four cards, thirty-two faces, two of each. Help me pair them up.\"",
 			"\"I'll show you every face first. Then they go face down.\"",
-			(haspad ? ctl( "move") : "Arrows") .. " move. " .. (haspad ? ctl( "fire") : "Z / Space / Enter") .. " turns a card over. " .. ctl( "back") .. " puts the cards away.",
+			@( ui) (ui.haspad ? ui.ctl( "move") : "Arrows") .. " move. " .. (ui.haspad ? ui.ctl( "fire") : "Z / Space / Enter") .. " turns a card over. " .. ui.ctl( "back") .. " puts the cards away.",
 			"Find all " .. MEM_PAIRS .. " pairs before " .. MEM_MISSES .. " wrong guesses."], ["Deal the cards"]);
 		shot( "intro");
 	}

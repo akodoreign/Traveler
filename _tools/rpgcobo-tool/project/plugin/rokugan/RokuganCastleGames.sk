@@ -58,7 +58,7 @@ class RTInk extends ::RTMini
 		state = "intro";
 		showPanel( true, "The Ise Zumi's Ink", [
 			"\"Every tattoo is a lesson the skin keeps. Watch my brush.\"",
-			"The tattooist draws the strokes; repeat them in order. (" .. ctl( "move") .. ")",
+			@( ui) "The tattooist draws the strokes; repeat them in order. (" .. ui.ctl( "move") .. ")",
 			"Six designs, each one longer. Three slips and the ink dries.", ""], ["Take up the brush"]);
 		shot( "intro");
 	}
@@ -281,7 +281,7 @@ class RTRings extends ::RTMini
 		state = "intro";
 		showPanel( true, "The Five Rings", [
 			"\"The elements lean on each other. Touch one, and its neighbours move.\"",
-			"Choose a ring (" .. ctl( "move") .. ") and touch it (" .. ctl( "fire") .. "): it and the two beside it turn.",
+			@( ui) "Choose a ring (" .. ui.ctl( "move") .. ") and touch it (" .. ui.ctl( "fire") .. "): it and the two beside it turn.",
 			"Bring all five into balance within the moves allowed. Three trials.", ""], ["Begin"]);
 		shot( "intro");
 	}
@@ -396,7 +396,7 @@ class RTYabusame extends ::RTMini
 		state = "intro";
 		showPanel( true, "Yabusame", [
 			"\"The Unicorn rode across the world. Show me you can ride past a target.\"",
-			"The horse gallops on its own. Loose (" .. ctl( "fire") .. ") as each target passes the bow.",
+			@( ui) "The horse gallops on its own. Loose (" .. ui.ctl( "fire") .. ") as each target passes the bow.",
 			"Three runs, three targets each. Centre 2, the board 1. Twelve to win.", ""], ["Mount up"]);
 		shot( "intro");
 	}
@@ -656,7 +656,7 @@ class RTGo extends ::RTMini
 		state = "intro";
 		showPanel( true, "Go with Nishi", [
 			"\"Sit. Black, as always? Nine lines. A short game, but a whole one.\"",
-			"Place a stone (" .. ctl( "move") .. ", " .. ctl( "fire") .. "). " .. ctl( "back") .. ": pass.",
+			@( ui) "Place a stone (" .. ui.ctl( "move") .. ", " .. ui.ctl( "fire") .. "). " .. ui.ctl( "back") .. ": pass.",
 			"Surround territory; take stones with no liberties. Two passes end it.",
 			"Area scoring: stones + surrounded points. White gets 6.5 komi."], ["Take Black"]);
 		shot( "intro");

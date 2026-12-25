@@ -122,7 +122,7 @@ class RTMemory3D extends ::RTTable3D
 		showPanel( true, "Faces of the Court", [
 			"\"Sixty-four cards, thirty-two faces, two of each. Help me pair them up.\"",
 			"\"I'll show you every face first. Then they go face down.\"",
-			ctl( "move") .. ": move.   " .. ctl( "fire") .. ": turn a card.   " .. ctl( "back") .. ": stop.",
+			@( ui) ui.ctl( "move") .. ": move.   " .. ui.ctl( "fire") .. ": turn a card.   " .. ui.ctl( "back") .. ": stop.",
 			"Find all " .. MPAIRS .. " pairs before " .. MMISS .. " wrong guesses.",
 			"Hard: a shorter look, and only 26 wrong guesses."], ["Deal the cards", "Hard"]);
 		shot( "intro");
@@ -556,7 +556,7 @@ class RTRings3D extends ::RTTable3D
 		state = "intro";
 		showPanel( true, "The Five Rings", [
 			"\"The elements lean on each other. Touch one, and its neighbours move.\"",
-			ctl( "lr") .. ": choose a ring.   " .. ctl( "fire") .. ": touch it.",
+			@( ui) ui.ctl( "lr") .. ": choose a ring.   " .. ui.ctl( "fire") .. ": touch it.",
 			"It turns, and so do the two beside it.",
 			"Stand all five up within the moves allowed. Three trials.",
 			"Hard: more turned over, and hardly a move to spare."], ["Begin", "Hard"]);
