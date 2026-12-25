@@ -169,6 +169,20 @@ fs pbr
 			mediump vec3 nv = (v_tan.xyz*texn.x - cross( n, v_tan.xyz)*v_tan.w*texn.y);
 			n = (n*(1.0/(1.0+length( nv)))) + nv;
 		}
+		$(COLORTEX2) {
+			$(UV5) {} : {									//	no tangents in the model (most of the scenery): they follow from the picture's lie on the screen
+				highp vec2 rq = TEXUV2( v_uv), ra = dFdx( rq), rb = dFdy( rq);
+				highp vec3 rp = dFdx( v_wvp), rr = dFdy( v_wvp);
+				highp float rd = ra.x*rb.y - rb.x*ra.y, rs = rd < 0.0 ? -1.0 : 1.0;
+				highp vec3 rt = (rp*rb.y - rr*ra.y)*rs, ru = (rr*ra.x - rp*rb.x)*rs;
+				highp float rl = max( dot( rt, rt), dot( ru, ru));
+				if( rl > 0.0){
+					lowp vec3 rtexn = (texture( coltex2 , rq).xyz*2.0)-1.0;
+					mediump vec3 rnv = rt*inversesqrt( max( dot( rt, rt), rl*0.0001))*rtexn.x - ru*inversesqrt( max( dot( ru, ru), rl*0.0001))*rtexn.y;
+					n = (n*(1.0/(1.0+length( rnv)))) + rnv;
+				}
+			}
+		}
 		G g;
 		g.col = pix * vec4( m[0].xyz, 1.0);
 		#ifdef RT_FRINGE

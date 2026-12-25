@@ -31,7 +31,10 @@ LOST = {"dragon_inn_cream": ("plaster", (226, 208, 168)), "dragon_inn_heartwood"
 
 
 MASTER = {"rs1_detail_paving": "sett", "rs1_detail_rock": "rock", "rs1_detail_earth": "earth", "rs1_detail_meadow": "grass", "rs1_detail_snow": "snow"}
-SURE = {"cloak_slate_ledge": "rock", "early_arena_fern_floor": "moss", "tower_screen": "paper", "pei_stone": "sett", "zumiki_polished_ice_floor": "snow", "hoshi_harbor_v2_glazed_blue": "lacquer", "gusai_worn_arch": "sett"}
+#  pictures that say or show something (shop signs, clan rugs, a sail's crest, the go board, a mask's face, Shiro Hiruma's own drawn stones): the drawing stays, it only gets its relief
+DESIGN = r"^hiruma2_|^mini_(rug|carpet)_|^mini_(board|m_cedar)$|^(fish|egg|tea|wall_watch|wall_garrison|bayushi_\w+|floating_flowers_wanted)_board$|notice|_first_sail|torii_snow|phx_path|crabeast_m180_ground|sluice_flow|andon_paper"
+HOUSES = r"^bdr_(roof_|ridge_|gold)"                                           # painted by tools/house_forge.py, with a relief of their own
+SURE = {"door_stoop": "sett", "snake_den_damp_floor": "rock", "harbour_tunnel_floor_vivid": "earth", "harbour_tunnel_floor": "earth", "beiden_woodland_green": "grass", "cloak_slate_ledge": "rock", "early_arena_fern_floor": "moss", "tower_screen": "paper", "pei_stone": "sett", "zumiki_polished_ice_floor": "snow", "hoshi_harbor_v2_glazed_blue": "lacquer", "gusai_worn_arch": "sett"}
 LAID = (("roof", "roof|kawara|indigo_tile"), ("wood", "hull|wood|cedar"), ("floor", "deck|floor|plank"), ("cloth", "indigo|cloth|navy|fiber|rope|sail"), ("rock", "volcanic|basalt"),
         ("sett", "paver|_pav"), ("earth", "path|trail|earth"), ("gold", "gold|gilt|brass"), ("plaster", "ochre|plaster"), ("lacquer", "lacquer|vermil|paint|accent|red$|scarlet"))
 LEAVES = r"(leaf|leaves|foliage|_tree|canopy|bush|_pine|bamboo$|reed|maple|cherry|willow$|willow_red|sakura|blossom|flower_planter|fern|hedge)(?!.*(service|shelter|log|cart|floor))"   # matt: relief made them glitter
@@ -54,6 +57,8 @@ def plan():
     out = {}
     for t, v in surface_kinds.kinds().items():
         name = t.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        if re.search(HOUSES, name):
+            continue
         if name in LOST:
             out[t] = (LOST[name][0], zlib.crc32(name.encode()) % VARIANTS, 0)
             continue
@@ -70,6 +75,9 @@ def plan():
         if v["look"] in ("tile", "laid") and kind in ("", "still") and not re.search(KEEP, name):
             kind = next((k for k, words in WORDS if re.search(words, re.sub("_(story|daylight|coastal|palette|dried|lit|relief|vivid|alt).*$", "", name))), kind)
         shoji = re.search("^castle_.*_paper|shoji", name)
+        if re.search(DESIGN, name):
+            out[t] = ("relief", int(bool(re.search("^hiruma2_|_carpet_", name))))
+            continue
         if v["look"] == "atlas" or shoji or not kind or kind == "still" or re.search(WHOLE_MAP, name) or v["m"] > 9:
             out[t] = ("relief", int((v["look"] == "tile" or bool(shoji)) and not re.search(WHOLE_MAP, name) and v["m"] < 9))
             continue
@@ -129,7 +137,7 @@ def pictures():
             save.append((f"{TMP}/{name}.png", OUT / t, (90, 0)))
     building = {t.rsplit("/", 1)[-1] for t, p in plan().items() if p[0] != "relief"}
     for old in (WORK / "surf_in").glob("*.png"):                            # judged differently than last time: the first picture back
-        if old.name not in building and (OUT / "tex" / old.name).exists():
+        if old.name not in building and not re.search(HOUSES, old.name) and (OUT / "tex" / old.name).exists():
             (OUT / "tex" / old.name).write_bytes(old.read_bytes())
     for (kind, variant, turn), olds in built.items():
         code = f"sf_{kind}{variant}{'t' * turn}"

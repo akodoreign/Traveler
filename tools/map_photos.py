@@ -40,7 +40,7 @@ def places():
             for v in o:
                 walk(v)
     walk(data)
-    data = {k: m for k, m in data.items() if m.get("size")}
+    data = {k: m for k, m in data.items() if m.get("size") and k != "M000"}   # (M000: the title, no place)
     for mid, m in data.items():                                              # (events stand on half-metre blocks)
         at = [(e["pos"][0] / 2, e["pos"][2] / 2) for e in (m.get("event") or {}).values() if e.get("pos")]
         if at:
