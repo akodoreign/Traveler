@@ -21,6 +21,10 @@ os.makedirs(tmp, exist_ok=True)
 sk = ""
 if "--belt" in sys.argv:
     sk += '::Rokugan.mawashiGive( "%s"); ::Rokugan.mawashiPick( "%s");\n' % ((arg("--belt", ""),) * 2)
+if not crown and not many:
+    belt = arg("--belt", "A211")
+    assert belt in {b["id"] for b in mq.BELTS}
+    sk += '::Rokugan.mawashiHer().setEquip( 3, RPGObject.create( "%s"));\n' % belt
 if crown:
     sk += ('local st = ::Rokugan.mawashiState(); st.hard.sumai_bard <- true; st.hard.sumai_matsu <- true;\nnewthread().start( @(){ sleep( 1000); local r = ::Rokugan.miniGame( "sumai_wall_hard");'
            ' printf( "[RT] mawashi test: %d, belts %d\\n", r, length( ::Rokugan.mawashiOwned())); ::rpgvar["G1231"] = r; });\n')

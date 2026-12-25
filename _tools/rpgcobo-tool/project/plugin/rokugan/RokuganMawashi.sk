@@ -4,7 +4,7 @@
 //	later if trained lets have the given outfit for winning hard have a bunch of wrestling bare hand moves she can use in
 //	combat"; "would be great if she jumped across the screen with it on and suplexed a 3d monster" / "void crit").
 //	Words and numbers: tools/mawashi_quest.py -> resource/sumai/mawashi.json. Models: tools/build_mawashi.py.
-//	- A211 (practice) is lent to her once the first contests are over; six rivals of Shiro Akodo spot her in the courts, run
+//	- The Ikoma steward gives A211. Six rivals spot Shizue when she wears any mawashi in the courts of Shiro Akodo, run
 //	  up and wrestle for A212-A217 (events with "mawashi": index); all three of the Grand Sumai on Hard give A218.
 //	- In the ring she wears one of them (its finisher, its small gift: RokuganSumai.sk).
 //	- A218 worn with bare hands: every move she has won is a School technique, her fists grow like a monk's, and her Void
@@ -29,6 +29,14 @@ local beltOf = function( id){ foreach( b in ::Rokugan.mawashiData().belts) if( b
 	local me = ::rpgstage ? ::rpgstage["player3d"] : null, p = me ? me.rpgobj : null;
 	return !!(p && p["dataid"] == WHO);
 };
+// A belt in her bag or a previous ring selection is not a castle challenge.
+::Rokugan.mawashiWorn <- function(){
+	local p = this.mawashiHer(), body = p && p.equips ? p.equips[3] : null;
+	return body ? beltOf( body.dataid) : null;
+};
+::Rokugan.mawashiReady <- function(){
+	return this.mawashiPlaying() && !!this.mawashiWorn();
+};
 local hasBelt = function( id){
 	local p = ::Rokugan.mawashiHer();
 	if( p) foreach( e in p.equips) if( e && e.dataid == id) return true;
@@ -41,13 +49,13 @@ local hasBelt = function( id){
 	return true;
 };
 ::Rokugan.mawashiOwned <- function(){ return this.mawashiData().belts.filter( @( b) hasBelt( b.id)); };
-//	what she wears into the ring: the one picked last, else the one she has on, else the best; the practice belt is lent
-::Rokugan.mawashiBest <- function(){
-	this.mawashiGive( "A211");
-	local st = this.mawashiState(), own = this.mawashiOwned(), p = this.mawashiHer();
+// Story contests may borrow the practice model without receiving an inventory item.
+::Rokugan.mawashiBest <- function( castle = false){
+	local st = this.mawashiState(), own = this.mawashiOwned(), worn = this.mawashiWorn();
+	if( castle && worn) return worn;
 	if( st.pick) foreach( b in own) if( b.id == st.pick) return b;
-	if( p && p.equips[3]) foreach( b in own) if( b.id == p.equips[3].dataid) return b;
-	return own[length( own) - 1];
+	if( worn) return worn;
+	return length( own) ? own[length( own) - 1] : beltOf( "A211");
 };
 ::Rokugan.mawashiPick <- function( id){ this.mawashiState().pick = id; };
 
@@ -111,7 +119,7 @@ local runTo = function( actor, p, ms, spd){						//	(an event's model, in the ev
 ::Rokugan.mawashiRival <- function( runner, idx, seen){
 	local r = this.mawashiData().rivals[idx], st = this.mawashiState(), actor = runner.rp3d, me = ::rpgstage.player3d;
 	if( seen) ::rpgvar["G2583"] = 0;
-	if( !this.mawashiPlaying()) return;
+	if( !this.mawashiReady()) return;
 	if( actor){
 		try{ runner.setManualAction( actor); }catch( ex){}
 		if( seen){ try{ ::Rokugan.closeupPlay( actor, "surprise"); }catch( ex){} ::playSound( "SE300"); sleep( 700); }
@@ -121,7 +129,6 @@ local runTo = function( actor, p, ms, spd){						//	(an event's model, in the ev
 	}
 	local first = !(r.id in st.beaten);
 	talk( runner, r.name, first ? r.hello : r.again);
-	if( this.mawashiGive( "A211")) talk( runner, "", "(Got the Ikoma school's Practice Mawashi. It can be worn as an outfit, too.)");
 	local got = this.miniGame( "sumai_" .. r.id);
 	st = this.mawashiState();
 	st.seen[r.id] <- true;										//	(runs up once: only once a bout was fought)
@@ -141,6 +148,8 @@ local runTo = function( actor, p, ms, spd){						//	(an event's model, in the ev
 	local s = this.mawashiData().steward;
 	talk( runner, s.name, hasBelt( CHAMP) ? s.done : s.hello);
 	if( !hasBelt( CHAMP)) talk( runner, s.name, s.school);
+	if( this.mawashiGive( "A211")) talk( runner, "", "(The Ikoma steward gives Shizue a Practice Mawashi.)");
+	if( !this.mawashiWorn()) talk( runner, "", "(Equip a mawashi as Shizue's outfit. Six wrestlers around Shiro Akodo will challenge her for their belts. Change out of it to walk in peace.)");
 };
 ::Rokugan.mawashiTourney <- function( runner, all){
 	if( !all){ this.miniGame( GRAND[int( ::rnd.nextf( 0.0, 2.99))]); return; }
@@ -163,7 +172,7 @@ local angDiff = function( a, b){
 	local now = skGetTime();
 	if( now < F.cool) return;
 	F.cool = now + 120;
-	if( !::rpgvar["G491"] || ::rpgvar["G2583"] || !this.mawashiPlaying()) return;
+	if( !::rpgvar["G491"] || ::rpgvar["G2583"] || !this.mawashiReady()) return;
 	if( stg["mainevent"] || stg["battle"] || ::RPGMain.isPaused()) return;
 	local me = stg.player3d, look = now > F.look, st = null;
 	if( look) F.look = now + 3200;
