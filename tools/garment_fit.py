@@ -78,6 +78,12 @@ def main():
     print(len(jobs), "garments,", count, "poses", flush=True)
     r = subprocess.run([str(HERE / "cpp/bin/garment_fit.exe"), str(WORK / "poses.bin"), str(WORK / "garment_jobs.txt"), "8", *(str(WORK / "out/resource/native_human" / b) for b in ("shared_male.mdl", "shared_female.mdl"))], capture_output=True, text=True)
     (WORK / "garment_report.txt").write_text(r.stdout, encoding="utf8")
+    # The general fitter can transfer skirt bones back from the shared hip wrap.
+    from mawashi_binding import refit
+    for _, job in jobs:
+        fitted = Path(job.split("\t")[1])
+        if fitted.name.startswith("mawashi_") and fitted.is_file() and r.returncode == 0:
+            refit(fitted)
     lines = r.stdout.splitlines()
     print("\n".join(lines[:12] if len(lines) > 12 else lines), r.stderr.strip())
     print(sum("FAILED" in x for x in lines), "failed")

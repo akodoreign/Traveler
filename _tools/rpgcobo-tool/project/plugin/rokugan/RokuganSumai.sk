@@ -199,7 +199,7 @@ class RTSumai extends ::RTStage3D
 	//	the set and its people
 	function ground(){
 		prop( "sumai_grounds"); prop( "sumai_dohyo"); prop( "sumai_roof");
-		belt = ::Rokugan.mawashiBest();
+		belt = ::Rokugan.mawashiBest( "rival" in cfg);
 		me = dressed( null, belt.id); foe = dressed( cfg.mdl, ("rival" in cfg) ? "clan_lion_" .. ::Rokugan.mawashiLook( cfg.wear) : cfg.wear); ref = person( "EP569");
 		foreach( s in [-1, 1]){
 			prop( "sumai_drum", s * 5.55, 0.0, 4.35, 0.0, 0.9);
@@ -528,7 +528,7 @@ class RTSumai extends ::RTStage3D
 		gBigBg.setVisible( a != "");
 	}
 	function talk( key, idx = -1){
-		if( talkT > 1700.0 && (key == "good" || key == "bad" || key == "mid" || key == "half")) return;	//	(they let each other finish)
+		if( (talkT > 1700.0 || (talkSp && talkSp.isPlaying())) && (key == "good" || key == "bad" || key == "mid" || key == "half")) return;	//	(they let each other finish)
 		if( !key){ foreach( v in gTalkBg) v.setVisible( false); gTalkN.setText( ""); caption( ""); return; }
 		local l = TALK[key], n = idx >= 0 ? idx : irand( length( l));
 		if( l[n] == lastLine) n = (n + 1) % length( l);
@@ -565,12 +565,19 @@ class RTSumai extends ::RTStage3D
 
 	///////////////////////////////////////////////////////////////////////////
 	//	the bout
+	function prize(){
+		if( !("rival" in cfg) || cfg.rival.id in ::Rokugan.mawashiState().beaten) return null;
+		foreach( b in ::Rokugan.mawashiData().belts) if( b.id == cfg.wear) return b;
+		return null;
+	}
 	function intro( sel = 0){
 		state = "intro";
-		local own = ::Rokugan.mawashiOwned();
-		showPanel( true, ("rival" in cfg) ? "A Challenge at Shiro Akodo" : "The Ikoma Grand Sumai", ["Shizue against " .. cfg.name .. ", " .. cfg.tag .. ".", cfg.intro[0], cfg.intro[1],
+		local own = ::Rokugan.mawashiOwned(), reward = prize(), castle = "rival" in cfg;
+		local title = !castle ? "The Ikoma Grand Sumai" : reward ? "A Challenge at Shiro Akodo" : "Shiro Akodo Rematch";
+		local stake = reward ? "Win the " .. reward.name .. " and learn " .. nice( reward.title) .. "." : "Friendly rematch. You already won this belt.";
+		showPanel( true, title, ["Shizue against " .. cfg.name .. ", " .. cfg.tag .. ".", cfg.intro[0], castle ? stake : cfg.intro[1],
 			@( ui) "Tap " .. ui.ctl( "fire") .. " to push. Answer holds with " .. ui.ctl( "move") .. ".",
-			belt.move ? "Her belt: " .. belt.name .. ". Finisher: " .. nice( belt.title) .. "." : "Hard: quicker holds, feints, and a tougher opponent."],
+			belt.move ? belt.name .. "   /   " .. nice( belt.title) : castle ? belt.name .. "   /   Standard finishers" : "Hard: quicker holds, feints, and a tougher opponent."],
 			length( own) > 1 ? ["Wrestle", "Hard", "Change belt"] : ["Wrestle", "Hard"], sel);
 		if( !sel) shot( "intro");
 	}
@@ -627,7 +634,9 @@ class RTSumai extends ::RTStage3D
 		if( again){ run( [[0.0, @() lookAt( 7.0, 10.0, 1.1)], [500.0, ready.bindenv( this)]]); return; }
 		local s = this;
 		run( [
-			[0.0, function(){ s.lookAt( 12.5, 15.0, 2.0, 0.0, -0.55, true); s.lookAt( 7.6, 8.0, 1.5, 0.0, 0.0); s.cheer( 2600.0); s.drumHit(); s.big( "The Ikoma Grand Sumai", s.hard ? "Hard rules: no mercy, no refunds" : "One ring. One belt. No swords.", 2300.0); }],
+			[0.0, function(){ s.lookAt( 12.5, 15.0, 2.0, 0.0, -0.55, true); s.lookAt( 7.6, 8.0, 1.5, 0.0, 0.0); s.cheer( 2600.0); s.drumHit(); local reward = s.prize();
+				if( "rival" in s.cfg) s.big( reward ? "Shiro Akodo Challenge" : "Shiro Akodo Rematch", reward ? reward.name : "A friendly bout", 2300.0);
+				else s.big( "The Ikoma Grand Sumai", s.hard ? "Hard rules: no mercy, no refunds" : "One ring. One belt. No swords.", 2300.0); }],
 			[700.0, function(){ act( s.me, "sumai_bow"); act( s.foe, "sumai_bow", 0.95); s.drumHit(); }],
 			[1500.0, function(){ s.drumHit(); s.shot( "bow"); }],
 			[2400.0, function(){ s.lookAt( 4.3, 3.0, 1.35, 1.15, -0.45, true); s.lookAt( 3.7, 3.0, 1.40, 0.95, -0.25); act( s.foe, "sumai_stomp"); s.say( K, s.cfg.enter); s.big( s.cfg.name, s.cfg.tag, 2700.0); }],
@@ -668,7 +677,7 @@ class RTSumai extends ::RTStage3D
 		if( kind == "sumai_wall") q = Math.min( q, 0.0);
 		spos = 0.0; sposV = q * 1.0; hype = Math.max( hype, q > 0.1 ? 14.0 : 0.0);
 		if( has( "crowd")) hype = Math.max( hype, 30.0);
-		talk( falls || irand( 2) ? "start" : kind == "sumai_wall" ? "school" : cfg.name.startsWith( "Matsu") ? "clan" : ("rival" in cfg) ? "rival" : "start");
+		talk( falls || irand( 2) || (("rival" in cfg) && !prize()) ? "start" : kind == "sumai_wall" ? "school" : cfg.name.startsWith( "Matsu") ? "clan" : ("rival" in cfg) ? "rival" : "start");
 		state = "bout"; st = 0.0; nextTell = 1700.0; busy = 330.0; busyThen = "clinch";
 		calm();
 		fromX = 0.95;
@@ -767,7 +776,8 @@ class RTSumai extends ::RTStage3D
 		put( me, x + w * 0.95, 0.25); toCam( me); act( me, "sumai_strut", 1.1, 0.15);
 		lookAt( 4.3, 2.0, 1.05, x + w * 0.55, -0.2);
 		big( "WORK THE CROWD!", "", 900.0); hints();
-		if( irand( 2)) talk( "rally");
+		// The throw call can still be playing as the pose window opens.
+		if( irand( 2) && (!talkSp || !talkSp.isPlaying())) talk( "rally");
 	}
 	function rallyStep( dt){
 		rallyT -= dt;
@@ -786,7 +796,7 @@ class RTSumai extends ::RTStage3D
 			local r = RALLY[k];
 			rallyKey = k; act( me, r.clip, r.spd, 0.12); poseT = clipMs( r.clip, r.spd) * 0.82;
 			toCam( me); big( r.w, "", 1000.0); sfx( "SE001"); cheer( 900.0);
-			if( !(k in rallyN)) talk( r.key);
+			if( !(k in rallyN) && (!talkSp || !talkSp.isPlaying())) talk( r.key);
 			later( 620.0, function(){ shot( "rally_" .. k); }.bindenv( this));
 			break;
 		}
@@ -1071,8 +1081,11 @@ class RTSumai extends ::RTStage3D
 			[1400.0, function(){ s.drumHit(); }],
 			[2300.0, function(){ s.shot( "win"); }],
 			[3600.0, function(){ s.talk( "won2"); }],
-			[6200.0, function(){ s.state = "won"; s.showPanel( true, "Winner: Akodo Shizue", ["%s, %s, is looking at the sky." % [s.cfg.name, s.cfg.tag],
-				"The Ikoma have already started writing it down.", ("rival" in s.cfg) ? "A bout for a belt is a debt paid on the clay. The knot is already coming loose." : "In their version you are taller."], ["Onward"]); s.shot( "won"); }]], "winning");
+			[6200.0, function(){ s.state = "won";
+				local reward = s.prize();
+				s.showPanel( true, "Winner: Akodo Shizue", ["%s, %s, is looking at the sky." % [s.cfg.name, s.cfg.tag],
+					reward ? "Belt won   /   " .. reward.name : "The Ikoma have already started writing it down.",
+					reward ? "Equip it to use " .. s.nice( reward.title) .. "." : ("rival" in s.cfg) ? "An exhibition win. The belt stays with you." : "In their version you are taller."], ["Onward"]); s.shot( "won"); }]], "winning");
 	}
 	function lose(){
 		local s = this;

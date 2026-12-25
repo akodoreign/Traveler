@@ -196,7 +196,7 @@ def events():
         ev[key] = {"col": 0, "flags": 1, "mdlid": who["mdl"], "memo": "mawashi", "name": "*custom-%s" % key.strip("#"), "page": pages, "pos": list(who["at"]) + [2],
                    "reqs0": [ON(OPEN)], "role": "custom", "spawndist": 1, **extra}
     for i, r in enumerate(RIVALS):
-        put(r, [page([SK("W = ::Rokugan.mawashiPlaying();"),
+        put(r, [page([SK("W = ::Rokugan.mawashiReady();"),
                       {"cmd": "cmd_if", "cmdblocks": [[ask(("Wrestle.", [SK("::Rokugan.mawashiRival( this, %d, false);" % i)]), ("Not now.", []))], [SAY(r["name"], "(a nod, and a look at everybody's shoulders)")]], "reqs": [ON("W")]}]),
                 page([SK("::Rokugan.mawashiRival( this, %d, true);" % i)], [ON(SPOT, i + 1)], 6)], {"mawashi": i})
     s = STEWARD

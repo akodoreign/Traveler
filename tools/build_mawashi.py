@@ -178,7 +178,9 @@ material = [
 
 
 def build(kind, shape):
+    from mawashi_binding import bind
     v, faces, bones, w = body(kind)
+    bind(v, bones, w)
     f = np.concatenate((faces[0], faces[3]))                                 # the core, and the cloth wrap round the hips
     M = Mesh(bones)
     ix = {b: i for i, b in enumerate(bones)}
