@@ -1,0 +1,58 @@
+"""Run with python -E tools/test_scene_staging_audit.py."""
+import unittest
+
+from audit_scene_staging import audit, PATHS
+
+
+class Audit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows, cls.totals = audit()
+
+    def test_full_census_no_duplicate_addresses(self):
+        rows = self.rows["lines"] + self.rows["commands"]
+        self.assertEqual(len(rows), sum(self.totals["commands"].values()))
+        self.assertEqual(len({(r["ref"], r["at"]) for r in rows}), len(rows))
+        self.assertEqual(len(rows), sum(p["commands"] for p in self.rows["pages"]))
+        self.assertEqual(len(self.rows["events"]), sum(m["events"] for m in self.rows["maps"]))
+        self.assertTrue(set(PATHS.values()) | {"Finale", "Prologue / tutorial", "Common"} <= self.totals["paths"].keys())
+        self.assertTrue(any(r["ref"] == "macro/X014/0" for r in self.rows["lines"]))
+        self.assertTrue(any(r["ref"].startswith("M370/") and "Unicorn" in r["road"] and "Scorpion" in r["road"]
+                            for r in self.rows["pages"]))
+
+    def test_minor_speech_and_sources_survive_filtering(self):
+        self.assertTrue(any(r["movement"] == "rt_follow" for r in self.rows["direct"]))
+        self.assertTrue(any(r["movement"] == "stop" for r in self.rows["direct"]))
+        self.assertEqual({r["ref"].split("/")[2] for r in self.rows["townfolk"]}, {"gift", "say", "late", "night"})
+        sources = {r["source"] for r in self.rows["literals"]}
+        self.assertTrue({"RokuganCooking.sk", "phoenix_trial.json", "sadane.json", "mawashi.json"} <= sources)
+        self.assertEqual({r["file"].split("/")[0] for r in self.rows["authoring"]},
+                         {"production", "scripts", "storyboards", "sidestories"})
+
+    def test_branch_isolation_and_money_condition(self):
+        labels = [r for r in self.rows["choices"] if r["ref"] == "M349/#7#/0"]
+        self.assertTrue(any(r["answer"] == 0 and r["commands"] for r in labels))
+        self.assertTrue(any(not r["commands"] for r in self.rows["choices"]))
+        cost = [r for r in self.rows["commands"] if r["ref"] == "M349/#7#/0" and r["cmd"] == "cmd_moneyop"]
+        self.assertEqual(len(cost), 1)
+        self.assertIn("MONEY>=20", cost[0]["branch"])
+        runs = [r for r in self.rows["review"] if r["ref"] == "M349/#7#/0" and "upstairs" in r["cues"]]
+        self.assertTrue(runs)
+        for run in runs:
+            self.assertIn("MONEY>=20", run["branch"])
+            self.assertNotIn("No coin", run["cues"])
+        for run in self.rows["review"]:
+            self.assertEqual(run["start"].rpartition("/")[0], run["end"].rpartition("/")[0])
+            self.assertFalse("Rensei and Natsuko walk out" in run["cues"] and "Goro, rolling" in run["cues"])
+
+    def test_clock_and_journal(self):
+        self.assertTrue(any(r["hour"] == "19.0" and "Rensei and Natsuko walk out" in r["text"]
+                            for r in self.rows["lines"]))
+        self.assertFalse(self.totals["unlisted_tracking_ids"])
+        self.assertFalse([r for r in self.rows["journal"] if not r["writers"]])
+        step, = [r for r in self.rows["journal"] if r["id"] == 272 and r["phase"] == "step"]
+        self.assertEqual(step["writers"], ["M183/#2#/1"])
+
+
+if __name__ == "__main__":
+    unittest.main()
