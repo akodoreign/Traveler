@@ -2,8 +2,10 @@
 // moss, sand, rush mats, hammered metal ... each with colour, relief and shine, seamless on every side.
 //   surface_forge JOBS.txt THREADS      lines (tab-separated):
 //     make   KIND VARIANT TURN  OUT_n.webp.png OUT_s.png  then  OLD.png>NEW.png ...    one construction, worn in the colours of every OLD picture
+//     detail OUT.png                                                                   the fine grounds the shader lays over stretched pictures (pbr.ground)
 //     relief OLD.png OUT_n.png OUT_s.png STRENGTH ROUGH METAL WRAP                     relief and shine read out of a painted picture
 // Build: tools/cpp/build.bat
+// surfaces version 2      (raise it when wood, stone, relief ... come out differently: tools/surface_forge.py then makes them all anew)
 #include "mesh.h"
 #include "png.h"
 #include <functional>
@@ -95,6 +97,12 @@ static vector<float> blurred(const vector<float>& a, int w, int h, int R, bool w
 static Image normals(const vector<float>& h, int w, int H, float k, bool wrap) { Image o; o.w = w; o.h = H; o.d.resize((size_t)w * H * 4); auto g = [&](int x, int y) { x = wrap ? wrapi(x, w) : std::clamp(x, 0, w - 1); y = wrap ? wrapi(y, H) : std::clamp(y, 0, H - 1); return h[(size_t)y * w + x]; }; for (int y = 0; y < H; y++) for (int x = 0; x < w; x++) { float dx = (g(x + 1, y) - g(x - 1, y)) * .5f * k, dy = (g(x, y + 1) - g(x, y - 1)) * .5f * k, l = 1 / std::sqrt(dx * dx + dy * dy + 1); u8* p = &o.d[((size_t)y * w + x) * 4]; p[0] = (u8)(127.5f - dx * l * 127); p[1] = (u8)(127.5f + dy * l * 127); p[2] = (u8)(127.5f + l * 127); p[3] = 255; } return o; }
 static float lum(const float* c) { return c[0] * .3f + c[1] * .55f + c[2] * .15f; }
 static std::string work(IWICImagingFactory* wic, const vector<std::string>& a) {
+    if (a[0] == "detail") {                                                                      // four grounds in one picture (red grass, green earth, blue stone, alpha snow and sand), each round the middle grey
+        const char* four[4] = {"grass", "earth", "rock", "sand"}; Image o; o.w = o.h = N; o.d.resize((size_t)N * N * 4);
+        for (int c = 0; c < 4; c++) { Made m = make(four[c], c, false), e = c == 1 ? make("gravel", 1, false) : Made(); vector<float> h(m.p.size()), t(m.p.size()); for (size_t i = 0; i < h.size(); i++) h[i] = m.p[i].h; auto b = blurred(h, N, N, 6, true), far_ = vector<float>();
+            for (size_t i = 0; i < h.size(); i++) { t[i] = m.p[i].t + clampf((h[i] - b[i]) * .05f, -.3f, .3f); if (c == 1) t[i] = t[i] * .7f + e.p[i].t * .3f; } far_ = blurred(t, N, N, 90, true);    // (no large patches: they would show the repeat)
+            double dev = 0; for (size_t i = 0; i < t.size(); i++) { t[i] -= far_[i]; dev += t[i] * t[i]; } dev = std::sqrt(dev / t.size()); for (size_t i = 0; i < t.size(); i++) o.d[i * 4 + c] = (u8)(clampf(.5f + t[i] / (float)dev * .15f, 0, 1) * 255 + .5f); }
+        write(wic, a[1], o, true); return a[1]; }
     if (a[0] == "relief") { Image im = read(wic, a[1]); float k = stof(a[4]), rough = stof(a[5]), met = stof(a[6]); bool wrap = a[7] == "1"; int w = im.w, h = im.h; vector<float> l((size_t)w * h); for (size_t i = 0; i < l.size(); i++) { float c[3] = {im.d[i * 4] / 255.f, im.d[i * 4 + 1] / 255.f, im.d[i * 4 + 2] / 255.f}; l[i] = std::log(.06f + lum(c)); }
         int z = std::max(1, std::max(w, h) / 512); auto a1 = blurred(l, w, h, z, wrap), a2 = blurred(a1, w, h, 3 * z, wrap), a3 = blurred(a2, w, h, 9 * z, wrap); vector<float> H(l.size()); auto lim = [](float x, float m) { return m * std::tanh(x / m); }; for (size_t i = 0; i < l.size(); i++) H[i] = lim(l[i] - a1[i], .25f) * 1.6f + lim(a1[i] - a2[i], .35f) * 5.f * z + lim(a2[i] - a3[i], .35f) * 7.f * z;      // big jumps are paint, small ones form
         Image n = normals(H, w, h, k, wrap), s; s.w = w; s.h = h; s.d.resize(n.d.size()); for (size_t i = 0; i < l.size(); i++) { s.d[i * 4] = 0; s.d[i * 4 + 1] = (u8)(clampf(rough - lim(a1[i] - a3[i], .5f) * .22f, .08f, 1) * 255); s.d[i * 4 + 2] = (u8)(met * 255); s.d[i * 4 + 3] = 255; } write(wic, a[2], n, false); write(wic, a[3], s, false); return a[2]; }

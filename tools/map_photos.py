@@ -2,9 +2,11 @@
     venv/Scripts/python -X utf8 -E tools/map_photos.py [--with] [MAP ...]      -> E:/TravelerStage/remaster/maps/<map>.png (all: only those missing)"""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+from threading import current_thread
 
 from PIL import Image
 
@@ -51,9 +53,11 @@ def places():
 def batch(job):
     """In a process of its own: playbot keeps the window it took in a global."""
     name, items = job
+    env = dict(os.environ, TRAVELER_WINDOW="w3") if current_thread().name.endswith("_0") and (HERE.parent / "_tools/rpgcobo-tool-w3").exists() else None
     code = f"import sys; sys.path.insert(0, {str(HERE)!r}); import map_photos; map_photos.take({name!r}, {items!r})"
     # (the flag travels along)
-    return subprocess.run([sys.executable, "-X", "utf8", "-E", "-c", code, *[a for a in sys.argv if a == "--with"]], capture_output=True, text=True, cwd=HERE.parent).stdout.strip().splitlines()[-1:]
+    r = subprocess.run([sys.executable, "-X", "utf8", "-E", "-c", code, *[a for a in sys.argv if a == "--with"]], capture_output=True, text=True, cwd=HERE.parent, env=env)
+    return r.stdout.strip().splitlines()[-1:] if not r.returncode else [name, "FAILED", *r.stderr.strip().splitlines()[-1:]]
 
 
 def take(name, items):
@@ -63,12 +67,12 @@ def take(name, items):
     noon = scripts / f"{name}_noon.sk"                                      # (a scene may have moved the clock on the map before)
     noon.write_text('if( ::rpgstat) ::rpgstat.gvarmap["RTCLOCK"] <- 12.0;\n', encoding="utf8")
     steps = ["wait 1200"]
-    for mid, (x, z) in items:
+    for mid, (x, z) in items:                                               # (metres; the warp counts half-metre blocks)
         f = scripts / f"{name}_{mid}.sk"
         f.write_text(SHOT % (name, mid), encoding="utf8")
-        steps += ["evalf " + str(noon), f"warp {mid} {x:g} {z:g}", "wait 1700", "evalf " + str(f), "wait 650"]
+        steps += ["evalf " + str(noon), f"warp {mid} {2 * x:g} {2 * z:g}", "wait 1700", "evalf " + str(f), "wait 650"]
     first, (x, z) = items[0]
-    playbot.launch(name, first, x, z, steps, lead="P107", party="", secs=40 + 10 * len(items), quiet=True, extra=EXTRA)
+    playbot.launch(name, first, int(2 * x), int(2 * z), steps, lead="P107", party="", secs=40 + 10 * len(items), quiet=True, extra=EXTRA)
     got = 0
     for mid, _ in items:
         f = HERE.parent / "_art/preview/bot" / name / f"{name}_{mid}.png"
