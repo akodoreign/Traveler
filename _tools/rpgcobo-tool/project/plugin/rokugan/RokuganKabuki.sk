@@ -185,12 +185,17 @@ class RTKabuki extends ::RTMini
 		feel.help = ::RPGMain.buttonhelp( null);
 		state = "intro";
 		if( act == 1) showPanel( true, "The Empress of Nothing", [
-			"Four acts. Arrows rise up the lanes: Turn, Stamp, Mie, Draw.",
+			"Four acts. Four moves. Turn, Stamp, Mie, Draw.",
 			"Mie fall on the tsuke's crack; stamp with the great drum.",
 			hard ? "Hard: every note of the shamisen." : "Easy: one move on the beat. (The best run needs Hard.)",
-			(haspad ? "D-pad or stick plays the lanes. " : "") .. ctl( "stop") .. " stops the run-through."], ["Begin"]);
-		else showPanel( true, ACTS[act], ["", "Act %d of 4." % act, "Meet each arrow as it reaches the top.", ""], ["Begin"]);
+			""], ["Begin"]);
+		else showPanel( true, ACTS[act], ["", "Act %d of 4." % act, "", ""], ["Begin"]);
+		refreshHints();
 		shot( "intro");
+	}
+	function refreshHints(){
+		if( !feel || state != "intro") return;
+		plines[3].setText( feel.instructions( this) .. "   " .. feel.stopKey( this) .. " stops.");
 	}
 	function fabs( v){ return v < 0 ? -v : v; }
 	function showCaption( c){
@@ -226,17 +231,6 @@ class RTKabuki extends ::RTMini
 	function tellMs(){
 		try{ if( bgm) return bgm.tell() * 1000.0 / 44100.0; }catch( ex){}
 		return 0.0;
-	}
-	function clock( dt){
-		if( !started){
-			local t = tellMs();
-			waitMs += dt;
-			if( t > 0.0 || waitMs > 1500.0){ started = true; songMs = t; }
-			return;
-		}
-		songMs += dt;
-		local t = tellMs();
-		if( t > 0.0 && fabs( t - songMs) > 25.0) songMs += (t - songMs) * (fabs( t - songMs) > 400.0 ? 1.0 : 0.15);
 	}
 	function react( i, text){ if( i < length( lreact)) lreact[i].setText( text); }
 	function judge( n, dt){
@@ -297,24 +291,11 @@ class RTKabuki extends ::RTMini
 		}
 	}
 	function drawNotes(){
-		for( local k = next; k < length( notes); k++){
-			local n = notes[k];
-			local y = recY - 32 + (n.t - songMs) * speed;
-			if( y > H + 40) break;
-			if( n.done) continue;
-			if( !n.views){
-				n.views = [::SKImageView( ::Rokugan.danceArt( "trail")), ::SKImageView( kabukiArt( "note", n.lane))];
-				foreach( v in n.views){ v.enabled = false; root.addChild( v); }
-				n.views[0].setColor( (((LANE_COL[n.lane] >> 1) & 0x7f7f7f00) + 0x7f7f7f00) | 235);
-			}
-			n.views[0].setRect( laneX[n.lane] + 4, y + LW * 0.42, LW - 8, LW * 1.7);
-			n.views[1].setRect( laneX[n.lane] - 3, y - 1, LW + 6, LW + 6);
-		}
-		while( next < length( notes) && notes[next].done) next++;
+		feel.drawNotes( this, LANE_COL);
 		foreach( k, v in recs){											//	the marks swell when a step lands
-			local z = LW * (1.0 + 0.18 * flash[k] / 160.0), cx = laneX[k] + LW * 0.5;
+			local z = LW * (1.0 + 0.08 * flash[k] / 160.0), cx = laneX[k] + LW * 0.5;
 			v.setRect( cx - z * 0.5, recY - z * 0.5, z, z);
-			threads[k].setColor( (LANE_COL[k] & 0xffffff00) | int( 195.0 + 60.0 * Math.clamp( flash[k] / 160.0, 0.0, 1.0)));
+			threads[k].setColor( (feel.colour( k, LANE_COL) & 0xffffff00) | int( 195.0 + 24.0 * Math.clamp( flash[k] / 160.0, 0.0, 1.0)));
 		}
 		local tot = nPerf + nGood + nMiss;
 		local acc = tot ? (nPerf * 2.0 + nGood) / (2.0 * tot) : 1.0;
@@ -336,6 +317,7 @@ class RTKabuki extends ::RTMini
 		}
 	}
 	function step( dt){
+		feel.controls( this);
 		foreach( k, f in flash) flash[k] = Math.max( 0.0, f - dt);
 		if( state == "set_change"){
 			if( hit.back){ askQuit(); return; }
@@ -344,7 +326,7 @@ class RTKabuki extends ::RTMini
 		}
 		if( state == "play"){
 			if( hit.back){ askQuit(); return; }
-			clock( dt);
+			feel.clock( this, dt);
 			if( !started) return;
 			stageScore = ("kabukiPerform" in ::Rokugan) && ::Rokugan.kabukiPerform( act, songMs, feel);
 			aiStep( dt);

@@ -169,7 +169,7 @@ class RTSadane3D extends ::RTStage3D
 	function howTo(){
 		okd = false;
 		showPanel( true, "The Game of Masks", ["Each mask is a creature. Its barbs wound the other mask's composure.",
-			"A ring closes as every barb lands. Press " .. ctl( "fire") .. " as it meets the white one:",
+			@( ui) "A ring closes as every barb lands. Press " .. ui.ctl( "fire") .. " as it meets the white one:",
 			"your barb cuts deeper, or your own mask keeps its face.",
 			"The rival's manner gives the next move away. Scorpions lie, now and then.",
 			"Win the hall's favour, and the Last Word is yours."], ["Play"]);

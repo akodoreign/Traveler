@@ -98,17 +98,21 @@ BOW = dict(hand="N", dir=(.05, .99, -.06))
 def side_bow(draw, high=0., gait=horse.gallop, t=0., kick=0.):
     """Bow out to the N side over the target rail, body turned in the saddle."""
     f = seat(8., weapon=dict(BOW, dir=(.10 - .1 * high, .99, .04)), up=.05)
-    f["twist"] = SIDE * 46.
-    f["head_yaw"] = SIDE * 34.
-    f["arms"]["N"] = mix((.50, -.30, .30), (.62, .0 + high, .70), draw)
-    f["arms"]["F"] = {"face": tuple(a * (1 - draw) + b * draw for a, b in zip((16., -20., 4.), (4., -7., -6.)))} if not kick \
-        else {"face": tuple(a * (1 - kick) + b * kick for a, b in zip((4., -7., -6.), (-5., -6., -17.)))}
+    # Heading left on the track, the boards are on local +Z. ry(+90)
+    # turns the gaze from +X onto that rail. Arm goals are chest-relative.
+    f["twist"] = 14. + 14. * draw
+    f["head"] = -9.
+    f["head_yaw"] = 29. + 33. * draw
+    f["arms"]["N"] = mix((.60, -.30, .36), (.66, .34 + high, .68), draw)
+    anchor = mix((18., -18., 5.), (6., -4., 2.), draw)
+    f["arms"]["F"] = {"face": mix(anchor, (1., -5., -12.), kick)}
+    f["elbows"]["F"] = (-.15, .18, .95)
     _, _, pitch = gait(t)["root"]
     f["lean"] += pitch * .8
     return carried(f, gait, t)
 
 
-SIDE = -1.                                                 # + or - : the twist that turns the chest to the N side
+SIDE = -1.                                                 # away from the N side (on foot)
 
 
 def ride_ready(t):
@@ -117,6 +121,18 @@ def ride_ready(t):
 
 def ride_aim(t):
     return side_bow(1., t=t)
+
+
+def ride_track(t, degrees):
+    """Turn about the seat. Keep the legs and pelvis in the gallop cycle."""
+    pose = ride_aim(t)
+    pivot, turn = pose["pelvis"][0], c.ry(degrees)
+    for name, frame in pose.items():
+        if frame is None or name.startswith(("pelvis", "thigh", "shin", "foot")):
+            continue
+        origin, x, y, z = frame
+        pose[name] = (pivot + turn @ (origin - pivot), turn @ x, turn @ y, turn @ z)
+    return pose
 
 
 def ride_loose(t):

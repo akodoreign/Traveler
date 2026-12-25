@@ -381,7 +381,7 @@ class RTDance extends ::RTMini
 			if( x != null){
 				p.x <- x; p.y <- y; p.vx <- Math.cos( a) * f; p.vy <- Math.sin( a) * f - 0.12 * power; p.life <- ::rnd.nextf( 900.0, 1700.0);
 			}else{
-				p.x <- ::rnd.nextf( -60.0, W); p.y <- -30.0; p.vx <- ::rnd.nextf( 0.01, 0.05); p.vy <- ::rnd.nextf( 0.05, 0.11); p.life <- 14000.0;
+				p.x <- ::rnd.nextf( -60.0, laneX[0] - 24); p.y <- -30.0; p.vx <- ::rnd.nextf( 0.01, 0.05); p.vy <- ::rnd.nextf( 0.05, 0.11); p.life <- 14000.0;
 			}
 			p.v.setVisible( true);
 		}
@@ -416,7 +416,7 @@ class RTDance extends ::RTMini
 		foreach( p in petals){
 			if( !p.on) continue;
 			p.t += dt;
-			if( p.t > p.life || p.y > H + 40 || p.x > W + 60){ p.on = false; p.v.setVisible( false); continue; }
+			if( p.t > p.life || p.y > H + 40 || p.x > laneX[0] - 22){ p.on = false; p.v.setVisible( false); continue; }
 			if( p.life < 5000.0){ p.vx *= 1.0 - 0.0016 * dt; p.vy = p.vy * (1.0 - 0.0016 * dt) + 0.00016 * dt; }
 			p.x += (p.vx + 0.035 * Math.sin( p.t * 0.0013 + p.sway)) * dt; p.y += p.vy * dt;
 			p.turn += p.spin * dt;
@@ -435,11 +435,11 @@ class RTDance extends ::RTMini
 		//	the marks beat softly and swell when a step lands
 		local beat = state == "play" ? 0.5 + 0.5 * Math.cos( songMs * 6.283 / (hard ? 555.0 : 517.0)) : 0.0;
 		foreach( k, v in recs){
-			local f = flash[k] / 160.0, z = LW * (1.0 + 0.035 * beat + 0.16 * f), cx = laneX[k] + LW * 0.5, g = LW * (1.5 + f);
+			local f = flash[k] / 160.0, z = LW * (1.0 + 0.02 * beat + 0.08 * f), cx = laneX[k] + LW * 0.5, g = LW * 0.55;
 			v.setRect( cx - z * 0.5, recY - z * 0.5, z, z);
 			glows[k].setRect( cx - g, recY - g, 2 * g, 2 * g);
-			glows[k].setColor( alphaOf( LANE_COL[k], 30.0 * beat + 210.0 * f));
-			threads[k].setColor( alphaOf( LANE_COL[k], 185.0 + 30.0 * beat + 40.0 * f));	//	(its thread lights up)
+			glows[k].setColor( alphaOf( feel.colour( k, LANE_COL), 12.0 * beat + 130.0 * f));
+			threads[k].setColor( alphaOf( feel.colour( k, LANE_COL), 190.0 + 10.0 * beat + 24.0 * f));	//	(its thread lights up)
 		}
 		foreach( c in cards) if( typeof( c) == SS_TABLE){
 			c.t = Math.max( 0.0, c.t - dt / 900.0);
@@ -449,11 +449,17 @@ class RTDance extends ::RTMini
 	function intro(){
 		state = "intro";
 		showPanel( true, practice ? "The Dancers' Stage" : "The Dance Contest", [
-			"Arrows rise. Press the same one (" .. (haspad ? "D-pad or stick" : "or WASD") .. ") at the marks on top.",
+			"",
 			hard ? "Hard: a dance of its own. It starts slow. It doesn't stay slow." : "Easy: one step on the beat.",
-			"Hida Yakamo, Kaiu Takakana and Yasuki Kurako judge. " .. ctl( "stop") .. " stops.",
+			"",
 			"Score 90% on Hard to keep Hiruma's Miko Attire."], ["Begin"]);
+		refreshHints();
 		shot( "intro");
+	}
+	function refreshHints(){
+		if( !feel || state != "intro") return;
+		plines[0].setText( feel.instructions( this));
+		plines[2].setText( "Hida Yakamo, Kaiu Takakana and Yasuki Kurako judge. " .. feel.stopKey( this) .. " stops.");
 	}
 	function begin(){
 		state = "play"; st = 0.0;
@@ -466,22 +472,6 @@ class RTDance extends ::RTMini
 	function tellMs(){
 		try{ if( bgm) return bgm.tell() * 1000.0 / 44100.0; }catch( ex){}
 		return 0.0;
-	}
-	function clock( dt){
-		if( !started){												//	wait for the stream to start (decode, buffer)
-			local t = tellMs();
-			waitMs += dt;
-			if( t > 0.0 || waitMs > 1500.0){ started = true; songMs = t; }
-			return;
-		}
-		songMs += dt;
-		// tell() is the looping decoder position. The output counter detects the completed score.
-		try{
-			if( bgm && bgm.isLoopEnd()){ songMs = Math.max( songMs, chart.length); return; }
-		}catch( ex){}
-		local t = tellMs();
-		if( songMs >= chart.length - 500.0 && t > 0.0 && t < songMs - 400.0) return;
-		if( t > 0.0 && fabs( t - songMs) > 25.0) songMs += (t - songMs) * (fabs( t - songMs) > 400.0 ? 1.0 : 0.15);
 	}
 	function fabs( v){ return v < 0 ? -v : v; }
 	function moveFor( lane, spd){
@@ -506,8 +496,7 @@ class RTDance extends ::RTMini
 		if( firstPerformance && combo == 25) foreach( i, v in JUDGE_LIVE) react( i, v[2]);
 		flash[n.lane] = 160.0;
 		local cx = laneX[n.lane] + LW * 0.5, h = her(), fine = a <= perfWin;
-		openRing( cx, recY, LW * (fine ? 0.95 : 0.7), fine ? 0xffe9a800 : LANE_COL[n.lane]);
-		if( fine) shed( 4, cx, recY, 0.8);
+		openRing( cx, recY, LW * (fine ? 0.41 : 0.36), fine ? 0xffe9a800 : feel.colour( n.lane, LANE_COL));
 		if( h && fine) shed( 2, h[0], h[1], 0.7);
 		if( h && (combo == 10 || combo == 25 || (combo >= 50 && combo % 25 == 0))){
 			openRing( h[0], h[1], 1.7 * h[2], combo >= 25 ? 0xffd77000 : 0xffc4d800, 900.0);
@@ -560,25 +549,7 @@ class RTDance extends ::RTMini
 		}
 	}
 	function drawNotes(){
-		for( local k = next; k < length( notes); k++){
-			local n = notes[k];
-			local y = recY - 32 + (n.t - songMs) * speed;
-			if( y > H + 40) break;
-			if( n.done) continue;
-			if( !n.views){
-				n.views = [];
-				foreach( a in ["trail", "note_" .. LANE_NAMES[n.lane]]){	//	(the light it leaves behind, and the disc)
-					local v = ::SKImageView( danceArt( a));
-					v.enabled = false;
-					root.addChild( v);
-					n.views.append( v);
-				}
-				n.views[0].setColor( (((LANE_COL[n.lane] >> 1) & 0x7f7f7f00) + 0x7f7f7f00) | 235);	//	(half way to white)
-			}
-			n.views[0].setRect( laneX[n.lane] + 4, y + LW * 0.42, LW - 8, LW * 1.7);
-			n.views[1].setRect( laneX[n.lane] - 3, y - 1, LW + 6, LW + 6);
-		}
-		while( next < length( notes) && notes[next].done) next++;
+		feel.drawNotes( this, LANE_COL);
 		local tot = nPerf + nGood + nMiss;
 		local acc = tot ? (nPerf * 2.0 + nGood) / (2.0 * tot) : 1.0;
 		meter.setRect( 26, 208, Math.max( 1.0, 370.0 * acc), 10);
@@ -600,11 +571,12 @@ class RTDance extends ::RTMini
 		}
 	}
 	function step( dt){
+		feel.controls( this);
 		foreach( k, f in flash) flash[k] = Math.max( 0.0, f - dt);
 		looks( dt);
 		if( state == "play"){
 			if( hit.back){ askQuit(); return; }
-			clock( dt);
+			feel.clock( this, dt);
 			if( !started) return;
 			scoreActive = ("mikoPerform" in ::Rokugan) && ::Rokugan.mikoPerform( hard, songMs, feel);
 			aiStep( dt);

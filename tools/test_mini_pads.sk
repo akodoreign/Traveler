@@ -1,0 +1,97 @@
+// Use only with playbot and -rtfakepad. Never drive an actual attached device.
+newthread().start( @(){
+	sleep( 1200);
+	local check = function( ok, what){ if( !ok) throw "check failed: " .. what; };
+	::Rokugan.MINI_CLASSES.mask_test <- @( r) ::RTSadane( r);
+	foreach( kind in ["yabusame","yumi","race","sumai_bard","memory","ink","kitsuki","rings","go","cook_docks","dance_easy","kabuki_easy_1","trial","mask_test"]){
+		local once = kind;
+		newthread().start( @(){
+			sleep( 120);
+			local g = ::Rokugan.miniNow;
+			if( !g) return;
+			try{
+				check( !g.err && !g.done && g.fakepad, "simulated device required");
+				local dev = ::gpui.gpdevice, gp = dev.gp, icons = [];
+				foreach( family in [1, 2, 3]){
+					gp.type = family;
+					g.readDevices();
+					check( g.haspad && g.padType == family, "type");
+					icons.append( g.ctl( "fire"));
+					foreach( i, action in ["up","down","left","right",null,null,null,null,"left","right","fire","back",null,null,"left","right"]){
+						if( !action) continue;
+						if( g.prev[action]){
+							printf( "[PADTEST] other input active: %S mouse %S\n", action, "" .. g.mousebtn);
+							for( local k=0; k<30 && g.prev[action]; k++){ sleep( 20); g.readInput(); }
+							check( !g.prev[action], "input already held");
+						}
+						gp.buttonmask = 1 << i;
+						g.readInput();
+						check( g.hit[action], "button " .. i .. ", family " .. family .. ", mouse " .. g.mousebtn .. ", raw " .. g.padmask .. ", active " .. g.isDown( action));
+						g.readInput();
+						check( !g.hit[action], "edge " .. i);
+						gp.buttonmask = 0;
+						g.readInput();
+					}
+					gp.axis0 = 0.8; gp.axis1 = 0.8; g.readDevices();
+					check( g.isDown( "right") && g.isDown( "up"), "stick");
+					gp.axis0 = 0.0; gp.axis1 = 0.0; g.readDevices();
+					check( !g.isDown( "right") && !g.isDown( "up"), "stick reset");
+					if( once == "dance_easy" || once == "kabuki_easy_1"){
+						g.state = "play";
+						local codes = family == 3 ? [13,11,12,10] : [12,10,13,11];
+						foreach( lane, code in codes){
+							gp.buttonmask = 1 << code; g.readInput(); g.feel.controls( g);
+							check( g.hit[["left","down","up","right"][lane]] && !g.hit.back, "dance lane");
+							gp.buttonmask = 0; g.readInput(); g.feel.controls( g);
+						}
+						gp.buttonmask = 1 << 4; g.readInput(); g.feel.controls( g);
+						check( g.hit.back, "dance stop");
+						gp.buttonmask = 0; g.readInput(); g.feel.controls( g);
+						g.state = "intro";
+					}
+					if( once == "yabusame"){
+						sleep( 340);
+						::Rokugan.rtshot( "tmp/rt_shot/bot_minipads_family" .. family .. ".raw");
+					}
+				}
+				if( !g.padIcons) check( icons[0] != icons[1] && icons[1] != icons[2] && icons[0] != icons[2], "glyph family");
+				::gpui.gpdevice = null; g.readDevices();
+				check( !g.haspad && g.ctl( "fire") == "Z / Space", "unplug");
+				::gpui.gpdevice = dev; g.readDevices();
+				if( once == "yumi"){
+					g.showPanel( false); g.chosen( 0);
+					g.goal = 1; g.timeleft = 1.0;
+					g.spawn();
+					local t = g.pool[0];
+					t.x = 0.0; t.y = 1.5; t.z = 16.0; t.vx = 0.0;
+					local pt = g.project( t.x, t.y, t.z);
+					g.cx = pt[0]; g.cy = pt[1]; g.draw = 1.0; g.held = 600.0;
+					g.loose();
+					g.step( 16.0);
+					check( g.state == "play" && g.score == 0 && g.timeleft == 0, "await arrow");
+					for( local j=0; j<18; j++) g.step( 16.0);
+					check( g.state == "won" && g.hits == 1 && g.shots == 1, "buzzer hit");
+					g.reset(); check( g.score == 0 && g.hits == 0 && g.shots == 0, "reset");
+				}
+				if( once == "yabusame"){
+					check( g.pointsAt( 0.6) == 2 && g.pointsAt( -1.35) == 1 && g.pointsAt( 1.36) == 0, "bounds");
+					g.showPanel( false); g.chosen( 0);
+					g.x = g.next().x + 3.0;
+					g.aidown.fire <- true; g.prev.fire = true; g.held = 0.0;
+					g.step( 16.0); g.held = 280.0; g.step( 16.0);
+					check( g.tracker && g.tracker.weight > 0.0, "board tracking");
+					g.prev.fire = false; g.loose();
+					check( g.fly.early, "early"); g.land();
+					g.x = g.next().x - 1.4; g.loose(); check( !g.fly.early, "late"); g.land();
+					g.finish(); g.chosen( 0); check( g.run == 0 && g.shots == 0 && g.hits == 0 && g.next(), "retry");
+				}
+				printf( "[PADTEST] PASS %S\n", once);
+			}catch( ex){ printexception( ex); printf( "[PADTEST] FAIL %S %S\n", once, "" .. ex); }
+			g.done = true;
+		});
+		::Rokugan.miniGame( kind);
+		sleep( 150);
+	}
+	delete ::Rokugan.MINI_CLASSES.mask_test;
+	::rpgvar["G499"] = true;
+});

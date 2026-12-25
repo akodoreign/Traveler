@@ -558,8 +558,8 @@ class RTSumai extends ::RTStage3D
 		if( !gHint) return;
 		local on = state == "bout" || state == "rope" || state == "rally" || state == "fin" || !!finSeq;
 		gHint.setVisible( on); gHintBg.setVisible( on);
-		gHint.setText( state == "rally" ? "Arrows: play to the crowd (before they get up!)     " .. ctl( "fire") .. ": back on guard" : state == "rope" ? "Tap " .. ctl( "fire") .. "!" : finSeq ? "Enter the arrows!" : hype >= 100.0 ? ctl( "fire") .. ": FINISHING MOVE" :
-			"Tap " .. ctl( "fire") .. ": push     Arrows: answer the hold     Up: show off     " .. ctl( "stop") .. ": bow out");
+		gHint.setText( state == "rally" ? ctl( "move") .. "  Play to the crowd     " .. ctl( "fire") .. ": back on guard" : state == "rope" ? "Tap " .. ctl( "fire") .. "!" : finSeq ? "Enter the arrows!" : hype >= 100.0 ? ctl( "fire") .. ": FINISHING MOVE" :
+			"Tap " .. ctl( "fire") .. "  Push     " .. ctl( "move") .. "  Answer hold     " .. (haspad ? ctl( "up") : "Up") .. "  Show off     " .. ctl( "stop") .. ": bow out");
 	}
 	function refreshHints(){ hints(); }
 
@@ -569,7 +569,7 @@ class RTSumai extends ::RTStage3D
 		state = "intro";
 		local own = ::Rokugan.mawashiOwned();
 		showPanel( true, ("rival" in cfg) ? "A Challenge at Shiro Akodo" : "The Ikoma Grand Sumai", ["Shizue against " .. cfg.name .. ", " .. cfg.tag .. ".", cfg.intro[0], cfg.intro[1],
-			"Tap " .. ctl( "fire") .. " to push. Answer holds with the arrows.",
+			@( ui) "Tap " .. ui.ctl( "fire") .. " to push. Answer holds with " .. ui.ctl( "move") .. ".",
 			belt.move ? "Her belt: " .. belt.name .. ". Finisher: " .. nice( belt.title) .. "." : "Hard: quicker holds, feints, and a tougher opponent."],
 			length( own) > 1 ? ["Wrestle", "Hard", "Change belt"] : ["Wrestle", "Hard"], sel);
 		if( !sel) shot( "intro");
