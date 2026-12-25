@@ -34,14 +34,14 @@ struct Pose { D3 p, s{1, 1, 1}; Q q; };
 struct Part { std::string name; u8 id, parent; bool pivot; float piv[3], bind[16], length; int start; vector<Pose> k; };
 struct Motion { u8 ver; vector<Part> part; vector<u8> rest; };
 static double halfIn(uint16_t h) { int e = h >> 10 & 31, m = h & 1023; double v = e == 0 ? std::ldexp(m, -24) : e == 31 ? 0 : std::ldexp(1024 + m, e - 25); return h & 0x8000 ? -v : v; }
-static uint16_t halfOut(double v) { uint16_t s = v < 0 ? 0x8000 : 0; v = std::fabs(v); if (v < std::ldexp(1, -24)) return s; int e; std::frexp(v, &e); e += 14; if (e <= 0) return s | (uint16_t)std::lround(std::ldexp(v, 24)); int m = (int)std::lround(std::ldexp(v, 25 - e)); if (m == 2048) { m = 1024; e++; } if (e > 30) return s | 0x7bff; return s | (uint16_t)(e << 10 | (m - 1024)); }
+static uint16_t halfOut(double v) { uint16_t s = std::signbit(v) ? 0x8000 : 0; v = std::fabs(v); if (v < std::ldexp(1, -24)) return s; int e; std::frexp(v, &e); e += 14; if (e <= 0) return s | (uint16_t)std::lround(std::ldexp(v, 24)); int m = (int)std::lround(std::ldexp(v, 25 - e)); if (m == 2048) { m = 1024; e++; } if (e > 30) return s | 0x7bff; return s | (uint16_t)(e << 10 | (m - 1024)); }
 struct Rd { vector<u8> d; size_t o = 0; u8 b() { return d.at(o++); } int s() { int v = b() << 8; v |= b(); return (int16_t)v; } uint32_t i() { uint32_t v = 0; for (int k = 0; k < 4; k++) v = v << 8 | b(); return v; } float f() { uint32_t v = i(); float r; memcpy(&r, &v, 4); return r; } double h() { return halfIn((uint16_t)s()); } std::string t() { int n = s() & 0xffff; std::string r; while (n--) r += (char)b(); return r; } };
 struct Wr { vector<u8> d; void b(int v) { d.push_back((u8)v); } void s(int v) { b(v >> 8); b(v); } void i(uint32_t v) { s(v >> 16); s(v & 0xffff); } void f(float v) { uint32_t r; memcpy(&r, &v, 4); i(r); } void t(const std::string& v) { s((int)v.size()); for (char c : v) b(c); } };
-static Motion read(const std::string& path) {
+static Motion read(const std::string& path, bool normalizeRotations = true) {
     std::ifstream f(path, std::ios::binary); Rd r; r.d.assign(std::istreambuf_iterator<char>(f), {}); if (r.d.size() < 8 || memcmp(r.d.data(), "SMOT", 4)) throw std::runtime_error("not a motion"); r.o = 4;
     Motion m; m.ver = r.b(); int n = r.b();
     for (int i = 0; i < n; i++) { Part p; p.name = r.t(); p.id = r.b(); p.parent = r.b(); p.pivot = r.b() != 0; if (p.pivot) for (auto& v : p.piv) v = r.f(); for (auto& v : p.bind) v = r.f(); p.length = r.f(); p.start = r.s(); int end = r.s(); Pose k;
-        for (int j = p.start; j <= end; j++) { int g = r.b(); if (!(g & 1)) k.p.x = r.h(), k.p.y = r.h(), k.p.z = r.h(); if (!(g & 2)) k.s.x = r.h(), k.s.y = r.h(), k.s.z = r.h(); if (!(g & 4)) { Q q; q.w = r.h(); q.x = r.h(); q.y = r.h(); q.z = r.h(); k.q = norm(q); } p.k.push_back(k); }
+        for (int j = p.start; j <= end; j++) { int g = r.b(); if (!(g & 1)) k.p.x = r.h(), k.p.y = r.h(), k.p.z = r.h(); if (!(g & 2)) k.s.x = r.h(), k.s.y = r.h(), k.s.z = r.h(); if (!(g & 4)) { Q q; q.w = r.h(); q.x = r.h(); q.y = r.h(); q.z = r.h(); k.q = normalizeRotations ? norm(q) : q; } p.k.push_back(k); }
         if (r.i()) throw std::runtime_error("timeline misread"); m.part.push_back(p); }
     m.rest.assign(r.d.begin() + r.o, r.d.end()); return m;
 }

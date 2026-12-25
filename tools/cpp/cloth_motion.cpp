@@ -14,6 +14,67 @@ static double toLeg(D3 p, const Leg& l, D3& away) { D3 d = l.b - l.a; double t =
 static M3 frame(D3 down, D3 side) { D3 y = unit(down) * -1; D3 z = unit(side - y * dot(side, y), {0, 0, 1}); return {{cross(y, z), y, z}}; }
 struct Skirt { D3 p[COLS][3], v[COLS][3]; };
 
+// Folded legs give the hanging solver no room for two straight 26-unit
+// lengths. Drape the upper panels over the lap and gather the rest beside
+// the shins. Work in the seated figure's own horizontal frame.
+static int seatedCloth(Motion& m) {
+    Rig rig(m);
+    if (!rig.has("skirt0b")) return 0;
+    const int pelvis = rig.at.at("pelvis");
+    const int frames = (int)m.part[rig.at.at("skirt0b")].k.size();
+    int changed = 0;
+    for (int f = 0; f < frames; ++f) {
+        auto pos = [&](const char* n) { return rig.world(rig.at.at(n), f).p; };
+        X hip = rig.world(pelvis, f);
+        if (hip.p.y > 25) continue;
+        D3 kn = pos("shinN"), kf = pos("shinF");
+        D3 an = pos("footN"), af = pos("footF");
+        D3 knees = (kn + kf) * .5, ankles = (an + af) * .5;
+        if (std::max(kn.y,kf.y) > 11 || len(an - pos("thighN")) > 14 || len(af - pos("thighF")) > 14) continue;
+        D3 up{0,1,0}, forward = knees - ankles;
+        forward.y = 0;
+        if (len(forward) < 19) continue;
+        forward = unit(forward);
+        D3 across = cross(forward, up);
+        if (dot(across, kf - kn) < 9) continue;
+        ++changed;
+        // Cross sections from the centre front round to the back. The front
+        // clears the kneecaps. The sides spread around the folded ankles.
+        static const D3 lap[] = {{33,16.5,0},{31,15,14},{15,5,17},{-6,4,14},{-12,4,0}};
+        static const D3 hem[] = {{35,1.8,0},{33,1.8,14},{13,1.6,20},{-8,1.5,16},{-15,1.4,0}};
+        auto point = [&](D3 v, int c) {
+            return D3{hip.p.x, v.y, hip.p.z} + forward*v.x + across*(c > 4 ? -v.z : v.z);
+        };
+        for (int c=0; c<COLS; ++c) {
+            int i = std::min(c, COLS-c);
+            auto& top = m.part[rig.at.at(name(c,0))];
+            auto& bottom = m.part[rig.at.at(name(c,1))];
+            D3 a = top.k[f].p * hip.r + hip.p, b = point(lap[i],c), d = point(hem[i],c);
+            // The front folds start above the thigh, where the sash ends.
+            if (i < 2) a.y = hip.p.y + (i == 0 ? 7.8 : 6.7);
+            top.k[f].p = (a-hip.p)*T(hip.r);
+            double angle = ANGLE[c] * 3.141592653589793 / 180;
+            D3 side = across * std::cos(angle) - forward * std::sin(angle);
+            M3 A = frame(b-a,side), B = frame(d-b,side);
+            // Uniform local scales avoid shearing the child bone. Its offset
+            // and scale both inherit the upper panel's shortening.
+            double scale = len(b-a)/top.length;
+            auto pose = [](Pose& p, M3 rot, double s) {
+                if (dot(cross(rot.r[0],rot.r[1]),rot.r[2]) < 0) {
+                    for (auto& row : rot.r) row = row * -1;
+                    s = -s;
+                }
+                p.q = quat(rot);
+                p.s = {s,s,s};
+            };
+            pose(top.k[f], A*T(hip.r), scale);
+            pose(bottom.k[f], B*T(A), len(d-b)/(scale*bottom.length));
+            bottom.k[f].p = ((b-a)*T(A)) * (1/scale);
+        }
+    }
+    return changed;
+}
+
 static std::string job(const vector<std::string>& a) {
     Motion m = read(a[0]); int fine = std::stoi(a[2]);
     m.part.erase(std::remove_if(m.part.begin(), m.part.end(), [](const Part& p) { return p.name.rfind("skirt", 0) == 0; }), m.part.end());
@@ -61,9 +122,19 @@ static std::string job(const vector<std::string>& a) {
         for (int f = 0; f < total; f++) { auto world = [&](int seg) { D3 now = out[f].p[c][seg + 1] - out[f].p[c][seg]; M3 H = T(pr.r) * pw[f].r; D3 sd0 = side * H, sd1 = out[f].p[(c + 1) % COLS][seg + 1] - out[f].p[(c + 7) % COLS][seg + 1]; M3 A = frame(now, sd0), Z = frame(now, sd1); return mat(slerp(quat(A), quat(Z), .6)); };
             M3 W = world(s); M3 P = s ? world(0) : pw[f].r; D3 Pp = s ? out[f].p[c][0] : pw[f].p; M3 L = W * T(P); auto& k = p.k[f]; bool flip = dot(cross(L.r[0], L.r[1]), L.r[2]) < 0; if (flip) k.s = {-1, -1, -1}, L = {{L.r[0] * -1, L.r[1] * -1, L.r[2] * -1}}; k.q = quat(L); k.p = (out[f].p[c][s] - Pp) * T(P); if (f && k.q.w * p.k[f - 1].q.w + k.q.x * p.k[f - 1].q.x + k.q.y * p.k[f - 1].q.y + k.q.z * p.k[f - 1].q.z < 0) k.q = {-k.q.w, -k.q.x, -k.q.y, -k.q.z}; }
         made.push_back(p); }
-    m.part.insert(m.part.end(), made.begin(), made.end()); write(m, a[1]); std::stringstream o; o << a[1].substr(a[1].find_last_of("/\\") + 1) << "\tposes " << total << "\tleg through cloth " << std::lround(10000. * bad / std::max<size_t>(1, seen)) / 100. << "% of points, deepest " << deep; return o.str();
+    m.part.insert(m.part.end(), made.begin(), made.end());
+    seatedCloth(m);
+    write(m, a[1]); std::stringstream o; o << a[1].substr(a[1].find_last_of("/\\") + 1) << "\tposes " << total << "\tleg through cloth " << std::lround(10000. * bad / std::max<size_t>(1, seen)) / 100. << "% of points, deepest " << deep; return o.str();
 }
 int main(int argc, char** argv) {
+    if (argc == 4 && std::string(argv[1]) == "--seated") {
+        // Preserve original half-float keys on every untouched track.
+        Motion m = read(argv[2], false);
+        int count = seatedCloth(m);
+        if (count) write(m, argv[3]);
+        printf("%d seated frames\n", count);
+        return 0;
+    }
     if (argc < 3) return 1; vector<vector<std::string>> jobs; std::ifstream f(argv[1]); std::string line, x; while (std::getline(f, line)) { std::stringstream ss(line); vector<std::string> a; while (std::getline(ss, x, '\t')) a.push_back(x); if (a.size() > 3) jobs.push_back(a); }
     std::atomic<size_t> next{0}; std::mutex lock; int bad = 0; vector<std::thread> t; for (int i = 0; i < atoi(argv[2]); i++) t.emplace_back([&] { while (true) { size_t j = next++; if (j >= jobs.size()) return; std::string r; try { r = job(jobs[j]); } catch (std::exception& e) { r = "FAILED " + jobs[j][0] + ": " + e.what(); std::lock_guard g(lock); bad++; } std::lock_guard g(lock); printf("%s\n", r.c_str()); fflush(stdout); } });
     for (auto& q : t) q.join(); return bad ? 2 : 0;

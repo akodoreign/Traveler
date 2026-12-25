@@ -2,14 +2,17 @@
     venv/Scripts/python -X utf8 -E tools/map_photos.py ; venv/Scripts/python -X utf8 -E tools/map_colours.py [--check]
 --check measures the pictures taken with the table on (map_photos.py --with) and only reports."""
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
+from map_photos import is_redirect
+
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
-WORK = Path("E:/TravelerStage/remaster")
+WORK = Path(os.environ.get("TRAVELER_REMASTER", "E:/TravelerStage/remaster"))
 DATA = PROJECT / "plugin/rokugan/RokuganColoursData.sk"
 
 
@@ -17,7 +20,9 @@ def place(mid, m):
     """What kind of place it is: that decides how light and how rich it is at its best."""
     r, name = m.get("rsetid") or "", (m.get("name") or "").lower()
     if mid.startswith("M8") or "arena" in r or "battle" in r:
-        return "cave" if "cave" in r else "arena"
+        if "cave" in r or "cave" in name:
+            return "cave"
+        return "snow" if re.search("snow|frost|winter", name + " " + r) else "arena"
     for words, kind in (("shadow|snake_den", "shadow"), ("night|moon", "night"), ("cave|bellstone", "cave"), ("snow", "snow"), ("rooms|hall|keep", "hall")):
         if re.search(words, r):
             return kind
@@ -29,13 +34,18 @@ def place(mid, m):
 def main():
     check = "--check" in sys.argv
     maps = json.loads((PROJECT / "data/map.json").read_text(encoding="utf8"))
+    maps = {k: m for k, m in maps.items() if k != "M000" and m.get("size") and not is_redirect(m)}
     shots = sorted((WORK / ("maps_with" if check else "maps")).glob("M*.png"))
     todo, out = WORK / "map_jobs.tsv", WORK / ("map_check.tsv" if check else "map_colours.tsv")
     todo.write_text("".join(f"{p.stem}\t{p.as_posix()}\t{place(p.stem, maps[p.stem])}\n" for p in shots if p.stem in maps), encoding="utf8")
-    print(subprocess.run([HERE / "cpp/bin/map_colours.exe", todo, out, "8"], capture_output=True, text=True).stdout.strip())
+    if not todo.stat().st_size:
+        sys.exit("No matching map captures")
+    print(subprocess.run([HERE / "cpp/bin/map_colours.exe", todo, out, "8"], capture_output=True, text=True, check=True).stdout.strip())
     rows = [line.split("\t") for line in out.read_text(encoding="utf8").splitlines()]
-    black = [r[0] for r in rows if len(r) < 10]
-    rows = sorted((r for r in rows if len(r) >= 10), key=lambda r: float(r[13]))
+    black = [r[0] for r in rows if len(r) < 14]
+    rows = sorted((r for r in rows if len(r) >= 14), key=lambda r: float(r[13]))
+    if not rows:
+        sys.exit("No usable map measurements")
     print("no picture to judge:", *black)
     print("map class light depth rich grey hues red blue | exposure richer red blue | score")
     for r in rows[:12] + rows[-3:]:
