@@ -22,6 +22,13 @@ def check_fit():
         # Frame 602 is flat on the clay. A hanging skirt joint would leave
         # the cords at standing height, above the wrestler's chest.
         pos = model.stream[hf.POSITION].astype(float)
+        # The upper-right atlas tile was the old painted arm and cuff.
+        uv = model.stream[hf.UV][np.unique(model.faces[0])]
+        assert not np.any((uv[:, 0] > .5) & (uv[:, 1] < .25)), shape
+        assert not any(name.startswith(("hand", "fore")) and weights[:, i].any()
+                       for i, name in enumerate(model.bones)), shape
+        if shape == "cords_m":
+            assert pos[:, 1].max() < 68, "Duplicate torso on the men's kit"
         waist = (pos[:, 1] >= 39) & (pos[:, 1] < 64) & (np.abs(pos[:, 2]) < 13)
         for frame in (590, 602, 637):
             flat = hf.skin(pos[waist], weights[waist], model.bones, hf.frame(bank, frame))

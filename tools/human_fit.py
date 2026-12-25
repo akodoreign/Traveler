@@ -293,6 +293,9 @@ def live_outfit(record, clan, body, dye_key=None):
     else:
         outfit = tailored_part(record, clan, "outfit")
         model = outfit["path"].split("/")[-1]
+    if model.startswith("mawashi_"):
+        # Like setTailoredOutfit, skip the pre-rebuild full-body trim.
+        return outfit
     base = table("native_human/under/index.json").get(skin)
     mask = f"resource/{HUMAN}under/{model}~{base}.tri"
     if base and exists(mask) and read(mask)[0] == len(mesh(body["path"])[0].faces):
@@ -446,7 +449,8 @@ def texture(name):
 def triangles(parts, world, width=1.):
     """Posed triangles with a colour each, for draw()."""
     out = []
-    covered = any(p.get("cover") for p in parts)
+    sumai = any(p["path"].startswith(TAILOR + "mawashi_") for p in parts)
+    covered = not sumai and any(p.get("cover") for p in parts)
     throat = any(p.get("throat") for p in parts)
     for p in parts:
         model, materials = mesh(p["path"])
@@ -457,6 +461,8 @@ def triangles(parts, world, width=1.):
         points = skin(model.points * fit[:3] + fit[3:], model.weights(), model.bones, world, width, rigid)
         for i, (face, material) in enumerate(zip(model.faces, materials)):
             label = material["name"]
+            if sumai and p["role"] == "body" and label == "cece8de_wrap":
+                continue
             if p["role"] == "body" and covered and (label.endswith(("_core", "_wrap")) or
                                                     label.endswith("_throat") and not throat):
                 continue

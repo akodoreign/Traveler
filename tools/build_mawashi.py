@@ -2,11 +2,11 @@
 opponents through the castle to challange to earn better ones ... and you can earn one if you win the tourny on hard").
 
 The wrestler's outfit is cut from the shared human body itself, so it fits every pose the body can take: a fitted top and
-leggings (the skin, a little larger), the strap between the legs, then the belt, its knot, cords and rope modelled on it.
-Three shapes for each body: plain (starter), cords (the castle's), grand (the Hard champion's: white rope and paper).
+shorts and shin wraps, the strap between the legs, then the belt, its knot, cords and rope modelled on it.
+Three shapes for Shizue: plain (starter), cords (the castle's), grand (the Hard champion's: white rope and paper).
 Colours are textures: resource/native_tailoring/tex/<clan>/mawashi_<look>.png, picked by "palette" in index.json.
 
-../venv/Scripts/python -X utf8 -E tools/build_mawashi.py [--preview]"""
+../venv/Scripts/python -X utf8 -E tools/build_mawashi.py [--models-only | --preview]"""
 import json
 import math
 import struct
@@ -136,6 +136,9 @@ class Mesh:
             np.add.at(n, same[f[:, k]], area)
         n = n[same]
         n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
+        used = np.flatnonzero(w.max(axis=0) > 0)
+        bones = [self.bones[i] for i in used]
+        w = w[:, used]
         order = np.argsort(-w, 1)[:, :4]
         top = np.take_along_axis(w, order, 1)
         top /= top.sum(1, keepdims=True)
@@ -149,7 +152,7 @@ class Mesh:
             out += struct.pack(">6BII", role, typ, norm, dim, 40, 0, off, cnt) + arr.tobytes()
         idx = f.astype(">u2").tobytes()
         out += b"\0\0\0\0" + bytes((1,)) + struct.pack(">4BII", 4, 0, 0, 3, len(idx), f.size) + idx + b"\0\0\0\0"
-        out += b"\0\0\0\0" + bytes((len(self.bones),)) + b"".join(struct.pack(">H", len(b)) + b.encode() for b in self.bones) + b"\0" * 9
+        out += b"\0\0\0\0" + bytes((len(bones),)) + b"".join(struct.pack(">H", len(b)) + b.encode() for b in bones) + b"\0" * 9
         (OUT / (name + ".mdl")).write_bytes(out)
         pm = """///  PolygonMesh made by tools/build_mawashi.py
 return {
@@ -177,6 +180,36 @@ material = [
         print(name, len(v), "points", len(f), "faces")
 
 
+def cloth_panel(mesh, points, uv, weights, faces, cell, margin):
+    """Cut at the hem, interpolating both skinning weights and texture coordinates."""
+    d = margin[faces]
+    inside = d.min(axis=1) >= 0
+    ix, remap = np.unique(faces[inside], return_inverse=True)
+    if len(ix):
+        mesh.add(points[ix], uv[ix], weights[ix], remap.reshape(-1, 3), cell)
+    cut = faces[~inside & (d.max(axis=1) > 0)]
+    if not len(cut):
+        return
+    # Preserve winding and split any quads resulting from the cut.
+    strips, triangles = [], []
+    for tri in cut:
+        start = len(strips)
+        for a, b in zip(tri, np.roll(tri, -1)):
+            if margin[a] >= 0:
+                strips.append((a, a, 0.))
+            if margin[a] * margin[b] < 0:
+                strips.append((a, b, margin[a] / (margin[a] - margin[b])))
+        for j in range(start + 2, len(strips)):
+            triangles.append((start, j - 1, j))
+    a, b, t = zip(*strips)
+    t = np.asarray(t)[:, None]
+
+    def interpolate(data):
+        return data[list(a)] * (1 - t) + data[list(b)] * t
+
+    mesh.add(interpolate(points), interpolate(uv), interpolate(weights), triangles, cell)
+
+
 def build(kind, shape):
     from mawashi_binding import bind
     v, faces, bones, w = body(kind)
@@ -192,7 +225,7 @@ def build(kind, shape):
     fc = v[f].mean(1)
     pf = part[f].mean(1)
     # faces by part, so each gets its own cell
-    who = np.where(pf[:, 1] > .5, 1, np.where((pf[:, 2] + pf[:, 3] > .5) & (fc[:, 1] < 51), 2, 0))
+    who = np.where((pf[:, 2] + pf[:, 3] > .5) & (fc[:, 1] < 51), 2, 0)
     who[(fc[:, 1] < 6.2) & (who == 2)] = 3
     # vertex normals of the body
     nn = np.zeros_like(v)
@@ -206,15 +239,37 @@ def build(kind, shape):
     nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9
     sign = np.sign((nn * np.stack((x, 0 * x, np.where(part[:, 1] + part[:, 2] > .5, 0, z)), 1)).sum(1).mean())
     assert sign > 0, "normals point in"
-    # the cloth: thicker on the body, thin at the wrists and ankles
+    # Leave room for the belt and turn in the edges at the hems.
     thick = .34 + .22 * ramp(y, 56, 66) * (part[:, 0]) + .30 * np.exp(-((y - 54) / 5) ** 2) * (1 - part[:, 1])
     top_ = ramp(y, TOP - .25, TOP + .25) * (1 - part[:, 1]) * (kind == "female")
     short = ramp(y, SHORTS - .25, SHORTS + .25) * (1 - ramp(y, 61, 62)) * (1 - part[:, 1])
-    wraps = (part[:, 1] > .5) * (1 - ramp(y, 63.5, 64.5)) + (y < 20.5)
+    wraps = y < 20.5
     thick = .04 + (thick - .04) * np.clip(top_ + short + wraps, 0, 1)
     strap = np.exp(-(np.abs(z) / 2.7) ** 4) * ramp(y, 41, 45) * (1 - ramp(y, 57, 60)) * (1 - part[:, 1])
     g = v + nn * (thick + .95 * strap)[:, None]
-    for k, cell in enumerate(("torso", "arm", "leg", "foot")):
+    # At the centre seam both sides must follow the pelvis as the legs spread.
+    # The source wrap has separate panels driven entirely by opposite thighs.
+    waist = np.unique(faces[3])
+    hip = waist[y[waist] < 55]
+    leg = (1 - ramp(y[hip], 45, 54)) * ramp(abs(z[hip]), .1, 3.5)
+    w[hip] = 0
+    w[hip, ix["pelvis"]] = 1 - leg
+    w[hip, np.where(z[hip] > 0, ix["thighF"], ix["thighN"])] = leg
+    if kind == "female":
+        # The chest wrap should follow the ribcage when arms are lifted.
+        bib = waist[y[waist] > 75]
+        blend = ramp(y[bib], 76, 85) * (1 - .6 * ramp(abs(z[bib]), 6, 9))
+        w[bib] *= 1 - blend[:, None]
+        w[bib, ix["chest"]] += blend
+        g[bib] -= .55 * blend[:, None] * (g[bib] - v[bib])
+        # Blend the shoulder straps into the chest at the same seam. A
+        # hard switch pulls thin spikes of fabric out with the upper arm.
+        straps = np.unique(faces[0])
+        straps = straps[(y[straps] > 82) & (y[straps] < 96)]
+        hold = .5 * (1 - ramp(y[straps], 89, 95))
+        w[straps] *= 1 - hold[:, None]
+        w[straps, ix["chest"]] += hold
+    for k, cell in ((0, "torso"), (2, "leg"), (3, "foot")):
         t = f[who == k]
         if not len(t):
             continue
@@ -223,10 +278,6 @@ def build(kind, shape):
         if k == 0:
             a = np.arctan2(p[..., 2], p[..., 0] - .4)
             h = 1 - (p[..., 1] - 50) / 51
-        elif k == 1:
-            cy = np.interp(p[..., 1], (54, 62, 77, 93), (13.4, 13.2, 12.5, 11.5))
-            a = np.arctan2((p[..., 2] * side - cy), p[..., 0] + .6)
-            h = 1 - (p[..., 1] - 60) / 38
         else:
             cy = np.interp(p[..., 1], (0, 33, 59), (5.5, 5.5, 5.2))
             a = np.arctan2((p[..., 2] * side - cy), p[..., 0] + (1.8 if k == 2 else -.5))
@@ -237,7 +288,27 @@ def build(kind, shape):
         # join equal corners again
         full = np.concatenate((corner[:, None], np.round(uv * 2048).astype(int)), 1)
         u, first, back = np.unique(full, axis=0, return_index=True, return_inverse=True)
-        M.add(g[corner[first]], uv[first], w[corner[first]], back.reshape(-1, 3), cell)
+        ids = corner[first]
+        yy = y[ids]
+        cloth_uv = uv[first].copy()
+        # Let the trousers cover the shared hip wrap above the belt.
+        # Keep the women's top over the chest wrap up to the armhole.
+        if cell == "torso":
+            top = (yy > 70) & (kind == "female")
+            hem = np.where(top, 73.1, 59.8)
+            cloth_uv[:, 1] = (101 - np.where(top, np.maximum(yy, hem), np.minimum(yy, hem))) / 51
+            margin = 67 - yy
+            if kind == "female":
+                armhole = np.interp(yy, [84, 88, 92, 96], [9, 9.1, 8.2, 8])
+                neckline = 89.8 + .32 * z[ids] ** 2 + (x[ids] < 0) * 5
+                margin = np.maximum(margin, np.minimum.reduce((yy - TOP, armhole - abs(z[ids]), neckline - yy)))
+        elif cell == "leg":
+            margin = np.maximum(yy - SHORTS, 20.5 - yy)
+            cloth_uv[:, 1] = np.where(yy > 30, np.minimum(cloth_uv[:, 1], .299),
+                                      np.maximum(cloth_uv[:, 1], .713))
+        else:
+            margin = np.ones(len(ids))
+        cloth_panel(M, g[ids], cloth_uv, w[ids], back.reshape(-1, 3), cell, margin)
 
     # --- the belt: the outline of the hips at each height, then folds
     core = np.unique(f)
@@ -583,16 +654,23 @@ ITEMS = {"A211": ("plain", "practice"), "A212": ("cords", "kitchen"), "A213": ("
          "A215": ("cords", "shrine"), "A216": ("cords", "barracks"), "A217": ("cords", "terrace"), "A218": ("grand", "champion")}
 
 
+def build_models():
+    """Rebuild the four garments without repainting the existing clan palettes."""
+    build("female", "plain").save("mawashi_plain", "practice")
+    build("female", "cords").save("mawashi_cords", "kitchen")
+    build("female", "grand").save("mawashi_grand", "champion")
+    build("male", "cords").save("mawashi_cords_m", "clan_lion_m")
+
+
 def main():
+    if "--models-only" in sys.argv:
+        return build_models()
     for look in LOOKS:
         for man in (False, True) if look[:5] == "clan_" else (False,):
             im = strap_paint(paint(look, man), look).quantize(256, dither=Image.Dither.FLOYDSTEINBERG).convert("RGB")
             for clan in CLANS:
                 im.save(OUT / "tex" / clan / ("mawashi_%s%s.png" % (look, "_m" if man else "")), optimize=True)
-    build("female", "plain").save("mawashi_plain", "practice")
-    build("female", "cords").save("mawashi_cords", "kitchen")
-    build("female", "grand").save("mawashi_grand", "champion")
-    build("male", "cords").save("mawashi_cords_m", "clan_lion_m")
+    build_models()
     p = OUT / "index.json"
     d = json.loads(p.read_text(encoding="utf8"))
     for a, (shape, look) in ITEMS.items():
