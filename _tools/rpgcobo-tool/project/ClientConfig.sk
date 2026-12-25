@@ -111,10 +111,20 @@ class ClientConfig
 	//	現在のディスプレイ解像度を元に最大で表示できるウィンドウ幅を返す
 	function getAvailableWindowSizes(){
 		local d = dispsize;
-		return resolist.filter( @( v){
+		local sizes = resolist.filter( @( v){
 			local wh = v.split( "x"), w = int( wh[0]), h = int( wh[1]);
 			return (w<d[0]-320 && h<d[1]-128);
 		});
+		// A 1366x768 panel or a scaled desktop can exclude even 1280x720.
+		// Keep at least one choice for both first launch and the Config menu.
+		if( !length( sizes)) sizes.append( compactWindow());
+		return sizes;
+	}
+
+	static function compactWindow(){
+		if( dispsize[0] >= 1000 && dispsize[1] >= 620) return "960x540";
+		if( dispsize[0] >= 840 && dispsize[1] >= 530) return "800x450";
+		return "640x360";
 	}
 	
 	//	
@@ -148,6 +158,8 @@ class ClientConfig
 		local f = FileRef( ::savedir, "client.json");
 		if( f.exists()){
 			local t = decodeJSON( f.load());
+			// Earlier releases could save an empty window size.
+			if( !t.screen["reso_window"]) t.screen.reso_window <- compactWindow();
 			return t;
 		}
 		return new();

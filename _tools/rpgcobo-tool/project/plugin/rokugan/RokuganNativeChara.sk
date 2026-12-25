@@ -801,7 +801,8 @@ class RokuganNativePicture extends RPG3DPicture
 		nativeOutfit = look ? addSewn( look, record, clan) : addTailoredPart( record, clan);
 		nativeTailoring = record.mesh;
 		if( record.mesh.startsWith( "mawashi_")){
-			// The kit replaces the wraps alone. Keep the actor's own skin and face lighting.
+			// The top replaces the wrap, including its join at the inner arm.
+			if( record.mesh != "mawashi_cords_m") wearUnder( "sumai_shoulders");
 			foreach( surface in nativeBody.mesh.face){
 				if( surface.m.name == "cece8de_wrap") surface.m.visiblemask = 0;
 				else surface.m.mtype = 0;

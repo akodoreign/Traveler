@@ -294,8 +294,10 @@ def live_outfit(record, clan, body, dye_key=None):
         outfit = tailored_part(record, clan, "outfit")
         model = outfit["path"].split("/")[-1]
     if model.startswith("mawashi_"):
-        # Like setTailoredOutfit, skip the pre-rebuild full-body trim.
-        return outfit
+        # The sleeveless top only needs the underarm join.
+        if model == "mawashi_cords_m":
+            return outfit
+        model = "sumai_shoulders"
     base = table("native_human/under/index.json").get(skin)
     mask = f"resource/{HUMAN}under/{model}~{base}.tri"
     if base and exists(mask) and read(mask)[0] == len(mesh(body["path"])[0].faces):

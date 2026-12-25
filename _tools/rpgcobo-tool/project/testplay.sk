@@ -111,7 +111,18 @@ if( (i=args.indexOf( "-wd")) >= 0){
 ::savedir <- FileRef( skGetCurrentDir().."/savedata"); ::savedir.mkdirs();
 
 runsk( "/ClientConfig.sk");
+local laptop = args.contains( "-rt-laptop");
+local desktop = skGetDisplaySize( []);
+printf( "[RT boot] display %dx%d, laptop %S\n", desktop[0], desktop[1], "" .. laptop);
 ::clientconf = ClientConfig.load();
+if( laptop){
+	// Session-only overrides. Keep the player's saved preferences intact.
+	::clientconf.screen.fullscreen = 0;
+	::clientconf.screen.reso_window = ClientConfig.compactWindow();
+	::clientconf.render.quality = 0;
+	::clientconf.render ... ClientConfig.renderhints[0];
+}
+printf( "[RT boot] window %S, quality %d\n", clientconf.screen.reso_window, clientconf.render.quality);
 ::isfullscreen <- ::clientconf.screen.fullscreen;
 if( !skGetScreenSize( [0,0])[0]){	//	skRestart時にはウィンドウは既にできている
 	if( !clientconf.screen.fullscreen){
@@ -131,10 +142,12 @@ if( !skGetScreenSize( [0,0])[0]){	//	skRestart時にはウィンドウは既に�
 	}, 990);
 }
 
+printf( "[RT boot] screen created\n");
 skBeginRender();
 skClearParam( #ClearParam( 0.0, 0.0, 0.0, 1.0));
 
 runsk( "/load.sk");
+printf( "[RT boot] project loaded\n");
 runsk( "/plugin/rpgtools/common/IPCConnection.sk");	//	ツールとの通信のためにIPCConnectionだけロード
 
 if( args.contains( "-debugtouch")) GPUI.emuosname <- "Android";		//	タッチデバッグの時はAndroidってことにする
@@ -153,7 +166,8 @@ RPGMain.setupUI();
 //	ロゴから起動しない。設定を直に読み込んで
 RPGMain.loadSetting();
 
-preReserveShaders();
+if( !laptop) preReserveShaders();
+printf( "[RT boot] settings loaded\n");
 
 local recfx = arguments.contains( "-recfx");	//	使用したシェーダーを記録
 local prof = null;
@@ -184,6 +198,7 @@ local applydebugpref(){
 	case -2:	//	title
 		if( !args.contains( "-map") && !args.contains( "-battle") && !args.contains( "-event")){
 			RPGMain.goTitle();
+			printf( "[RT boot] title stage launched\n");
 			applydebugpref();
 			goto SKIP;
 		}

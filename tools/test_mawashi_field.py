@@ -33,7 +33,21 @@ def check_fit():
         for frame in (590, 602, 637):
             flat = hf.skin(pos[waist], weights[waist], model.bones, hf.frame(bank, frame))
             assert np.max(flat[:, 1]) < 26, (shape, frame, np.max(flat[:, 1]))
-    print("Passed four fitted belts on the Sumai rig.")
+    from build_mawashi import ITEMS, shoulder_mask
+    for name in ("shared_female", "side_grandmother_soft_body"):
+        actor = hf.Mesh(hf.read(f"resource/native_human/{name}.mdl"))
+        mask = hf.read(f"resource/native_human/under/sumai_shoulders~{name}.tri")
+        assert mask == shoulder_mask(name)
+        before = actor.faces[1]
+        after = actor.under(mask).faces[1]
+        assert np.array_equal(after[:len(before)], before)
+        seam = actor.points[after[len(before):]]
+        assert seam[..., 1].min() > 76
+        assert all(np.any(side * seam[..., 2] > 6) for side in (-1, 1))
+    for belt in ITEMS:
+        parts = hf.game_person("trav_shizue", {"body": belt})
+        assert parts[0]["under"].endswith("sumai_shoulders~shared_female.tri")
+    print("Passed four fitted belts on the Sumai rig and both underarm joins.")
 
 
 def main():

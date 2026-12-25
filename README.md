@@ -74,6 +74,12 @@ walked, the finale opens — and after it, a post-game in the deep Shadowlands.
 2. Double-click **`Play Rokugan Traveler.bat`**.
 3. On the title screen choose **New Game**, then the traveler whose road you want to walk.
 
+If the window closes or stays black, try **Play Traveler - Laptop.bat** from the extracted game
+folder. It starts windowed at 960×540 or smaller, uses low graphics and skips cached shaders.
+After the game closes, the launcher leaves **Traveler-startup.txt** beside the batch file.
+For troubleshooting, share the last few lines after checking for personal folder names.
+The in-game updater skips batch files, so keep the launcher from the ZIP.
+
 Use **Update / Verify** on the title screen to fetch the latest version later. A yellow notice on the title screen tells
 you when one is available.
 

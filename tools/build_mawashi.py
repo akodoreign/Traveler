@@ -210,6 +210,80 @@ def cloth_panel(mesh, points, uv, weights, faces, cell, margin):
     mesh.add(interpolate(points), interpolate(uv), interpolate(weights), triangles, cell)
 
 
+def shoulder_mask(name):
+    """Seal the inner upper arm where it used to meet the separate body wrap.
+
+    Reuse the actor's existing vertices, skin material and bone weights. The
+    custom index buffer is active only for Sumai. Leave all other sections
+    alone, including the native hands and the seam at the shoulder cap.
+    """
+    import human_fit as hf
+    model = hf.Mesh(hf.read(f"resource/native_human/{name}.mdl"))
+    _, arms, _, wrap, _ = model.faces
+    v = model.points
+    # Count boundary edges after welding coincident vertices for the count only.
+    _, same = np.unique(v, axis=0, return_inverse=True)
+    edges = np.concatenate([arms[:, [0, 1]], arms[:, [1, 2]], arms[:, [2, 0]]])
+    welded = np.sort(same.ravel()[edges], axis=1)
+    _, first, count = np.unique(welded, axis=0, return_index=True, return_counts=True)
+    edge = edges[first[count == 1]]
+    mid = v[edge].mean(axis=1)
+    upper = model.weights()[:, [model.bones.index(b) for b in ("upperN", "upperF")]].sum(axis=1)
+    anchors = np.unique(wrap)
+    anchors = anchors[(abs(v[anchors, 2]) < 7.85) & (v[anchors, 1] < 86) & (upper[anchors] < .14)]
+    faces = [arms]
+    for side in (-1, 1):
+        inner = edge[(mid[:, 1] > 79) & (mid[:, 2] * side > 4) & (abs(mid[:, 2]) < 11.5)]
+        assert len(inner) and len(anchors)
+        target = [-3.8, 84., side * 5.8]
+        anchor = anchors[np.argmin(np.linalg.norm(v[anchors] - target, axis=1))]
+        # The fold can turn inside out as the shoulder rotates.
+        patch = np.column_stack((inner, np.full(len(inner), anchor)))
+        faces.extend((patch, patch[:, ::-1]))
+    indices = np.concatenate(faces)
+    assert indices.max() < 65536
+    data = indices.astype(">u2").tobytes()
+    # Native wearUnder format. Replace just the arm section, preserve the rest.
+    header = struct.pack(">7BII", 5, 2, 1, 4, 0, 0, 3, len(data), indices.size)
+    return header + data + bytes(4) + bytes([2, 2, 2])
+
+
+def sumai_top(mesh):
+    """A continuous fitted panel spanning the two separate chest and shoulder meshes."""
+    # Front, back and half width taken across the shared female rest body.
+    heights = [72.5, 73, 74.5, 76, 79, 82, 85, 87, 89, 90, 91, 92]
+    front = [6.25, 6.42, 6.56, 6.86, 7.6, 8.65, 9.04, 9., 8.54, 8.04, 7.2, 6.1]
+    back = [-3.25, -3.4, -3.6, -3.7, -4.07, -4.94, -5.68, -6.08, -6.28, -6.27, -6.1, -6.]
+    width = [6.33, 6.44, 6.42, 6.5, 7.02, 7.86, 8.4, 8.52, 8.55, 8.53, 8.48, 8.38]
+    a, y = np.meshgrid(np.linspace(-np.pi, np.pi, 97), np.linspace(TOP, 92, 40))
+    c, s = np.cos(a), np.sin(a)
+    # Let the centre dip to meet the crossover and return up the back.
+    y -= ramp(y, 86, 92) * (1.98 * np.maximum(0, c) ** 12 + 1.1 * s ** 10)
+    hi, lo, r = [np.interp(y, heights, curve) for curve in (front, back, width)]
+    x = .5 * (hi + lo + (hi - lo) * c)
+    z = r * s
+    # Ease over the upper seam across the front and into each armhole.
+    x -= ramp(y, 83, 89) * np.maximum(-c, 0) * (2.4 * s ** 2 + .22)
+    x += ramp(y, 83, 89) * np.maximum(c, 0) * (2.25 * s ** 2 + .3)
+    z += .65 * ramp(y, 81, 87) * s ** 5
+    p = np.stack([x, y, z], -1).reshape(-1, 3)
+    chest = ramp(y, 81, 90)
+    pelvis = .72 * (1 - ramp(y, 72, 83))
+    w = mesh.bone(y.size, pelvis=pelvis.ravel(), chest=chest.ravel(),
+                  spine=(1 - chest - pelvis).ravel())
+    # Carry just the underarm fold with the near shoulder.
+    for side, bone in ((-1, "upperN"), (1, "upperF")):
+        follow = .13 * ramp(y, 81, 88) * ramp(side * z, 6.8, 9.)
+        w *= 1 - follow.reshape(-1, 1)
+        w[:, mesh.bones.index(bone)] += follow.ravel()
+    angle = np.arctan2(z, x - .4)
+    uv = np.stack((.5 + angle / (2 * np.pi), (101 - np.maximum(y, 73.05)) / 51), -1)
+    cols = y.shape[1]
+    rows = np.arange(y.size).reshape(y.shape)[:-1, :-1].ravel()
+    f = np.concatenate([rows[:, None] + t for t in ([0, cols, 1], [1, cols, cols + 1])])
+    mesh.add(p, uv.reshape(-1, 2), w, f, "torso")
+
+
 def build(kind, shape):
     from mawashi_binding import bind
     v, faces, bones, w = body(kind)
@@ -256,19 +330,7 @@ def build(kind, shape):
     w[hip, ix["pelvis"]] = 1 - leg
     w[hip, np.where(z[hip] > 0, ix["thighF"], ix["thighN"])] = leg
     if kind == "female":
-        # The chest wrap should follow the ribcage when arms are lifted.
-        bib = waist[y[waist] > 75]
-        blend = ramp(y[bib], 76, 85) * (1 - .6 * ramp(abs(z[bib]), 6, 9))
-        w[bib] *= 1 - blend[:, None]
-        w[bib, ix["chest"]] += blend
-        g[bib] -= .55 * blend[:, None] * (g[bib] - v[bib])
-        # Blend the shoulder straps into the chest at the same seam. A
-        # hard switch pulls thin spikes of fabric out with the upper arm.
-        straps = np.unique(faces[0])
-        straps = straps[(y[straps] > 82) & (y[straps] < 96)]
-        hold = .5 * (1 - ramp(y[straps], 89, 95))
-        w[straps] *= 1 - hold[:, None]
-        w[straps, ix["chest"]] += hold
+        sumai_top(M)
     for k, cell in ((0, "torso"), (2, "leg"), (3, "foot")):
         t = f[who == k]
         if not len(t):
@@ -299,9 +361,9 @@ def build(kind, shape):
             cloth_uv[:, 1] = (101 - np.where(top, np.maximum(yy, hem), np.minimum(yy, hem))) / 51
             margin = 67 - yy
             if kind == "female":
-                armhole = np.interp(yy, [84, 88, 92, 96], [9, 9.1, 8.2, 8])
+                armhole = np.interp(yy, [84, 88, 92, 96], [8.0, 7.9, 7.9, 8])
                 neckline = 89.8 + .32 * z[ids] ** 2 + (x[ids] < 0) * 5
-                margin = np.maximum(margin, np.minimum.reduce((yy - TOP, armhole - abs(z[ids]), neckline - yy)))
+                margin = np.maximum(margin, np.minimum.reduce((yy - 89.8, armhole - abs(z[ids]), neckline - yy)))
         elif cell == "leg":
             margin = np.maximum(yy - SHORTS, 20.5 - yy)
             cloth_uv[:, 1] = np.where(yy > 30, np.minimum(cloth_uv[:, 1], .299),
@@ -656,6 +718,10 @@ ITEMS = {"A211": ("plain", "practice"), "A212": ("cords", "kitchen"), "A213": ("
 
 def build_models():
     """Rebuild the four garments without repainting the existing clan palettes."""
+    under = PROJECT / "resource/native_human/under"
+    under.mkdir(parents=True, exist_ok=True)
+    for name in ("shared_female", "side_grandmother_soft_body"):
+        (under / f"sumai_shoulders~{name}.tri").write_bytes(shoulder_mask(name))
     build("female", "plain").save("mawashi_plain", "practice")
     build("female", "cords").save("mawashi_cords", "kitchen")
     build("female", "grand").save("mawashi_grand", "champion")
