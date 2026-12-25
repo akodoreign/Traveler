@@ -1,0 +1,9 @@
+// evalf in the Dreaming Carp, including the first visit after leaving the inn.
+local st=::rpgstage, r=::Rokugan, c=r.clock;
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+local s=st.rtStorySet, rui=::rpgstat.members.find(@(v) v && v.dataid=="P136");
+printf("[CARP] %S %d %d %d %S %.1f %.1f %.2f %S %d %d\n",
+    st.mapid,c.day(),int(c.hour()),int(::rpgvar["G1227"]||0),
+    g ? g[0] : "none",g ? g[1] : 0.0,g ? g[2] : 0.0,s ? s.angle : -1.0,
+    rui ? "Rui" : "solo", ::rpgstat.countItems("I195"), ::rpgstat.countItems("I196"));
+flushStdOut();

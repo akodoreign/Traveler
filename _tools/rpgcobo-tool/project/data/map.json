@@ -1108828,11 +1108828,32 @@
               "id": "stand"
             },
             "cmdblock": [],
-            "memo": "prop",
+            "memo": "",
             "moveaction": "stop",
-            "movespd": 0,
+            "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1941",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 0
           }
@@ -1108840,23 +1108861,12 @@
         "pos": [
           19,
           2,
-          17,
-          0
-        ],
-        "reqs0": [
-          {
-            "lvar": "G859",
-            "op": "==",
-            "rvar": true
-          },
-          {
-            "lvar": "G861",
-            "op": "==",
-            "rvar": false
-          }
+          19,
+          3
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "reqs0": null
       },
       "#40#": {
         "col": 0,
@@ -1109141,16 +1109151,6 @@
       "#5#": {
         "col": 0,
         "flags": 1,
-        "mdl": {
-          "r": [
-            0,
-            0.5,
-            0,
-            0.5,
-            0.5,
-            0.5
-          ]
-        },
         "mdlid": "CE000",
         "name": "*custom-5",
         "page": [
@@ -1109173,243 +1109173,17 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G877",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Dawn at the Dreaming Carp. The box sits on the table. Iron. Plain. A finger long. It hums, very faintly, like a heartbeat heard through a wall.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsune Hana",
-                      "text": "Thank you. I don't know your name.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Shosuro Mitsue",
-                      "text": "Neither does anyone. It's restful.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Yoritomo Rui",
-                            "text": "I'll write the report. Meiji-sama. The governor. Twenty-six others. I'll write it all.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G865",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "That night Mitsue dreams of a heart beating inside iron. She wakes. The lid is open on her pillow. She closes it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A letter from Norie arrives at dawn.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Shosuro Norie (letter)",
-                      "text": "That box once held the heart of Iuchiban. No tool we own can break it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Shosuro Norie (letter)",
-                      "text": "Keep it. Tell no one. Do not open it again.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "surprise",
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Shosuro Mitsue",
-                      "text": "...Again?",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I195",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got The Iron Box.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "(The Iron Box is cursed: while Mitsue carries it she starts every battle with no Void.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G860",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I196",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got Scorpion \"Favor\".",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsune Hana",
-                      "text": "The Fox will remember you. Even if you're nobody.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Shosuro Mitsue",
-                      "text": "...Especially if I'm nobody.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P136",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Yoritomo Rui stays in Kudo. She is the magistracy.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G865",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "\"Blood and Iron\" - complete.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Three rumours, three faces, and a town ruled by something wearing a dead governor. Mitsue saved a frightened Fox, and now carries an iron box that once held a sorcerer's heart.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G861",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "desc": "RT ladder hint",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Word on the road: new creatures have moved into Traitor's Grove, the River of Gold road, the west marsh and the deeper marsh since you passed - tougher than before (Lv 8-18). Good hunting, if you need seasoning before what comes next.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Next: City of Masks. The north road leaves the Kyuden Bayushi castle town by the west gate. (Recommended level 20)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 110
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1228",
-                      "op": "=",
-                      "rvar": 20
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G877",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G859",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
+                "cmd": "cmd_compute",
+                "lvar": "G1940",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 260,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -1109418,14 +1109192,24 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
                 "lvar": "G877",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G859",
+                "lvar": "G1940",
                 "op": "==",
-                "rvar": true
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1109439,7 +1109223,18 @@
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       },
       "#50#": {
         "col": 0,
@@ -1110523,6 +1110318,1431 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#191#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-191",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h = ::Rokugan.clock.hour(); W = h >= 5.0 && h < 7.0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Dawn at the Dreaming Carp.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The box sits on the table. Iron. Plain. A finger long. It hums, very faintly, like a heartbeat heard through a wall.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(4, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsune Hana",
+                      "text": "Thank you. I don't know your name.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Shosuro Mitsue",
+                      "text": "Neither does anyone. It's restful.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Yoritomo Rui",
+                            "text": "I'll write the report. Meiji-sama. The governor. Twenty-six others. I'll write it all.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G865",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(4, 10.5, 10.5, 0.8);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 950
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1941",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 261,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: Sleep on the west futon at the Dreaming Carp after 10 pm.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until dawn.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(6.0);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Dawn at the Dreaming Carp.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The box sits on the table. Iron. Plain. A finger long. It hums, very faintly, like a heartbeat heard through a wall.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(4, \"rei\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 520
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Kitsune Hana",
+                            "text": "Thank you. I don't know your name.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "happy",
+                            "key": "message_talk",
+                            "name": "Shosuro Mitsue",
+                            "text": "Neither does anyone. It's restful.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Yoritomo Rui",
+                                  "text": "I'll write the report. Meiji-sama. The governor. Twenty-six others. I'll write it all.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G865",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(4, 10.5, 10.5, 0.8);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 950
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1941",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 261,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: Sleep on the west futon at the Dreaming Carp after 10 pm.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1940",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1941",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Unfold Norie's letter.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shosuro Norie (letter)",
+                      "text": "That box once held the heart of Iuchiban. No tool we own can break it.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shosuro Norie (letter)",
+                      "text": "Keep it. Tell no one. Do not open it again.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "surprise",
+                      "cmd": "cmd_showmsg",
+                      "emo": "surprised",
+                      "key": "message_talk",
+                      "name": "Shosuro Mitsue",
+                      "text": "...Again?",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "I195",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got The Iron Box.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(The Iron Box is cursed: while Mitsue carries it she starts every battle with no Void.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G860",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "I196",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got Scorpion \"Favor\".",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(197, 9.8, 7.1, 1.25);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1400
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(197, 9.3, 6.5, 0.4);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 550
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(197, 4.5, 6.5, 1.9);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2050
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1946",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 265,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: Say goodbye to Hana at the Dreaming Carp door.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1945",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1946",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          17,
+          2,
+          18,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#192#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-192",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h = ::Rokugan.clock.hour(); W = h >= 22.0 || h < 4.0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"t_doze\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 500
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "sfxid": "color0",
+                      "color": 302654672,
+                      "num": 1,
+                      "time": 650
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 780
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "That night Mitsue dreams of a heart beating inside iron.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1942",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_screenfxoff",
+                      "sfxbits": 7,
+                      "time": 750
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 850
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 50
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "She wakes. The lid is open on her pillow.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 262,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: Close the Iron Box on Mitsue's pillow.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until 10 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(22.0);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"t_doze\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 500
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "sfxid": "color0",
+                            "color": 302654672,
+                            "num": 1,
+                            "time": 650
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 780
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "That night Mitsue dreams of a heart beating inside iron.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1942",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_screenfxoff",
+                            "sfxbits": 7,
+                            "time": 750
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 850
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 50
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "She wakes. The lid is open on her pillow.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 262,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: Close the Iron Box on Mitsue's pillow.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1941",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1942",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Close the lid.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"t_squat\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 680
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1943",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 820
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 80
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "She closes it.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 263,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: Meet Norie's courier at the Dreaming Carp entrance at dawn.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1942",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1943",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          23,
+          2,
+          21,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#193#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-193",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h = ::Rokugan.clock.hour(); W = h >= 5.0 && h < 7.0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1944",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 370
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(194, 4.15, 6.4, 0.55);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 700
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A letter from Norie arrives at dawn.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(194, \"t_greet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 720
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Bayushi courier",
+                      "text": "For your hands alone.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1945",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(194, 3.5, 6.0, 0.5);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 650
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1944",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 264,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: Read Norie's letter at the tea table beside the Iron Box.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until dawn.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(6.0);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1944",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 370
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(194, 4.15, 6.4, 0.55);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 700
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "A letter from Norie arrives at dawn.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(194, \"t_greet\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 720
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Bayushi courier",
+                            "text": "For your hands alone.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1945",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(194, 3.5, 6.0, 0.5);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 650
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1944",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 264,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: Read Norie's letter at the tea table beside the Iron Box.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1943",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1945",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          9,
+          2,
+          13,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#194#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP675",
+        "name": "*custom-194",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1944",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          7,
+          2,
+          12,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#195#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP630",
+        "name": "*custom-195",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1941",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1944",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1945",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          21,
+          2,
+          21,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#197#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP630",
+        "name": "*custom-197",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1945",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1946",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          19,
+          2,
+          19,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#196#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP630",
+        "name": "*custom-196",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(196, \"rei\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 580
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kitsune Hana",
+                "text": "The Fox will remember you. Even if you're nobody.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(196, 3.5, 6.0, 0.9);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1050
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1947",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 380
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Shosuro Mitsue",
+                "text": "...Especially if I'm nobody.",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_memberop",
+                      "op": 0,
+                      "playerid": "P136",
+                      "slot": null
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Yoritomo Rui stays in Kudo. She is the magistracy.",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G865",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G877",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "\"Blood and Iron\" - complete.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Three rumours, three faces, and a town ruled by something wearing a dead governor. Mitsue saved a frightened Fox, and now carries an iron box that once held a sorcerer's heart.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G861",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "desc": "RT ladder hint",
+                "key": "message_talk",
+                "name": "",
+                "text": "Word on the road: new creatures have moved into Traitor's Grove, the River of Gold road, the west marsh and the deeper marsh since you passed - tougher than before (Lv 8-18). Good hunting, if you need seasoning before what comes next.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Next: City of Masks. The north road leaves the Kyuden Bayushi castle town by the west gate. (Recommended level 20)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 110
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1228",
+                "op": "=",
+                "rvar": 20
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G859",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G861",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G877",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1946",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1947",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          9,
+          2,
+          13,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {

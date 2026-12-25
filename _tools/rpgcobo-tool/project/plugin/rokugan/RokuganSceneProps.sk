@@ -40,7 +40,8 @@ local carry = function(actor, show, slot){
 };
 
 ::Rokugan.sceneAction <- function(id, key){
-    local ev = ::rpgstage.getEvent(id), a = ev ? ev["rp3d"] : null;
+    local ev = id ? ::rpgstage.getEvent(id) : null;
+    local a = !id ? ::rpgstage.player3d : (ev ? ev["rp3d"] : null);
     if(!a) return;
     if(key in this.TOWN_CLIPS){
         local c=this.TOWN_CLIPS[key];
@@ -50,9 +51,50 @@ local carry = function(actor, show, slot){
     }else a.anime2({id=key});
 };
 
+// The hinge is 0.512 up, 0.30 behind the box centre in source model units.
+// Only the moving lid rotates. A saved game at the pillow opens on the same pose.
+local dreamingCarp = function(st, dt){
+    local v = ::rpgvar, kit = st.rtEnvironmentKit;
+    local show = v["G859"] && !v["G861"] && !v["G877"] && !v["G1946"];
+    if(!show && !st.rtStorySet) return;
+    local open = v["G1942"] && !v["G1943"], target = open ? 1.40 : 0.0;
+    if(!st.rtStorySet){
+        st.rtStorySet = {
+            box = kit.add("kudo_iron_chest",0.,0.,0.,0.245,0.),
+            lid = kit.add("kudo_iron_lid",0.,0.,0.,0.245,0.),
+            paper = kit.add("mini_bit_paper",0.,0.,0.,1.55,0.2),
+            angle = target
+        };
+        kit.castShade(st.rtStorySet.box);
+        kit.castShade(st.rtStorySet.lid);
+    }
+    local s = st.rtStorySet;
+    s.box.setVisible(show);
+    s.lid.setVisible(show);
+    s.paper.setVisible(show && (v["G1944"] || v["G1945"]));
+    if(!show) return;
+    local bed = v["G1942"] && !v["G1944"] && !v["G1945"];
+    local x = bed ? 11.32 : 8.86, y = bed ? 1.245 : 1.54, z = bed ? 10.95 : 9.51;
+    s.box.pos(x,y,z);
+    s.lid.pos(x,y+0.125,z+0.074);
+    s.angle = kit.hingeAngle(s.angle,target,dt);
+    s.lid.rot.setHPB(0.,s.angle,0.);
+    s.box.matdirty = true;
+    s.lid.matdirty = true;
+    if(v["G1945"]){
+        s.paper.pos(7.79,1.56,9.45);
+    }else if(v["G1944"]){
+        local ev = st.getEvent(194), a = ev ? ev["rp3d"] : null;
+        if(a) s.paper.pos(a.pos.x+0.24,a.pos.y+0.64,a.pos.z);
+        else s.paper.setVisible(false);
+    }
+    s.paper.matdirty = true;
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
+    if(mapid == "M354") dreamingCarp(this, dt);
     if(mapid == "M940"){
         if(!rtStorySet){
             local table = rtEnvironmentKit.add("hoshi_tea_table",5.4,1.08,4.85,0.65,0.0);
