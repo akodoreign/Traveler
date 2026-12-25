@@ -21,12 +21,7 @@ from export_coast import Geometry, export                                  # noq
 ENV = R / "_tools/rpgcobo-tool/project/resource/native_environment"
 WORK = R / "_art/preview/road_blocks"
 export_coast.STAGE = WORK
-#   cloth, crest, trim
-CLANS = {"lion": ((232, 164, 34), (120, 58, 18), (255, 232, 160)), "crane": ((92, 164, 226), (248, 250, 255), (214, 236, 255)),
-         "scorpion": ((182, 26, 36), (28, 18, 22), (240, 196, 96)), "crab": ((44, 78, 142), (206, 214, 226), (150, 160, 184)),
-         "dragon": ((34, 142, 84), (244, 206, 92), (190, 236, 176)), "unicorn": ((126, 62, 168), (244, 214, 120), (222, 190, 246)),
-         "phoenix": ((236, 98, 30), (255, 224, 120), (255, 196, 120)), "imperial": ((30, 134, 76), (250, 214, 90), (250, 236, 180)),
-         "mantis": ((20, 134, 138), (250, 206, 84), (170, 236, 226))}
+CLANS = ("lion", "crane", "scorpion", "crab", "dragon", "unicorn", "phoenix", "imperial", "mantis")
 
 
 # ------------------------------------------------------------------------------------------------ textures
@@ -172,65 +167,8 @@ def textures():
     d.rectangle((26, 262, 72, 306), fill=(202, 34, 34))
     d.rectangle((0, 0, 255, 319), outline=(150, 112, 62), width=7)
     im.save(T / "rb_notice.png")
-    for clan, (c, crest, trim) in CLANS.items():
-        for kind, (w, h) in (("maku", (768, 256)), ("flag", (128, 512))):
-            sh = np.asarray(Image.fromarray((rng.random((2, w // 40)) * 255).astype("uint8")).resize((w, h), Image.BICUBIC), float) / 255
-            im = Image.fromarray(np.clip(np.array(c) * (.84 + .3 * sh)[..., None], 0, 255).astype("uint8"))
-            d = ImageDraw.Draw(im)
-            for cx, cy, r in (((128, 136, 62), (384, 136, 62), (640, 136, 62)) if kind == "maku" else ((64, 92, 46), (64, 440, 30))):
-                mon(d, clan, cx, cy, r, crest, c)
-            if kind == "maku":
-                d.rectangle((0, 0, w, 30), fill=trim)
-                d.rectangle((0, h - 18, w, h), fill=trim)
-            else:
-                d.rectangle((0, 0, w - 1, h - 1), outline=trim, width=9)
-                for y in range(176, 380, 44):
-                    d.rectangle((38, y, 90, y + 18), fill=crest)
-            im.save(T / ("rb_%s_%s.png" % (kind, clan)))
-
-
-def mon(d, clan, x, y, r, a, b):
-    """a simple round crest, different for each clan"""
-    d.ellipse((x - r, y - r, x + r, y + r), fill=a)
-    q = r * .8
-    d.ellipse((x - q, y - q, x + q, y + q), fill=b)
-    P = lambda t, k: (x + cos(t) * r * k, y + sin(t) * r * k)
-    if clan == "lion":
-        for i in range(10):
-            t = i * pi / 5
-            d.polygon([P(t - .24, .36), P(t, .74), P(t + .24, .36)], fill=a)
-        d.ellipse((x - r * .4, y - r * .4, x + r * .4, y + r * .4), fill=a)
-        d.ellipse((x - r * .2, y - r * .2, x + r * .2, y + r * .2), fill=b)
-    elif clan == "crane":
-        d.pieslice((x - q * .92, y - q * .8, x + q * .92, y + q), 180, 360, fill=a)
-        d.polygon([P(pi / 2, .7), P(pi * .85, .3), P(pi * .15, .3)], fill=a)
-        d.ellipse((x - r * .12, y - r * .3, x + r * .12, y - r * .06), fill=b)
-    elif clan == "scorpion":
-        d.arc((x - q * .7, y - q * .7, x + q * .7, y + q * .7), 120, 400, fill=a, width=max(5, int(r * .2)))
-        d.polygon([P(.7, .75), P(.2, .5), P(1.2, .4)], fill=a)
-    elif clan == "crab":
-        d.ellipse((x - r * .42, y - r * .22, x + r * .42, y + r * .4), fill=a)
-        for s in (-1, 1):
-            d.arc((x + s * r * .4 - r * .28, y - r * .62, x + s * r * .4 + r * .28, y), 150, 390, fill=a, width=max(4, int(r * .14)))
-    elif clan == "dragon":
-        for k in (.66, .42, .2):
-            d.arc((x - r * k, y - r * k, x + r * k, y + r * k), 20, 320, fill=a, width=max(4, int(r * .12)))
-    elif clan == "unicorn":
-        d.polygon([P(pi * 1.5, .76), P(pi * .2, .6), P(pi * .5, .25), P(pi * .8, .6)], fill=a)
-    elif clan == "phoenix":
-        for i in range(5):
-            t = pi * 1.5 + (i - 2) * .5
-            d.polygon([P(t - .13, .2), P(t, .78), P(t + .13, .2)], fill=a)
-        d.polygon([P(pi / 2, .6), P(pi, .3), P(0, .3)], fill=a)
-    elif clan == "mantis":
-        for s in (-1, 1):
-            d.line([(x, y + r * .5), (x + s * r * .5, y), (x + s * r * .12, y - r * .55)], fill=a, width=max(5, int(r * .17)))
-    else:                                                                    # the Emperor's chrysanthemum
-        for i in range(16):
-            t = i * pi / 8
-            c = P(t, .5)
-            d.ellipse((c[0] - r * .13, c[1] - r * .13, c[0] + r * .13, c[1] + r * .13), fill=a)
-        d.ellipse((x - r * .34, y - r * .34, x + r * .34, y + r * .34), fill=a)
+    import heraldry
+    heraldry.bake(T, road_only=True)
 
 
 # ------------------------------------------------------------------------------------------------ shapes (x along the road's

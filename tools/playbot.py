@@ -79,7 +79,7 @@ def launch(*a, **k):
         time.sleep(1)
 
 
-def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True):
+def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True, hidden=False):
     """Run the bot with raw step lines from built block bx, bz on map mid. Returns the log lines kept."""
     out = os.path.join(HERE, "..", "_art", "preview", "bot", name)
     os.makedirs(out, exist_ok=True)
@@ -106,8 +106,13 @@ def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", sec
             ("@" + os.path.relpath(varfile, TOOL).replace(os.sep, "/")) if varfile else (vars_ or "G000"),
             *(["-rtfast"] if fast else []), "-rtauto", "-debuglv", str(lv), "-rt", ";".join(packed)]
     log = os.path.join(out, "log.txt")
+    startup = None
+    if hidden and os.name == "nt":
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = subprocess.SW_HIDE
     with open(log, "w") as lf:
-        proc = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT)
+        proc = engine_lock.launch(args, cwd=TOOL, stdout=lf, stderr=subprocess.STDOUT, startupinfo=startup)
     t0 = time.time()
     while time.time() - t0 < secs:
         time.sleep(1.0)
