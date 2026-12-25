@@ -7,13 +7,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.88
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/dragon_spring_fractured_shale.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_rock4_n.png"
+    texture2 = "tex/sf_rock4_s.png"
   }
 ]
 }

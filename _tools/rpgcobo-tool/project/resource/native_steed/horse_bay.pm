@@ -7,17 +7,17 @@ bnd = [0.000000,57.500000,0.000000,70.000000,62.500000,30.000000]
 
 material = [
 	{
-		name = "Material_0"
+		name = "creature"
 		tec = "pbr.basic"
-		mtype = 0
+		mtype = 3
 		basecol = 0xffffffff
-		rough = 0.750000
-		metal = 0.000000
-		mparam = 0xff000000
-		texmap = 0x00000000
-		texture0 = "tex/horse_bay_srgb.png"
-		texture1 = "tex/horse_flat_normal.png"
-		texture2 = null
+		rough = 1.000000
+		metal = 1.000000
+		mparam = 0xff3c0000
+		texmap = 0x02030405
+		texture0 = "tex/horse_bay_forge_srgb.webp"
+		texture1 = "tex/horse_bay_forge_normal.webp"
+		texture2 = "tex/horse_bay_forge_matter.webp"
 	}
 ]
 }

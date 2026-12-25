@@ -10,26 +10,26 @@ material = [
 		tec = "pbr.basic"
 		mtype = 0
 		basecol = 0xffffffff
-		rough = 0.760000
-		metal = 0.000000
+		rough = 1.000000
+		metal = 1.000000
 		mparam = 0xff000000
-		texmap = 0x00000000
+		texmap = 0x00020300
 		texture0 = "tex/side_yosai_modelled_portrait_face_skin_srgb.png"
-		texture1 = null
-		texture2 = null
+		texture1 = "tex/side_yosai_modelled_portrait_face_skin_n.png"
+		texture2 = "tex/side_yosai_modelled_portrait_face_skin_s.png"
 	},
 {
 		name = "hair"
 		tec = "pbr.basic"
 		mtype = 0
 		basecol = 0xffffffff
-		rough = 0.760000
-		metal = 0.000000
+		rough = 1.000000
+		metal = 1.000000
 		mparam = 0xff000000
-		texmap = 0x00000000
+		texmap = 0x00020300
 		texture0 = "tex/side_yosai_modelled_portrait_face_hair_srgb.png"
-		texture1 = null
-		texture2 = null
+		texture1 = "tex/side_yosai_modelled_portrait_face_hair_n.png"
+		texture2 = "tex/side_yosai_modelled_portrait_face_hair_s.png"
 	}
 ]
 }

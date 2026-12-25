@@ -1,0 +1,34 @@
+//
+//	Every weapon, armour, item, technique, calling and trait shows a picture of its own (resource/icon/usericon, drawn in
+//	tools/svg and baked by tools/svg/bake_icons.py). The data files keep the engine's stock icon; an entry whose picture is
+//	missing from the icon font simply goes on showing that one.
+//
+local srcdir = dirname( callee().getSourceName());
+
+local putIcons( arg=null){
+	if( !("RokuganIconData" in getroottable())) return;
+	local has = @( cp) Emoji.getEmojiLayer( Emoji.getEmojiCode( cp)) >= 0;
+	local pre = { weapon="W", armor="A", item="I", job="J", skill="S" }, n = 0, miss = 0;
+	foreach( kind, rows in ::RokuganIconData){
+		if( kind == "elem"){
+			//	the signs of the elements (skill notes, resistances): the engine has none
+			foreach( i, h in rows.split( " ")){
+				local e = ::conf.type.elem[i], cp = int( h, 16);
+				if( e && has( cp) && (!e["icon"] || e.icon == "")) e.icon <- char( cp);
+			}
+			continue;
+		}
+		foreach( row in rows){
+			local q = row.split( " ");
+			for( local k = 0; k + 1 < length( q); k += 2){
+				local d = ::rpgdata[pre[kind] .. q[k]], cp = int( q[k+1], 16);
+				if( !d) continue;
+				if( has( cp)){ d.icon <- char( cp); n++; }else miss++;
+			}
+		}
+	}
+	printf( "[RT] icons: %d entries, %d without a picture\n", n, miss);
+}
+
+//	after the engine has registered its icon fonts (RPGSystem.sk registerIcon, 1111)
+module.hookAction( "post_load", putIcons, 2000);

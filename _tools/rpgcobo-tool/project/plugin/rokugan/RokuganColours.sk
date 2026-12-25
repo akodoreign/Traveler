@@ -1,0 +1,23 @@
+//	The colours of every map. Rokugan is beautiful even where it is deadly: each map was photographed in the game and measured by
+//	tools/cpp/map_colours.cpp, and gets the exposure, the richness and the white balance it needs (RokuganColoursData.sk).
+//	The picture's last step (system/shader/pbrsprite.skfx, pbrmix) uses them.
+local arg = function( n){ local i = ::arguments.indexOf( n); return i >= 0 && i + 1 < length( ::arguments) ? float( ::arguments[i + 1]) : null; };
+if( !::Rokugan["MAP_COLOURS"]) ::Rokugan.MAP_COLOURS <- {};
+::Rokugan.coloursOff <- arg( "-rtplaincolours") != null;					//	(for measuring)
+
+::Rokugan.coloursTick <- function( st){
+	local r = st["view3d"] ? st.view3d["renderer"] : null, mp = r ? r["mainpass"] : null, pp = mp ? mp["pbrpostpass"] : null;
+	if( !pp || !pp["mixpass"] || !pp.mixpass["m"]) return;
+	local c = this.coloursOff || !(st.mapid in this.MAP_COLOURS) ? null : this.MAP_COLOURS[st.mapid], m = pp.mixpass.m["miscmat0"];
+	if( !m) return;
+	m[0] = c ? c[0] : 1.0;
+	m[1] = c ? c[1] : 0.0;
+	m[2] = c ? c[2] : 0.0;
+	m[3] = c ? c[3] : 0.0;
+};
+::RPGStage._rt_colours_update <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	local r = this._rt_colours_update( dt);
+	if( ::rpgstage == this) try{ ::Rokugan.coloursTick( this); }catch( ex){ if( !::Rokugan["coloursErr"]){ ::Rokugan.coloursErr <- true; printexception( ex); } }
+	return r;
+};

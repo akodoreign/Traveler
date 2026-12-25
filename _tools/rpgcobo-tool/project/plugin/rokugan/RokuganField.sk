@@ -805,9 +805,9 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 //	each step on one may Taint a random party member. Jade Pouch (item) and Hiruma waystones cleanse it.
 ::Rokugan.TAINT <- "K026";
 ::RPGStage._rt_steps <- ::RPGStage.updateSteps;
-::Rokugan.clock <- 0.0;										//	frame clock for the rehearsal cues (sum of dt)
+::Rokugan.cueclock <- 0.0;										//	frame clock for the rehearsal cues (sum of dt)
 ::RPGStage.updateSteps <- function( dt){
-	::Rokugan.clock += dt;
+	::Rokugan.cueclock += dt;
 	local s0 = ::rpgvar.STEPCNT;
 	this._rt_steps( dt);
 	if( ::rpgvar.STEPCNT != s0 && !mainevent) ::Rokugan.taintStep( this);
@@ -1001,12 +1001,12 @@ local UPGRADES = { S172 = "S139" };			//	Goro SS2 The Bent Sword: Troll-Breaker 
 local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716)
 ::Rokugan.cueT0 <- null;
 ::Rokugan.cueStart <- function(){
-	this.cueT0 = this.clock;
-	printf( "[RT] cue start clock %d\n", int( this.clock * 1000));
+	this.cueT0 = this.cueclock;
+	printf( "[RT] cue start clock %d\n", int( this.cueclock * 1000));
 };
 ::Rokugan.cueEnd <- function( ms){
-	local dt = this.cueT0 == null ? 0.0 : this.clock - this.cueT0;
-	printf( "[RT] cue end clock %d (dt x1000 %d, limit %d)\n", int( this.clock * 1000), int( dt * 1000), ms);
+	local dt = this.cueT0 == null ? 0.0 : this.cueclock - this.cueT0;
+	printf( "[RT] cue end clock %d (dt x1000 %d, limit %d)\n", int( this.cueclock * 1000), int( dt * 1000), ms);
 	return dt <= ms * CUE_UNIT;
 };
 

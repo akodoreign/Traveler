@@ -7,13 +7,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_track.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_earth0_n.png"
+    texture2 = "tex/sf_earth0_s.png"
   }
   {
     name = "cloth_red"
@@ -33,13 +33,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_s_plank.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_floor0_n.png"
+    texture2 = "tex/sf_floor0_s.png"
   }
   {
     name = "gold"
@@ -72,65 +72,65 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_s_blue.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_cloth1_n.png"
+    texture2 = "tex/sf_cloth1_s.png"
   }
   {
     name = "s_violet"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_s_violet.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_s_violet_sfn.png"
+    texture2 = "tex/mini_s_violet_sfs.png"
   }
   {
     name = "s_green"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_s_green.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_moss1_n.png"
+    texture2 = "tex/sf_moss1_s.png"
   }
   {
     name = "plaster"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_plaster.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_plaster1_n.png"
+    texture2 = "tex/sf_plaster1_s.png"
   }
   {
     name = "lacquer"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.3500
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_lacquer.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_lacquer2_n.png"
+    texture2 = "tex/sf_lacquer2_s.png"
   }
   {
     name = "lantern"
@@ -150,13 +150,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_dark.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_wood1_n.png"
+    texture2 = "tex/sf_wood1_s.png"
   }
   {
     name = "cloth_lion"
@@ -176,13 +176,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_tile.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_tile_sfn.png"
+    texture2 = "tex/mini_tile_sfs.png"
   }
   {
     name = "white"
@@ -215,13 +215,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_stone.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_stone_sfn.png"
+    texture2 = "tex/mini_stone_sfs.png"
   }
 ]
 }

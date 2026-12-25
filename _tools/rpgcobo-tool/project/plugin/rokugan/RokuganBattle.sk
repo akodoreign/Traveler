@@ -511,6 +511,15 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 		}
 		local b = ::rpgstage["battle"];
 		local p3 = b ? b.getChara3D( chr) : null;
+		//	Everyone else: photographed in 3D (tools/portrait_shots.py), a named foe on a shared model as himself
+		if( p3 && p3["nativeKey"]){
+			local side = chr instanceof ::RPGPlayer ? "_player" : "_enemy";
+			foreach( look in [p3["nativeCast"] ? p3.nativeKey .. "@" .. p3.nativeCast : null, p3.nativeKey]){
+				if( !look || !::getResource( "/resource/efx/portrait/_look_" .. look .. side .. ".png")) continue;
+				local sp = tagSprite( "_look_" .. look .. side);
+				if( sp) return sp;
+			}
+		}
 		if( !p3 || !(p3 instanceof ::RPG3DPicture) || !p3.pic) return null;
 		local pic = p3.pic["pic3d"];
 		if( !pic) return null;

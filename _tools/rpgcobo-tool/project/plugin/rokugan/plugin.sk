@@ -128,9 +128,12 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganChaseCare.sk");	//	... and how it looks after its party: Yosai, hirelings, levels
 	runsk( srcdir .. "/RokuganUpdate.sk");		//	the title screen's Update / Verify (against GitHub)
 	runsk( srcdir .. "/RokuganBackdrop.sk");		//	painted panoramas behind the maps (bg type tex)
+	runsk( srcdir .. "/RokuganGroundData.sk");	//	which surfaces get the fine grounds (tools/ground_faces.py)
+	runsk( srcdir .. "/RokuganGroundRims.sk");	//	which terrains have ragged rims between their grounds (tools/ground_edges.py)
 	runsk( srcdir .. "/RokuganEnvironmentKit.sk");
 	runsk( srcdir .. "/RokuganRoadBlocks.sk");	//	closed roads: barricades and Lion camps along the map edges (tools/road_blocks.py)
 	runsk( srcdir .. "/RokuganBorders.sk");		//	what lies beyond the edges of a map: roofs round the castle floors, land and sea running on (tools/build_borders.py)
+	runsk( srcdir .. "/RokuganWind.sk");		//	the wind in the leaves: leaf.skfx (after RokuganBorders: dresses every plant it finds)
 	runsk( srcdir .. "/RokuganSpells.sk");		//	the spells that used to do nothing (tools/spell_effects.py); wraps the hooks above
 	runsk( srcdir .. "/RokuganVoice.sk");		//	recorded dialogue (after RokuganCloseup: wraps showMessage; tools/pack_voices.py)
 	runsk( srcdir .. "/RokuganChatterData.sk");	//	battle and victory lines, spoken only (tools/chatter_lines.py)
@@ -138,6 +141,16 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganHear.sk");			//	listening test runs: lines play in full (only with -rthear; after RokuganChatter)
 	runsk( srcdir .. "/RokuganTutorialData.sk");	//	what Yosai says in the lesson at New Game
 	runsk( srcdir .. "/RokuganTutorial.sk");		//	the lesson itself (after everything it wraps: battle, marker, journal, foes, voice)
+	runsk( srcdir .. "/RokuganPhoto.sk");		//	photo mode: P, both sticks, or the pause screen (after everything that wraps the stage)
+	runsk( srcdir .. "/RokuganDayNightData.sk");	//	which maps live with the clock (tools/daynight_maps.py)
+	runsk( srcdir .. "/RokuganDayNight.sk");		//	the clock, the light of the hour, the tide of the land-bridge (after everything that wraps the stage)
+	runsk( srcdir .. "/RokuganTownMoves.sk");	//	the clips of the townsfolk (tools/town_motion.py)
+	runsk( srcdir .. "/RokuganTownHouses.sk");	//	the homes behind doors that used to be shut (tools/town_houses.py; after the marker, compass, dye and clock lists)
+	try{ runsk( srcdir .. "/RokuganTownLife.sk"); }catch( ex){ printexception( ex); }	//	residents with a trade and a day, animals, noren, stands (tools/town_life.py; after the clock)
+	runsk( srcdir .. "/RokuganColoursData.sk");	//	what each map needs to shine (tools/map_colours.py)
+	runsk( srcdir .. "/RokuganColours.sk");		//	exposure, richness and white balance of each map (after the clock)
+	runsk( srcdir .. "/RokuganIconData.sk");	//	a picture for every weapon, item and technique (tools/svg/bake_icons.py)
+	runsk( srcdir .. "/RokuganIcons.sk");
 	runsk( srcdir .. "/RokuganBot.sk");			//	test player for tools/playbot.py (only with -rtbot)
 	return true;
 }

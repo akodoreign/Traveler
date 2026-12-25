@@ -35,6 +35,63 @@ fs rtcut
 	}
 }
 
+//	A picture that lies stretched over a whole map is soft from close up. This lays real grass, earth, stone, snow and sand over it, whichever
+//	its colour says is there, by the place in the world: always sharp, never in the way of the painting. (one picture for all: sf_ground.png)
+param groundtex
+{
+	uniform sampler2D rt_groundtex <id=COLORTEX4>;
+}
+
+define ground
+{
+	#define RT_GROUND 1
+}
+
+fs ground
+{
+	void rt_ground( in highp vec3 fv, in mediump vec3 fn, inout mediump vec3 col, inout mediump vec3 n){
+		highp vec3 w = (rt_invv * vec4( fv, 1.0)).xyz, wx = dFdx( w), wy = dFdy( w);
+		mediump vec3 nw = abs( mat3( rt_invv) * fn), U = vec3( 1.0, 0.0, 0.0), V = vec3( 0.0, 0.0, 1.0);
+		if( nw.y < 0.6){ V = vec3( 0.0, 1.0, 0.0); if( nw.x > nw.z) U = vec3( 0.0, 0.0, 1.0); }
+		highp vec2 a = vec2( dot( w, U), dot( w, V)) / 2.7, ax = vec2( dot( wx, U), dot( wx, V)) / 2.7, ay = vec2( dot( wy, U), dot( wy, V)) / 2.7;
+		mediump float mx = max( col.x, max( col.y, col.z)) + 0.001, mn = min( col.x, min( col.y, col.z));
+		mediump vec4 k;														//	what lies here: grass, earth, stone, snow or sand
+		k.x = smoothstep( 0.05, 0.30, (col.y - max( col.x, col.z)) / mx);
+		mediump float water = smoothstep( 0.10, 0.40, (col.z - max( col.x, col.y * 0.9)) / mx), pale = smoothstep( 0.42, 0.62, mx) * smoothstep( 0.25, 0.60, mn / mx);
+		k.w = pale * (1.0 - k.x);
+		k.y = smoothstep( 0.20, 0.50, (col.x - col.z) / mx) * (1.0 - k.x) * (1.0 - k.w);
+		k.z = max( 0.0, 1.0 - k.x - k.y - k.w);
+		k *= 1.0 - water;
+		highp vec2 far2 = vec2( a.x * 0.31 + a.y * 0.19, a.y * 0.31 - a.x * 0.19);
+		mediump float e = 0.0025;
+		mediump vec4 near4 = textureGrad( rt_groundtex, a, ax, ay);
+		mediump vec4 big4 = textureGrad( rt_groundtex, far2, ax * 0.37, ay * 0.37);
+		mediump float h = dot( k, near4 - 0.5), hu = dot( k, textureGrad( rt_groundtex, a + vec2( e, 0.0), ax, ay) - 0.5), hv = dot( k, textureGrad( rt_groundtex, a + vec2( 0.0, e), ax, ay) - 0.5);
+		mediump float s = dot( k, vec4( 1.25, 1.05, 0.85, 0.30));
+		col *= clamp( 1.0 + (h + dot( k, big4 - 0.5) * 0.6) * s, 0.35, 1.7);
+		n = normalize( n) - mat3( rt_vmat) * (U * (hu - h) + V * (hv - h)) * 1.5;
+	}
+}
+
+//	The ragged rim of one ground on the next (tools/ground_edges.py): grass creeps over the path, sand over the stones. The model carries how near the
+//	rim is (its colour's fourth number: 1 at the ground it belongs to, 0 at the reach's end); noise by the place in the world cuts the edge.
+define fringe
+{
+	#define RT_FRINGE 1
+}
+
+fs fringe
+{
+	mediump float rt_fringe( in highp vec3 fv, in mediump float near){
+		highp vec2 w = (rt_invv * vec4( fv, 1.0)).xz;
+		highp vec2 p = w * 1.35, q = w * 3.9 + 17.3;
+		mediump float a = sin( p.x + 1.7 * sin( p.y * 0.83 + 0.6)) * sin( p.y * 1.13 + 1.9 * sin( p.x * 0.71 + 2.1));
+		mediump float b = sin( q.x + 1.3 * sin( q.y * 1.21)) * sin( q.y + 1.5 * sin( q.x * 0.87 + 1.4));
+		mediump vec4 t = texture( rt_groundtex, w / 1.9);
+		return near - 0.5 + a * 0.20 + b * 0.11 + (t.x - 0.5) * 0.45 * smoothstep( 1.0, 0.8, near);
+	}
+}
+
 param pbr
 {
 	attribute lowp vec4 in_col <id=COLOR1>;
@@ -62,6 +119,9 @@ vs pbr
 	void main(){
 		highp mat4 transmat = getTransformedVectors();
 		gl_Position = v_wvpp = pmat * transmat[0];
+		#ifdef RT_FRINGE
+		gl_Position.z -= 0.00006 * gl_Position.w;
+		#endif
 		v_wvp = transmat[0].xyz;
 		v_n = transmat[1].xyz;
 		$(UV5) v_tan = transmat[2];
@@ -80,6 +140,10 @@ fs pbr
 	void main(){
 		#ifdef RT_CUT
 		if( rt_cut( v_wvp)) discard;
+		#endif
+		#ifdef RT_FRINGE
+		mediump float rim = rt_fringe( v_wvp, v_col.w);
+		if( rim < 0.0) discard;
 		#endif
 		//	base pass
 		mediump mat4 m = mtl;
@@ -105,9 +169,30 @@ fs pbr
 			mediump vec3 nv = (v_tan.xyz*texn.x - cross( n, v_tan.xyz)*v_tan.w*texn.y);
 			n = (n*(1.0/(1.0+length( nv)))) + nv;
 		}
+		$(COLORTEX2) {
+			$(UV5) {} : {									//	no tangents in the model (most of the scenery): they follow from the picture's lie on the screen
+				highp vec2 rq = TEXUV2( v_uv), ra = dFdx( rq), rb = dFdy( rq);
+				highp vec3 rp = dFdx( v_wvp), rr = dFdy( v_wvp);
+				highp float rd = ra.x*rb.y - rb.x*ra.y, rs = rd < 0.0 ? -1.0 : 1.0;
+				highp vec3 rt = (rp*rb.y - rr*ra.y)*rs, ru = (rr*ra.x - rp*rb.x)*rs;
+				highp float rl = max( dot( rt, rt), dot( ru, ru));
+				if( rl > 0.0){
+					lowp vec3 rtexn = (texture( coltex2 , rq).xyz*2.0)-1.0;
+					mediump vec3 rnv = rt*inversesqrt( max( dot( rt, rt), rl*0.0001))*rtexn.x - ru*inversesqrt( max( dot( ru, ru), rl*0.0001))*rtexn.y;
+					n = (n*(1.0/(1.0+length( rnv)))) + rnv;
+				}
+			}
+		}
 		G g;
 		g.col = pix * vec4( m[0].xyz, 1.0);
+		#ifdef RT_FRINGE
+		g.col.xyz *= v_col.xyz * mix( 0.74, 1.0, smoothstep( 0.0, 0.16, rim));
+		#else
 		$(COLOR1) g.col *= v_col;
+		#endif
+		#ifdef RT_GROUND
+		rt_ground( v_wvp, normalize( v_n), g.col.xyz, n);
+		#endif
 		g.n = normalize( n);
 		g.rough = m[1].x;
 		g.metal = m[1].y;
@@ -125,7 +210,11 @@ fs pbr
 
 param nocolor
 {
+	attribute lowp vec4 in_col <id=COLOR1>;		//	(vs pbr reads it: without it, models with point colours had no depth and no shadow)
 	attribute mediump vec4 in_uv <id=UV1>;		//	vec4( uv0, uv1)
+
+	uniform sampler2D coltex1 <id=COLORTEX1>;
+	uniform lowp float alpharef<ID=ALPHAREF>;
 	
 	uniform highp mat4 uvmat <id=UVMAT>;
 	uniform highp vec3 zrange <id=DEPTHRANGE, scale=(1.0,65535.0)>;
@@ -135,6 +224,7 @@ param nocolor
 	varying highp vec4 v_wvpp;
 	varying highp vec4 v_uv;
 	varying lowp vec4 v_tan;
+	varying mediump vec4 v_col;
 	
 	fragout highp vec4 fragcolor;
 }
@@ -144,6 +234,9 @@ fs depth
 	void main(){
 		#ifdef RT_CUT
 		if( rt_cut( v_wvp)) discard;
+		#endif
+		#ifdef RT_FRINGE
+		if( rt_fringe( v_wvp, v_col.w) < 0.0) discard;
 		#endif
 		$(ALPHATEST && COLORTEX1){
 			highp vec4 pix = texture2D( coltex1 , v_uv.xy);
@@ -286,6 +379,225 @@ technique cut
 
 	pass(depth) {
 		using transform, bayer, texuvutil, rtcut;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+	
+	pass(shadow) {
+		using transform, texuvutil;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+}
+
+technique ground
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+	
+	//	pbr deferred pass
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, ground;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		
+		passfilter = 1024;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	pbr forward pass
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, ground;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		
+		passfilter = 512;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	forward+tonemap pass = direct pass (default)
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, ground;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		
+		passfilter = 256;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+
+	//	legacy(=error) pass
+	pass {
+		using transform, bayer;
+		using pbrout_error;
+		
+		passfilter = 255;
+		param = pbr;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+
+	//	mode shaders
+
+	pass(depth) {
+		using transform, bayer, texuvutil, rtcut;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+	
+	pass(shadow) {
+		using transform, texuvutil;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+}
+
+technique fringeground
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+	
+	//	pbr deferred pass
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, ground, fringe;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		
+		passfilter = 1024;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	pbr forward pass
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, ground, fringe;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		
+		passfilter = 512;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	forward+tonemap pass = direct pass (default)
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, ground, fringe;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		
+		passfilter = 256;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+
+	//	legacy(=error) pass
+	pass {
+		using transform, bayer;
+		using pbrout_error;
+		
+		passfilter = 255;
+		param = pbr;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+
+	//	mode shaders
+
+	pass(depth) {
+		using transform, bayer, texuvutil, rtcut, groundtex, ground, fringe;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+	
+	pass(shadow) {
+		using transform, texuvutil;
+		BLEND = OFF;
+		
+		param = nocolor;
+		vs = pbr;
+		fs = depth;
+	}
+}
+
+technique fringe
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+	
+	//	pbr deferred pass
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, fringe;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		
+		passfilter = 1024;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	pbr forward pass
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, fringe;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		
+		passfilter = 512;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+	
+	//	forward+tonemap pass = direct pass (default)
+	pass {
+		using transform, bayer, texuvutil, rtcut, groundtex, fringe;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		
+		passfilter = 256;
+		param = pbr;
+		vs = pbr;
+		fs = pbr;
+	}
+
+	//	legacy(=error) pass
+	pass {
+		using transform, bayer;
+		using pbrout_error;
+		
+		passfilter = 255;
+		param = pbr;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+
+	//	mode shaders
+
+	pass(depth) {
+		using transform, bayer, texuvutil, rtcut, groundtex, fringe;
 		BLEND = OFF;
 		
 		param = nocolor;

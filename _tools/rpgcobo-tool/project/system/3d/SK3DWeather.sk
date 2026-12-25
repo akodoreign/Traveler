@@ -255,7 +255,7 @@ class SK3DWeathers.cloud extends SK3DWeather
 		m.miscmat0.set(
 			r.env.timer0, 100.0, spd[0], spd[1],
 			1.0/scale, 0.0, Math.saturate( dens-smooth), Math.saturate( dens+smooth),
-			c.x, c.y, c.z, 1.0,
+			(1.0 + c.x) * 0.5, (1.0 + c.y) * 0.5, (1.0 + c.z) * 0.5, 1.0,		//	(half as dark as the maps say: soft drifting shade, no gloomy blotches)
 			0.0, 0.0, 0.0, 0.0
 		);
 		wvpReconstructParam( r.camera, m.miscmat0, 12);
@@ -486,7 +486,7 @@ class SK3DWeathers.particle extends SK3DWeather
 	{ id="rain2", type="rain", spd=3.0, raincol=0xcce7ffff, dropw=0.02, droph=0.08, dropangle=0.25, dropdens=25, darken=70 },
 	{ id="mist1", type="mist", spd=[0.22,0.1], dens=40, scale=50, xscale=3.0, modspd=0.1, mistcol=0xcce7ffff },
 	{ id="mist2", type="mist", spd=[1.2,-0.6], dens=48, scale=60, xscale=4.5, modspd=0.9, mistcol=0xCBC78Fff },
-	{ id="cloud1", type="cloud", spd=[0.05,0.05], cloudcol=0x999999ff, scale=150, dens=0.36, smooth=0.09 },
+	{ id="cloud1", type="cloud", spd=[0.05,0.05], cloudcol=0xc6cbdaff, scale=150, dens=0.36, smooth=0.09 },
 	{ id="snow1", type="snow", spd=2.0, snowcol=0xffffffff, scale=150, dens=0.36, },
 	{ id="sunshine", type="sunshine", spd=1.8, suncol=0xFEFFBBff, strength=0.5, angle=-0.75, scale=3.0, lightx=-0.7, spark=0.8 },
 	// { id="dist", type="distortion", spd=2.0, scale=100 },

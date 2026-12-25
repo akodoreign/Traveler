@@ -11,7 +11,7 @@ local farSkills = {};
 foreach( id in ("S130 S133 S135 S136 S151 S180 S414 S418 S422 S435 S436 S462 S473 S491 S496 S508 S509 S510 S511 S513 S532 S534 " ..
 	"S556 S557 S570 S590 S592 S593 S612 S626 S629 S640 S647 S651 S655 S671 S673 S674 S675 S682").split( " ")) farSkills[id] <- true;
 local farNames = {};
-local offCamera = { EP101=true, EP120=true, EP170=true, EP440=true };		//	(stand half turned in battle)
+local offCamera = { EP101=true, EP120=true, EP170=true, EP440=true };		//	(stand half turned in battle: they face the foe for the blow and turn back after it)
 local strikes = {}, runs = {};
 
 local bonePoint = @( bone) bone.mat.getTranslation( Vector3D());
@@ -106,7 +106,7 @@ local standOff = @( strike, dst) Math.max( .58, (strike ? Math.clamp( strike.rea
 local place = function( run, x, y, z, turn){
 	run.body.pos( run.home.x + x, run.home.y + y, run.home.z + z);
 	run.at = [x, z];
-	if( run.turns) run.body.rot.setHPB( Math.HPI + turn, 0.0, 0.0);
+	run.body.rot.setHPB( Math.HPI + turn, 0.0, 0.0);
 	run.turn = turn;
 	run.body.matdirty = true;
 };
@@ -149,7 +149,7 @@ local homeward = function( run){
 			if( !sent( run)) break;
 			local serial = ++run.serial, way = Math.sqrt( run.at[0] * run.at[0] + run.at[1] * run.at[1]);
 			if( !run.actor.rpgobj.isDead()) run.actor.anime2( { id="stand" });
-			if( glide( run, { x=0.0, z=0.0, turn=0.0 }, Math.clamp( way * 62.0, 160.0, 330.0), Math.min( .24, way * .06), serial)) break;
+			if( glide( run, { x=0.0, z=0.0, turn=run.rest }, Math.clamp( way * 62.0, 160.0, 330.0), Math.min( .24, way * .06), serial)) break;
 		}
 	}catch( ex){ printexception( ex); }
 	drop( run);
@@ -176,8 +176,9 @@ local isMelee = function( cmd, dmg, actor){
 			local body = actor.nativeBody, fresh = false;
 			run = runs[actor];
 			if( !run || run.body != body || run.battle != battle){
+				local rest = offCamera[actor["nativeKey"]] ? Math.HPI * .5 : 0.0;
 				run = { stage=stage, battle=battle, actor=actor, body=body, home=Vector3D( body.pos), homeRot=Quaternion(), at=[0.0,0.0],
-					turn=0.0, turns=!offCamera[actor["nativeKey"]], serial=0, busy=true, leave=0.0, dst=null, strike=null };
+					turn=rest, rest=rest, serial=0, busy=true, leave=0.0, dst=null, strike=null };
 				run.homeRot << body.rot;
 				runs[actor] <- run;
 				fresh = true;

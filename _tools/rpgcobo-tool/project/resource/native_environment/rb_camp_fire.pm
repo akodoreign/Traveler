@@ -7,26 +7,26 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9500
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/rb_rockgrey.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_rock3_n.png"
+    texture2 = "tex/sf_rock3_s.png"
   }
   {
     name = "char"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9500
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/rb_char.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/rb_char_sfn.png"
+    texture2 = "tex/rb_char_sfs.png"
   }
   {
     name = "ember"
@@ -46,13 +46,13 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9500
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/rb_bark.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_bark0t_n.png"
+    texture2 = "tex/sf_bark0t_s.png"
   }
   {
     name = "iron"

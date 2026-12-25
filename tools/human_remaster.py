@@ -112,6 +112,12 @@ def results(patterns):
 
 
 def attempt(patterns):
+    import onlyone
+    with onlyone.lock("index"):
+        _attempt(patterns)
+
+
+def _attempt(patterns):
     """Loose results are read when the pack's index does not list the file."""
     todo = results(patterns)
     index = hf.PROJECT / "rtpacks/active.json"

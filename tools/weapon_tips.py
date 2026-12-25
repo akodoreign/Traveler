@@ -37,14 +37,16 @@ def main():
         if not full.size or not full.any():                 # an empty hand, or a thing that is not held
             print("no weapon:", path, model.bones[:3], len(points))
             continue
-        bone = model.bones[int(full.sum(0).argmax())]
-        held = points[full[:, full.sum(0).argmax()] > .5]
+        at = model.bones.index("weapon") if "weapon" in model.bones and full[:, model.bones.index("weapon")].any() else int(full.sum(0).argmax())
+        bone = model.bones[at]                               # (a sheath can have more points than its knife)
+        held = points[full[:, at] > .5]
         middle = held.mean(0)
         axis = np.linalg.svd(held - middle, full_matrices=False)[2][0]
         along = (held - middle) @ axis
         ends = [held[along > along.max() - 1.5].mean(0), held[along < along.min() + 1.5].mean(0)]
         out[path.rsplit("/", 1)[1]] = {"bone": bone, "a": [round(float(v), 2) for v in ends[0]], "b": [round(float(v), 2) for v in ends[1]]}
-    for name in sorted(n for n in hf.packs()[1] if re.match(r"resource/native_foe/EP\d+_body\.pm$|resource/native_foe/EP\d+\.pm$", n)):
+    foes = set(hf.packs()[1]) | {f"resource/native_foe/{p.name}" for p in (hf.PROJECT / "resource/native_foe").glob("*.pm")}
+    for name in sorted(n for n in foes if re.match(r"resource/native_foe/EP\d+_body\.pm$|resource/native_foe/EP\d+\.pm$", n)):
         path = name[len("resource/"):-3]
         model, _ = hf.mesh(path)
         points, full = np.array(model.stream[hf.POSITION], float)[:, :3], model.weights()

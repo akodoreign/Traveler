@@ -7,26 +7,26 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9200
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/stone_lantern_granite.png"
-    texture1 = "tex/snake_den_stone_normal.png"
-    texture2 = null
+    texture1 = "tex/sf_rock0_n.png"
+    texture2 = "tex/sf_rock0_s.png"
   }
   {
     name = "snake_den_onyx"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9200
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/stone_lantern_dark.png"
-    texture1 = "tex/snake_den_stone_normal.png"
-    texture2 = null
+    texture1 = "tex/sf_rock1_n.png"
+    texture2 = "tex/sf_rock1_s.png"
   }
   {
     name = "glow"

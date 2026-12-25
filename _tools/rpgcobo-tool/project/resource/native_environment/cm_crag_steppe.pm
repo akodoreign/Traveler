@@ -7,26 +7,26 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xd6a062ff
-    rough = 0.90
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/rs1_detail_rock.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_rock0_n.png"
+    texture2 = "tex/sf_rock0_s.png"
   }
   {
     name = "dark"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xd6a062ff
-    rough = 0.97
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/rs1_detail_rock.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_rock0_n.png"
+    texture2 = "tex/sf_rock0_s.png"
   }
 ]
 }

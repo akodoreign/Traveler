@@ -1,7 +1,33 @@
 return {
-modeldata = "bdt_pine.mdl"
-bnd = [0.0106, 1.5673, -0.0208, 1.1435, 1.5583, 1.0637]
+modeldata = "bdt_pine_own.mdl"
+bnd = [-0.007, 1.534, 0.114, 1.136, 1.627, 0.987]
 material = [
-  { name = "m" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.95 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/traveler_diorama_pine.png" texture1 = null texture2 = null }
+  {
+    name = "wood"
+    tec = "leaf.wood"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 1.0
+    metal = 1.0
+    mparam = 0xff000000
+    texmap = 0x02030000
+    texture0 = "tex/nf_bark_pine_grey_srgb.webp"
+    texture1 = "tex/nf_bark_pine_grey_normal.webp"
+    texture2 = "tex/nf_bark_pine_grey_matter.webp"
+  }
+  {
+    name = "leaf"
+    tec = "leaf.basic"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 0.95
+    metal = 0.0
+    mparam = 0xff000000
+    texmap = 0x00030000
+    cullface = SK_OFF
+    alphatest = 1
+    texture0 = "tex/nf_pine_srgb.webp"
+    texture1 = "tex/nf_pine_normal.webp"
+  }
 ]
 }

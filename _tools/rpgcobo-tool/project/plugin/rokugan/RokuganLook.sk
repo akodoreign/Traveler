@@ -205,6 +205,8 @@ local addSideStoryBadge = function( actor){
 	icon.scale = 0.16;
 	local badge = RPG3DPicture();
 	badge.setPicture( icon);
+	local sharp = ::getResource( sideStoryBadgePath).userdata;	//	the picture's size is its size in the world: 28 wide
+	if( sharp && sharp.width != 28){ icon.scale = 0.16 * 28 / sharp.width; badge.setPicture( icon); }
 	badge.setBillboard( true);
 	badge.b3body = null;
 	badge.mesh.face[0].m.visiblemask = SK_VISIBLE_OPAQUE | SK_VISIBLE_TRANSPARENT;

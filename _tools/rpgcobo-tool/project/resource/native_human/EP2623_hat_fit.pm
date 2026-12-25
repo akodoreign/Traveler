@@ -1,4 +1,4 @@
-///  PolygonMesh converted by Blender.
+///  Forged by tools/weapon_forge.py (C++).
 /// 
 return {
 modeldata = "EP2623_hat_fit.mdl"
@@ -6,17 +6,17 @@ bnd = [0.000000,52.500000,0.000000,125.000000,112.500000,125.000000]
 
 material = [
 	{
-		name = "c18161c_linen"
+		name = "woven_band"
 		tec = "pbr.basic"
 		mtype = 0
-		basecol = 0x010101ff
-		rough = 0.840000
-		metal = 0.000000
+		basecol = 0xffffffff
+		rough = 1.000000
+		metal = 1.000000
 		mparam = 0xff000000
-		texmap = 0x00000000
-		texture0 = "tex/head_linen_color.png"
-		texture1 = "tex/head_linen_normal.png"
-		texture2 = null
+		texmap = 0x02030400
+		texture0 = "/resource/native_weapons/tex/wear_color_srgb.png"
+		texture1 = "/resource/native_weapons/tex/wear_normal.png"
+		texture2 = "/resource/native_weapons/tex/wear_shine.png"
 	}
 ]
 }

@@ -17,7 +17,7 @@ class RTPanoBackgroundPass extends Reg.SkyboxBackgroundPass
 		m.cullface = SK_OFF;
 		m.depthmask = 0;
 		m.depthtest = SK_LEQUAL;
-		m.misccol0 = 0xffffffff;
+		m.misccol0 = 0x80808000;				//	tint (0x80 = as painted) and night 0..255 (RokuganDayNight.sk)
 		m.tex0 = tex;
 	}
 }
