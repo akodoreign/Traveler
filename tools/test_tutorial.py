@@ -19,12 +19,13 @@ def main():
     playbot.start_pos = lambda mid, bx, bz: "[19.0,3.5,3.5,0.0]"
     fight = "--fight" in sys.argv                                         # only the second half: the road west and the fight
     if fight:
-        playbot.start_pos = lambda mid, bx, bz: "[80.0,3.5,14.0,0.0]"
+        # Enter the road normally. Loading M097 directly now recovers a stranded save.
+        playbot.start_pos = lambda mid, bx, bz: "[21.5,3.5,10.75,0.0]"
         lines = ["evalf ../../tools/test_tutorial_fight.sk", "evalf ../../tools/test_tutorial.sk", "evalf ../../tools/test_lesson_return.sk", "wait 7000"]
     else:
         lines = ["evalf ../../tools/test_tutorial.sk", "wait 2000", "answer 1", "untilmap M098 60000", "evalf ../../tools/test_lesson_return.sk", "wait 7000"]
-    playbot.launch("tutorial", "M097" if fight else "M099", 38, 7, lines, vars_="G000", lv="1", secs=secs, quiet=True, choice="1", fast=not voices,
-                   extra=["hear"] if voices else [], hidden=True)
+    playbot.launch("tutorial", "M098" if fight else "M099", 38, 7, lines, vars_="G000", lv="1", secs=secs, quiet=True, choice="1", fast=not voices,
+                   extra=(["hear"] if voices else []) + (["clock 22.35"] if fight else []), hidden=True)
     log = open(os.path.join(HERE, "..", "_art", "preview", "bot", "tutorial", "log.txt"), errors="replace").read()
     for ln in log.splitlines():
         if re.search(r"LESSON|\bTUT\b|rror|xception|line \d+|SUKI!|weak hit|BOT finished|CHOICE", ln):
@@ -35,6 +36,7 @@ def main():
         ok = ok and "commits the training blade" in log and "LESSON player: equipped" in log
     if voices:
         ok = ok and "LESSON says: " in log and "LESSON shows: " not in log
+    ok = ok and "Straw Samurai clear, ordinary road fog retained" in log
     ok = ok and "TUT step 23 won" in log and "TUT picks Attack" in log.split("TUT step 23 won")[-1]
     # The normal engine exit from TurnBattleRunner uses wakeupThrow("battleend").
     errors = re.sub(r'(?m)^Throwed in thread ""TurnBattle Thread"": "battleend"\s*$', '', log)

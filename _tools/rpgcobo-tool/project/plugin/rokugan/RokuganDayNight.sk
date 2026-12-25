@@ -381,6 +381,12 @@ local nightThemes = {
 	}
 	if( mid == "M212") this.tideTick( st, free);
 	this.dnSign( st, free, dt);
+	// The Straw Samurai shares its arena with ordinary road encounters.
+	// Clear just this instance, before sampling the lighting for the hour.
+	if( mid == "M821" && this.lesson.on && D.env != st.view3d.renderer.env){
+		local fog = st.view3d.renderer.env["fog"];
+		if( fog) fog.density = 0.0;
+	}
 	if( D.kind == "in" || D.kind == "fixed" || has( "-rtnodaynight")) return;
 	local mini = this["miniNow"];
 	if( mini && mini["game"] != "photo") return;								//	(a mini-game's own stage has its own light)

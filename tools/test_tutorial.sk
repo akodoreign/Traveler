@@ -88,6 +88,13 @@ newthread().start( @(){									//	one picture of every step
 		if( ready() && T.step != seen){
 			seen = T.step;
 			local task = STEPS[seen].till;
+			if( task == "hit"){
+				local env = ::rpgstage.view3d.renderer.env;
+				local ordinary = ::RenderSettings.getEnvironment( env.id);
+				if( ::rpgstage.mapid != "M821" || (env["fog"] && env.fog.density != 0.0)) throw "Fog obscures the Straw Samurai";
+				if( !ordinary["fog"] || ordinary.fog.density <= 0.0) throw "Lesson changed the shared road fog";
+				log( "Straw Samurai clear, ordinary road fog retained");
+			}
 			if( ::Rokugan.lessonEvent( "M098", 4) != (task == "map2" && !("map2" in T.did))) throw "West gate out of sequence";
 			if( ::Rokugan.lessonEvent( "M097", 3) != (task == "battle" && !("battle" in T.did))) throw "Straw Samurai out of sequence";
 			if( ::Rokugan.lessonEvent( "M098", 3) && task != "hired") throw "Ronin out of sequence";
