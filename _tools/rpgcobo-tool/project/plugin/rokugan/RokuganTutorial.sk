@@ -7,7 +7,7 @@
 //	  what the player does ("till", see watch()); what he talks about gets a glowing circle ("glow", see target()).
 //	- At the end the untouched new game is put back from the copy made at the start, and the prologue goes on with the
 //	  eight travelers. Nothing of the lesson stays: no items, no hireling, no levels.
-//	- Hold Delete (or the pad's View / Select button) to leave the lesson early.
+//	- After a line ends, hold Delete or the pad's View / Select button to leave early.
 //	- Loading an old practice save restarts safely in the village, even from the road.
 import VirtualKeyCode;
 import ControlID;
@@ -17,8 +17,6 @@ local VILLAGE = "M098", ROAD = "M097", PUPIL = "P107", NEWBLADE = "W110", STRAWM
 local NAME = "Togashi Yosai";
 local SPOT = { farmer = [28.5, 12.5, 1.0], hire = [21.5, 12.0, 1.0], inn = [16.5, 11.5, 1.3], marker = [72.0, 10.0, 1.4] };
 local STEPS = ::Rokugan.TUTORIAL;
-//	actions that end their line at once; every other line is heard out first
-local URGENT = { won = true, talked = true, hired = true };
 //	lines that make no sense once the thing is done
 local STALE = { talked = true, hired = true, hit = true, suki = true, void = true, defend = true, support = true };
 
@@ -26,7 +24,7 @@ local log( s){ printf( "[RT] LESSON %s\n", s); }
 local T = { on = false, done = false, snap = null, step = -1, begun = false, did = {}, sp = null, t0 = 0, len = 0, gap = 0.0,
 	box = null, root = null, ring = null, ringat = null, pic = null, panel = null, name = null, lines = [], tip = null, tipbg = null,
 	shown = "", spot0 = null, menuopen = false, leave = 0.0, saved = false, leavetext = "", pace = 62, rows = 3, leaveview = null, hits = 0, nags = 0, nagt = 0.0, straw = null,
-	wob = 0.0, t = 0.0, fade = 0.0, ending = false, layout = "", playing = false, returning = false };
+	wob = 0.0, t = 0.0, fade = 0.0, ending = false, layout = "", playing = false, returning = false, releaseSkip = false };
 ::Rokugan.lesson <- T;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -41,7 +39,7 @@ local T = { on = false, done = false, snap = null, step = -1, begun = false, did
 local prepare = function(){
 	T.on = true; T.step = 0; T.begun = false; T.did = {}; T.sp = null; T.gap = 600.0; T.spot0 = null; T.menuopen = false;
 	T.leave = 0.0; T.hits = 0; T.nags = 0; T.nagt = 0.0; T.shown = ""; T.ending = false; T.done = false;
-	T.returning = false; T.playing = false;
+	T.returning = false; T.playing = false; T.releaseSkip = false;
 };
 local dress = function(){								//	the pupil, a purse, something in the pack, and the hidden blade
 	::Rokugan.pathBegin( PUPIL);
@@ -514,19 +512,22 @@ local tick = function( st, dt){
 		T.straw.rot.setHPB( 0.0, -1.45 * T.fade * T.fade, 0.30 * T.wob * Math.sin( T.t * 0.03));
 		T.straw.matdirty = true;
 	}
-	if( held()){
-		T.leave += dt;
-		T.leaveview.setText( "Leaving the lesson" .. ("...").substring( 0, Math.min( 3, int( T.leave / 350.0))));
-		if( T.leave > 1200.0) return finish( "left early");
-	}else if( T.leave != 0.0 || T.leavetext == ""){
-		T.leave = 0.0;
-		T.leavetext = "on";
-		T.leaveview.setText( "Hold Delete to skip the lesson");
-	}
 	if( T.step >= length( STEPS)) return finish( "done");
 	local step = STEPS[T.step];
 	watch( st, step);
-	local talk = shownView( "message_talk");					//	somebody else is talking: Yosai waits (for once)
+	local talk = shownView( "message_talk");
+	// Never bank skip time or carry a held button across the end of speech.
+	local pressed = held();
+	local locked = talk || (T.begun ? speaking() : T.step == 0);
+	if( !pressed || locked){
+		T.leave = 0.0;
+		T.releaseSkip = pressed;
+	}else if( !T.releaseSkip){
+		T.leave += dt;
+		T.leaveview.setText( "Leaving the lesson" .. ("...").substring( 0, Math.min( 3, int( T.leave / 350.0))));
+		if( T.leave > 1200.0) return finish( "left early");
+		return;
+	}
 	if( !T.begun){
 		if( talk || st["paused"]) return;
 		if( (T.gap -= dt) > 0.0) return;
@@ -548,7 +549,9 @@ local tick = function( st, dt){
 	T.name.setText( NAME .. "   /   " .. cue);
 	glowAt( talk ? null : target( st, glow), tip, dt);
 	local over = !speaking();
-	if( step.till == "voice" ? over : ((step.till in T.did) && (over || (step.till in URGENT)))) return next();
+	T.leaveview.setText( !over ? "Skip available after this line" :
+		(T.releaseSkip ? "Release the skip button first" : "Hold Delete or View/Select to skip"));
+	if( over && (step.till == "voice" || step.till in T.did)) return next();
 	if( !over || talk) return;
 	//	he has said it and waits: shouts for good hits, and a nudge when nothing happens for a long time
 	if( T.hits > 0 && st["battle"]){
