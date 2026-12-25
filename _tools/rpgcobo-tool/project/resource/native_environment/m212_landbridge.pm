@@ -1,6 +1,6 @@
 return {
 modeldata = "m212_landbridge.mdl"
-bnd = [43.0, 1.2745000123977661, 13.0, 43.0, 0.2745000123977661, 13.0]
+bnd = [43.0, 1.32, 13.0, 43.0, 0.34, 13.0]
 material = [
   {
     name = "tidal_sand"

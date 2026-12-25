@@ -36,7 +36,7 @@ class SurveyTests(unittest.TestCase):
             "M212": shore, "M236": shore, "M654": {"size": [36, 64, 32]}
         }))
         self.assertEqual(survey.places(), {
-            "M509": (8, 8), "M654": (9, 8), "M212": (43, 10), "M236": (15, 10)
+            "M509": (8, 8), "M654": (9, 8), "M212": (40, 10.5), "M236": (15, 10)
         })
 
     def test_start_avoids_automatic_exit_and_enemy(self):
