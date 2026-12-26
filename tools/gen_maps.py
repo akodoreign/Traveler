@@ -12665,13 +12665,9 @@ RUI_MEET = [narrate("A small house set up like a war room. Scrolls on every tabl
             say("Rui", "Whoever you are, we're closed! Quarantine! Pneumonia! Come back next season!"),
             narrate("Mitsue holds out her yoriki papers. The young Mantis reads the chop, and all at once looks very "
                     "tired and very young."),
-            say("Rui", "Okame's yoriki. Then you outrank me, and I'm still in charge. Yoritomo Rui. Junior yoriki to "
-                       "the town magistrate, who is sick. So is everyone above me. So I'm the magistracy."),
-            say("Rui", "Eleven days ago: the magistrate and three seniors, and the river-men at the port. Ten days "
-                       "ago: the Miya caravan robbed in the middle of town. A Crane banner, a broken sword, two stone "
-                       "Fortunes, an iron box. All of it back on the riverbank next morning. All but the box."),
-            say("Rui", "(lower) The Kitsune governor changed a week ago. And the Suzume 'assassin'... nobody in "
-                       "Kudo's underworld heard a whisper of him. Nobody."),
+            sayd("Rui", "You're Okame's yoriki? Then you outrank me. I'm Yoritomo Rui. I'm only a junior yoriki, but right now I'm in charge.", "neutral"),
+            sayd("Rui", "Eleven days ago, the magistrate fell ill. So did all three of my seniors and the boatmen down at the port.", "worried"),
+            sayd("Rui", "(lower) The Kitsune governor started acting strangely a week ago. And that so-called Suzume assassin? No one in Kudo's underworld has ever heard of him.", "worried"),
             narrate("A boy, barely past gempukku, whispers to her and pins another flag. Its first word is "
                     "\"murder\"."),
             sayd("Rui", "Take a look at the map. I've got a murder to see to.", "worried"),
@@ -12731,7 +12727,7 @@ def dreaming_carp():
 
 # ---- M355 the river crossing (night; S05: b_kommei_brood)
 S05_BROOD = [narrate("At the crossing the \"governor\" waits on the water, grinning, its face slipping."),
-             say("Rui", "That's - that's Kitsune Hyobe. That's not Kitsune Hyobe."),
+             sayd("Rui", "Kitsune Hyobe? Wait. That's his face, but... that's not him.", "surprised"),
              battle("M001", 111),
              narrate("It dissolves into river mud. Something is left in the mud: a Kitsune charm-box."),
              say("Hana", "(wading after them, shaking) Something is calling. I can hear it. It's calling me."),
@@ -12764,7 +12760,7 @@ S06_BARGE = [narrate("A drifting barge, tangled in the reeds. Gulls and ravens o
                      "share after a battle."),
              narrate("Under a cloth: the Mantis magistrate, Yoritomo Meiji, and his seniors. And the real Kitsune "
                      "governor, dead for weeks. All of them bloodless."),
-             if_([flag("G865")], [say("Rui", "(very quietly) Meiji-sama. You were sick. You were only sick.")]),
+             if_([flag("G865")], [sayd("Rui", "(very quietly) Meiji-sama. You were sick. You were only sick.", "hurt")]),
              say("Hana", "(falling to her knees) ...My lord. It was never you. All spring, it was never you."),
              say("Mitsue", "(covering them again, gently) Then he didn't fail you. Something wore him."),
              choices(("Burn the barge. The dead shouldn't drift.",
