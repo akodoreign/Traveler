@@ -3,6 +3,14 @@ import SoundID;
 // Stereo location recordings are looping effects. Keeping them off the
 // BGM channel lets the score change or duck without rewinding the water.
 local daylightOnly = ::arguments.indexOf( "-rtnodaynight") >= 0;
+// Deliberately list public streets. Keep the daytime cart track
+// out of barracks, guest pavilions and other maps that use the town score.
+local streets = {
+	M098 = 1, M101 = 1, M103 = 1, M151 = 1, M202 = 1, M205 = 1, M210 = 1, M241 = 1,
+	M297 = 1, M343 = 1, M347 = 1, M349 = 1, M351 = 1, M360 = 1, M362 = 1, M369 = 1,
+	M372 = 1, M375 = 1, M379 = 1, M387 = 1, M396 = 1, M416 = 1, M417 = 1, M424 = 1,
+	M438 = 1, M439 = 1
+};
 ::Rokugan.ambientCue <- function( st, night){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
@@ -12,6 +20,11 @@ local daylightOnly = ::arguments.indexOf( "-rtnodaynight") >= 0;
 	local song = st.map["bgmid"];
 	if( song == "MU139") return night ? "SE312" : "SE311";
 	if( song == "MU108") return "SE313";
+	if( mid in this.DN_SNOW) return "SE317";
+	if( mid in streets || (mid >= "M631" && mid <= "M652"))
+		return night ? "SE315" : "SE316";
+	if( song == "MU102" || song == "MU135" || song == "MU107")
+		return night ? "SE315" : "SE314";
 	return null;
 };
 
@@ -19,6 +32,7 @@ local daylightOnly = ::arguments.indexOf( "-rtnodaynight") >= 0;
 // loading silently. A cancelled asynchronous decode cannot play later
 // because SoundPlayable.stop() clears its mixer before starting the source.
 local beds = [];
+local speech = { hold = 0 };
 local startBed = function( id){
 	local item = ::conf._resource.snd[id];
 	if( !item) return;
@@ -32,6 +46,8 @@ local startBed = function( id){
 	local paused = !!::RPGMain["pause"] || ::soundmanager.pause;
 	local wanted = this.ambientCue( st, !daylightOnly && this.clock.isNight());
 	if( ::soundmanager.sevol <= 0.0) wanted = null;
+	// Cover the space between lines and let the last consonant clear.
+	speech.hold = this["voiceNow"] ? 700 : Math.max( 0, speech.hold - dt);
 	local current = beds.find( @( b) b.id == wanted);
 	if( !current && wanted && !paused && beds.len() < 2) startBed( wanted);
 	foreach( bed in beds){
@@ -47,8 +63,9 @@ local startBed = function( id){
 		// Fade to silence while paused and retain the same recording on resume.
 		// Pull the bed back during events. SoundPlayable.setVolume follows
 		// the live Effects control and does not touch music or speech.
-		local target = (!keep || paused) ? 0.0 : (st["mainevent"] ? 0.53 : 1.0);
-		local step = dt / (paused ? 140.0 : (target > bed.level ? 1200.0 : 620.0));
+		local target = (!keep || paused) ? 0.0 : (speech.hold ? 0.14 : (st["mainevent"] ? 0.53 : 1.0));
+		local attack = paused ? 140.0 : ((keep && speech.hold) ? 90.0 : 620.0);
+		local step = dt / (target > bed.level ? 1200.0 : attack);
 		bed.level += Math.max( -step, Math.min( step, target - bed.level));
 		p.setVolume( bed.level * bed.gain);
 		if( !keep && bed.level <= 0.0){ p.stop(); removei; }
