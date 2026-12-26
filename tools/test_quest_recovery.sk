@@ -7,3 +7,13 @@ printf( "[RECOVERY] %S %S %S\n", st.mapid, g ? g[0] .. " " .. g[1] .. "," .. g[2
 printf( "[RECOVERY] lead %S track %d\n", ::rpgstat.members.find( @( v) v).dataid, int( ::rpgvar["G1244"] || 0));
 
 printf( "[CLOCK] %S day %d hour %.3f bgm %S\n", st.mapid, ::Rokugan.clock.day(), ::Rokugan.clock.hour(), ::getBGMID());
+
+// Snapshot the actual memorial after the second attempt, between events.
+local save = ::arguments.indexOf( "-rtmemorialstate");
+if( save >= 0 && st.mapid == "M586" && ::rpgvar["G835"] && !::rpgvar["G836"] && !st["mainevent"]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid = st.mapid;
+    ::rpgstat.savetime = Date.currentTime();
+    FileRef( ::arguments[save+1]).save( ObjectOutput.encode( ::rpgstat));
+    printf( "[MEMORIAL] saved after second attempt\n");
+}
