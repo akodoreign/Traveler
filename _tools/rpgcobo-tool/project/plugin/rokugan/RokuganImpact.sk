@@ -278,6 +278,118 @@ local recoveryImpact = function( stage, target, dmg, id, original ){
 	return { waittime=original["waittime"] };
 };
 
+// The five Rings and offensive items. Several of the items share the
+// healing FX016. Resolve by canonical hit, use and attack callbacks, never
+// by the stock particle on its own. A condition event has its own clock.
+local ringRoot = "/resource/efx/rt/rings/";
+local ringArts = {
+	tide={
+		S307="exchange", S308="fortune", S309="castle", S311="bond",
+		S313="frost", S315="pool", S320="rise_water"
+	},
+	fire={
+		S324="steel", S325="purity", S327="haste", S328="steps",
+		S329="aura", S331="tail", S332="hunger", S333="mind",
+		S337="ashes", S338="walking", S340="follow", S343="brand",
+		S344="heaven", S345="rise_flame"
+	},
+	gust={
+		S348="slumber", S349="deceive", S350="mirage", S351="vanish",
+		S353="eye", S354="symbol", S355="wall", S359="jizo",
+		S360="rise_air"
+	},
+	stone={
+		S364="stagnation", S365="wheel", S366="will", S367="lamellar",
+		S368="thunder", S369="grasp", S370="roots", S371="tremor",
+		S372="curse", S373="prayer", S374="shelter", S375="crow",
+		S376="emperor", S377="fracture", S380="quake", S381="prison",
+		S382="strength", S384="rise_earth"
+	},
+	void={
+		S385="essence", S386="course", S387="karma", S388="release",
+		S390="suppress", S395="stillness"
+	},
+	item={
+		I104="dust", I128="caltrops", I135="squall", I136="ichor",
+		I146="strip", I150="stone", I156="arrow", I162="obsidian",
+		I170="ink", I175="pearl", I197="shard", I198="smoke",
+		I199="spring", I400="rosary", I409="bomb", I410="jade",
+		I428="torch"
+	}
+};
+local groundArts = {
+	steps=true, walking=true, haste=true, stagnation=true, roots=true, grasp=true,
+	tremor=true, quake=true, caltrops=true, shelter=true, prison=true, repelled=true
+};
+local ringByName = {};
+::Rokugan.ringRoute <- function( skill ){
+	if( !skill || typeof( skill["hitact"] ) != SS_TABLE ||
+		skill.hitact["id"] != "hit_normal" || skill["rt_kata"] ) return null;
+	local type = skill["skilltype"], id = skill.hitact["hitefx"];
+	if( type == "attack" ){
+		if( id != "FX016" ) return null;
+	}else if( (type != "buff" && type != "debuff") || typeof( id ) != SS_STRING ||
+		id.indexOf( "FX4" ) != 0 ) return null;
+	local options = ringByName[skill.name];
+	if( !options ){
+		options = [];
+		foreach( bank, rows in ringArts ) foreach( key, name in rows ){
+			local ref = bank == "item" ? ::conf.item[key] : ::conf.skill[key];
+			if( ref && ref.name == skill.name ) options.append( [ref,name,bank] );
+		}
+		if( length( options ) ) ringByName[skill.name] <- options;
+	}
+	foreach( row in options ){
+		local ref = row[0], name = row[1], family = row[2];
+		if( skill != ref && (skill.hitact != ref.hitact || skill["atkact"] != ref["atkact"] ||
+			skill["useact"] != ref["useact"] || type != ref.skilltype) ) continue;
+		local item = family == "item", charge = item ? null : elementPath( spellRoot, family );
+		if( (!item && !charge) || !elementPath( ringRoot, name ) ) return null;
+		return { impact=name, charge=charge, prepare=false, item=item };
+	}
+	return null;
+};
+
+local ringImpact = function( stage, target, dmg, id, original ){
+	if( dmg.result == DMG_SKIP || ("hitefx" in dmg.ovctx) || !dmg.skill["hitact"] ||
+		dmg.skill.hitact["hitefx"] != id ) return null;
+	local art = ::Rokugan.ringRoute( dmg.skill );
+	if( !art || (art.item && (dmg.heal || dmg.src == dmg.dst)) ) return null;
+	local missed = dmg.miss || dmg.result == DMG_MISS;
+	local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
+	local chest = ::Rokugan.bodyPoint( target ), at = Vector3D( chest ), inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	local actor = stage.battle.getChara3D( dmg.src );
+	local reverse = art.item && actor && Vector3D( at ).sub(
+		::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
+	local name = art.impact;
+	// Prison of Earth queues a single HP removal when its seal takes.
+	// Observe the existing event. Never repeat the spirit or boss tests.
+	if( !kind && name == "prison" ){
+		local events = dmg["cmd"] ? dmg.cmd["events"] : null;
+		local sealed = events && events.find( @( e ) e.id == "pid" && e.chr == dmg.dst &&
+			e["pid"] == "HP" && e["val"] == -dmg.dst.HP );
+		if( !sealed ){
+			name = "repelled";
+			if( !elementPath( ringRoot, name ) ) return null;
+		}
+	}
+	local feet = !kind && groundArts[name], ally = dmg.skill.skilltype == "buff";
+	if( feet ) at = Vector3D( target.pos ).add( 0, .43, 0 );
+	else if( !kind && name.indexOf( "rise_" ) == 0 ) at.add( 0, .28, 0 );
+	else at.add( 0, missed ? .56 : (ally ? -.14 : .04), 0 );
+	local group = dmg["cmd"] && length( dmg.cmd["dsts"] ) > 1;
+	local size = art.item && !kind ? .86 : 1.0;
+	if( !kind && (group || ally) ){
+		local room = statusSpacing( stage, target, at, chest, inverse, !!feet, false );
+		if( ally ) size = group ? Math.min( .67, room*.72 ) : .49+.31*room;
+		else size = Math.min( size, .91*room );
+	}
+	if( !mark( stage, kind || name, foreground( at, inverse, 1.54 ), inverse,
+		reverse, size, kind ? root : ringRoot ) ) return null;
+	return { waittime=original["waittime"] };
+};
+
 // Replace only the particle for the exact use_charge or use_darkcharge
 // animation. All callbacks and native waits remain in their original order.
 local basicCasts = { S073="kindle", S074="kindle", S076="rime", S077="rime" };
@@ -511,6 +623,11 @@ local formPath = function( name ){
 		if( typeof( id ) != SS_STRING ) return id;
 		local original = ::conf._resource.efx[id];
 		if( !original ) return id;
+		if( (attack && id == "FX016") || (id.indexOf( "FX4" ) == 0 &&
+			(dmg.skill["skilltype"] == "buff" || dmg.skill["skilltype"] == "debuff")) ){
+			local effect = ringImpact( stage, target, dmg, id, original );
+			if( effect ) return effect;
+		}
 		if( !attack && (dmg.skill["skilltype"] == "heal" || dmg.skill["skilltype"] == "buff") ){
 			local effect = recoveryImpact( stage, target, dmg, id, original );
 			if( effect ) return effect;
