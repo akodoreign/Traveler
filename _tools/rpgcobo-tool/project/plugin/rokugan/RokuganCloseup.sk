@@ -168,7 +168,35 @@ local closeupShowMessage = function( cmd){
 			::Rokugan.rtshot( "tmp/rt_shot/bot_closeup_line" .. (++::Rokugan.closeshotn) .. ".raw");
 		}
 	}
-	return this._rt_closeup_showMessage( cmd);
+	local take=null, talking=null, owned=null;
+    if(cmd["key"]=="message_talk" && !cmd["op"] && cmd["name"]){
+        try{
+            local found=::Rokugan.closeupFind(cmd.name);
+            if(found && found[1]["faceTake"]){
+                talking=found[1];
+                take=talking.faceTake;
+                ::Rokugan.startTravelerLine(talking,this.replaceTemplate(cmd));
+                local pose=talking.animlayers.layers[0];
+                if(!cmd["act"] && pose && pose["id"] && pose.id.startsWith("stand") &&
+                   "talk" in talking.animemap && !::Rokugan.rtfast){
+                    ::Rokugan.closeupPlay(talking,"talk");
+                    owned=talking.animlayers.layers[0];
+                }
+            }
+        }catch(ex){printexception(ex);}
+    }
+    if(!take)return this._rt_closeup_showMessage(cmd);
+    local release=function(){
+        take.talk=false;
+        take.track=null;
+        if(owned && talking.animlayers.layers[0]==owned && owned["id"] &&
+           owned.id.startsWith("talk"))::Rokugan.closeupPlay(talking,"stand");
+    };
+    try{
+        local result=this._rt_closeup_showMessage(cmd);
+        release();
+        return result;
+    }catch(ex){release();throw ex;}
 };
 foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]){
 	cls._rt_closeup_showMessage <- cls.showMessage;
