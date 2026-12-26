@@ -15,6 +15,7 @@ import hire_departure
 import temple_hospital
 import fever_watch
 import last_hunt
+import hoshi_cart
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -71,6 +72,7 @@ def apply(maps, gvars):
     fever_watch.apply(maps, gvars)
     last_hunt.apply(maps, gvars)
     wall_return.apply(maps, gvars)
+    hoshi_cart.hitch(maps["M101"]["event"])
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
