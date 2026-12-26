@@ -423,6 +423,18 @@ class WorldAudioTest(unittest.TestCase):
         self.assertLess(step.index("::soundmanager.sevol <= 0.0"), step.index("bedT = 15500.0"))
         self.assertIn("gain *= 0.6", shout)
 
+    def test_sumai_crowd_recordings(self):
+        names = ("murmur", "busy", "cheer1", "cheer2", "roar", "ooh", "laugh", "name")
+        frames = (793800, 793800, 141120, 149940, 286650, 123479, 141120, 246959)
+        for i, (name, count) in enumerate(zip(names, frames), 302):
+            entry = self.sounds[f"SE{i}"]
+            self.assertEqual(entry["wav"], f"/resource/snd/rt_crowd_{name}.ogg")
+            self.assertEqual(entry["info"], dict(ch=2, format="ogg", freq=44100, length=count))
+            self.assertEqual((entry["src3d"], entry["muteg"], entry["tags"]), ("3D_OFF", 0, 1))
+        ring = (PLUGIN / "RokuganSumai.sk").read_text(encoding="utf-8")
+        self.assertIn("bedT = 15500.0", ring)
+        self.assertIn('hot ? "SE303" : "SE302"', ring)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
