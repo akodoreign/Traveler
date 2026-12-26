@@ -1,0 +1,102 @@
+// -testplay -battle M001 3 -debuglv 20 -rtfast -rtbot evalf,../../tools/test_technique_effects.sk
+// Only run in a disposable test battle. Invoke attackAction on both sides
+// and observe the same hit_normal callback as a complete command.
+import DamageResultType;
+
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+local party = ["S011","S106","S121","S126","S132","S139","S140","S142","S148",
+	"S172","S177","S481","S482","S489","S506","S507","S584","S607","S690","S983"];
+local enemies = ["S020","S182","S402","S589","S597","S623","S631"];
+local b = ::rpgstage.battle, pc = b.members[0], foe = b.enemies[0];
+local recipient = b.getChara3D( foe );
+check( b.getChara3D( pc )["nativeBody"] && recipient["nativeBody"], "native models" );
+local sample = ::conf.skill.S126, id = sample.hitact.hitefx;
+local probe = Damage( SkillCommand( pc, sample, [foe] ), foe );
+probe.result = DMG_HIT;
+local route = @() ::Rokugan.techniqueRoute( probe, id );
+check( route().impact == "coins", "canonical skill" );
+probe.skill = clone sample;
+check( route().impact == "coins", "shallow copy" );
+foreach( callback in ["hitact","atkact"] ){
+	probe.skill[callback] = clone sample[callback];
+	check( !route(), "other " .. callback );
+	probe.skill[callback] = sample[callback];
+}
+foreach( flag in ["rt_kata","rt_pitch_resin","rt_spear_throw"] ){
+	probe.skill[flag] <- true;
+	check( !route(), flag );
+	probe.skill = clone sample;
+}
+probe.skill.name = "Different throw";
+check( !route(), "different name" );
+probe.skill = sample;
+probe.ovctx.hitefx <- id;
+check( !route(), "custom hitefx" );
+probe.ovctx = {};
+probe.skip = true;
+check( !route() && ::Rokugan.impactEffect( recipient, probe, id ) == id, "skipped" );
+probe.skip = false;
+check( !::Rokugan.techniqueRoute( probe, "FX023" ), "different stock FX" );
+foreach( key in ["S100","S303","S073","S173"] ){
+	probe.skill = ::conf.skill[key];
+	check( !route(), key .. " unrelated" );
+}
+probe.skill = sample;
+// Simulate missing files synchronously, without moving files in the game.
+local fetch = ::getResource;
+foreach( filename in ["coins.ptd","coins.webp","gold.webp","gold.ptd","coins_flight.ptd","coins_flight.webp"] ){
+	local blocked = "/resource/efx/rt/technique/" .. filename;
+	::getResource = @( path ) path == blocked ? null : fetch( path );
+	local fallback = route();
+	::getResource = fetch;
+	check( !fallback && route().impact == "coins", filename .. " fallback and restore" );
+}
+
+local observed = { count=0, key="", expected=false };
+::Rokugan._test_technique <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( target, dmg, effect ){
+	local answer = this._test_technique( target, dmg, effect );
+	observed.count++;
+	if( observed.expected ){
+		check( typeof( answer ) == SS_TABLE && !answer["efx"] &&
+			answer.waittime == ::conf._resource.efx[effect].waittime, observed.key .. " original wait" );
+	}
+	return answer;
+};
+local attack = function( key, enemy=false, result=DMG_HIT ){
+	local actor = enemy ? foe : pc, dst = enemy ? pc : foe;
+	local skill = clone ::conf.skill[key], cmd = SkillCommand( actor, skill, [dst] );
+	local dmg = Damage( cmd, dst ), effect = skill.hitact.hitefx;
+	if( result == DMG_CRITICAL ) skill.rt_vcrit <- 15;
+	dmg.result = result;
+	dmg.critical = result == DMG_CRITICAL;
+	dmg.shield = result == DMG_SHIELD;
+	dmg.miss = result == DMG_MISS;
+	dmg.val = dmg.miss || dmg.shield ? 0 : 1;
+	local hp = dst.HP, mp = actor.MP, vp = ::Rokugan.state( actor ).bp, value = dmg.val;
+	local count = observed.count, art = ::Rokugan.techniqueRoute( dmg, effect );
+	local profile = ::Rokugan.activeAbilityProfile( skill );
+	check( art && (!profile || (art.charge && (!profile[1]["travel"] || art.bolt))), key .. " assets" );
+	observed.key = key;
+	observed.expected = true;
+	cmd.waitFor( actor );
+	cmd.act( skill["useact"] )?.wait();
+	cmd.attackAction( dmg );
+	cmd.waitFor( actor, dst );
+	cmd.act( skill["endact"] );
+	check( observed.count == count+1 && dst.HP == hp-value && actor.MP == mp &&
+		::Rokugan.state( actor ).bp == vp && skill == cmd.skill && skill == dmg.skill &&
+		dmg.result == result && dmg.val == value && skill.hitact.hitefx == effect &&
+		!("hitefx" in dmg.ovctx), key .. " one hit, HP, MP, VP, skill and outcome" );
+};
+foreach( key in party ) attack( key );
+foreach( key in enemies ) attack( key, true );
+attack( "S142", false, DMG_MISS );
+attack( "S140", false, DMG_SHIELD );
+attack( "S607", false, DMG_CRITICAL );
+::Rokugan.impactEffect = ::Rokugan._test_technique;
+sleep( 750 );
+printf( "[VFX] DONE\n" );

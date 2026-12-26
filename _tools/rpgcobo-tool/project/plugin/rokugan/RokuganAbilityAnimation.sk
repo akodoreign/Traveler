@@ -281,7 +281,11 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local path = markRoot .. asset .. ".ptd";
 	if( !caster || !caster["nativeBody"] || !caster["manuaction"] || !::getResource( path ) )
 		return this._rt_activeAbilityAct( func, ctx );
-	local spell = ::Rokugan.kamiRoute( id );
+	// Both types have a compact hand cue and at most one travelling sprite.
+	local form = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
+		::Rokugan.techniqueRoute( dmg, skill.hitact["hitefx"] ) : null;
+	if( form && (!form.charge || (row["travel"] && !form.bolt)) ) form = null;
+	local spell = form || ::Rokugan.kamiRoute( id );
 	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
 	local boostRank = skill["rt_vcrit"];
@@ -323,18 +327,19 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			if( charge && charge.alive ) charge.kill();
 			if( onStage( stage, battle ) ){
 				if( isAttack && target ){
-					if( row["travel"] ){
+					if( row["travel"] )
 						launch( stage, battle, rp3d, target, dmg, asset, row, strength, spell );
-						if( spell && layer && !dmg.miss && onStage( stage, battle ) ){
-							// Fast lightning arrives before the gesture finishes.
-							// A small charge bridges just that gap, without a second burst.
-							local hold = (row.finish-row.start)*1000.0/30.0 - beat - row.travel;
-							if( hold > 120 ){
-								local spark = makeMark( stage, spell.charge, pointOn( target ).add( 0,.46,0 ), .67 );
-								spark.timescale = 763.0/(hold+40);
-							}
+					else if( !form ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+					if( (row["travel"] || form) && spell && layer && !dmg.miss && onStage( stage, battle ) ){
+						// A quick blade or shot arrives before the gesture finishes.
+						// Keep a small moving spark there until hit_normal resolves.
+						local hold = (row.finish-row.start)*1000.0/30.0 - beat - (row["travel"] || 0);
+						if( hold > 120 ){
+							local at = form ? ::Rokugan.techniquePoint( stage, rp3d, target ) : pointOn( target ).add( 0,.46,0 );
+							local spark = makeMark( stage, spell.charge, at, form ? .78 : .67 );
+							spark.timescale = 763.0/(hold+40);
 						}
-					}else strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+					}
 				}else if( !isAttack ){
 					local placed = false;
 					foreach( member in (selected || []) ){
