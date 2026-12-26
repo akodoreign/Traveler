@@ -1,0 +1,11 @@
+local v=::rpgvar, i=::arguments.indexOf("-rtdinnerstate");
+if(i>=0 && v["G495"] && v["G496"] && !::Rokugan["dinnerSaved"]){
+    local st=::rpgstage;
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[i+1]).save(ObjectOutput.encode(::rpgstat));
+    ::Rokugan.dinnerSaved <- true;
+    printf("[DINNER-SAVE] %S\n",st.mapid);
+}
+printf("[DINNER] %d %d %d %d\n",int(v["G060"]||0),::rpgstat.countItems("I156",false),v["G495"]?1:0,v["G496"]?1:0);

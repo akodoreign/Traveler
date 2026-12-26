@@ -1,4 +1,5 @@
-"""Run --engine win then verdict, leave then noon, late then tomorrow then passed."""
+"""Run --engine cases in order for saves (win/verdict, leave/noon, late/tomorrow/passed,
+oldcrew/oldcrewreturn, beltjoin/beltback, intro/descend)."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -228,6 +229,41 @@ def signs():
         "talkto 86 18","wait 1530",CHECK],x=79,z=20,
         flags=FLAGS+",G014,G1829,G1826,G1827,G1227=322")
     assert [r[2] for r in rows]==["322","323"]
+
+
+def oldcrew():
+    # Legacy saves can already have P125 in the party on the first approach.
+    log,rows=run("oldcrew",[*RIDGE,"talkto 66 27","until G1824 92000","wait 1680",CHECK,
+        "shot pit_oldcrew_camp"],x=64,z=26,flags=FLAGS+",G014,G1345",party="P125",extra=["tank"],save="G1824")
+    assert all(r[10]=="-P100-P125" for r in rows)
+    assert rows[-1][1:3]==["10000100000","318"]
+    assert "solo fight over: 2 members back" in log and "restored W101" in log
+
+
+def oldcrewreturn():
+    log,rows=reload_game("oldcrew","oldcrewreturn","M104",[*UP,*OUT,*BACK,"goto 63 11 6600",
+        "talkto 62 10","until G015 15800","wait 1370",CHECK,"shot pit_oldcrewreturn_final"])
+    assert all(r[10]=="-P100-P125" for r in rows)
+    assert any(r[0]=="M103" for r in rows) and rows[-1][0]=="M104"
+    assert rows[-1][1:4]==["11010000000","5","M120"] and "Sumai with him." not in log
+
+
+def beltjoin():
+    # The recruitment match at #15 uses the Sumai party restoration path.
+    log,rows=run("beltjoin",[*RIDGE,"talkto 66 27","until G293 108000","wait 2100",CHECK,
+        "shot pit_beltjoin_camp"],choices="2,0,0",x=64,z=26,flags=FLAGS+",G014,G015,G021,G054,G1227=5,G060=5",
+        party="P123,P124",extra=["tank"],save="G293")
+    assert all(r[10]=="-P100-P123-P124" for r in rows)
+    assert rows[-1][-1]=="7" and rows[-1][9]=="5" and rows[-1][1:3]==["11010000000","5"]
+    assert "sumai party restored: 3 members" in log and "restored W101" in log and "[THROW] throw" in log
+
+
+def beltback():
+    log,rows=reload_game("beltjoin","beltback","M104",[*UP,*OUT,*BACK,*DOWN,"wait 1650",CHECK,
+        "shot pit_beltback_return"])
+    assert all(r[10]=="-P100-P123-P124" and r[-1]=="7" for r in rows)
+    assert any(r[0]=="M103" for r in rows) and rows[-1][0]=="M104"
+    assert rows[-1][1:4]==["11010000000","5","M120"] and "-15" not in rows[-1][11] and "Wrestle me." not in log
 
 
 def all_commands(root):

@@ -261,6 +261,7 @@ local pastMates = function( world, a, b, mates){
 			local ev = ev3d["event"];
 			if( !ev || !ev.page || ev.page["trigger"] != 1 + l || !ev.eventTriggerable()) continue;
 			if( rtFollower( ev)){
+				if( !ev3d.visible) continue;	// A hidden escort must not leave its Check prompt on stage.
 				if( !mate && this._rt_follow_reach( player3d, ev3d)) mate = ev3d;
 				continue;
 			}
@@ -1877,7 +1878,46 @@ local returningToCourt = { stage = null };
 //	map events (the supply cart, Kage in the Shadowlands) are separate (moveaction rt_follow above).
 ::Rokugan.pfol <- { stage = null, sig = "", convoy = false, objs = [], trail = [], walking = [] };
 ::Rokugan.PFOL_GAP <- 1.1;
+// The performance borrows a costume and can warp the lead across the map.
+// Keep the field party and trail intact until the same stage gives them back.
+local performingParty = { current = null };
+local hideStageFollowers = function( hold){
+	local hide = function( actor){
+		if( !actor || !actor.visible) return;
+		if( !hold.hidden.find( @( v) v == actor)) hold.hidden.append( actor);
+		actor.setVisible( false);
+	};
+	local party = ::Rokugan.pfol;
+	if( party.stage == hold.stage) foreach( actor in party.objs) hide( actor);
+	foreach( e in hold.stage.events)
+		if( rtFollower( e)) hide( e.rp3d);
+};
+::Rokugan.resumeStageFollowers <- function( hold){
+	if( !hold || hold != performingParty.current) return;
+	performingParty.current = null;
+	foreach( actor in hold.hidden)
+		try{ if( actor.alive) actor.setVisible( true); }catch( ex){ printexception( ex); }
+	hold.hidden.clear();
+};
+::Rokugan.pauseStageFollowers <- function( stage){
+	this.resumeStageFollowers( performingParty.current);
+	local hold = { stage = stage, event = stage["mainevent"], hidden = [] };
+	performingParty.current = hold;
+	try{ hideStageFollowers( hold); }
+	catch( ex){ this.resumeStageFollowers( hold); throw ex; }
+	return hold;
+};
 ::Rokugan.partyFollow <- function( st){
+	local hold = performingParty.current;
+	if( hold){
+		if( hold.stage != ::rpgstage || (hold.event && hold.event != hold.stage["mainevent"]))
+			this.resumeStageFollowers( hold);
+		else if( hold.stage == st){
+			// A follower event may appear or change page while the show runs.
+			hideStageFollowers( hold);
+			return;
+		}
+	}
 	local f = this.pfol, pl = st["player3d"];
 	if( st["battle"] || !pl || !st["scn"]) return;
 	local mem = ::rpgstat.members.filter( @( v) v);

@@ -7917,7 +7917,7 @@ BEAT1 = PAINT + BRACKET + [setf("G491"), SAVE_CHOICE]
 BEAT2 = cl2("S04", stop_at="> CHOICE") + [choices(
     ("\"Matsu Joruri at Sorrow's Path.\"", [narrate("(Glory +1. Toturi glances up.)")]),
     ("\"My uncle's quietest victory.\"", [narrate("Akodo Nishi smiles.")]),
-    ("\"The day my cousin started a war.\"", [narrate("A hush. Honest. (Honor +1)")]))] + got(
+    ("\"The day my cousin started a war.\"", [setf("G060", 1, "+="), narrate("A hush. Honest. (Honor +1)")]))] + got(
     "I156", "a Jade Flesh-cutter Arrow") + [setf("G496"), setf("G495")]
 BEAT3 = cl2("S05", stop_at="> DEBATE") + [choices(
     ("\"Whose honor was it at Sorrow's Path, when both armies called themselves righteous?\"", []),

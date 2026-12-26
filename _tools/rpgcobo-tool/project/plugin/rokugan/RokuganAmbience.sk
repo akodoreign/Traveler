@@ -43,6 +43,12 @@ local wastes = {
 	M171 = 1, M172 = 1, M173 = 1, M174 = 1, M175 = 1, M176 = 1, M177 = 1,
 	M458 = 1, M459 = 1, M460 = 1, M465 = 1, M466 = 1, M467 = 1, M468 = 1, M469 = 1
 };
+// The lantern and inner gardens, Doji and Isawa's pool courts, and the
+// willow teahouse. The frozen carp pond and dry gardens stay quiet.
+local gardenPonds = {
+	M211 = 1, M281 = 1, M548 = 1, M549 = 1, M550 = 1, M555 = 1,
+	M570 = 1, M571 = 1, M572 = 1, M577 = 1, M588 = 1
+};
 ::Rokugan.ambientCue <- function( st, night){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
@@ -59,6 +65,7 @@ local wastes = {
 	if( song == "MU108") return "SE313";
 	if( song == "MU142") return "SE320";
 	if( mid in this.DN_SNOW) return "SE317";
+	if( mid in gardenPonds) return night ? "SE331" : "SE330";
 	if( mid in streets || (mid >= "M631" && mid <= "M652"))
 		return night ? "SE315" : "SE316";
 	if( song == "MU102" || song == "MU135" || song == "MU107")

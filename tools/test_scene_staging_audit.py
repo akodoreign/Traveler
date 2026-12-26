@@ -55,6 +55,13 @@ class Audit(unittest.TestCase):
         self.assertNotIn("change",cues("Another night, miss?"))
         self.assertNotIn("object",cues("A copy of the account."))
         self.assertIn("walk",cues("The servant slips past."))
+        for action in ("They fall in behind.", "He bolts through a door.", "She vaults the rail.",
+                       "They huddle at the cave mouth.", "He trots ahead."):
+            self.assertIn("walk", cues(action), action)
+        for action in ("He sets the map case down.", "She holds out the fish.",
+                       "A goblin puts a saddle on a hen.", "They right the cart."):
+            self.assertIn("object", cues(action), action)
+        self.assertNotIn("object", cues("Turn right at the cart."))
         self.assertTrue({"place","change","object"} <= cues("A temple scriptorium. Monks copy a fat old book."))
         self.assertTrue(any(r["ref"]=="M290/#217#/0" and "Another day of treatments" in r["cues"]
                             for r in self.rows["review"]))
