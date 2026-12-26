@@ -214,6 +214,16 @@ class WorldAudioTest(unittest.TestCase):
             entry = self.music[song]
             self.assertEqual((entry["startpoint"], entry["looppoint"], entry["info"]["length"]), (0, 0, frames))
 
+    def test_battle_speech_mix(self):
+        source = (PROJECT / "src/rpg/action/ManualMoveAction.sk").read_text(encoding="utf-8")
+        sounds = source.split("function snd( x){")[1].split("function phase(")[0]
+        ids = set(re.findall(r"SE[0-9]+", sounds))
+        self.assertEqual(ids, {"SE229", "SE220", "SE234", "SE240", "SE242", "SE243"})
+        self.assertIn("voice.isPlaying()", sounds)
+        self.assertIn('::rpgstage["battle"]', sounds)
+        for key in ids:
+            self.assertEqual(self.sounds[key]["src3d"], "NORMAL")
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
