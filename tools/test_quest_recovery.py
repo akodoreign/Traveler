@@ -1,4 +1,4 @@
-"""Check shipped saves. Add --engine [doors stranded incense resume roads dawn ford] for live reload tests."""
+"""Check shipped saves. Add --engine [doors stranded incense resume coast roads dawn ford] for live tests."""
 import json
 from pathlib import Path
 import re
@@ -190,6 +190,24 @@ def engine():
         finally:
             if dest.exists() and dest.read_bytes() == snapshot:
                 dest.unlink()
+
+    # Keiki's scene starts on arrival. Retracing the coast road must not
+    # replay it or recruit Hayato a second time.
+    coast = ("G630,G651,G650=6,G652,G653,G654,G655,G658,G660,G662,"
+             "G664,G665,G666,G667,G668,G669,G671,G673,G1227=83")
+    coast_check = ["wait 1700", check, "vars G673 G683 G1244", "pos"]
+    log = run("coast", "M288", 122, 8, "P104", coast,
+              ["wait 4800", *coast_check, "hold down 1250", "untilmap M297 27000",
+               "until G683 12500", *coast_check, "hold up 1200", "untilmap M288 14000",
+               *coast_check, "goto 122 8 23000", "hold down 1250", "untilmap M297 14000",
+               *coast_check], "1")
+    if log:
+        assert re.findall(r"\[CLOCK\] (M\d+) .*? bgm (MU\d+)", log) == [
+            ("M288", "MU106"), ("M297", "MU107")] * 2
+        assert log.count("var G673 = true") == log.count("lead P104 track 0") == 4
+        assert re.findall(r"BOT var G683 = (\w+)", log) == ["false", "true", "true", "true"]
+        assert log.count("Doji Hayato joins the party.") == log.count("CHAPTER 4 - Howl.") == 1
+        assert re.findall(r"\[RECOVERY\] M\d+ (M\d+)", log) == ["M297", "M298", "M298", "M298"]
 
     log = run("roads", "M151", 58, 43, "P100", "G286,G1177,G1234,G1398=4",
               ["untilmap M200 22000", "wait 900", "pos", "vars G1398 G300 G1234 G1235"], "0,1,0,0")
