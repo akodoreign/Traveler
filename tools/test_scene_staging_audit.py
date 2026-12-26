@@ -59,6 +59,13 @@ class Audit(unittest.TestCase):
         self.assertTrue(any(r["ref"]=="M290/#217#/0" and "Another day of treatments" in r["cues"]
                             for r in self.rows["review"]))
 
+    def test_search_requests_keep_their_quest_branch(self):
+        self.assertIn("request", cues("Could you please look for the salt cart?"))
+        self.assertNotIn("request", cues("I will look for her there."))
+        offers = [r for r in self.rows["review"] if r["ref"] == "M103/#6#/1"]
+        self.assertTrue(any(r["start"] == "0" and "Will you look for her?" in r["cues"]
+                            for r in offers))
+
     def test_clock_and_journal(self):
         self.assertTrue(any(r["hour"] == "19.0" and "Rensei and Natsuko walk out" in r["text"]
                             for r in self.rows["lines"]))
