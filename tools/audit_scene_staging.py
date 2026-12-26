@@ -30,10 +30,12 @@ CUES = {
     "walk": r"\b(?:walks?|steps?|leaves|heads?|runs?|ride[s]?|slips? (?:out|away|past|through)|reaches|wanders?|returns?|"
             r"leads?|cross(?:es)?|follows?|climbs?|sets? out|goes|escorts?|comes? back|hurries|rush(?:es)?|"
             r"gets? up|stands? up|disappears?|emerges?|strides?|stagger[s]?|flees|drags?|turns? back|"
-            r"walked|followed|follow(?:ing|s)|went|climbed|rode|ran|takes? (?:his|her|their) leave|running feet)\b",
+            r"walked|followed|follow(?:ing|s)|went|climbed|rode|ran|takes? (?:his|her|their) leave|running feet|"
+            r"starts? (?:up|down) the (?:ridge|hill|trail|stairs)|pulls? (?:in|up)|rises? from|lands? flat)\b",
     "meet": r"\b(?:meets?|arrives?|comes? in|comes? by|enters?|waits?|greets?|kneels?|gathers?|assembles?|"
             r"is brought|is taken|is led|walks? in|finds? (?:him|her|them)|is waiting|sits? down|bows?|"
-            r"arrived|whispers? to|calling for|calls? on|sends? for|appears?|visits?|joins? (?:him|her|them))\b",
+            r"arrived|whispers? to|calling for|calls? on|sends? for|appears?|visits?|joins? (?:him|her|them)|"
+            r"mobs? (?:it|him|her|them|the)|crowds? (?:round|around)|surrounds? (?:him|her|them|the))\b",
     "object": r"\b(?:hand(?:s|ed)? (?:out|over|back|him|her|you)|picks? up|sets? (?:down|up)|carr(?:y|ies)|"
               r"takes?|gives?|brings?|brought|fetch(?:es)?|delivers?|passes? (?:him|her|you)|sends?|"
               r"orders? (?:tea|food)|lays? out|opens?|pays?|places?|puts? down|drops?|draws?|serves?|"

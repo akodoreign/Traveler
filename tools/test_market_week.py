@@ -94,7 +94,18 @@ def check_market(t, row, tiles, stats):
     t.solid |= solid
     t.refresh()
     assert t.joined(occupied)
-    assert not life.check(t, row["folk"])
+    assert not life.check(t, row["folk"]), (t.id, life.check(t, row["folk"]))
+    if t.id == "M304":
+        handlers = [p for p in row["folk"] if p["k"] == "farmer"]
+        assert len(handlers) == 2
+        for person in handlers:
+            job = person["loops"][1][0]
+            x, z, _ = job["p"]
+            assert "edge" not in job and not street[int(2*z), int(2*x)]
+            assert any(a.get("t") == "h_tray_rice" for a in job["a"])
+            for link, path in person["links"].items():
+                a, b = map(int, link.split(">"))
+                assert not market.nearby([person["loops"][a][0]["p"], *path, person["loops"][b][0]["p"]], t.wet)
     for path in walks(row):
         assert not market.nearby(path, stalls), (t.id, path)
         stats["paths"] += 1

@@ -1023,12 +1023,120 @@ local dumpField=function(st,dt){
     s.fruit.matdirty=true;
 };
 
+::RPGStage.rtKumpei <- null;
+::Rokugan.faceKumpei <- function(){
+    local st=::rpgstage, a=st.player3d, run=st.mainevent;
+    if(!a || !run) return;
+    // Keep the pigment in view and clear the artisan’s route to the door.
+    local dx=8.54-a.pos.x, dz=7.35-a.pos.z;
+    local speed=Math.sqrt(dx*dx+dz*dz)/.61;
+    if(speed<.02) return;
+    a.dir=Math.atan2(dx,dz);
+    a.matdirty=true;
+    run.setManualAction(a);
+    a.anime2({id="walk"});
+    run.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[-58.,0.,0.],easing=0,wait=false});
+};
+::Rokugan.boathouseBeat <- function(key){
+    local s=::rpgstage.rtKumpei;
+    if(!s) return;
+    s.beat=key;
+    this.sceneAction(3,"t_greet");
+};
+local boatRoom=function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    if(!st.rtKumpei){
+        foreach(p in [["tortoise_prop_net",6.16,1.,8.88,.92,.16],
+                      ["phx_coast_net_rack",8.78,1.,8.9,.86,-.2],
+                      ["cakon_staved_barrel",5.04,1.,8.98,.94,.5],
+                      ["scorp2_m_cakon_fish_basket",4.75,1.,8.49,.7,.6],
+                      ["hoshi_tea_table",10.35,1.,8.53,1.,0.],
+                      ["castle_scroll_stack",9.81,1.494,8.65,.9,.06],
+                      ["willow_papers",10.05,1.495,8.33,1.12,.1],
+                      ["scorp2_m_hoshi_case_bundle",10.89,1.494,8.44,1.79,.04]])
+            kit.castShade(kit.add(p[0],p[1],p[2],p[3],p[4],p[5]));
+        st.rtKumpei={beat="",paint=kit.add("gusai_blue",10.88,1.716,8.42,2.9,0.),
+                     hand=kit.add("gusai_blue",0.,0.,0.,.81,0.)};
+    }
+    local s=st.rtKumpei, a=wardActor(st,3);
+    s.paint.setVisible(!v["G736"]);
+    if(!st.mainevent) s.beat="";
+    s.hand.setVisible(false);
+    local monk=wardActor(st,188);
+    if(monk){
+        monk.dir=Math.atan2(st.player3d.pos.x-monk.pos.x,st.player3d.pos.z-monk.pos.z);
+        monk.matdirty=true;
+    }
+    if(!a || v["G1818"] || v["G723"] || v["G724"] || v["G725"]) return;
+    a.dir=Math.atan2(st.player3d.pos.x-a.pos.x,st.player3d.pos.z-a.pos.z);
+    a.matdirty=true;
+    if(s.beat=="hands"){
+        local h=wallJoint(a,"handN");
+        s.hand.pos(h.x,h.y+.04,h.z-.04);
+        s.hand.matdirty=true;
+        s.hand.setVisible(true);
+    }
+    if(!v["G1816"] && !st.mainevent){
+        local l=a.animlayers.layers[0];
+        if(!l || l.id!="t_squat") wardPose(a,"t_squat");
+    }
+};
+
+// The shoreline is below the walkable street. Only the fleeing actor
+// crosses the rocks. Gendo watches from the same safe ledge throughout.
+::Rokugan.kumpeiBoard <- function(on){
+    local st=::rpgstage, ev=st.getEvent(186), a=ev ? ev["rp3d"] : null;
+    if(!a || !st.mainevent) return;
+    local dest=on ? [61.1,1.74,3.91] : [60.6,1.58,4.94];
+    local dx=dest[0]-a.pos.x, dy=dest[1]-a.pos.y, dz=dest[2]-a.pos.z;
+    local spd=Math.sqrt(dx*dx+dy*dy+dz*dz)/(on ? .74 : 1.1);
+    if(spd<.02) return;
+    a.dir=Math.atan2(dx,dz);
+    a.matdirty=true;
+    st.mainevent.setManualAction(a);
+    a.anime2({id="walk"});
+    st.mainevent.moveChara({who=ev,pos=[dx,dy,dz],movespd=spd,dirbase=0,
+        movetype="obj",rot=[on ? 90. : a.dir/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+::Rokugan.kumpeiCastOff <- function(){
+    local s=::rpgstage.rtKumpei;
+    if(s) s.age=0.;
+};
+local kumpeiShore=function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    if(!v["G1819"] || v["G723"]){
+        if(st.rtKumpei) st.rtKumpei.boat.setVisible(false);
+        return;
+    }
+    if(!st.rtKumpei){
+        local boat=kit.add("phx_coast_sampan",61.1,1.43,3.91,.94,0.);
+        kit.castShade(boat);
+        st.rtKumpei={boat=boat,age=-1.};
+    }
+    local s=st.rtKumpei;
+    if(s.age<0.) return;
+    s.age+=dt;
+    local t=Math.min(1.,s.age/3070.), u=t*t*(2.-t);
+    local x=61.1+u*13.2, y=1.43+.032*Math.sin(t*15.), z=3.91-u*.47;
+    s.boat.pos(x,y,z);
+    s.boat.matdirty=true;
+    local a=wardActor(st,186);
+    if(a){
+        a.pos(x,y+.31,z);
+        a.dir=Math.HPI;
+        a.matdirty=true;
+    }
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
     if(mapid=="M305" || mapid=="M306") guestHouse(this,dt);
     if(mapid=="M304") silkPier(this,dt);
     if(mapid=="M307") dumpField(this,dt);
+    if(mapid=="M313") boatRoom(this,dt);
+    if(mapid=="M304") kumpeiShore(this,dt);
     if(mapid=="M100" || mapid=="M101") swordField(this,dt);
     if(mapid == "M101"){
         gateReturn(this,dt);

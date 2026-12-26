@@ -1,0 +1,41 @@
+local st=::rpgstage, r=::Rokugan, v=::rpgvar;
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[MARKET] %S %d %d %S %.1f %.1f\n",st.mapid,v["G012"]?1:0,int(v["G1227"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.);
+foreach(i in [21,22,185,186,187,188]){
+    local e=st.getEvent(i), a=e ? e["rp3d"] : null;
+    if(a && a.visible)
+        printf("[MARKET-ACTOR] %d %S %.2f %.2f\n",i,a["nativeKey"]||"cart",a.pos.x,a.pos.z);
+}
+local save=::arguments.indexOf("-rthoshisave");
+if(save>=0 && !v["G012"] && !r["marketSaved"]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    r.marketSaved <- true;
+    printf("[MARKET-SAVE] %S\n",st.mapid);
+}
+if(!r["marketWatch"]){
+    r.marketWatch <- true;
+    newthread().start(@(){
+        local stopped=false;
+        for(local j=0;j<1600;j++){
+            sleep(35);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M103" || !s.mainevent || v["G012"]) continue;
+            local c=s.getEvent(186), d=s.getEvent(185), m=s.getEvent(187);
+            if(!c || !d || !m || !c.rp3d || !d.rp3d || !m.rp3d) continue;
+            if(!stopped && d.rp3d.pos.x>11.9 && c.rp3d.walkAmount>.35){
+                printf("[WHEELS] %.2f %.2f\n",d.rp3d.pos.x,c.rp3d.distanceTravelled);
+                r.rtshot("tmp/rt_shot/bot_hoshi_market_wagon.raw");
+                stopped=true;
+            }
+            if(m.rp3d.pos.x<13.44){
+                printf("[BUYERS] %.2f %.2f\n",d.rp3d.pos.x,m.rp3d.pos.x);
+                r.rtshot("tmp/rt_shot/bot_hoshi_market_buyers.raw");
+                break;
+            }
+        }
+    });
+}
+flushStdOut();

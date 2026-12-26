@@ -19,7 +19,8 @@ class HoshiVoices(unittest.TestCase):
 
     def test_cast_and_clips(self):
         cues = {"Hida Taneo": ("#10#", "hida_taneo", 1), "Crab bushi": ("#23#", "hida_taneo", 6),
-                "Hida yojimbo": ("#101#", "hida_yojimbo", 9)}
+                "Hida yojimbo": ("#101#", "hida_yojimbo", 9),
+                "Cart Driver": ("#14#", "hoshi_cart_driver", 2), "Merchant": ("#14#", "hoshi_merchant", 2)}
         assignments = json.loads((TOOLS / "_speaker_voices.json").read_bytes())
         emotions = json.loads((TOOLS / "bust_emotions.json").read_bytes())
         table = json.loads((VO / "index.json").read_bytes())["lines"]
@@ -39,7 +40,7 @@ class HoshiVoices(unittest.TestCase):
                     f.seek(start)
                     data = f.read(size)
                 self.assertTrue(data.startswith(b"OggS") and len(data) == size)
-        self.assertEqual(len(seen), 15)  # the two payouts share a return greeting
+        self.assertEqual(len(seen), 19)  # the two payouts share a return greeting
 
     def test_linked_hunts(self):
         import gen_maps as gm

@@ -94,8 +94,8 @@ HIDA TOMOE: Nobody does, on the Wall. Go and find out.
 MAP: `hoshi_town` (day) · TRIGGER: arrive with the cart
 NARRATION: Hoshi-no-Ichi. A Yasuki market town where salt, fish and gossip change hands every hour.
 (The cart pulls in. Merchants mob it.)
-CART DRIVER: Rice! Is there rice?
-MERCHANT: Is there any *egg*?
+CART DRIVER: Back up! Let me unload the cart!
+MERCHANT: Please tell me you've got eggs.
 CART DRIVER: Eggs? I brought pickled radish.
 MERCHANT: (wailing) Radish!
 NATSUKO: (aside) …Rest. Right.

@@ -57456,11 +57456,11 @@
         "mdl": {
           "r": [
             0,
-            0.5,
+            1.0,
             0,
-            0.5,
-            0.5,
-            0.5
+            1.1,
+            1.5,
+            1.12
           ]
         },
         "mdlid": "CE000",
@@ -57489,17 +57489,43 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G012",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Hoshi-no-Ichi. A Yasuki market town where salt, fish and gossip change hands every hour.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(185,9.94,16.,.76);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 830
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(185,12.53,16.,1.3);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1430
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(187,13.23,15.77,.88); ::Rokugan.sceneWalk(188,10.36,15.96,.83);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1060
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(187, \"t_call\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -57511,27 +57537,36 @@
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
+                      "emo": "determined",
                       "name": "Cart Driver",
-                      "text": "Rice! Is there rice?",
+                      "text": "Back up! Let me unload the cart!",
                       "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
+                      "emo": "worried",
                       "name": "Merchant",
-                      "text": "Is there any egg?",
+                      "text": "Please tell me you've got eggs.",
                       "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
+                      "emo": "surprised",
                       "name": "Cart Driver",
                       "text": "Eggs? I brought pickled radish.",
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(187, \"t_greet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
+                      "emo": "sad",
                       "name": "Merchant",
                       "text": "Radish!",
                       "uiclose": 2
@@ -57543,6 +57578,30 @@
                       "name": "Hiruma Natsuko",
                       "text": "...Rest. Right.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(187,14.98,15.52,.83); ::Rokugan.sceneWalk(188,9.1,16.39,.78);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 900
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(185,12.5,13.,1.38);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1460
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G012",
+                      "op": "=",
+                      "rvar": true
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -57591,13 +57650,13 @@
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 5
           }
         ],
         "pos": [
-          32,
+          23,
           4,
-          30,
+          29,
           2
         ],
         "role": "custom",
@@ -57864,9 +57923,9 @@
           }
         ],
         "pos": [
-          31,
+          23,
           4,
-          33,
+          26,
           1
         ],
         "reqs0": [
@@ -57889,9 +57948,9 @@
         "name": "*villager-22",
         "pop": null,
         "pos": [
-          45,
+          25,
           4,
-          33,
+          26,
           2
         ],
         "reqs0": [
@@ -62672,6 +62731,154 @@
         "role": "portal",
         "spawndist": 5,
         "wipe": 2
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP341",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "",
+        "name": "*villager-185",
+        "pop": null,
+        "pos": [
+          7,
+          4,
+          30,
+          1
+        ],
+        "reqs0": [
+          {
+            "lvar": "G011",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G012",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#186#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.3,
+        "lead": 185,
+        "mdlid": "EP350",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "",
+        "name": "*villager-186",
+        "pop": null,
+        "pos": [
+          7,
+          4,
+          30,
+          1
+        ],
+        "reqs0": [
+          {
+            "lvar": "G011",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G012",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#187#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP340",
+        "name": "*custom-187",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G011",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          30,
+          4,
+          31,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#188#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP338",
+        "name": "*custom-188",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G011",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          18,
+          4,
+          33,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {
@@ -340551,7 +340758,7 @@
         "col": 0,
         "flags": 1,
         "gap": 1.3,
-        "lead": 39,
+        "lead": 38,
         "mdlid": "EP350",
         "moveaction": "rt_follow",
         "movespd": 4,
@@ -1264112,11 +1264319,16 @@
           15,
           2,
           16,
-          0
+          2
         ],
         "reqs0": [
           {
             "lvar": "G723",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1818",
             "op": "==",
             "rvar": false
           }
@@ -1264439,215 +1264651,17 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G723",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A boathouse. A thin, elegant Crane artisan cowers among nets: Kakita Kumpei.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kakita Kumpei",
-                      "text": "Don't hurt me! I only helped the monk with his paintings! I'm an artist! I'm harmless!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Of course.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Discern: rare blue pigment under his fingernails, the same blue as the stolen tattoos' ink.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Discern, deeper: he says he left the island the night Nobue died. The tide tables say no boat could.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "(Evidence: paint, tide, a lie about tide tables. Testimony against it: a Crane with beautiful manners.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "think",
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "(Every court in the Empire believes the manners.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G724",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Kitsuki Gendo",
-                            "text": "You were there when Nobue died.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Kakita Kumpei",
-                            "text": "How dare you! A Crane! Accused by a - a clerk!",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Tadayasu",
-                            "text": "The fish-hat accuses a Crane artist! Off the island, clerk!",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Gendo was right, and nobody cares.)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G725",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "happy",
-                            "key": "message_talk",
-                            "name": "Kitsuki Gendo",
-                            "text": "Thank you, Kumpei-san. You've been very helpful. Please don't leave the island.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "He did it.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Kitsuki Gendo",
-                            "text": "Yes.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "You let him go.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Kitsuki Gendo",
-                            "text": "I let him run.",
-                            "uiclose": 2
-                          },
-                          {
-                            "act": "crossarms",
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Kitsuki Gendo",
-                            "text": "Men who run go somewhere. I'd like to know where.",
-                            "uiclose": 2,
-                            "zoom": true
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Accuse him now.",
-                      "text1": "Thank him. Watch him."
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "That evening Kumpei slips away by boat toward Tortoise Island.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G723",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: the departure beach, south of town.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 91
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G723",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G722",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
+                "cmd": "cmd_compute",
+                "lvar": "G1815",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 311,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -1264656,14 +1264670,19 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G723",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G722",
+                "lvar": "G1815",
                 "op": "==",
-                "rvar": true
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1265042,6 +1265061,40 @@
             ],
             "standani": null,
             "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1818",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G736",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -1266005,6 +1266058,601 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#186#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-186",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"t_squat\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 680
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Discern, deeper: he says he left the island the night Nobue died. The tide tables say no boat could.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "(Evidence: paint, tide, a lie about tide tables. Testimony against it: a Crane with beautiful manners.)",
+                "uiclose": 2
+              },
+              {
+                "act": "think",
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "(Every court in the Empire believes the manners.)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1817",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 313,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1816",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1817",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          20,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-185",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.faceKumpei();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 735
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "A boathouse. A thin, elegant Crane artisan cowers among nets: Kakita Kumpei.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(3, \"t_greet\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kakita Kumpei",
+                "text": "Don't hurt me! I only helped the monk with his paintings! I'm an artist! I'm harmless!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Of course.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.boathouseBeat(\"hands\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1230
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Discern: rare blue pigment under his fingernails, the same blue as the stolen tattoos' ink.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1816",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 312,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1815",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1816",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.faceKumpei();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 735
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G724",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Kitsuki Gendo",
+                      "text": "You were there when Nobue died.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kakita Kumpei",
+                      "text": "How dare you! A Crane! Accused by a - a clerk!",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 550
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(187, 5.84, 6.55, 0.8);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 885
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(187, \"t_call\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Tadayasu",
+                      "text": "The fish-hat accuses a Crane artist! Off the island, clerk!",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(3, 4.74, 7.62, 1.14);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1225
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(3, 4.28, 6.44, 0.54);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 625
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1818",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Gendo was right, and nobody cares.)",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G725",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Kitsuki Gendo",
+                      "text": "Thank you, Kumpei-san. You've been very helpful. Please don't leave the island.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(3, \"t_greet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(3, 4.74, 7.62, 1.14);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1225
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(3, 4.28, 6.44, 0.54);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 625
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1818",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Togashi Yosai",
+                      "text": "He did it.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Kitsuki Gendo",
+                      "text": "Yes.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Togashi Yosai",
+                      "text": "You let him go.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Kitsuki Gendo",
+                      "text": "I let him run.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "crossarms",
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Kitsuki Gendo",
+                      "text": "Men who run go somewhere. I'd like to know where.",
+                      "uiclose": 2,
+                      "zoom": true
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Accuse him now.",
+                "text1": "Thank him. Watch him."
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1819",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 314,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1817",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1819",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          15,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#187#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP591",
+        "name": "*custom-187",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G724",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1819",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          9,
+          2,
+          13,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#188#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP309",
+        "name": "*custom-188",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G725",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1352",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1819",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          12,
+          2,
+          13,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {
@@ -1520577,6 +1521225,257 @@
             1.0
           ]
         }
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-185",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.clock.hour() >= 18.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Watch the shore until 6 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.0); W = true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1820",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 510
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(186, 60.46, 6.89, 1.04);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1125
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kumpeiBoard(false);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1220
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kumpeiBoard(true);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 850
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(186, \"t_squat\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 430
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kumpeiCastOff();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2170
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "That evening Kumpei slips away by boat toward Tortoise Island.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 810
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G723",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the departure beach, south of town.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 91
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1819",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          123,
+          4,
+          14,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#186#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP595",
+        "name": "*custom-186",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G722",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G723",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1819",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1820",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          121,
+          4,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {

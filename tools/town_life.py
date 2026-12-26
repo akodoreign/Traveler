@@ -549,8 +549,9 @@ def plan(t):
     P["fish"] = make("one", salt) if salt else None
     if P["fish"]:
         P["fish2"] = make("one", salt)
+    grows_rice = any(p[0].endswith(("_rice_seedlings", "_rice_shoots")) for p in t.env.get("placements") or [])
     paddies = [(x + .5, z + .5, PI) for z in range(3, t.d - 3) for x in range(6, t.w - 6)
-               if t.wet[z, x] and t.top[z, x] >= 1 and t.wet[z - 1:z + 2, x - 1:x + 2].all()] if any("rice" in p[0] for p in t.env.get("placements") or []) else []
+               if t.wet[z, x] and t.top[z, x] >= 1 and t.wet[z - 1:z + 2, x - 1:x + 2].all()] if grows_rice else []
     field = []
     if paddies:                                                             # up to the shins in the paddies, where the player cannot go
         rng.shuffle(paddies)
@@ -736,6 +737,12 @@ def plan(t):
                dict({"work": [stop(P["forge"][0], [act("t_hammer", 17, "h_hammer"), act("t_idle", 5), act("t_hammer", 12, "h_hammer")])]}, **({"tea": rest[0]} if rest[0] else {})), w="EP577")
     elif pan("usu"):
         person("pounder", "m", [[7.0, "work"], [11.8, "home"], [13.0, "work"], [17.6, "home"]], {"work": [stop(P["usu"][0], [act("t_hoe", 18, "h_mallet"), act("t_idle", 5)])]}, w="EP550")
+    # Put the Isle of Silk farmers beside the rice cargo on the quay.
+    if t.id == "M304":
+        for k, (x, z, heading) in enumerate(((45.95, 7.9, -1.7), (49.25, 7.95, -2.92))):
+            acts = [act("t_squat", 4), act("t_carry_stand", 8, "h_tray_rice"), act("nod", 2)]
+            person("farmer", "mf"[k], [[5.1 + .2 * k, "quay"], [11.6, "home"], [12.8, "quay"], [17.3 + .3 * k, "home"]],
+                   {"quay": [stop((x * 2, z * 2, heading), acts)]})
     # fields and water
     for k in range(min(2, len(field))):
         s = field[k::2] or [field[k]]

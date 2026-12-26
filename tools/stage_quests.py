@@ -15,11 +15,13 @@ import hire_departure
 import temple_hospital
 import fever_watch
 import last_hunt
+import hoshi_cart
 import wall_return
 import bent_sword
 import poisoned_tea
 import silk_pier
 import muika_dump
+import kumpei_boathouse
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -34,6 +36,7 @@ STEPS += bent_sword.OBJECTIVES
 STEPS += poisoned_tea.OBJECTIVES
 STEPS += silk_pier.OBJECTIVES
 STEPS += muika_dump.OBJECTIVES
+STEPS += kumpei_boathouse.OBJECTIVES
 
 
 def put(path, body):
@@ -69,10 +72,13 @@ def apply(maps, gvars):
     fever_watch.apply(maps, gvars)
     last_hunt.apply(maps, gvars)
     wall_return.apply(maps, gvars)
+    hoshi_cart.hitch(maps["M101"]["event"])
+    hoshi_cart.market(maps)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
     muika_dump.apply(maps, gvars)
+    kumpei_boathouse.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -87,6 +93,7 @@ def retain_coast(mid, fresh, previous):
     }
     if mid == "M304" and previous is not None:
         silk_pier.retain(fresh, previous["event"])
+        kumpei_boathouse.retain(fresh, previous["event"])
     if mid not in anchors or previous is None:
         return
     prior = previous["event"]
