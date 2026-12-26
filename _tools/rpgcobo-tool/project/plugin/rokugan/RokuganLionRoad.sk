@@ -16,9 +16,10 @@ local m=::Rokugan.roadMotion;
     r.storage .. spare;
     return true;
 };
+local homes=[23.5,31.,39.5];
 local make=function(st){
     local env=st.rtEnvironmentKit;
-    local s={key="",ms=0.,time=0.,bank=::getMotionData(::getResource("/resource/native_environment/magonojo.mot")),q={}};
+    local s={key="",ms=0.,time=0.,puffs=[],bank=::getMotionData(::getResource("/resource/native_environment/magonojo.mot")),q={}};
     local add=function(name,x,y,z,scale=1.,h=0.){
         local g=env.add("lionway_" .. name,x,y,z,scale,h);
         env.castShade(g);
@@ -28,6 +29,50 @@ local make=function(st){
         add("reeds",60.,.94,4.98);
         s.q.rice <- add("rice",60.,1.61,5.12);
     }
+    local q=s.q;
+    if(st.mapid=="M250"){
+        q.fire <- add("fire",27.,2.,12.);
+        s.writing <- ::getMotionData(::getResource("/resource/native_environment/hoju_night.mot"));
+        q.desk <- add("desk",26.45,2.,11.20,.72,Math.HPI);
+        q.roll <- add("page",0.,0.,0.);
+        q.bundle <- add("bundle",26.44,2.,12.);
+        q.brush <- add("brush",0.,0.,0.,1.4);
+        q.paper <- add("page",0.,0.,0.);
+        q.flames <- [];
+        for(local i=0;i<6;i++)
+            q.flames.append(env.add("hunt_silk_fire",27.+.163*Math.sin(i*1.04),2.16,
+                12.+.163*Math.cos(i*1.04),1.,i*.9));
+        local pine=env.add("bdt_pine_own",60.51,2.,13.32,1.21,0.);
+        env.castShade(pine);
+        add("fork",60.51,2.,13.32);
+        q.sword <- add("sword",59.91,3.46,12.57);
+    }
+    if(st.mapid=="M241"){
+        foreach(kind in ["bundle","desk","stone","page","broom","helmet","sword","cloth","letter"])
+            q[kind] <- add(kind,0.,0.,0.);
+        q.list <- add("page",0.,0.,0.);
+        q.cases <- [];
+        q.rounds <- [];
+        q.sparks <- [];
+        local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+        foreach(i,x in homes){
+            q.cases.append(add("bowl",x+.31,2.,10.67));
+            q.rounds.append(add("stick",x+.31,2.546,10.67));
+            q.sparks.append(env.add("hunt_silk_fire",x+.34,2.976,10.67,.062,.26));
+            if(tex) for(local j=0;j<4;j++){
+                local g=SK3DObject(::PrimitiveMeshes.createPlane(.5,-.5,false));
+                local f=g.mesh.face[0],mt=f.m=clone f.m;
+                mt.tec=skFXFindTechnique("decal.def");
+                mt.tex0=tex; mt.blend=SK_MIX; mt.visiblemask=SK_VISIBLE_DECAL;
+                mt.depthmask=false; mt.alphatest=false; mt.cullface=SK_OFF; mt.Kd=0;
+                g.updateSortOffset();
+                st.scn.addObject(g);
+                s.puffs.append({o=g,m=mt,i=i,x=x+.34,u=j*.25});
+            }
+        }
+    }
+    if(st.mapid=="M251") for(local j=0;j<6;j++)
+        add("lamp",33.05+.76*j,2.,13.62,.78,.06*Math.sin(j));
     return s;
 };
 local stride=function(st,x,z,ms){
@@ -47,6 +92,59 @@ local stride=function(st,x,z,ms){
     local s=st.rtLion;
     s.key=key;
     s.ms=0.;
+    if(key=="block" || key=="bands" || key=="second"){
+        local x=key=="block" ? 17. : key=="bands" ? 18. : 22.5;
+        local id=key=="block" ? 101 : key=="bands" ? 103 : 105;
+        local sign=st.player3d.pos.x<x ? -1. : 1.;
+        stride(st,x+sign*1.42,10.,890.);
+        m.focus(st,key=="bands" ? x+.44 : x,10.,key=="bands" ? 4.7 : 7.);
+        for(local i=0;i<2;i++) m.walk(st,id+i,x+sign*.19,9.62+.76*i,742.);
+    }
+    if(key=="read" || key=="wolves"){
+        local x=key=="read" ? 27. : 60.;
+        stride(st,x,9.85,1020.);
+        m.focus(st,x,11.28,6.92);
+    }
+    if(key=="ambush" || key=="chase"){
+        local wolves=key=="chase",x=wolves ? 60. : 27.,id=wolves ? 111 : 108;
+        for(local j=0;j<2;j++){
+            local b=m.actor(st,id+j);
+            if(b) m.release(b);
+            m.walk(st,id+j,x-.68+1.36*j,10.69,854.);
+        }
+    }
+    if(key=="copy" || key=="sword"){
+        local x=key=="copy" ? 26.02 : 60.,z=key=="copy" ? 11.20 : 11.97;
+        stride(st,x,z,658.);
+        if(key=="copy") m.focus(st,26.49,11.36,10.43);
+        else m.focus(st,x,z+.58,8.27);
+    }
+    if(key=="file" || key=="dismiss"){
+        stride(st,34.62,11.78,784.);
+        // Leave the center clear for Shizue's salute even when the saved
+        // party respawns in single file immediately behind her.
+        s.witnesses <- [];
+        local f=::Rokugan.pfol;
+        if(f.stage==st) foreach(i,b in f.objs)
+            s.witnesses.append({a=b,x=b.pos.x,z=b.pos.z});
+        m.focus(st,34.81,12.99,7.51);
+    }
+    if(st.mapid=="M241"){
+        local seller=key=="press" || key=="duck",kid=key=="helmet" || key=="returnSword";
+        if(seller || kid || key=="pack" || key=="broom"){
+            local x=seller ? 29. : kid ? 38. : 47.,z=seller ? 16. : 14.;
+            stride(st,x+.671,st.player3d.pos.z>=z ? z+.61 : z-.87,436.);
+        }
+    }
+    if(key=="east" || key=="list" || key=="letter") m.focus(st,22.,9.47,7.);
+    if(key=="press" || key=="duck") m.focus(st,29.,15.72,7.52);
+    if(key=="helmet" || key=="returnSword") m.focus(st,38.,13.64,7.87);
+    if(key=="pack" || key=="broom") m.focus(st,47.,13.51,7.92);
+    foreach(i,x in homes) if(key==("light" .. i)){
+        stride(st,x-.67,10.18,440.);
+        m.focus(st,x,10.63,8.35);
+    }
+
     if(key=="down"){
         stride(st,58.15,5.81,1030.);
         m.focus(st,59.,5.49,6.3);
@@ -81,16 +179,261 @@ local ledge=function(st,s,v){
         m.prop(g,Math.lerp(60.,h.x,u),Math.lerp(1.61,h.y+.08,u),Math.lerp(5.12,h.z,u),.076*u,0.);
     }else m.prop(g,60.,1.61,5.12,.05,0.);
 };
+local wave=@(s) .5+.5*Math.sin(s.time*4.1);
+local held=function(g,a,up=.03,h=0.,b=0.){
+    local p=m.midhands(a);
+    m.prop(g,p.x,p.y+up,p.z,h,b);
+};
+local camp=function(st,s,v){
+    local q=s.q,k=s.key,t=s.ms,hero=st.player3d;
+    local active=v["G2538"] && !v["G2539"],rescued=v["G1811"];
+    q.fire.setVisible(true);
+    q.bundle.setVisible(active && !rescued);
+    q.desk.setVisible(active);
+    q.roll.setVisible(false);
+    q.brush.setVisible(false);
+    q.paper.setVisible(false);
+    foreach(i,a in q.flames){
+        a.setVisible(active);
+        a.scale((rescued ? .22 : .77)+.19*Math.sin(s.time*7.8+i*.64));
+        a.matdirty=true;
+    }
+    foreach(n in [101,102,103,104,105,106]){
+        local a=m.actor(st,n);
+        if(!a) continue;
+        if(k=="block" || k=="bands" || k=="second"){
+            if(t>810.){ m.release(a); m.turn(a,hero.pos.x,hero.pos.z); }
+        }else m.face(a,-Math.HPI);
+    }
+    if(t>940. && (k=="block" || k=="bands" || k=="second")){
+        m.release(hero);
+        m.turn(hero,k=="block" ? 17. : k=="bands" ? 18. : 22.5,10.);
+    }
+    if(active && !rescued && k!="ambush"){
+        local reader=m.actor(st,108),other=m.actor(st,109);
+        if(reader){
+            m.face(reader,1.91);
+            m.pose(reader,s.bank,53.+wave(s)*5.);
+            held(q.roll,reader,.036,-.28,.23);
+        }
+        if(other){
+            m.face(other,-1.79);
+            m.pose(other,s.bank,2.+wave(s)*3.);
+        }
+    }
+    if(k=="copy"){
+        local f=::Rokugan.pfol;
+        if(f.stage==st) foreach(i,b in f.objs){
+            m.place(b,27.89+.76*(i%2),2.40,11.36-.89*int(i/2),-Math.HPI);
+            m.turn(b,26.45,11.2);
+            if(f.walking[i]){ f.walking[i]=false; b.anime2({id="stand"}); }
+        }
+    }
+    if(k=="copy" && t>654.){
+        // Read each column twice before the last sheet curls back into the
+        // cinders. The writing pose uses the same low desk height as the study.
+        m.place(hero,26.02,2.4,11.20,Math.HPI);
+        if(t<2650.){
+            local rise=.5-.5*Math.cos((t-740.)*.00698);
+            m.pose(hero,s.bank,237.+31.*rise);
+            local h=m.midhands(hero),u=m.unit((t-676.)/380.),v=m.unit((t-2330.)/310.);
+            m.prop(q.roll,Math.lerp(26.95,h.x,u-v),Math.lerp(2.36,h.y+.065,u-v),
+                Math.lerp(12.,h.z,u-v),1.54,-.19-.28*rise);
+        }else{
+            m.pose(hero,s.writing,411.+15.*Math.sin(s.time*1.72));
+            local h=m.joint(hero,"handF");
+            m.prop(q.brush,h.x,h.y+.033,h.z,0.,-.28);
+            if(t>3360.) m.prop(q.paper,26.45,2.38,11.18,Math.HPI,0.);
+        }
+    }
+    local sword=v["G2541"] && !v["G2542"];
+    q.sword.setVisible(sword);
+    if(sword){
+        local u=k=="sword" ? m.unit((t-1140.)/826.) : 0.;
+        if(k=="sword" && t>650.){
+            m.face(hero,0.);
+            m.pose(hero,s.bank,230.+39.*m.unit((t-650.)/560.));
+        }
+        if(u<=0.) m.prop(q.sword,59.93,3.484,12.56,-.31,.35);
+        else{
+            local h=m.midhands(hero);
+            m.prop(q.sword,Math.lerp(59.93,h.x,u),Math.lerp(3.484,h.y+.04,u),
+                   Math.lerp(12.56,h.z,u),-.31+u*.57,.35-.45*u);
+        }
+    }
+    if((k=="read" || k=="wolves") && t>1040.){
+        m.release(hero);
+        m.face(hero,0.);
+    }
+};
+local procession=function(st,s,v){
+    local k=s.key,t=s.ms,h=::Rokugan.clock.hour();
+    local dusk=h>=17.5 && h<22.;
+    if(!v["G2544"] || v["G2545"]) return;
+    if(k=="file" || k=="dismiss"){
+        local f=::Rokugan.pfol;
+        if(f.stage==st) foreach(i,w in s.witnesses){
+            if(i>=length(f.objs) || w.a!=f.objs[i]) continue;
+            local row=int(i/2),b=w.a,u=m.unit(t/784.);
+            local x=34.62+(i%2==0 ? -1. : 1.)*(1.36+.51*row),z=11.27-.85*row;
+            m.place(b,Math.lerp(w.x,x,u),2.40,Math.lerp(w.z,z,u),0.);
+            if(u<1. && (Math.abs(x-w.x)+Math.abs(z-w.z))>.18){
+                m.turn(b,x,z);
+                if(!f.walking[i]){f.walking[i]=true; b.anime2({id="walk"});}
+            }else{
+                m.turn(b,34.92,13.4);
+                if(f.walking[i]){f.walking[i]=false; b.anime2({id="stand"});}
+            }
+        }
+        if(t>820.){
+            if(k=="file") m.release(st.player3d);
+            m.face(st.player3d,0.);
+        }
+        if(k=="dismiss" && t>822.) m.pose(st.player3d,s.bank,230.+39.*m.unit((t-836.)/820.));
+    }
+    local formed=v["G1813"];
+    for(local i=0;i<7;i++){
+        local b=m.bankActor(st,i+85);
+        if(!b) continue;
+        if(!s["spirit" .. i] || s["spirit" .. i]!=b){
+            b.nativeBody.scale.scale(i==6 ? .95 : .33);
+            b.nativeBody.matdirty=true;
+            s["spirit" .. i] <- b;
+        }
+        if(i==6){
+            local show=k=="file" && t>1510.;
+            m.place(b,34.92,show ? 2.+.69*m.unit((t-1510.)/600.) : -3.,14.51-.48*m.unit((t-1520.)/620.),Math.PI);
+            continue;
+        }
+        local u=formed ? 1. : (k=="file" ? m.unit((t-108.*i)/980.) : 0.);
+        local hover=.10*Math.sin(s.time*2.5+i*1.8);
+        local x=33.05+.76*i+(1.-u)*.39*Math.sin(1.76*i);
+        local z=13.41+(1.-u)*.668*Math.cos(i*2.26);
+        local f=1.;
+        if(i%2==1) f=formed ? 0. : 1.-m.unit((t-1920.-109.*i)/429.)*(k=="file" ? 1. : 0.);
+        if(k=="dismiss" && i%2==0) f=1.-m.unit((t-913.-401.*i)/416.);
+        if(!formed && !dusk && k!="file") f=0.;
+        m.place(b,x,2.64+hover-1.75*(1.-f),z,Math.PI);
+    }
+};
+local town=function(st,s,v){
+    local q=s.q,t=s.ms,k=s.key,hero=st.player3d;
+    foreach(g in [q.desk,q.stone,q.bundle,q.page,q.helmet,q.sword,q.broom,q.list,q.cloth,q.letter]) g.setVisible(false);
+    // Keep the actor's hands visible even in narrow lanes when a follower
+    // was standing on the stack of pages or directly in front of the child.
+    if(k!=""){
+        local sellerBeat=k=="press" || k=="duck",kid=k=="helmet" || k=="returnSword";
+        local alley=sellerBeat || kid || k=="pack" || k=="broom";
+        local x=sellerBeat ? 29. : kid ? 38. : alley ? 47. :
+            k=="light0" ? homes[0] : k=="light1" ? homes[1] : k=="light2" ? homes[2] : 22.;
+        local z=sellerBeat ? 16. : alley ? 14. : x==22. ? 9.5 : 11.;
+        if(t>485.){ m.release(hero); m.turn(hero,x,z); }
+        local f=::Rokugan.pfol;
+        if(f.stage==st) foreach(i,b in f.objs){
+            local dx=b.pos.x-x,dz=b.pos.z-z;
+            if(Math.abs(dx)>1.46 || Math.abs(dz)>2.15) continue;
+            local side=(i%2==0 ? -.81 : .81)*(alley ? 1 : -1);
+            m.place(b,x+side,2.40,z-1.5-.76*int(i/2),0.);
+            m.turn(b,x,z);
+            if(f.walking[i]){f.walking[i]=false; b.anime2({id="stand"});}
+        }
+    }
+    local sergeant=m.actor(st,97);
+    if(sergeant && (k=="east" || k=="list" || k=="letter")){
+        if(k=="east"){
+            m.face(sergeant,Math.HPI);
+            if(!s["gesture"]){ sergeant.anime2({id="point"});s.gesture <- true; }
+        }else{
+            m.face(sergeant,Math.PI);
+            m.pose(sergeant,s.bank,54.+3.*wave(s));
+            held(k=="list" ? q.list : q.letter,sergeant,.021,.12,.22);
+        }
+    }
+    if(!v["G486"]) return;
+    local seller=m.actor(st,140),boy=m.actor(st,141),keeper=m.actor(st,142);
+    if(seller){
+        if(!v["G2540"]) m.prop(q.desk,29.10,2.,15.48,0.,0.);
+        if(k=="press"){
+            m.face(seller,Math.PI);
+            local press=.5-.5*Math.cos(.0064*t);
+            m.pose(seller,s.bank,150.+13.*press);
+            m.prop(q.stone,29.14-.13*press,2.57,15.48+.08*Math.cos(.0064*t),.29,0.);
+            m.prop(q.page,29.14,2.524,15.48,-.04,0.);
+        }else if(k=="duck"){
+            m.face(seller,Math.PI);
+            m.pose(seller,s.bank,53.+m.unit((t-430.)/912.)*5.);
+            local p=m.midhands(seller),u=m.unit((t-330.)/857.);
+            m.prop(q.bundle,Math.lerp(29.14,p.x,u),Math.lerp(2.526,p.y+.015,u),Math.lerp(15.48,p.z,u),-.06,.13*u);
+        }
+    }
+    if(boy){
+        local p=m.joint(boy,"head");
+        m.prop(q.helmet,p.x,p.y+.272,p.z,boy.dir-Math.PI,0.);
+        if(k=="returnSword" || v["G2543"]){
+            m.face(boy,Math.PI);
+            m.pose(boy,s.bank,52.+5.*wave(s));
+            local h=m.joint(boy,"handN"),u=k=="returnSword" ? m.unit((t-456.)/820.) : 1.;
+            m.prop(q.sword,Math.lerp(hero.pos.x,h.x+.25,u),Math.lerp(2.74,h.y+.15,u),Math.lerp(hero.pos.z,h.z,u),-.19,.38+.31*wave(s));
+        }
+    }
+    if(keeper){
+        m.prop(q.broom,47.32,2.,13.89,.29,0.);
+        if(k=="pack" || k=="broom"){
+            m.face(keeper,2.08);
+            m.pose(keeper,s.bank,k=="pack" ? 61.+58.*m.unit(t/2060.) : 120.+29.*m.unit(t/1700.));
+            if(k=="pack") held(q.cloth,keeper,.014,.29,.07);
+        }
+    }
+    local lit=Math.max(0,int(v["G1814"]||0)-1);
+    if(lit>=7) lit=7;
+    foreach(i,x in homes){
+        local g=q.rounds[i],a=m.actor(st,144+i),done=!!(lit & (1<<i));
+        g.setVisible(false);
+        if(a && k==("light" .. i)){
+            m.face(a,2.66);
+            m.pose(a,s.bank,52.+6.*m.unit(t/1470.));
+            local hand=m.joint(a,"handN"),u=m.unit((t-454.)/942.);
+            m.prop(g,Math.lerp(hand.x,x+.31,u),Math.lerp(hand.y,2.546,u),Math.lerp(hand.z,10.67,u),.06,.51*(1.-u));
+            if(u==1.) done=true;
+        }
+        if(done) m.prop(g,x+.31,2.546,10.67,.06,0.);
+        local burning=done && v["G1814"]<9;
+        q.sparks[i].setVisible(burning);
+        foreach(c in s.puffs) if(c.i==i){
+            local u=s.time*.57+c.u;
+            u-=Math.floor(u);
+            c.o.pos(c.x+u*u*.28,2.97+.87*u,10.67+.11*u);
+            c.o.scale(.17+.29*u);
+            c.o.rot.setHPB(0.,.45,5.*c.u+u);
+            c.o.matdirty=true;
+            c.m.Kd=burning ? (0xc3b99a00 | int(166.*Math.min(1.,u*8.)*(1.-u))) : 0;
+        }
+    }
+};
+::Rokugan.beforeLionGoal <- ::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local g=this.beforeLionGoal(cur,road,storyOnly);
+    if(!g || g[0]!="M250") return g;
+    local v=::rpgvar;
+    if(g[1]==17. && v["G1265"] && !v["G1266"] && v["G1865"]) return ["M250",21.5,10.];
+    if(g[1]==27. && v["G2538"] && !v["G2539"] && v["G1811"]) return ["M250",27.,12.];
+    if(g[1]==60. && v["G2541"] && !v["G2542"] && v["G1812"]) return ["M250",60.,12.5];
+    return g;
+};
 ::RPGStage.updateStageBody <- function(dt){
     this.rtBeforeLion(dt);
-    if(mapid!="M250" || !player3d || !rtEnvironmentKit) return;
+    if((mapid!="M250" && mapid!="M241" && mapid!="M251") || !player3d || !rtEnvironmentKit) return;
     if(!rtLion) rtLion=make(this);
     local s=rtLion;
     s.time+=dt*.001;
     s.ms+=dt;
     if(!mainevent && s.key!=""){
         m.release(player3d);
+        if(mapid=="M241") foreach(id in [97,140,141,142,144,145,146]) m.release(m.actor(this,id));
         s.key="";
+        s.gesture <- false;
     }
-    if(mapid=="M250") ledge(this,s,::rpgvar);
+    if(mapid=="M250"){ ledge(this,s,::rpgvar); camp(this,s,::rpgvar); }
+    if(mapid=="M241") town(this,s,::rpgvar);
+    if(mapid=="M251") procession(this,s,::rpgvar);
 };
