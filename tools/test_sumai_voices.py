@@ -11,7 +11,7 @@ from pack_voices import key
 
 PROJECT = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project"
 VO = PROJECT / "resource/voice_en"
-COUNTS = {37: 18, 38: 38}
+COUNTS = {37: 18, 38: 38, 39: 6}
 
 
 def entrances(source):
