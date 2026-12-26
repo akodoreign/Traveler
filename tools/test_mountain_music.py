@@ -27,6 +27,15 @@ def main():
         local active=0, gain=0.0;
         foreach(sp in ::wind) if(sp && sp.isPlaying()){ active++; gain=sp.gain; }
         printf("[PASS] %s %s %s %d %.3f %d\n",tag,::rpgstage.mapid,::getBGMID(),active,gain,::wind.len());
+        if(tag=="night"){
+            local road={mapid="M432"};
+            printf("[CUES] %s %s %s %s %s\n",
+                ::RPGMain._nextbgmid({dest=road}),
+                ::RPGMain._nextbgmid({dest=road,bgmid="MU141"}),
+                ::RPGMain._nextbgmid({dest=road,bgmid="MU110"}),
+                ::RPGMain._nextbgmid({dest=road,bgmid=null}),
+                ::RPGMain._nextbgmid({dest={mapid="M120"}}));
+        }
     };
     ''')
         def read(tag,t=0):
@@ -40,6 +49,9 @@ def main():
     observed=[l.split()[1:] for l in log.splitlines() if l.startswith('[PASS]')]
     print(observed)
     assert not late and 'BOT finished' in log and 'Exception in thread' not in log
+    # Explicit map cues and carry-over must win, even if a scene requests
+    # the usual daytime track on a road after dark. Inns keep their music.
+    assert '[CUES] MU137 MU141 MU110 MU137 MU101' in log
     assert [s[:3] for s in observed]==[['day','M431','MU141'],['night','M431','MU137'],['ledge','M432','MU137'],['dawn','M432','MU141'],['inn','M120','MU101']]
     assert all(s[3:5]==['1','0.430'] for s in observed[:-1])
     # Matching night themes must keep a single stream instead of restarting day music.
