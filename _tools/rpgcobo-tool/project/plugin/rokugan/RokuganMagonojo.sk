@@ -1,0 +1,445 @@
+// M250 is shared. Both roads see the ruined warehouses and the shrine.
+// Story changes and rewards belong to the map pages, never to this renderer.
+::RPGStage.rtRiver <- null;
+::RPGStage.rtRiverPending <- null;
+::RPGStage.rtBeforeRiver <- ::RPGStage.updateStageBody;
+local actor=function(st,n){
+    local e=st.getEvent(n), a=e ? e["rp3d"] : null;
+    return a && a.visible && a["nativeBody"] ? a : null;
+};
+local walk=function(st,n,x,z,ms){
+    local a=n ? actor(st,n) : st.player3d;
+    if(!a || !st.mainevent) return;
+    local dx=x-a.pos.x,dz=z-a.pos.z;
+    local speed=1000.*Math.sqrt(dx*dx+dz*dz)/ms;
+    if(speed<.05) return;
+    local heading=Math.atan2(dx,dz);
+    st.mainevent.setManualAction(a);
+    a.dir=heading;
+    a.matdirty=true;
+    a.anime2({id=speed>=4.5 ? "run" : "walk"});
+    st.mainevent.moveChara({who=n ? st.getEvent(n) : 1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+local face=function(a,d){
+    if(!a) return;
+    a.dir=d;
+    a.matdirty=true;
+};
+local pose=function(a,bank,frame){
+    if(!a || !a["nativeBody"] || !bank) return;
+    local id="rt_magonojo";
+    if(!a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=0,en=269,spd=.001,loop=true,replay=false};
+    }
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id){
+        if(layer) layer.locked=0;
+        layer=a.anime2({id=id});
+    }
+    if(!layer) return;
+    layer.partsmap=bank.partsmap;
+    layer.animating=false;
+    layer.frametime=frame;
+    layer.weight=1.;
+    a.animlayers.layers[1]=null;
+    local m=a.nativeBody;
+    a.animlayers.integrateBonePoses(m.bones,m.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=m.animating=true;
+    if(a.nativeOutfit) a.nativeOutfit.animating=true;
+    if(a.nativeFace) a.nativeFace.animating=true;
+};
+local unit=@(q) Math.clamp(q,0.,1.);
+local place=function(a,x,y,z,h){
+    a.pos(x,y,z);
+    a.dir=h;
+    a.matdirty=true;
+};
+
+local member=function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,m in ::rpgstat.members.filter(@(m) m)) if(m.dataid==id){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+local joint=function(a,name){
+    local b=a.nativeBody;
+    return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+
+local focus=function(st,x,z,zoom){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,dzoom=zoom,dpos=[x-p.x,.08,z-p.z],fade=520,easing=2});
+    st.mainevent._setstopfunc("rt_magonojo_camera",@() st.resetCamerawork({fade=480,easing=2}));
+};
+
+local turn=function(a,x,z){
+    if(a) face(a,Math.atan2(x-a.pos.x,z-a.pos.z));
+};
+local prop=function(g,x,y,z,h,b){
+    g.pos(x,y,z);
+    g.rot.setHPB(h,0.,b);
+    g.matdirty=true;
+    g.setVisible(true);
+};
+
+
+local step=function(st,s,x,z,ms){
+    local a=member(st,"P104") || st.player3d;
+    s.target=[x,z,ms];
+    st.mainevent.setManualAction(st.player3d);
+    if(a!=st.player3d) x+=1.34;
+    walk(st,0,x,z,ms);
+    if(a["nativeWeapon"]){
+        local w=a.nativeWeapon;
+        w.setVisible(false);
+        st.mainevent._setstopfunc("rt_magonojo_staff",@() w.setVisible(a.visible));
+    }
+};
+
+local midhands=function(a){
+    local l=joint(a,"handF"),r=joint(a,"handN");
+    return Vector3D((l.x+r.x)*.5,(l.y+r.y)*.5,(l.z+r.z)*.5);
+};
+local release=function(a){
+    if(!a || !a["nativeBody"]) return;
+    local l=a.animlayers.layers[0];
+    if(l && (l.id=="rt_magonojo" || l.id=="walk_b" || l.id=="run" || l.id=="walk")){
+        l.locked=0; a.anime2({id="stand"});
+    }
+};
+local bankActor=function(st,id){
+    local a=actor(st,id);
+    if(!a) return null;
+    local b=a["b3body"];
+    if(id!=95 && b && b.group) b.setCollisionFilter(0,0);
+    if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+    return a;
+};
+local speed=function(st,s,key){
+    if(key=="ash"){
+        s.target=[51.,9.12,0.];
+        focus(st,51.,4.48,2.5);
+    }
+    if(key=="reflect"){
+        step(st,s,54.48,7.71,638.);
+        focus(st,54.5,7.27,8.7);
+    }
+    if(key=="point" || key=="toss"){
+        if(key=="point") step(st,s,51.,8.38,581.);
+        focus(st,51.,5.85,key=="toss" ? 5.14 : 4.);
+    }
+    if(key=="lift" || key=="save" || key=="drop"){
+        if(key=="lift") step(st,s,48.,6.72,690.);
+        focus(st,47.67,key=="drop" ? 5.18 : 6.5,key=="drop" ? 5. : 8.8);
+    }
+    if(key=="cold"){
+        step(st,s,35.15,10.36,950.);
+        focus(st,35.81,11.5,4.21);
+    }
+    if(key=="listen"){
+        step(st,s,37.59,10.52,760.);
+        focus(st,37.58,11.08,7.11);
+    }
+    if(key=="bless" || key=="bow") focus(st,37.51,11.02,7.9);
+    if(key=="rise"){
+        step(st,s,34.55,10.41,570.);
+        focus(st,34.56,11.72,5.);
+    }
+    if(key=="rest"){
+        step(st,s,34.55,10.45,450.);
+        focus(st,34.61,10.57,6.6);
+    }
+};
+::Rokugan.riverBeat <- function(key){
+    local st=::rpgstage,s=st.rtRiver;
+    if(!st.mainevent) return;
+    if(!s){ st.rtRiverPending=key; return; }
+    s.key=key;
+    s.ms=0.;
+    speed(st,s,key);
+};
+local bundle=function(st){
+    local k=st.rtEnvironmentKit,s={key="",ms=0.,time=0.,target=null,clouds=[],q={},casts={},
+        bank=::getMotionData(::getResource("/resource/native_environment/magonojo.mot"))};
+    local add=function(name,x,y,z,scale=1.,h=0.){
+        local g=k.add("magonojo_" .. name,x,y,z,scale,h);
+        k.castShade(g);
+        return g;
+    };
+    add("shore",51.,.88,.85);
+    add("shrine",34.75,2.,12.36);
+    foreach(x in [48.,49.55,52.62,54.42]) add("ash",x,2.,x==48. ? 6. : x>54. ? 7. : 6.04,.82,(x-48.)*.29);
+    local o=s.q;
+    foreach(name in ["left","right"]) o[name] <- add("crate",0.,0.,0.,.8);
+    add("splinters",54.5,2.319,7.,.86,-.21);
+    o.lid <- add("lid",0.,0.,0.,.72);
+    o.lock <- k.add("hoju_jade",0.,0.,0.,.89,0.);
+    o.ring <- add("frost",0.,0.,0.);
+    foreach(name in ["splash0","splash1","splash2"]) o[name] <- add("foam",0.,0.,0.);
+    o.stone <- add("marker",37.04,2.,11.33);
+    local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+    if(tex) for(local i=0;i<11;i++){
+        local puff=SK3DObject(::PrimitiveMeshes.createPlane(.5,-.5,false));
+        local f=puff.mesh.face[0],m=f.m=clone f.m;
+        m.tec=skFXFindTechnique("decal.def");
+        m.tex0=tex; m.blend=SK_MIX; m.visiblemask=SK_VISIBLE_DECAL;
+        m.depthmask=false; m.alphatest=false; m.cullface=SK_OFF; m.Kd=0;
+        puff.updateSortOffset();
+        st.scn.addObject(puff);
+        s.clouds.append({o=puff,m=m,phase=i/11.});
+    }
+    return s;
+};
+local foam=function(g,x,z,u){
+    if(u<=0. || u>=1.) return;
+    prop(g,x,.946+Math.sin(Math.PI*u)*.084,z,0.,0.);
+    g.scale(.13+1.38*u,1.7*(1.-u),.13+1.38*u);
+};
+local cast=function(s,g,name,hand,dx,dz,u,n){
+    if(u<=0. || !s.casts[name]) s.casts[name] <- [hand.x,hand.y,hand.z];
+    local start=s.casts[name];
+    if(u<=0.) return;
+    if(u<1.){
+        prop(g,Math.lerp(start[0],dx,u),
+             Math.lerp(start[1],.75,u)+5.75*u*(1.-u),
+             Math.lerp(start[2],dz,u),.23+1.78*u,-.18*u);
+        g.rot.setHPB(.25+1.7*u,3.76*u,.4*u);
+    }else if(u<1.18) prop(g,dx,.75-(u-1.)*3.,dz,1.91,.62);
+    foam(s.q["splash" .. n],dx,dz,(u-1.)/.64);
+};
+local ring=function(g,x,y,z,u){
+    prop(g,x,y,z,u*4.,0.);
+    g.scale(.38+.47*Math.sin(Math.PI*unit(u)));
+};
+local companion=function(st,s,v){
+    local f=::Rokugan.pfol;
+    local hired=bankActor(st,94),guest=member(st,"P131"),u=guest || hired;
+    local k=s.key;
+    local ash=k=="lift" || k=="save" || k=="drop",rest=k=="rest";
+    if(!guest && hired && !ash && !rest){
+        if(!v["G597"]){
+            place(hired,46.9,2.,6.85,1.46);
+            s.bankGuest <- true;
+        }else if(s["bankGuest"]){
+            // A full party leaves Ashimita on foot. Walk her west along
+            // the open verge instead of moving her off screen at the choice.
+            local d=Math.min(1.,s.dt/4.6);
+            s.west <- Math.min(1.,(s["west"] || 0.)+d);
+            local w=s.west;
+            if(w<1.){
+                local l=hired.animlayers.layers[0];
+                if(!l || l.id!="walk") hired.anime2({id="walk"});
+                place(hired,Math.lerp(46.9,35.91,w),2.,Math.lerp(6.85,10.41,w),-1.26);
+            }else{
+                s.bankGuest=false;
+                release(hired);
+            }
+        }else place(hired,35.91,2.,10.41,-1.45);
+    }
+    if(!s.target || k=="") return;
+    local p=st.player3d,h=member(st,"P104") || p;
+    local x=s.target[0],z=s.target[1],j=0;
+    if(h!=p) place(h,x,2.4,z,Math.PI);
+    if(k!="ash" && h["nativeWeapon"] && h.nativeWeapon.visible) h.nativeWeapon.setVisible(false);
+    if(u && u!=p && (ash || rest)){
+        place(u,x+(ash ? -1.10 : 1.08),guest ? 2.4 : 2.,z+(ash ? .13 : -.08),ash ? Math.HPI : -Math.HPI);
+        release(u);
+    }
+    if(f.stage==st) foreach(i,b in f.objs){
+        if(b==h || (u==b && (ash||rest))) continue;
+        place(b,x-1.48+1.07*(j%3),2.4,z+(x>40. ? 1.46 : -1.34),x>40. ? Math.PI : 0.);
+        if(f.walking[i]){ f.walking[i]=false; b.anime2({id="stand"}); }
+        j++;
+    }
+};
+local warehouse=function(st,s,v,a){
+    local k=s.key,t=s.ms,q=s.q,chief=actor(st,10);
+    if(!v["G585"] || !v["G1661"] || v["G597"]) return;
+    if(chief){
+        if(k=="point" && t<390.) turn(chief,a.pos.x,a.pos.z);
+        else if(k=="point" || k=="toss" || v["G1897"]) face(chief,Math.PI);
+        else turn(chief,54.5,7.);
+        if(k=="point" && !s["pointed"]){
+            s.pointed <- true;
+            chief.anime2({id="point"});
+        }
+        if(k=="toss") release(chief);
+    }
+    if(!v["G1897"]) prop(q.lid,48.,2.132,6.,-.16,-.13);
+    if(k=="reflect" && t>628.){
+        face(a,Math.PI);
+        pose(a,s.bank,230.+39.*unit((t-640.)/905.));
+        local u=unit((t-711.)/1430.);
+        if(u<1.) ring(q.ring,54.68,2.58+.076*Math.sin(Math.PI*u),6.87,u);
+    }
+    for(local i=0;i<2;i++){
+        local guard=bankActor(st,8+i),box=i==0 ? q.left : q.right,x=49.5+3.*i;
+        if(!guard) continue;
+        face(guard,Math.PI);
+        if(v["G1897"]){ release(guard); continue; }
+        if(k=="toss"){
+            local ms=t-441.*i;
+            local f=59.*unit(ms/1553.);
+            pose(guard,s.bank,f);
+            local u=Math.max(0.,(ms-1265.)/838.);
+            local m=midhands(guard),w=unit((ms-318.)/219.);
+            if(u<=0.){
+                prop(box,Math.lerp(x,m.x,w),Math.lerp(2.341,m.y,w),Math.lerp(5.91,m.z,w),.1,0.);
+            }
+            cast(s,box,"guard" .. i,m,x+(i ? .46 : -.46),3.81,u,i);
+        }else{
+            local f=(Math.sin(s.time*2.3+Math.PI*i)+1.)*.5;
+            pose(guard,s.bank,60.+59.*f);
+            prop(box,x,2.341,5.91,.1,0.);
+        }
+    }
+    if(v["G1897"]){
+        if(k=="lift" || k=="save" || k=="drop"){
+            if(k!="lift" || t>678.){
+                face(a,Math.PI);
+                local drop=k=="drop",keep=k=="save";
+                local f=drop ? 195.+34.*unit(t/703.) : keep ? 194.-25.*unit(t/1090.)
+                              : 150.+44.*unit((t-671.)/804.);
+                pose(a,s.bank,f);
+                local w=k=="lift" ? unit((t-940.)/283.) : 1.;
+                local m=midhands(a);
+                if(keep && t>=810.) return;
+                prop(q.lid,Math.lerp(48.,m.x,w),Math.lerp(2.132,m.y+.023,w),
+                     Math.lerp(6.,m.z,w),-.16,-.13);
+                if(drop && t>=1169.) q.lid.setVisible(false);
+                if(drop) cast(s,q.lid,"lid",m,47.76,3.95,Math.max(0.,(t-462.)/707.),2);
+                return;
+            }
+        }
+        prop(q.lid,48.,2.132,6.,-.16,-.13);
+    }
+};
+local bright=function(a){
+    foreach(part in [a.nativeBody,a["nativeOutfit"],a["nativeFace"],a["nativeHead"]]){
+        if(!part) continue;
+        foreach(m in part.getMaterials()){
+            local cm=Matrix.fromHSV(.25,.19,1.35);
+            m.colormat=m.colormat ? cm.mult44(m.colormat) : cm;
+        }
+    }
+};
+local roadside=function(st,s,v,a){
+    local k=s.key,t=s.ms,q=s.q;
+    local elder=bankActor(st,95);
+    local bend=.5+.5*Math.sin(s.time*2.16);
+    local fall=v["G589"] ? .12 : 1.11;
+    if(elder && !v["G1899"]){
+        if(s["old"]!=elder){ bright(elder); s.old <- elder; }
+        if(k=="bow"){
+            face(elder,Math.PI);
+            pose(elder,s.bank,120.+29.*unit(t/1690.));
+            place(elder,37.5,2.-1.85*unit((t-1140.)/521.),11.5,Math.PI);
+        }else if(k=="listen" || k=="bless"){
+            release(elder);
+            place(elder,37.5,2.,11.5,Math.PI);
+        }else{
+            local u=s.time*.22-Math.floor(s.time*.22);
+            local shift=Math.max(0.,Math.sin((u-.53)*Math.PI*2.));
+            local x=37.42+.61*shift;
+            place(elder,x,2.+.042*bend,11.5,-1.91);
+            if(u<.55) pose(elder,s.bank,60.+59.*unit(u/.55));
+            else{
+                local l=elder.animlayers.layers[0];
+                if(!l || l.id!="walk") elder.anime2({id="walk"});
+                face(elder,u<.75 ? Math.HPI : -Math.HPI);
+            }
+            fall*=1.-unit((u-.135)/.16)+unit((u-.44)/.098);
+        }
+        if(k!="bless" && k!="bow" && k!="cold")
+            ring(q.ring,elder.pos.x,2.07,elder.pos.z,.15+.21*bend);
+    }
+    prop(q.stone,37.04,2.033+.12*Math.sin(fall),11.33,.23,fall);
+    if(k=="cold" && t>938.){
+        face(a,.77);
+        pose(a,s.bank,230.+39.*unit((t-923.)/821.));
+        local m=midhands(a);
+        prop(q.lock,m.x,m.y-.038,m.z,.77,0.);
+        ring(q.ring,m.x,m.y-.101,m.z,unit((t-1055.)/1476.));
+    }
+    if(k=="listen" && t>760.){ release(a); face(a,0.); }
+    if(k=="bless" || k=="bow"){
+        face(a,0.);
+        pose(a,s.bank,230.+39.*(k=="bow" ? 1.-unit(t/1700.) : unit(t/1057.)));
+        local m=midhands(a),u=k=="bow" ? unit(t/1470.) : 0.;
+        ring(q.ring,Math.lerp(m.x,37.5,u),Math.lerp(m.y,2.15,u),Math.lerp(m.z,11.5,u),u);
+    }
+    if(v["G598"] || !v["G1899"]) return;
+    local wisp=bankActor(st,12);
+    if(wisp){
+        if(s["wisp"]!=wisp){
+            wisp.nativeBody.scale.scale(.48);
+            wisp.nativeBody.matdirty=true;
+            s.wisp <- wisp;
+        }
+        local p=st.player3d.pos,w=s["following"];
+        if(!w){
+            local x=k=="bow" ? 37.5 : p.x+.69,z=k=="bow" ? 11.5 : p.z+.51;
+            w={x=x,z=z}; s.following <- w;
+        }
+        local dx=p.x-w.x,dz=p.z-w.z,dist=Math.sqrt(dx*dx+dz*dz);
+        local mix=dist>.89 ? unit((dist-.89)/dist*9.*s.dt) : 0.;
+        if(k=="rise" || k=="rest"){
+            w.x=Math.lerp(w.x,33.61,unit(t/719.));
+            w.z=Math.lerp(w.z,12.,unit(t/719.));
+        }else if(k!="bow"){ w.x+=mix*dx; w.z+=mix*dz; }
+        place(wisp,w.x,p.y+.09+.08*bend,w.z,Math.PI);
+    }
+    for(local i=0;i<3;i++){
+        local stone=bankActor(st,97+i);
+        if(!stone) continue;
+        local rise=k=="rise" ? unit((t-i*193.-323.)/1217.) : 0.;
+        local h=rise*(2.-rise);
+        place(stone,32.66+i*1.88,1.28+.72*h+.25*Math.sin(Math.PI*rise),11.57+.19*(i%2),
+              Math.PI+(i-1)*.48);
+        stone.nativeBody.rot.setHPB(Math.HPI,(1.-h)*.7,(1.-h)*(i==1 ? .81 : -.87));
+        stone.nativeBody.matdirty=true;
+    }
+    if(k=="rise" && t>557.){
+        face(a,0.);
+        pose(a,s.bank,230.+39.*unit((t-554.)/1493.));
+    }
+    if(k=="rest" && t>443.){
+        face(a,1.67);
+        pose(a,s.bank,230.+39.*unit((t-448.)/720.));
+    }
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeRiver(dt);
+    if(mapid!="M250" || !player3d || !rtEnvironmentKit) return;
+    if(!rtRiver) rtRiver=bundle(this);
+    if(rtRiverPending){ ::Rokugan.riverBeat(rtRiverPending); rtRiverPending=null; }
+    local s=rtRiver,q=s.q;
+    s.dt <- dt*.001;
+    s.time+=s.dt;
+    s.ms+=dt;
+    local a=member(this,"P104") || player3d;
+    if(!mainevent && s.key!=""){
+        release(a);
+        s.target=null;
+        s.key="";
+    }
+    foreach(name,g in q) g.setVisible(false);
+    foreach(c in s.clouds){
+        local u=s.time*.23+c.phase;
+        u-=Math.floor(u);
+        c.o.pos(54.53+u*u*1.36+.16*Math.sin(6.*u),2.25+3.49*u,.69+u*.27);
+        c.o.scale(.62+1.25*u);
+        c.o.rot.setHPB(0.,.45,6.*c.phase+.4*u);
+        c.o.matdirty=true;
+        c.m.Kd=0x34313b00 | int(238.*Math.min(1.,u*9.)*(1.-u));
+    }
+    local v=::rpgvar;
+    companion(this,s,v);
+    warehouse(this,s,v,a);
+    roadside(this,s,v,a);
+};

@@ -37,12 +37,17 @@ CUES = {
             r"crawl(?:s|ed|ing)? (?:into|through|out of|under)|turns? to leave|back(?:s|ing)? away|"
             r"(?:roof|ceiling|tunnel) (?:falls?|collapses|comes? down|gives? way))\b",
     "meet": r"\b(?:meets?|arrives?|comes? in|comes? by|enters?|waits?|greets?|kneels?|gathers?|assembles?|riders? muster|"
+            r"(?:two|three|four) bands of (?:men|soldiers|deserters|bandits)|block(?:s|ing)? the (?:[\w-]+ )?(?:gate|path|road|bridge|pass)|"
             r"is brought|is taken|is led|walks? in|finds? (?:him|her|them)|is waiting|sits? down|bows?|"
             r"arrived|whispers? to|calling for|calls? on|sends? for|appears?|visits?|joins? (?:him|her|them)|"
             r"mobs? (?:it|him|her|them|the)|crowds? (?:round|around)|surrounds? (?:him|her|them|the))\b",
     "object": r"\b(?:hand(?:s|ed)? (?:out|over|back|him|her|you)|picks? up|sets? (?:down|up)|carr(?:y|ies)|"
               r"hand closes over|(?<!who )counts on (?:her|his|their) fingers?|counts (?:her|his|the|their) \w+|on (?:(?:a|the) )?[\w-]+['’]s back|"
               r"kicks? (?:her|him|an?|the)|unwraps?|"
+              r"pick(?:s|ing)? through (?:the |an? )?(?:ash(?:es)?|rubble|papers|wreckage|ruins)|"
+              r"iron(?:s|ing)? (?:wet |damp )?(?:pages|paper|clothes)|(?:the )?lights form a line|(?:lights|lamps|lanterns|candles|they) go out one by one|"
+              r"on (?:the |its )?(?:grip|hilt|blade|handle) (?:somebody|someone) (?:has )?carved|"
+              r"throw(?:s|ing)? (?:those|these|the|that|his|her)|lets? (?:the|a) [\w-]+ go into|lurch(?:es)? upright|"
               r"takes?|gives?|brings?|brought|fetch(?:es)?|delivers?|passes? (?:him|her|you)|sends?|"
               r"(?:is|was|starts?) packing|packs? up|packs (?:his|her|the)|orders? (?:tea|food)|lays? out|opens?|pays?|places?|puts? down|drops?|draws?|serves?|"
               r"cop(?:y|ies|ying|ied) (?:an?|the|his|her|their|my)|"

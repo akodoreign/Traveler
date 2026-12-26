@@ -48,6 +48,18 @@ class Audit(unittest.TestCase):
             self.assertEqual(run["start"].rpartition("/")[0], run["end"].rpartition("/")[0])
             self.assertFalse("Rensei and Natsuko walk out" in run["cues"] and "Goro, rolling" in run["cues"])
 
+    def test_roadside_actions(self):
+        for text in ("The guards pick through the ashes.", "Throw those boxes in the river.",
+                     "She lets the paper go into the stream.", "The statues lurch upright.",
+                     "The lanterns go out one by one.", "A clerk is ironing wet paper.",
+                     "On the grip somebody has carved a name."):
+            self.assertIn("object",cues(text),text)
+        for text in ("Two bands of men.", "Spearmen block the shrine road."):
+            self.assertIn("meet",cues(text),text)
+        leads={r["ref"] for r in self.rows["review"]}
+        self.assertTrue({"M250/#11#/0","M250/#4#/1","M250/#93#/0","M250/#96#/0",
+                         "M250/#86#/1","M250/#87#/1","M250/#91#/0","M251/#80#/0"} <= leads)
+
     def test_unspoken_elapsed_time_and_room_changes(self):
         for text in ("Another day of treatments.", "A moment later, the lantern returns.",
                      "Two nights have passed.", "Three hours pass.", "A week later."):

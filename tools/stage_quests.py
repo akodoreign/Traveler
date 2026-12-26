@@ -35,6 +35,8 @@ import court_gallery
 import hoju_motion
 import hoju_study
 import hoju_history
+import magonojo
+import magonojo_art
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -67,6 +69,7 @@ STEPS += ushimo_house.OBJECTIVES
 STEPS += court_gallery.OBJECTIVES
 STEPS += hoju_study.OBJECTIVES
 STEPS += hoju_history.OBJECTIVES
+STEPS += magonojo.OBJECTIVES
 
 
 def put(path, body):
@@ -118,6 +121,7 @@ def apply(maps, gvars):
     court_gallery.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
+    magonojo.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -139,6 +143,8 @@ def retain_coast(mid, fresh, previous):
         "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
         "M630": {82: "M182", 83: "G1773", 84: "G1776"},
     }
+    if mid=="M250":
+        magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:
         hoju_history.retain(mid,fresh,previous)
     if mid in hoju_study.EDITED:
@@ -200,6 +206,7 @@ def register(maps, root):
     ushimo_house.write_props(project)
     court_frames.write_props(project)
     hoju_motion.write_props(project)
+    magonojo_art.write_props(project)
 
 
 def install(project=PROJECT):
@@ -231,6 +238,7 @@ def install(project=PROJECT):
     ushimo_house.write_props(project)
     court_frames.write_props(project)
     hoju_motion.write_props(project)
+    magonojo_art.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

@@ -375600,7 +375600,7 @@
         "pos": [
           102,
           4,
-          13,
+          15,
           2
         ],
         "reqs0": [
@@ -375644,10 +375644,13 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G597",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverBeat(\"ash\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1320
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -375657,109 +375660,17 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "...Crane army supply marks. Rice. Arrows.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "think",
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "The Phoenix were supplying the Crane army. Secretly.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Kamasari",
-                      "text": "Throw those crates in the river.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Shiba Ashimita",
-                      "text": "Sensei never told you.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "No.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Shiba Ashimita",
-                      "text": "Sensei was a historian. Historians know which things not to write down yet.",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I165",
-                            "num": 1,
-                            "op": 0
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got a Stamped Crate Lid.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G571",
-                            "op": "=",
-                            "rvar": true
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Haruki lets the lid go into the river with the rest.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Keep a stamped lid.",
-                      "text1": "Let it go."
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: on west. The lock grows colder.",
-                      "uiclose": 2
+                      "cmd": "cmd_compute",
+                      "lvar": "G1895",
+                      "op": "=",
+                      "rvar": true
                     },
                     {
                       "cmd": "cmd_compute",
-                      "desc": "RT objective",
                       "lvar": "G1227",
                       "op": "=",
-                      "rvar": 42
+                      "rvar": 369,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -375778,6 +375689,11 @@
                     "lvar": "G1661",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G1895",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -375833,18 +375749,23 @@
             "rvar": true
           },
           {
-            "lvar": "G589",
+            "lvar": "G597",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G598",
             "op": "==",
             "rvar": false
           },
           {
-            "lvar": "G597",
+            "lvar": "G1899",
             "op": "==",
             "rvar": true
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5
       },
       "#13#": {
         "col": 0,
@@ -375872,10 +375793,13 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G598",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverBeat(\"cold\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2420
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -375885,202 +375809,17 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Shrine-keeper's Ghost",
-                      "text": "They broke it. Lions. Soldiers. They broke it and it got out. I must fix it. I must fix it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Bless (Haruki's path action): guide someone, living or dead, to follow you.",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G589",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "You've kept it long enough, grandfather. Let me carry it now.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Shrine-keeper's Ghost",
-                            "text": "...You'll fix it?",
-                            "uiclose": 2
-                          },
-                          {
-                            "act": "nod",
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "I'll find what got out. That's the fixing.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The ghost bows and fades into a calm light.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The shrine's broken guardian-stones lurch upright.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 429,
-                        "right": 429,
-                        "y": 380
-                      },
-                      "text0": "Bless the shrine-keeper's ghost."
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Haruki's Affinity is Water and Void. Void spells cost VP, not MP, and grow stronger the more VP he holds.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Drawing the Void gains VP at once. And Void Path to Inner Peace with 3 VP to heal the whole party.",
-                      "uiclose": 2
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 77,
-                      "keeprset": false,
-                      "losefunc": 0,
-                      "mapid": "M001"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "Sensei always said Void was the element that holds the others together.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Shiba Ashimita",
-                      "text": "And?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "sad",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "...I've never been very good at holding things together.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 1043;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_condop",
-                            "cmdtgt": 11,
-                            "condbits": 1,
-                            "ignoredead": true,
-                            "op": 2,
-                            "showpop": false
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "HP",
-                            "val": 100
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "MP",
-                            "val": 100
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Rested. HP and MP restored.)",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showui",
-                            "key": "menu_save",
-                            "op": null,
-                            "uiclose": 2
-                          }
-                        ],
-                        []
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Rest and save.",
-                      "text1": "Not yet."
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 0;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: Lord Hiruto's castle, at the end of the road.",
-                      "uiclose": 2
+                      "cmd": "cmd_compute",
+                      "lvar": "G1898",
+                      "op": "=",
+                      "rvar": true
                     },
                     {
                       "cmd": "cmd_compute",
-                      "desc": "RT objective",
                       "lvar": "G1227",
                       "op": "=",
-                      "rvar": 43
+                      "rvar": 372,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -376099,6 +375838,11 @@
                     "lvar": "G597",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G1898",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -376779,6 +376523,40 @@
                 "uiclose": 2
               }
             ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G597",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G598",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1899",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -377107,6 +376885,84 @@
             "reqs": null,
             "standani": null,
             "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.riverBeat(\"point\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 790
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Isawa Kamasari",
+                "text": "Throw those crates in the river.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.riverBeat(\"toss\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 3380
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1897",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 371,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1661",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G597",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1896",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1897",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
@@ -379194,6 +379050,911 @@
           ]
         },
         "rt_glint": true
+      },
+      "#92#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-92",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.riverBeat(\"reflect\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2200
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "surprised",
+                "key": "message_talk",
+                "name": "Isawa Haruki",
+                "text": "...Crane army supply marks. Rice. Arrows.",
+                "uiclose": 2
+              },
+              {
+                "act": "think",
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Isawa Haruki",
+                "text": "The Phoenix were supplying the Crane army. Secretly.",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1896",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 370,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1661",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G597",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1895",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1896",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          109,
+          4,
+          14,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#93#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-93",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.riverBeat(\"lift\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1530
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Shiba Ashimita",
+                "text": "Sensei never told you.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Isawa Haruki",
+                "text": "No.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Shiba Ashimita",
+                "text": "Sensei was a historian. Historians know which things not to write down yet.",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverBeat(\"save\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1180
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "I165",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got a Stamped Crate Lid.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G571",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverBeat(\"drop\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1720
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Haruki lets the lid go into the river with the rest.",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Keep a stamped lid.",
+                "text1": "Let it go."
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G597",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: on west. The lock grows colder.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 42
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1661",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G597",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1897",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          96,
+          4,
+          12,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#94#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP318",
+        "name": "*custom-94",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          98,
+          4,
+          13,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G585",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1661",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G598",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1351",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#95#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP616",
+        "name": "*custom-95",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.riverBeat(\"listen\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 920
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Shrine-keeper's Ghost",
+                "text": "They broke it. Lions. Soldiers. They broke it and it got out. I must fix it. I must fix it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Bless (Haruki's path action): guide someone, living or dead, to follow you.",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverBeat(\"bless\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1340
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "You've kept it long enough, grandfather. Let me carry it now.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shrine-keeper's Ghost",
+                      "text": "...You'll fix it?",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "nod",
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "I'll find what got out. That's the fixing.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverBeat(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1660
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G589",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1899",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 580
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The ghost bows and fades into a calm light.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 373,
+                      "desc": "Story step"
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 429,
+                  "right": 429,
+                  "y": 380
+                },
+                "text0": "Bless the shrine-keeper's ghost."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G597",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G598",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1898",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1899",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          75,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G585",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G597",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G598",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1899",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#97#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP448",
+        "name": "*custom-97",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          65,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G585",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G597",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G598",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1899",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#98#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP448",
+        "name": "*custom-98",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          69,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G585",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G597",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G598",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1899",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#99#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP448",
+        "name": "*custom-99",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          73,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G585",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G597",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G598",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1899",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#96#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-96",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.riverBeat(\"rise\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2160
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The shrine's broken guardian-stones lurch upright.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Haruki's Affinity is Water and Void. Void spells cost VP, not MP, and grow stronger the more VP he holds.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Drawing the Void gains VP at once. And Void Path to Inner Peace with 3 VP to heal the whole party.",
+                "uiclose": 2
+              },
+              {
+                "bgmid": null,
+                "cmd": "cmd_battle1",
+                "gid": 77,
+                "keeprset": false,
+                "losefunc": 0,
+                "mapid": "M001"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.riverBeat(\"rest\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1070
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Isawa Haruki",
+                "text": "Sensei always said Void was the element that holds the others together.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Shiba Ashimita",
+                "text": "And?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "sad",
+                "key": "message_talk",
+                "name": "Isawa Haruki",
+                "text": "...I've never been very good at holding things together.",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G598",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1398\"] = 1043;",
+                "desc": "SCRIPT"
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_condop",
+                      "cmdtgt": 11,
+                      "condbits": 1,
+                      "ignoredead": true,
+                      "op": 2,
+                      "showpop": false
+                    },
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_hpmp",
+                      "cmdtgt": 11,
+                      "hp1": true,
+                      "op": 1,
+                      "pid": "HP",
+                      "val": 100
+                    },
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_hpmp",
+                      "cmdtgt": 11,
+                      "hp1": true,
+                      "op": 1,
+                      "pid": "MP",
+                      "val": 100
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Rested. HP and MP restored.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showui",
+                      "key": "menu_save",
+                      "op": null,
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Rest and save.",
+                "text1": "Not yet."
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1398\"] = 0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: Lord Hiruto's castle, at the end of the road.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 43
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G597",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G598",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1899",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          69,
+          4,
+          24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
