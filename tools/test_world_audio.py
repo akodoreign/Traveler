@@ -148,6 +148,14 @@ class WorldAudioTest(unittest.TestCase):
         for key in ("S003", "S100", "S111", "S321", "S523", "S596", "S606", "S764", "S789"):
             self.assertNotIn(key, mapped)
 
+    def test_watchtower_horn(self):
+        horn = self.sounds["SE340"]
+        self.assertEqual(horn["wav"], "/resource/snd/rt_watch_horn.wav")
+        self.assertEqual((horn["src3d"], horn["muteg"], horn["detune"]), ("WIDE", 0, 0))
+        self.assertEqual(horn["info"], dict(ch=1, format="16bit", freq=44100, length=60858))
+        # The wall sheds debris 1450 ms after the alarm begins at the stair.
+        self.assertLess(horn["info"]["length"] * 1000, horn["info"]["freq"] * 1450)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)

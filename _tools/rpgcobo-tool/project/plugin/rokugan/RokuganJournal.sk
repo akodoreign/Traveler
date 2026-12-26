@@ -89,6 +89,8 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 };
 ::Rokugan.journalSideText <- function(q){
     local v=::rpgvar;
+    if(q.id==7 && v["G1616"] && (!v["G270"] || v["G286"]))
+        return this.OBJECTIVES[v["G1909"] ? 295 : v["G1908"] ? 293 : 294];
     if(q.id!=8 || !v["G1985"]) return q.text;
     local room=::rpgstage && ::rpgstage.mapid=="M498";
     local step=room ? (v["G1968"] ? 290 : 289) : v["G1987"] ? 288 : v["G1986"] ? 287 : 286;
