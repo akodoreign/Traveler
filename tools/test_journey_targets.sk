@@ -1,0 +1,19 @@
+// Disposable game saves only. Probe the actual Journal and the road planner.
+local r=::Rokugan, v=::rpgvar, st=::rpgstage, mid=st.mapid;
+local road=r.mkRoad(mid), goal=r.mkGoal(mid,road), available=false;
+foreach(entry in r.journalFilters()[0].entries)
+    if(entry.id==int(v["G1244"])) available=true;
+printf("[JOURNEY] %S %d %S %.1f %.1f %d %d %d\n",mid,int(v["G1244"]),
+    goal ? goal[0] : "-", goal ? goal[1] : 0., goal ? goal[2] : 0., available ? 1 : 0,
+    "M453" in road.dist ? 1 : 0, "M453" in r.journalWalkable(mid) ? 1 : 0);
+local tracked=r.journalTracked();
+if(tracked) printf("[REGION] %S\n",tracked[1]);
+local save=::arguments.indexOf("-rtjourneysave");
+if(save>=0 && !r["journeySaved"]){
+    ::rpgstat.stagemap[mid] <- st.getSnapshot();
+    ::rpgstat.mapid=mid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    r.journeySaved <- true;
+    printf("[JOURNEY] saved\n");
+}

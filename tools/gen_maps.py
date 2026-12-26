@@ -22200,9 +22200,27 @@ def _cmd_ifs(cmds, hit, needle):
 
 
 def _move_ifs(cmds, dest):
-    """The ifs wrapped round the first map move to DEST (see _cmd_ifs)."""
-    return _cmd_ifs(cmds, lambda c: c.get("cmd") == "cmd_mapmove" and (c.get("dest") or {}).get("mapid") == dest,
-                    '"%s"' % dest)
+    """A branch that changes only the conversation cannot lock a common exit.
+
+    Keep the original first-route policy for gates with different requirements.
+    Drop a condition only when both arms offer the same destination with
+    identical remaining conditions, as at the entrance to the glade.
+    """
+    for c in cmds or []:
+        if not isinstance(c, dict):
+            continue
+        if c.get("cmd") == "cmd_mapmove" and (c.get("dest") or {}).get("mapid") == dest:
+            return []
+        blocks = c.get("cmdblocks") or []
+        for i, block in enumerate(blocks):
+            inner = _move_ifs(block, dest)
+            if inner is None:
+                continue
+            if c.get("cmd") == "cmd_if" and i == 0:
+                if len(blocks) != 2 or _move_ifs(blocks[1], dest) != inner:
+                    return list(c.get("reqs") or []) + inner
+            return inner
+    return None
 
 
 def marker_pass(mp):
@@ -28611,7 +28629,7 @@ def make(i):
             ev.talk(52, 25, SC["townguard"], [(None, road)], reqs=[flag("G1801")])
             ev.talk(52, 25, SC["townguard"], [(None, road)], reqs=[flag("G1207"), flag("G1801", False)])
         elif i == "M418":
-            ev.talk(72, 23, SC["hiro"], [
+            ev.talk(69, 21, SC["hiro"], [
                 (None, HIRO_OFFER),
                 ([flag("G1802")], [say("Hiro", "I'll meet you at the old well near Tomie's hut.")]),
                 ([flag("G1803")], [say("Hiro", "It's still quiet. Thank you.")]),

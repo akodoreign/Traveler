@@ -1,0 +1,118 @@
+// -testplay -battle M001 3 -debuglv 20 -rtfast -rtbot evalf,../../tools/test_element_effects.sk
+// A disposable test fight. Run on the default party or with -rt "lead P104;party P100,P101,P103".
+import DamageResultType;
+local names = ["S073","S074","S076","S077","S138","S318","S321","S323","S326","S330","S334",
+	"S336","S339","S341","S342","S346","S347","S352","S356","S357","S358","S361","S362","S378","S383","S391"];
+local b = ::rpgstage.battle, pc = b.members[0], foe = b.enemies[0];
+local actor = b.getChara3D( pc ), dst = b.getChara3D( foe );
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+check( actor["nativeBody"] && dst["nativeBody"], "two native models" );
+local skill = ::conf.skill.S076, id = skill.hitact.hitefx;
+local probe = Damage( SkillCommand( pc, skill, [foe] ), foe );
+local route = @() ::Rokugan.elementRoute( probe, id );
+probe.result = DMG_HIT;
+check( route().impact == "ice", "native ice" );
+probe.skill = clone skill;
+check( route().impact == "ice", "shallow boost copy" );
+foreach( key in ["hitact","atkact","useact"] ){
+	probe.skill[key] = clone skill[key];
+	check( !route(), key .. " replacement" );
+	probe.skill[key] = skill[key];
+}
+probe.skill.name = "Plain water";
+check( !route(), "renamed" );
+probe.skill = skill;
+probe.skip = true;
+check( !route() && ::Rokugan.impactEffect( dst, probe, id ) == id, "skip" );
+probe.skip = false;
+probe.ovctx.hitefx <- "FX043";
+check( !route() && ::Rokugan.impactEffect( dst, probe, id ) == id, "damage override" );
+probe.ovctx = {};
+check( !::Rokugan.elementRoute( probe, "FX047" ), "mismatched resource" );
+local fetch = ::getResource;
+foreach( filename in ["ice.ptd","ice.webp","frost.ptd","frost.webp","ice_flight.ptd","ice_flight.webp"] ){
+	local blocked = "/resource/efx/rt/element/" .. filename;
+	::getResource = @( path ) path == blocked ? null : fetch( path );
+	local fallback = route(), stock = ::Rokugan.impactEffect( dst, probe, id );
+	::getResource = fetch;
+	check( !fallback && stock == id && route().impact == "ice", filename .. " fallback and restore" );
+}
+foreach( key in ["S303","S335","S389","S173","S126","S035"] ){
+	probe.skill = ::conf.skill[key];
+	check( !::Rokugan.elementRoute( probe, probe.skill.hitact.hitefx ), key .. " other bank" );
+}
+check( ::Rokugan.elementCharge( actor, clone skill.useact.useani, "FX064" ) == "FX064" &&
+	::Rokugan.elementCharge( actor, skill.useact.useani, "FX063" ) == "FX063", "custom cast" );
+
+local seen = { n=0, key="", charge=0, scripted=false };
+::Rokugan._test_cast <- ::Rokugan.elementCharge;
+::Rokugan.elementCharge <- function( subject, animation, old ){
+	local value = this._test_cast( subject, animation, old );
+	if( old == "FX063" || old == "FX064" ){
+		seen.charge++;
+		check( typeof( value ) == SS_TABLE && !value["efx"] &&
+			value.waittime == ::conf._resource.efx[old].waittime, seen.key .. " charge wait" );
+	}
+	return value;
+};
+::Rokugan._test_element <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( target, dmg, old ){
+	local value = this._test_element( target, dmg, old );
+	seen.n++;
+	if( seen.scripted ){
+		if( dmg.miss ) check( value == old && typeof( old ) == SS_STRING, "custom miss" );
+		else check( value == old && value.waittime == 650 &&
+			value.efx == "/resource/efx/rt/element/eclipse.ptd", "scripted landing" );
+	}else{
+		check( typeof( value ) == SS_TABLE && !value["efx"] &&
+			value.waittime == ::conf._resource.efx[old].waittime, seen.key .. " impact wait" );
+	}
+	return value;
+};
+local cast = function( key, result=DMG_HIT, scripted=false ){
+	local copy = clone ::conf.skill[key];
+	if( scripted ){
+		// Exercise the alternative Void Bolt action authored in gen_data.py.
+		copy.atkact = clone copy.atkact;
+		copy.atkact.scp = "::Rokugan.playVoidBolt( rp3d, dst3d, dmg );";
+	}
+	if( result == DMG_CRITICAL ) copy.rt_vcrit <- 15;
+	local cmd = SkillCommand( pc, copy, [foe] ), dmg = Damage( cmd, foe ), old = copy.hitact.hitefx;
+	dmg.result = result;
+	dmg.miss = result == DMG_MISS;
+	dmg.shield = result == DMG_SHIELD;
+	dmg.critical = result == DMG_CRITICAL;
+	dmg.val = dmg.miss || dmg.shield ? 0 : 1;
+	local art = ::Rokugan.elementRoute( dmg, old );
+	if( !scripted ){
+		local profile = ::Rokugan.activeAbilityProfile( copy );
+		check( art && (!(profile && profile[1]["travel"] || art.quick) ||
+			(art.charge && art.bolt)), key .. " assets" );
+	}
+	seen.key = key;
+	seen.scripted = scripted;
+	local count = seen.n, hp = foe.HP, mp = pc.MP, vp = ::Rokugan.state( pc ).bp, amount = dmg.val;
+	cmd.waitFor( pc );
+	cmd.act( copy["useact"] )?.wait();
+	cmd.attackAction( dmg );
+	cmd.waitFor( pc, foe );
+	cmd.act( copy["endact"] );
+	check( seen.n == count+1 && foe.HP == hp-amount && pc.MP == mp && ::Rokugan.state( pc ).bp == vp &&
+		copy == cmd.skill && copy == dmg.skill && dmg.result == result && dmg.val == amount &&
+		copy.hitact.hitefx == old && !!("hitefx" in dmg.ovctx) == (scripted && !dmg.miss),
+		key .. " one callback, HP, MP, VP, skill and outcome" );
+};
+foreach( key in names ) cast( key );
+cast( "S391", DMG_HIT, true );
+cast( "S391", DMG_MISS, true );
+cast( "S076", DMG_MISS );
+cast( "S356", DMG_SHIELD );
+cast( "S138", DMG_CRITICAL );
+check( seen.charge == 5, "one charge per stock casting callback" );
+::Rokugan.impactEffect = ::Rokugan._test_element;
+::Rokugan.elementCharge = ::Rokugan._test_cast;
+sleep( 825 );
+printf( "[VFX] DONE\n" );

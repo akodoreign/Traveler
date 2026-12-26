@@ -61,10 +61,54 @@ local onStage = function( stage, battle ){
 	return ::rpgstage == stage && stage.battle == battle;
 };
 
+local aimAlong = function( bolt, stage, inverse, from, to ){
+	local tangent = Vector3D( to ).sub( from ).transform0( stage.cam.viewmat );
+	bolt.rot << inverse.getRotation( Quaternion() );
+	bolt.rot.synthesize( Quaternion().setHPB( 0, 0, Math.atan2( -tangent.y, -tangent.x ) ) );
+	bolt.matdirty = true;
+};
+
+// Some stock skills have a hit delay but no attack motion. Their flight
+// is visual only, ending in time for the existing damage reaction. The
+// casting script, hit script and command never wait on this thread.
+::Rokugan.shortSpellFlight <- function( stage, actor, goal, inverse, path, delay, finish ){
+	if( !delay || delay < 54 || !actor["nativeBody"] ) return false;
+	local battle = stage.battle, origin = handPoint( actor );
+	local delta = Vector3D( goal ).sub( origin );
+	if( delta.length() < 1.15 ) return false;
+	local duration = Math.min( 100., float( delay ) );
+	local bolt = makeMark( stage, path, origin, .95 );
+	if( !bolt ) return false;
+	aimAlong( bolt, stage, inverse, origin, goal );
+	bolt.timescale = 495.0 / duration;
+	local start = skGetTime();
+	stage.subthread( function(){
+		try{
+			while( onStage( stage, battle ) && bolt.alive ){
+				local t = (skGetTime()-start)/duration;
+				if( t >= 1.0 ) break;
+				bolt.pos( Vector3D( origin ).add( Vector3D( delta ).scale( t ) ).add( 0, .61*t*(1.0-t), 0 ) );
+				bolt.matdirty = true;
+				sleep( 8 );
+			}
+		}catch( ex ){ printexception( ex ); }
+		if( bolt.alive ) bolt.kill();
+		if( onStage( stage, battle ) ) finish();
+	});
+	return true;
+};
+
+local voidArt = "/resource/efx/rt/element/eclipse";
+local voidSeed = "/resource/efx/rt/spell/void";
+local artReady = function( path ){
+	return ::getResource( path .. ".ptd" ) && ::getResource( path .. ".webp" );
+};
+
 ::Rokugan.playVoidBolt <- function( actor, target, dmg ){
 	local stage = ::rpgstage, battle = stage["battle"];
 	if( !battle || !actor || !target || !dmg || dmg.skip ||
 		!::getResource( style.core ) || !::getResource( style.wake ) || !::getResource( style.impact ) ) return;
+	local painted = artReady( voidArt ) && artReady( voidArt .. "_flight" ) && artReady( voidSeed );
 	local core = null, wakes = [], layer = null, startedLayer = false, arrived = false;
 	local aimHeight = Math.clamp( target.bnd.y, .34, 2.45 );
 	local goal = ::Rokugan.bodyPoint( target );
@@ -86,11 +130,14 @@ local onStage = function( stage, battle ){
 			local elapsed = skGetTime()-initial;
 			if( elapsed < style.charge ){
 				local w = smooth( elapsed / style.charge );
-				if( !core ) core = makeMark( stage, style.core, handPoint( actor ), .29 );
+				if( !core ){
+					core = makeMark( stage, painted ? voidSeed .. ".ptd" : style.core, handPoint( actor ), .29 );
+					if( painted ) core.timescale = 763.0/(style.charge+40);
+				}
 				core.pos( handPoint( actor ) );
 				core.scale( .23 + .46*w );
 				core.matdirty = true;
-				if( elapsed >= 62.0 && elapsed >= nextWake ){
+				if( !painted && elapsed >= 62.0 && elapsed >= nextWake ){
 					local a = elapsed * .047;
 					local wisp = Vector3D( core.pos ).add( Vector3D( cross ).scale( .22*Math.cos( a ) ) )
 						.add( 0, .17*Math.sin( a ), 0 );
@@ -101,6 +148,10 @@ local onStage = function( stage, battle ){
 				continue;
 			}
 			if( !origin ){
+				if( painted && core ){
+					if( core.alive ) core.kill();
+					core = null;
+				}
 				origin = handPoint( actor );
 				lift = Math.min( 1.05, .31 + .11 * Vector3D( goal ).sub( origin ).length() );
 				nextWake = elapsed;
@@ -108,7 +159,14 @@ local onStage = function( stage, battle ){
 			local t = Math.clamp( (elapsed-style.charge)/style.travel, 0.0, 1.0 );
 			local progress = t * (.78 + .22*t);
 			local mark = flightPoint( origin, goal, cross, lift, progress );
-			if( !core ) core = makeMark( stage, style.core, mark, .86 );
+			if( !core ){
+				core = makeMark( stage, painted ? voidArt .. "_flight.ptd" : style.core, mark, .86 );
+				if( painted ) core.timescale = 495.0/style.travel;
+			}
+			if( painted ){
+				local next = flightPoint( origin, goal, cross, lift, Math.min( 1.0, progress+.032 ) );
+				aimAlong( core, stage, inverse, mark, next );
+			}
 			core.pos( mark );
 			core.scale( .88 + .18*Math.sin( t*Math.PI ) );
 			core.matdirty = true;
@@ -116,7 +174,7 @@ local onStage = function( stage, battle ){
 				arrived = true;
 				break;
 			}
-			if( elapsed >= nextWake ){
+			if( !painted && elapsed >= nextWake ){
 				local tail = flightPoint( origin, goal, cross, lift, Math.max( .0, progress-.035 ) );
 				wakes .. makeMark( stage, style.wake, tail, 1.00 );
 				// An alternating offset catches the curve in close and distant views.
@@ -136,7 +194,7 @@ local onStage = function( stage, battle ){
 		actor.anime2( #{ id="stand" } );
 	// Retain history and rules. Only a landed bolt gets our matching 650 ms impact.
 	if( active && arrived && !("hitefx" in dmg.ovctx) && (dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL) )
-		dmg.ovctx.hitefx <- { efx=style.impact, place=0, pos=[0, 0, 0], scale=1.0, waittime=style.impactWait };
+		dmg.ovctx.hitefx <- { efx=painted ? voidArt .. ".ptd" : style.impact, place=0, pos=[0, 0, 0], scale=1.0, waittime=style.impactWait };
 };
 
 local pitchResinPath = "/resource/native_foe/EP2690_resin.pm";
