@@ -1040,16 +1040,16 @@ def t_town(rng):
     plan = [(0, A, HA, 0), (8, A2, HA, 1), (16, Bm, HB, 2), (24, A, HA, 3)]
     for bar0, mel, H, sec in plan:
         if sec == 0:
-            play(tr, mel, koto, bar0, sc, root + 12, pan=-0.15, gain=1.0)
+            play(tr, mel, koto, bar0, sc, root + 12, pan=-0.22, gain=0.71)
         elif sec == 1:
-            blow(tr, mel, "shinobue", bar0, sc, root + 12, pan=0.2, gain=0.85)
-            play(tr, CTR, koto, bar0, sc, root + 12, pan=-0.3, gain=0.55, tag="ctr")
+            blow(tr, mel, "shinobue", bar0, sc, root + 12, pan=0.25, gain=0.62)
+            play(tr, CTR, koto, bar0, sc, root + 12, pan=-0.34, gain=0.46, tag="ctr")
         elif sec == 2:
-            play(tr, mel, shamisen, bar0, sc, root + 12, pan=0.25, gain=1.05)
+            play(tr, mel, shamisen, bar0, sc, root + 12, pan=0.25, gain=0.90)
             play(tr, shift(mel, -2), koto, bar0, sc, root + 12, pan=-0.35, gain=0.4, vel=0.8, tag="ctr")
         else:
-            play(tr, A2, koto, bar0, sc, root + 12, pan=-0.2, gain=0.85)
-            blow(tr, mel, "shinobue", bar0, sc, root + 12, pan=0.25, gain=0.6)
+            play(tr, A2, koto, bar0, sc, root + 12, pan=-0.25, gain=0.51)
+            blow(tr, mel, "shinobue", bar0, sc, root + 12, pan=0.3, gain=0.36)
         for k in range(8):
             b = bar0 + k
             d = H[k]
@@ -1065,13 +1065,16 @@ def t_town(rng):
             if sec >= 1:
                 pat += [(2.5, "shime", 0.45), (3, "shime", 0.55)]
             if sec >= 2:
-                pat += [(1, "atarigane", 0.7), (3, "atarigane", 0.7), (2, "atarigane", 0.35)]
+                pat += [(1, "atarigane", 0.52), (3, "atarigane", 0.52), (2, "atarigane", 0.26)]
                 if k % 4 == 0:
                     pat.append((0, "odaiko", 0.55))
             if sec == 3 and k == 7:
                 pat += [(2, "shime", 0.6), (2.5, "shime", 0.7), (3.25, "shime", 0.6), (3.5, "shime", 0.8)]
-            taiko_bar(tr, b, pat, gain=0.6)
-    reverb(tr, rt60=1.8, wet=0.9)
+            taiko_bar(tr, b, pat, gain=0.55)
+    reverb(tr, rt60=1.76, wet=0.85, bright=2900)
+    # Make space above the bass for the plucked counterline and below the bells for dialogue.
+    tone_loop(tr, [(35, -1.2), (130, 1.1), (380, 0.9), (800, -0.7), (1300, -2.7),
+                   (2300, -4.1), (3400, -3.6), (5600, -1.6), (9800, -0.2), (17500, -1.8)])
     return tr
 
 
@@ -1096,16 +1099,16 @@ def t_road(rng):
     plan = [(4, A, HA, 0), (12, A2, HA, 1), (20, Bm, HB, 2), (28, A, HA, 3)]
     for bar0, mel, H, sec in plan:
         if sec == 0:
-            blow(tr, mel, "shakuhachi", bar0, sc, root, pan=0.1, gain=1.0)
+            blow(tr, mel, "shakuhachi", bar0, sc, root, pan=0.14, gain=0.85)
         elif sec == 1:
-            play(tr, mel, koto, bar0, sc, root + 12, pan=-0.1, gain=0.95)
-            blow(tr, CTR, "shakuhachi", bar0, sc, root, pan=0.3, gain=0.55, tag="ctr")
+            play(tr, mel, koto, bar0, sc, root + 12, pan=-0.18, gain=0.60)
+            blow(tr, CTR, "shakuhachi", bar0, sc, root, pan=0.34, gain=0.50, tag="ctr")
         elif sec == 2:
-            blow(tr, mel, "shinobue", bar0, sc, root + 12, pan=0.15, gain=0.8)
+            blow(tr, mel, "shinobue", bar0, sc, root + 12, pan=0.24, gain=0.61)
             play(tr, shift(mel, -2), koto, bar0, sc, root, pan=-0.35, gain=0.4, tag="ctr")
         else:
-            blow(tr, mel, "shakuhachi", bar0, sc, root, pan=-0.1, gain=0.9)
-            blow(tr, shift(mel, 5), "shinobue", bar0, sc, root, pan=0.3, gain=0.45, tag="ctr")
+            blow(tr, mel, "shakuhachi", bar0, sc, root, pan=-0.15, gain=0.79)
+            blow(tr, shift(mel, 5), "shinobue", bar0, sc, root, pan=0.33, gain=0.31, tag="ctr")
         for k in range(8):
             b = bar0 + k
             d = H[k]
@@ -1113,15 +1116,18 @@ def t_road(rng):
             tr.add(bass_koto(deg(sc, root - 24, d), 2.6, rng), tr.at(b), 0.0, 0.75, 0.12, 0.004, "bass")
             if k % 2 == 0:
                 tr.add(sho(stack(sc, root, d, (0, 2, 3, 6)), 2 * 4 * tr.spb, rng), tr.at(b), 0.0,
-                       0.25 if sec != 2 else 0.4, 0.4, 0.0, "pad")
+                       0.24 if sec != 2 else 0.34, 0.4, 0.0, "pad")
             pat = [(0, "odaiko", 0.5)] if k % 2 == 0 else []
             if sec >= 2:
                 pat += [(1, "shime", 0.35), (2, "shime", 0.5), (3, "shime", 0.35), (3.5, "shime", 0.3)]
             if sec == 2 and k == 7:
                 pat += [(2, "odaiko", 0.6), (3, "odaiko", 0.7)]
-            taiko_bar(tr, b, pat, gain=0.6)
-    tr.ambience(*[0.5 * w for w in (windnoise(tr.n, rng, 300, 1500), windnoise(tr.n, rng, 300, 1500))], 0.035)
-    reverb(tr, rt60=2.6, wet=1.0)
+            taiko_bar(tr, b, pat, gain=0.52)
+    tr.ambience(*[0.5 * w for w in (windnoise(tr.n, rng, 300, 1500), windnoise(tr.n, rng, 300, 1500))], 0.013)
+    reverb(tr, rt60=2.45, wet=0.88, bright=3250)
+    # The flute and upper koto double in the last eight bars. Let the lower strings carry them.
+    tone_loop(tr, [(36, -1.0), (140, 0.1), (330, 0.7), (750, -0.5), (1500, -2.7),
+                   (2600, -3.5), (4300, -2.3), (8500, 0.0), (17500, -1.0)])
     return tr
 
 
@@ -3302,8 +3308,8 @@ def t_kitchen(rush):
 
 
 TRACKS = {
-    "town": ("MU101", "Village Lanterns", t_town, "loop", -15.0),
-    "road": ("MU102", "The Long Road", t_road, "loop", -15.0),
+    "town": ("MU101", "Village Lanterns", t_town, "loop", -19.6),
+    "road": ("MU102", "The Long Road", t_road, "loop", -19.0),
     "cave": ("MU103", "Beneath the Stone", t_cave, "loop", -17.5),
     "battle": ("MU104", "Steel Drawn", t_battle, "loop", -12.0),
     "boss": ("MU105", "The Fortunes Turn Away", t_boss, "loop", -11.5),
