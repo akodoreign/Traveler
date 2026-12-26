@@ -170,7 +170,7 @@ foreach( i, r in [[5.95, 0.35], [7.10, 0.85], [8.25, 1.35]]){
 class RTSumai extends ::RTStage3D
 {
 	cfg = null; kind = ""; foe = null; me = null; ref = null; ken = null; obo = null; drummers = null; coming = null;
-	crowd = null; flying = null; feet = null; beds = null; bedT = 0.0; shoutT = 0.0; paper = null; glides = null; sumaiFX = null;
+	crowd = null; flying = null; feet = null; crowdAudio = null; crowdHold = 0.0; bedT = 0.0; shoutT = 0.0; paper = null; glides = null; sumaiFX = null;
 	spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; tellT = 0.0; tellMax = 1.0; nextTell = 0.0; runN = 0; feetN = 0; story = 0.0; storyT = 0.0;
 	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; finMax = 4200.0; seatT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; talkSp = null; midT = 0.0; edgeT = 0.0;
 	rallyT = 0.0; rallyMax = 1.0; rallyX = 0.0; rallyW = 1.0; rallyN = null; rallyKey = null; poseT = 0.0; spinT = 0.0; hpM = 400.0; hpF = 400.0; mxM = 400.0; mxF = 400.0; ghM = 400.0; ghF = 400.0; halfway = false; lastLegs = false; myLegs = false; falls = 0; gHpM = null; gHpF = null; gGhM = null; gGhF = null;	//	health
@@ -182,7 +182,7 @@ class RTSumai extends ::RTStage3D
 		super( r, which);
 		hard = !!which.endsWith( "_hard");
 		kind = hard ? which.substring( 0, which.len() - 5) : which; cfg = BOUTS[kind];
-		crowd = []; coming = []; flying = []; feet = [null, null, null]; beds = []; paper = []; glides = []; drummers = [];
+		crowd = []; coming = []; flying = []; feet = [null, null, null]; crowdAudio = []; paper = []; glides = []; drummers = [];
 		if( !::getResource( BANK) || !::getResource( ENV + "sumai_grounds.pm")) throw "sumai: the ground or the moves are missing";
 		try{
 			local t0 = skGetTime();
@@ -249,20 +249,46 @@ class RTSumai extends ::RTStage3D
 	}
 	//	The crowd is the music (user 2026-12-23: "lets kill the music as well in these matches get the voice acting going as well
 	//	as crowd noise"): a murmur all the time, livelier as the meter fills, and shouts on top (tools/gen_crowd.py).
+	// A call can begin partway through a roar.
+	// Track each original gain so a release never raises a murmur to a shout.
+	static CROWD_LOW = 0.15;
+	function playCrowd( id, gain){
+		local soft = crowdHold > 0.0 || (talkSp && talkSp.isPlaying());
+		try{
+			local sp = ::playSound( id, { gain = gain * (soft ? CROWD_LOW : 1.0) });
+			if( sp) crowdAudio.append( { clip = sp, base = gain });
+		}catch( ex){ printexception( ex); }
+	}
+	function stopCrowd(){
+		foreach( c in (crowdAudio || [])) try{ c.clip.stop(); }catch( ex){}
+		crowdAudio = [];
+	}
 	function shout( id, gain, always = false){
 		if( shoutT > 0.0 && !always) return;
 		shoutT = 1500.0;
 		if( ::isNoSound() || ::soundmanager.sevol <= 0.0) return;
-		if( talkSp && talkSp.isPlaying()) gain *= 0.6;			//	(the hall lets the two at the desk finish)
-		try{ ::playSound( id, { gain = gain }); }catch( ex){ printexception( ex); }
+		playCrowd( id, gain);
 	}
 	function soundStep( dt){
 		shoutT -= dt; bedT -= dt;
-		if( bedT > 0.0 || ::isNoSound() || ::soundmanager.sevol <= 0.0) return;
-		bedT = 15500.0;										//	(18 s each, 2.5 s of fade at both ends: they lie over each other)
+		crowdHold = talkSp && talkSp.isPlaying() ? 420.0 : Math.max( 0.0, crowdHold - dt);
+		if( ::isNoSound() || ::soundmanager.sevol <= 0.0){
+			// A native source at zero may never finish. Resume with a fresh bed.
+			if( length( crowdAudio)){ stopCrowd(); bedT = 0.0; }
+			return;
+		}
+		// Take 100 ms to dip and 680 ms to return, holding through short pauses.
+		local low = crowdHold > 0.0, change = dt * (1.0 - CROWD_LOW) / (low ? 100.0 : 680.0);
+		foreach( c in crowdAudio){
+			local sp = c.clip;
+			if( !sp.isPlaying()){ removei; continue; }
+			local target = c.base * (low ? CROWD_LOW : 1.0), step = c.base * change;
+			sp.setVolume( sp.gain + Math.clamp( target - sp.gain, -step, step));
+		}
+		if( bedT > 0.0) return;
+		bedT = 15500.0;		// 18 s recordings with 2.5 s overlapping fades
 		local hot = state == "bout" && hype >= 45.0;
-		try{ beds.append( ::playSound( hot ? "SE303" : "SE302", { gain = hot ? 0.42 : 0.36 })); }catch( ex){ printexception( ex); }
-		if( length( beds) > 3) beds = beds.slice( 1);
+		playCrowd( hot ? "SE303" : "SE302", hot ? 0.42 : 0.36);
 	}
 	function quiet( on){										//	no music in here
 		::Rokugan.bgmMute = on;
@@ -428,8 +454,7 @@ class RTSumai extends ::RTStage3D
 	}
 	function close(){
 		quiet( false);
-		foreach( b in (beds || [])) try{ b.stop(); }catch( ex){}
-		beds = [];
+		stopCrowd(); crowdHold = 0.0;
 		super.close();
 	}
 

@@ -3349,6 +3349,8 @@ def main():
                "eqtypebits": 2047, "rt_uses": 1, "rt_usekey": "ember", "rt_noauto": True})
     s["S615"] = sp
     rk = copy.deepcopy(s["S300"])
+    # S300 retargets a fallen ally. Keep the charm's own healing formula and use Raise's targeting.
+    rk["flags"] = s["S043"]["flags"]
     rk.update({"name": "Ember: Rekindle", "desc": "The ember charm breathes on someone who has gone cold. Once a battle "
                "(shared with Spark). (Revive one ally, a quarter of their HP)", "cmdtgt": 8, "remconds": 1,
                "atkform": "dst.MAXHP*0.25", "addlist": True, "enemyuse": False, "consume": [0, 0],
