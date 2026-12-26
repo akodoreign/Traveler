@@ -1,0 +1,140 @@
+// Run in a disposable M511 field testplay, lead P103 or P101 to check the ring actor with a different party leader.
+// Bot command wait,2100|evalf,../../tools/test_sumai_effects.sk
+local root = ::rootview.findChild( "stageui"), checks = { n = 0 };
+local check = function( ok, what){
+	if( !ok) throw Exception( "VFX TEST FAIL " .. what);
+	printf( "[VFX] PASS %S\n", what); checks.n++;
+};
+local count = function( v, row = -1, visible = false){
+	local n = 0;
+	foreach( a in v.pool) if( a.ms && (row < 0 || a.row == row) && (!visible || a.v.visible)) n++;
+	return n;
+};
+local quiet = function( v){
+	foreach( a in v.pool) if( a.ms || a.v.visible) return false;
+	return true;
+};
+local setup = function( g){
+	// Remove the live update callback. Voice loading can yield between fixed steps.
+	g.done = true; g.aiq = null; g.showPanel( false); g.readInput(); g.reset(); g.place(); g.calm( true);
+	return g.sumaiFX;
+};
+local close = function( g){
+	g.done = true; g.close();
+	check( !g.err && !::Rokugan.miniNow && !length( g.views), "arena closes cleanly");
+};
+local g = ::RTSumai( root, "sumai_bard"), v = setup( g);
+check( g.me.rpgobj == ::rpgstat.playermap["P103"], "Shizue wrestles regardless of the field leader");
+check( v.ready && length( v.pool) == 10, "bounded arena pool");
+check( g.views.findi( @( obj) obj == v.pool[9].v) < g.views.findi( @( obj) obj == g.gHpM),
+	"health and input plates above burst layer");
+foreach( row, name in ["clay","plume","salt","rush","clash","answer","bruise","palms","smash","skid","count","cheer","drum"]){
+	v.mark( name, 0, 1.0, 0, 0.8, 400, 1, 1, 0, row%2 ? -1 : 1, row%3 ? 1 : -1);
+	local a = v.pool[0];
+	for( local i = 0; i < 10; i++){
+		v.step( g, i ? 40 : 1);
+		if( !a.v.visible || a.row != row || a.frame != i) throw Exception( "VFX TEST FAIL cell " .. name .. " " .. i);
+	}
+	v.step( g, 39);
+	check( quiet( v), "integer clock, mirror, ten frames and cleanup for " .. name);
+}
+local views = length( g.views);
+for( local n = 0; n < 110; n++) v.mark( "answer", 0, 1.0, 0, 1.0, 460, 1, 1, 17.25);
+v.step( g, 17); check( !count( v, -1, true), "fractional delay retained");
+v.step( g, 0.5); check( count( v, 5, true) == 10 && length( g.views) == views, "rapid marks stay bounded");
+v.step( g, 1000); check( quiet( v), "long frame clears marks");
+v.mark( "answer", 0, 1.0, -10, 1.0, 460);
+v.mark( "answer", 23, 1.0, 0, 1.0, 460);
+v.step( g, 60); check( count( v) == 2 && !count( v, -1, true), "behind lens and offscreen culled");
+g.lookAt( 5.0, 7.0, 1.0, 23.0, 0.0, true);
+v.step( g, 60); check( count( v, -1, true) == 1, "effect reappears after camera swing");
+g.calm( true); g.reset(); check( quiet( v), "new bout clean");
+for( local n = 0; n < 2400; n++){
+	if( n%12 == 0) v.contact( 0, 1.6, 0, 0.35, "palms", n%24 ? -1 : 1);
+	if( n%26 == 0) v.contact( 0, 0.55, 0, 2.4, "clay", 1);
+	if( n%7 == 0) v.mark( "skid", 0, 0.55, 0, 1.1, 226);
+	v.step( g, 16.0);
+}
+check( count( v) && length( g.views) == views && length( v.pool) == 10, "2400 overlapping frames without growth");
+v.step( g, 900); check( quiet( v), "clear after sustained use");
+g.entrance(); g.st = 3329; g.step( 16);
+check( g.state == "cine" && !count( v, 0), "stamp waits for foot");
+g.st = 3330; g.step( 1);
+check( count( v, 0) == 1 && count( v, 1) == 1 && length( g.bits) == 10, "stamp at 3330 with native grit");
+g.st = 6200; g.step( 1);
+check( count( v, 2) == 1 && length( g.bits) == 32, "salt at 6200 with all 22 grains");
+g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.state == "drum" && quiet( v), "skipping the entrance scrubs pending marks");
+g.st = g.drumAt-1; g.step( 1); check( !count( v, 12), "no early drum signal");
+g.st = g.drumAt; g.step( 1); check( count( v, 12) == 2, "both drums on cue");
+g.st = g.drumAt+156; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.state == "bout" && g.hype >= 14 && g.busy == 330 && g.nextTell == 1700, "opening charge and hold timing");
+v.step( g, 176); check( count( v, 3, true) && !count( v, 4, true), "rush before grip");
+v.step( g, 1); check( count( v, 4, true) && !count( v, 0, true), "hands meet before floor rebounds");
+v.step( g, 58); check( count( v, 0, true), "floor echo");
+v.step( g, 700); check( quiet( v), "opening settles before hold");
+g.busy = 0; g.newTell(); g.tell.k = "up"; g.tell.feint = false;
+check( g.gArrow.visible && g.gRing.visible, "closing tell ring retained");
+g.hit.up = true; g.step( 16); g.hit.up = false;
+check( !g.tell && g.runN == 1 && !g.gRing.visible && count( v, 5), "correct arrow");
+g.busy = 0; g.newTell(); g.tell.k = "down"; g.tell.feint = false;
+g.hit.up = true; g.step( 16); g.hit.up = false;
+check( g.runN == 0 && g.hpM < g.mxM && count( v, 6), "wrong arrow");
+g.rope(); g.hit.fire = true; g.step( 16); g.hit.fire = false;
+check( g.ropeN == 1 && g.gTime.visible && count( v, 9), "tap on straw");
+g.ropeN = g.ropeGoal-1; g.hit.fire = true; g.step( 16); g.hit.fire = false;
+check( g.state == "bout" && !g.gTime.visible && g.busy == 600 && count( v, 8), "last tap escapes");
+g.reset(); g.calm( true); g.index( 0.0);
+for( local n = 0; n < 9; n++){
+	g.st = 200+n*190; g.step( 1); v.step( g, 48);
+	check( count( v, 7, true) == 1 && v.pool[0].dy == (n%2 ? -1 : 1), "alternate palm " .. n);
+	v.step( g, 125);
+	if( !quiet( v)) throw Exception( "VFX TEST FAIL palm overlap");
+}
+g.st = 4120; g.step( 1);
+check( count( v, 0) && count( v, 1) && length( g.bits) <= 60, "heavy fall");
+g.reset(); g.hpF = 1.0; g.pin();
+foreach( hitAt in [520,1470,2420]){
+	g.st = hitAt-1; g.step( 16);
+	check( !count( v, 10), "count not early " .. hitAt);
+	g.st = hitAt; g.step( 1); v.step( g, 24);
+	check( count( v, 10, true) == 1 && g.gBig.visible, "count at " .. hitAt);
+	v.step( g, 650);
+}
+g.st = 3100; g.step( 1); g.st = 10; g.step( 10);
+check( g.state == "winning" && count( v, 11) == 4 && length( g.paper) == 46, "winner ribbons, paper and cushions");
+v.step( g, 2100); check( quiet( v), "victory ribbons clear");
+close( g);
+
+g = ::RTSumai( root, "sumai_wall_hard"); v = setup( g);
+g.finisher();
+check( length( g.finSeq) == 5 && g.finMax == 3600 && g.gSeq[4].v.visible, "Hard five-arrow sequence");
+for( local i = 0; i < 5; i++){
+	local k = g.finSeq[i]; g.hit[k] = true; g.step( 16); g.hit[k] = false;
+}
+check( g.state == "finmove" && !g.finSeq && !g.gTime.visible, "Hard sequence completion");
+g.st = 2500; g.step( 1); check( count( v, 0) && count( v, 1), "Siege Engine contact");
+v.step( g, 900);
+g.st = 4140; g.step( 1); check( count( v, 0) && count( v, 1), "follow-up elbow");
+close( g);
+
+local lookup = ::Rokugan.miniArt;
+foreach( substitute in ["white","tag"]){
+	try{
+		::Rokugan.miniArt = function( name){
+			if( name == "sumai_motion") return substitute == "white" ? ::Rokugan.miniSpriteWhite() : lookup( substitute);
+			return lookup( name);
+		};
+		g = ::RTSumai( root, "sumai_matsu_hard");
+	}catch( ex){ ::Rokugan.miniArt = lookup; throw ex; }
+	::Rokugan.miniArt = lookup;
+	v = setup( g);
+	check( !v.ready && length( v.pool) == 3, "fallback ring pool " .. substitute);
+	g.drumHit(); check( quiet( v), "no blank sprite on drum");
+	g.clash( 318.0); v.step( g, 32);
+	check( count( v, -1, true) == 1 && length( g.bits) == 12 && g.state == "bout",
+		"fallback ring, debris and charge retained");
+	v.step( g, 600); check( quiet( v), "fallback expires");
+	close( g);
+}
+printf( "[SUMAIFX] PASS %d checks\n[VFX] DONE\n", checks.n);
