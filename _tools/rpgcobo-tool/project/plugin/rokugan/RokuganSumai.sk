@@ -544,6 +544,9 @@ class RTSumai extends ::RTStage3D
 		gBigBg.setVisible( a != "");
 	}
 	function talk( key, idx = -1){
+		// The siege commentary, elbow and count share one short sequence.
+		// Keep the current call intact. The kick-out result always has priority.
+		if( (key == "elbow" || key == "pin") && talkSp && talkSp.isPlaying()) return;
 		if( (talkT > 1700.0 || (talkSp && talkSp.isPlaying())) && (key == "good" || key == "bad" || key == "mid" || key == "half")) return;	//	(they let each other finish)
 		if( !key){ foreach( v in gTalkBg) v.setVisible( false); gTalkN.setText( ""); caption( ""); return; }
 		local l = TALK[key], n = idx >= 0 ? idx : irand( length( l));
@@ -620,7 +623,8 @@ class RTSumai extends ::RTStage3D
 			else{ result = 2; done = true; }
 		}
 	}
-	function run( steps, name = "cine"){ cine = steps; cineI = 0; state = name; st = 0.0; skippable = false; hints(); }
+	entranceWait = 0.0;
+	function run( steps, name = "cine"){ entranceWait = 0.0; cine = steps; cineI = 0; state = name; st = 0.0; skippable = false; hints(); }
 	function reset(){
 		sumaiFX.reset();
 		spos = 0.0; sposV = 0.0; hype = 0.0; tell = null; runN = 0; feetN = 0; story = 0.0; storyT = 7000.0; busy = 0.0; busyThen = null; flexing = false;
@@ -664,12 +668,12 @@ class RTSumai extends ::RTStage3D
 			[3330.0, function(){ s.impact( 1.1, TOP, -0.1, 0.8); sfx( "SE200"); }],
 			[3850.0, function(){ s.lookAt( 3.7, 3.0, 1.40, 0.95, -0.25); act( s.foe, s.kind == "sumai_bard" ? "sumai_brag" : s.kind == "sumai_matsu" ? "sumai_flex" : "sumai_ready"); }],
 			[4700.0, function(){ s.shot( "entrance"); }],
-			[5700.0, function(){ s.lookAt( 4.3, 3.0, 1.35, -1.15, 0.45, true); s.lookAt( 3.7, 3.0, 1.40, -0.95, 0.25); s.toCam( s.me); act( s.me, "sumai_salt"); act( s.foe, "sumai_ready"); s.say( K, PLAYER_ENTER); s.big( "Akodo Shizue", "the Strategist", 2700.0); }],
+			[5700.0, function(){ s.lookAt( 4.3, 3.0, 1.35, -1.15, 0.45, true); s.lookAt( 3.7, 3.0, 1.40, -0.95, 0.25); s.toCam( s.me); act( s.me, "sumai_salt"); act( s.foe, "sumai_ready"); s.say( K, PLAYER_ENTER); s.big( "Akodo Shizue", "the Strategist", 2700.0); }, "afterVoice"],
 			[6200.0, function(){ s.sumaiFX.mark( "salt", -1.30, TOP+1.23, -0.19, 1.66, 967, 0.70); s.burst( "sumai_salt", -0.8, TOP + 1.7, -0.3, 22, 1.5, 3.2); sfx( "SE009"); }],
 			[6380.0, function(){ s.shot( "salt"); }],
 			[6950.0, function(){ s.lookAt( 4.72, 5.0, 1.08, -0.95, 0.25); s.square(); act( s.me, "sumai_stomp"); s.cheer( 1600.0); }],
 			[7880.0, function(){ s.impact( -1.1, TOP, -0.1, 0.8); sfx( "SE200"); }],
-			[8900.0, function(){ s.ready(); }]]);
+			[8900.0, function(){ s.ready(); }, "afterVoice"]]);
 		skippable = true;
 	}
 	function ready(){
@@ -1188,7 +1192,19 @@ class RTSumai extends ::RTStage3D
 			if( skippable && hit.fire && st > 600.0){ sfx( "SE001"); ready(); return; }
 			local list = cine;
 			while( cineI < length( list) && st >= list[cineI][0]){
-				local f = list[cineI][1];
+				// Only the entrances hold a pose while the announcer finishes.
+				// Keep the camera, crowd, skip input and effects running. A stuck
+				// audio device cannot hold play past the longest old entrance.
+				local cue = list[cineI];
+				if( length( cue) > 2 && cue[2] == "afterVoice" && talkSp && talkSp.isPlaying()
+					&& !::isNoSound() && (!("vovol" in ::clientconf.sound) || ::clientconf.sound.vovol > 0)
+					&& entranceWait < 5200.0){
+					entranceWait += dt;
+					st = cue[0];
+					break;
+				}
+				entranceWait = 0.0;
+				local f = cue[1];
 				cineI++;
 				f();
 				if( cine != list) return;

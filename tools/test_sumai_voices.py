@@ -11,7 +11,13 @@ from pack_voices import key
 
 PROJECT = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project"
 VO = PROJECT / "resource/voice_en"
-PACK = 37
+COUNTS = {37: 18, 38: 38}
+
+
+def entrances(source):
+    tournament = re.findall(r'\b(?:enter|PLAYER_ENTER) = "([^"]+)"', source)
+    rivals = json.loads((PROJECT / "resource/sumai/mawashi.json").read_bytes())["rivals"]
+    return tournament + [r["enter"] for r in rivals]
 
 
 def routes():
@@ -24,6 +30,9 @@ def routes():
         for i, (who, text) in enumerate(re.findall(r'\[([KM]), "([^"]+)"\]', variants)):
             k = key(names[who], text)
             yield label, i, k, index[k]
+    for text in entrances(source):
+        k = key(names["K"], text)
+        yield "entrance", text, k, index[k]
 
 
 class SumaiVoices(unittest.TestCase):
@@ -35,6 +44,9 @@ class SumaiVoices(unittest.TestCase):
         calls = re.findall(r'\[([KM]), "([^"]+)"\]', booth)
         self.assertEqual(len(calls), len(re.findall(r'\[\s*[KM]\s*,', booth)))
         self.assertGreaterEqual(len(calls), 130)
+        introductions = entrances(source)
+        self.assertEqual(len(introductions), 10)
+        calls.extend(("K", text) for text in introductions)
         table = list(routes())
         self.assertEqual(len(table), len(calls))
         owners = {}
@@ -58,7 +70,7 @@ class SumaiVoices(unittest.TestCase):
                     samples = int.from_bytes(clip[end+6:end+14], "little")
                     self.assertGreater(rate, 0)
                     self.assertGreater(samples, 0)
-                    self.assertLessEqual(samples/rate, 1.90 if label == "pin" else 4.20)
+                    self.assertLessEqual(samples/rate, {"pin": 1.90, "won": 3.60}.get(label, 4.20))
 
     def test_pin_timing(self):
         pins = {i:(k,entry) for label,i,k,entry in routes() if label == "pin"}
@@ -69,20 +81,21 @@ class SumaiVoices(unittest.TestCase):
 
     def test_new_calls(self):
         rows = list(routes())
-        changed = [entry for _, _, _, entry in rows if entry[0] == PACK]
-        self.assertEqual(len(changed), 18)
-        end = 0
-        for _, offset, size in sorted(changed):
-            self.assertEqual(offset, end)
-            end += size
-        self.assertEqual(end, (VO / f"voice{PACK:02d}.pak").stat().st_size)
+        for pack, count in COUNTS.items():
+            changed = [entry for _, _, _, entry in rows if entry[0] == pack]
+            self.assertEqual(len(changed), count)
+            end = 0
+            for _, offset, size in sorted(changed):
+                self.assertEqual(offset, end)
+                end += size
+            self.assertEqual(end, (VO / f"voice{pack:02d}.pak").stat().st_size)
 
 
-def engine(pins=False):
+def engine(pins=False, pack=37):
     """Use the arena call table, real portraits, speaker lookup and normal-speed playback."""
     import playbot
-    wanted = [(label, i, k) for label, i, k, entry in routes() if entry[0] == PACK]
-    assert len(wanted) == 18
+    wanted = [(label, i, k) for label, i, k, entry in routes() if entry[0] == pack]
+    assert len(wanted) == COUNTS[pack]
     if pins:
         pin = {i:k for label,i,k,_ in routes() if label == "pin"}
         # Direct long draw, repeated long draw, ordinary Oboro, then a repeat
@@ -97,7 +110,8 @@ newthread().start(function(){
         game.showPanel(false); game.readInput(); game.reset(); game.place(); game.calm(true);
         foreach(cue in ROWS){
             game.talkT = 0;
-            game.talk(cue[0], cue[1]);
+            if(cue[0] == "entrance") game.say("Ikoma Kenmaro", cue[1]);
+            else game.talk(cue[0], cue[1]);
             local sp = game.talkSp, t0 = skGetTime();
             if(!sp) throw Exception("missing call " .. cue[2]);
             local began = false;
@@ -116,13 +130,14 @@ newthread().start(function(){
     ::rpgvar["G499"] = true;
 });
 '''.replace("ROWS", json.dumps(wanted))
-    label = "sumai_booth_pin" if pins else "sumai_booth"
+    label = "sumai_booth_pin" if pins else ("sumai_booth" if pack == 37 else f"sumai_booth{pack}")
+    budget = len(wanted) * 5 + 14
     with TemporaryDirectory() as folder:
         probe = Path(folder) / "booth.sk"
         probe.write_text(code, encoding="utf8")
         _, late = playbot.launch(label, "M511", 46, 33,
-            ["wait 2300", "evalf " + str(probe), "until G499 104000", "wait 500"],
-            vars_="G491", lv="30", lead="P103", secs=135, quiet=True, hidden=True,
+            ["wait 2300", "evalf " + str(probe), f"until G499 {budget * 1000}", "wait 500"],
+            vars_="G491", lv="30", lead="P103", secs=budget+32, quiet=True, hidden=True,
             fast=False, extra=["hear"])
     log = (PROJECT.parents[2]/"_art/preview/bot"/label/"log.txt").read_text(errors="replace")
     assert not late and "BOT finished" in log and "Exception in thread" not in log
@@ -136,6 +151,6 @@ newthread().start(function(){
 
 if __name__ == "__main__":
     if "--engine" in sys.argv:
-        engine("--pins" in sys.argv)
+        engine("--pins" in sys.argv, int(sys.argv[sys.argv.index("--pack")+1]) if "--pack" in sys.argv else 37)
     else:
         unittest.main()
