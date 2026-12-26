@@ -190,6 +190,13 @@ class WorldAudioTest(unittest.TestCase):
                 pcm.setpos(frames - 1)
                 self.assertEqual(pcm.readframes(1), bytes(4))
 
+    def test_muted_menu_scope(self):
+        script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        shots = script.split("local menuShots = {")[1].split("};")[0]
+        self.assertEqual(set(re.findall(r"(\w+)\s*=", shots)), {"ui_move", *(f"SE{i:03d}" for i in range(6))})
+        aliases = (PROJECT / "src/rpg/RPGConstants.sk").read_text(encoding="utf-8")
+        self.assertRegex(aliases, r'"ui_move"\s*=\s*"SE000"')
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)

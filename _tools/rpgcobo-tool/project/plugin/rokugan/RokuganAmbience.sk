@@ -1,5 +1,23 @@
 import SoundID;
 
+// A muted menu click would keep a silent source running indefinitely.
+// Keep the normal group cancellation and return a finished handle for
+// these one-shots only. Loops and calls with playback options pass through.
+if( !::isNoSound()){
+	local menuShots = { SE000=1, SE001=1, SE002=1, SE003=1, SE004=1, SE005=1, ui_move=1 };
+	local play = ::playSound;
+	::playSound <- function( sid, params=null){
+		local sm = ::soundmanager;
+		if( sm.sevol > 0.0 || params != null || sm.pause || !sid || !(sid in menuShots))
+			return play( sid, params);
+		local shot = sm.getSoundPlayable( sid);
+		if( !shot) return null;
+		sm.muteGroup( shot);
+		shot.stop();
+		return shot;
+	};
+}
+
 // Stereo location recordings are looping effects. Keeping them off the
 // BGM channel lets the score change or duck without rewinding the water.
 local daylightOnly = ::arguments.indexOf( "-rtnodaynight") >= 0;
