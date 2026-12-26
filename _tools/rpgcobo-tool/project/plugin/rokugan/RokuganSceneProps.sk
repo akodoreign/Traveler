@@ -401,6 +401,7 @@ local feverWard = function(st,dt){
 // the gate is open, put him and the rescued veteran in the two free lanes.
 ::RPGStage.rtWall <- null;
 ::RPGStage.rtWallDispatch <- false;
+::RPGStage.rtWallMessenger <- null;
 local wallJoint = function(a,id){
     local b=a.nativeBody;
     return b.findBone(id).mat.getTranslation(Vector3D()).transform(b.gmat);
@@ -418,6 +419,19 @@ local wallJoint = function(a,id){
 };
 local gateReturn = function(st,dt){
     local v=::rpgvar, kit=st.rtEnvironmentKit;
+    // The male courier wears Crab armour and a black topknot. Both parts
+    // fit the existing male template. Never restyle either hireling.
+    local runner=wardActor(st,v["G255"] ? (v["G1929"] ? 201 : 200) : 195);
+    if(runner && runner.nativeKey=="side_h_archer"){
+        if(runner!=st.rtWallMessenger){
+            local head=runner.addNativePart("/resource/native_human/side_craneguard_portrait_face",null,0);
+            runner.nativeBody.removeChild(runner.nativeFace);
+            runner.nativeFace=head;
+            st.rtWallMessenger=runner;
+        }
+        if(runner["nativeWeapon"]) runner.nativeWeapon.setVisible(false);
+        if(runner["nativeHead"]) runner.nativeHead.setVisible(false);
+    }
     // When Ryoichi is travelling in the party, his normal stand-in is an
     // invisible event. Keep the actual speaker on that same interaction.
     if(v["G1341"] && v["G255"] && !v["G270"] && !v["G1929"] && !st.rtWallDispatch){

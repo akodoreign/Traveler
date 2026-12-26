@@ -84,7 +84,7 @@ def welcome(road, source, veteran):
         pose(195,"rei"),wait(610),*court[:2],
         either([flag("G1341")],[walk(195,23.,18.,1.45)],[walk(195,20.5,16.5,1.45)]),
         wait(1510),*court[2:]],
-        RETURNS+[flag("G1928")])],"EP393"))
+        RETURNS+[flag("G1928")])],"EP387"))
     for n,pos,model,gates in [
         (196,[42,3,43,2],"EP302",[]), (197,[41,3,39,1],"EP334",[flag("G248")]),
         (198,[44,3,39,3],"EP346",[]), (199,[33,3,40,1],"EP347",[])]:
@@ -116,10 +116,10 @@ def dispatch(road, openers):
                 walk(200,6.5,13.,2.45),wait(2500),setv("G1929"),obj(293)]
     if len(transfers)!=2 or transfers[0]!=transfers[1]:
         raise ValueError("Review the two Ryoichi notices")
-    add(road,actor(200,[41,3,33,1],"EP393",COURT+[flag("G1929",False)]))
+    add(road,actor(200,[41,3,33,1],"EP387",COURT+[flag("G1929",False)]))
     add(road,event(201,[13,3,26,1],[page([
         choice("Leave for Kyuden Hida.",[pose(201,"rei"),wait(620),obj(181),*transfers[0]])],
-        COURT+[flag("G1929")])],"EP393"))
+        COURT+[flag("G1929")])],"EP387"))
 
 
 def apply(maps,gvars):
@@ -131,6 +131,11 @@ def apply(maps,gvars):
     if "G1927" in str(road.get("#194#")):
         if "G1929" not in str(road.get("#201#")):
             raise ValueError("Rebuild M101 to recover the west road")
+        for n in (195,200,201):
+            node=road[f"#{n}#"]
+            if node["mdlid"] not in ("EP393","EP387"):
+                raise ValueError(f"Review the Hiruma messenger at M101 #{n}")
+            node["mdlid"]="EP387"
         return
     opening,=[pg for e in road.values() for pg in e.get("page",[])
               if pg.get("trigger")==6 and flag("G254") in (pg.get("reqs") or [])]
