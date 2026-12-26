@@ -58,6 +58,19 @@ newthread().start(function(){
         g.st = 1900; g.step(16); g.step(16);
         check(g.kicked && g.talkSp != sp, "kick-out exact and audible");
         finish();
+        // The sweep starts talking at 900 and begins counting at 3500.
+        // Oboro's second sentence is still playing at the start of the count.
+        g.reset();
+        g.talk("fin_sweep", 1);
+        t0 = skGetTime(); sp = g.talkSp;
+        wait(t0, 2600);
+        g.pin(); g.step(16);
+        check(g.talkSp == sp && sp.isPlaying(), "pin lets the page verdict finish");
+        wait(t0, 4500);
+        check(!sp.isPlaying(), "page verdict ends before kick-out");
+        g.st = 1900; g.step(16); g.step(16);
+        check(g.kicked && g.talkSp != sp, "sweep kick-out is audible");
+        finish();
         printf("[TIMING] PASS\n");
     }catch(ex){ printexception(ex); }
     if(g) g.close();

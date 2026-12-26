@@ -16,11 +16,11 @@ def verify_log(log):
     table = {(label, slot): k for label, slot, k, _ in routes()}
     intro = [k for (label, _), k in table.items() if label == "entrance"]
     assert keys[:5] == [intro[2], intro[3], table["foot1", 0], intro[3], table["fin_hug", 0]], keys
-    assert keys[5] == table["elbow", 0] and keys[6] in {
-        k for (label, _), k in table.items() if label == "kick"
-    }, keys
-    assert len(keys) == 7, keys
-    print("Wall, Shizue, short, Shizue, aside, elbow and kick-out completed", keys)
+    kick = {k for (label, _), k in table.items() if label == "kick"}
+    assert len(keys) == 9, keys
+    assert keys[5] == table["elbow", 0] and keys[6] in kick, keys
+    assert keys[7] == table["fin_sweep", 1] and keys[8] in kick, keys
+    print("Entrances, aside, elbow, sweep and both kick-outs completed", keys)
 
 
 if __name__ == "__main__":

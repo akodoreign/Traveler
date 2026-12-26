@@ -1744,24 +1744,28 @@ def yosai_inn(ev, x, z, mid):
                    'if( n && p.LV < n.LV) p.setLV( n.LV);'),
             setf("G608"), narrate("Togashi Yosai joins the party. (Dragon's Breath, Arrowroot; his tattoos heal him a "
                                   "little every turn.)")]
-    ask = [alone, if_([flag("W")], [choices(("Travel with me.", [say("Yosai", "Excellent. If I die, tell them I was "
-                                                                              "taller.")] + come),
-                                            ("Not now.", [say("Yosai", "I'll be here. Probably. Statistically.")]))],
-                      [say("Yosai", "You've already got company. I'll keep the bench warm. Benches love me.")])]
-    meet = [say("Yosai", "A traveler! Togashi Yosai. I hunt men who skin monks, and the Fortunes hunt me. We're all "
-                         "very busy."),
-            say("Yosai", "I've got tattoos that breathe fire and tattoos that steal wounds, and none of them do my "
-                         "taxes."),
-            say("Yosai", "Somewhere a woman is writing two letters at once. Nobody ever reads the second one. Strange "
-                         "times."),
+    ask = [alone, if_([flag("W")], [choices(("Travel with me.", [sayd("Yosai", "Excellent. If I die, tell them I was "
+                                                                              "taller.", "happy")] + come),
+                                            ("Not now.", [sayd("Yosai", "I'll be here. Probably. Unless the bench gets up first.", "happy")]))],
+                      [sayd("Yosai", "You've already got company. I'll keep the bench warm. Benches love me.", "happy")])]
+    meet = [sayd("Yosai", "A traveler! Togashi Yosai. I hunt men who skin monks, and the Fortunes hunt me. We're all "
+                          "very busy.", "happy"),
+            sayd("Yosai", "I've got tattoos that breathe fire and tattoos that steal wounds, and none of them do my "
+                          "taxes.", "happy"),
+            sayd("Yosai", "Somewhere a woman is writing two letters at once. Nobody ever reads the second one. Strange "
+                          "times.", "neutral"),
             setf("G607")] + ask
     first = [(None, meet)] if mid in YOSAI_MEET else [(None, [])]
     line = YOSAI_SAYS.get(mid, YOSAI_ANY[sum(map(ord, mid)) % len(YOSAI_ANY)])
     # (user 2026-11-15: "he likes to show up at inns while in party") G608 can be stale (a path start clears it, the
     # Dragon story adds him without it): also hide him while P132 is actually in the party (RokuganParty G1220 + 132)
-    return ev.talk(x, z, SC["yosai"], first + [([flag("G607")], [say("Yosai", line)] + ask)],
-            reqs=([flag("G608", False), flag("G1352", False)] if mid in YOSAI_MEET else
-                  [flag("G607"), flag("G608", False), flag("G759", False), flag("G1352", False)]))
+    # Each page can activate independently. Recheck the party and story absence on both,
+    # including the repeat conversation after meeting him by a different inn.
+    available = [flag("G608", False), flag("G759", False), flag("G1352", False)]
+    repeat_reqs = [flag("G607"), *available]
+    first_reqs = available if mid in YOSAI_MEET else repeat_reqs
+    mood = "neutral" if mid in ("M111", "M415") else None
+    return ev.talk(x, z, SC["yosai"], first + [(repeat_reqs, [sayd("Yosai", line, mood)] + ask)], reqs=first_reqs)
 
 
 # Duels are one on one: Togashi Yosai steps aside for any duel group (enemies with rt_duel / rt_firstblood, read from
@@ -16994,8 +16998,9 @@ def battle_hut_inside():
 
 BATTLE_SPECS.update({"M883": battle_cakon_street, "M884": battle_canal_log, "M885": battle_paddies,
                      "M886": battle_hut_dusk, "M887": battle_hut_inside})
-YOSAI_MEET.add("M416")
-YOSAI_SAYS.update({"M416": "A tiger eats the slowest. The slowest believe it's because they're slow. The tiger "
+# Cakon has its inn at the docks, west of the market.
+YOSAI_MEET.add("M415")
+YOSAI_SAYS.update({"M415": "A tiger eats the slowest. The slowest believe it's because they're slow. The tiger "
                            "believes nothing. It's just hungry."})
 MAPS_LION.update({"M414": memory_riverbank, "M415": cakon_docks, "M416": cakon_market, "M417": cakon_alley,
                   "M418": eta_village, "M419": canal_bridge, "M420": paddy_edge, "M421": tomie_hut,

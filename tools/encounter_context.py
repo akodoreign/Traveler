@@ -342,7 +342,7 @@ def yosai_rule(c):
         return (), "before the first Yosai inn on the Crane road (M202 Pleasant Eaves)"
     if lead == "P105" and mid in ("M380", "M382", "M384", "M385") and not ladder:
         return ("with", "without"), "story join YOSAI_COMES at S02_SCP4 (skipped if G963)"
-    if lead in ("P105", "P106", "P107"):
+    if lead in ("P105", "P106"):
         return ("with", "without"), "optional: inn hire (yosai_inn) needs G607, so only once met on another road"
     return ("with", "without"), "optional: inn hire (yosai_inn), first met on this road's Ch1 inn (YOSAI_MEET)"
 

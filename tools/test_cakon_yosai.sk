@@ -1,0 +1,25 @@
+// Native testplay status. Save into a unique temporary path only when the test requests it.
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+// The party test loaded the inn with warp. Resume walking after the real exit.
+if(st.mapid=="M415" && r.botleg=="M967") r.botleg=null;
+local e=st.getEvent(st.mapid=="M415" ? 87 : 77), actor=e ? e["rp3d"] : null;
+local n=0;
+foreach(m in ::rpgstat.members) if(m && m.dataid=="P132") n++;
+printf("[INN-MONK] %S %d %d %d %d %d %d %d\n",st.mapid,
+    v["G607"]?1:0, v["G608"]?1:0, v["G759"]?1:0, v["G1352"]?1:0, n,
+    actor && actor.visible?1:0, e && e["page"] ? e.pagelist.indexOf(e.page) : -1);
+local keep=::arguments.indexOf("-rtyosaisave");
+if(keep>=0 && v["G607"] && !r["yosaiSaved"]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[keep+1]).save(ObjectOutput.encode(::rpgstat));
+    r.yosaiSaved <- true;
+    printf("[INN-SAVE] %S\n", st.mapid);
+}
+if(::arguments.indexOf("-rtyosairecover")>=0 && v["G759"] && !r["yosaiRecovered"]){
+    // Apply the end of the absence. The test walks back to this inn after he leaves the party.
+    r.yosaiRecovered <- true;
+    v["G759"]=false;
+}
+flushStdOut();
