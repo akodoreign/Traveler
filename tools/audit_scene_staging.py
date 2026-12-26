@@ -41,7 +41,7 @@ CUES = {
             r"arrived|whispers? to|calling for|calls? on|sends? for|appears?|visits?|joins? (?:him|her|them)|"
             r"mobs? (?:it|him|her|them|the)|crowds? (?:round|around)|surrounds? (?:him|her|them|the))\b",
     "object": r"\b(?:hand(?:s|ed)? (?:out|over|back|him|her|you)|picks? up|sets? (?:down|up)|carr(?:y|ies)|"
-              r"counts (?:her|his|the|their) \w+|on (?:(?:a|the) )?[\w-]+['’]s back|"
+              r"hand closes over|(?<!who )counts on (?:her|his|their) fingers?|counts (?:her|his|the|their) \w+|on (?:(?:a|the) )?[\w-]+['’]s back|"
               r"kicks? (?:her|him|an?|the)|unwraps?|"
               r"takes?|gives?|brings?|brought|fetch(?:es)?|delivers?|passes? (?:him|her|you)|sends?|"
               r"(?:is|was|starts?) packing|packs? up|packs (?:his|her|the)|orders? (?:tea|food)|lays? out|opens?|pays?|places?|puts? down|drops?|draws?|serves?|"

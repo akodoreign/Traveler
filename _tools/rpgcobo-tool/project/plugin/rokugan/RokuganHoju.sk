@@ -55,7 +55,7 @@ local pose=function(a,bank,frame){
     local id="rt_hoju";
     if(!a.animemap[id]){
         a.animemap=clone a.animemap;
-        a.animemap[id] <- {st=0,en=395,spd=.001,loop=true,replay=false};
+        a.animemap[id] <- {st=0,en=627,spd=.001,loop=true,replay=false};
     }
     local layer=a.animlayers.layers[0];
     if(!layer || layer.id!=id) layer=a.anime2({id=id});
@@ -127,6 +127,9 @@ local step=function(st,s,x,z,ms){
         st.mainevent._setstopfunc("rt_hoju_staff",@() w.setVisible(a.visible));
     }
 };
+local knock=function(){
+    if(!::isNoSound() && ::soundmanager.sevol>0.) ::playSound("SE013",{gain=.27});
+};
 ::Rokugan.hojuBeat <- function(key){
     local st=::rpgstage,s=st.rtHoju;
     if(!st.mainevent) return;
@@ -134,6 +137,26 @@ local step=function(st,s,x,z,ms){
     s.key=key;
     s.ms=0.;
     local a=member(st,"P104") || st.player3d;
+    if(key=="copy" || key=="sit" || key=="chest"){
+        step(st,s,key=="chest" ? 7.12 : 8.04,key=="sit" ? 7.49 : 7.62,760.);
+        focus(st,8.31,8.08,key=="copy" ? 4.39 : 5.21);
+    }
+    if(key=="knock"){ knock(); focus(st,5.91,7.09,2.18); }
+    if(key=="fold" || key=="peek") focus(st,7.62,8.12,5.25);
+    if(key=="receive"){
+        step(st,s,5.19,6.61,680.);
+        focus(st,4.78,6.54,4.54);
+    }
+    if(key=="farewell"){
+        step(st,s,10.28,7.53,680.);
+        focus(st,10.64,7.53,4.11);
+    }
+    if(key=="depart") focus(st,11.62,7.91,2.75);
+    if(key=="pond"){
+        step(st,s,20.17,6.21,748.);
+        focus(st,19.51,5.63,9.12);
+    }
+    if(key=="four" || key=="two") focus(st,19.95,5.98,11.27);
     if(key=="roll" || key=="sleep"){
         if(!s.target) step(st,s,9.59,6.13,580.);
         focus(st,10.,6.47,2.);
@@ -180,6 +203,140 @@ local step=function(st,s,x,z,ms){
         focus(st,53.03,12.05,9.7);
     }
     if(key=="quiet") focus(st,52.99,12.26,11.01);
+};
+local history=function(st,s,v,dt){
+    local q=s.props,k=s.key,t=s.ms,p=st.player3d;
+    local a=member(st,"P104") || p;
+    // A directed line can lock a standing emote through the next beat.
+    // Keep the acting and voice metadata intact, but let the seated body
+    // or the next numbered gesture take over here, as closeupPlay does.
+    if(k=="unfold" || k=="five" || k=="knock" || k=="four" || k=="sleeve" || k=="other"){
+        local l=a.animlayers.layers[0];
+        if(l && (l.id=="think" || l.id=="scratch" || l.id=="laugh")) l.locked=0;
+    }
+    if(k=="knock" && t>=267. && t-dt<267.) knock();
+    q.slip.setVisible(false);
+    if(st.mapid=="M281"){
+        local guest=actor(st,4);
+        if(!guest || !v["G603"]) return;
+        if(v["G1675"]){ stand(guest); return; }
+        turn(guest,20.17,6.21);
+        pose(guest,s.bank,573.+24.*(k=="listen" ? unit(t/694.) : .18));
+        if(k=="pond" && t>748. || k=="four" || k=="two" || k=="sleeve" || k=="listen"){
+            turn(a,19.5,5.5);
+            if(k=="four") pose(a,s.bank,546.+18.*unit(t/1080.));
+            if(k=="two") pose(a,s.bank,546.+8.*unit(t/628.));
+            if(k=="listen") stand(a);
+        }
+    }else{
+        foreach(g in [q.chest,q.lid,q.jade,q.open_note,q.book,q.pen,q.sheet]) g.setVisible(false);
+        local guest=member(st,"P131"),npc=actor(st,101),u=guest || npc;
+        if(v["G1894"] && !v["G603"] && u && u!=p){
+            local leave=k=="depart",slide=leave ? unit(t/1540.) : 0.;
+            place(u,11.+1.87*slide,guest ? 1.4 : 1.,7.5+.78*slide,leave ? 1.18 : -Math.HPI);
+            local l=u.animlayers.layers[0];
+            if(!l || l.id!=(leave ? "walk" : "stand")) u.anime2({id=leave ? "walk" : "stand"});
+            if(npc && npc["b3body"] && npc.b3body.group) npc.b3body.setCollisionFilter(0,0);
+            if(k=="farewell" || leave){
+                turn(a,u.pos.x,u.pos.z);
+                if(leave || t>684.){
+                    local body=a.animlayers.layers[0];
+                    if(body && (body.id=="walk" || body.id=="walk_b" || body.id=="run")) a.anime2({id="stand"});
+                }
+            }
+        }
+        local mail=actor(st,100);
+        if(mail && v["G1893"] && !v["G1894"]){
+            if(k=="knock"){
+                local u=unit(t/1070.);
+                place(mail,3.35+1.15*u,1.,5.93+.57*u,1.11);
+                local layer=mail.animlayers.layers[0];
+                if(u<1. && (!layer || layer.id!="walk")) mail.anime2({id="walk"});
+            }else turn(mail,5.19,6.61);
+            if(k=="receive" || k=="sleeve" || k=="history") turn(a,4.5,6.5);
+            local give=k=="history" ? unit(t/1180.) : 0.;
+            if(k!="knock") pose(mail,s.bank,346.+14.*unit(give*3.));
+            if(give>0.) pose(a,s.bank,361.+14.*unit(give*3.));
+            local g=joint(mail,"handF"),r=joint(a,"handN");
+            prop(q.book,Math.lerp(g.x,r.x,give),Math.lerp(g.y,r.y,give)+.06,
+                 Math.lerp(g.z,r.z,give),1.57,0.);
+        }
+        if(k=="copy" || k=="tap" || k=="other"){
+            if(k!="copy" || t>=735.){
+                // The prologue can begin before the floor controller has
+                // raised the leader to its standing offset on this map.
+                place(a,8.04,1.4,7.62,.49);
+                local f=k=="copy" ? 411.+15.*Math.sin(s.time*1.71)
+                           : (k=="tap" ? 428. : 460.)+31.*unit(t/1300.);
+                pose(a,s.bank,f);
+                // His own half sheet rests across the near edge.
+                prop(q.sheet,8.15,1.384,8.025,.08,0.);
+                q.pen.scale(1.4);
+                if(k=="copy"){
+                    local g=joint(a,"handF");
+                    prop(q.pen,g.x,g.y+.035,g.z,0.,-.28);
+                }else prop(q.pen,8.48,1.402,8.035,0.,1.58);
+            }
+        }
+        if(v["G591"] && !v["G602"]){
+            local open=k=="chest" ? unit((t-752.)/663.) : k=="peek" ? unit(t/676.) : k=="shut" ? 1.-unit(t/676.)
+                       : k=="notes" || k=="fold" || k=="leave" || k=="pocket" ? 1. : 0.;
+            local x=7.79-.16*open,z=8.31-.31*open;
+            prop(q.chest,x,1.01,z,0.,0.);
+            prop(q.lid,x,1.25,z+.18,0.,0.);
+            q.lid.rot.setHPB(0.,1.68*open,0.);
+            q.lid.matdirty=true;
+            if(open>.04 && (k!="shut" || open>.23)){
+                if(k!="peek") face(a,.74);
+                local pick=k=="chest" ? unit((t-1330.)/428.) : 1.;
+                if(k=="chest") pose(a,s.bank,598.+29.*pick);
+                if(k=="notes" || k=="fold" || k=="pocket" || k=="leave")
+                    pose(a,s.bank,492.+29.*(k=="notes" ? unit(t/731.) : 1.));
+                if(k=="shut" && s.target) pose(a,s.bank,598.+29.*open);
+                if(k=="chest" || k=="notes"){
+                    local f=joint(a,"handF"),n=joint(a,"handN");
+                    local wx=(f.x+n.x)*.5,wy=(f.y+n.y)*.5,wz=(f.z+n.z)*.5;
+                    if(k=="chest"){
+                        local dx=f.x-n.x,dz=f.z-n.z;
+                        prop(q.jade,Math.lerp(x,wx,pick),Math.lerp(1.19,wy-.05,pick),
+                             Math.lerp(z,wz,pick),Math.atan2(-dz,dx),0.);
+                        q.jade.scale(Math.clamp(Math.sqrt(dx*dx+dz*dz)/.36,.5,1.));
+                    }else prop(q.sheet,wx,wy+.02,wz,.91,-.1);
+                }
+                if(k=="peek" || k=="fold" || k=="pocket" || k=="leave" || (k=="shut" && !v["G587"])){
+                    local u=k=="pocket" ? unit(t/981.) : 0.;
+                    local grip=joint(a,"handF");
+                    if(u<.94) prop(q.slip,Math.lerp(7.67,grip.x,u),
+                         Math.lerp(1.224,grip.y,u)+.125*Math.sin(Math.PI*u),Math.lerp(7.875,grip.z,u),.17,.1);
+                }
+            }
+        }
+        if(k=="sit" || k=="unfold" || k=="five" || k=="knock"){
+            if(k!="sit" || t>753.){
+                face(a,k=="knock" ? -1.91 : .49);
+                if(k=="sit") pose(a,s.bank,294.);
+                if(k=="unfold"){
+                    local open=unit(t/1130.);
+                    pose(a,s.bank,492.+29.*open);
+                    local b=joint(a,"handF"),l=joint(a,"handN");
+                    prop(q.open_note,(b.x+l.x)*.5,(b.y+l.y)*.5+.021,(b.z+l.z)*.5,.46,0.);
+                    q.open_note.scale(.31+.69*open);
+                    q.open_note.rot.setHPB(.49,-.42,0.);
+                }
+                if(k=="five"){
+                    face(a,1.78);
+                    pose(a,s.bank,234.+29.*unit(t/1540.));
+                    if(v["G587"]) prop(q.slip,8.24,1.37,8.25,.18,0.);
+                }
+                if(k=="knock") pose(a,s.bank,294.+33.*unit(t/918.));
+            }
+        }
+    }
+    if(k=="sleeve"){
+        pose(a,s.bank,522.+23.*unit(t/769.));
+        local g=joint(a,"handF");
+        prop(q.slip,g.x,g.y+.042,g.z,0.,.25);
+    }
 };
 local play=function(st,s,v,dt){
     local p=st.player3d,h=actor(st,4),a=member(st,"P104") || p;
@@ -272,6 +429,7 @@ local play=function(st,s,v,dt){
             }else if(k!="road") turn(shiba,54.5,14.5);
         }
     }
+    if(st.mapid=="M253" || st.mapid=="M281") history(st,s,v,dt);
     q.spark.setVisible(false);
     if(k=="" || !s.target) return;
     local x=s.target[0],z=s.target[1],delay=s.target[2];
@@ -279,7 +437,7 @@ local play=function(st,s,v,dt){
     if(a["nativeWeapon"] && a.nativeWeapon.visible) a.nativeWeapon.setVisible(false);
     local f=::Rokugan.pfol,j=0;
     if(f.stage==st) foreach(i,b in f.objs){
-        if(a==b) continue;
+        if(a==b || (v["G1894"] && !v["G603"] && st.mapid=="M253" && b==member(st,"P131"))) continue;
         place(b,x-1.47+.87*(j%4),p.pos.y,z-1.28-.86*int(j/4),0.);
         if(f.walking[i]){ f.walking[i]=false; b.anime2({id="stand"}); }
         j++;
@@ -331,7 +489,11 @@ local play=function(st,s,v,dt){
             bank=::getMotionData(::getResource("/resource/native_environment/hoju_night.mot"))};
         local kit=rtEnvironmentKit,q=rtHoju.props;
         q.spark <- kit.add("hoju_prayer",0.,0.,0.,1.,0.);
+        if(mapid=="M253" || mapid=="M281") q.slip <- kit.add("hoju_slip",0.,0.,0.,1.,0.);
         if(mapid=="M253"){
+            foreach(name in ["chest","lid","jade","open_note","book"]) q[name] <- kit.add("hoju_" .. name,0.,0.,0.,1.,0.);
+            q.pen <- kit.add("hoju_brush",0.,0.,0.,1.,0.);
+            q.sheet <- kit.add("hoju_letter",0.,0.,0.,.48,0.);
             q.seat <- kit.add("hoju_seat",8.5,1.,8.89,1.,0.);
             q.mat <- kit.add("hoju_mat",10.5,1.51,6.02,1.,0.);
             q.roll <- kit.add("hoju_roll",10.5,1.51,6.41,1.,0.);

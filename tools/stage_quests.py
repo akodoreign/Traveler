@@ -34,6 +34,7 @@ import court_frames
 import court_gallery
 import hoju_motion
 import hoju_study
+import hoju_history
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -65,6 +66,7 @@ STEPS += pleasant_eaves.OBJECTIVES
 STEPS += ushimo_house.OBJECTIVES
 STEPS += court_gallery.OBJECTIVES
 STEPS += hoju_study.OBJECTIVES
+STEPS += hoju_history.OBJECTIVES
 
 
 def put(path, body):
@@ -115,6 +117,7 @@ def apply(maps, gvars):
     ushimo_house.apply(maps,gvars)
     court_gallery.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
+    hoju_history.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -136,6 +139,8 @@ def retain_coast(mid, fresh, previous):
         "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
         "M630": {82: "M182", 83: "G1773", 84: "G1776"},
     }
+    if mid in hoju_history.EDITED:
+        hoju_history.retain(mid,fresh,previous)
     if mid in hoju_study.EDITED:
         hoju_study.retain(mid,fresh,previous)
     if mid in ("M511","M512"):
