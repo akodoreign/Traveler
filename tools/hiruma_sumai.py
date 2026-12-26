@@ -1,4 +1,6 @@
-"""Build Hiruma's practice kit on the production female rig.
+"""Build the original one-layer pattern for comparison on the production female rig.
+The equipped kit now includes a second fitted skin surface. Keep the original
+pattern under _art/preview so rebuilding it cannot replace the finished kit.
 Compile svg_forge and hiruma_weave in tools/cpp first. Run from tools or the game root.
 """
 import subprocess
@@ -98,4 +100,6 @@ def export():
 
 
 if __name__ == "__main__":
+    pattern.OUT = Path(__file__).resolve().parents[1] / "_art/preview/hiruma_pattern"
+    pattern.OUT.mkdir(parents=True, exist_ok=True)
     export()
