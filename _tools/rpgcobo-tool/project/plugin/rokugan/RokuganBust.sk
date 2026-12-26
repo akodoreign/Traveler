@@ -40,6 +40,9 @@ local BUST_DROP = 12.0;			//	at least this much of the image goes below the bott
 	// portrait art only. Keep his own dialogue, voice and future bust.
 	if( name == "Court judge" && ::rpgstage && ::rpgstage["mapid"] == "M499" && "Imperial Magistrate" in t)
 		return t["Imperial Magistrate"];
+	// The gallery presents Rensei's poet at her painting under a lower-case title.
+	if( name == "Doji poet" && ::rpgstage && ::rpgstage["mapid"] == "M499" && "Doji Poet" in t)
+		return t["Doji Poet"];
 	local p = name.indexOf( " (");
 	if( p > 0){
 		local n = name.substring( 0, p);
