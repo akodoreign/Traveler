@@ -2288,40 +2288,40 @@ def t_travelers(rng):
     for b in range(4):
         r = [62, 67, 59, 69][b]
         tri = TRIADS[r]
-        arp(tr, b, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 1, 2, 3, 2, 1, 2, 1], pan=-0.3, gain=0.35)
+        arp(tr, b, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 1, 2, 3, 2, 1, 2, 1], pan=-0.25, gain=0.31)
         tr.add(bass_koto(snap(tr, r - 24), 2.5, rng), tr.at(b), 0.0, 0.7, 0.1, 0.0, "bass")
         taiko_bar(tr, b, [(0, "odaiko", 0.35 + 0.15 * b)], 0.7)
-    tr.add(sho([62, 66, 69, 71, 76], 4 * 4 * tr.spb, rng), tr.at(0), 0.0, 0.5, 0.4, 0.0, "pad")
-    blow(tr, M("0:2 3:2 | 5:8 | r:4"), "shakuhachi", 0, sc, root, pan=0.15, gain=0.7, send=0.5)
+    tr.add(sho([62, 66, 69, 71, 76], 4 * 4 * tr.spb, rng), tr.at(0), 0.05, 0.42, 0.38, 0.0, "pad")
+    blow(tr, M("0:2 3:2 | 5:8 | r:4"), "shakuhachi", 0, sc, root, pan=0.14, gain=0.54, send=0.46)
     # 4-11 A: the shakuhachi with the theme, koto and jushichigen
     for k in range(8):
         r = TRAV_HR[k]
         tri = TRIADS[r]
-        arp(tr, 4 + k, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 1, 2, 3, 2, 1, 2, 1], pan=-0.3, gain=0.33)
+        arp(tr, 4 + k, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 1, 2, 3, 2, 1, 2, 1], pan=-0.25, gain=0.3)
         tr.add(bass_koto(snap(tr, r - 24), 2.4, rng), tr.at(4 + k), 0.0, 0.7, 0.1, 0.004, "bass")
         tr.add(bass_koto(snap(tr, r - 17), 1.0, rng), tr.at(4 + k, 2.5), 0.0, 0.45, 0.1, 0.004, "bass")
         taiko_bar(tr, 4 + k, [(0, "odaiko", 0.45)] + ([(2, "shime", 0.35), (3, "shime", 0.3)] if k >= 4 else []), 0.7)
-    blow(tr, T, "shakuhachi", 4, sc, root, pan=0.1, gain=1.0)
+    blow(tr, T, "shakuhachi", 4, sc, root, pan=0.13, gain=0.71)
     # 12-19 A': koto melody, shinobue counter, strings, a light kit
     _trav_band(tr, 12, rng, 8, "light", 0.9)
-    play(tr, T, koto, 12, sc, root + 12, pan=-0.15, gain=1.0)
+    play(tr, T, koto, 12, sc, root + 12, pan=-0.12, gain=0.74)
     blow(tr, M("r:4 | 3:4 | 4:2 3:2 | 1:4 | r:4 | 2:2 3:2 | 4:2 3:2 | 5:4", 8), "shinobue", 12, sc, root + 12,
-         pan=0.3, gain=0.5, tag="ctr")
+         pan=0.25, gain=0.36, tag="ctr")
     # 20-27 B: the bridge on the biwa, strings, the kit drives
     _trav_band(tr, 20, rng, 8, "drive", 0.9, prog=TRAV_BR)
-    play(tr, TB, biwa, 20, sc, root, pan=-0.15, gain=1.05, vel=1.0)
-    blow(tr, shift(TB, -2), "shakuhachi", 20, sc, root + 12, pan=0.3, gain=0.45, tag="ctr")
+    play(tr, TB, biwa, 20, sc, root, pan=-0.19, gain=0.65, vel=1.0)
+    blow(tr, shift(TB, -2), "shakuhachi", 20, sc, root + 12, pan=0.27, gain=0.32, tag="ctr")
     # 28-35 A'': all together
-    tr.add(kit("crash", rng), tr.at(28), 0.3, 0.5, 0.1, 0.0, "drums")
-    _trav_band(tr, 28, rng, 8, "drive", 1.05)
+    tr.add(kit("crash", rng), tr.at(28), 0.29, 0.4, 0.1, 0.0, "drums")
+    _trav_band(tr, 28, rng, 8, "drive", 0.99)
     for k in range(8):
         tri = TRIADS[TRAV_HR[k]]
         if k % 2 == 0:
             chord_pad(tr, 28 + k, [tri[0] - 12, tri[1] - 12, tri[2] - 12], 2, "choir", vowel="a", gain=0.4)
         taiko_bar(tr, 28 + k, [(0, "odaiko", 0.55), (2, "odaiko", 0.35)], 0.6)
-    blow(tr, T, "shinobue", 28, sc, root + 12, pan=0.2, gain=0.9)
-    play(tr, T, biwa, 28, sc, root, pan=-0.2, gain=0.85, vel=1.0, tag="lead2")
-    blow(tr, shift(T, -2), "shakuhachi", 28, sc, root + 12, pan=0.0, gain=0.4, tag="ctr")
+    blow(tr, T, "shinobue", 28, sc, root + 12, pan=0.23, gain=0.58)
+    play(tr, T, biwa, 28, sc, root, pan=-0.22, gain=0.54, vel=1.0, tag="lead2")
+    blow(tr, shift(T, -2), "shakuhachi", 28, sc, root + 12, pan=0.04, gain=0.29, tag="ctr")
     # 36-39: the cadence (D - G - A - D), a ritardando feel from long notes, then back to A
     for k, r in enumerate((62, 67, 69, 62)):
         tri = TRIADS[r]
@@ -2329,9 +2329,12 @@ def t_travelers(rng):
         tr.add(bass_koto(snap(tr, r - 24), 2.4, rng), tr.at(36 + k), 0.0, 0.7, 0.1, 0.0, "bass")
         kit_bar(tr, 36 + k, "light", 0.45, crash=k == 0, fill="taiko" if k == 3 else None)
         arp(tr, 36 + k, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 1, 2, 3, 2, 1, 2, 1], pan=-0.3, gain=0.3)
-    blow(tr, M("5:2 4:1 3:1 | 4:2 5:2 | 6:2 7:2 | 5:4", 4), "shinobue", 36, sc, root + 12, pan=0.2, gain=0.8)
-    play(tr, M("3:2 2:1 1:1 | 2:2 3:2 | 4:2 4:2 | 3:4", 4), koto, 36, sc, root + 12, pan=-0.2, gain=0.6, tag="ctr")
-    reverb(tr, rt60=2.2, wet=1.0)
+    blow(tr, M("5:2 4:1 3:1 | 4:2 5:2 | 6:2 7:2 | 5:4", 4), "shinobue", 36, sc, root + 12, pan=0.21, gain=0.54)
+    play(tr, M("3:2 2:1 1:1 | 2:2 3:2 | 4:2 4:2 | 3:4", 4), koto, 36, sc, root + 12, pan=-0.19, gain=0.45, tag="ctr")
+    reverb(tr, rt60=2.09, wet=0.88, bright=3920)
+    # Give the bamboo flute the opening and keep the bridge below the last refrain.
+    tone_loop(tr, [(37, -1.6), (88, 0.1), (183, 1.0), (375, 0.0), (760, -1.9), (1350, -2.95),
+                   (2420, -3.8), (3710, -3.0), (5600, -1.5), (9250, 0.2), (14900, -0.9)], taper_after=True)
     return tr
 
 
@@ -2347,36 +2350,36 @@ def t_ending(rng):
     for b in range(4):
         r = [62, 67, 59, 62][b]
         tri = TRIADS[r]
-        arp(tr, b, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 2, 1, 3, 2, 1, 2, None], pan=-0.25, gain=0.38)
+        arp(tr, b, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 2, 1, 3, 2, 1, 2, None], pan=-0.22, gain=0.34)
         tr.add(bass_koto(snap(tr, r - 24), 3.0, rng), tr.at(b), 0.0, 0.55, 0.15, 0.0, "bass")
-    tr.add(bell(float(hz(86)), 6.0, rng, ratios=(1.0, 2.71, 5.15), beat=0.6), tr.at(0), 0.4, 0.4, 0.5, 0.0, "bell")
-    play(tr, T, koto, 4, sc, root + 12, pan=0.0, gain=1.0, vel=0.85)
+    tr.add(bell(float(hz(86)), 6.0, rng, ratios=(1.0, 2.71, 5.15), beat=0.6), tr.at(0), 0.34, 0.29, 0.44, 0.0, "bell")
+    play(tr, T, koto, 4, sc, root + 12, pan=-0.05, gain=0.83, vel=0.85)
     for k in range(8):
         r = TRAV_HR[k]
         tr.add(bass_koto(snap(tr, r - 24), 3.0, rng), tr.at(4 + k), 0.0, 0.55, 0.15, 0.0, "bass")
-        tr.add(koto(r - 12, 2.0, rng, vel=0.7), tr.at(4 + k, 2), -0.35, 0.25, None, 0.008, "arp")
-    blow(tr, T, "shakuhachi", 12, sc, root, pan=0.1, gain=0.95)
+        tr.add(koto(r - 12, 2.0, rng, vel=0.7), tr.at(4 + k, 2), -0.3, 0.22, None, 0.008, "arp")
+    blow(tr, T, "shakuhachi", 12, sc, root, pan=0.11, gain=0.54)
     for k in range(8):
         r = TRAV_HR[k]
         tri = TRIADS[r]
-        arp(tr, 12 + k, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 2, 1, 3, 2, 1, 2, 1], pan=-0.3, gain=0.3)
+        arp(tr, 12 + k, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 2, 1, 3, 2, 1, 2, 1], pan=-0.26, gain=0.28)
         tr.add(bass_koto(snap(tr, r - 24), 3.0, rng), tr.at(12 + k), 0.0, 0.6, 0.15, 0.0, "bass")
         if k % 2 == 0:
-            tr.add(sho(keyed(tr, list(tri) + [tri[0] + 12]), 2 * 4 * tr.spb, rng), tr.at(12 + k), 0.0, 0.2, 0.4, 0.0, "pad")
+            tr.add(sho(keyed(tr, list(tri) + [tri[0] + 12]), 2 * 4 * tr.spb, rng), tr.at(12 + k), 0.03, 0.2, 0.36, 0.0, "pad")
     # 20-23: Nashiko's motif in the yo scale (her sigh without its sting), shinobue over a sho
-    blow(tr, M(NASHIKO, 4), "shinobue", 20, YO, 62, pan=0.2, gain=0.6)
+    blow(tr, M(NASHIKO, 4), "shinobue", 20, YO, 62, pan=0.17, gain=0.49)
     for b, cl in ((20, [62, 67, 69, 74]), (22, [59, 64, 67, 71])):
-        tr.add(sho(keyed(tr, cl), 2 * 4 * tr.spb + 0.5, rng), tr.at(b), 0.0, 0.45, 0.4, 0.0, "pad")
+        tr.add(sho(keyed(tr, cl), 2 * 4 * tr.spb + 0.5, rng), tr.at(b), -0.04, 0.39, 0.35, 0.0, "pad")
         tr.add(bass_koto(cl[0] - 12, 5.0, rng), tr.at(b), 0.0, 0.5, 0.2, 0.0, "bass")
-    tr.add(bell(float(hz(81)), 6.0, rng, ratios=(1.0, 2.71, 5.15), beat=0.6), tr.at(22), -0.4, 0.35, 0.5, 0.0, "bell")
+    tr.add(bell(float(hz(81)), 6.0, rng, ratios=(1.0, 2.71, 5.15), beat=0.6), tr.at(22), -0.32, 0.26, 0.44, 0.0, "bell")
     # 24-31: the bridge (first half) on the koto with strings; 28-31 the shakuhachi
     for k in range(8):
         r = TRAV_BR[k]
         tri = TRIADS[r]
         chord_pad(tr, 24 + k, list(tri), 1, "strings", gain=0.25, att=0.8)
         tr.add(bass_koto(snap(tr, r - 24), 3.0, rng), tr.at(24 + k), 0.0, 0.55, 0.15, 0.0, "bass")
-    play(tr, cut(TB, 0, 4), koto, 24, sc, root + 12, pan=-0.1, gain=0.95)
-    blow(tr, cut(TB, 4, 8), "shakuhachi", 28, sc, root, pan=0.1, gain=0.9)
+    play(tr, cut(TB, 0, 4), koto, 24, sc, root + 12, pan=-0.11, gain=0.75)
+    blow(tr, cut(TB, 4, 8), "shakuhachi", 28, sc, root, pan=0.12, gain=0.56)
     # 32-39: the theme's consequent once more, strings and a soft choir; the koto's last notes; rin
     for k in range(8):
         r = TRAV_HR[4 + k % 4] if k < 4 else [62, 67, 69, 62][k - 4]
@@ -2385,16 +2388,19 @@ def t_ending(rng):
         if k % 2 == 0:
             chord_pad(tr, 32 + k, [tri[0] - 12, tri[2] - 12], 2, "choir", vowel="u", gain=0.3, att=1.0)
         tr.add(bass_koto(snap(tr, r - 24), 3.0, rng), tr.at(32 + k), 0.0, 0.55, 0.15, 0.0, "bass")
-    blow(tr, cut(T, 4, 8), "shinobue", 32, sc, root + 12, pan=0.15, gain=0.75)
-    play(tr, cut(T, 4, 8), koto, 32, sc, root, pan=-0.2, gain=0.55, tag="ctr")
-    play(tr, M("5:2 3:2 | 4:2 2:2 | 3:1 2:1 1:1 0:1 | 0:4", 4), koto, 36, sc, root + 12, pan=0.0, gain=0.85)
+    blow(tr, cut(T, 4, 8), "shinobue", 32, sc, root + 12, pan=0.17, gain=0.55)
+    play(tr, cut(T, 4, 8), koto, 32, sc, root, pan=-0.19, gain=0.44, tag="ctr")
+    play(tr, M("5:2 3:2 | 4:2 2:2 | 3:1 2:1 1:1 0:1 | 0:4", 4), koto, 36, sc, root + 12, pan=-0.03, gain=0.69)
     for b in (36, 38):
         tr.add(bell(float(hz(deg(sc, root + 24, 0 if b == 36 else 3))), 6.0, rng, ratios=(1.0, 2.71, 5.15),
-                    beat=0.6), tr.at(b, 2), rng.uniform(-0.5, 0.5), 0.35, 0.5, 0.0, "bell")
+                    beat=0.6), tr.at(b, 2), rng.uniform(-0.5, 0.5), 0.27, 0.44, 0.0, "bell")
     il, ir = insects(tr.n, rng, 0.4), insects(tr.n, rng, 0.4)
     wl, wr = waves(tr.n, rng, 1.0, period=9.0)
-    tr.ambience(il + 0.03 * lowpass(wl, 400), ir + 0.03 * lowpass(wr, 400), 0.8, send=0.2)
-    reverb(tr, rt60=3.2, wet=1.0)
+    tr.ambience(il + 0.03 * lowpass(wl, 400), ir + 0.03 * lowpass(wr, 400), 0.71, send=0.16)
+    reverb(tr, rt60=3.2, wet=0.94, bright=3800)
+    # Keep the rin decay and river sound across the return to the opening koto.
+    tone_loop(tr, [(38, -0.8), (102, 0.25), (194, 0.85), (346, -0.25), (660, -1.7), (1180, -2.7),
+                   (2180, -3.0), (3570, -2.6), (5610, -1.6), (9700, -0.2), (16100, -1.0)])
     return tr
 
 
@@ -3405,8 +3411,8 @@ TRACKS = {
     "final3": ("MU121", "The Empress of Nothing", t_final3, "loop", -18.99),
     "orochi": ("MU122", "Eight Heads Beneath the Waves", t_orochi, "loop", -19.17),
     "okura": ("MU123", "Akuma's Daughter", t_okura, "loop", -19.1),
-    "travelers": ("MU124", "Eight Roads, One Dawn", t_travelers, "loop", -14.0),
-    "ending": ("MU125", "Lanterns on the River", t_ending, "loop", -16.0),
+    "travelers": ("MU124", "Eight Roads, One Dawn", t_travelers, "loop", -18.82),
+    "ending": ("MU125", "Lanterns on the River", t_ending, "loop", -20.25),
     "kagura": ("MU126", "The Shrine Maidens' Dance", t_kagura, "once", -13.0),
     "kyu": ("MU127", "Jo, Ha, Kyu", t_jhk, "once", -12.5),
     "kabuki1": ("MU128", "The Empress of Nothing - Act I", t_kabuki_act(1), "once", -12.5),

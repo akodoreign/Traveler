@@ -249,6 +249,18 @@ class WorldAudioTest(unittest.TestCase):
                             (172, "MU123"), (173, "MU122")):
             self.assertEqual(groups[group]["bgmid"], song)
 
+    def test_title_and_ending_music(self):
+        for song, name, intro, frames, scenes in (
+            ("MU124", "travelers", 378000, 3780000, ("M000", "M444", "M455")),
+            ("MU125", "ending", 0, 5880000, ("M456",)),
+        ):
+            entry = self.music[song]
+            self.assertEqual(entry["wav"], f"/resource/bgm/rt_{name}.ogg")
+            self.assertEqual((entry["startpoint"], entry["looppoint"], entry["endpoint"]), (0, intro, -1))
+            self.assertEqual(entry["info"]["length"], frames)
+            for scene in scenes:
+                self.assertEqual(self.maps[scene]["bgmid"], song)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
