@@ -162,14 +162,14 @@ def later():
 
 def full():
     flags=FLAGS+",G270,G286,G1616,G608,G1340,G1341,G1342"
-    steps=["wait 1130",CHECK,"talkto 38 14","until G1910 8200","wait 475",CHECK,
-           "shot tower_full_bow","until G1909 128000","wait 1210",CHECK,*FINISH]
+    steps=["wait 1130",CHECK,"talkto 38 14","until G1909 128000","wait 1210",CHECK,*FINISH]
     log,rows=run("full",steps,"0,0",flags,38,12,"M100",extra=["tank"],
                  party="P100,P120,P121,P124,P132")
-    assert "[CAST]" in log and "#213=side_yosai" in log
-    assert log.count("I'll wait at the next inn")==1
-    assert rows[0][2]=="-P100-P120-P121-P124-P132"
-    assert rows[-1][1:3]==["10110","-P100-P120-P121-P124"]
+    assert "I'll wait at the next inn" not in log and "party full (" not in log
+    assert "Hiruma Goro joins the party." not in log and "[RT] join Hiruma Goro" not in log
+    assert all(row[2]=="-P100-P120-P121-P124-P132" for row in rows)
+    # G608, Yosai's travel flag, stays set through victory and the upgrade.
+    assert [row[1] for row in rows] == ["10001", "10101", "10111"]
 
 
 def commands(obj):
@@ -243,8 +243,8 @@ class BentSword(unittest.TestCase):
             fight,finish=self.wall["#210#"]["page"][3*second+1:3*second+3]
             for pg in (attack,fight,finish):
                 self.assertEqual(pg["reqs"][:len(gate)+2],sword.UP+gate+sword.OPEN)
-            self.assertEqual(lines(attack),lines(yes[5:7]))
-            self.assertEqual(lines(fight),lines(yes[:5]+yes[7:8]+yes[-1]["cmdblocks"][0][:1]))
+            self.assertEqual(lines(attack),lines(yes[2:4]))
+            self.assertEqual(lines(fight),lines(yes[:2]+yes[4:5]+yes[-1]["cmdblocks"][0][:1]))
             self.assertEqual(lines(finish),lines(yes[-1]["cmdblocks"][0][1:]))
             self.assertEqual(lines(self.road["#204#"]),lines(yes[-1]["cmdblocks"][1]))
 
@@ -254,7 +254,7 @@ class BentSword(unittest.TestCase):
             cmds=list(commands(battle))
             self.assertEqual([(c["gid"],c["losefunc"]) for c in cmds if c["cmd"]=="cmd_battle1"],[(25,1)])
             self.assertEqual([(c["playerid"],c["slot"]) for c in cmds if c["cmd"]=="cmd_memberop"],
-                             [("P132",None),("P123",-1),("P123",None)])
+                             [("P123",-1),("P123",None)])
             self.assertNotIn(sword.setv("G292"),cmds)
             won,lost=next(c["cmdblocks"] for c in cmds if c.get("reqs")==[sword.flag("RESULT",1)])
             self.assertIn(sword.setv("G1909"),won)

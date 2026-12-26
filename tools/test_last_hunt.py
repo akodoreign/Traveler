@@ -82,7 +82,8 @@ class LastHunt(unittest.TestCase):
         def members(event):
             return [(c["playerid"],c["slot"]) for c in commands(event) if c["cmd"]=="cmd_memberop"]
         gate=self.road["#193#"]
-        self.assertEqual(members(gate),[("P132",None),("P124",-1),("P132",None),("P123",-1)])
+        self.assertEqual(members(gate),[("P124",-1),("P123",-1)])
+        self.assertEqual(str(gate).count("::Rokugan.partyCount() < ::Rokugan.partyCap()"), 2)
         for n in (1,10,11):
             self.assertEqual(members(self.nest[f"#{n}#"]),[("P123",None),("P124",None)])
         cmds=list(commands(self.nest))

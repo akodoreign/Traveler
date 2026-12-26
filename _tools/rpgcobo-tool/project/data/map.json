@@ -38688,129 +38688,77 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P127\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P127",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P127\", 1);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Akodo Gusai joins the party.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
+                      ],
                       "cmdblocks": [
                         [
                           {
                             "cmd": "cmd_memberop",
                             "op": 0,
-                            "playerid": "P132",
-                            "slot": null
+                            "playerid": "P127",
+                            "slot": -1
                           },
                           {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P127\", 1);",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
+                            "text": "Akodo Gusai joins the party.",
                             "uiclose": 2
                           }
                         ]
-                      ],
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P128\"]) < 0;"
+                    },
+                    {
+                      "cmd": "cmd_if",
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P128",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P128\", 1);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Lion rider joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P128",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P128\", 1);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Lion rider joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -56042,66 +55990,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P120\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P120",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P120\", 32);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hida Sachiko joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P120",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P120\", 32);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hida Sachiko joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -56112,66 +56034,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P123\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P123",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P123\", 32);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P123\", 32);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hiruma Goro joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -169473,66 +169369,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P122\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P122",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P122\", 22);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Squeak joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P122",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P122\", 22);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Squeak joins the party.",
-                            "uiclose": 2
                           },
                           {
                             "cmd": "cmd_compute",
@@ -169568,66 +169438,40 @@
                                 },
                                 {
                                   "cmd": "cmd_script",
-                                  "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                                  "desc": "SCRIPT"
+                                  "desc": "SCRIPT",
+                                  "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P125\"]) < 0;"
                                 },
                                 {
                                   "cmd": "cmd_if",
-                                  "cmdblocks": [
-                                    [
-                                      {
-                                        "cmd": "cmd_memberop",
-                                        "op": 0,
-                                        "playerid": "P132",
-                                        "slot": null
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G608",
-                                        "op": "=",
-                                        "rvar": false
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Togashi Yosai",
-                                        "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                        "uiclose": 2
-                                      }
-                                    ]
-                                  ],
                                   "reqs": [
                                     {
                                       "lvar": "W",
                                       "op": "==",
                                       "rvar": true
                                     }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_memberop",
+                                        "op": 0,
+                                        "playerid": "P125",
+                                        "slot": -1
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.joinReady( \"P125\", 22);",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Gonta joins the party.",
+                                        "uiclose": 2
+                                      }
+                                    ]
                                   ]
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P125",
-                                  "slot": -1
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.joinReady( \"P125\", 22);",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Gonta joins the party.",
-                                  "uiclose": 2
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -233507,100 +233351,40 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P123\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1910",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 240
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.sceneAction(213, \"rei\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 460
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.sceneWalk(213, 15.0, 5.4, 1.0);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1060
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1910",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P123",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P123\", 32);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P123\", 32);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hiruma Goro joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_script",
@@ -233970,100 +233754,40 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P123\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1910",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 240
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.sceneAction(213, \"rei\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 460
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.sceneWalk(213, 15.0, 5.4, 1.0);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1060
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1910",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P123",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P123\", 32);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P123\", 32);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hiruma Goro joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_script",
@@ -346743,129 +346467,77 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P124\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P124",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P124\", 46);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Isawa Michio joins the party.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
+                      ],
                       "cmdblocks": [
                         [
                           {
                             "cmd": "cmd_memberop",
                             "op": 0,
-                            "playerid": "P132",
-                            "slot": null
+                            "playerid": "P124",
+                            "slot": -1
                           },
                           {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P124\", 46);",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
+                            "text": "Isawa Michio joins the party.",
                             "uiclose": 2
                           }
                         ]
-                      ],
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P123\"]) < 0;"
+                    },
+                    {
+                      "cmd": "cmd_if",
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P123",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P123\", 46);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P123\", 46);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hiruma Goro joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_mapmove",
@@ -368532,66 +368204,40 @@
               },
               {
                 "cmd": "cmd_script",
-                "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                "desc": "SCRIPT"
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P136\"]) < 0;"
               },
               {
                 "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P132",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G608",
-                      "op": "=",
-                      "rvar": false
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                      "uiclose": 2
-                    }
-                  ]
-                ],
                 "reqs": [
                   {
                     "lvar": "W",
                     "op": "==",
                     "rvar": true
                   }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_memberop",
+                      "op": 0,
+                      "playerid": "P136",
+                      "slot": -1
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.joinReady( \"P136\", 5);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Yoritomo Rui joins the party.",
+                      "uiclose": 2
+                    }
+                  ]
                 ]
-              },
-              {
-                "cmd": "cmd_memberop",
-                "op": 0,
-                "playerid": "P136",
-                "slot": -1
-              },
-              {
-                "cmd": "cmd_script",
-                "code": "::Rokugan.joinReady( \"P136\", 5);",
-                "desc": "SCRIPT"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Yoritomo Rui joins the party.",
-                "uiclose": 2
               },
               {
                 "cmd": "cmd_compute",
@@ -466223,66 +465869,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P131\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P131",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P131\", 20);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P131",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P131\", 20);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Shiba Ashimita joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -484355,66 +483975,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P131\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P131",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P131\", 3);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P131",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P131\", 3);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Shiba Ashimita joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_compute",
@@ -489057,66 +488651,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P120\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P120",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P120\", 32);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hida Sachiko joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P120",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P120\", 32);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hida Sachiko joins the party.",
-                            "uiclose": 2
                           }
                         ]
                       ],
@@ -489141,66 +488709,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P123\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P123",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P123\", 32);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hiruma Goro joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P123",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P123\", 32);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hiruma Goro joins the party.",
-                            "uiclose": 2
                           }
                         ]
                       ],
@@ -528502,66 +528044,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P120\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P120",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P120\", 18);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hida Sachiko joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P120",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P120\", 18);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hida Sachiko joins the party.",
-                            "uiclose": 2
                           }
                         ],
                         [
@@ -528691,66 +528207,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P120\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P120",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P120\", 18);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hida Sachiko joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P120",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P120\", 18);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hida Sachiko joins the party.",
-                            "uiclose": 2
                           }
                         ],
                         [
@@ -531582,66 +531072,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P120\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P120",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P120\", 18);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hida Sachiko joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P120",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P120\", 18);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hida Sachiko joins the party.",
-                            "uiclose": 2
                           }
                         ],
                         [
@@ -531771,66 +531235,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P120\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P120",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P120\", 18);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hida Sachiko joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P120",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P120\", 18);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hida Sachiko joins the party.",
-                            "uiclose": 2
                           }
                         ],
                         [
@@ -580662,66 +580100,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P123\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P123",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P123\", 18);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P123\", 18);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hiruma Goro joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -632667,66 +632079,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P140\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P140",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P140\", 1);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shinjo Ryuko joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P140",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P140\", 1);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Shinjo Ryuko joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -633315,66 +632701,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P138\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P138",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P138\", 6);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Rin joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P138",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P138\", 6);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Akodo Rin joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -652363,66 +651723,40 @@
                         [
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P129\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P129",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P129\", 22);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Akodo Kafu joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P129",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P129\", 22);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Akodo Kafu joins the party.",
-                            "uiclose": 2
                           }
                         ]
                       ],
@@ -696071,66 +695405,40 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
+                            "desc": "SCRIPT",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P126\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
                             "reqs": [
                               {
                                 "lvar": "W",
                                 "op": "==",
                                 "rvar": true
                               }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P126",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.joinReady( \"P126\", 22);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Hiruma Kage joins the party.",
+                                  "uiclose": 2
+                                }
+                              ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P126",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.joinReady( \"P126\", 22);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hiruma Kage joins the party.",
-                            "uiclose": 2
                           }
                         ],
                         [
@@ -719841,66 +719149,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P133\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P133",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P133\", 41);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Doji Hayato joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P133",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P133\", 41);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Doji Hayato joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_compute",
@@ -760673,7 +759955,7 @@
                           {
                             "cmd": "cmd_script",
                             "desc": "SCRIPT",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;"
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P123\"]) < 0;"
                           },
                           {
                             "cmd": "cmd_if",
@@ -760688,50 +759970,24 @@
                               [
                                 {
                                   "cmd": "cmd_memberop",
-                                  "playerid": "P132",
+                                  "playerid": "P123",
                                   "op": 0,
-                                  "slot": null
+                                  "slot": -1
                                 },
                                 {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "uiclose": 2,
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular."
+                                  "cmd": "cmd_script",
+                                  "desc": "SCRIPT",
+                                  "code": "::Rokugan.joinReady( \"P123\", 20);"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
+                                  "text": "Hiruma Goro joins the party.",
                                   "name": "",
-                                  "uiclose": 2,
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)"
+                                  "uiclose": 2
                                 }
                               ]
                             ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "playerid": "P123",
-                            "op": 0,
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "desc": "SCRIPT",
-                            "code": "::Rokugan.joinReady( \"P123\", 20);"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "text": "Hiruma Goro joins the party.",
-                            "name": "",
-                            "uiclose": 2
                           }
                         ]
                       ]
@@ -836451,66 +835707,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P138\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P138",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P138\", 30);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Rin joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P138",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P138\", 30);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Akodo Rin joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -984032,66 +983262,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P131\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P131",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P131\", 30);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P131",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P131\", 30);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Shiba Ashimita joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_compute",
@@ -1086963,66 +1086167,40 @@
                   [
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P130\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P130",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P130\", 44);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Hiruto joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P130",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P130\", 44);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Akodo Hiruto joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_memberop",
@@ -1174168,66 +1173346,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P137\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P137",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P137\", 22);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Isawa Kasiko joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P137",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P137\", 22);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Isawa Kasiko joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1348268,66 +1347420,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P141\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P141",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P141\", 30);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Matsu Hanae joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P141",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P141\", 30);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Matsu Hanae joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1374824,66 +1373950,40 @@
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
+                      "desc": "SCRIPT",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P124\"]) < 0;"
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "W",
                           "op": "==",
                           "rvar": true
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P124",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.joinReady( \"P124\", 18);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Isawa Michio joins the party.",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P124",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P124\", 18);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Isawa Michio joins the party.",
-                      "uiclose": 2
                     },
                     {
                       "cmd": "cmd_compute",
@@ -1530784,7 +1529884,7 @@
                                 {
                                   "cmd": "cmd_script",
                                   "desc": "SCRIPT",
-                                  "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;"
+                                  "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P139\"]) < 0;"
                                 },
                                 {
                                   "cmd": "cmd_if",
@@ -1530799,50 +1529899,24 @@
                                     [
                                       {
                                         "cmd": "cmd_memberop",
-                                        "playerid": "P132",
+                                        "playerid": "P139",
                                         "op": 0,
-                                        "slot": null
+                                        "slot": -1
                                       },
                                       {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G608",
-                                        "op": "=",
-                                        "rvar": false
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Togashi Yosai",
-                                        "uiclose": 2,
-                                        "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular."
+                                        "cmd": "cmd_script",
+                                        "desc": "SCRIPT",
+                                        "code": "::Rokugan.joinReady( \"P139\", 40);"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
+                                        "text": "Tamori Haku joins the party.",
                                         "name": "",
-                                        "uiclose": 2,
-                                        "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)"
+                                        "uiclose": 2
                                       }
                                     ]
                                   ]
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "playerid": "P139",
-                                  "op": 0,
-                                  "slot": -1
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "desc": "SCRIPT",
-                                  "code": "::Rokugan.joinReady( \"P139\", 40);"
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "text": "Tamori Haku joins the party.",
-                                  "name": "",
-                                  "uiclose": 2
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
