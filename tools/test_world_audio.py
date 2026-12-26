@@ -394,6 +394,35 @@ class WorldAudioTest(unittest.TestCase):
             entry = self.sounds[key]
             self.assertEqual((entry["muteg"], entry["src3d"]), (0, "NORMAL"))
 
+    def test_encounter_and_retreat(self):
+        for sid, name, fmt, frames, gain, tags, position in (
+            ("SE015", "ui_encounter.ogg", "ogg", 76023, 1.1, 16, "3D_OFF"),
+            ("SE110", "act_runaway.wav", "16bit", 57454, 0.9, 4, "NORMAL"),
+        ):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], "/resource/snd/rt_" + name)
+            self.assertEqual(cue["info"], dict(ch=2, format=fmt, freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["src3d"]), (gain, tags, position))
+            self.assertEqual((cue["memcache"], cue["muteg"]), (0, 0))
+        macros = json.loads((PROJECT / "data/macro.json").read_bytes())
+        start = macros["X003"]["cmdblock"]
+        self.assertEqual((start[0]["cmd"], start[0]["sndid"], start[0]["who"]), ("cmd_snd", "SE015", 0))
+        self.assertEqual((start[2]["time"], start[3]["cmd"]), (100, "cmd_battle1"))
+        leave = macros["X004"]["cmdblock"]
+        self.assertEqual((leave[-2]["cmd"], leave[-2]["sndid"], leave[-2]["_var"]["who"]),
+                         ("cmd_snd", "SE110", "ATKCHR"))
+        self.assertEqual((leave[-1]["cmd"], leave[-1]["result"]), ("cmd_battleend", 0))
+
+    def test_sumai_muted_crowd(self):
+        ring = (PLUGIN / "RokuganSumai.sk").read_text(encoding="utf-8")
+        shout = ring.split("function shout(", 1)[1].split("function soundStep(", 1)[0]
+        step = ring.split("function soundStep(", 1)[1].split("function quiet(", 1)[0]
+        for block, timer in ((shout, "shoutT = 1500.0"), (step, "bedT -= dt")):
+            self.assertLess(block.index(timer), block.index("::soundmanager.sevol <= 0.0"))
+            self.assertLess(block.index("::soundmanager.sevol <= 0.0"), block.index("::playSound("))
+        self.assertLess(step.index("::soundmanager.sevol <= 0.0"), step.index("bedT = 15500.0"))
+        self.assertIn("gain *= 0.6", shout)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)

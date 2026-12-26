@@ -2661,11 +2661,9 @@ S01 = ch2("S01") + got("I120", "the Blue Flare") + [setf("G217")] + join("P123",
 S04_HEAD = ch2("S04", stop_at="> CHOICE")
 ACC_MUTSUYE = ("Isawa Mutsuye.", [setf("G211", 1)] + ch2("S04", start_at="      SHIBA NOBORU",
                                                         stop_at="      [BATTLE") +
-               [narrate("A duel. Natsuko steps out alone."), leave("P123"), leave("P124"), leave("P120"),
-                dict(battle("M001", 15), losefunc=1),
-                {"cmd": "cmd_memberop", "playerid": "P123", "op": 0, "slot": -1},
-                {"cmd": "cmd_memberop", "playerid": "P124", "op": 0, "slot": -1},
-                if_([flag("G208")], [{"cmd": "cmd_memberop", "playerid": "P120", "op": 0, "slot": -1}]),
+               # Keep the actual formation. Rebuilding it by name displaced Sachiko when Yosai was present.
+               [narrate("A duel. Natsuko steps out alone."), script('::Rokugan.soloBegin( "P100");'),
+                dict(battle("M001", 15), losefunc=1), script('::Rokugan.soloEnd();'),
                 narrate("Win or lose, Isawa Mutsuye is confined to her rooms.")])
 ACC_SHIGERU = ("Yogo Shigeru.", [setf("G211", 2)] + ch2("S04", start_at="      (Shigeru is dragged",
                                                        stop_at="  - [IF wall_mud_clue"))
@@ -3586,11 +3584,20 @@ DOOR_EV = {}          # (outer map, room) -> event id, filled when the outer map
 
 
 def office():
+    # The cart may still be on the road when Natsuko returns to the Wall.
+    # Only the arrival at the market confirms G012. G054 ends the leave order.
+    orders = [
+        (None, [sayd("Hida Tomoe", "Still in one piece? Good. See that you stay that way.", "happy")]),
+        (ESCORT + [flag("G054", False)],
+         [sayd("Hida Tomoe", "Leave means leave, Hiruma. The cart won't wait.", "determined")]),
+        ([flag("G011"), flag("G012"), flag("G054", False)],
+         [sayd("Hida Tomoe", "The cart made it, Hiruma. Now take that leave.", "worried")]),
+    ]
     return interior("M110", "Garrison - Tomoe's office", 16, 8, [          # (user: the desk swallowed the player
         ("counter", 8, 5), ("shelf", 2, 9), ("shelf", 14, 9), ("candle", 5, 7), ("candle", 12, 7),   # and Tomoe:
         ("lowchest", 2, 4), ("box", 14, 4), ("tatami", 7, 1)],               # bigger room, desk back, Tomoe behind it)
         ("M101", DOOR_EV[("M101", "office")]),
-        npcs=[(9, 7, EP["tomoe"], "npc", "Leave means leave, Hiruma. The cart won't wait.")],
+        npcs=[(9, 7, EP["tomoe"], "talk", orders)],
         scenes=[((8, 2), "G011", S02, "G010")])
 
 
@@ -20215,10 +20222,14 @@ RSET.update({"M456": "rt_otosan_festival_night"})
 # (those replay Natsuko's chapter in a save that never walked it): a road-marker at the Shrine of Osano-Wo (after the
 # clear, G1207) -> M457 the Kaiu Wall's Shinomen gate (the T5 smith, a waystone) -> M458-M460 the deep road, Lv 61-68
 # -> Hiruma Castle (P2, not built). Taint tiles as in Crab Ch3; the battle backdrop is the Shadowlands' (M817).
-PG_ROAD = [narrate("A Crab rider at the shrine gate, mud to the knees: the Kaiu Wall has opened its Shinomen gate. "
-                   "The Hida are sending scouts into the deep Shadowlands, past anywhere on the maps."),
-           narrate("(The post-game: the deep Shadowlands, Lv 61+. Recommended level 61.)"),
-           choices(("Ride south to the Wall. (Three days)", DARK + [go("M457", 6, 15)]), ("Not now.", []))]
+def shrine_rider(*, postgame):
+    # The regional journey can open this ride before the ending.
+    notice = ("(The post-game: the deep Shadowlands, Lv 61+. Recommended level 61.)" if postgame else
+              "(The deep Shadowlands. Recommended level 61.)")
+    return [narrate("A Crab rider at the shrine gate, mud to the knees: the Kaiu Wall has opened its Shinomen gate. "
+                    "The Hida are sending scouts into the deep Shadowlands, past anywhere on the maps."),
+            narrate(notice),
+            choices(("Ride south to the Wall. (Three days)", DARK + [go("M457", 6, 15)]), ("Not now.", []))]
 
 
 def wall_shinomen_gate():
@@ -20771,7 +20782,7 @@ def deep_road_3():
 def shrine_pg_marker(builder):
     def b(*a, **k):
         m, ev = builder(*a, **k)
-        ev.talk(75, 13, SC["townguard"], [(None, PG_ROAD)], reqs=[flag("G1207")])
+        ev.talk(75, 13, SC["townguard"], [(None, shrine_rider(postgame=True))], reqs=[flag("G1207")])
         return m, ev
     return b
 
@@ -28640,7 +28651,7 @@ def make(i):
                 ([flag("G1803")], [say("Hiro", "The water is clean. So am I.")]),
             ], reqs=[flag("G1801"), flag("G1802")])
         elif i == "M445":
-            ev.talk(101, 17, SC["townguard"], [(None, PG_ROAD)],
+            ev.talk(101, 17, SC["townguard"], [(None, shrine_rider(postgame=False))],
                     reqs=[flag("G1801"), flag("G1207", False)])
             ev.talk(107, 17, SC["sailor"], [(None, OROCHI_SHIP)],
                     reqs=[flag("G1801"), flag("G1207", False)])
