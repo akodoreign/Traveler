@@ -89,17 +89,26 @@ foreach(id in ["EP334","EP389"]){
     field.pair.lock(field,0.);
     ::Rokugan.sumaiAct(a,"sumai_lock");
     ::Rokugan.sumaiAct(b,"sumai_rush",.94);
+    if(id=="EP389"){
+        // The preceding crouch may still have weight on a slow frame.
+        // Its arm swing must yield immediately to a planted grip.
+        samplePose(a); samplePose(b);
+        local handY=a.widthRigid.middleF1.mat.getTranslation(Vector3D()).y*a.nativeBody.scale.y;
+        local shoulderY=b.widthRigid.upperN.mat.getTranslation(Vector3D()).y;
+        check(Math.abs(handY-(shoulderY+.97)*b.nativeBody.scale.y)<.006,"crouch yields to grip");
+    }
     sleep(320);
     local gap=1., bend=1., drift=0.;
     for(local j=0;j<17;j++){
         local ms=410.+j*20.;
-        field.pair.clockClip(a,"sumai_lock",ms*30./65000.);
-        field.pair.clockClip(b,"sumai_rush",ms*28.2/47000.);
-        // Hidden bots can skip an entire render frame after a scene swap.
-        // Advance both model poses explicitly before inspecting their bones.
+        // Step both clips, then sample the exact requested rush phase.
+        // Sleeping after clockClip can skip ahead on a busy render frame.
         field.stageStep(20.);
         a.updateMotion(20.); b.updateMotion(20.);
         sleep(20);
+        field.pair.clockClip(a,"sumai_lock",ms*30./65000.);
+        field.pair.clockClip(b,"sumai_rush",ms*28.2/47000.);
+        samplePose(a); samplePose(b);
         if(j<2)continue;
         local hand=a.widthRigid, enemy=b.widthRigid;
         local point=function(key){
@@ -152,13 +161,28 @@ local poseAt=function(me,foe,t){
     samplePose(g.foe); samplePose(g.me);
 };
 sleep(220);
-local bend=1.;
+// Check both directions in the receiving wrestler's frame. The near
+// shoulder moves with the low arm. The middle knuckle stays on its
+// front rim and the fingertips must wrap past the outside edge.
+local shoulderGrip=function(receiver,hand){
+    local shoulder=receiver.widthRigid.upperN.mat.getTranslation(Vector3D());
+    local rs=receiver.nativeBody.scale, hs=hand.nativeBody.scale;
+    local knuckle=hand.widthRigid.middleF1.mat.getTranslation(Vector3D());
+    local tip=hand.widthRigid.middleF3.mat.getTranslation(Vector3D());
+    local depth=hand.ringContact.spacing-knuckle.x*hs.x-shoulder.x*rs.x;
+    local lateral=knuckle.z*hs.z+shoulder.z*rs.z;
+    return depth>.035 && depth<.047 && Math.abs(lateral)<.022 &&
+        Math.abs(knuckle.y*hs.y-shoulder.y*rs.y)<.012 && tip.z*hs.z+shoulder.z*rs.z>.002;
+};
+local bend=1., held=true;
 for(local j=0;j<13;j++){
     poseAt("sumai_give","sumai_drive",.36+j*.035);
+    held=held && shoulderGrip(g.me,g.foe) && shoulderGrip(g.foe,g.me);
     local fore=armPoint("foreF"), wrist=armPoint("handF");
     bend=Math.min(bend,Vector3D(wrist).sub(fore).normalize().dot(armPoint("middleF1").sub(wrist).normalize()));
 }
 printf("[CONTACT] missed shove wrist cosine %f\n",bend);
+check(held,"both high hands wrap the moving shoulders");
 check(bend>.45 && g.me.ringContact.grip==1.,"fold at the elbow during the missed shove");
 g.busy=0.; g.newTell(); g.tell.k="down"; g.tell.feint=false;
 g.answer(true);
