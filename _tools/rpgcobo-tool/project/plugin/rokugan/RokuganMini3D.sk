@@ -578,7 +578,7 @@ class RTRace3D extends ::RTStage3D
 			if( air > 0.0 && up > 60.0 && air > 130.0){
 				cleared++; gates[nextH].setColor( perfectAt ? 0x9cff7aff : 0x9adcffff);
 				if( perfectAt) courseFX.mark( "clear", me-0.42, 0.94, 0.8, 2.28, 490);
-				if( perfectAt){ mv = Math.min( 16.0, mv + 2.6); perfect++; say( "Beautiful!", 700.0); burst( "mini_bit_gold", me, 1.6, 0.8, 8, 3.0, 3.6); sfx( "SE207"); }
+				if( perfectAt){ mv = Math.min( 16.0, mv + 2.6); perfect++; say( "Beautiful!", 700.0); burst( "mini_bit_gold", me, 1.6, 0.8, 8, 3.0, 3.6); sfx( "SE332"); }
 			}else{
 				gates[nextH].setColor( 0xff856aff);
 				mv *= 0.5; stumble = 320.0; last = null;

@@ -202,7 +202,7 @@ class WorldAudioTest(unittest.TestCase):
     def test_muted_menu_scope(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         shots = script.split("local menuShots = {")[1].split("};")[0]
-        one_shots = {"ui_move", *(f"SE{i:03d}" for i in (*range(6), 9, 11, 12, 13, 14, 17, 18, 20))}
+        one_shots = {"ui_move", *(f"SE{i:03d}" for i in (*range(6), 9, 11, 12, 13, 14, 17, 18, 20, 332))}
         self.assertEqual(set(re.findall(r"(\w+)\s*=", shots)), one_shots)
         for key in one_shots - {"ui_move"}:
             self.assertEqual(self.sounds[key]["tags"], 1)
@@ -354,6 +354,19 @@ class WorldAudioTest(unittest.TestCase):
         award = event.split("function expOp(", 1)[1].split("function itemOp(", 1)[0]
         self.assertLess(award.index('"SE017"'), award.index("sleep( 500)"))
         self.assertLess(award.index("sleep( 500)"), award.index('"SE014"'))
+
+    def test_bonus_sound(self):
+        self.assertEqual(self.sounds["SE332"]["wav"], "/resource/snd/rt_bonus.wav")
+        for name, condition in (("RokuganCooking.sk", "combo % 10 == 0"), ("RokuganMini3D.sk", "perfectAt")):
+            script = (PLUGIN / name).read_text(encoding="utf-8")
+            self.assertNotIn('"SE207"', script)
+            uses = [line for line in script.splitlines() if '"SE332"' in line]
+            self.assertEqual(len(uses), 1)
+            self.assertIn(condition, uses[0])
+        skills = json.loads((PROJECT / "data/skill.json").read_bytes())
+        for key in ("S012", "S014"):
+            hit = skills[key]["hitact"]
+            self.assertEqual((hit["hitsnd"], hit["hitdelay"]), ("SE207", 100))
 
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):

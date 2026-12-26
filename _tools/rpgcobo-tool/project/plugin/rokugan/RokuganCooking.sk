@@ -310,7 +310,7 @@ class RTCooking extends ::RTTable3D
 			combo++; best = Math.max( best, combo); if( q == 2) perfects++;
 			pop( x, y, z, q == 2 ? "Perfect!" : "Good", q == 2 ? GOLD : 0xc8f0ffff, q == 2 ? 32 : 26);
 			if( q == 2 || combo % 5 == 0) burst( "mini_bit_gold", x, y, z, combo % 10 == 0 ? 10 : 3, 0.9, 1.7);
-			if( combo % 10 == 0){ pop( 0.0, 1.25, 0.6, "Combo x" .. combo, 0xffa8e0ff, 36); sfx( "SE207"); if( kind == "pound") speak( RABBIT.good); else says( "good"); act( inn_, combo % 20 == 0 ? "laugh" : "nod"); }
+			if( combo % 10 == 0){ pop( 0.0, 1.25, 0.6, "Combo x" .. combo, 0xffa8e0ff, 36); sfx( "SE332"); if( kind == "pound") speak( RABBIT.good); else says( "good"); act( inn_, combo % 20 == 0 ? "laugh" : "nod"); }
 		}else{
 			combo = 0; slips++; cam.shake = 220.0;
 			sfx( "SE004"); slipGag();
