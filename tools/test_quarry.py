@@ -290,6 +290,39 @@ class QuarryTests(unittest.TestCase):
             self.assertEqual(sum(c==quarry.setv("G021") for c in commands),1)
             self.assertTrue(any(c.get("lvar")=="G1227" and c.get("rvar")==goal for c in commands))
 
+    def test_sergeant_voice_at_the_ridge(self):
+        from pack_voices import key
+        folder=PROJECT/"resource/voice_en"
+        routes=json.loads((folder/"events.json").read_bytes())["M104"]
+        lines=json.loads((folder/"index.json").read_bytes())["lines"]
+        emotions=json.loads((ROOT/"tools/bust_emotions.json").read_bytes())
+        title,actor="Guard Sergeant","quarry_sergeant"
+        seen=set()
+        for event,pg,count in ((14,1,2),(8,0,1),(96,0,1)):
+            node=self.camp[f"#{event}#"]
+            self.assertEqual(routes[str(event)][str(pg)][title],actor)
+            if event==8:
+                self.assertEqual(node["mdlid"],"EP346")
+                self.assertEqual(node["pos"],self.camp["#96#"]["pos"])
+                words=[node["msg"]]
+            else:
+                messages=[c for c in all_commands(node["page"][pg])
+                          if c["cmd"]=="cmd_showmsg" and c.get("name")==title]
+                words=[c["text"] for c in messages]
+                for c in messages:
+                    self.assertEqual(c["emo"],emotions[title+"\t"+c["text"]])
+            self.assertEqual(len(words),count)
+            for text in words:
+                n,offset,size=lines[key(title,text,npc_id=actor)]
+                self.assertNotIn((n,offset),seen)
+                seen.add((n,offset))
+                with (folder/f"voice{n:02}.pak").open("rb") as f:
+                    f.seek(offset)
+                    clip=f.read(size)
+                self.assertTrue(clip.startswith(b"OggS") and len(clip)==size)
+        # The same model also leads the raid. That branch has no spoken report.
+        self.assertNotIn(title,routes.get("97",{}).get("0",{}))
+
     def test_rig_and_floor(self):
         import numpy as np
         from motfile import load
