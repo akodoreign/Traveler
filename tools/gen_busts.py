@@ -209,6 +209,10 @@ if os.path.exists(_PICKS):
                          variants=[], npc=True)
 for _k, _s in NPC_PICK.items():
     CHARS[_k]["seed"] = _s
+# Painted directly into resource/bust. Ignore any older young-man candidate
+# still present in a local NPC picks file. The packaged PNG and anchor are final.
+CHARS["npc_charcoal_burner"] = dict(names=["Charcoal-burner"], variants=[], npc=True,
+                                   packaged=True, seed=None, prompt="", face=None, flip=False)
 if "npc_matsu_hanae" in CHARS:
     CHARS["npc_matsu_hanae"]["cut_bg_islands"] = True   # white background kept between rope and staff (enclosed)
 if "npc_isawa_mieko" in CHARS:
@@ -908,6 +912,9 @@ def main():
                 stage_export(k)
         return
     key = args[1]
+    if CHARS.get(key, {}).get("packaged") and st in ("npc", "export", "all"):
+        write_data()
+        return
     opt = dict(zip(args[2::2], args[3::2]))
     if st == "base":
         seeds = [int(s) for s in opt.get("--seeds", "").split(",") if s] or \
