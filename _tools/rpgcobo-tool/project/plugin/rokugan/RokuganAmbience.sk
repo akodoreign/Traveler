@@ -49,6 +49,12 @@ local gardenPonds = {
 	M211 = 1, M281 = 1, M548 = 1, M549 = 1, M550 = 1, M555 = 1,
 	M570 = 1, M571 = 1, M572 = 1, M577 = 1, M588 = 1
 };
+// Papers and shutters under the open eaves. The sealed library and
+// the archives upstairs have their own interior scores.
+local archiveCourts = {
+	M540 = 1, M551 = 1, M562 = 1, M573 = 1,
+	M584 = 1, M595 = 1, M606 = 1, M617 = 1
+};
 // Four planting beds beside the path. Keep Kitsuki and Iuchi
 // on their continuous road recordings through the north gardens.
 local kitchenGardens = {
@@ -88,6 +94,7 @@ local stableYards = {
 	if( song == "MU142") return "SE320";
 	if( mid in this.DN_SNOW) return "SE317";
 	if( mid in gardenPonds) return night ? "SE331" : "SE330";
+	if( mid in archiveCourts) return night ? "SE356" : "SE355";
 	if( mid in kitchenGardens) return night ? "SE347" : "SE346";
 	if( mid in guardYards) return night ? "SE345" : "SE344";
 	if( mid in watchTerraces) return night ? "SE334" : "SE333";

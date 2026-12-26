@@ -143,6 +143,30 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(self.maps[mid]["bgmid"], "MU106")
             self.assertFalse(any(cmd in str(self.maps[mid]["event"]) for cmd in ("SE346", "SE347")))
 
+    def test_archive_courts(self):
+        for sid, key, frames, gain in (("SE355", "open_folio", 2072700, .40),
+                                       ("SE356", "last_folio", 2028600, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual(sound["src3d"], "3D_OFF")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local archiveCourts = {", 1)[1].split("};", 1)[0]
+        courts = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(courts, {"M540", "M551", "M562", "M573", "M584", "M595", "M606", "M617"})
+        self.assertIn('if( mid in archiveCourts) return night ? "SE356" : "SE355";', env)
+        self.assertLess(env.index('if( mini &&'), env.index('if( mid in archiveCourts)'))
+        self.assertLess(env.index('if( kind != "live")'), env.index('if( mid in archiveCourts)'))
+        for mid in courts:
+            scene = self.maps[mid]
+            self.assertTrue(scene["name"].endswith(" - Archive court"))
+            self.assertEqual(scene["bgmid"], "MU106")
+            self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE355", "SE356")))
+        self.assertEqual(self.maps["M296"]["bgmid"], "MU107")
+        for mid in ("M503", "M508", "M513", "M518", "M523", "M528", "M533", "M626"):
+            self.assertEqual(self.maps[mid]["bgmid"], "MU143")
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
