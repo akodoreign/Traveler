@@ -6,7 +6,7 @@ local wardrobeModule = dirname( callee().getSourceName()) .. "/RokuganKabukiWard
 if( ::getResource( wardrobeModule)) runsk( wardrobeModule);
 local sets = [null, "kabuki_act_komatsu", "kabuki_act_mirror", "kabuki_act_blade", "kabuki_act_title"];
 local roles = { trav_rensei = "guard", side_actor_a = "steward", side_actor_b = "bride", side_actor_c = "komatsu" };
-local state = { stage = null, origin = null, dir = 0.0, principal = null, cast = null, leadShapeY = null, leadVisualBase = null,
+local state = { stage = null, followers = null, origin = null, dir = 0.0, principal = null, cast = null, leadShapeY = null, leadVisualBase = null,
 	scenery = null, setNumber = 0, panels = null, change = null, entrance = null, act = 0, deadline = 0.0,
 	frame = 0.0, song = 0.0, clock = null, feel = null, leadFrame = 0.0 };
 local SCREEN_TIME = 680.0, COVER_TIME = 150.0;
@@ -335,6 +335,8 @@ local switchScore = function( act){
 };
 
 local clearStage = function(){
+	::Rokugan.resumeStageFollowers( state.followers);
+	state.followers = null;
 	::Rokugan.kabukiScoreRelease();
 	if( state.principal && state.principal.alive && state.leadVisualBase){
 		state.principal.nativeBody.pos( state.leadVisualBase);
@@ -368,6 +370,7 @@ local stage = ::Rokugan.kabukiStage.bindenv( ::Rokugan);
 	printf( "[RT] kabuki deck anchor %.3f, incoming shape Y %.3f\n", floor, colliderY);
 	state.dir = dir;
 	state.principal = principal;
+	state.followers = ::Rokugan.pauseStageFollowers( state.stage);
 	return true;
 };
 
