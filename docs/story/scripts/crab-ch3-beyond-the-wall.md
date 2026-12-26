@@ -15,9 +15,9 @@ no Kijo → the fake patrol → boss.
 **Beat:** Hida Sachiko meets Natsuko at the Wall with the news: Isawa Mutsuye, Tainted and disgraced, took her own
 life at the women's shrine. **Hiruma Kage**, grief-mad, walked out through the Wall at dawn, alone, into the
 Shadowlands. Takakana can't spare troops.
-KAIU TAKAKANA: He's a daimyo, Hiruma. If he dies out there, the Hiruma line dies with him.
+KAIU TAKAKANA: If he dies out there, that's the end of his line.
 NATSUKO: Then I'll bring him back.
-KAIU TAKAKANA: *(beat)* I didn't hear you volunteer. Because I didn't order it. Because nobody would be fool enough.
+KAIU TAKAKANA: *(beat)* I didn't hear you volunteer. And I never gave you that order. Understood?
 *(hands her jade)* Go.
 
 ## Scene 2 — "The Trap Tunnels"

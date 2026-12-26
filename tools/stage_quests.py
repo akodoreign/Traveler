@@ -16,6 +16,7 @@ import temple_hospital
 import fever_watch
 import last_hunt
 import wall_return
+import bent_sword
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -26,6 +27,7 @@ STEPS += willow_teahouse.OBJECTIVES
 STEPS += fever_watch.OBJECTIVES
 STEPS += last_hunt.OBJECTIVES
 STEPS += wall_return.OBJECTIVES
+STEPS += bent_sword.OBJECTIVES
 
 
 def put(path, body):
@@ -61,6 +63,7 @@ def apply(maps, gvars):
     fever_watch.apply(maps, gvars)
     last_hunt.apply(maps, gvars)
     wall_return.apply(maps, gvars)
+    bent_sword.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -106,6 +109,7 @@ def register(maps, root):
     kanemori_proposal.write_hat(project)
     last_hunt.write_room(project)
     wall_return.write_props(project)
+    bent_sword.write_blades(project)
 
 
 def install(project=PROJECT):
@@ -122,6 +126,7 @@ def install(project=PROJECT):
     kanemori_proposal.write_hat(project)
     last_hunt.write_room(project)
     wall_return.write_props(project)
+    bent_sword.write_blades(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

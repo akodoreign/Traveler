@@ -108,6 +108,9 @@ if( arg( "-rtclockspeed") != null) ::Rokugan.clock.speed = arg( "-rtclockspeed")
     // Let the clock light the Dreaming Carp's lanterns without changing
     // the inn music to the outdoor track.
     if( mid == "M354" || mid == "M479" || mid == "M496" || mid == "M497") return "inn";
+    // The first alarm is at 23:00. A later trip up the same stairs to
+    // face the troll must not cost another day on every return.
+    if( mid=="M100" && ::rpgvar && ::rpgvar["G255"]) return "live";
 	if( mid in this.DN_FIXED) return "fixed";
 	if( mid in this.DN_AT) return "at";
 	if( mid in this.DN_ARENAS) return "arena";

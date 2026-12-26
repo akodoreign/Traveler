@@ -231239,6 +231239,1385 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#210#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP381",
+        "name": "*custom-210",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Stand with Goro.",
+                "text1": "Fall back.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P132",
+                            "slot": null
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G608",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1910",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 240
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(213, \"rei\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 460
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Togashi Yosai",
+                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(213, 15.0, 5.4, 1.0);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1060
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1910",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_memberop",
+                      "op": 0,
+                      "playerid": "P123",
+                      "slot": -1
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.joinReady( \"P123\", 32);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Hiruma Goro joins the party.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(210, \"fight\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Goro, now!",
+                      "uiclose": 2
+                    },
+                    {
+                      "bgmid": null,
+                      "cmd": "cmd_battle1",
+                      "gid": 25,
+                      "keeprset": false,
+                      "losefunc": 1,
+                      "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_memberop",
+                      "op": 0,
+                      "playerid": "P123",
+                      "slot": null
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.swordBeat(\"finish\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(210, 20.8, 8.7, 0.58);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 620
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(210, \"atk_slash\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 305
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.swordBeat(\"fall\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1680
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Goro finishes the troll with the bent sword. It goes over the parapet and doesn't get up.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(210, 19.0, 7.0, 0.84);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 900
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(210, \"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1909",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"sit\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.swordBeat(\"help\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 620
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 340
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1911",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M101",
+                              "pos": [
+                                41.5,
+                                null,
+                                14.5,
+                                0.0
+                              ]
+                            },
+                            "wipe": 1,
+                            "remap": true
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(211, \"damage\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "surprised",
+                "name": "Hiruma Kenzo",
+                "text": "My sword broke. How is yours still in one piece?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(210, \"laugh\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "happy",
+                "name": "Hiruma Goro",
+                "text": "It's bent. Bent things know how to take a hit.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 630
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"pride\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "surprised",
+                "name": "Hiruma Goro",
+                "text": "Did you feel that? Just like before. I think my ancestor's proud of me.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"nod\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "I felt the Wall stop shaking. I'm proud of you too.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(210, \"rei\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 620
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "determined",
+                "name": "Hiruma Goro",
+                "text": "Courage isn't having the best sword. It's using the one you've got.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G292",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Hiruma Goro's Troll-Breaker is now swung with the bent katana: 3 uses, and it ignores armour.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Stand with Goro.",
+                "text1": "Fall back.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P132",
+                            "slot": null
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G608",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1910",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 240
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(213, \"rei\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 460
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Togashi Yosai",
+                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(213, 15.0, 5.4, 1.0);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1060
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1910",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_memberop",
+                      "op": 0,
+                      "playerid": "P123",
+                      "slot": -1
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.joinReady( \"P123\", 32);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Hiruma Goro joins the party.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(210, \"fight\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Goro, now!",
+                      "uiclose": 2
+                    },
+                    {
+                      "bgmid": null,
+                      "cmd": "cmd_battle1",
+                      "gid": 25,
+                      "keeprset": false,
+                      "losefunc": 1,
+                      "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_memberop",
+                      "op": 0,
+                      "playerid": "P123",
+                      "slot": null
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.swordBeat(\"finish\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(210, 20.8, 8.7, 0.58);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 620
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(210, \"atk_slash\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 305
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.swordBeat(\"fall\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1680
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Goro finishes the troll with the bent sword. It goes over the parapet and doesn't get up.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(210, 19.0, 7.0, 0.84);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 900
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(210, \"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1909",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"sit\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.swordBeat(\"help\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 620
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 340
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1911",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M101",
+                              "pos": [
+                                41.5,
+                                null,
+                                14.5,
+                                0.0
+                              ]
+                            },
+                            "wipe": 1,
+                            "remap": true
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(211, \"damage\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "surprised",
+                "name": "Hiruma Kenzo",
+                "text": "My sword broke. How is yours still in one piece?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(210, \"laugh\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "happy",
+                "name": "Hiruma Goro",
+                "text": "It's bent. Bent things know how to take a hit.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 630
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"pride\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "surprised",
+                "name": "Hiruma Goro",
+                "text": "Did you feel that? Just like before. I think my ancestor's proud of me.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"nod\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "I felt the Wall stop shaking. I'm proud of you too.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(210, \"rei\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 620
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "determined",
+                "name": "Hiruma Goro",
+                "text": "Courage isn't having the best sword. It's using the one you've got.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G292",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Hiruma Goro's Troll-Breaker is now swung with the bent katana: 3 uses, and it ignores armour.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          38,
+          17,
+          14,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1616",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#211#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP347",
+        "name": "*custom-211",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"charge\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(211, 21.8, 8.5, 0.48);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 525
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(211, \"atk_overhead\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 355
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"break\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 620
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The tower top. Kenzo meets the troll head-on, and Father's perfect sword rings off its skull and shatters.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hiruma Kenzo",
+                "text": "Father's sword...!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(211, 22.0, 7.0, 0.7);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 745
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(211, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1908",
+                "op": "=",
+                "rvar": false
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"charge\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(211, 21.8, 8.5, 0.48);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 525
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(211, \"atk_overhead\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 355
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"break\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 620
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The tower top. Kenzo meets the troll head-on, and Father's perfect sword rings off its skull and shatters.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hiruma Kenzo",
+                "text": "Father's sword...!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(211, 22.0, 7.0, 0.7);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 745
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(211, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1908",
+                "op": "=",
+                "rvar": false
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1908",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          44,
+          17,
+          14,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1616",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#212#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP121",
+        "name": "*custom-212",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          43,
+          17,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1616",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#213#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP309",
+        "name": "*custom-213",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1910",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          35,
+          17,
+          13,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {
@@ -336453,6 +337832,25 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"horn\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(202, \"t_call\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1450
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"dust\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -336472,196 +337870,63 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.swordBeat(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(16, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 370
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(202, 38.0, 15.68, 2.12);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 290
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(16, 38.0, 15.65, 2.38);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2450
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1908",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
                       "cmd": "cmd_compute",
                       "lvar": "G1616",
                       "op": "=",
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "W",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P123\", 32);",
-                      "desc": "SCRIPT"
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Hiruma Goro joins the party.",
+                      "text": "Follow Goro up the east stair at the Kaiu Wall. Catch up with Kenzo on the tower.",
                       "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The tower top. Kenzo meets the troll head-on, and Father's perfect sword rings off its skull and shatters.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hiruma Kenzo",
-                      "text": "Father's sword...!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Goro, now!",
-                      "uiclose": 2
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 25,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Goro finishes the troll with the bent sword. It goes over the parapet and doesn't get up.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "surprised",
-                            "name": "Hiruma Kenzo",
-                            "text": "My sword broke. How is yours still in one piece?",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "happy",
-                            "name": "Hiruma Goro",
-                            "text": "It's bent. Bent things know how to take a hit.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "surprised",
-                            "name": "Hiruma Goro",
-                            "text": "Did you feel that? Just like before. I think my ancestor's proud of me.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "I felt the Wall stop shaking. I'm proud of you too.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "determined",
-                            "name": "Hiruma Goro",
-                            "text": "Courage isn't having the best sword. It's using the one you've got.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G292",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hiruma Goro's Troll-Breaker is now swung with the bent katana: 3 uses, and it ignores armour.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "determined",
-                            "name": "Hiruma Goro",
-                            "text": "It's still up there. Give me another shot at it, Hiruma.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "RESULT",
-                          "op": "==",
-                          "rvar": 1
-                        }
-                      ]
                     }
                   ],
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(202, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
@@ -336684,9 +337949,69 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1989",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -336755,6 +338080,25 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"horn\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(202, \"t_call\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1450
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.swordBeat(\"dust\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -336774,196 +338118,63 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.swordBeat(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(17, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 370
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(202, 38.0, 15.68, 2.12);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 290
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(17, 38.0, 15.65, 2.38);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2450
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1908",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
                       "cmd": "cmd_compute",
                       "lvar": "G1616",
                       "op": "=",
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P132",
-                            "slot": null
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G608",
-                            "op": "=",
-                            "rvar": false
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Togashi Yosai",
-                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "W",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.joinReady( \"P123\", 32);",
-                      "desc": "SCRIPT"
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Hiruma Goro joins the party.",
+                      "text": "Follow Goro up the east stair at the Kaiu Wall. Catch up with Kenzo on the tower.",
                       "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The tower top. Kenzo meets the troll head-on, and Father's perfect sword rings off its skull and shatters.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hiruma Kenzo",
-                      "text": "Father's sword...!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Goro, now!",
-                      "uiclose": 2
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 25,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P123",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Goro finishes the troll with the bent sword. It goes over the parapet and doesn't get up.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "surprised",
-                            "name": "Hiruma Kenzo",
-                            "text": "My sword broke. How is yours still in one piece?",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "happy",
-                            "name": "Hiruma Goro",
-                            "text": "It's bent. Bent things know how to take a hit.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "surprised",
-                            "name": "Hiruma Goro",
-                            "text": "Did you feel that? Just like before. I think my ancestor's proud of me.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "I felt the Wall stop shaking. I'm proud of you too.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "determined",
-                            "name": "Hiruma Goro",
-                            "text": "Courage isn't having the best sword. It's using the one you've got.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G292",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hiruma Goro's Troll-Breaker is now swung with the bent katana: 3 uses, and it ignores armour.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "determined",
-                            "name": "Hiruma Goro",
-                            "text": "It's still up there. Give me another shot at it, Hiruma.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "RESULT",
-                          "op": "==",
-                          "rvar": 1
-                        }
-                      ]
                     }
                   ],
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(202, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
@@ -336986,9 +338197,59 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1989",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -339350,7 +340611,8 @@
                 "key": "message_talk",
                 "name": "Wall guard",
                 "text": "The road to the Plains of Thunder runs north from here.",
-                "uiclose": 2
+                "uiclose": 2,
+                "emo": "neutral"
               },
               {
                 "backenable": false,
@@ -339424,7 +340686,8 @@
                 "key": "message_talk",
                 "name": "Wall guard",
                 "text": "The road to the Plains of Thunder runs north from here.",
-                "uiclose": 2
+                "uiclose": 2,
+                "emo": "neutral"
               },
               {
                 "backenable": false,
@@ -341109,9 +342372,10 @@
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "He's a daimyo, Hiruma. If he dies out there, the Hiruma line dies with him.",
+                      "text": "If he dies out there, that's the end of his line.",
                       "name": "Kaiu Takakana",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "worried"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -341126,14 +342390,16 @@
                       "key": "message_talk",
                       "text": "I didn't hear you volunteer.",
                       "name": "Kaiu Takakana",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "neutral"
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "Because I didn't order it. Because nobody would be fool enough.",
+                      "text": "And I never gave you that order. Understood?",
                       "name": "Kaiu Takakana",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "determined"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -341147,7 +342413,8 @@
                       "key": "message_talk",
                       "text": "Go.",
                       "name": "Kaiu Takakana",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "determined"
                     },
                     {
                       "cmd": "cmd_itemop",
@@ -341166,9 +342433,10 @@
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "And buy a jade finger from the quartermaster if you have the zeni. Wear it out there. The Taint can't take hold of anyone who wears jade.",
+                      "text": "One more thing. If you've got the zeni, buy a Jade Finger from the quartermaster. Wear it, and the Taint can't touch you.",
                       "name": "Kaiu Takakana",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "worried"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -341178,16 +342446,16 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showui",
-                      "key": "menu_save",
-                      "op": null,
-                      "uiclose": 2
-                    },
-                    {
                       "cmd": "cmd_compute",
                       "lvar": "G240",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showui",
+                      "key": "menu_save",
+                      "op": null,
+                      "uiclose": 2
                     }
                   ]
                 ]
@@ -343086,6 +344354,322 @@
         "role": "custom",
         "spawndist": 1,
         "reqs0": null
+      },
+      "#202#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP347",
+        "name": "*custom-202",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          53,
+          3,
+          32,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#203#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP381",
+        "name": "*custom-203",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1908",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Follow Goro up the east stair at the Kaiu Wall. Catch up with Kenzo on the tower.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Stand with Goro against the troll on the tower, up the east stair at the Kaiu Wall.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1989",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1908",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Follow Goro up the east stair at the Kaiu Wall. Catch up with Kenzo on the tower.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Stand with Goro against the troll on the tower, up the east stair at the Kaiu Wall.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G292",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1616",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1909",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1989",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          85,
+          3,
+          31,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#204#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-204",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_wait",
+                "time": 260
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(203, \"rei\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 490
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "determined",
+                "name": "Hiruma Goro",
+                "text": "It's still up there. Give me another shot at it, Hiruma.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1911",
+                "op": "=",
+                "rvar": false
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1911",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          83,
+          3,
+          29,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {

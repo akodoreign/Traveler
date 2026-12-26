@@ -3955,11 +3955,12 @@ S01_CH3 = [
     say("Sachiko", "The sentries let him. He's their daimyo. What could they do?")] + \
     ch3("S01", start_at="(KAIU TAKAKANA arrives") + \
     got("I130", "Jade Pouch", 5) + [
-    say("Kaiu Takakana", "And buy a jade finger from the quartermaster if you have the zeni. Wear it out there. The "
-                         "Taint can't take hold of anyone who wears jade."),
+    say("Kaiu Takakana", "One more thing. If you've got the zeni, buy a Jade Finger from the quartermaster. "
+                         "Wear it, and the Taint can't touch you."),
     narrate("(Taint: Shadowlands ground can Taint you, lowering max HP. A Jade Pouch or a Hiruma waystone cleanses "
             "it. A Jade Finger accessory stops it entirely. The quartermaster by the gate sells both.)"),
-                                    {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]
+    # Commit the tunnel entrance before the player saves. G1665 already prevents a replay.
+    setf("G240"), {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]
 GUARD_HOME = [narrate("Behind them, the broken guard steps through the gate, wrapped in Natsuko's cloak. A sentry "
                       "looks at him, and drops his spear."),
               say("Sentry", "...Uncle?")]
@@ -3982,7 +3983,7 @@ def ch3_gate(m, ev):
             say("Sachiko", "He's still up at the women's shrine, Hiruma. Go on.")] + DARK + [go("M147", 40, 6)]),
         ([flag("G240")], [say("Sachiko", "Bring him back, Hiruma. Bring yourself back, too.")])],
         reqs=[flag("G255", False)])
-    ev.scene(16, 40, "G1665", S01_CH3 + [setf("G240")], after="G1664")       # S-01: back from the shrine
+    ev.scene(16, 40, "G1665", S01_CH3, after="G1664")       # S-01: back from the shrine
     ev.clerk(20, 39, EP_SERVICE["quartermaster"], "R113")
     ev.talk(23, 39, SC["townguard"], [                                     # storyboard crab-ch3: the blueprint trade
         (None, [say("Kaiu smith", "Bring me a Kaiu blueprint some day and I'll forge it for nothing. Honor of the "

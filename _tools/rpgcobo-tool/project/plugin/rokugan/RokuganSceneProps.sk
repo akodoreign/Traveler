@@ -514,6 +514,140 @@ local gateReturn = function(st,dt){
     s.tube.matdirty=true;
 };
 
+// The two brothers use the same steel. Only Goro's blade has a lasting bend.
+// The registry's ordinary weapon and the battle equipment remain untouched.
+::RPGStage.rtSword <- null;
+::Rokugan.swordBeat <- function(key){
+    local st=::rpgstage, s=st.rtSword;
+    if(!s) return;
+    s.beat=key;
+    s.elapsed=0.;
+    local audible=!::isNoSound() && ::soundmanager.sevol>0.0;
+    if(audible && key=="horn" && ::conf._resource.snd["SE340"]){
+        local stair=st.getEvent(1), origin=stair ? stair["rp3d"] : null;
+        if(origin) origin.playSound("SE340"); else ::playSound("SE340");
+    }
+    if(audible && key=="dust") ::playSound("SE111");
+    if(audible && (key=="charge" || key=="finish")) ::playSound("SE263");
+    if(key=="break"){
+        if(audible) ::playSound("SE127");
+        s.broken=true;
+        ::Rokugan.sceneAction(212,"damage");
+    }
+    if(key=="fall"){
+        // Leave room for Goro to walk back to his post after the swing.
+        local pl=st.player3d.pos;
+        if(st.mainevent && Math.abs(pl.x-19.)<.88 && Math.abs(pl.z-7.)<1.2){
+            st.mainevent.moveChara({who=1, movetype="walk", pos=[18.-pl.x,6.8-pl.z],
+                dirbase=0, movespd=2.6, wait=false, playani=true, rot=[90.,0.,0.]});
+        }
+        if(audible) ::playSound("SE205");
+        ::Rokugan.sceneAction(212,"damage");
+    }
+    if(key=="help") ::Rokugan.sceneAction(210,"rei");
+    if(key=="pride") ::Rokugan.sceneAction(210,"nod");
+};
+local swordField = function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit, top=st.mapid=="M100";
+    local open=!v["G292"] && ((v["G255"] && !v["G270"]) || v["G286"]);
+    local g=null, k=null, t=null;
+    if(open && top && v["G1616"]){
+        g=wardActor(st,210);
+        k=wardActor(st,211);
+        t=wardActor(st,212);
+    }
+    if(open && !top && !v["G1616"] && !v["G1989"]){
+        k=wardActor(st,202);
+        // A raw garrison and the fitted version number the posts differently.
+        if(k) foreach(id in [16,17,18]){
+            local actor=wardActor(st,id);
+            if(actor && actor.nativeKey=="side_goro"){ g=actor; break; }
+        }
+    }
+    if(!st.rtSword){
+        if(!g && !k) return;
+        local props={}, dust=[];
+        foreach(name in ["whole","bent","hilt","shard"]){
+            local p=kit.add("hiruma_" .. name,0.,0.,0.,1.,0.);
+            kit.castShade(p);
+            props[name] <- p;
+        }
+        if(!top) for(local i=0;i<24;i++)
+            dust.append(kit.add("mini_stone_white",0.,0.,0.,.14,0.));
+        st.rtSword={blades=props,dust=dust,age=0.,elapsed=0.,beat="",g=null,k=null,
+                    broken=top && !v["G1908"]};
+    }
+    local s=st.rtSword;
+    s.age+=dt;
+    s.elapsed+=dt;
+    if(!top && !st.mainevent) s.beat="";
+    foreach(i,d in s.dust){
+        local u=(s.elapsed-(i%7)*56.)/840.;
+        d.setVisible(s.beat=="dust" && u>=0. && u<1.);
+        if(!d.visible) continue;
+        d.pos(25.+(i%9)*.5+.29*u*Math.sin(i*4.1),4.59-2.94*u*u,15.5+.36*Math.sin(i));
+        d.scale(.044+.027*(i%5));
+        d.matdirty=true;
+    }
+    if(!top && g && s.beat!="rise"){
+        local playing=g.animlayers.layers[0];
+        if(!playing || playing.id!="t_squat") wardPose(g,"t_squat");
+    }
+    s.g=g;
+    s.k=k;
+    foreach(name,p in s.blades) p.setVisible(false);
+    if(!g && !k) return;
+    if(top && s.beat=="fall" && v["G1909"] && g){
+        // They turn to one another once Goro has stepped back from the edge.
+        local pl=st.player3d;
+        g.dir=Math.atan2(pl.pos.x-g.pos.x,pl.pos.z-g.pos.z);
+        pl.dir=g.dir+Math.PI;
+        g.matdirty=pl.matdirty=true;
+        s.beat="";
+    }
+    local ready=top && !v["G1909"];
+    foreach(n,a in [g,k]){
+        if(!a || !a["nativeBody"]) continue;
+        // A page switch after a manual walk can leave the actor without
+        // an idle layer. Hold the brothers on the parapet until G292.
+        if(top && !st.mainevent && !a.animlayers.layers[0]) a.anime2({id="stand"});
+        if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+        local blade=s.blades[n==0 ? "bent" : s.broken ? "hilt" : "whole"];
+        local h=wallJoint(a,"handN");
+        blade.pos(h.x,h.y,h.z);
+        blade.setVisible(true);
+        if(!top && n==0 && s.beat!="rise"){
+            local f=wallJoint(a,"handF");
+            local roll=.36*Math.sin(s.age*.0028);
+            blade.rot.setHPB(Math.atan2(f.x-h.x,f.z-h.z)-Math.HPI,roll,-1.47+roll*.25);
+        }else{
+            local move=(n==1 && s.beat=="charge") || (n==0 && s.beat=="finish");
+            local hit=(n==1 && s.beat=="break") || (n==0 && s.beat=="fall");
+            local back=n==0 ? .53 : -.29;
+            local pitch=move ? -.41+1.69*Math.max(0.,Math.min(1.,(s.elapsed-620.)/244.)) :
+                hit ? 1.39*Math.max(0.,1.-s.elapsed/690.) : ready ? .44 : -.93;
+            blade.rot.setHPB((move || hit) ? back : a.dir,pitch,n==0 ? -.45 : .35);
+        }
+        blade.matdirty=true;
+    }
+    if(!top) return;
+    if(s.broken){
+        local p=s.blades.shard, u=s.beat=="break" ? Math.min(1.,s.elapsed/710.) : 1.;
+        p.setVisible(true);
+        p.pos(21.6+1.14*u,10.04-1.52*u+2.21*u*(1.-u),9.28-1.25*u);
+        p.rot.setHPB(.76,0.,1.57+9.42*(1.-u));
+        p.matdirty=true;
+    }
+    if(t && s.beat=="fall"){
+        local u=Math.min(1.,s.elapsed/1510.);
+        t.pos.x=21.5+.74*u;
+        t.pos.z=9.5+5.8*u;
+        t.pos.y=8.5+8.7*u-12.2*u*u;
+        t.matdirty=true;
+        if(u>=1.) t.setVisible(false);
+    }
+};
+
 ::RPGStage.rtHunt <- null;
 local huntYard = function(st,dt){
     local v=::rpgvar, kit=st.rtEnvironmentKit;
@@ -614,6 +748,7 @@ local huntNest = function(st,dt){
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
+    if(mapid=="M100" || mapid=="M101") swordField(this,dt);
     if(mapid == "M101"){
         gateReturn(this,dt);
         huntYard(this,dt);

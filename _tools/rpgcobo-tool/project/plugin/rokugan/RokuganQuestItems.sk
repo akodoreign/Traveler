@@ -42,8 +42,13 @@
 		k.entries = [];
 		k.items = [];
 		k.t = 0.0;
-		if( st.mapid in this.QM_NPC){
-			foreach( row in this.QM_NPC[st.mapid]){
+		local rows=this.QM_NPC[st.mapid] || [];
+		if( st.mapid=="M100"){
+			rows=clone rows;
+			rows.append([19.,7.,[[["G255"],"G1616","G292"]]]);
+		}
+		if( length(rows)){
+			foreach( row in rows){
 				local yellow = RPG3DObject.create3DObject( { mdlid = "EP2651" });
 				local blue = RPG3DObject.create3DObject( { mdlid = "EP2652" });
 				st.scn.addObject( yellow);
@@ -68,6 +73,16 @@
 	local pl = st.player3d, ms = skGetTime() / 1000.0;
 	foreach( e in k.entries){
 		local state = this.qmState( e.quests);
+		if( e.quests[0][1]=="G1616"){
+			if( ::rpgvar["G270"] && !::rpgvar["G286"]) state=0;
+			if( st.mapid=="M100"){
+				if( state!=2) state=0;
+				e.x=::rpgvar["G1908"] ? 22. : 19.;
+			}else if( state==2){
+				e.x=45.;
+				e.z=22.;
+			}
+		}
 		e.yellow.setVisible( state == 1);
 		e.blue.setVisible( state == 2);
 		if( !state) continue;

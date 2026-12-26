@@ -66,6 +66,12 @@
 		foreach( b in this.MK_BEATS) if( b[0] == cur && this.mkReqs( b[3])) return [cur, b[1], b[2]];
 	}
 	local tid = int( ::rpgvar["G1244"] || 0);
+    if(!storyOnly && tid==7 && ::rpgvar["G255"] && !::rpgvar["G292"]){
+        if(::rpgvar["G270"] && !::rpgvar["G286"]) return null;
+        if(!::rpgvar["G1616"]) return ["M101",25.5,15.5];
+        if(cur!="M100") return ["M101",45.,22.];
+        return ::rpgvar["G1908"] ? ["M100",22.,7.] : ["M100",19.,7.];
+    }
     if(!storyOnly && tid==8 && !::rpgvar["G1213"]){
         if(::rpgvar["G1987"]) return ["M101",19.5,22.0];
         if(::rpgvar["G1986"]) return ["M101",15.5,12.0];
