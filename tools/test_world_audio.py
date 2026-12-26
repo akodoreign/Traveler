@@ -293,6 +293,28 @@ class WorldAudioTest(unittest.TestCase):
                 pcm.setpos(frames - 1)
                 self.assertEqual(pcm.readframes(1), bytes(4))
 
+    def test_parapet(self):
+        for code, key, frames, tag in (("SE263", "parapet_rush", 16610, 4),
+                                       ("SE127", "broken_steel", 131726, 2)):
+            entry = self.sounds[code]
+            self.assertEqual(entry["wav"], f"/resource/snd/rt_{key}.wav")
+            self.assertEqual(entry["info"], {"ch": 1, "format": "16bit", "freq": 44100, "length": frames})
+            self.assertEqual((entry["gain"], entry["src3d"], entry["muteg"], entry["tags"]),
+                             (1.0, "NORMAL", 0, tag))
+            if code == "SE127":
+                with wave.open(str(PROJECT / entry["wav"].lstrip("/"))) as pcm:
+                    # The visible blade tip reaches the parapet 710 ms after impact.
+                    def peak(a, b):
+                        pcm.setpos(round(a * 44100))
+                        data = pcm.readframes(round((b - a) * 44100))
+                        return max(abs(v) for v, in struct.iter_unpack("<h", data))
+
+                    impact = peak(0, .35)
+                    shard = peak(.69, .76)
+                    self.assertGreater(shard, peak(.46, .65))
+                    self.assertGreater(impact, 2 * shard)
+                    self.assertLess(peak(1.45, 2.98), 128)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
