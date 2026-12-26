@@ -19,6 +19,8 @@ import hoshi_cart
 import drop_soup
 import drop_soup_motion
 import cellar_barrel
+import quarry_camp
+import quarry_motion
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -41,6 +43,7 @@ STEPS += silk_pier.OBJECTIVES
 STEPS += muika_dump.OBJECTIVES
 STEPS += kumpei_boathouse.OBJECTIVES
 STEPS += drop_soup.OBJECTIVES
+STEPS += quarry_camp.OBJECTIVES
 
 
 def put(path, body):
@@ -80,6 +83,7 @@ def apply(maps, gvars):
     hoshi_cart.market(maps)
     drop_soup.apply(maps,gvars)
     cellar_barrel.stage(maps)
+    quarry_camp.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -94,6 +98,7 @@ def retain_coast(mid, fresh, previous):
     directly to map.json. gen_maps.make still ends at the old town limits.
     """
     anchors = {
+        "M104": {94: "G2521"},
         "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
         "M630": {82: "M182", 83: "G1773", 84: "G1776"},
     }
@@ -138,6 +143,7 @@ def register(maps, root):
     muika_dump.write_props(project)
     drop_soup_motion.write_props(project)
     cellar_barrel.write_props(project)
+    quarry_motion.write_props(project)
 
 
 def install(project=PROJECT):
@@ -159,6 +165,7 @@ def install(project=PROJECT):
     muika_dump.write_props(project)
     drop_soup_motion.write_props(project)
     cellar_barrel.write_props(project)
+    quarry_motion.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

@@ -1,0 +1,61 @@
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+if(::arguments.indexOf("-rtpitfish")>=0){
+    if(!r["pitFish"]){
+        ::rpgstat.addItemID("I111",1);
+        r.pitFish <- true;
+    }
+    printf("[WOOD] %d %d\n",::rpgstat.countItems("I111",false),::rpgstat.countItems("I116",false));
+}
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), ids="", flags="", actors="";
+foreach(m in ::rpgstat.members) if(m) ids=ids .. "-" .. m.dataid;
+foreach(id in ["G014","G015","G016","G021","G1823","G1824","G1825","G1826","G1827","G1828","G1829"])
+    flags=flags .. (v[id] ? "1" : "0");
+if(st.mapid=="M104"){
+    foreach(n in [4,8,9,10,15,96,97]){
+        local e=st.getEvent(n), a=e ? e["rp3d"] : null;
+        if(a && a.visible) actors=actors .. "-" .. n;
+    }
+}
+printf("[QUARRY] %S %S %d %S %.1f %.1f %d %.2f %d %d %S %S %d\n",
+       st.mapid,flags,int(v["G1227"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,
+       r.clock.day(),r.clock.hour(),int(v["G020"]||0),int(v["G060"]||0),ids,actors,int(v["G293"]||0));
+if(::arguments.indexOf("-rtpitweak")>=0){
+    foreach(m in ::rpgstat.members) if(m){ m.HP=1; m.MP=0; }
+}
+local trace=::arguments.indexOf("-rtpittrace");
+if(trace>=0 && !r["pitWatch"]){
+    r.pitWatch <- true;
+    newthread().start(@(){
+        local checks={}, prefix="tmp/rt_shot/bot_pit_" .. ::arguments[trace+1] .. "_";
+        local times={rise=360.,yari=230.,["throw"]=1425.,tumble=1410.,["yield"]=2410.,advance=2150.,
+                     fish=395.,offer=520.,
+                     withdraw=1240.,laugh=360.,back=560.,call=200.};
+        local h=function(a,id){
+            return a.nativeBody.findBone(id).mat.getTranslation(Vector3D()).transform(a.nativeBody.gmat).y;
+        };
+        for(local i=0;i<6200;i++){
+            sleep(40);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M104" || !s["rtQuarry"]) continue;
+            local key=s.rtQuarry.beat;
+            if(!times[key] || checks[key] || s.rtQuarry.ms<times[key]) continue;
+            local n=key=="advance" ? 97 : key=="withdraw" ? 96 : (key=="fish" || key=="offer") ? 7 : ::rpgvar["G015"] ? 15 : 4;
+            local e=s.getEvent(n), a=e ? e["rp3d"] : null, p=s.player3d;
+            if(!a || !a["nativeBody"] || !a.visible || !p) continue;
+            printf("[THROW] %S %.2f %.2f %.2f %.2f %.2f %.2f %.2f\n",key,a.pos.x,a.pos.y,a.pos.z,
+                h(a,"head"),h(a,"pelvis"),h(p,"head"),h(p,"pelvis"));
+            checks[key] <- true;
+            r.rtshot(prefix .. key .. ".raw");
+        }
+    });
+}
+local save=::arguments.indexOf("-rtpitstate");
+if(save>=0 && !r["pitSaved"] && v[::arguments[save+1]]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.pitSaved <- true;
+    printf("[QUARRY-SAVE] %S\n",st.mapid);
+}
+flushStdOut();
