@@ -2,6 +2,7 @@
 
 First and lost write native snapshots to the preview directory. Return and
 recover load those snapshots in a temporary free slot in the test checkout.
+Use lost_wall then recover_wall to exercise an unrelated inn after a reload.
 """
 from itertools import product
 import json
@@ -75,9 +76,17 @@ class CakonYosai(unittest.TestCase):
 def engine(case):
     import playbot
     label = "yosai_cakon_" + case
+    wall = case.endswith("_wall")
+    area = "M111" if wall else "M415"
+    if wall:
+        assert case in ("lost_wall", "recover_wall")
+        case = case.removesuffix("_wall")
     steps = ["wait 2100", CHECK]
     flags = "G1038,G1040,G1062,G1039=1"
     mid, x, z = "M415", 52, 20
+    if wall:
+        flags = "G014,G054,G216,G249,G254,G2511,G1927,G1928,G1227=291"
+        mid, x, z = area, 23, 10
     slot_file = None
     snap = Path("tmp") / ("yosai_" + uuid.uuid4().hex + ".bin")
     write = case in ("first", "lost")
@@ -89,6 +98,8 @@ def engine(case):
         steps += ["talkto 52 23", "until G607 38000", "wait 7700", CHECK]
     elif case in ("return", "recover"):
         origin = "first" if case == "return" else "lost"
+        if wall:
+            origin += "_wall"
         payload = (BOT / ("yosai_cakon_" + origin) / "state.bin").read_bytes()
         assert len(payload) > 1024
         saves = Path(playbot.TOOL) / "savedata"
@@ -99,13 +110,17 @@ def engine(case):
             out.write(payload)
         mid, x, z, flags = "M903", 17, 11, "G000"
         extra.append(f"loadsave {slot}")
-        steps.insert(0, "untilmap M415 24000")
+        steps.insert(0, f"untilmap {area} 24000")
         if case == "return":
             steps += ["talkto 52 23", "until G608 28500", "wait 12400", CHECK]
         else:
             extra.append("yosairecover")
-            steps += ["goto 45 20 7600", "goto 45 25 6800", "untilmap M967 15500", "wait 1100",
-                      "goto 19 6 6200", "untilmap M415 15500", "wait 2200", CHECK]
+            if wall:
+                steps += ["goto 27 7 9800", "untilmap M101 18000", "wait 1900",
+                          "goto 60 32 7400", "untilmap M111 18000", "wait 2200", CHECK]
+            else:
+                steps += ["goto 45 20 7600", "goto 45 25 6800", "untilmap M967 15500", "wait 1100",
+                          "goto 19 6 6200", "untilmap M415 15500", "wait 2200", CHECK]
     elif case in ("party", "full"):
         # The testplay -rtparty option adds members after the initial flag
         # pass. Walk out of the inn so the active party enters the docks.
@@ -120,12 +135,12 @@ def engine(case):
     else:
         raise ValueError(case)
     try:
-        _, late = playbot._launch(label, mid, x, z, steps + ["pos"], vars_=flags, lead="P107", lv="4",
+        _, late = playbot._launch(label, mid, x, z, steps + ["pos"], vars_=flags, lead="P100" if wall else "P107", lv="4",
                                   party=party, choice="1,0" if case == "first" else "0",
                                   extra=extra, hidden=True, quiet=True, fast=False, secs=110)
         log = (BOT / label / "log.txt").read_text(errors="replace")
-        rows = re.findall(r"\[INN-MONK\] M415 ([\d -]+)", log)
-        print(case, rows, flush=True)
+        rows = re.findall(rf"\[INN-MONK\] {area} ([\d -]+)", log)
+        print(area, case, rows, flush=True)
         assert not late and "BOT finished" in log
         assert not any(s in log for s in ("Exception in thread", "BOT STUCK", "NOT set", "NOT reached", "HEAR CUT"))
         # Met, joined, lost, party flag, actual members, visible doubles, page.
@@ -135,14 +150,14 @@ def engine(case):
                         "lost": [away], "recover": [away, back], "party": ["1 0 0 1 1 0 -1"],
                         "full": [back, back]}[case]
         if slot_file:
-            assert "LOADSAVE done on M415" in log
+            assert "LOADSAVE done on " + area in log
         heard = re.findall(r"\[RT\] voice (-?\d+) Togashi Yosai", log)
         assert heard == {"first": INTRO + [DECLINE], "return": [key(SPEAKER, TIGER), ACCEPT],
                          "full": [key(SPEAKER, TIGER), FULL]}.get(case, []), heard
         for k in heard:
             assert "HEAR END " + k in log
         if write:
-            assert "[INN-SAVE] M415" in log
+            assert "[INN-SAVE] " + area in log
             src = Path(playbot.TOOL) / snap
             (BOT / label / "state.bin").write_bytes(src.read_bytes())
             src.unlink()

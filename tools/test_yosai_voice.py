@@ -60,8 +60,15 @@ class YosaiVoice(unittest.TestCase):
             src = gm.Events(None)
             src.pos = lambda *a: ev["pos"]
             gm.yosai_inn(src, *ev["pos"][::2], mid)
+            gm.party_npc_pass(src)
             authored = src.ev["#1#"]
             self.assertEqual(authored["mdlid"], ev["mdlid"])
+            free = [gm.flag("G608", False), gm.flag("G759", False), gm.flag("G1352", False)]
+            repeat = [gm.flag("G607"), *free]
+            first = free if mid in gm.YOSAI_MEET else repeat
+            for actor in (authored, ev):
+                self.assertEqual(actor["reqs0"], first, mid)
+                self.assertEqual([p["reqs"] for p in actor["page"]], [first, repeat], mid)
             self.assertEqual([spoken(p) for p in authored["page"]], [spoken(p) for p in ev["page"]], mid)
             for page, body in enumerate(ev["page"]):
                 self.assertNotIn(SPEAKER, routes.get(mid, {}).get(eid.strip("#"), {}).get(str(page), {}))
@@ -78,7 +85,7 @@ class YosaiVoice(unittest.TestCase):
                         self.assertEqual(cmd["emo"], "neutral" if k in [INTRO[2], RAT] else "happy")
                         self.assertEqual(cmd["emo"], emotions[SPEAKER + "\t" + cmd["text"]])
         self.assertGreaterEqual(len(locations), 41)
-        self.assertGreaterEqual(total[INTRO[0]], 9)
+        self.assertGreaterEqual(total[INTRO[0]], 10)
         self.assertEqual(total[RAT], 1)
         self.assertEqual(total[DECLINE], len(locations) + total[INTRO[0]])
         self.assertEqual(total, Counter(k for k, emo in spoken(maps)))

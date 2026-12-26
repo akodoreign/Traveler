@@ -1759,12 +1759,11 @@ def yosai_inn(ev, x, z, mid):
     line = YOSAI_SAYS.get(mid, YOSAI_ANY[sum(map(ord, mid)) % len(YOSAI_ANY)])
     # (user 2026-11-15: "he likes to show up at inns while in party") G608 can be stale (a path start clears it, the
     # Dragon story adds him without it): also hide him while P132 is actually in the party (RokuganParty G1220 + 132)
-    available = [flag("G608", False), flag("G1352", False)]
-    if mid not in YOSAI_MEET or mid == "M415":
-        available.insert(1, flag("G759", False))
-    first_reqs = available if mid in YOSAI_MEET else [flag("G607"), *available]
-    # Page conditions are independent. The dock encounter stays unavailable on either page while he is away.
-    repeat_reqs = [flag("G607"), *available] if mid == "M415" else [flag("G607")]
+    # Each page can activate independently. Recheck the party and story absence on both,
+    # including the repeat conversation after meeting him by a different inn.
+    available = [flag("G608", False), flag("G759", False), flag("G1352", False)]
+    repeat_reqs = [flag("G607"), *available]
+    first_reqs = available if mid in YOSAI_MEET else repeat_reqs
     mood = "neutral" if mid in ("M111", "M415") else None
     return ev.talk(x, z, SC["yosai"], first + [(repeat_reqs, [sayd("Yosai", line, mood)] + ask)], reqs=first_reqs)
 
