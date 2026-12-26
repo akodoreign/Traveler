@@ -157,6 +157,17 @@ class RTSumaiContact {
         // During a drive a short opponent may drop the lower turn beyond
         // Natsuko's reach. Follow the upper binding with the finger pads.
         local up=front ? high*smooth((lowError-.009)/.032) : 0.;
+        // The Hiruma shoulder rolls as the belt takes the load. Follow
+        // the collar and the upper arm, keeping the palm and thumb planted.
+        local wrap=!front && hiruma(other);
+        local roll=0.;
+        if(wrap){
+            local peer=other.widthRigid;
+            local socket=peer.upperN.mat.getTranslation(Vector3D());
+            local arm=peer.foreN.mat.getTranslation(Vector3D()).sub(socket).normalize();
+            local collar=socket.sub(peer.collarN.mat.getTranslation(Vector3D())).normalize();
+            roll=.62*smooth((collar.y+.53)/.21)+.38*smooth((-arm.y-.865)/.12);
+        }
         foreach(i,name in ["index","middle","ring","little"]){
             local joint=name..side;
             local group=[bones[joint.."1"],bones[joint.."2"],bones[joint.."3"]];
@@ -168,12 +179,15 @@ class RTSumaiContact {
             // on the approach to Shizue's lower shoulder line.
             local curl=courtPalm ? (other.nativeKey=="trav_shizue" ? .21*i+.13 : .285*i-.16) : 0.;
             if(courtPalm)tangent=Vector3D(.57+.38*curl,.04-.53*curl,.82-.64*curl);
+            local close=roll*(1.14-.132*i);
+            if(wrap)tangent=Vector3D(.22+.144*i+.18*close,.40-.12*i-.32*close,.87-.14*i-.14*close);
             if(up>0.)tangent.scale(1.-up).add(Vector3D(.65,-.31,.68).scale(up));
             fitTurn(a,group,knuckle,dir,tangent,.84*amount);
             local pad=group[1].mat.getTranslation(Vector3D());
             local tip=group[2].mat.getTranslation(Vector3D()).sub(pad);
             local hook=front ? Vector3D(.75,-.58,-.27+.18*high) : Vector3D(.67,.05,.74);
             if(courtPalm)hook=Vector3D(.72+.18*curl,-.22-.38*curl,.59-.64*curl);
+            if(wrap)hook=Vector3D(.67+.065*i+.08*close,.05-.13*i-.28*close,.73-.14*i-.18*close);
             if(up>0.)hook.scale(1.-up).add(Vector3D(.58,-.27,.79).scale(up));
             fitTurn(a,[group[1],group[2]],pad,tip,hook,.66*amount);
         }
