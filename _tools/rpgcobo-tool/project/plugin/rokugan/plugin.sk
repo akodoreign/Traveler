@@ -128,6 +128,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganMawashi.sk");		//	the mawashi: castle rivals, prizes, bare-handed arts (tools/mawashi_quest.py; before RokuganSumai)
 	runsk( srcdir .. "/RokuganSumaiVFX.sk");	//	clay, salt and projected ringside marks
 	runsk( srcdir .. "/RokuganSumai.sk");		//	the Ikoma Grand Sumai at Shiro Akodo (::Rokugan.miniGame( "sumai_bard" ..); needs RTMini)
+    runsk( srcdir .. "/RokuganFieldSumai.sk");       // Natsuko's outdoor challenges
 	runsk( srcdir .. "/RokuganNav.sk");		//	walking round things (the marker chaser's paths)
 	runsk( srcdir .. "/RokuganChase.sk");		//	the marker chaser (only with -rtchase: tools/markerchase.py)	//	the castles' clan games: ink, kitsuki, rings, yabusame (needs RTMini)		//	the Game of Masks at Kyuden Bayushi (needs RTMini, RokuganCloseup)
 	runsk( srcdir .. "/RokuganChaseKit.sk");	//	... what it buys, wears and uses

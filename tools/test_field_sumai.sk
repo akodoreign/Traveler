@@ -1,0 +1,60 @@
+// Disposable test scene. Equip checks use a new game, never a player's save.
+local k=::Rokugan;
+local root=::rootview.findChild("stageui");
+local g=::RTStage3D(root,"fit");
+local p=::rpgstat.playermap["P100"];
+local gear=[];
+foreach(o in p.equips) gear.append(o);
+try{
+    g.open();
+    g.prop("mini_arena_M811",-32.,-.5,-32.);
+    local scout=g.hero("P100");
+    printf("[FIT] before helmet %s face %s\n", "" .. !!scout.nativeHead,scout.facePath);
+    scout.setVisible(false);
+    local a=::RTFieldSumai(root,{name="Gonta",mdl="EP342",chance=35});
+    local hero=a.leftHand;
+    printf("[FIT] actor %s outfit %s face %s\n",hero.nativeKey,hero.nativeTailoring,hero.facePath);
+    if(hero.nativeHead || a.rival.nativeHead || hero.nativeTailoring!="mawashi_hiruma" ||
+        hero.nativeKey!="trav_natsuko" || k.ringWear) throw "ring kit";
+    a.showPanel(false,"",[],[]);
+    a.state="pose";
+    a.rival.setVisible(false);
+    foreach(o in a.watchers) o.setVisible(false);
+    a.at(hero,0.,.02,0.);
+    a.view(0.,.97,0.,3.55,4.,0.,true);
+    foreach(test in [
+        ["front","stand",0.,-1.,500],["side","stand",1.,0.,360],["rear","stand",0.,1.,360],
+        ["ready","sumai_ready",.55,-1.,460],["stance","sumai_crouch",-.8,-1.,370],
+        ["lift","sumai_hurl",.54,-1.,400],["fall","sumai_hurled",.46,-1.,570],
+        ["flat","sumai_flat",.80,-1.,380]
+    ]){
+        a.face(hero,test[2],test[3]);
+        if(test[1]=="stand") k.closeupPlay(hero,"stand");
+        else k.sumaiAct(hero,test[1],.82,.05);
+        if(test[0]=="flat") a.view(0.,.44,0.,3.8,24.,0.,true);
+        sleep(test[4]);
+        k.rtshot("tmp/rt_shot/bot_fit244_"+test[0]+".raw");
+    }
+    a.close();
+    foreach(i,o in p.equips) if(o!=gear[i]) throw "changed field gear";
+    local after=g.hero("P100");
+    if(!!after.nativeHead!=!!scout.nativeHead || after.facePath!=scout.facePath) throw "field helm";
+    if(!after.nativeHead) throw "missing baseline helmet";
+    printf("[FIT] restored %s\n",after.facePath);
+    after.setVisible(false);
+    local lion=::rpgstat.playermap["P103"], old=lion.equips[2];
+    lion.setEquip(2, RPGObject.create("A110"));
+    local field=g.hero("P103"), helm=lion.equips[2];
+    if(!field.nativeHead || !helm) throw "Lion setup";
+    field.setVisible(false);
+    local grand=::RTSumai(root,"sumai_bard");
+    if(grand.me.nativeHead || grand.foe.nativeHead || grand.me.nativeKey!="trav_shizue" ||
+        grand.me.nativeTailoring=="mawashi_hiruma" || k.ringWear) throw "Grand Sumai gear";
+    printf("[FIT] Grand Sumai %s, no helmets\n",grand.me.nativeTailoring);
+    grand.close();
+    local back=g.hero("P103");
+    if(!back.nativeHead || back.facePath!=field.facePath || lion.equips[2]!=helm) throw "Lion gear leak";
+    lion.setEquip(2,old);
+    printf("[FIT] both restored\n");
+}catch(ex){ k.ringWear=null; g.close(); throw ex; }
+g.close();

@@ -53510,22 +53510,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Kaiu Sapper\", \"EP395\", 45);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Kaiu Sapper\", \"EP395\", 45);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Kaiu Sapper\", \"EP395\", 45);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -53635,9 +53693,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -59500,22 +59558,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Hoshi Fisherman\", \"EP391\", 55);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Hoshi Fisherman\", \"EP391\", 55);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Hoshi Fisherman\", \"EP391\", 55);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -59628,9 +59744,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -62693,22 +62809,80 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.sumaiMatch( \"P100\", \"Wall veteran\", \"EP334\", 55);",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "bgmid": null,
-                                  "cmd": "cmd_battle1",
-                                  "gid": 900,
-                                  "keeprset": false,
-                                  "losefunc": 1,
-                                  "mapid": "M001"
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1231",
+                                  "op": "=",
+                                  "rvar": 0
                                 },
                                 {
                                   "cmd": "cmd_script",
-                                  "code": "::Rokugan.sumaiEnd( \"P100\");",
+                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Wall veteran\", \"EP334\", 55);",
                                   "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.sumaiMatch( \"P100\", \"Wall veteran\", \"EP334\", 55);",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "bgmid": null,
+                                        "cmd": "cmd_battle1",
+                                        "gid": 900,
+                                        "keeprset": false,
+                                        "losefunc": 1,
+                                        "mapid": "M001"
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.sumaiEnd( \"P100\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "RESULT",
+                                            "op": "==",
+                                            "rvar": 1
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "W = true;",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "W = false;",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ]
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_if",
@@ -62814,9 +62988,9 @@
                                   ],
                                   "reqs": [
                                     {
-                                      "lvar": "RESULT",
+                                      "lvar": "W",
                                       "op": "==",
-                                      "rvar": 1
+                                      "rvar": true
                                     }
                                   ]
                                 }
@@ -258222,22 +258396,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Kaiu Engineer\", \"EP389\", 50);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Kaiu Engineer\", \"EP389\", 50);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Kaiu Engineer\", \"EP389\", 50);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -258347,9 +258579,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -258640,22 +258872,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Hida Veteran\", \"EP392\", 30);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Hida Veteran\", \"EP392\", 30);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Hida Veteran\", \"EP392\", 30);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -258765,9 +259055,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -342803,22 +343093,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Ashigaru Archer\", \"EP387\", 45);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Ashigaru Archer\", \"EP387\", 45);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Ashigaru Archer\", \"EP387\", 45);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -342930,9 +343278,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -527932,22 +528280,80 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Wall Crab veteran\", \"EP334\", 60);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Wall Crab veteran\", \"EP334\", 60);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Wall Crab veteran\", \"EP334\", 60);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -528099,9 +528505,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -530960,22 +531366,80 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Wall Crab veteran\", \"EP334\", 60);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Wall Crab veteran\", \"EP334\", 60);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Wall Crab veteran\", \"EP334\", 60);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -531127,9 +531591,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -1078095,22 +1078559,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Hiruma Scout\", \"EP393\", 40);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Hiruma Scout\", \"EP393\", 40);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Hiruma Scout\", \"EP393\", 40);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -1078223,9 +1078745,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -1397307,44 +1397829,132 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Gonta\", \"EP342\", 35);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Gonta\", \"EP342\", 35);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Gonta\", \"EP342\", 35);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"pair\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1080
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"throw\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1670
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"throw\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1397354,22 +1397964,52 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"recover\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1030
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"back\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1190
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1397438,22 +1398078,52 @@
                         ],
                         [
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"pair\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1080
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"tumble\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1670
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"tumble\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1397463,22 +1398133,52 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"recover\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1030
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"back\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1190
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1397504,9 +1398204,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -1398540,44 +1399240,132 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 6,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Gonta\", \"EP342\", 35);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 6,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"pair\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1080
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"throw\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1670
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"throw\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1398587,13 +1399375,28 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"laugh\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 720
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"laugh\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 720
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1398603,22 +1399406,52 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"recover\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1030
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"back\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1190
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1398841,22 +1399674,52 @@
                               ],
                               [
                                 {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"pair\");",
-                                  "desc": "SCRIPT"
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"pair\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1080
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
-                                  "cmd": "cmd_wait",
-                                  "time": 1080
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"tumble\");",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_wait",
-                                  "time": 1670
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"tumble\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1670
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1398866,22 +1399729,52 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"recover\");",
-                                  "desc": "SCRIPT"
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"recover\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1030
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
-                                  "cmd": "cmd_wait",
-                                  "time": 1030
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"back\");",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_wait",
-                                  "time": 1190
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"back\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1190
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -1398910,9 +1399803,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -1401023,44 +1401916,132 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 6,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Gonta\", \"EP342\", 35);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 6,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"pair\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1080
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"throw\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1670
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"throw\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1401070,13 +1402051,28 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"laugh\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 720
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"laugh\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 720
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1401086,22 +1402082,52 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"recover\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1030
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"back\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1190
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1401324,22 +1402350,52 @@
                               ],
                               [
                                 {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"pair\");",
-                                  "desc": "SCRIPT"
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"pair\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1080
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
-                                  "cmd": "cmd_wait",
-                                  "time": 1080
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"tumble\");",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_wait",
-                                  "time": 1670
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"tumble\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1670
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1401349,22 +1402405,52 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"recover\");",
-                                  "desc": "SCRIPT"
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"recover\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1030
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
-                                  "cmd": "cmd_wait",
-                                  "time": 1030
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"back\");",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_wait",
-                                  "time": 1190
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"back\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1190
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -1401393,9 +1402479,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -1401770,44 +1402856,132 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 6,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Gonta\", \"EP342\", 35);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 6,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"pair\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1080
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"throw\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1670
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"throw\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1401817,13 +1402991,28 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"laugh\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 720
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"laugh\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 720
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1401833,22 +1403022,52 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"recover\");",
-                            "desc": "SCRIPT"
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
-                            "cmd": "cmd_wait",
-                            "time": 1030
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.quarryBeat(\"back\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_wait",
-                            "time": 1190
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                }
+                              ],
+                              []
+                            ]
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1402071,22 +1403290,52 @@
                               ],
                               [
                                 {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"pair\");",
-                                  "desc": "SCRIPT"
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"pair\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1080
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
-                                  "cmd": "cmd_wait",
-                                  "time": 1080
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"tumble\");",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_wait",
-                                  "time": 1670
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"tumble\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1670
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1402096,22 +1403345,52 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"recover\");",
-                                  "desc": "SCRIPT"
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"recover\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1030
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
-                                  "cmd": "cmd_wait",
-                                  "time": 1030
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.quarryBeat(\"back\");",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_wait",
-                                  "time": 1190
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 0
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quarryBeat(\"back\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1190
+                                      }
+                                    ],
+                                    []
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -1402140,9 +1403419,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -1548683,22 +1549962,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Kaiu Engineer\", \"EP389\", 50);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Kaiu Engineer\", \"EP389\", 50);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Kaiu Engineer\", \"EP389\", 50);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -1548808,9 +1550145,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }
@@ -1549101,22 +1550438,80 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiMatch( \"P100\", \"Hida Veteran\", \"EP392\", 30);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 900,
-                      "keeprset": false,
-                      "losefunc": 1,
-                      "mapid": "M001"
+                      "cmd": "cmd_compute",
+                      "lvar": "G1231",
+                      "op": "=",
+                      "rvar": 0
                     },
                     {
                       "cmd": "cmd_script",
-                      "code": "::Rokugan.sumaiEnd( \"P100\");",
+                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.fieldSumai(\"Hida Veteran\", \"EP392\", 30);",
                       "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1231",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiMatch( \"P100\", \"Hida Veteran\", \"EP392\", 30);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 900,
+                            "keeprset": false,
+                            "losefunc": 1,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sumaiEnd( \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = false;",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgvar[\"G1231\"] == 1;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -1549226,9 +1550621,9 @@
                       ],
                       "reqs": [
                         {
-                          "lvar": "RESULT",
+                          "lvar": "W",
                           "op": "==",
-                          "rvar": 1
+                          "rvar": true
                         }
                       ]
                     }

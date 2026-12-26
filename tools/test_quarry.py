@@ -89,8 +89,8 @@ def verify(case,log,rows):
     if case in ("verdict","win"):
         assert all(r[10]=="-P100-P123-P124" for r in rows)
         if case=="win":
-            assert "solo fight over: 3 members back" in log and "restored W101" in log
-            assert hits["throw"][3]<2.36 and hits["throw"][5]>3.
+            assert "mini-game field_sumai result 1" in log
+            assert "throw" not in hits and "solo fight over" not in log
         else:
             assert "Sumai with him." not in log
     if case=="retry":
@@ -98,7 +98,8 @@ def verify(case,log,rows):
         assert log.count("Gonta lands flat on his back.")==1
         assert log.index("Gonta lands flat")<log.index("You let me do that")
         if case=="retry":
-            assert hits["tumble"][5]<2.36 and hits["tumble"][3]>3.
+            assert log.count("mini-game field_sumai result 2") == 2
+            assert "tumble" not in hits
             assert rows[1][8:10]==["1","5"] and rows[1][2]=="323"
     if case=="gift":
         assert re.findall(r"\[WOOD\] (.*)",log)==["1 0","0 1","0 1","0 0"]
@@ -164,7 +165,7 @@ def leave():
 
 def win():
     log,rows=run("win",[*ARRIVE,*DOWN,"until G1824 92000","wait 1590",CHECK,*UP,"talkto 62 10",
-        "until G015 15800","wait 1370",CHECK,"shot pit_win_cleared"],extra=["tank"],party="P123,P124",save="G1824")
+        "until G015 15800","wait 1370",CHECK,"shot pit_win_cleared"],extra=["tank","mini win"],party="P123,P124",save="G1824")
 
 
 RAID=["talkto 62 10","until G016 14600","wait 1250",CHECK]
@@ -200,7 +201,7 @@ def retry():
     log,rows=run("retry",[*RIDGE,"talkto 66 27","until G020 74000","wait 7450",CHECK,
         "goto 62 25 5900","goto 64 26 4400",
         "talkto 66 27","until G1824 74000","wait 1730",CHECK,*UP,"talkto 62 10","until G015 14800",
-        "wait 1150",CHECK],x=64,z=26,flags=FLAGS+",G014,G060=5",extra=["pitweak"],level="1")
+        "wait 1150",CHECK],x=64,z=26,flags=FLAGS+",G014,G060=5",extra=["pitweak","mini lose"],level="1")
 
 
 def intro():
@@ -234,7 +235,7 @@ def signs():
 def oldcrew():
     # Legacy saves can already have P125 in the party on the first approach.
     log,rows=run("oldcrew",[*RIDGE,"talkto 66 27","until G1824 92000","wait 1680",CHECK,
-        "shot pit_oldcrew_camp"],x=64,z=26,flags=FLAGS+",G014,G1345",party="P125",extra=["tank"],save="G1824")
+        "shot pit_oldcrew_camp"],x=64,z=26,flags=FLAGS+",G014,G1345",party="P125",extra=["tank","minifail"],save="G1824")
     assert all(r[10]=="-P100-P125" for r in rows)
     assert rows[-1][1:3]==["10000100000","318"]
     assert "solo fight over: 2 members back" in log and "restored W101" in log
@@ -249,13 +250,14 @@ def oldcrewreturn():
 
 
 def beltjoin():
-    # The recruitment match at #15 uses the Sumai party restoration path.
+    # The camp recruitment bout should never disband the party.
     log,rows=run("beltjoin",[*RIDGE,"talkto 66 27","until G293 108000","wait 2100",CHECK,
         "shot pit_beltjoin_camp"],choices="2,0,0",x=64,z=26,flags=FLAGS+",G014,G015,G021,G054,G1227=5,G060=5",
-        party="P123,P124",extra=["tank"],save="G293")
+        party="P123,P124",extra=["tank","mini win"],save="G293")
     assert all(r[10]=="-P100-P123-P124" for r in rows)
     assert rows[-1][-1]=="7" and rows[-1][9]=="5" and rows[-1][1:3]==["11010000000","5"]
-    assert "sumai party restored: 3 members" in log and "restored W101" in log and "[THROW] throw" in log
+    assert "mini-game field_sumai result 1" in log
+    assert "sumai party restored" not in log and "[THROW] throw" not in log
 
 
 def beltback():

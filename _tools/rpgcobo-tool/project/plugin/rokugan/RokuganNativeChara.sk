@@ -617,7 +617,8 @@ class RokuganNativePicture extends RPG3DPicture
 				if( defaultOutfit) setTailoredOutfit( defaultOutfit, clan);
 				else nativeOutfit = addNativePart( ROOT .. key .. "_outfit");
 			}
-			local head = ClientConfig.showHeadwear() ? wear.head : null;
+			// Both Sumai stages borrow the combatant's look. Leave the real equipment alone.
+			local head = !ring && ClientConfig.showHeadwear() ? wear.head : null;
 			local fittedHat = key == "side_yosai" && head;
 			local ownHat = head ? tailored( "headFits", key .. ":" .. head) : null;
 			local generatedHat = ownHat || (head ? tailored( "items", head) : null);
@@ -1289,7 +1290,7 @@ class RokuganNativePicture extends RPG3DPicture
 			if( record.mesh != "mawashi_cords_m") wearUnder( "sumai_shoulders");
 			foreach( surface in nativeBody.mesh.face){
 				if( surface.m.name == "cece8de_wrap") surface.m.visiblemask = 0;
-				else if( nativeSkin != "trav_rensei_modelled_body") surface.m.mtype = 0;
+				else if( nativeSkin != "trav_rensei_modelled_body" && nativeSkin != "trav_natsuko") surface.m.mtype = 0;
 			}
 			return;
 		}

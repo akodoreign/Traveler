@@ -20,6 +20,7 @@ import drop_soup
 import drop_soup_motion
 import cellar_barrel
 import quarry_camp
+import field_sumai
 import quarry_motion
 import night_road
 import inn_window
@@ -93,6 +94,7 @@ def apply(maps, gvars):
     drop_soup.apply(maps,gvars)
     cellar_barrel.stage(maps)
     quarry_camp.apply(maps,gvars)
+    field_sumai.apply(maps)
     night_road.apply(maps,gvars)
     inn_window.apply(maps,gvars)
     egg_altar.apply(maps,gvars)
