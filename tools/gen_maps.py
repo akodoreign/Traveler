@@ -23147,10 +23147,12 @@ def register(specs, events):
     objective_pass(mp)
     journal_pass(mp)
     route_pass()
-    resume_pass(mp)
-    # Split only after chapter/journal/restore processing. The route graph must
-    # see the real stair and runner even when just one source map was rebuilt.
+    # Staging can add a save followed by a transfer (the governor's stair).
+    # Include those new pages in both continuation passes on a fresh build.
     stage_quests.register(mp, PROJ)
+    resume_pass(mp)
+    import checkpoint_objectives
+    checkpoint_objectives.apply(mp)
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five

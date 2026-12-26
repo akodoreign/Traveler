@@ -1,3 +1,7 @@
+if( ::rpgstage.mapid == "M379"){
+    local gear = ::rpgstat.playermap["P105"].equips[3];
+    printf("[PILGRIM] %S\n",gear ? gear.dataid : "none");
+}
 // Bot only. Fix the two remaining rolls at failure for the memorial test.
 if( ::rpgstage.mapid == "M586") ::Rokugan.roll = function( pct){ return false; };
 local st = ::rpgstage, road = ::Rokugan.mkRoad( st.mapid);

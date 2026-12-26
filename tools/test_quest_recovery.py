@@ -1,4 +1,4 @@
-"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford] for live tests."""
+"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford pilgrim cliffs stair] for live tests."""
 import json
 from pathlib import Path
 import re
@@ -18,7 +18,7 @@ MENUS = {4: "M151", 6: "M438", 8: "M413", 9: "M297", 11: "M529", 14: "M509",
 MOVES = {1: ("M303", "M305"), 2: ("M240", "M242"), 3: ("M228", "M507"),
          5: ("M367", "M361"), 7: ("M586", "M588"), 10: ("M316", "M315"),
          12: ("M358", "M354"), 13: ("M274", "M276"), 15: ("M273", "M274"),
-         17: ("M332", "M336")}
+         17: ("M332", "M336"), 19: ("M373", "M352")}
 
 
 def blocks(block):
@@ -61,6 +61,35 @@ class RecoveryTest(unittest.TestCase):
         self.assertIn("G556", str(self.scenes[13][1][2:]))
         for k in (3, 10):
             self.assertIn("G1227", str(self.scenes[k][1][2:]))
+
+    def test_rest_checkpoint_ids(self):
+        from checkpoint_objectives import apply, marker, OFFSET, PILGRIM
+        from copy import deepcopy
+        keys = {k: mid for k,(mid, _) in self.scenes.items() if k >= OFFSET}
+        self.assertEqual(set(self.scenes) - set(keys), set(MENUS) | set(MOVES))
+        self.assertGreaterEqual(len(keys), 38)
+        # A partial rebuild can feed installed pages back through the generator.
+        # Remove only the new markers and require both a fresh and a repeated
+        # install to reproduce the file, even in reverse map order.
+        maps = {mid: deepcopy(self.maps[mid]) for mid in sorted(set(mid for mid, _ in self.scenes.values()), reverse=True)}
+        openings = {marker(k)["code"] for k in keys}
+        for item in maps.values():
+            for ev in (item.get("event") or {}).values():
+                for page in ev.get("page") or []:
+                    for block in blocks(page.get("cmdblock") or []):
+                        for i in reversed(range(len(block))):
+                            if block[i].get("code") in openings:
+                                self.assertEqual(block[i+2], marker(0))
+                                del block[i+2], block[i]
+        self.assertEqual(apply(maps), keys)
+        self.assertEqual(apply(maps), keys)
+        self.assertTrue(all(maps[mid] == self.maps[mid] for mid in maps))
+        for k in keys:
+            choice, clear, *tail = self.scenes[k][1]
+            self.assertEqual(choice["cmdblocks"][0][-1]["key"], "menu_save")
+            self.assertFalse(choice["cmdblocks"][1])
+            self.assertEqual([c["rvar"] for c in tail if c.get("lvar") == "G1227"], [k-OFFSET])
+        self.assertEqual(self.scenes[OFFSET+129][1][2]["code"], PILGRIM)
 
     def test_every_road_reopens_all_choices(self):
         for k, mid in MENUS.items():
@@ -112,6 +141,20 @@ def engine():
         for error in ["NOT reached", "NOT set", "Exception in thread", "compile error", "EventRunner ERROR"]:
             assert error not in log, (name, error)
         return log
+
+    for name, mid, x, z, lead, flags, oid in (
+        ("pilgrim", "M379", 32, 19, "P105", "G936,G944,G1666,G1667,G1227=128", 129),
+        ("cliffs", "M297", 80, 20, "P104", "G673,G683,G1227=192", 84),
+    ):
+        key = 1000 + oid
+        log = run(name, mid, x, z, lead, flags + f",G1398={key}",
+                  ["wait 5000", "vars G1398 G1227", check, "pos"])
+        if log:
+            assert log.count(f"Resume scene {key} on {mid} after save") == 1
+            assert f"BOT var G1227 = {oid}" in log and "BOT var G1398 = 0" in log
+            assert "HP and MP restored" not in log and "joins the party" not in log
+            if name == "pilgrim":
+                assert "[PILGRIM] A190" in log
 
     def handoff(log):
         assert "BOT MAP M588" in log
@@ -242,6 +285,13 @@ def engine():
         assert log.count("Whose road next?") == 2 and "road begins: P101" in log
         assert "BOT MAP M100" not in log and "var G300 = true" in log and "var G1234 = true" in log
         assert "var G1398 = 0" in log
+
+    log = run("stair", "M373", 6, 13, "P105", "G832,G837,G849,G1902,G1227=109,G1398=19",
+              ["untilmap M352 18000", "wait 1500", "vars G1398 G849 G1901 G1227", check, "pos"])
+    if log:
+        assert log.count("Resume scene 19 on M373 after save") == 1
+        assert "var G1398 = 0" in log and "var G849 = true" in log and "var G1227 = 109" in log
+        assert "HP and MP restored" not in log and "The corridor." not in log
 
     lion = "G441,G551,G555,G558,G559,G579,G548,G1244=2"
     for name, mid, flag in [("dawn", "M274", ",G556=1,G1398=13"), ("ford", "M276", ",G556=3")]:
