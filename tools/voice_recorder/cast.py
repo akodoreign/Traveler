@@ -54,6 +54,7 @@ V={
 "hoshi_merchant":"The Hoshi-no-Ichi buyer waiting for eggs. Clear, light, a hopeful upward catch and expressive disappointment.",
 "village_herbalist":"Hoshi-no-Ichi herbalist. Calm and quietly amused, careful with instructions, patient with bruised travellers until they leave their tea unfinished.",
 "hoshi_fisherman":"Hoshi-no-Ichi dockhand. Unhurried and direct about his fee, a dry little smile even after a fall. The wind gets his full attention. Quay rhymes with sea.",
+"gonbei":"Hoshi-no-Ichi egg seller. The grumbling merchant gives way to a quiet request, relief as he counts every hen aloud, and the driest possible aside about poultry.",
 "m_soldier_a":"A soldier of about thirty. Blunt, loud, hoarse male voice.",
 "m_soldier_b":"A veteran sergeant of about forty-five. Gravelly, weary, steady male voice.",
 "m_soldier_c":"A proud warrior of about thirty-five. Fierce, ringing, aggressive male voice.",
@@ -100,6 +101,7 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Gonbei": return "gonbei"
     if n == "Hoshi Fisherman": return "hoshi_fisherman"
     if n == "Village Herbalist": return "village_herbalist"
     if n == "Cart Driver": return "hoshi_cart_driver"

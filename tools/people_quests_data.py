@@ -11,8 +11,7 @@ ROADS = [
              dict(who="Gonbei", giver=("M103", "#5#"), after="Forty hens, all home. They've started walking in twos. I don't ask.",
                   title="Forty Hens",
                   pre="Gonbei sits on an empty hen coop with a feather in his hair. He has stopped shouting. That is somehow worse.",
-                  offer="Forty hens! Goblins marched them off to the old quarry. In a line, Hiruma-sama, like prisoners of war! "
-                        "Would you bring them home? They answer to \"dinner\". Please don't call them that.",
+                  offer="Goblins. They marched all forty of my hens up to the old quarry. In a line, Hiruma-sama. Like prisoners of war. Would you bring them home? They answer to \"dinner\". Please don't call them that.",
                   remind="The old quarry, up the north trail. Listen for the clucking.",
                   ask="Gonbei, by his empty hen coops in Hoshi-no-Ichi.",
                   go="The old quarry, up the north trail: Gonbei's forty hens.",
@@ -20,8 +19,7 @@ ROADS = [
                   hunt=("M104", (66, 4, 14, 2)), fight=("M102", 6),
                   find="The goblins are trying to put a saddle on a hen. Thirty-nine more look on, unimpressed.",
                   found="The hens fall in behind Natsuko, two by two. Nobody on the Wall is ever going to believe this.",
-                  thanks="Thirty-eight, thirty-nine... forty! And that one's laid an egg. That's breakfast, Hiruma-sama. That's "
-                         "everybody's breakfast."),
+                  thanks="Thirty-eight, thirty-nine... forty! And that one's laid an egg. That's breakfast, Hiruma-sama. By tomorrow we'll have enough for the whole street."),
              dict(who="Fishwife", giver=("M103", "#6#"), after="Salt herring! Two zeni. For you, none, and don't you argue with me.",
                   title="Salt for the Winter",
                   pre="The fishwife's barrels stand in a row, scrubbed and empty. She keeps looking up the east road.",
