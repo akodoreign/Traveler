@@ -1,4 +1,4 @@
-"""Check shipped saves. Add --engine [doors stranded incense resume coast roads dawn ford] for live tests."""
+"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford] for live tests."""
 import json
 from pathlib import Path
 import re
@@ -100,9 +100,11 @@ def engine():
             return None
         # These are coordinates from the shipped maps, including padded/roamable
         # castles. Use an explicit start height and let the player settle.
+        listen = name == "library"
         with patch.object(playbot, "start_pos", return_value=f"[{x/2},3.0,{z/2},0.0]"):
             _, late = playbot.launch("recovery_" + name, mid, x, z, steps, lead=lead,
-                                     vars_=flags, lv="6", choice=choice, quiet=True, hidden=True, secs=130,
+                                     vars_=flags, lv="6", choice=choice, quiet=True, hidden=True,
+                                     secs=320 if listen else 130, fast=not listen,
                                      extra=extra, laptop=name.startswith("resume_"))
         log = (ROOT / "_art/preview/bot" / ("recovery_" + name) / "log.txt").read_text(errors="replace")
         print(name, re.findall(r"\[RECOVERY\] (.*)", log), flush=True)
@@ -190,6 +192,27 @@ def engine():
         finally:
             if dest.exists() and dest.read_bytes() == snapshot:
                 dest.unlink()
+
+    if selected("library"):
+        from pack_voices import key
+        line = "Next: Howl. Take the south road from Kyuden Isawa to the coast. (Recommended level 41)"
+        voice = key("", line)
+        table = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
+        assert voice in table
+        # Let the full library scene run, leave through the door and come back.
+        # The reward and voiced direction should each fire just once.
+        state = ["wait 1400", "vars G672 G673 G1227 G1228 NUM_I174", check, "pos"]
+        log = run("library", "M296", 14, 14, "P104",
+                  "G630,G651,G650=6,G652,G653,G654,G655,G658,G660,G662,G664,G665,G669,G671",
+                  ["until G673 213000", "until G1227 28000", *state,
+                   "goto 6 15 13000", "hold down 900", "untilmap M573 17000",
+                   "wait 2200", "pos", "hold up 1050", "untilmap M296 17000", *state],
+                  extra=["hear"])
+        assert log.count("HEAR END " + voice) == 1 and "HEAR CUT " + voice not in log
+        # HEAR logs each command once. MSG can repeat while its box redraws.
+        assert len(re.findall(r'HEAR (?:SAY|SILENT) -?\d+ \d+ \["","Got a Scroll: Dreamwalker\."\]', log)) == 1
+        for item in ("G672 = true", "G673 = true", "G1227 = 83", "G1228 = 41", "NUM_I174 = 1"):
+            assert log.count("BOT var " + item) == 2, item
 
     # Keiki's scene starts on arrival. Retracing the coast road must not
     # replay it or recruit Hayato a second time.
