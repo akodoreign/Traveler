@@ -9,7 +9,6 @@ PROJECT = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project"
 HUMAN = "resource/native_human/"
 CLOTH = "resource/native_tailoring/"
 VOICE = PROJECT / "resource/voice_en"
-ACTOR = "trav_natsuko"
 
 
 def read(name):
@@ -17,11 +16,14 @@ def read(name):
 
 
 class PortraitTest(unittest.TestCase):
+    actor = "trav_natsuko"
+    min_tracks = 272
+
     @classmethod
     def setUpClass(cls):
         cls.index = read("rtpacks/active.json")
         cls.tailor = read(CLOTH + "index.json")
-        cls.face = read(HUMAN + "index.json")[ACTOR]["face"]
+        cls.face = read(HUMAN + "index.json")[cls.actor]["face"]
 
     def packed(self, name):
         pack, offset, length, size, crc = self.index["entries"][name]
@@ -33,7 +35,7 @@ class PortraitTest(unittest.TestCase):
         return data
 
     def test_face_variants_match_expression_stream(self):
-        stream = (PROJECT / HUMAN / "expressions" / (ACTOR + ".fce")).read_bytes()
+        stream = (PROJECT / HUMAN / "expressions" / (self.actor + ".fce")).read_bytes()
         self.assertEqual(stream[:4], b"FCE2")
         n, = struct.unpack_from(">I", stream, 4)
         faces = read(CLOTH + "index.json")["hatFits"][self.face]["faces"]
@@ -63,9 +65,9 @@ class PortraitTest(unittest.TestCase):
         fit = self.tailor["hatFits"][self.face]
         for item in ("A143", "A172"):
             name = fit[item]
-            self.assertTrue(name.startswith(ACTOR + "_"), item)
+            self.assertTrue(name.startswith(self.actor + "_"), item)
             self.assertEqual(self.packed(CLOTH + name + ".mdl")[:4], b"SMDL")
-        outfit = self.tailor["defaults"][ACTOR]
+        outfit = self.tailor["defaults"][self.actor]
         self.assertEqual(outfit["starterItem"], "A173")
         for part in ("mesh", "knees"):
             self.assertEqual(self.packed(CLOTH + outfit[part] + ".mdl")[:4], b"SMDL")
@@ -75,8 +77,8 @@ class PortraitTest(unittest.TestCase):
     def test_mouth_tracks_match_recorded_duration(self):
         # Every 40 ms of voice, including a partial last frame, gets one aperture.
         lines = read(VOICE / "index.json")["lines"]
-        tracks = read(HUMAN + "expressions/" + ACTOR + "_speech.json")
-        self.assertGreaterEqual(len(tracks), 272)
+        tracks = read(HUMAN + "expressions/" + self.actor + "_speech.json")
+        self.assertGreaterEqual(len(tracks), self.min_tracks)
         for key, track in tracks.items():
             with self.subTest(key=key):
                 self.assertTrue(track and set(track) <= set("0123"))
@@ -90,6 +92,30 @@ class PortraitTest(unittest.TestCase):
                 samples, = struct.unpack_from("<Q", ogg, ogg.rindex(b"OggS") + 6)
                 self.assertEqual(len(track), (samples*25 + rate - 1)//rate,
                                  "Regenerate the mouth track for the changed recording")
+
+
+class RenseiPortraitTest(PortraitTest):
+    actor = "trav_rensei"
+    min_tracks = 172
+
+    def test_wearer_specific_wraps_and_armor(self):
+        fit = self.tailor["hatFits"][self.face]
+        for item in ("A143", "A172"):
+            name = fit[item]
+            self.assertTrue(name.startswith(self.actor + "_"), item)
+            self.assertEqual(self.packed(CLOTH + name + ".mdl")[:4], b"SMDL")
+        for item in ("A145", "A146", "A151"):
+            part = CLOTH + self.actor + "_" + item + "_decal"
+            self.assertEqual(self.packed(part + ".mdl")[:4], b"SMDL")
+            self.assertTrue(self.packed(part + ".pm"))
+        outfit = self.tailor["defaults"][self.actor]
+        self.assertEqual(outfit["starterItem"], "A100")
+        for key, name in ((outfit["mesh"], "L_rensei"), ("trav_rensei_kabuki", "L_rensei_kabuki")):
+            self.assertEqual(self.tailor["sewn"][key]["ronin"]["m"][0][0], name)
+            self.assertEqual(self.packed(CLOTH + name + ".mdl")[:4], b"SMDL")
+        self.assertEqual(self.packed(HUMAN + "trav_rensei_fitted_body.mdl")[:4], b"SMDL")
+        mask = PROJECT / HUMAN / "under/L_rensei~trav_rensei_body_hd.tri"
+        self.assertGreater(mask.stat().st_size, 0)
 
 
 if __name__ == "__main__":

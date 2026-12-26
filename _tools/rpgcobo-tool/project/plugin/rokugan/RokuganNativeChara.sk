@@ -166,13 +166,16 @@ local widthTranslation = Vector3D();
 	return celebData.handProps.indexOf( name) >= 0 ? name .. "_" .. celebData.free[actor.celebration.group] : name;
 };
 
-// Scoped to the fitted natsuko build. Nothing activates unless the
+// Scoped to the fitted Traveler builds. Nothing activates unless the
 // actor has an exact matching face stream, including the headwear variant.
-local travelerBuild = {trav_natsuko=1.075};
+local travelerBuild = {trav_natsuko=1.075,trav_rensei=1.045};
 local actorSerial = 0;
 local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
-local cueFile = ::getResource(HUMAN .. "expressions/trav_natsuko_speech.json");
-local speech = cueFile ? decodeJSON(cueFile.loadData()) : {};
+local lineCues = {};
+foreach( actorKey, width in travelerBuild ){
+    local cueFile = ::getResource(HUMAN .. "expressions/" .. actorKey .. "_speech.json");
+    lineCues[actorKey] <- cueFile ? decodeJSON(cueFile.loadData()) : {};
+}
 ::Rokugan.startTravelerLine <- function(actor,cmd){
     local state=actor.faceTake, text=cmd["text"] || "";
     state.talk=true;
@@ -181,7 +184,8 @@ local speech = cueFile ? decodeJSON(cueFile.loadData()) : {};
     state.track=null;
     if(typeof(text)==SS_STRING && typeof(cmd.name)==SS_STRING && ("voiceKey" in ::Rokugan)){
         local key=::Rokugan.voiceKey(cmd.name,text);
-        if(key in speech)state.track=speech[key];
+        local speech=lineCues[actor.nativeKey];
+        if(speech && key in speech)state.track=speech[key];
         if(faceTrace)printf("[FACE DIALOGUE] %S key=%S cues=%d\n",actor.nativeKey,key,
                             state.track?length(state.track):0);
     }
@@ -632,7 +636,8 @@ class RokuganNativePicture extends RPG3DPicture
 			}else if( head) nativeHead = addNativePart( GEAR .. head .. (fittedHat ? "_yosai" : ""), palette);
 			if( generatedFacewear){
 				local crests = length( nativeDecals);
-				nativeMask = addTailoredPart( generatedFacewear, clan);
+				local cheekOnly = key=="trav_rensei" && (wear.mask=="A145" || wear.mask=="A146" || wear.mask=="A151");
+                nativeMask = addTailoredPart( generatedFacewear, clan, cheekOnly ? "trav_rensei_" .. wear.mask .. "_decal" : null);
 				seatParts( nativeMask, crests, ownFacewear || !person ? null :
 					hatSeat( person.face, wear.mask) || hatSeat( person.face, "mask"));
 			}
@@ -971,6 +976,140 @@ class RokuganNativePicture extends RPG3DPicture
         gripMove(yariGrips,shift);
     }
 
+// Keep P101's drawing arm clear of the chest while the two palms carry
+    // his own sheathed blade. The scabbard has a pelvis-weighted section,
+    // so it needs a private copy of that transform on the weapon alone.
+    bladeDrivers = null;
+    bladePalms = null;
+    function bindKakitaGrip(){
+        if(nativeKey!="trav_rensei" || nativeWeaponKind!="katana" ||
+           nativeWeaponPath!="W100" || !nativeWeapon || !widthPose)return;
+        bladeDrivers=[]; bladePalms=[[],[]];
+        foreach(key,bone in widthRigid){
+            if(key.startsWith("hand") || key.startsWith("thumb") || key.startsWith("index") ||
+               key.startsWith("middle") || key.startsWith("ring") || key.startsWith("little")){
+                bladeDrivers .. bone;
+                bladePalms[key.contains("F")?1:0] .. bone;
+            }
+        }
+        local copies=[];
+        foreach(key in nativeWeapon.mesh.wmapname){
+            local bone=widthBone(nativeBody.findBone(key),false);
+            copies .. bone;
+            bladeDrivers .. bone;
+        }
+        nativeWeapon.mesh.bones=copies;
+    }
+    // Turn the whole hand gently onto the cloth. All finger joints and
+    // the detached thumb bones rotate about the same live wrist.
+    function rollKakitaPalm(group,wrist,side,angle){
+        local c=Math.cos(angle),s=Math.sin(angle);
+        foreach(bone in group){
+            local m=bone.mat,v=m.getTranslation(Vector3D()).sub(wrist);
+            local axes=[Vector3D(1,0,0).transform0(m),Vector3D(0,1,0).transform0(m),
+                        Vector3D(0,0,1).transform0(m)];
+            foreach(a in [axes[0],axes[1],axes[2],v]){
+                local lateral=a.dot(side),vertical=a.y;
+                a.add(Vector3D(side).scale(vertical*s+lateral*(c-1.0)));
+                a.y=c*vertical-s*lateral;
+            }
+            local x=axes[0],y=axes[1],z=axes[2];
+            v.add(wrist);
+            m.set(Matrix(x.x,x.y,x.z,0.0,y.x,y.y,y.z,0.0,z.x,z.y,z.z,0.0,v.x,v.y,v.z,1.0));
+        }
+    }
+    function updateKakitaGrip(){
+        if(!bladeDrivers || !animlayers || !nativeWeapon)return;
+        local guard=0.0,seated=0.0,bowing=0.0,holding=0.0;
+        foreach(layer in [animlayers.layers[0],animlayers.layers[1]]){
+            if(!layer || !layer["id"])continue;
+            local id=layer.id;
+            if(id=="sit" || id=="seiza")seated+=layer.weight;
+            if(id=="seiza_rei")bowing+=layer.weight;
+            if(id=="guard")holding+=layer.weight;
+            if(id=="aimw" || id=="guard" || id=="fight" || id=="shield" || id=="damage" ||
+               id=="slash1" || id=="atk" || id.startsWith("atk_"))guard+=layer.weight;
+        }
+        if(guard+seated+bowing<.001)return;
+        local mat=widthRigid.chest.mat,center=mat.getTranslation(Vector3D());
+        local side=Vector3D(1,0,0).transform0(mat).scale(1,0,1);
+        if(side.length()<.01)return;
+        side.normalize();
+        local front=Vector3D(side.z,0,-side.x);
+        if(seated+bowing>guard){
+            // A sheathed sword worn on his hip would run through the
+            // ground as he kneels. Rest it beside his right knee. The two
+            // parts share a pelvis-local bind, tilted up by 0.697 radians.
+            if(nativeWeapon.visible){
+                local hip=widthRigid.pelvis.mat,origin=hip.getTranslation(Vector3D());
+                local s=Vector3D(1,0,0).transform0(hip).scale(1,0,1);
+                if(s.length()>.1){
+                    s.normalize();
+                    local f=Vector3D(s.z,0,-s.x);
+                    local t=Math.min(1.0,seated+bowing)*Math.clamp((49.0-origin.y)/29.0,0.0,1.0);
+                    t=t*t*(3.0-2.0*t);
+                    local roll=.697*t,c=Math.cos(roll),d=Math.sin(roll);
+                    local x=s,y=Vector3D(f).scale(d),z=Vector3D(f).scale(c);
+                    y.y=c;z.y=-d;
+                    origin.add(Vector3D(s).scale(-9.5*t)).add(f.scale(8.2*t));
+                    origin.y=Math.lerp(origin.y,2.38,t);
+                    foreach(bone in nativeWeapon.mesh.bones){
+                        if(bone.name!="sheathed" && bone.name!="pelvis")continue;
+                        bone.mat.set(Matrix(x.x,x.y,x.z,0.0,y.x,y.y,y.z,0.0,z.x,z.y,z.z,0.0,origin.x,origin.y,origin.z,1.0));
+                    }
+                }
+            }
+            if(nativeTailoring!="trav_rensei_A100_4k")return;
+            foreach(i in [0,1]){
+                local sign=i?1:-1,tag=i?"F":"N";
+                local shoulder=widthRigid["upper"..tag].mat.getTranslation(Vector3D());
+                local elbow=widthRigid["fore"..tag].mat.getTranslation(Vector3D());
+                local wrist=widthRigid["hand"..tag].mat.getTranslation(Vector3D());
+                local crouch=bowing/(seated+bowing);
+                rollKakitaPalm(bladePalms[i],wrist,side,sign*Math.min(1.0,seated+bowing)*Math.lerp(.047,.37,crouch));
+                local digit=widthRigid["middle"..tag.."3"].mat.getTranslation(Vector3D());
+                local leg=widthRigid["thigh"..tag].mat.getTranslation(Vector3D());
+                local knee=widthRigid["shin"..tag].mat.getTranslation(Vector3D());
+                local shift=Vector3D(front).scale(3.6-3.3*crouch).add(Vector3D(side).scale(-sign*(1.34-.7*crouch)));
+                local top=leg.y+(knee.y-leg.y)*(.59+.06*crouch)+Math.lerp(i?8.64:8.28,8.03,crouch);
+                shift.y=Math.clamp(top-digit.y,-8.1,7.0);
+                shift.scale(Math.min(1.0,seated+bowing)*gripReach(shoulder,elbow,wrist,shift));
+                gripChain(tag,shoulder,elbow,wrist,shift,Vector3D(side).scale(sign),.20);
+                gripMove(bladePalms[i],shift);
+            }
+            return;
+        }
+        if(!nativeWeapon.visible)return;
+        local a=widthRigid.upperF.mat.getTranslation(Vector3D()),e=widthRigid.foreF.mat.getTranslation(Vector3D());
+        local w=widthRigid.handF.mat.getTranslation(Vector3D()),p=Vector3D(w).sub(center);
+        // The left wrist clears the centre line as he draws. Fade to the
+        // unaltered outgoing strike while his right arm stays by the sheath.
+        local t=Math.clamp((1.7-p.dot(side))*.129,0.0,1.0);
+        local gain=Math.min(1.0,guard)*t*t*(3.0-2.0*t);
+        if(gain<.001)return;
+        local b=widthRigid.upperN.mat.getTranslation(Vector3D()),k=widthRigid.foreN.mat.getTranslation(Vector3D());
+        local h=widthRigid.handN.mat.getTranslation(Vector3D());
+        local dx=4.30+Math.clamp(7.7-p.dot(front),0.0,2.2)*.44;
+        local shift=Vector3D(front).scale(dx).add(Vector3D(side).scale(.46));
+        shift.y=5.78;
+        shift.scale(gain*Math.min(gripReach(a,e,w,shift),gripReach(b,k,h,shift)));
+        local far=Vector3D(front).add(Vector3D(side).scale(.72));
+        local near=Vector3D(side).scale(-1).sub(Vector3D(front).scale(.38));
+        far.y=-.16;near.y=-.38;
+        // The generic fingers originally closed over the guard plate.
+        // Advance just the drawing hand along the grip, letting go as the
+        // visible sheathed copy hands over to the drawn blade.
+        local along=Vector3D(.098,.624,.776).transform0(widthRigid.sheathed.mat);
+        along.scale(3.31*gain);
+        local pull=Vector3D(shift).add(along);
+        pull.y-=.175*gain*Math.min(1.0,holding);
+        pull.scale(gripReach(a,e,w,pull));
+        gripChain("F",a,e,w,pull,far,gain);
+        gripChain("N",b,k,h,shift,near,gain);
+        gripMove(bladeDrivers,shift);
+        gripMove(bladePalms[1],pull.sub(shift));
+    }
+
 	function setTravelerWidth( size){
 		if( widthPose || size == 1.0 || !nativeBodyTemplate) return;
 		travelerWidth = size;
@@ -988,6 +1127,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( nativeOrnaments) foreach( part in nativeOrnaments) bindTravelerWidth( part);
 		bindGuards();
 		bindYariGrip();
+		bindKakitaGrip();
 		seatHat( hatParts);
 		updateTravelerWidth();
 	}
@@ -1005,6 +1145,7 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 		updateGuards();
 		updateYariGrip();
+		updateKakitaGrip();
 	}
 
 	//	The new clothes (tools/loom.py): what this person wears in place of an old outfit. Everyone picks one look by name and keeps it.
@@ -1047,11 +1188,11 @@ class RokuganNativePicture extends RPG3DPicture
 		return part;
 	}
 
-	function addTailoredPart( record, clan){
+	function addTailoredPart( record, clan, privateCrest=null){
 		local dye = ("commonerDye" in ::Rokugan) ? ::Rokugan.commonerDye( record, clan) : null;	//	RokuganCommonerDyes.sk
 		local texture = record["dyed"] ? TAILOR .. "tex/" .. clan .. "/" .. (dye || record["palette"] || record.mesh) .. ".png" : null;
 		local repaired = tailor["repaired"] || {};	//	same outfit, mended geometry (tools/human_fit_repair.py)
-		local model = repaired[record.mesh] || record.mesh, crest = repaired[record.mesh .. "_decal"] || (record.mesh .. "_decal");
+		local model = repaired[record.mesh] || record.mesh, crest = privateCrest || repaired[record.mesh .. "_decal"] || (record.mesh .. "_decal");
 		local part = addNativePart( TAILOR .. model, texture && ::getResource(texture) ? texture : null, record["lighting"] ?? 3);
 		local layers = record["layerPalette"];
 		if( layers && part){
@@ -1148,7 +1289,7 @@ class RokuganNativePicture extends RPG3DPicture
 			if( record.mesh != "mawashi_cords_m") wearUnder( "sumai_shoulders");
 			foreach( surface in nativeBody.mesh.face){
 				if( surface.m.name == "cece8de_wrap") surface.m.visiblemask = 0;
-				else surface.m.mtype = 0;
+				else if( nativeSkin != "trav_rensei_modelled_body") surface.m.mtype = 0;
 			}
 			return;
 		}
