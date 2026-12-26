@@ -185,6 +185,14 @@ local followerLines = {
 // Named replies on otherwise anonymous villager events. The model and
 // original words must still match, even if a later map rebuild reuses the ID.
 local villagerLines = {
+	quarry_hidden_sword = { model = "EP343", name = "Hidden One", emo = "sad",
+		text = "Bark soup again. It's not soup. It's bark." },
+	quarry_hidden_staff = { model = "EP344", name = "Hidden One", emo = "angry",
+		text = "The magistrate calls us thieves. We'd need something to steal first." },
+	quarry_guard_weather = { model = "EP347", name = "Town guard", emo = "neutral",
+		text = "Ronin. Always ronin. Nobody ever blames the weather." },
+	quarry_guard_tents = { model = "EP347", name = "Town guard", emo = "worried",
+		text = "...I don't want to burn anybody's tent. Don't tell the sergeant." },
 	quarry_sergeant = { model = "EP346", name = "Guard Sergeant", emo = "angry",
 		text = "Noon, scout. Then we burn the nest out." },
 	hoshi_wall_veteran = { model = "EP334", name = "Wall veteran", emo = "happy",

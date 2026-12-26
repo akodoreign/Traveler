@@ -202,7 +202,7 @@ class WorldAudioTest(unittest.TestCase):
     def test_muted_menu_scope(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         shots = script.split("local menuShots = {")[1].split("};")[0]
-        one_shots = {"ui_move", *(f"SE{i:03d}" for i in (*range(6), 11, 12, 13, 18))}
+        one_shots = {"ui_move", *(f"SE{i:03d}" for i in (*range(6), 9, 11, 12, 13, 14, 17, 18, 20, 332))}
         self.assertEqual(set(re.findall(r"(\w+)\s*=", shots)), one_shots)
         for key in one_shots - {"ui_move"}:
             self.assertEqual(self.sounds[key]["tags"], 1)
@@ -226,7 +226,8 @@ class WorldAudioTest(unittest.TestCase):
     def test_battle_speech_mix(self):
         source = (PROJECT / "src/rpg/action/ManualMoveAction.sk").read_text(encoding="utf-8")
         sounds = source.split("function snd( x){")[1].split("function phase(")[0]
-        ids = set(re.findall(r"SE[0-9]+", sounds))
+        spells = sounds.split("local spells = #{")[1].split("}")[0]
+        ids = set(re.findall(r"SE[0-9]+", spells))
         self.assertEqual(ids, {"SE229", "SE220", "SE234", "SE240", "SE242", "SE243"})
         self.assertIn("voice.isPlaying()", sounds)
         self.assertIn('::rpgstage["battle"]', sounds)
@@ -335,6 +336,63 @@ class WorldAudioTest(unittest.TestCase):
         self.assertLessEqual(places, set(re.findall(r"M[0-9]{3}", water)))
         for mid in places:
             self.assertEqual(self.maps[mid]["bgmid"], "MU135" if mid in {"M211", "M281"} else "MU106")
+
+    def test_wrestling_and_reward_cues(self):
+        for i, name, frames, gain, group in (
+            (9, "alert", 33792, 0.6, 4),
+            (14, "lvup", 87111, 0.4, 5),
+            (17, "item", 43072, 0.6, 4),
+            (20, "turn", 50156, 0.55, 0),
+        ):
+            cue = self.sounds[f"SE{i:03d}"]
+            ext = "ogg" if i == 14 else "wav"
+            fmt = "ogg" if i == 14 else "16bit"
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_ui_{name}.{ext}")
+            self.assertEqual(cue["info"], dict(ch=2, format=fmt, freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["muteg"], cue["tags"]), (gain, group, 1))
+            self.assertEqual((cue["memcache"], cue["src3d"]), (2, "3D_OFF"))
+        event = (PROJECT / "src/rpg/RPGEvent.sk").read_text(encoding="utf-8")
+        award = event.split("function expOp(", 1)[1].split("function itemOp(", 1)[0]
+        self.assertLess(award.index('"SE017"'), award.index("sleep( 500)"))
+        self.assertLess(award.index("sleep( 500)"), award.index('"SE014"'))
+
+    def test_bonus_sound(self):
+        self.assertEqual(self.sounds["SE332"]["wav"], "/resource/snd/rt_bonus.wav")
+        for name, condition in (("RokuganCooking.sk", "combo % 10 == 0"), ("RokuganMini3D.sk", "perfectAt")):
+            script = (PLUGIN / name).read_text(encoding="utf-8")
+            self.assertNotIn('"SE207"', script)
+            uses = [line for line in script.splitlines() if '"SE332"' in line]
+            self.assertEqual(len(uses), 1)
+            self.assertIn(condition, uses[0])
+        skills = json.loads((PROJECT / "data/skill.json").read_bytes())
+        for key in ("S012", "S014"):
+            hit = skills[key]["hitact"]
+            self.assertEqual((hit["hitsnd"], hit["hitdelay"]), ("SE207", 100))
+
+    def test_thrust_sound(self):
+        cue = self.sounds["SE207"]
+        self.assertEqual(cue["wav"], "/resource/snd/rt_thrust.wav")
+        self.assertEqual((cue["src3d"], cue["tags"], cue["gain"]), ("NORMAL", 8, 1.3))
+        self.assertEqual((cue["info"]["ch"], cue["info"]["length"]), (1, 21008))
+
+    def test_muted_skill_one_shots(self):
+        source = (PROJECT / "src/rpg/action/ManualMoveAction.sk").read_text(encoding="utf-8")
+        sounds = source.split("function snd( x){")[1].split("function phase(")[0]
+        shots = sounds.split("local shots = #{")[1].split("}")[0]
+        ids = set(re.findall(r"SE[0-9]+", shots))
+        skills = json.loads((PROJECT / "data/skill.json").read_bytes())
+        wanted = {"SE209", "SE210", "SE215"}  # shield, miss and critical
+        for skill in skills.values():
+            for phase in ("use", "atk", "hit"):
+                key = (skill.get(phase + "act") or {}).get(phase + "snd")
+                if key:
+                    wanted.add(key)
+        self.assertEqual(ids, wanted)
+        self.assertIn("::soundmanager.sevol <= 0.0", sounds)
+        self.assertIn('!x["loop"]', sounds)
+        for key in ids:
+            entry = self.sounds[key]
+            self.assertEqual((entry["muteg"], entry["src3d"]), (0, "NORMAL"))
 
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):

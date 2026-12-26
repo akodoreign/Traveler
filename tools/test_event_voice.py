@@ -72,6 +72,31 @@ class EventVoices(unittest.TestCase):
         self.assertEqual(len(scoped), 5)
         self.assertFalse(scoped & others)
 
+    def test_quarry_ambient_speakers(self):
+        area = json.loads((PROJECT / "data/map.json").read_bytes())["M104"]["event"]
+        routes = json.loads((VO / "events.json").read_bytes())["M104"]
+        index = json.loads((VO / "index.json").read_bytes())["lines"]
+        plugin = (PROJECT / "plugin/rokugan/RokuganVoice.sk").read_text(encoding="utf-8")
+        clips = set()
+        for eid, model, title, actor in (
+            (5, "EP343", "Hidden One", "quarry_hidden_sword"),
+            (6, "EP344", "Hidden One", "quarry_hidden_staff"),
+            (9, "EP347", "Town guard", "quarry_guard_weather"),
+            (10, "EP347", "Town guard", "quarry_guard_tents"),
+        ):
+            event = area[f"#{eid}#"]
+            self.assertEqual((event["role"], event["mdlid"]), ("villager", model))
+            self.assertEqual(routes[str(eid)]["0"], {title: actor})
+            line = event["msg"]
+            self.assertRegex(plugin, re.escape(actor) + r"\s*=\s*\{[^}]*text\s*=\s*" + re.escape(json.dumps(line)))
+            n, start, size = index[key(title, line, npc_id=actor)]
+            clips.add((n, start, size))
+            with (VO / f"voice{n:02}.pak").open("rb") as f:
+                f.seek(start)
+                data = f.read(size)
+                self.assertTrue(data.startswith(b"OggS") and len(data) == size)
+        self.assertEqual(len(clips), 4)
+
     def test_distinct_keys(self):
         text = "A message for you."
         keys = {key("Runner", text)}

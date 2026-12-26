@@ -331,6 +331,16 @@ class ManualMoveAction
 	//	サウンド再生。
 	function snd( x){
 		if( !x) return;
+		// A native one-shot started at zero can run beyond its final sample.
+		// Leave each action's animation, waits and damage in its caller.
+		if( (::isNoSound() || ::soundmanager.sevol <= 0.0) && !x["loop"]){
+			local shots = #{
+				SE201=1, SE204=1, SE205=1, SE207=1, SE209=1, SE210=1, SE215=1,
+				SE220=1, SE222=1, SE224=1, SE229=1, SE232=1, SE234=1,
+				SE240=1, SE241=1, SE242=1, SE243=1
+			};
+			if( (x["id"] || x) in shots) return;
+		}
 		// Keep incoming spell attacks below a battle line. A completed
 		// recording can still be assigned to voiceNow between commands.
 		local voice = ::["Rokugan"] && ::Rokugan["voiceNow"];
