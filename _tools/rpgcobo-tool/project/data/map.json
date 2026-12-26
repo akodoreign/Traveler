@@ -38907,6 +38907,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.clock.setTotal(::Rokugan.clock.total() + 7. * 24.); ::Rokugan.dn.snap = true; ::Rokugan.clock.check();",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_screenfxon",
                       "color": 657231871,
                       "num": 1,

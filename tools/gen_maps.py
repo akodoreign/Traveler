@@ -7169,7 +7169,8 @@ RAID = join("P127", "Akodo Gusai", [], lv=1) + join("P128", "Lion rider", [], lv
             "Think three moves ahead."),
     battle("M001", 48), leave("P127"), leave("P128")]
 S01_CL1 = cl1("S01", battles={"b_warehouse_raid": RAID}) + [setf("G443"), setf("G442"), SAVE_CHOICE,
-                                                            narrate("A week later.")] + DARK + [go("M242", 30, 6)]
+                                                            narrate("A week later."),
+                                                            script('::Rokugan.clock.setTotal(::Rokugan.clock.total() + 7. * 24.); ::Rokugan.dn.snap = true; ::Rokugan.clock.check();')] + DARK + [go("M242", 30, 6)]
 
 
 def magonojo_river():
