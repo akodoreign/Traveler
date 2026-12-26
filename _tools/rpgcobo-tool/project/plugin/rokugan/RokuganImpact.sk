@@ -575,6 +575,102 @@ local duskGround = { castle=true, drowned=true, taint=true, winter=true };
 };
 
 
+// The four commands against the true form resolve before the ordinary
+// use animation. The original speech, later contacts and turn rules stand.
+local oathRoot = "/resource/efx/rt/oath/";
+local oathSkills = { S635="bait", S636="voices", S637="stone", S638="hand" };
+
+// Only these lines in this encounter need room for a second speaker, a
+// second thought from Rensei, or a long sentence at the edge of the stage.
+// The native view still handles its letter bounce, lifetime and cleanup.
+local oathRows = {
+	["(with awe, exactly as rehearsed) ...Empress."]=1,
+	["(to himself) I should have kept it, Father."]=2,
+	["(her guard slips)"]=2,
+	["SUKI!"]=2,
+	["Nashiko-"]=1,
+	["-Empress!"]=2,
+	["(two voices: she can't answer both)"]=2,
+	["Here, Empress. A present."]=1,
+	["(she snatches the grey pebble: a jewel, surely)"]=2,
+	["I won't strike you. And so you won't strike me."]=1,
+	["THE IMMOVABLE HAND OF PEACE"]=2
+};
+::Rokugan.oathLayout <- function( actor, text ){
+	local row = oathRows[text];
+	if( !row || !actor || !actor.scn || !this["finBoss"] || !::rpgstage["battle"] ) return null;
+	local boss = this.finBoss( "rt_trueform" );
+	if( !boss || (text == "SUKI!" && actor.rpgobj != boss) ) return null;
+	local area = actor.scn.ref.bnd, pad = 22 + 8 * length( text );
+	return function( v ){
+		local r = actor.projectBounds(), x = r.x + (r.w >> 1);
+		v.pos( Math.clamp( x, pad, area.w - pad ), area.h * .274 + 54 * (row-1), 0 );
+	};
+};
+
+local oathArt = function( skill ){
+	if( !skill || !skill["rt_exploit"] || !skill["rt_guest"] || skill["skilltype"] != "attack" ) return null;
+	foreach( key, tag in oathSkills ){
+		if( tag != skill.rt_exploit ) continue;
+		local ref = ::conf.skill[key];
+		if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+			ref["hitact"] != skill["hitact"] || ref["useact"] != skill["useact"])) ) return null;
+		return tag;
+	}
+	return null;
+};
+
+// Sayo's ordinary pebble takes a shallow arc from her hand to the Empress.
+// The glint is the Empress's illusion and only appears at the catch.
+local throwStone = function( stage, caller, target, point, inverse ){
+	local source = stage.battle.getChara3D( caller ), battle = stage.battle;
+	if( !source || !source["nativeBody"] || !source.visible || !elementPath( oathRoot, "flight" ) ) return false;
+	local origin = ::Rokugan.bodyPoint( source, source.nativeBody.findBone( "handN" ) ? "handN" : "chest" );
+	local finish = Vector3D( point ).add( Vector3D( .54, .03, 0 ).transform0( inverse ) );
+	local delta = Vector3D( finish ).sub( origin );
+	local stone = mark( stage, "flight", origin, inverse, false, 1.0, oathRoot );
+	if( !stone ) return false;
+	local start = skGetTime();
+	stage.subthread( function(){
+		try{
+			while( ::rpgstage == stage && stage.battle == battle && stone.alive ){
+				local t = (skGetTime()-start)/285.0;
+				if( t >= 1.0 ) break;
+				stone.pos( Vector3D( origin ).add( Vector3D( delta ).scale( t ) ).add( 0, 2.2*t*(1.0-t), 0 ) );
+				stone.matdirty = true;
+				sleep( 8 );
+			}
+			if( stone.alive ) stone.kill();
+			if( ::rpgstage == stage && stage.battle == battle && target.visible && !target.rpgobj.isDead() )
+				mark( stage, "stone", finish, inverse, false, 1.0, oathRoot );
+		}catch( ex ){ printexception( ex ); }
+	});
+	return true;
+};
+
+::Rokugan.oathMark <- function( caller, enemy, skill, wasBroken ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !(caller instanceof ::RPGPlayer) || !(enemy instanceof ::RPGEnemy) ||
+			!enemy.data["rt_trueform"] || enemy.isDead() || enemy.escaped ) return false;
+		local name = oathArt( skill );
+		if( name == "bait" ){
+			if( ::rpgvar["G429"] ) name = "slip";
+			else if( wasBroken || !enemy.hasCondition( "K030" ) ) return false;
+		}
+		if( !name || !elementPath( oathRoot, name ) ) return false;
+		local target = battle.getChara3D( enemy );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local at = foreground( this.bodyPoint( target ), inverse, 1.35 );
+		if( name == "stone" ) return throwStone( stage, caller, target, at, inverse );
+		at.add( Vector3D( .085, -.14, 0 ).transform0( inverse ) );
+		return !!mark( stage, name, at, inverse, false, 1.0, oathRoot );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
 // A native damage label spans about 210 logical pixels, including its
 // outline. Let the two halves of the formation fan out above their own
 // shoulders. Leave a full letter bounce between neighbors in each column.

@@ -3012,6 +3012,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	local sk = cmd.skill, pc = cmd.src, e = this.finBoss( "rt_trueform");
 	if( !sk || !sk["rt_exploit"] || !(pc instanceof ::RPGPlayer) || !e) return;
 	local f = this.finState(), st = this.state( e), k = sk.rt_exploit, b = ::rpgstage["battle"];
+	local wasBroken = st.broken;
 	if( k == "bait"){
 		this.bark( "bait", pc, "(with awe, exactly as rehearsed) ...Empress.");
 		if( ::rpgvar["G429"]){
@@ -3034,6 +3035,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		this.pop( e, "THE IMMOVABLE HAND OF PEACE", 0xffe080ff);
 		f.skip++;
 	}
+	if( this["oathMark"] ) this.oathMark( pc, e, sk, wasBroken );
 	log( "exploit %S by %S" % (k, pc.name));
 };
 ::Damage._rt_finish_fin <- ::Damage.finishDamage;

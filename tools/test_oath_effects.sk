@@ -1,0 +1,105 @@
+// Disposable M001 group 169. Add -rt-play-given for the alternate bait.
+// -rt "lead P101;party P107,P106,P100" with -rtbot evalf,../../tools/test_oath_effects.sk
+local check = function( ok, text ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. text );
+	printf( "[VFX] PASS %S\n", text );
+};
+local rt = ::Rokugan, b = ::rpgstage.battle, boss = rt.finBoss( "rt_trueform" );
+check( boss && boss.dataid == "E586", "Empress in true form" );
+local given = ::arguments.indexOf( "-rt-play-given" ) >= 0;
+local calls = { S635=rt.member( "Rensei" ), S636=rt.member( "Natsuko" ),
+	S637=rt.member( "Sayo" ), S638=rt.member( "Tamotsu" ) };
+local expected = { S635=given ? "slip" : "bait", S636="voices", S637="flight", S638="hand" };
+local bank = "/resource/efx/rt/oath/";
+local active = function(){
+	local fx = ::rpgstage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx &&
+		typeof( o.efx["efx"] ) == SS_STRING && o.efx.efx.indexOf( bank ) == 0 );
+	return fx ? fx.efx.efx : null;
+};
+::rpgvar["G427"] = true;
+::rpgvar["G1185"] = true;
+calls.S638.setLV( 61 );
+local shield = rt.state( boss ), finale = rt.finState();
+local who = calls.S635, view = b.getChara3D( who );
+check( !rt.oathLayout( view, "MISS" ) && !rt.oathLayout( view, "SUKI!" ), "ordinary damage labels" );
+check( !rt.oathMark( who, boss, ::conf.skill["S143"], false ), "unrelated guest command" );
+check( !rt.oathMark( who, who, ::conf.skill["S637"], false ), "wrong target" );
+check( !rt.oathMark( boss, boss, ::conf.skill["S636"], false ), "wrong side" );
+::rpgvar["G429"] = false;
+check( !rt.oathMark( who, boss, ::conf.skill["S635"], true ), "no second break" );
+check( !rt.oathMark( who, boss, ::conf.skill["S635"], false ), "no false break" );
+local fetch = ::getResource;
+foreach( key, caller in calls ){
+	local wrong = clone ::conf.skill[key];
+	wrong["useact"] <- clone wrong.useact;
+	check( !rt.oathMark( caller, boss, wrong, false ), key .. " unrelated callback" );
+}
+foreach( pair in [["S635","slip"], ["S636","voices"], ["S637","flight"], ["S637","stone"], ["S638","hand"]] )
+	foreach( ext in [".ptd",".webp"] ){
+		::rpgvar["G429"] = true;
+		local file = bank .. pair[1] .. ext;
+		::getResource = @( p ) p == file ? null : fetch( p );
+		local result = rt.oathMark( calls[pair[0]], boss, ::conf.skill[pair[0]], false );
+		::getResource = fetch;
+		check( !result && !active(), pair[1] .. ext .. " silent fallback" );
+	}
+::rpgvar["G429"] = given;
+
+// Record the genuine response before the separate zero-damage contacts
+// and school passives. Those contacts can remove another shield later.
+local obs = { name="", hits=0, art=null, order="", labels={}, res=0, skip=0 };
+::Rokugan._oath_mark <- ::Rokugan.oathMark;
+::Rokugan.oathMark <- function( caller, target, skill, already ){
+	local result = this._oath_mark( caller, target, skill, already );
+	obs.hits++;
+	obs.res = shield.res;
+	obs.skip = finale.skip;
+	if( result && target == boss && caller == calls[obs.name] ) obs.art = active();
+	return result;
+};
+::Rokugan._oath_label <- ::Rokugan.oathLayout;
+::Rokugan.oathLayout <- function( actor, line ){
+	local fn = this._oath_label( actor, line );
+	if( !fn ) return fn;
+	local labels = obs.labels;
+	return function( v ){
+		fn( v );
+		labels[line] <- [v.pos.x, v.pos.y, length( line ) * 7.5];
+	};
+};
+::Rokugan._oath_pop <- ::Rokugan.pop;
+::Rokugan.pop <- function( chr, text, color=0xffd040ff ){
+	if( !obs.hits ) obs.order = obs.order .. chr.dataid .. ";";
+	return this._oath_pop( chr, text, color );
+};
+local talk = { S635=given ? "P101;P101;E586;" : "P101;E586;", S636="P100;P101;E586;",
+	S637="P107;E586;", S638="P106;E586;" };
+sleep( 2100 );
+foreach( key in ["S636","S637","S638","S635"] ){
+	local sk = ::conf.skill[key], src = calls[key], cmd = SkillCommand( src, sk, [boss] );
+	check( rt.exploitsFor( src ).find( @( x ) x == sk ) && rt.usesLeft( src, sk ) == 1, key .. " legal" );
+	cmd.waitFor( src, boss );
+	local res = shield.res, skip = finale.skip, hp = boss.HP, mp = src.MP, tp = src.TP;
+	obs.name = key; obs.art = null; obs.labels = {}; obs.hits = 0; obs.order = "";
+	cmd.exec();
+	cmd.waitFor( src, boss );
+	check( obs.order == talk[key], key .. " dialogue order" );
+	check( obs.hits == 1 && obs.art == bank .. expected[key] .. ".ptd", key .. " one cue on boss" );
+	check( rt.usesLeft( src, sk ) == 0 && boss.HP == hp && src.MP == mp && src.TP == tp, key .. " costs and HP" );
+	if( key == "S635" ){
+		check( obs.skip == skip && (given ? obs.res == Math.max( 1, res / 2 ) && !shield.broken :
+			obs.res == 0 && shield.broken && boss.hasCondition( "K030" )), "guard " .. expected[key] );
+	}else check( obs.skip == skip+1 && obs.res == res, key .. " one lost turn" );
+	local clear = length( obs.labels ) == (key == "S636" || (given && key == "S635") ? 3 : 2);
+	foreach( line, p in obs.labels ){
+		if( p[0] - p[2] < 15 || p[0] + p[2] > 1265 || p[1] < 166 || p[1] > 280 ) clear = false;
+		foreach( other, q in obs.labels ) if( line != other &&
+			Math.abs( p[1]-q[1] ) < 44 && Math.abs( p[0]-q[0] ) < p[2]+q[2]+6 ) clear = false;
+	}
+	check( clear, key .. " speech clearance" );
+	check( !active(), key .. " cleaned up" );
+}
+::Rokugan.oathLayout = ::Rokugan._oath_label;
+::Rokugan.oathMark = ::Rokugan._oath_mark;
+::Rokugan.pop = ::Rokugan._oath_pop;
+printf( "[VFX] DONE\n" );
