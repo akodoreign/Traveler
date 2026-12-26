@@ -1,0 +1,49 @@
+// -testplay -battle M001 3 -debuglv 20 -rtfast -rtbot evalf,../../tools/test_ink_effects.sk
+// Run in the engine's temporary battle. No changes to a profile or save slot.
+import DamageResultType;
+
+local check = function( condition, label ){
+	if( !condition ) throw Exception( "VFX TEST FAIL: " .. label );
+	printf( "[VFX] PASS %S\n", label );
+};
+local b = ::rpgstage["battle"], pc = b.members[0], foe = b.enemies[0];
+local hero = b.getChara3D( pc );
+check( !!hero["nativeBody"], "native actor" );
+local choose = ::Rokugan.impactKind;
+foreach( bits, name in { [1]="blade", [2]="spear", [4]="knife", [8]="hammer", [16]="arrow", [32]="staff", [4096]="blow" } ){
+	check( choose( "FX027", bits, DMG_HIT ) == name && choose( "FX023", bits|2048, DMG_CRITICAL ) == name,
+		"ordinary and jade " .. name );
+}
+check( choose( "FX027", 1, DMG_SHIELD ) == "guard" && choose( "FX023", 8, DMG_MISS ) == "miss", "block and miss" );
+check( !choose( "FX027", 1, DMG_SKIP ) && !choose( "FX027", 1, DMG_HEAL ) &&
+	!choose( "FX400", 1, DMG_HIT ), "unrelated actions untouched" );
+
+local seen = { count=0 };
+::Rokugan._test_impact <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( target, dmg, id ){
+	local actual = this._test_impact( target, dmg, id );
+	if( dmg && typeof( id ) == SS_STRING && this.impactKind( id, dmg.skill["elembits"]|0, dmg.result ) ){
+		seen.count++;
+		check( actual != id && actual["waittime"] == ::conf._resource.efx[id].waittime, "same native wait" );
+	}
+	return actual;
+};
+local attack = function( src, dst, result ){
+	local skill = src.getAttackSkill(), cmd = SkillCommand( src, skill, [dst] ), hit = Damage( cmd, dst );
+	hit.result = result;
+	hit.critical = result == DMG_CRITICAL;
+	hit.miss = result == DMG_MISS;
+	hit.shield = result == DMG_SHIELD;
+	hit.val = hit.miss || hit.shield ? 0 : 3;
+	local hp = dst.HP, vp = ::Rokugan.state( src ).bp, count = seen.count, id = skill.hitact.hitefx;
+	cmd.attackAction( hit );
+	cmd.waitFor( src, dst );
+	check( seen.count == count+1 && hp-dst.HP == hit.val && hit.result == result &&
+		::Rokugan.state( src ).bp == vp && cmd.skill == skill && hit.skill == skill && skill.hitact.hitefx == id,
+		"single impact, original damage, VP, skill and outcome" );
+};
+foreach( result in [DMG_HIT, DMG_MISS, DMG_SHIELD, DMG_CRITICAL] ) attack( pc, foe, result );
+attack( foe, pc, DMG_HIT );
+::Rokugan.impactEffect = ::Rokugan._test_impact;
+sleep( 725 );
+printf( "[VFX] DONE\n" );

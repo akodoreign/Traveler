@@ -107,7 +107,7 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 			local n = (::rpgvar["G1173"] && ::rpgvar["G570"]) ? 2 : 1;	//	finale waves: the three-clan truce
 			st.res = obs ? (st.res > 3 ? st.res - 3 : 0) : (st.res > n ? st.res - n : 0);	//	(+1 Resolve damage)
 			log( "weak hit %S by %S -> shields %d/%d" % (e.name, dmg.skill["name"], st.res, st.maxres));
-			if( st.res <= 0) breakEnemy( e);
+			if( st.res <= 0){ st.shieldSplinters <- true; breakEnemy( e); }
 		}
 	}
 
@@ -183,6 +183,7 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 			if( st.broken && !chr.hasCondition( SUKI_COND)){
 				st.broken = false;
 				st.res = st.maxres;
+				st.shieldSplinters <- false;
 				tintBroken( chr, false);
 				pop( chr, "RESOLVE", 0x9fd8ffff);
 				log( "%S recovers: shields %d" % (chr.name, st.res));
@@ -1326,7 +1327,9 @@ local addVignette = function( stage){
 //	travelers and enemies never played their attack frames. Play atkani for every model type.
 ::skillscriptmap.atk_normal <-
 `anime( atkani);
-wait( ::Rokugan.contactIn( rp3d, atkdelay));
+local delay = ::Rokugan.contactIn( rp3d, atkdelay);
+if( ::Rokugan["arrowFlight"] ) ::Rokugan.arrowFlight( rp3d, this["dmg"], delay );
+wait( delay );
 efx( atkefx);
 snd( atksnd);
 `;
@@ -1338,8 +1341,8 @@ snd( atksnd);
 	local boss = enemies.find( @( e) e && ::Rokugan.bossTitleFor( e));
 	if( boss){
 		try{
-			::rpgstage.screenfx.screenEffectOn( { sfxid = "flash0", time = 400, color = 0xffffffff, num = 1 });
-			::rpgstage.screenfx.screenEffectOn( { sfxid = "quake0", time = 700, pow = 8, freq = 40, vert = true });
+			::rpgstage.screenfx.screenEffectOn( { sfxid = "flash0", time = 320, color = 0x322314ff, num = 1 });
+			::rpgstage.screenfx.screenEffectOn( { sfxid = "quake0", time = 440, pow = 4, freq = 27, vert = true });
 			::playSound( "SE111");
 			intro = ::Rokugan.showBossTitle( this, boss, ::Rokugan.bossTitleFor( boss));
 			log( "boss intro: %S" % boss.name);
