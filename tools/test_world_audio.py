@@ -191,6 +191,35 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE357", "SE358")))
 
+    def test_pine_gardens(self):
+        for sid, key, frames, gain in (("SE359", "pines", 2513700, .40),
+                                       ("SE360", "stone_lanterns", 2160900, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual(sound["src3d"], "3D_OFF")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local pineGardens = {", 1)[1].split("};", 1)[0]
+        gardens = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(gardens, {"M560", "M566", "M582", "M593", "M604", "M615", "M621"})
+        self.assertIn('if( mid in pineGardens) return night ? "SE360" : "SE359";', env)
+        self.assertLess(env.index('if( mini &&'), env.index('if( mid in pineGardens)'))
+        self.assertLess(env.index('if( kind != "live")'), env.index('if( mid in pineGardens)'))
+        hida = env.split('if( mid == "M538" || mid == "M544"){', 1)[1].split('}', 1)[0]
+        self.assertIn('if( ::rpgvar && ::rpgvar["G1644"]) return null;', hida)
+        self.assertIn('return night ? "SE317" : "SE359";', hida)
+        self.assertEqual(self.sounds["SE317"]["wav"], "/resource/snd/rt_snowwind.ogg")
+        gardens.update({"M538", "M544"})
+        ponds = env.split("local gardenPonds = {", 1)[1].split("};", 1)[0]
+        self.assertTrue(gardens.isdisjoint(re.findall(r"M[0-9]{3}", ponds)))
+        self.assertTrue(gardens.isdisjoint({"M555", "M588", "M599", "M610"}))
+        for mid in gardens:
+            scene = self.maps[mid]
+            self.assertTrue(scene["name"].endswith((" - Courtyard garden", " - North garden")))
+            self.assertEqual(scene["bgmid"], "MU106")
+            self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE359", "SE360")))
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
