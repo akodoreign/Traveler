@@ -1,0 +1,146 @@
+// Disposable battle only. -testplay -battle M001 3 -debuglv 20 -rtfast
+// -rtbot evalf,../../tools/test_ring_effects.sk -rt "lead P104;party P100,P101,P103"
+import DamageResultType;
+local b = ::rpgstage.battle, pc = b.members[0], ally = b.members[1], foe = b.enemies[0];
+local actor = b.getChara3D( pc ), dst = b.getChara3D( foe );
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+local get = @( key ) key.indexOf( "I" ) == 0 ? ::conf.item[key] : ::conf.skill[key];
+check( actor["nativeBody"] && dst["nativeBody"], "two native models" );
+local art = {};
+foreach( group in [::conf.item, ::conf.skill] ) foreach( key, skill in group ){
+	if( typeof( skill ) != SS_TABLE ) continue;
+	local route = ::Rokugan.ringRoute( skill );
+	if( !route ) continue;
+	art[key] <- route.impact;
+	check( route.item == (key.indexOf( "I" ) == 0) && (route.item || route.charge) &&
+		::Rokugan.ringRoute( clone skill ).impact == route.impact, key .. " canonical and shallow copy" );
+}
+check( length( art ) == 71, "all five Rings and offensive items" );
+foreach( key in ["S300", "S305", "S303", "S035", "S045", "S073", "I001", "I016"] )
+	check( !::Rokugan.ringRoute( get( key ) ), key .. " different bank or shared FX016" );
+local skill = ::conf.item.I104, id = skill.hitact.hitefx;
+local probe = Damage( SkillCommand( pc, skill, [foe] ), foe );
+probe.result = DMG_HIT;
+local stock = @() ::Rokugan.impactEffect( dst, probe, id ) == id;
+foreach( key in ["useact", "hitact", "atkact"] ){
+	probe.skill = clone skill;
+	probe.skill[key] = clone skill[key];
+	check( stock(), key .. " replacement" );
+}
+probe.skill = clone skill;
+probe.skill.name = "Another item";
+check( stock(), "renamed" );
+probe.skill = clone skill;
+probe.skill.rt_kata <- true;
+check( stock(), "weapon kata" );
+probe.skill = skill;
+probe.ovctx.hitefx <- id;
+check( stock(), "damage override" );
+probe.ovctx = {};
+probe.skip = true;
+check( stock(), "skip" );
+probe.skip = false;
+probe.result = DMG_SKIP;
+check( stock(), "skipped result" );
+probe.result = DMG_HIT;
+probe.heal = true;
+check( stock(), "healing item substitution" );
+probe.heal = false;
+check( ::Rokugan.impactEffect( dst, probe, "FX017" ) == "FX017", "mismatched resource" );
+local fetch = ::getResource;
+foreach( test in [["I104", "rings/dust"], ["S333", "rings/mind"], ["S333", "spell/fire"],
+	["S381", "rings/repelled"], ["S381", "rings/prison"]] ) foreach( ext in [".ptd",".webp"] ){
+	local blocked = "/resource/efx/rt/" .. test[1] .. ext;
+	local sk = get( test[0] ), old = sk.hitact.hitefx;
+	local hit = Damage( SkillCommand( pc, sk, [foe] ), foe );
+	::getResource = @( path ) path == blocked ? null : fetch( path );
+	local fallback = ::Rokugan.impactEffect( dst, hit, old );
+	::getResource = fetch;
+	check( fallback == old && ::Rokugan.ringRoute( sk ), test[1] .. ext .. " fallback and restore" );
+}
+
+// The renderer observes queued damage. It does not decide which enemies can be sealed.
+local pathSeen = { last=null };
+local trace = function( hit, end ){
+	local before = length( hit.cmd.events ), hp = hit.dst.HP;
+	::getResource = function( path ){
+		if( typeof( path ) == SS_STRING && path.indexOf( "/resource/efx/rt/" ) == 0 &&
+			path.indexOf( ".ptd" ) > 0 ) pathSeen.last = path;
+		return fetch( path );
+	};
+	local old = hit.skill.hitact.hitefx;
+	pathSeen.last = null;
+	local value = ::Rokugan.impactEffect( dst, hit, old );
+	::getResource = fetch;
+	check( pathSeen.last == "/resource/efx/rt/" .. end .. ".ptd" &&
+		typeof( value ) == SS_TABLE && value.waittime == ::conf._resource.efx[old].waittime &&
+		length( hit.cmd.events ) == before && hp == hit.dst.HP, end .. " selected without changing events" );
+	sleep( 715 );
+};
+local seal = Damage( SkillCommand( pc, ::conf.skill.S381, [foe] ), foe );
+trace( seal, "rings/repelled" );
+seal.addEvent( { chr=foe, id="pid", pid="HP", val= -foe.HP, efx=null } );
+trace( seal, "rings/prison" );
+probe.result = DMG_MISS;
+trace( probe, "contact/miss" );
+probe.result = DMG_SHIELD;
+trace( probe, "contact/guard" );
+// The engine rolls zero or one for a hit below minimum damage. Both
+// outcomes must reach the same paper-strip art without a second roll.
+local strip = Damage( SkillCommand( pc, ::conf.item.I146, [foe] ), foe );
+strip.result = DMG_HIT;
+foreach( amount in [0, 1] ){
+	strip.val = amount;
+	trace( strip, "rings/strip" );
+	check( strip.val == amount && strip.result == DMG_HIT, "low item roll unchanged" );
+}
+
+local seen = { hits=0, key="", statuses=0 };
+::Rokugan._test_ring <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( target, dmg, old ){
+	local hp = dmg.dst.HP, mp = dmg.dst.MP, tp = dmg.dst.TP, result = dmg.result;
+	local amount = dmg.val, source = dmg.src, recipient = dmg.dst;
+	local value = this._test_ring( target, dmg, old );
+	seen.hits++;
+	check( typeof( value ) == SS_TABLE && !value["efx"] &&
+		value.waittime == ::conf._resource.efx[old].waittime, seen.key .. " contact wait" );
+	check( dmg.src == source && dmg.dst == recipient && recipient.HP == hp && recipient.MP == mp &&
+		recipient.TP == tp && dmg.result == result && dmg.val == amount &&
+		dmg.skill.hitact.hitefx == old, seen.key .. " target, points, damage and data unchanged" );
+	return value;
+};
+
+::Rokugan._test_ring_condition <- ::Rokugan.conditionEffect;
+::Rokugan.conditionEffect <- function( target, key, id ){
+	seen.statuses++;
+	local cue = this._test_ring_condition( target, key, id );
+	check( cue["waittime"] == ::conf._resource.efx[id].waittime, key .. " native condition wait" );
+	return cue;
+};
+local cast = function( key ){
+	local sk = get( key ), type = sk.cmdtgt;
+	local targets = type == 11 ? b.members.filter( @( m ) m && !m.isDead() ) :
+		[type == 8 ? ally : type == 13 ? pc : foe];
+	local cmd = SkillCommand( pc, sk, targets ), who = targets[0];
+	local hp = who.HP, mp = pc.MP, vp = ::Rokugan.state( pc ).bp;
+	local old = sk.hitact.hitefx;
+	seen.hits = 0;
+	seen.statuses = 0;
+	seen.key = key;
+	cmd.waitFor( pc );
+	cmd.execBody();
+	foreach( ch in targets ) cmd.waitFor( pc, ch );
+	check( seen.hits == length( targets ) && seen.statuses <= length( targets ) &&
+		sk.hitact.hitefx == old && pc.MP == mp && ::Rokugan.state( pc ).bp == vp &&
+		(sk.skilltype == "attack" ? who.HP <= hp : who.HP == hp),
+		key .. " contacts, native condition count, data, HP, MP and VP" );
+};
+foreach( key in ["S307","S320","S333","S350","S351","S365","S367","S369","S381","S395",
+	"I104","I128","I146","I198","I400","I409"] ) cast( key );
+::Rokugan.impactEffect = ::Rokugan._test_ring;
+::Rokugan.conditionEffect = ::Rokugan._test_ring_condition;
+sleep( 850 );
+printf( "[VFX] DONE\n" );

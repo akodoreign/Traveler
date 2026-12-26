@@ -287,7 +287,8 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	if( form && (!form.charge || (row["travel"] && !form.bolt)) ) form = null;
 	local element = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
 		::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) : null;
-	local remedy = !isAttack && !row["travel"] ? ::Rokugan.recoveryRoute( skill ) : null;
+	local remedy = !isAttack && !row["travel"] ?
+		(::Rokugan.recoveryRoute( skill ) || ::Rokugan.ringRoute( skill )) : null;
 	local spell = form || element || remedy || ::Rokugan.kamiRoute( id );
 	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
