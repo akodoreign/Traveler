@@ -26,6 +26,7 @@ local DRAW_MS = 520.0, FATIGUE_MS = 2600.0;
 
 class RTYumi3D extends ::RTStage3D
 {
+	courseFX = null;
 	cx = 640.0; cy = 330.0; arrows = 24; timeleft = 45000.0; score = 0; goal = 16; cool = 0.0; spawnt = 0.0; streak = 0; bestStreak = 0;
 	pool = null; me = null; pose = ""; draw = 0.0; held = 0.0; shaft = null; flying = null; mlast = null; aiHold = 0.0; crowd = null; tt = 0.0;
 	cross = null; lscore = null; larrows = null; ltime = null; lhint = null; ltitle = null; lstreak = null; gbar = null; shots = 0; hits = 0; bulls = 0;
@@ -35,6 +36,7 @@ class RTYumi3D extends ::RTStage3D
 		try{
 			open();
 			set();
+			courseFX = ::RTCourseVFX( this);
 			hud();
 			buildPanel();
 			reset();
@@ -73,6 +75,7 @@ class RTYumi3D extends ::RTStage3D
 		refreshHints();
 	}
 	function reset(){
+		courseFX.reset();
 		arrows = 24; timeleft = 45000.0; score = 0; cool = 0.0; spawnt = 300.0; goal = 16; streak = 0; bestStreak = 0; draw = 0.0; held = 0.0; aiHold = 0.0;
 		cx = W / 2; cy = 330.0; aidown = {};
 		shots = 0; hits = 0; bulls = 0;
@@ -210,6 +213,8 @@ class RTYumi3D extends ::RTStage3D
 		a.on = true; a.t = 0.0; a.h = h; a.T = Math.max( 90.0, far * 16.0);
 		a.b = Vector3D( -0.45, 1.62, 0.3); a.d = Vector3D( b.e.x + d.x * k, b.e.y + d.y * k, far);
 		a.o.setVisible( true);
+		local grip = ::Rokugan.bodyPoint( me, "weapon");
+		courseFX.mark( "release", grip.x-o0.x, grip.y-o0.y, grip.z-o0.z, 0.48, 210);
 		stance( "yumi_loose"); later( 380.0, function(){ if( pose == "yumi_loose") stance( "yumi_ready"); }.bindenv( this));
 		draw = 0.0; held = 0.0;
 		board();
@@ -225,12 +230,16 @@ class RTYumi3D extends ::RTStage3D
 			local arc = 4.905 * a.T * a.T / 1000000.0;
 			a.o.rot.setHPB( dirTo( dx, dz) - dirTo( 0.0, 1.0), -Math.atan2( dy + arc * (1.0 - 2.0 * k), Math.sqrt( dx * dx + dz * dz)), 0.0);
 			at( a.o, a.b.x + dx * k, a.b.y + dy * k + arc * k * (1.0 - k), a.b.z + dz * k);
+			local j = Math.max( 0.0, k - 0.32);
+			courseFX.trail( this, a.b.x+dx*k, a.b.y+dy*k+arc*k*(1.0-k), a.b.z+dz*k,
+				a.b.x+dx*j, a.b.y+dy*j+arc*j*(1.0-j), a.b.z+dz*j, k);
 			if( k < 1.0) continue;
 			a.on = false; a.o.setVisible( false);
 			if( a.h) hitTarget( a.h);
 			else{
 				streak = 0; board();
-				pop( a.d.x, a.d.y, a.d.z, "miss", 0xe0e0e8ff, 24); ::Rokugan.archerySound( "SE323");
+				courseFX.mark( "miss", a.d.x, a.d.y, a.d.z, 3.7, 365);
+				courseFX.points( this, a.d.x, a.d.y, a.d.z, "miss", 0xe0e0e8ff); ::Rokugan.archerySound( "SE323");
 			}
 		}
 	}
@@ -244,13 +253,14 @@ class RTYumi3D extends ::RTStage3D
 		local was = score;
 		score += pts;
 		t.fall = 0.01;
-		pop( t.x, t.y + 0.7, t.z, txt .. "+" .. pts, streak > 3 ? 0xffa04aff : 0xffe08aff, 34);
+		courseFX.mark( bull ? "bull" : t.kind, t.x, t.y, t.z, bull ? 3.6 : t.kind == "goblin" ? 2.25 : 3.1, 535, t.vx < 0.0 ? -1 : 1);
+		courseFX.points( this, t.x, t.y, t.z, txt .. "+" .. pts, streak > 3 ? 0xffa04aff : 0xffe08aff);
 		if( spec.bit) burst( spec.bit, t.x, t.y, t.z - 0.3, 9);
 		if( streak % 3 == 0 || txt != "") burst( "mini_bit_gold", t.x, t.y, t.z - 0.4, 7, 3.0, 3.6);
 		::Rokugan.archerySound( bull ? "SE324" :
 			(t.kind == "crow" || t.kind == "lantern" ? "SE325" : "SE322"));
 		if( streak == 3) foreach( c in crowd) c.hop = 1400.0;
-		if( score >= goal && was < goal){ foreach( c in crowd) c.hop = 2600.0; pop( 0.0, 3.4, 9.0, "The goal! Keep shooting for glory.", 0x8fe388ff, 34); }
+		if( score >= goal && was < goal){ foreach( c in crowd) c.hop = 2600.0; courseFX.points( this, 0.0, 3.4, 9.0, "The goal! Keep shooting for glory.", 0x8fe388ff, true); }
 		board();
 	}
 	//	self-play: "win" swings to the most valuable reachable target, draws and looses; "lose" waits out the clock
@@ -289,6 +299,7 @@ class RTYumi3D extends ::RTStage3D
 	}
 	function step( dt){
 		stageStep( dt); tt += dt;
+		courseFX.step( this, dt);
 		foreach( c in crowd){
 			c.hop = Math.max( 0.0, c.hop - dt);
 			at( c.o, c.x, 0.12 + (c.hop > 0.0 ? fabs( Math.sin( tt * 0.011 + c.ph)) * 0.22 : 0.0), c.z);
@@ -320,6 +331,7 @@ class RTYumi3D extends ::RTStage3D
 		finish();
 	}
 	function finish(){
+		courseFX.reset();
 		timeleft = Math.max( 0.0, timeleft); board(); aidown = {}; draw = 0.0; held = 0.0;
 		local report = "Hits " .. hits .. " / " .. shots .. "     Bullseyes " .. bulls .. "     Best streak " .. bestStreak;
 		log( "yumi: round %d over, score %d of %d (best streak %d)" % [round + 1, score, goal, bestStreak]);
@@ -371,6 +383,7 @@ class RTCourse
 local RLEN = 180.0, RLAP = 60.0, HURDLES = [27.0, 51.0, 78.0, 102.0, 129.0, 153.0], JUMP_MS = 1000.0;
 class RTRace3D extends ::RTStage3D
 {
+	courseFX = null; msgBack = null;
 	me = 0.0; mv = 0.0; rd = 0.0; rv = 0.0; last = null; stumble = 0.0; taps = 0; stumbles = 0; jumps = 0; perfect = 0;
 	A = null; B = null; course = null; hz = null; count = 0.0; air = 0.0; rair = 0.0; aitap = 0.0; aiside = 0; frames = 0; msgt = 0.0; over = false; tt = 0.0; nextH = 0; nextR = 0; perfectAt = false;
 	llap = null; lmsg = null; keyL = null; keyR = null; keyJ = null; lkeyL = null; lkeyR = null; lkeyJ = null; barme = null; barrv = null; lme = null; lrv = null; tagme = null; tagrv = null; keyon = null; gates = null; cue = false; cleared = 0;
@@ -387,6 +400,7 @@ class RTRace3D extends ::RTStage3D
 			hz = [];
 			foreach( x in HURDLES) foreach( z in [0.8, 3.95]) hz.append( { o = prop( "mini_hurdle", x, 0.03, z), x = x, z = z, hit = 0.0 });
 			prop( "mini_finish", RLEN);
+			courseFX = ::RTCourseVFX( this);
 			hud();
 			buildPanel();
 			reset();
@@ -404,7 +418,8 @@ class RTRace3D extends ::RTStage3D
 		barrv = art( "dot", 0, 0, 34, 34, 0xffb42aff); barme = art( "dot", 0, 0, 34, 34, 0x5ac8ffff);
 		keyL = art( "key_l", W / 2 - 290, H - 76, 180, 60); keyR = art( "key_l", W / 2 - 90, H - 76, 180, 60); keyJ = art( "key_l", W / 2 + 110, H - 76, 180, 60);
 		lkeyL = label( W / 2 - 290, H - 64, 180, 36, 22, 0x1c2038ff, 1); lkeyR = label( W / 2 - 90, H - 64, 180, 36, 22, 0x1c2038ff, 1); lkeyJ = label( W / 2 + 110, H - 64, 180, 36, 22, 0x1c2038ff, 1);
-		lmsg = label( 0, 112, W, 70, 50, 0xffe08aff, 1);
+		msgBack = art( "tag", 0, 0, 1, 1); msgBack.setVisible( false);
+		lmsg = label( 0, 113, W, 64, 40, 0xffe08aff, 1);
 		tagme = art( "tag", 0, 0, 190, 40); tagrv = art( "tag", 0, 0, 190, 40);
 		lme = label( 0, 0, 240, 26, 18, 0x9adcffff, 1); lme.setText( "Hiruma Natsuko");
 		lrv = label( 0, 0, 240, 26, 18, 0xffd27aff, 1); lrv.setText( "Matsu rider");
@@ -417,6 +432,7 @@ class RTRace3D extends ::RTStage3D
 		lkeyJ.setText( (haspad ? ctl( "fire") : "Space") .. (cue ? "  NOW!" : "  JUMP"));
 	}
 	function reset(){
+		courseFX.reset(); msgBack.setVisible( false);
 		me = 0.0; mv = 0.0; rd = 0.0; rv = 0.0; last = null; stumble = 0.0; taps = 0; stumbles = 0; jumps = 0; perfect = 0; air = 0.0; rair = 0.0;
 		aitap = 0.0; aiside = 0; frames = 0; msgt = 0.0; over = false; nextH = 0; nextR = 0; aidown = {};
 		cleared = 0;
@@ -445,7 +461,11 @@ class RTRace3D extends ::RTStage3D
 			else{ result = 2; done = true; }
 		}
 	}
-	function say( s, ms = 900.0){ lmsg.setText( s); msgt = ms; }
+	function say( s, ms = 900.0){
+		local w = 92 + length( s)*20;
+		msgBack.setRect( (W-w)*0.5, 101, w, 86); msgBack.setVisible( true);
+		lmsg.setText( s); msgt = ms;
+	}
 	function gait( r, v, inair){
 		if( inair) return;
 		if( v < 0.6) r.go( "stand", "ride_stand");
@@ -496,12 +516,14 @@ class RTRace3D extends ::RTStage3D
 	function knock( i, lane){									//	the bales go flying
 		local h = hz[i * 2 + lane];
 		h.hit = 1.0;
+		courseFX.mark( "crash", h.x, 0.58, h.z, 2.1, 510);
 		burst( "mini_bit_straw", h.x, 0.5, h.z, 14, 3.2, 3.8);
 	}
 	function step( dt){
 		stageStep( dt); tt += dt;
+		courseFX.step( this, dt);
 		local s = dt / 1000.0;
-		if( msgt > 0.0){ msgt -= dt; if( msgt <= 0.0) lmsg.setText( ""); }
+		if( msgt > 0.0){ msgt -= dt; if( msgt <= 0.0){ lmsg.setText( ""); msgBack.setVisible( false); } }
 		foreach( h in hz) if( h.hit > 0.0 && h.hit < 2.6){ h.hit += s * 3.0; h.o.rot.setHPB( h.hit * 0.5, 0.0, -h.hit * 0.6); at( h.o, h.x + h.hit * 0.8, 0.03, h.z); }
 		if( state == "count"){
 			local before = count;
@@ -527,6 +549,7 @@ class RTRace3D extends ::RTStage3D
 		if( k && stumble <= 0.0 && air <= 0.0){
 			if( k == "both" || k == last){
 				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); sfx( "SE210"); stumbles++; cam.shake = 260.0;
+				courseFX.mark( "landing", me+0.25, 0.12, 0.8, 1.65, 380);
 			}else{
 				mv = Math.min( 15.0, mv + 2.4); last = k; taps++;
 				if( taps % 2 == 0) sfx( "SE000");
@@ -535,6 +558,7 @@ class RTRace3D extends ::RTStage3D
 		//	the jump
 		if( hit.fire && air <= 0.0 && mv > 1.5){
 			air = JUMP_MS; jumps++;
+			courseFX.mark( "hoof", me-0.4, 0.12, 0.8, 1.8, 350);
 			local gap = nextH < length( HURDLES) ? HURDLES[nextH] - me : 99.0;
 			perfectAt = gap > 0.0 && gap < mv * 0.45;
 			A.go( "jump", "ride_jump", 1.0, 0.06); sfx( "SE002");
@@ -543,6 +567,7 @@ class RTRace3D extends ::RTStage3D
 		if( air > 0.0){
 			air -= dt;
 			if( air <= 0.0){ A.gait = ""; burst( "mini_bit_paper", me, 0.1, 0.8, 0); }
+			if( air <= 0.0) courseFX.mark( "landing", me, 0.12, 0.8, 2.03, 345);
 		}
 		stumble -= dt;
 		mv -= mv * (air > 0.0 ? 0.25 : 0.9) * s;
@@ -552,6 +577,7 @@ class RTRace3D extends ::RTStage3D
 			local up = JUMP_MS - air;
 			if( air > 0.0 && up > 60.0 && air > 130.0){
 				cleared++; gates[nextH].setColor( perfectAt ? 0x9cff7aff : 0x9adcffff);
+				if( perfectAt) courseFX.mark( "clear", me-0.42, 0.94, 0.8, 2.28, 490);
 				if( perfectAt){ mv = Math.min( 16.0, mv + 2.6); perfect++; say( "Beautiful!", 700.0); burst( "mini_bit_gold", me, 1.6, 0.8, 8, 3.0, 3.6); sfx( "SE207"); }
 			}else{
 				gates[nextH].setColor( 0xff856aff);
@@ -573,12 +599,15 @@ class RTRace3D extends ::RTStage3D
 		}
 		if( rair > 0.0){ rair -= dt; if( rair <= 0.0) B.gait = ""; }
 		gait( A, mv, air > 0.0); gait( B, rv, rair > 0.0);
+		courseFX.track( 0, dt, me, 0.105, 0.8, mv, air > 0.0);
+		courseFX.track( 1, dt, rd, 0.105, 3.95, rv, rair > 0.0);
 		local lap = int( me / RLAP);
 		if( lap != int( was / RLAP) && lap < 3) say( lap == 2 ? "Final lap!" : "Lap " .. (lap + 1), 900.0);
 		draw( dt);
 		if( me >= RLEN || rd >= RLEN) finish();
 	}
 	function finish(){
+		courseFX.reset(); msgBack.setVisible( false);
 		aidown = {}; over = true;
 		local won = me >= rd;
 		local report = "Cleared " .. cleared .. " / " .. nextH .. "     Perfect jumps " .. perfect .. "     Stumbles " .. stumbles;
@@ -606,6 +635,7 @@ class RTRace3D extends ::RTStage3D
 local BZ = 5.0, BSPD = [8.6, 9.6, 10.6];
 class RTYabusame3D extends ::RTStage3D
 {
+	courseFX = null;
 	A = null; course = null; tg = null; run = 0; x = 0.0; score = 0; shots = 0; held = 0.0; slow = 1.0; arrow = null; fly = null; aiDone = null; tt = 0.0; pose = "";
 	ltop = null; lmsg = null; ringv = null; lhint = null; marks = null; tracker = null; feedback = 0.0; centres = 0; hits = 0;
 
@@ -620,6 +650,7 @@ class RTYabusame3D extends ::RTStage3D
 			tg = [];
 			for( local i = 0; i < 3; i++) tg.append( { o = prop( "mini_board"), slot = i, x = 0.0, done = false, fall = 0.0 });
 			arrow = prop( "mini_arrow", 0.0, 0.0, 0.0, 0.0, 1.6); arrow.setVisible( false);
+			courseFX = ::RTCourseVFX( this);
 			ringv = art( "ring", 0, 0, 10, 10); ringv.setVisible( false);
 			ribbon( "Yabusame at Shiro Iuchi");
 			chips( ["RUN", "POINTS"], 12.0, 150.0);
@@ -647,6 +678,7 @@ class RTYabusame3D extends ::RTStage3D
 		shot( "intro");
 	}
 	function ready(){
+		courseFX.reset();
 		x = 14.0; held = 0.0; feedback = 0.0; slow = 1.0; aiDone = {}; fly = null; arrow.setVisible( false);
 		if( run == 0){
 			hits = 0; centres = 0;
@@ -715,22 +747,25 @@ class RTYabusame3D extends ::RTStage3D
 			x1 = pts ? t.x : x, hit = null, early = gap > 0.0 };
 		if( pts) fly.hit = { t = t, pts = pts };
 		if( fly.hit) t.done = true;
+		courseFX.mark( "release", fly.x0, fly.y0, fly.z0, 0.72, 204, -1, 0.87);
 		arrow.setVisible( true);
 	}
 	function land(){
 		arrow.setVisible( false);
 		local h = fly.hit, early = fly.early;
+		courseFX.mark( h ? (h.pts == 2 ? "bull" : "board") : "miss", fly.x1, 1.97, BZ-0.1, h ? 2.45 : 1.82, 470, early ? 1 : -1);
 		fly = null;
 		feedback = 470.0;
 		if( !h){ lmsg.setText( early ? "Too early!" : "Too late!"); ::Rokugan.archerySound( "SE323"); return; }
 		mark( h.t, h.pts); hits++; if( h.pts == 2) centres++;
 		score += h.pts; h.t.fall = 0.01;
 		burst( h.pts == 2 ? "mini_bit_gold" : "mini_bit_straw", h.t.x, 2.0, BZ - 0.2, h.pts == 2 ? 14 : 8, 3.0, 3.4);
-		pop( h.t.x, 2.9, BZ, h.pts == 2 ? "Centre! +2" : "+1", h.pts == 2 ? 0x9cff7aff : 0xffe08aff, 36);
+		courseFX.points( this, h.t.x, 1.97, BZ, h.pts == 2 ? "Centre! +2" : "+1", h.pts == 2 ? 0x9cff7aff : 0xffe08aff);
 		lmsg.setText( h.pts == 2 ? "Centre! The crowd roars." : "On the board."); ::Rokugan.archerySound( h.pts == 2 ? "SE324" : "SE322");
 	}
 	function step( dt){
 		stageStep( dt); tt += dt;
+		courseFX.step( this, dt);
 		foreach( t in tg) if( t.fall > 0.0 && t.fall < 1.5){ t.fall += dt * 0.004; t.o.rot.setHPB( 0.0, t.fall, 0.0); t.o.matdirty = true; }
 		if( state != "play"){
 			if( state == "won" || state == "lost"){ x -= 7.0 * dt / 1000.0; }
@@ -757,6 +792,8 @@ class RTYabusame3D extends ::RTStage3D
 			local dx = fly.x1 - fly.x0, dy = 1.97 - fly.y0, dz = BZ - 0.1 - fly.z0;
 			arrow.rot.setHPB( dirTo( dx, dz) - dirTo( 0.0, 1.0), -Math.atan2( dy, Math.sqrt( dx * dx + dz * dz)), 0.0);
 			at( arrow, fly.x0 + dx * k, fly.y0 + dy * k, fly.z0 + dz * k);
+			local j = Math.max( 0.0, k - 0.42);
+			courseFX.trail( this, fly.x0+dx*k, fly.y0+dy*k, fly.z0+dz*k, fly.x0+dx*j, fly.y0+dy*j, fly.z0+dz*j, k);
 			if( k >= 1.0) land();
 		}
 		foreach( q in tg) if( !q.done && x < q.x - 1.5){
@@ -765,6 +802,7 @@ class RTYabusame3D extends ::RTStage3D
 			if( feedback <= 0.0 && !fly) lmsg.setText( "Board passed");
 		}
 		if( held > 0.0 && t) trackBoard( x - t.x);
+		courseFX.track( 0, dt, x, 0.16, 1.1, BSPD[Math.min( run, 2)]*slow, false, -1);
 		draw();
 		if( x < tg[2].x - 9.0){
 			run++;
@@ -774,6 +812,7 @@ class RTYabusame3D extends ::RTStage3D
 	}
 	function finish(){
 		if( fly) land();
+		courseFX.reset();
 		local won = score >= need();
 		local report = "Boards hit " .. hits .. " / 9     Centres " .. centres .. "     Arrows " .. shots;
 		ringv.setVisible( false); lmsg.setText( "");

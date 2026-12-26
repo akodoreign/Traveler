@@ -361,6 +361,7 @@ local HORSE = [		//	(as RokuganMini.sk's race) [dx, dy, w, h, part]: 0 body, 1 r
 
 class RTYabusame extends ::RTMini
 {
+	courseFX = null;
 	gParts = null; gBow = null; gPh = 0.0;
 	gRun = 0; gHx = 0.0; gTargets = null; gScore = 0; gShots = 0; gHorse = null; gRider = null; gTgt = null; gMsg = null;
 	gTop = null; gFlash = 0.0; gAiDone = null;
@@ -380,6 +381,7 @@ class RTYabusame extends ::RTMini
 			gTgt.append( [rect( 0, 0, 2, 120, 0x4a3420ff), rect( 0, 0, 60, 60, 0xf2eee0ff), rect( 0, 0, 30, 30, 0xc0392bff),
 				rect( 0, 0, 10, 10, 0xf1c40fff)]);
 		}
+		courseFX = ::RTCourseVFX( this, true);
 		gParts = [];											//	a Unicorn rider in purple on a dun horse
 		foreach( q in HORSE){
 			local c = q[4] == 1 ? 0x6a2a8aff : q[4] == 2 ? 0xe8c9a0ff : q[4] == 3 ? 0x3a1a4aff
@@ -401,6 +403,7 @@ class RTYabusame extends ::RTMini
 		shot( "intro");
 	}
 	function newRun(){
+		courseFX.reset();
 		gHx = -100.0; state = "play"; st = 0.0;
 		gTargets = [];
 		local xs = [260.0 + frand( 0.0, 80.0), 600.0 + frand( 0.0, 80.0), 940.0 + frand( 0.0, 80.0)];
@@ -420,7 +423,7 @@ class RTYabusame extends ::RTMini
 			if( q[4] == 8) dy += Math.sin( gPh) * 3.0;
 			gParts[i].setRect( x + dx, y + dy, q[2], h);
 		}
-		gParts[9].setColor( gFlash > 0.0 ? 0xffe08aff : 0x6a2a8aff);			//	(the rider flashes as she looses)
+		if( !length( courseFX.cards)) gParts[9].setColor( gFlash > 0.0 ? 0xffe08aff : 0x6a2a8aff);
 		gBow[0].setRect( x + 10.0, y - 84.0 + bob, 4, 52); gBow[1].setRect( x + 6.0, y - 84.0 + bob, 1, 52);
 		foreach( i, t in gTargets){
 			local g = gTgt[i], ty = TRACK_Y - 200.0;
@@ -437,13 +440,20 @@ class RTYabusame extends ::RTMini
 		if( best && bd <= 14.0){ gScore += 2; best.done = true; gMsg.setText( "Centre! The crowd roars."); ::Rokugan.archerySound( "SE324"); }
 		else if( best && bd <= 36.0){ gScore += 1; best.done = true; gMsg.setText( "On the board."); ::Rokugan.archerySound( "SE322"); }
 		else{ gMsg.setText( "The arrow sails past."); ::Rokugan.archerySound( "SE323"); }
+		local hitBoard = best && best.done, centre = hitBoard && bd <= 14.0;
+		local aim = hitBoard ? best.x : bow;
+		courseFX.mark( "release", (bow+6+aim)*0.5, TRACK_Y-114, null, 133, 180, aim > bow ? 1 : -1);
+		courseFX.mark( centre ? "bull" : hitBoard ? "board" : "miss", aim, TRACK_Y-170, null, hitBoard ? 168 : 118, 435);
+		if( hitBoard) courseFX.points( this, best.x, TRACK_Y-170, null, centre ? "Centre! +2" : "+1", centre ? 0x9cff7aff : 0xffe08aff);
 	}
 	function step( dt){
 		playShot( this, dt);
 		if( gFlash > 0.0) gFlash -= dt;
+		courseFX.step( this, dt);
 		if( state != "play"){ return; }
 		if( hit.back){ finish(); return; }
 		gHx += SPEED * dt; gPh += dt * 0.014;
+		courseFX.track( 0, dt, gHx+46, TRACK_Y+36, null, SPEED*50.0, false);
 		local m = aiMode();
 		if( m){
 			foreach( i, t in gTargets){
@@ -460,6 +470,7 @@ class RTYabusame extends ::RTMini
 		}
 	}
 	function finish(){
+		courseFX.reset();
 		local won = gScore >= 12;
 		log( "yabusame: round %d over, %S (%d points, %d shots)" % [round + 1, won ? "won" : "lost", gScore, gShots]);
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");

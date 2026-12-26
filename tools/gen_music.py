@@ -1142,27 +1142,30 @@ def t_road(rng):
 def t_cave(rng):
     """Caves, cellars, ruins (D in, 60 BPM, 24 bars): low biwa strokes and a jushichigen drone, a heartbeat o-daiko,
     drips, and a far shakuhachi that states a falling motif twice (the second time an answer)."""
-    tr = Track(24, 60, rng=rng, send=0.42)
+    tr = Track(24, 60, rng=rng, send=0.39)
     sc, root = IN, 50
     tr.sc, tr.root = sc, root
     roots = [0, 0, 1, 0, 3, 1, 0, -1, 0, 0, 1, 0, 4, 3, 1, 0, 0, 1, 3, 1, 0, -1, 0, 0]
     for b in range(24):
         if b % 2 == 0:
-            tr.add(biwa(deg(sc, root - 12, roots[b]), 4.0, rng, decay=0.7), tr.at(b), -0.3, 0.55, 0.4, 0.01, "biwa")
-        tr.add(bass_koto(deg(sc, root - 12, roots[b]), 4.0, rng), tr.at(b), 0.1, 0.45, 0.2, 0.0, "bass")
+            tr.add(biwa(deg(sc, root - 12, roots[b]), 4.0, rng, decay=0.7), tr.at(b), -0.28, 0.47, 0.36, 0.01, "biwa")
+        tr.add(bass_koto(deg(sc, root - 12, roots[b]), 4.0, rng), tr.at(b), 0.08, 0.55, 0.24, 0.0, "bass")
         if b % 4 == 2:
             tr.add(biwa(deg(sc, root, [2, 1, 4, 1][b // 4 % 4]) - 1, 3.0, rng, bend=1.0, bend_at=0.6), tr.at(b, 2.5),
-                   0.35, 0.3, 0.5, 0.01, "biwa")
-        taiko_bar(tr, b, [(0, "odaiko", 0.4), (0.6, "odaiko", 0.22)], gain=0.65)
+                   0.39, 0.24, 0.53, 0.01, "biwa")
+        taiko_bar(tr, b, [(0, "odaiko", 0.4), (0.6, "odaiko", 0.22)], gain=0.78)
     q = M("3:3 4:1 | 3:2 2:1 1:1 | 0:4 | r:4 | 2:2 3:1 4:1 | 5:3 4:1 | 3:2 1:2 | 0:4", 8)
-    blow(tr, q, "shakuhachi", 4, sc, root + 12, pan=0.4, gain=0.6, send=0.6)
-    blow(tr, shift(cut(q, 4, 8), 2), "shakuhachi", 14, sc, root + 12, pan=-0.3, gain=0.5, send=0.7)
-    blow(tr, cut(q, 0, 3), "shakuhachi", 19, sc, root + 12, pan=0.4, gain=0.45, send=0.7)
+    blow(tr, q, "shakuhachi", 4, sc, root + 12, pan=0.33, gain=0.39, send=0.66)
+    blow(tr, shift(cut(q, 4, 8), 2), "shakuhachi", 14, sc, root + 12, pan=-0.33, gain=0.33, send=0.70)
+    blow(tr, cut(q, 0, 3), "shakuhachi", 19, sc, root + 12, pan=0.29, gain=0.31, send=0.68)
     for _ in range(30):
-        tr.add(drip(rng), rng.uniform(0, tr.n / SR), rng.uniform(-0.8, 0.8), 0.7, 0.6, 0.0, "amb")
+        tr.add(drip(rng), rng.uniform(0, tr.n / SR), rng.uniform(-0.8, 0.8), 0.24, 0.41, 0.0, "amb")
     w = windnoise(tr.n, rng, 120, 700, 17.0)
-    tr.ambience(w, np.roll(w, 9000), 0.05)
-    reverb(tr, rt60=4.2, wet=1.0, bright=2600, lowcut=220)
+    tr.ambience(w, np.roll(w, 9000), 0.042)
+    reverb(tr, rt60=3.75, wet=0.90, bright=2530, lowcut=170)
+    # The bass koto holds the room between the soft drum strokes.
+    tone_loop(tr, [(32, -2.5), (69, 0.2), (153, 1.2), (315, -0.3), (630, -1.7), (1440, -2.5),
+                   (2420, -3.1), (3700, -2.3), (7200, 0.2), (16000, -1.3)])
     return tr
 
 
@@ -1426,24 +1429,27 @@ def t_sea(rng):
 def t_night(rng):
     """Night, sorrow, the dead (D in, 58 BPM, 16 bars): a solo shakuhachi in honkyoku style, long tones and ma,
     a soft koto underneath, a rin now and then, bell-crickets."""
-    tr = Track(16, 58, rng=rng, send=0.36)
+    tr = Track(16, 58, rng=rng, send=0.34)
     sc, root = IN, 62
     tr.sc, tr.root = sc, root
     mel = M("3~:4 | 4:1 3:1 2:2 | 1:3 r:1 | 0:4 | 2:2 3:2 | 4~:3 5:1 | 4:2 3:2 | 3:4 | "
             "5:3 4:1 | 3:2 4:1 3:1 | 2:4 | r:2 2:1 3:1 | 1:3 2:1 | 1:2 0:2 | 0:4 | r:4", 16)
-    blow(tr, mel, "shakuhachi", 0, sc, root, pan=0.1, gain=0.9)
+    blow(tr, mel, "shakuhachi", 0, sc, root, pan=0.19, gain=0.67)
     for b in range(16):
         d = [0, 3, 1, 3, 0, 2, 1, 4][b % 8]
-        tr.add(koto(deg(sc, root - 12, d), 3.5, rng, decay=0.6), tr.at(b), -0.3, 0.45, None, 0.01, "arp")
-        tr.add(koto(deg(sc, root - 12, d + 5), 2.0, rng, decay=0.9), tr.at(b, 2), -0.3, 0.18, None, 0.01, "arp")
+        tr.add(koto(deg(sc, root - 12, d), 3.5, rng, decay=0.6), tr.at(b), -0.29, 0.47, None, 0.01, "arp")
+        tr.add(koto(deg(sc, root - 12, d + 5), 2.0, rng, decay=0.9), tr.at(b, 2), -0.22, 0.21, None, 0.01, "arp")
         if b % 4 == 0:
-            tr.add(bass_koto(deg(sc, root - 24, d), 5.0, rng), tr.at(b), 0.0, 0.4, 0.2, 0.0, "bass")
+            tr.add(bass_koto(deg(sc, root - 24, d), 5.0, rng), tr.at(b), 0.0, 0.53, 0.22, 0.0, "bass")
         if b % 8 == 6:
             tr.add(bell(float(hz(deg(sc, root + 12, 0))), 6.0, rng, ratios=(1.0, 2.71, 5.15), beat=0.6),
-                   tr.at(b, 1), 0.4, 0.3, 0.5, 0.0, "bell")
+                   tr.at(b, 1), 0.32, 0.22, 0.47, 0.0, "bell")
     il, ir = insects(tr.n, rng), insects(tr.n, rng)
-    tr.ambience(il, ir, 1.0, send=0.3)
-    reverb(tr, rt60=3.6, wet=1.0)
+    tr.ambience(il, ir, 0.47, send=0.24)
+    reverb(tr, rt60=3.25, wet=0.89, bright=3550)
+    # Leave the bell-crickets at the edge of the field behind the flute.
+    tone_loop(tr, [(33, -2.2), (95, 0.6), (185, 1.0), (370, 0.1), (780, -1.6), (1340, -2.6),
+                   (2460, -3.1), (3800, -1.6), (6300, -2.0), (9300, -0.1), (16000, -1.0)])
     return tr
 
 
@@ -3330,13 +3336,13 @@ def t_kitchen(rush):
 TRACKS = {
     "town": ("MU101", "Village Lanterns", t_town, "loop", -19.6),
     "road": ("MU102", "The Long Road", t_road, "loop", -19.0),
-    "cave": ("MU103", "Beneath the Stone", t_cave, "loop", -17.5),
+    "cave": ("MU103", "Beneath the Stone", t_cave, "loop", -20.8),
     "battle": ("MU104", "Steel Drawn", t_battle, "loop", -19.25),
     "boss": ("MU105", "The Fortunes Turn Away", t_boss, "loop", -19.0),
     "court": ("MU106", "Halls of the Gozoku", t_court, "loop", -19.25),
     "shrine": ("MU107", "Incense and Bells", t_shrine, "loop", -19.8),
     "sea": ("MU108", "Salt Wind", t_sea, "loop", -16.0),
-    "night": ("MU109", "Moon Over the Paddies", t_night, "loop", -17.0),
+    "night": ("MU109", "Moon Over the Paddies", t_night, "loop", -20.4),
     "past": ("MU110", "Ink Between the Years", t_past, "loop", -17.0),
     "shadow": ("MU111", "Where the Kami Do Not Go", t_shadow, "loop", -16.0),
     "boss_oni": ("MU115", "Teeth of the Shadowlands", t_boss_oni, "loop", -11.5),

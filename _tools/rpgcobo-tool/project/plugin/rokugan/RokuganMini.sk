@@ -455,17 +455,12 @@ class RTYumi extends RTMini
 		snow = [];
 		for( local i = 0; i < 34; i++)
 			snow.append( { v = rect( 0, 0, 3, 3, 0xffffffc0), x = frand( 0.0, W), y = frand( 0.0, H), s = frand( 25.0, 60.0) });
+		fx = ::RTCourseVFX( this, true);
 		rect( 0, RAIL_Y, W, H - RAIL_Y, 0x5a3a22ff);
 		rect( 0, RAIL_Y, W, 14, 0x7a5232ff);
 		rect( 0, RAIL_Y + 14, W, 3, 0x3a2414ff);
 		for( local x = 40.0; x < W; x += 160.0) rect( x, RAIL_Y + 17, 10, H - RAIL_Y - 17, 0x4a2e1aff);
-		//	hit pops and the crosshair
-		fx = [];
-		for( local i = 0; i < 6; i++){
-			local l = label( 0, 0, 200, 40, 28, 0xffe08aff, 1);
-			l.setVisible( false);
-			fx.append( { v = l, t = 0.0, x = 0.0, y = 0.0, on = false });
-		}
+		//	the crosshair stays above every impact
 		cross = [];
 		foreach( q in [[-22, -2, 14, 5], [9, -2, 14, 5], [-2, -22, 5, 14], [-2, 9, 5, 14]]) cross.append( [rect( 0, 0, q[2] + 2, q[3] + 2, 0x000000a0), q, 1]);
 		foreach( q in [[-21, -1, 12, 3], [10, -1, 12, 3], [-1, -21, 3, 12], [-1, 10, 3, 12]]) cross.append( [rect( 0, 0, q[2], q[3], 0xffe08aff), q, 0]);
@@ -486,7 +481,7 @@ class RTYumi extends RTMini
 		arrows = 24; timeleft = 45000.0; score = 0; cool = 0.0; spawnt = 600.0; aiwait = 0.0;
 		cx = W / 2; cy = 400.0;
 		foreach( t in pool){ t.on = false; foreach( p in t.parts) p.setVisible( false); }
-		foreach( f in fx){ f.on = false; f.v.setVisible( false); }
+		fx.reset();
 		aidown = {};
 		drawCross(); drawBoard();
 	}
@@ -550,13 +545,6 @@ class RTYumi extends RTMini
 		}
 	}
 	function kill( t){ t.on = false; foreach( p in t.parts) p.setVisible( false); }
-	function pop( x, y, s, col){
-		local f = fx[0];
-		foreach( e in fx) if( !e.on){ f = e; break; }
-		f.on = true; f.t = 0.0; f.x = x; f.y = y;
-		f.v.setText( s); f.v.setColor( col); f.v.setVisible( true);
-		f.v.setRect( x - 100, y - 20, 200, 40);
-	}
 	function loose(){
 		arrows--; cool = 260.0;
 		::Rokugan.archerySound( "SE321");
@@ -571,13 +559,16 @@ class RTYumi extends RTMini
 			local bull = best_.kind == "butt" && bd <= 9.0;
 			if( bull){ pts++; txt = "Bullseye! +" .. pts; }
 			score += pts;
-			pop( best_.x, best_.y - 50, txt, 0xffe08aff);
+			local y = best_.y + YUMI_KINDS[best_.kind].hy;
+			fx.mark( bull ? "bull" : best_.kind, best_.x, y, null, bull ? 180 : 140, 465, best_.flip);
+			fx.points( this, best_.x, y, null, txt, 0xffe08aff);
 			::Rokugan.archerySound( bull ? "SE324" :
 				(best_.kind == "crow" || best_.kind == "lantern" ? "SE325" : "SE322"));
 			kill( best_);
-			if( score >= goal && score - pts < goal) pop( W / 2, 260, "The goal! Keep shooting for glory.", 0x8fe388ff);
+			if( score >= goal && score - pts < goal) fx.points( this, W / 2, 260, null, "The goal! Keep shooting for glory.", 0x8fe388ff, true);
 		}else{
-			pop( cx, cy - 40, "miss", 0xc8c8c8ff);
+			fx.mark( "miss", cx, cy, null, 124, 320);
+			fx.points( this, cx, cy, null, "miss", 0xe0e0e8ff);
 			::Rokugan.archerySound( "SE323");
 		}
 		drawBoard();
@@ -604,12 +595,7 @@ class RTYumi extends RTMini
 			if( s.y > H){ s.y = -4.0; s.x = frand( 0.0, W); }
 			s.v.setRect( s.x, s.y, 3, 3);
 		}
-		foreach( f in fx){
-			if( !f.on) continue;
-			f.t += dt;
-			f.v.setRect( f.x - 100, f.y - 20 - f.t * 0.05, 200, 40);
-			if( f.t > 900.0){ f.on = false; f.v.setVisible( false); }
-		}
+		fx.step( this, dt);
 		if( state != "play") return;
 		aiStep( dt);
 		if( shotname && st > 9000.0 && st - dt <= 9000.0) shot( "play");
@@ -657,6 +643,7 @@ class RTYumi extends RTMini
 		local secs = int( (timeleft + 999.0) / 1000.0);
 		if( secs != int( (timeleft + dt + 999.0) / 1000.0)) drawBoard();
 		if( timeleft <= 0.0 || (arrows <= 0 && cool <= -400.0)){
+			fx.reset();
 			timeleft = Math.max( 0.0, timeleft);
 			drawBoard();
 			aidown = {};
@@ -688,6 +675,7 @@ local HORSE = [		//	[dx, dy, w, h, part] (part: 0 body, 1 rider, 2 rider head, 3
 
 class RTRace extends RTMini
 {
+	courseFX = null;
 	me = 0.0; mv = 0.0; rv = 0.0; rd = 0.0; last = null; stumble = 0.0; phase = 0.0; rphase = 0.0; taps = 0;
 	hme = null; hrv = null; posts = null; finish = null; finishLbl = null; lapmarks = null;
 	barme = null; barrv = null; llap = null; lmsg = null; keyL = null; keyR = null; lkeyL = null; lkeyR = null; lhint = null;
@@ -711,6 +699,7 @@ class RTRace extends RTMini
 		finish = [rect( 0, 330, 14, 210, 0xf4f0e6ff), rect( 0, 330, 7, 210, 0x16161cff)];
 		finishLbl = label( 0, 286, 200, 30, 20, 0x16161cff, 1);
 		finishLbl.setText( "FINISH");
+		courseFX = ::RTCourseVFX( this, true);
 		hrv = horse( 0xbfb8aaff, 0xd4a72cff, 0xe8c56aff);		//	the Matsu rider (far lane) first: Natsuko's horse in front
 		hme = horse( 0x6b4426ff, 0x3c5a78ff, 0x2b3f55ff);
 		rect( 0, 580, W, H - 580, 0x1a1620ff);
@@ -757,6 +746,7 @@ class RTRace extends RTMini
 		}
 	}
 	function reset(){
+		courseFX.reset();
 		me = 0.0; mv = 0.0; rv = 0.0; rd = 0.0; last = null; stumble = 0.0; taps = 0; msgt = 0.0; aitap = 0.0; aiside = 0;
 		stumbles = 0; frames = 0;
 		aidown = {};
@@ -845,6 +835,7 @@ class RTRace extends RTMini
 		if( k && stumble <= 0.0){
 			if( k == "both" || k == last){
 				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); sfx( "SE210"); stumbles++;
+				courseFX.mark( "landing", ME_X, 513, null, 165, 375);
 			}else{
 				mv = Math.min( 15.0, mv + 2.4); last = k; taps++;
 				if( taps % 2 == 0) sfx( "SE000");
@@ -860,10 +851,14 @@ class RTRace extends RTMini
 		rv += (want - rv) * Math.min( 1.0, 1.1 * s);
 		rd += rv * s;
 		rphase += rv * s * 0.9;
+		courseFX.step( this, dt, mv*s*PXM);
+		courseFX.track( 0, dt, ME_X, 513, null, mv, false);
+		courseFX.track( 1, dt, sx( rd), 415, null, rv, false);
 		local lapNow = int( me / LAP), lapWas = int( (me - mv * s) / LAP);
 		if( lapNow != lapWas && lapNow < 3) say( lapNow == 2 ? "Final lap!" : "Lap " .. (lapNow + 1), 900.0);
 		draw();
 		if( me >= RACE_LEN || rd >= RACE_LEN){
+			courseFX.reset();
 			aidown = {};
 			local won = me >= rd;
 			log( "race: round %d over, %S (Natsuko %.1f m, Matsu %.1f m, %.1f s, %d taps, %d stumbles, %d frames)" % [round + 1, won ? "won" : "lost", me, rd, st / 1000.0, taps, stumbles, frames]);
