@@ -12192,8 +12192,8 @@ MEMORIAL_SOSHI = [
                               "were scandalous.\" And, carelessly: \"A Miya caravan of relics from the ruins of the "
                               "old capital stopped here. Two nights. It went south.\" (Rumour 1)", "G834",
                               [setf("G833", 1, "+=")]), ("Leave them.", []))]),
-    ([flag("G834")], [say("Soshi courtier", "(to the other, delighted) She was listening. Good. Now it will "
-                                            "travel.")])]
+    ([flag("G834")], [sayd("Soshi courtier", "(to the other, delighted) She was listening. Good. Now it will "
+                                             "travel.", "happy")])]
 MEMORIAL_MANTIS = [
     (None, [narrate("A Mantis envoy at the dinner pavilion, explaining to a Yogo why he missed the caravan."),
             choices(eavesdrop("Mantis envoy", 80, "\"Bandits on the River of Gold, worse every month. And "
