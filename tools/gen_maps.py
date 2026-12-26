@@ -2661,11 +2661,9 @@ S01 = ch2("S01") + got("I120", "the Blue Flare") + [setf("G217")] + join("P123",
 S04_HEAD = ch2("S04", stop_at="> CHOICE")
 ACC_MUTSUYE = ("Isawa Mutsuye.", [setf("G211", 1)] + ch2("S04", start_at="      SHIBA NOBORU",
                                                         stop_at="      [BATTLE") +
-               [narrate("A duel. Natsuko steps out alone."), leave("P123"), leave("P124"), leave("P120"),
-                dict(battle("M001", 15), losefunc=1),
-                {"cmd": "cmd_memberop", "playerid": "P123", "op": 0, "slot": -1},
-                {"cmd": "cmd_memberop", "playerid": "P124", "op": 0, "slot": -1},
-                if_([flag("G208")], [{"cmd": "cmd_memberop", "playerid": "P120", "op": 0, "slot": -1}]),
+               # Keep the actual formation. Rebuilding it by name displaced Sachiko when Yosai was present.
+               [narrate("A duel. Natsuko steps out alone."), script('::Rokugan.soloBegin( "P100");'),
+                dict(battle("M001", 15), losefunc=1), script('::Rokugan.soloEnd();'),
                 narrate("Win or lose, Isawa Mutsuye is confined to her rooms.")])
 ACC_SHIGERU = ("Yogo Shigeru.", [setf("G211", 2)] + ch2("S04", start_at="      (Shigeru is dragged",
                                                        stop_at="  - [IF wall_mud_clue"))

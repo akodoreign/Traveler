@@ -579869,22 +579869,9 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P123",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P124",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P120",
-                                  "slot": null
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloBegin( \"P100\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "bgmid": null,
@@ -579895,36 +579882,9 @@
                                   "mapid": "M001"
                                 },
                                 {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P123",
-                                  "slot": -1
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P124",
-                                  "slot": -1
-                                },
-                                {
-                                  "cmd": "cmd_if",
-                                  "cmdblocks": [
-                                    [
-                                      {
-                                        "cmd": "cmd_memberop",
-                                        "op": 0,
-                                        "playerid": "P120",
-                                        "slot": -1
-                                      }
-                                    ]
-                                  ],
-                                  "reqs": [
-                                    {
-                                      "lvar": "G208",
-                                      "op": "==",
-                                      "rvar": true
-                                    }
-                                  ]
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloEnd();",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -580071,22 +580031,9 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P123",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P124",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P120",
-                                  "slot": null
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloBegin( \"P100\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "bgmid": null,
@@ -580097,36 +580044,9 @@
                                   "mapid": "M001"
                                 },
                                 {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P123",
-                                  "slot": -1
-                                },
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P124",
-                                  "slot": -1
-                                },
-                                {
-                                  "cmd": "cmd_if",
-                                  "cmdblocks": [
-                                    [
-                                      {
-                                        "cmd": "cmd_memberop",
-                                        "op": 0,
-                                        "playerid": "P120",
-                                        "slot": -1
-                                      }
-                                    ]
-                                  ],
-                                  "reqs": [
-                                    {
-                                      "lvar": "G208",
-                                      "op": "==",
-                                      "rvar": true
-                                    }
-                                  ]
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloEnd();",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
