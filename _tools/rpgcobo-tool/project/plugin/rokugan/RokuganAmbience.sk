@@ -60,6 +60,12 @@ local guestPavilions = {
 	M539 = 1, M561 = 1, M583 = 1,
 	M594 = 1, M605 = 1, M616 = 1
 };
+// Visitors cross the stone avenue by day. At night the lamps sway.
+// Keep the reception quiet during the siege at Kyuden Hida.
+local entranceReceptions = {
+	M500 = 1, M505 = 1, M510 = 1, M515 = 1,
+	M520 = 1, M525 = 1, M530 = 1, M623 = 1
+};
 // Papers and shutters under the open eaves. The sealed library and
 // the archives upstairs have their own interior scores.
 local archiveCourts = {
@@ -121,6 +127,10 @@ local stableYards = {
 	if( mid in guestPavilions){
 		if( mid == "M539" && ::rpgvar && ::rpgvar["G1644"]) return null;
 		return night ? "SE362" : "SE361";
+	}
+	if( mid in entranceReceptions){
+		if( mid == "M500" && ::rpgvar && ::rpgvar["G1644"]) return null;
+		return night ? "SE364" : "SE363";
 	}
 	if( mid in archiveCourts) return night ? "SE356" : "SE355";
 	if( mid in trainingYards) return night ? "SE358" : "SE357";
