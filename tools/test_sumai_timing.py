@@ -17,7 +17,8 @@ def verify_log(log):
     intro = [k for (label, _), k in table.items() if label == "entrance"]
     assert keys[:5] == [intro[2], intro[3], table["foot1", 0], intro[3], table["fin_hug", 0]], keys
     kick = {k for (label, _), k in table.items() if label == "kick"}
-    assert len(keys) == 9, keys
+    assert len(keys) == 11, keys
+    assert keys[9] == table["pin", 3] and keys[10] in kick, keys
     assert keys[5] == table["elbow", 0] and keys[6] in kick, keys
     assert keys[7] == table["fin_sweep", 1] and keys[8] in kick, keys
     print("Entrances, aside, elbow, sweep and both kick-outs completed", keys)

@@ -815,6 +815,162 @@ CLIPS = (("ready", 40, True, ready), ("stomp", 40, False, stomp), ("crouch", 20,
          ("ear", 48, False, ear), ("wave", 36, False, wave), ("brow", 44, False, brow), ("wide", 42, False, wide), ("windup", 66, False, windup))
 
 
+# Ring doubles. Keep the older frame numbers intact for battle and the crowd.
+# Controls use leg lengths. Hands lock to each opponent after native scaling.
+def stretch(t, reach=False):
+    a = TAU * t
+    f = base(sink=.14, lean=9.)
+    # Transfer to the far foot before lifting the near one and vice versa.
+    bias = math.sin(a)
+    f["root"] = [.025 * math.sin(a * 2), -.13 - .055 * math.cos(2*a), -.16 * bias]
+    f["lean"] += 4 * math.cos(2*a - .4)
+    f["head"] = -6 - 5 * math.cos(2*a - .8)
+    f["head_yaw"] = -10 * math.sin(a - .35)
+    f["twist"] = (14 if reach else -16) * math.sin(a - .25)
+    f["bend"] = (16 if reach else -8) * bias
+    for s, sign in c.SIDES:
+        u = (t + (.5 if sign < 0 else 0)) % 1.
+        raise_arm = pulse(u, .03, .24, .28, .50)
+        knee = pulse(u, .09, .22, .255, .395)
+        x, y, z, yaw, _ = WIDE[s]
+        f["feet"][s] = (x + (.105 if reach else .22)*knee, (.13 if reach else .34)*knee,
+                        z + sign*.09*knee, yaw + sign*12*knee, 15*knee)
+        if reach:
+            f["arms"][s] = mix((.30, -.71, .26), (.14, .91, -.30), raise_arm)
+        else:
+            f["arms"][s] = mix((.45, -.55, .37), (.60, .16, -.59), raise_arm)
+    return f
+
+
+def set_low(t):
+    f = base(BRACE, sink=.30, lean=36)
+    a = TAU*t
+    f["root"] = [.06 + .036*math.sin(a), -.29 - .037*math.sin(a-.5), .058*math.sin(a+.3)]
+    f["twist"] = -8 + 4*math.cos(a)
+    f["head"] = -30 + 4*math.sin(a-.8)
+    f["arms"] = {"N": (.55, -.82, -.03), "F": (.72, -.43, .16)}
+    return f
+
+
+def wrestle(t, mode="hold"):
+    """Inside underhook and opposite overarm. Heads pass on opposite shoulders."""
+    a = TAU*t
+    f = base(BRACE, sink=.23, lean=16.)
+    rocking = math.sin(a)
+    pull = math.sin(2*a-.6)
+    f["root"] = [.045 + .026*pull, -.245 + .044*rocking, .068 + .028*math.sin(a+.4)]
+    f["bend"] = 16 + 1.6*math.sin(a+.7)
+    f["lean"] = 14.5 - 3.2*rocking + 1.8*math.sin(2*a-.9)
+    f["head"] = -10 - 5*math.sin(a-.6)
+    f["head_bank"] = -8 + 2*pull
+    f["head_yaw"] = -15 + 6*math.sin(a-.8)
+    f["twist"] = -9 + 7.5*math.sin(a-.9)
+    f["arms"] = {"N": (.76, -.48, -.08), "F": (.60, -.32, .46)}
+    f["elbows"] = {"N": (-.5, -.8, .62), "F": (-.4, -.54, .94)}
+    if mode == "rush":
+        f["root"][1] -= .068
+        f["lean"] += 3
+        f["twist"] -= 5
+        f["bend"] += 3
+    if mode == "brace":
+        f["root"][1] -= .04
+        f["lean"] -= 3
+        f["root"][2] -= .012
+    if mode in ("drive", "give"):
+        sign = 1 if mode == "drive" else -1
+        load = pulse(t, 0, .17, .20, .38)
+        thrust = pulse(t, .18, .40, .52, .94)
+        f["root"][0] += sign*(.079*thrust - .036*load)
+        f["root"][1] += sign*(.035*thrust - .079*load)
+        f["twist"] -= sign*10*thrust
+        f["lean"] += sign*(4*load - 5*thrust)
+        f["head"] += sign*7*pulse(t, .29, .52, .60, 1.)
+    return f
+
+
+def spring(t):
+    f, g = set_low(0), wrestle(0)
+    go = ease(t, .04, .78)
+    for k in ("head", "twist", "lean", "bend", "head_yaw", "head_bank"):
+        f[k] = f.get(k, 0.)*(1-go) + g.get(k, 0.)*go
+    arms(f, g["arms"], ease(t, .17, .71))
+    f["root"] = list(mix(f["root"], g["root"], go))
+    f["root"][1] += .053*math.sin(TAU*2*t)*math.sin(math.pi*t) - .056*pulse(t,.68,.81,.85,1)
+    f["root"][2] += .052*math.sin(TAU*2*t)
+    f["lean"] += 7*pulse(t,.10,.32,.50,.84)
+    return f
+
+
+def pivot(t):
+    f = wrestle(0)
+    under, load = pulse(t, 0, .21, .265, .445), ease(t,.10,.415)
+    turn, settle = pulse(t,.19,.53,.60,.92), ease(t,.68,1.)
+    f["root"] = [.04 + .08*under - .09*turn, -.225 - .135*under + .104*turn - .049*pulse(t,.53,.68,.73,.90),
+                 .04 + .072*under - .124*turn]
+    f["lean"] = 14 + 7*under + 27*turn - 4*settle
+    f["bend"] = 16 - 18*turn - 16*settle
+    f["twist"] = -13 - 16*under + 65*turn + 13*settle
+    f["head_yaw"] = -12 + 42*pulse(t,.15,.37,.56,.89)
+    f["head"] = -11 + 13*turn
+    arms(f, {"N": (.72,-.18,-.35), "F": (.45,.05,.60)}, load)
+    arms(f, {"N": (.36,-.64,-.57), "F": (.31,-.68,.47)}, ease(t,.38,.645))
+    arms(f, KNEES, settle)
+    # The front foot pivots on the ball, the trailing foot steps around it.
+    f["feet"]["N"] = (.21, 0., .20, 16+64*turn, 0.)
+    step = pulse(t,.15,.28,.31,.46)
+    f["feet"]["F"] = (-.24+.28*load,.17*step,-.22-.12*turn,-26+80*turn,12*step)
+    return f
+
+
+def roll_over(t):
+    # Stay on the belt through the dip. The outward leg trails the pelvis,
+    # then the shoulders catch the floor before the heels settle.
+    go, land = ease(t,.225,.72), .72
+    f, g = wrestle(0), limp(1.-ease(t,.55,.91),t)
+    lift = ease(t,.21,.49)
+    unfold = ease(t,.22,.58)
+    f["root"][1] -= .068*pulse(t,.02,.21,.24,.44)
+    for k in ("lean","bend","head","head_yaw","head_bank","twist"):
+        f[k] *= 1-unfold
+    f["lean"] += 8*pulse(t,.15,.25,.34,.55)
+    f["head"] += 10*pulse(t,.36,.62,.70,.88)
+    arms(f,g["arms"],ease(t,.27,.60))
+    feet(f,g["feet"],unfold)
+    f["root"][2] *= 1-unfold
+    f["root"][0] *= 1-unfold
+    rest = c.pose_frames(f)["pelvis"][0][1]
+    bounce = 6*pulse(t,.72,.77,.78,.85) + 1.7*pulse(t,.85,.89,.90,.96)
+    high = rest + (89.-rest)*lift - (89.-11.)*ease(t,.47,.72)**1.5 + bounce
+    return turned(f, (FLAT-360)*go, 24*pulse(t,.18,.39,.50,.72), high, ease(t,.86,1.) or None)
+
+
+def scramble(t):
+    # Roll to a shoulder and fold knees under the hips before standing.
+    f, g = limp(), base(BRACE)
+    curl = pulse(t,.04,.31,.48,.84)
+    up = ease(t,.24,.77)
+    f["lean"] = 36*curl + 10*up
+    f["head"] = 17*pulse(t,.02,.18,.26,.51) - 12*up
+    f["twist"] = -22*curl
+    f["root"] = [-.093*curl,-.17*up-.18*curl,.075*curl]
+    arms(f, {"N": (.58,-.47,.51), "F": (-.44,-.76,.33)}, curl)
+    arms(f, KNEES, up)
+    feet(f, BRACE, ease(t,.11,.58))
+    high = 10.8 + (c.pose_frames(f)["pelvis"][0][1]-10.8)*up
+    pose = turned(f, FLAT*(1-up), -24*curl, high, 1.-ease(t,.63,.82))
+    clearance = max(0., 3.-min(pose["foreF"][0][1],pose["handF"][0][1]))
+    return {n: (p[0] + c.EY*clearance,*p[1:]) if p else None for n,p in pose.items()}
+
+
+RING = (("reach", 84, True, lambda t: stretch(t, True)), ("loosen", 84, True, stretch),
+        ("low", 54, True, set_low), ("spring", 18, False, spring),
+        ("lock", 66, True, wrestle), ("rush", 48, True, lambda t: wrestle(t,"rush")),
+        ("brace", 54, True, lambda t: wrestle(t,"brace")),
+        ("drive", 21, False, lambda t: wrestle(t,"drive")), ("give", 21, False, lambda t: wrestle(t,"give")),
+        ("pivot", 36, False, pivot), ("roll", 36, False, roll_over), ("scramble", 34, False, scramble))
+CLIPS += RING
+
+
 def frames(table, dump):
     at = 0
     for name, count, loop, fn in CLIPS:

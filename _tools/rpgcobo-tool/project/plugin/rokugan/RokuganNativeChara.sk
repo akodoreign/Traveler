@@ -841,13 +841,13 @@ class RokuganNativePicture extends RPG3DPicture
             }
         }
     }
-    function gripSwing(key,oldDir,newDir,root){
+    function gripSwing(key,oldDir,newDir,root,rigidOnly=false){
         // Shortest swing from one unit direction to the other. Compose in
         // model space so the authored roll and the reflected bind stay intact.
         local axis=Vector3D(oldDir).add(newDir);
         if(axis.dot(axis)<.00001)return;
         axis.normalize();
-        foreach(bone in [widthRigid[key],widthDeform[key]]){
+        foreach(bone in (rigidOnly ? [widthRigid[key]] : [widthRigid[key],widthDeform[key]])){
             local m=bone.mat;
             local axes=[Vector3D(1,0,0),Vector3D(0,1,0),Vector3D(0,0,1)];
             foreach(v in axes){
@@ -859,7 +859,7 @@ class RokuganNativePicture extends RPG3DPicture
             m.set(Matrix(x.x,x.y,x.z,0.0,y.x,y.y,y.z,0.0,z.x,z.y,z.z,0.0,root.x,root.y,root.z,1.0));
         }
     }
-    function gripChain(side,a,e,w,shift,pole,mix){
+    function gripChain(side,a,e,w,shift,pole,mix,leg=false){
         local upper=Vector3D(e).sub(a), lower=Vector3D(w).sub(e);
         local target=Vector3D(w).add(shift), dir=Vector3D(target).sub(a);
         local span=dir.length();
@@ -875,8 +875,8 @@ class RokuganNativePicture extends RPG3DPicture
         local along=(upper.dot(upper)+span*span-lower.dot(lower))/(2.0*span);
         local radius=Math.sqrt(Math.max(.0,upper.dot(upper)-along*along));
         local elbow=Vector3D(a).add(dir.scale(along)).add(pole.normalize().scale(radius));
-        gripSwing("upper"..side,upper.normalize(),Vector3D(elbow).sub(a).normalize(),a);
-        gripSwing("fore"..side,lower.normalize(),target.sub(elbow).normalize(),elbow);
+        gripSwing((leg?"thigh":"upper")..side,upper.normalize(),Vector3D(elbow).sub(a).normalize(),a);
+        gripSwing((leg?"shin":"fore")..side,lower.normalize(),target.sub(elbow).normalize(),elbow);
     }
     function gripReach(a,e,w,shift){
         local reach=Vector3D(e).sub(a).length()+Vector3D(w).sub(e).length()-.04;
@@ -1111,8 +1111,8 @@ class RokuganNativePicture extends RPG3DPicture
         gripMove(bladePalms[1],pull.sub(shift));
     }
 
-	function setTravelerWidth( size){
-		if( widthPose || size == 1.0 || !nativeBodyTemplate) return;
+	function setTravelerWidth( size, force = false){
+		if( widthPose || (size == 1.0 && !force) || !nativeBodyTemplate) return;
 		travelerWidth = size;
 		widthPose = [];
 		widthDeform = {};
@@ -1594,6 +1594,7 @@ class RokuganNativePicture extends RPG3DPicture
 		srttf.setSRT( pos, scale, rot);
 	}
 
+	ringContact = null;  // Set only on the two disposable Sumai doubles.
 	function updateMotion( dt, matchanged=false){
 		super.updateMotion( dt, matchanged);
 		if( !nativeBody) return;
@@ -1602,6 +1603,7 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 		animlayers.integrateBonePoses( nativeBody.bones, nativeBody.gmat, true);
 		updateTravelerWidth();
+		if( ringContact) ringContact.solve( this);
 	}
 
 	function setVisible( b){

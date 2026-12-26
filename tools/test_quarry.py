@@ -16,7 +16,8 @@ CHECK="evalf "+str(Path(__file__).resolve().with_suffix(".sk"))
 FLAGS="G010,G011,G012,G013,G019=3,G100,G101,G1227=2"
 RIDGE=["wait 1970",CHECK]
 ARRIVE=["until G1823 17500","wait 570",CHECK]
-DOWN=["goto 63 13 6700","goto 64 19 6900","goto 66 24 10400"]
+# The approach triggers the full outdoor match, including the paired warm-up.
+DOWN=["goto 63 13 6700","goto 64 19 6900","goto 66 24 24000"]
 UP=["goto 63 19 6900","goto 63 13 7400","goto 63 11 4100"]
 OUT=["goto 63 7 4500","goto 66 1 6900","untilmap M103 17000","wait 2510",CHECK]
 BACK=["goto 55 86 7900","untilmap M104 17000","wait 2370",CHECK]

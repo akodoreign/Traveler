@@ -2,7 +2,7 @@
 local move = ::Rokugan.sumaiAct;
 local TOP = .02;
 class RTFieldSumai extends ::RTStage3D {
-    leftHand = null; rival = null; match = null; watchers = null;
+    pair = null; leftHand = null; rival = null; match = null; watchers = null;
     edge = 0.0; oldEdge = 0.0; shove = false; won = false; cue = null; site = null;
     exchanges = 0; grip = 0; delay = 0; threshold = 0; line = null; timer = null;
     constructor(r, bout){
@@ -103,6 +103,7 @@ class RTFieldSumai extends ::RTStage3D {
             rival=person(match.mdl);
         }catch(ex){ ::Rokugan.ringWear=old; throw ex; }
         ::Rokugan.ringWear=old;
+        pair=::RTSumaiPair(leftHand,rival,TOP+(stg.mapid=="M535" ? .01 : 0.));
         placePair(.93);
         move(leftHand,"sumai_ready"); move(rival,"sumai_ready");
     }
@@ -117,28 +118,29 @@ class RTFieldSumai extends ::RTStage3D {
         art("bar",W*.5-331.,8.,662.,62.);
         cue=label(W*.5-318.,17.,636.,42.,25,0xffe3aaff,1);
         cue.setText(site);
-        rect(W*.5-180.,H-104.,360.,6.,0x15131ddd);
         timer=rect(W*.5-180.,H-104.,360.,6.,0xf6ca6dff);
-        line.setText("Watch the shoulders");
-        state="close"; st=0.;
-        move(leftHand,"sumai_charge",.75);
-        move(rival,"sumai_charge",.75);
+        timer.setVisible(false);
+        line.setText("Loosen up");
+        state="stretch"; st=0.;
+        move(leftHand,"sumai_reach",1.05);
+        move(rival,"sumai_loosen",1.14);
+        view(0.,.92,0.,5.16,7.,-.15);
         shot("square");
     }
     function readRival(){
         state="read"; st=0.;
-        timer.setVisible(true);
+        timer.setVisible(false);
         timer.setRect(W*.5-180.,H-104.,360.,6.);
         // Gonta teaches the two moves. Stronger defenders can plant twice.
         if(exchanges==0) shove=match.mdl=="EP342" || ::rnd.nextf(0.,1.)<.68;
         else if(exchanges==1 && match.mdl=="EP342") shove=false;
         else shove=::rnd.nextf(0.,1.) < (match.chance<=40 ? .67 : .44);
-        view(edge*.66,1.02,0.,6.65,10.,-.1);
+        view(pair.x*.85,.89,0.,5.35,10.,-.60);
         exchanges++;
         delay=420.+::rnd.nextf(0.,370.);
         threshold=delay+610.+match.chance*6.;
-        move(leftHand,"sumai_clinch");
-        move(rival,shove ? "sumai_block" : "sumai_crouch",.7);
+        move(leftHand,"sumai_lock");
+        move(rival,shove ? "sumai_brace" : "sumai_rush",.94);
         line.setText(shove ? "Feet planted    /    Watch for the opening" : "Shoulder down    /    Watch for the rush");
     }
     function resolve(ok, why){
@@ -148,35 +150,52 @@ class RTFieldSumai extends ::RTStage3D {
         local a=won ? leftHand : rival, b=won ? rival : leftHand;
         if((won && !shove && grip>0) || (!won && edge < -1.6)){
             state="turn";
-            move(a,"sumai_hurl",.9,.05); move(b,"sumai_hurled",.9,.05);
+            move(a,"sumai_pivot",1.,.12); move(b,"sumai_roll",1.,.12);
             line.setText(won ? "Pivot throw" : match.name .. " counters");
-            view(edge+(won ? -.48 : .48),.89,0.,5.25,6.,won ? -.27 : .27);
+            view(pair.x+(won ? -.48 : .48),.91,0.,4.92,7.,won ? -.27 : .27);
             ::playSound("SE228");
         }else{
             grip=ok ? grip+1 : 0;
-            move(a,"sumai_shove"); move(b,"sumai_stagger");
+            move(a,"sumai_drive"); move(b,"sumai_give");
             line.setText(ok ? "You gain ground" : why .. "    /    " .. match.name .. " drives forward");
-            burst("sumai_clod",edge,TOP+.04,0.,6,1.15,1.62);
-            cam.shake=95.;
-            ::playSound("SE200");
         }
     }
     function finish(reason){
         foreach(a in watchers) move(a, "sumai_cheer");
-        view(edge*.55,1.06,0.,7.3,10.,-.1);
+        view(pair.x*.55,1.06,0.,7.3,10.,-.1);
         state="result"; st=0.; result=won ? 1 : 2;
         line.setText(""); cue.setText("");
         showPanel(true,won ? "Natsuko wins" : match.name .. " wins",[reason],["Return"]);
         shot("result");
     }
+    function close(){
+        if(pair) pair.clear();
+        super.close();
+    }
     function step(dt){
+        if(state!="read" && dt>90.){ st-=dt-90.; dt=90.; }
         stageStep(dt);
         if(pon) return;
-        if(state=="close"){
-            placePair(.93-.64*Math.min(1.,st/450.));
-            if(st>=450.) readRival();
+        if(state=="stretch"){
+            if(st>=2650.){
+                state="set"; st=0.;
+                move(leftHand,"sumai_low",1.,.26); move(rival,"sumai_low",.8,.31);
+                line.setText("Watch the shoulders");
+            }
+        }else if(state=="set"){
+            if(st>=470.){
+                state="close"; st=0.;
+                move(leftHand,"sumai_spring"); move(rival,"sumai_spring");
+            }
+        }else if(state=="close"){
+            if(pair.approach(this,st/600.,.93)){
+                ::playSound("SE200"); cam.shake=100.;
+                burst("sumai_clod",0.,pair.floorY+.04,0.,6,1.15,1.62);
+            }
+            if(st>=600.) readRival();
         }else if(state=="read"){
             if(st>=delay){
+                timer.setVisible(true);
                 local frac=(threshold-st)/(threshold-delay);
                 timer.setRect(W*.5-180.,H-104.,Math.max(0.,frac*360.),6.);
                 line.setText(shove ? ctl("fire") .. "    DRIVE" : ctl("back") .. "    PIVOT");
@@ -185,27 +204,43 @@ class RTFieldSumai extends ::RTStage3D {
             local turn=hit.back, drive=hit.fire;
             if(aiMode() && st>delay+520.){ drive=(aiMode()=="win")==shove; turn=!drive; }
             if(turn || drive || st>=threshold)
-                resolve(st>=delay && st<threshold && drive!=turn && drive==shove,
+                resolve(st>=delay && st<threshold && ((drive && !turn && shove) || (turn && !drive && !shove)),
                         st<delay ? "Too soon" : st>=threshold ? "Too late" : "Wrong move");
         }else if(state=="push"){
-            local t=Math.min(1.,st/490.);
+            local t=Math.clamp((st-132.)/548.,0.,1.);
+            // Keep three successful drives to win. At the last step the
+            // defender's planted heel, not the centre of the pair, hits 2.30.
+            pair.clockClip(won ? leftHand : rival,"sumai_drive",st/700.);
+            pair.clockClip(won ? rival : leftHand,"sumai_give",st/700.);
             edge=oldEdge+(won ? .92 : -.92)*t*t*(3.-2.*t);
-            placePair(.29);
-            if(st>=510.){
-                if(edge>=2.3 || edge<=-2.3) finish("Outside the circle");
-                else readRival();
+            pair.lock(this,edge/2.3,1.,dt);
+            if(st>=185. && st-dt<185.){
+                burst("sumai_clod",pair.x,pair.floorY+.04,0.,6,1.15,1.62);
+                cam.shake=95.; ::playSound("SE200");
             }
+            if(edge>=2.3 || edge<=-2.3){
+                state="outside"; st=0.;
+                leftHand.ringContact.grip=rival.ringContact.grip=0.;
+                move(won ? rival : leftHand,"sumai_stagger",1.1,.16);
+                move(won ? leftHand : rival,"sumai_ready",1.,.2);
+                burst("sumai_clod",won ? 2.28 : -2.28,pair.floorY+.04,0.,8,1.2,1.6);
+            }else if(st>=700.) readRival();
+        }else if(state=="outside"){
+            if(st>=90.) pair.release();
+            if(st>=500.) finish("Outside the circle");
         }else if(state=="turn"){
-            local t=Math.clamp((st-130.)/560.,0.,1.);
             local dir=won ? 1. : -1., down=won ? rival : leftHand;
-            at(down,edge+dir*(.29-1.54*t),TOP+(stg.mapid=="M535" ? .01 : 0.),-.12*t);
-            if(st>=430. && st-dt<430.) shot("turn");
-            if(st>=700. && st-dt<700.){
-                burst("sumai_clod",edge-dir*1.25,TOP+.04,-.12,14,2.5,2.6);
-                cam.shake=275.;
-                ::playSound("SE200"); move(down,"sumai_flat");
+            local to=pair.x-dir*1.36;
+            pair.turn(this,dir,st/1200.,to);
+            if(st>=510. && st-dt<510.) shot("turn");
+            if(st>=864. && st-dt<864.){
+                burst("sumai_clod",to,pair.floorY+.04,-.12,14,2.5,2.6);
+                cam.shake=245.; ::playSound("SE200");
             }
-            if(st>=1390.) finish("Belt throw");
+            if(st>=1190. && st-dt<1190.){
+                move(down,"sumai_flat"); move(won ? leftHand : rival,"sumai_ready");
+            }
+            if(st>=1570.) finish("Belt throw");
         }
     }
 }

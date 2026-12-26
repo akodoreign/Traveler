@@ -1,0 +1,58 @@
+// Follow the actual story or steward event. Observe gameplay without
+// injecting a result, belt, in-game clock, animation or voice.
+newthread().start(function(){
+    local steward=::rpgvar["G491"];
+    try{
+        foreach(kind in ["sumai_bard","sumai_matsu","sumai_wall"]){
+            while(!::Rokugan.miniNow) sleep(30);
+            local game=::Rokugan.miniNow;
+            if(game.kind!=kind) throw Exception("Unexpected wrestler " .. game.kind);
+            local first=null, moved=false, drum=false, locked=0, worst=0.;
+            while(::Rokugan.miniNow==game){
+                sleep(30);
+                if(game.state=="cine" && !drum){
+                    local a=game.me.animlayers.layers[0], b=game.foe.animlayers.layers[0];
+                    if(a.id=="sumai_reach" && b.id=="sumai_loosen"){
+                        if(first==null) first=a.frametime;
+                        else if(a.frametime!=first) moved=true;
+                    }
+                }
+                if(game.state=="drum" && !drum){
+                    if(!moved || game.speaking()) throw Exception("Warm-up cut short " .. kind);
+                    printf("[BRACKET] stretched and ready %S\n",kind);
+                    drum=true;
+                }
+                if(game.state=="bout" && game.me.ringContact && game.me.ringContact.grip>=.99){
+                    locked++;
+                    local a=game.me.ringContact,b=game.foe.ringContact;
+                    local error=Math.max(a.error,b.error);
+                    if(error>.01 && error>worst){
+                        printf("[REACH] %S %S hand %f %f %f %f\n",game.me.animlayers.layers[0].id,
+                            game.foe.animlayers.layers[0].id,a.lowError,a.highError,b.lowError,b.highError);
+                    }
+                    worst=Math.max(worst,error);
+                }
+            }
+            if(!drum || !locked || game.result!=1 || game.me.ringContact || game.foe.ringContact)
+                throw Exception("Incomplete bout " .. kind);
+            printf("[BRACKET] %S hard %d samples %d max error %f\n",kind,game.hard ? 1 : 0,locked,worst);
+        }
+        sleep(800);
+        local s=::Rokugan.mawashiState();
+        if(steward){
+            foreach(key in ["sumai_bard","sumai_matsu","sumai_wall"])
+                if(!(key in s.hard)) throw Exception("Missing Hard win " .. key);
+            // No next speaker follows the steward's crown. Let the last line
+            // finish and flush the same end marker as a normal voice handoff.
+            local finalCall=::Rokugan.voiceNow, started=skGetTime();
+            while(finalCall && finalCall.isPlaying() && skGetTime(started)<12000) sleep(25);
+            if(finalCall && finalCall==::Rokugan.voiceNow){
+                if(finalCall.isPlaying()) throw Exception("Final call did not end");
+                ::Rokugan.voiceStop();
+            }
+            if(::rpgstat.countItems("A218",false)!=1) throw Exception("Champion belt");
+        }
+        printf("[BRACKET] DONE\n");
+    }catch(ex){ printexception(ex); }
+    ::rpgvar["G499"]=true;
+});
