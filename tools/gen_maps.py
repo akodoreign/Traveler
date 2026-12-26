@@ -7903,12 +7903,12 @@ PAINT = [narrate("The court gathers around blank silk in Shiro Akodo’s Central
                  ("Nishi-sama's go stones, mid-game.", [setf("G492", 4), say("Nishi", "...That's not tranquil at all. "
                                                                                      "It's lovely.")])),
          narrate("Kaiu Yutaka shows his painting: a Wall battle; below it a mother bird feeding chicks in a nest."),
-         say("Yutaka", "The Wall is the noise. The nest is what the noise is for."),
-         say("Shizue", "Then your painting isn't of the Wall at all."), say("Yutaka", "Don't tell the judges.")]
+         sayd("Yutaka", "The Wall is the noise. The nest is what the noise is for.", "determined"),
+         say("Shizue", "Then your painting isn't of the Wall at all."), sayd("Yutaka", "Don't tell the judges.", "happy")]
 BRACKET_END_WIN = [setf("G494", 1), narrate("Prize: a miniature jade-bladed tanto."),
-                   say("Yutaka", "You moved me. Nobody moves me.")]
+                   sayd("Yutaka", "You moved me. Nobody moves me.", "surprised")]
 BRACKET_END_LOSE = [narrate("Prize: still awarded, \"for spirit\": the jade tanto."),
-                    say("Yutaka", "You made me move my left foot. Take it.")]
+                    sayd("Yutaka", "For spirit, Shizue-san. You earned it.", "happy")]
 BOUT_WON = [{"lvar": MINI_RES, "op": "==", "rvar": 1}]
 
 
@@ -7946,7 +7946,7 @@ BEAT3 = cl2("S05", stop_at="> DEBATE") + [choices(
     say("Kafu", "Rewrapping. The hilt was worn."),
     narrate("Objective: the swordsmith's shed, in the castle town."), setf("G498")]
 DANCE = [narrate("The dance. Who will Shizue partner?"), choices(
-    ("Kaiu Yutaka.", [say("Yutaka", "I dance like a wall."), say("Shizue", "Then I'll dance like a siege.")]),
+    ("Kaiu Yutaka.", [sayd("Yutaka", "I dance like a wall.", "neutral"), say("Shizue", "Then I'll dance like a siege.")]),
     ("Daidoji Atsuko.", [say("Atsuko", "A Lion asking a Crane spy to dance. They'll talk."), say("Shizue", "Let "
                                                                                                      "them.")]),
     ("Moto Benjiro.", [say("Benjiro", "No one ever asks me."), narrate("He dances surprisingly well.")]))] + \

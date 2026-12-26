@@ -1,0 +1,19 @@
+local r = ::Rokugan, v = ::rpgvar;
+if(::rpgstage.mapid == "M511"){
+    if(!("yutakaTest" in r)){
+        local i = ::arguments.indexOf("-rtyutakacase");
+        local target = ::arguments[i + 1];
+        local lost = target == "early" ? "sumai_bard" : target == "middle" ? "sumai_matsu" :
+            target == "final" ? "sumai_wall" : "";
+        r.yutakaTest <- true;
+        r.miniGame = function(kind){
+            local n = kind == lost ? 2 : 1;
+            printf("[YUTAKA] %S %d\n", kind, n);
+            return n;
+        };
+    }
+    printf("[YUTAKA] M511 %d %d %d\n", int(v["G491"] || 0), ::rpgstat.countItems("W137", false), int(v["G494"] || 0));
+} else if(::rpgstage.mapid == "M499"){
+    printf("[YUTAKA] M499 %d\n", int(v["G1880"] || 0));
+}
+if(r.bustview && r.bustview.target > 0) printf("[YUTAKA] visible %S\n", r.bustkey);

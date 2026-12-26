@@ -90,7 +90,8 @@ def make_room(base, painting):
     point(13,53,28,entries)["mdl"]["r"]=[0,1.,0,1.6,1.,.51]
     wall=artist(0,exchange("Kaiu Yutaka","Where did you look first?",
         "At the fire on the battlements.","Good. I spent half the morning getting those flames to lean the right way.",
-        "At the green caterpillar.","Mami spotted it too. She wanted to know which chick got it."),
+        "At the green caterpillar.","Mami spotted it too. She wanted to know which chick got it.",
+        emotions=("neutral", "happy", "happy")),
         [either([flag("G1880",False)],yutaka)])
     plum=artist(1,exchange("Doji poet","The snow under my plum tree gave me trouble. Can you tell what passed there?",
         "A hare. Four marks at a time.","I followed it almost to the kitchen. The cook swears he never saw it.",

@@ -292,7 +292,7 @@ def verify(case,rows,log):
             assert "You moved me. Nobody moves me." in log
         else:
             assert "mini-game sumai_bard result 2" in log and "sumai_matsu open" not in log
-            assert "You made me move my left foot" in log
+            assert "For spirit, Shizue-san. You earned it." in log
     if case in ("post","old"):
         assert all(r[1:3]==first[1:3] and r[6:11]==first[6:11] for r in rows)
         assert first[1:3]==(["0000000000011","51"] if case=="old" else ["1111111111110","359"])
