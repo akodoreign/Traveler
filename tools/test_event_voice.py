@@ -41,6 +41,37 @@ class EventVoices(unittest.TestCase):
                     clip = f.read(size)
                 self.assertTrue(clip.startswith(b"OggS") and len(clip) == size)
 
+    def test_fishwife_identity_is_local_to_hoshi(self):
+        maps = json.loads((PROJECT / "data/map.json").read_bytes())
+        actors = json.loads((VO / "events.json").read_bytes())
+        index = json.loads((VO / "index.json").read_bytes())["lines"]
+
+        def dialogue(node):
+            if isinstance(node, dict):
+                if node.get("cmd") == "cmd_showmsg" and node.get("name") == "Fishwife":
+                    yield node["text"]
+                for child in node.values():
+                    yield from dialogue(child)
+            elif isinstance(node, list):
+                for child in node:
+                    yield from dialogue(child)
+
+        hoshi = "hoshi_fishwife"
+        scoped = set()
+        others = set()
+        for mid, event, count in [("M103", "6", 5), ("M220", "4", 3), ("M304", "12", 5)]:
+            pages = maps[mid]["event"][f"#{event}#"]["page"]
+            routes = actors.get(mid, {}).get(event, {})
+            self.assertEqual(len(list(dialogue(pages))), count)
+            for i, page in enumerate(pages):
+                actor = routes.get(str(i), {}).get("Fishwife")
+                self.assertEqual(actor, hoshi if mid == "M103" else None)
+                for text in dialogue(page):
+                    entry = tuple(index[key("Fishwife", text, npc_id=actor)])
+                    (scoped if actor else others).add(entry)
+        self.assertEqual(len(scoped), 5)
+        self.assertFalse(scoped & others)
+
     def test_distinct_keys(self):
         text = "A message for you."
         keys = {key("Runner", text)}

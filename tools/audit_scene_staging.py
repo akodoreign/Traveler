@@ -44,7 +44,8 @@ CUES = {
               r"brushes (?:his|her|their)|buckling (?:his |her )?armou?r|"
               r"pins? (?:up|another)|offers?|cooks?|pours?|delivered|writes?|tucks? away|reads? (?:the|a))\b",
     "request": r"\b(?:meet me|come with|follow me|come back|take (?:this|it|them)|bring (?:this|me|it)|"
-               r"wait (?:for|until|here)|speak (?:to|with)|go to|find (?:her|him)|return to|join me)\b",
+               r"wait (?:for|until|here)|speak (?:to|with)|go to|find (?:her|him)|return to|join me|"
+               r"(?:will|can|could|would) you (?:please )?look for)\b",
     # Scene headings can skip a journey without using a movement verb.
     "change": r"\b(?:upstairs|downstairs|across the street|the next (?:day|morning|evening)|"
               rf"{ELAPSED}|back (?:in|at) the|the following (?:day|morning))\b|"
