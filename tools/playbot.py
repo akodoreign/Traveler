@@ -79,7 +79,7 @@ def launch(*a, **k):
         time.sleep(1)
 
 
-def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True, hidden=False):
+def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True, hidden=False, laptop=False):
     """Run the bot with raw step lines from built block bx, bz on map mid. Returns the log lines kept."""
     out = os.path.join(HERE, "..", "_art", "preview", "bot", name)
     os.makedirs(out, exist_ok=True)
@@ -105,6 +105,8 @@ def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", sec
     args = [os.path.join(TOOL, "rpgcobo.exe"), "-testplay", "-map", mid, start_pos(mid, bx, bz), "-rtvar",
             ("@" + os.path.relpath(varfile, TOOL).replace(os.sep, "/")) if varfile else (vars_ or "G000"),
             *(["-rtfast"] if fast else []), "-rtauto", "-debuglv", str(lv), "-rt", ";".join(packed)]
+    if laptop:
+        args.append("-rt-laptop")
     log = os.path.join(out, "log.txt")
     startup = None
     if hidden and os.name == "nt":
