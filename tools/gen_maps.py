@@ -1254,10 +1254,10 @@ def hoshi_town():
     ev.talk(22, 22, EP["veteran"], with_sumai(
         townsperson("Wall veteran", "Wall veteran", "I was on the Wall forty years. Now I'm on the sake."),
         "Wall veteran", 55,
-        [say("Wall veteran", "Hah! Hah-hah! Forty years and a little Hiruma puts me on my back."),
+        [say("Wall veteran", "Ha! Ha! How'd you get under my guard, Hiruma?"),
          say("Wall veteran", "Here. My old jade. It kept the Taint off me on the Wall. Might as well keep it off "
                              "you.")] + got("A106", "the Old Jade Bead") + [setf("G062")],
-        "Ha! Forty years on the Wall, girl. I'm made of stone and sake.", done="G062"))
+        "Ha! Not this time, girl. I'm made of stone and sake.", done="G062"))
     ev.npc(60, 12, EP["ferryman"], "Isle of Silk. A hundred zeni. The captain bites.")
     ev.talk(84, 30, EP["taneo"], townsperson("Hida Taneo", "Taneo", "Drop soup. Ha!"))
     ev.chest(52, 11, "A102", 1)                                             # under the pier: a Jingasa (storyboard)
@@ -7169,7 +7169,8 @@ RAID = join("P127", "Akodo Gusai", [], lv=1) + join("P128", "Lion rider", [], lv
             "Think three moves ahead."),
     battle("M001", 48), leave("P127"), leave("P128")]
 S01_CL1 = cl1("S01", battles={"b_warehouse_raid": RAID}) + [setf("G443"), setf("G442"), SAVE_CHOICE,
-                                                            narrate("A week later.")] + DARK + [go("M242", 30, 6)]
+                                                            narrate("A week later."),
+                                                            script('::Rokugan.clock.setTotal(::Rokugan.clock.total() + 7. * 24.); ::Rokugan.dn.snap = true; ::Rokugan.clock.check();')] + DARK + [go("M242", 30, 6)]
 
 
 def magonojo_river():

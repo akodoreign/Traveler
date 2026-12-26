@@ -182,6 +182,12 @@ local followerLines = {
 	[12] = { model = "EP473", name = "Ronin Yojimbo", emo = "worried",
 		cue = "(watching the trees) ...Something's in there.", text = "Something's in there." }
 };
+// Named replies on otherwise anonymous villager events. The model and
+// original words must still match, even if a later map rebuild reuses the ID.
+local villagerLines = {
+	hoshi_wall_veteran = { model = "EP334", name = "Wall veteran", emo = "happy",
+		text = "Forty years on the Wall, and they invite me to court. I'm wrestling for sake." }
+};
 ::RPGStageEventRunner._rt_hire_ui <- ::RPGStageEventRunner.showUI;
 ::RPGStageEventRunner.showUI <- function( cmd){
 	// showMessage re-enters showUI with a name. Only intercept the anonymous call.
@@ -192,6 +198,19 @@ local followerLines = {
 			data.reqs0.find( @( q) q.lvar == "G293" && q.op == "==" && q.rvar == n ) ){
 			return this.showMessage( { key = "message_talk", name = line.name,
 				text = line.text, emo = line.emo, uiclose = 2 });
+		}
+	}
+	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
+		data["moveaction"] != "rt_follow" && stage && stage == ::rpgstage && page && pagelist ){
+		local area = eventVoices[stage.mapid], routes = area ? area["" .. evid] : null;
+		local names = routes ? routes["" .. pagelist.indexOf( page)] : null;
+		if( names) foreach( title, id in names ){
+			local line = villagerLines[id];
+			if( line && line.name == title && data["mdlid"] == line.model && data["msg"] == line.text &&
+				::Rokugan.eventVoiceName( this, title) == ("@npc/" .. id) ){
+				return this.showMessage( { key = "message_talk", name = title,
+					text = line.text, emo = line.emo, uiclose = 2 });
+			}
 		}
 	}
 	return this._rt_hire_ui( cmd);
