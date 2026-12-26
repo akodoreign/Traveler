@@ -1,0 +1,96 @@
+// Short, local cues on the tabletop stages. The views are allocated before
+// the portrait plates, clues, cursor, timing marks and other controls.
+local rows = { turn = 0, match = 1, mismatch = 2, wet = 3, spill = 4, seal = 5,
+	evidence = 6, doubt = 7, earth = 8, water = 9, fire = 10, air = 11, void = 12,
+	black = 13, white = 14, basalt = 15, shell = 16, blocked = 17 };
+
+class RTTableVFX
+{
+	pool = null;
+	constructor( g){
+		pool = [];
+		if( available( "table_motion")) for( local i = 0; i < 10; i++){
+			local v = g.art( "table_motion", 0, 0, 1, 1);
+			v.setVisible( false);
+			pool.append( { v = v, row = 0, frame = -1, ms = 0.0, age = 0.0, x = 0.0, y = 0.0,
+				z = null, size = 0.0, alpha = 1.0, aspect = 1.0, ring = null, closing = false, dx = 1, dy = 1 });
+		}
+	}
+	function available( name){
+		try{
+			local sp = ::Rokugan.miniArt( name);
+			return sp.tex0 && sp.tex0.width == 1344 && sp.tex0.height == 2016;
+		}catch( ex){}
+		return false;
+	}
+	function reset(){
+		foreach( a in pool){ a.v.setVisible( false); a.ms = 0.0; a.ring = null; }
+	}
+	// Null depth is a screen-space ornament around a comparison portrait.
+	function mark( name, x, y, z, size, ms, delay = 0.0, alpha = 1.0, aspect = 1.0, ring = null, closing = false){
+		local a = null;
+		foreach( q in pool){
+			if( (ring && ring == q.ring) || (name == "blocked" && q.ms && q.row == rows.blocked)){ a = q; break; }
+			if( !a && q.ms == 0.0) a = q;
+		}
+		if( !a) return;
+		// Native tick deltas and authored delays can both be integers. Start
+		// the clock in floating point so every frame plays on those paths too.
+		a.row = rows[name]; a.frame = -1; a.ms = ms; a.age = 0.0-delay;
+		a.x = x; a.y = y; a.z = z; a.size = size; a.aspect = aspect;
+		a.alpha = alpha; a.ring = ring; a.closing = closing;
+		a.dx = 1; a.dy = 1; a.v.setVisible( false);
+		return a;
+	}
+	function clearPortraits(){
+		foreach( a in pool) if( a.z == null){ a.v.setVisible( false); a.ms = 0.0; }
+	}
+	function portraits( width, pair){
+		clearPortraits();
+		foreach( x in [186, width-186]) foreach( dx in [-1,1]) foreach( dy in [-1,1]){
+			local a = mark( pair ? "match" : "mismatch", x+dx*114, 348+dy*139, null, 106,
+				pair ? 748 : 552, dy < 0 ? 36 : 108, 0.92);
+			if( a){ a.dx = dx; a.dy = dy; }
+		}
+	}
+	// The mesh centre lies 0.95 m above its pivot in the unrotated model.
+	function placeRing( r, y, heading, pitch){
+		foreach( a in pool) if( a.ring == r){
+			local d = Vector3D( 0, 0.95, 0).rotate( Vector3D( heading, pitch, 0));
+			a.x = r.x + d.x; a.y = y + d.y; a.z = r.z + d.z;
+			break;
+		}
+	}
+	function step( g, dt){
+		local eye = null;
+		foreach( a in pool){
+			if( a.ms == 0.0) continue;
+			a.age += dt;
+			if( a.age < 0) continue;
+			if( a.age >= a.ms){ a.v.setVisible( false); a.ms = 0.0; a.ring = null; continue; }
+			local x = a.x, y = a.y, z = a.z, w = a.size;
+			if( z != null){
+				if( !eye) eye = g.basis();
+				local p = g.project( x, y, z, eye);
+				if( p[2] <= 0.1){ a.v.setVisible( false); continue; }
+				x = p[0]; y = p[1]; w = Math.min( 326.0, a.size*eye.k/p[2]);
+			}
+			if( x < -w*0.5 || x > g.W+w*0.5 || y < -w*a.aspect*0.5 || y > g.H+w*a.aspect*0.5){
+				a.v.setVisible( false); continue;
+			}
+			local t = a.age/a.ms, alpha = a.alpha;
+			local frame = int( 12*t);
+			if( a.closing){
+				frame = int( 9.6*(1.0-t));
+				alpha *= 0.72 * Math.min( 1.0, 3.5*(1.0-t));
+			}
+			if( frame != a.frame){
+				a.frame = frame;
+				a.v.sp.setSubBounds( [112*(frame+(a.dx<0?1:0)),112*(a.row+(a.dy<0?1:0)),112*a.dx,112*a.dy]);
+			}
+			a.v.setRect( x-w*0.5, y-w*a.aspect*0.5, w, w*a.aspect);
+			a.v.setColor( 0xffffff00 | int( 255*alpha)); a.v.setVisible( true);
+		}
+	}
+}
+::RTTableVFX <- RTTableVFX;
