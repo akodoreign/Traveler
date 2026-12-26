@@ -1,0 +1,224 @@
+// Natsuko borrows a belt for a single challenge. Only the two stage doubles wear it.
+local move = ::Rokugan.sumaiAct;
+local TOP = .02;
+class RTFieldSumai extends ::RTStage3D {
+    leftHand = null; rival = null; match = null; watchers = null;
+    edge = 0.0; oldEdge = 0.0; shove = false; won = false; cue = null; site = null;
+    exchanges = 0; grip = 0; delay = 0; threshold = 0; line = null; timer = null;
+    constructor(r, bout){
+        super(r, "field_sumai");
+        match = bout;
+        try{
+            open();
+            ground();
+            outfit();
+            buildPanel();
+            state = "intro";
+            showPanel(true, match.name, [
+                "First to touch down or step out of the circle loses.",
+                "Wait for the signal. Press the shown button once.",
+                "Drive against planted feet. Pivot when they rush.",
+                "Win ground first to turn a pivot into a belt throw.",
+                "Your practice belt comes off after the bout."
+            ], ["Wrestle"]);
+            shot("intro");
+        }catch(ex){ close(); throw ex; }
+    }
+    function ground(){
+        local id=stg.mapid;
+        local places={
+            M101=["KAIU GARRISON","m810_kaiu"],
+            M103=["HOSHI-NO-ICHI","mini_arena_M811"],
+            M104=["THE OLD QUARRY","mini_arena_M812"],
+            M141=["HIDA CASTLE TOWN","m814_kaiu_road_snow"],
+            M151=["HIDA CASTLE TOWN","mini_arena_M811"],
+            M172=["THE LAVA TREES","mini_arena_M817"],
+            M500=["KYUDEN HIDA","m810_kaiu"],
+            M535=["GUARD BARRACKS","m810_kaiu"]
+        };
+        local place=places[id];
+        if(!place) throw "No outdoor ring at " .. id;
+        site=place[0];
+        prop(place[1],-32.,-.5,-32.);
+        if(id=="M535") prop("hiruma_sawdust",0.,.01,0.);
+        prop("hiruma_field_marks",0.,id=="M535" ? .01 : 0.,0., id=="M104" ? -.17 : .11);
+        local people=["EP387","EP391","EP393","EP389"];
+        foreach(s in [-1.,1.]){
+            if(id=="M104"){
+                if(s<0) prop("quarry_tent",s*3.9,-.02,6.0);
+                if(s<0) prop("quarry_tent_flap",s*3.9-.13,1.41,4.782,.055);
+                if(s>0) prop("traveler_diorama_pine",s*2.,-.08,7.3,.14*s,1.85);
+                prop("traveler_diorama_pine",s*5.75,-.08,5.,s,1.42);
+                prop("scorp2_m_quarry_cut_rock",s*2.1,-.07,5.6,.4*s,1.32);
+                if(s>0) prop("scorp2_m_quarry_cut_rock",3.1,-.06,4.1,-.7,.92);
+                people=["EP340","EP347","EP345","EP346"];
+            }else if(id=="M103"){
+                if(s<0) prop("floating_flowers_fish_stall",s*3.35,0.,5.55,-.21*s,1.16);
+                prop("smooth_coast_salt_crate",s*1.63,0.,5.28,.2*s,1.4);
+                if(s>0) prop("cakon_staved_barrel",s*3.15,0.,4.45,-.4*s);
+                prop("traveler_diorama_pine_coastal_daylight",s*5.6,-.07,6.8,.45*s,1.76);
+                prop("hida_riverside_cottage",s*3.7,-.09,10.1,.19*s,1.22);
+                people=["EP340","EP347","EP387","EP389"];
+            }else if(id=="M172"){
+                prop("phoenix_east_dead_cedar_rooted",s*4.5,-.04,5.7,.81*s,1.66);
+                prop("phoenix_east_dead_cedar_rooted",s*2.55,-.04,8.,s,.99);
+                prop("scorp2_m_tainted_poppy_clump",s*3.56,0.,4.75,s,1.26);
+                people=["EP387","EP392"];
+            }else if(id=="M141" || id=="M151"){
+                prop("hida_riverside_cottage",s*4.5,-.1,7.68,-.34*s,1.31);
+                prop(id=="M141" ? "castle_snow_pine_clear_root" : "castle_diorama_matsu",s*1.43,-.05,8.32,s,1.72);
+                if(s<0) prop("castle_kaiu_lantern",s*3.25,0.,4.52,.4,1.36);
+                people=["EP340","EP337","EP345","EP387"];
+            }else{
+                if(s<0) prop("scorp2_m_watchtower_signal",-3.15,0.,5.25,-.51,1.25);
+                if(s<0) continue;
+                if(id!="M500") prop("scorp2_m_kaiu_straw_target",s*4.5,0.,5.6,-.32*s,1.15);
+                else prop("castle_kaiu_lantern",s*4.5,0.,5.46,0.,1.67);
+                people=["EP303","EP337","EP347","EP392"];
+            }
+        }
+        if(id=="M500" || id=="M535") prop("hida_maw_gatehouse",0.,-.06,9.2,0.,.84);
+        if(id=="M172") prop("shadowlands_broken_wall",-3.,-.05,6.55);
+        if(id=="M104") prop("cakon_staved_barrel",-2.84,-.02,4.06);
+        if(id=="M535") prop("cakon_staved_barrel",2.55,0.,3.65,.41);
+        watchers=[];
+        foreach(i,idle in people){
+            if(idle==match.mdl) continue;
+            local a=person(idle), x=[-3.26,-1.88,1.46,3.12][i];
+            at(a,x,0.,[1.49,2.58,3.28,1.92][i]);
+            face(a,-x,-3.);
+            if(i%2) move(a,"sumai_clap",.62+i*.09);
+            else ::Rokugan.closeupPlay(a,"stand");
+            watchers.append(a);
+        }
+        cam.fovy=34.;
+        view(0.,1.06,0.,7.3,10.,-.10,true);
+    }
+    function outfit(){
+        local old=::Rokugan.ringWear;
+        try{
+            ::Rokugan.ringWear=function(base){ return { mesh="mawashi_hiruma", dyed=false, coverCore=true, showThroat=true }; };
+            leftHand=hero("P100");
+            ::Rokugan.ringWear=::Rokugan.mawashiCut("A212");
+            rival=person(match.mdl);
+        }catch(ex){ ::Rokugan.ringWear=old; throw ex; }
+        ::Rokugan.ringWear=old;
+        placePair(.93);
+        move(leftHand,"sumai_ready"); move(rival,"sumai_ready");
+    }
+    function placePair(gap){
+        local y=TOP+(stg.mapid=="M535" ? .01 : 0.);
+        at(leftHand,edge-gap,y,0.); face(leftHand,1.,0.);
+        at(rival,edge+gap,y,0.); face(rival,-1.,0.);
+    }
+    function chosen(i){
+        if(state=="result"){ done=true; return; }
+        line=msgbar(H-90);
+        art("bar",W*.5-331.,8.,662.,62.);
+        cue=label(W*.5-318.,17.,636.,42.,25,0xffe3aaff,1);
+        cue.setText(site);
+        rect(W*.5-180.,H-104.,360.,6.,0x15131ddd);
+        timer=rect(W*.5-180.,H-104.,360.,6.,0xf6ca6dff);
+        line.setText("Watch the shoulders");
+        state="close"; st=0.;
+        move(leftHand,"sumai_charge",.75);
+        move(rival,"sumai_charge",.75);
+        shot("square");
+    }
+    function readRival(){
+        state="read"; st=0.;
+        timer.setVisible(true);
+        timer.setRect(W*.5-180.,H-104.,360.,6.);
+        // Gonta teaches the two moves. Stronger defenders can plant twice.
+        if(exchanges==0) shove=match.mdl=="EP342" || ::rnd.nextf(0.,1.)<.68;
+        else if(exchanges==1 && match.mdl=="EP342") shove=false;
+        else shove=::rnd.nextf(0.,1.) < (match.chance<=40 ? .67 : .44);
+        view(edge*.66,1.02,0.,6.65,10.,-.1);
+        exchanges++;
+        delay=420.+::rnd.nextf(0.,370.);
+        threshold=delay+610.+match.chance*6.;
+        move(leftHand,"sumai_clinch");
+        move(rival,shove ? "sumai_block" : "sumai_crouch",.7);
+        line.setText(shove ? "Feet planted    /    Watch for the opening" : "Shoulder down    /    Watch for the rush");
+    }
+    function resolve(ok, why){
+        timer.setVisible(false);
+        won=ok;
+        state="push"; st=0.; oldEdge=edge;
+        local a=won ? leftHand : rival, b=won ? rival : leftHand;
+        if((won && !shove && grip>0) || (!won && edge < -1.6)){
+            state="turn";
+            move(a,"sumai_hurl",.9,.05); move(b,"sumai_hurled",.9,.05);
+            line.setText(won ? "Pivot throw" : match.name .. " counters");
+            view(edge+(won ? -.48 : .48),.89,0.,5.25,6.,won ? -.27 : .27);
+            ::playSound("SE228");
+        }else{
+            grip=ok ? grip+1 : 0;
+            move(a,"sumai_shove"); move(b,"sumai_stagger");
+            line.setText(ok ? "You gain ground" : why .. "    /    " .. match.name .. " drives forward");
+            burst("sumai_clod",edge,TOP+.04,0.,6,1.15,1.62);
+            cam.shake=95.;
+            ::playSound("SE200");
+        }
+    }
+    function finish(reason){
+        foreach(a in watchers) move(a, "sumai_cheer");
+        view(edge*.55,1.06,0.,7.3,10.,-.1);
+        state="result"; st=0.; result=won ? 1 : 2;
+        line.setText(""); cue.setText("");
+        showPanel(true,won ? "Natsuko wins" : match.name .. " wins",[reason],["Return"]);
+        shot("result");
+    }
+    function step(dt){
+        stageStep(dt);
+        if(pon) return;
+        if(state=="close"){
+            placePair(.93-.64*Math.min(1.,st/450.));
+            if(st>=450.) readRival();
+        }else if(state=="read"){
+            if(st>=delay){
+                local frac=(threshold-st)/(threshold-delay);
+                timer.setRect(W*.5-180.,H-104.,Math.max(0.,frac*360.),6.);
+                line.setText(shove ? ctl("fire") .. "    DRIVE" : ctl("back") .. "    PIVOT");
+                if(st-dt<delay) shot("tell");
+            }
+            local turn=hit.back, drive=hit.fire;
+            if(aiMode() && st>delay+520.){ drive=(aiMode()=="win")==shove; turn=!drive; }
+            if(turn || drive || st>=threshold)
+                resolve(st>=delay && st<threshold && drive!=turn && drive==shove,
+                        st<delay ? "Too soon" : st>=threshold ? "Too late" : "Wrong move");
+        }else if(state=="push"){
+            local t=Math.min(1.,st/490.);
+            edge=oldEdge+(won ? .92 : -.92)*t*t*(3.-2.*t);
+            placePair(.29);
+            if(st>=510.){
+                if(edge>=2.3 || edge<=-2.3) finish("Outside the circle");
+                else readRival();
+            }
+        }else if(state=="turn"){
+            local t=Math.clamp((st-130.)/560.,0.,1.);
+            local dir=won ? 1. : -1., down=won ? rival : leftHand;
+            at(down,edge+dir*(.29-1.54*t),TOP+(stg.mapid=="M535" ? .01 : 0.),-.12*t);
+            if(st>=430. && st-dt<430.) shot("turn");
+            if(st>=700. && st-dt<700.){
+                burst("sumai_clod",edge-dir*1.25,TOP+.04,-.12,14,2.5,2.6);
+                cam.shake=275.;
+                ::playSound("SE200"); move(down,"sumai_flat");
+            }
+            if(st>=1390.) finish("Belt throw");
+        }
+    }
+}
+::RTFieldSumai <- RTFieldSumai;
+::Rokugan.MINI_CLASSES["field_sumai"] <- @(r) ::RTFieldSumai(r,::Rokugan.fieldBout);
+
+::Rokugan.fieldBout <- null;
+::Rokugan.fieldSumai <- function(who, mdl, chance){
+    if(this.fieldBout) return 0;
+    this.fieldBout={ name=who, mdl=mdl, chance=chance };
+    local verdict=0;
+    try{ verdict=this.miniGame("field_sumai"); }
+    catch(ex){ printexception(ex); }
+    this.fieldBout=null;
+    return verdict;
+};
