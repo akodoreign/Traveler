@@ -22310,6 +22310,10 @@ def marker_pass(mp):
         if b[0] == "M500" and b[3] and b[3][0][0] == "G273":    # G1644): without this the marker led there before the wedding
             b[3].append(["G271", "==", True])
     for b in beats:                                # arrival scenes behind a gate the map data can't see
+        # Sayo can spare the retainers (G1069) or drive them away (G1070).
+        # Both complete the storm. Don't keep marking the inn on the latter path.
+        if b[0] == "M424" and b[3] and b[3][0][0] == "G1069":
+            b[3][0][0] = "G1068"
         for extra in BEAT_GATES.get((b[0], b[3][0][0]) if b[3] else None, ()):
             if extra not in b[3]:
                 b[3].append(list(extra))
@@ -22631,7 +22635,8 @@ def marker_pass(mp):
                     '::Rokugan.MK_GATES["M491>M464"].append([["G1207","==",true]]);\n')
         # (user 2026-12-12: the compass turns purple when the objective is in a building - RokuganCompass.cpInterior)
         # every interior map: the INTERIORS rooms, the embedded ROOM_OFS rooms and the generated service interiors
-        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT) | {"M373", "M478"} if k in mp)
+        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT)
+                       | {"M373", "M478", "M479", "M496", "M497"} if k in mp)
         # its own file (plugin.sk loads it after this one), so an older build rewriting this file can't drop it
         with open(os.path.join(PROJ, "plugin", "rokugan", "RokuganCompassData.sk"), "w", encoding="utf-8",
                      newline="\n") as cf:

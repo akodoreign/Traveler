@@ -22,7 +22,7 @@ local greyRobe = function(st){
 local motion = function(){
     return ::getMotionData(::getResource("/resource/native_chara/town.mot"));
 };
-local carry = function(actor, show, slot){
+local carry = function(actor, show, slot, model = "h_tray_fish"){
     if(slot && (!show || slot.actor != actor)){
         slot.tray.setVisible(false);
         slot.actor.animemap = slot.normal;
@@ -33,7 +33,7 @@ local carry = function(actor, show, slot){
     }
     if(!show || !actor || !actor["nativeBody"]) return null;
     if(!slot){
-        local tray = actor.addNativePart("/resource/town/h_tray_fish", null, 0);
+        local tray = actor.addNativePart("/resource/town/" .. model, null, 0);
         foreach(m in tray.getMaterials()) m.mtype = 0;
         slot = {actor=actor, tray=tray, normal=actor.animemap, mot=motion()};
         // Replace just this figure's walking and resting actions. The player's
@@ -106,11 +106,85 @@ local dreamingCarp = function(st, dt){
     s.paper.matdirty = true;
 };
 
+// The loose tatami slides onto its neighbour. Loading inside after discovery
+// (including a save from before this room existed) starts with the stair open.
+local office = function(st, dt){
+    local kit = st.rtEnvironmentKit, v = ::rpgvar;
+    local aside = v["G1963"] || v["G1071"];
+    local target = (v["G1964"] || v["G1071"]) ? 1.0 : 0.0;
+    if(!st.rtStorySet){
+        st.rtStorySet = {
+            mat = kit.add("hoshi_tea_mat",9.5,1.03,8.5,1.34,0.),
+            hatch = kit.add("scorp2_cellar_hatch",9.5,1.032,8.5,.88,3.142),
+            table = kit.add("hoshi_tea_table",aside ? 12.4 : 9.5,aside ? 1.05 : 1.11,8.65,1.06,aside ? .39 : 0.0),
+            slide = target
+        };
+        kit.castShade(st.rtStorySet.table);
+    }
+    local s = st.rtStorySet;
+    s.slide = kit.hingeAngle(s.slide,target,dt*.42);
+    s.mat.pos(9.5-1.31*s.slide,1.03+.09*Math.min(1.,s.slide*5.),8.5);
+    s.mat.matdirty = true;
+    s.hatch.setVisible(s.slide >= .86);
+};
+
+local willowTea = function(st, dt){
+    local v = ::rpgvar, kit = st.rtEnvironmentKit;
+    local target = v["G1975"] ? 1.0 : 0.;
+    if(!st.rtStorySet){
+        local tray = SK3DObject("/resource/town/h_tray_buns.pm");
+        tray.scale(.024);
+        tray.pos(5.5,1.55,7.27);
+        st.scn.addObject(tray);
+        st.rtStorySet = {
+            tray = tray,
+            papers = kit.add("willow_papers",9.53,2.253,10.23,1.,.12),
+            parcel = kit.add("willow_parcel",7.5,1.664,9.72,1.,0.),
+            slide = target
+        };
+        kit.castShade(tray);
+        kit.castShade(st.rtStorySet.parcel);
+    }
+    local s = st.rtStorySet;
+    s.papers.setVisible(!v["G1974"] && !v["G838"]);
+    s.tray.setVisible(!v["G1978"]);
+    s.parcel.setVisible(v["G1975"] && !v["G838"] && v["G833"] >= 1);
+    s.slide = kit.hingeAngle(s.slide,target,dt*.37);
+    s.parcel.pos(7.5,1.664,9.74-.62*s.slide);
+    s.parcel.matdirty = true;
+};
+
+local willowGarden = function(st){
+    local kit = st.rtEnvironmentKit;
+    if(!st.rtStorySet){
+        st.rtStorySet = {};
+        foreach(p in [[47.8,26.99,.91,.21],[53.1,27.02,.96,1.74]]){
+            local tree = kit.add("scorp2_v_shutai_ward_willow",p[0],1.985,p[1],p[2],p[3]);
+            kit.castShade(tree);
+        }
+        local gate = kit.add("scorp2_v_kamen_street_gateway",54.5,2.015,5.25,.94,0.);
+        kit.castShade(gate);
+        foreach(x in [52.35,56.65])
+            kit.castShade(kit.add("scorp2_v_castle_kaiu_lantern",x,2.0,5.75,.85,0.));
+    }
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
     if(mapid == "M349") greyRobe(this);
     if(mapid == "M354") dreamingCarp(this, dt);
+    if(mapid == "M496") office(this, dt);
+    if(mapid == "M497" || mapid == "M588"){
+        if(mapid == "M497") willowTea(this,dt);
+        else willowGarden(this);
+        local p = ::rpgstat.playermap["P105"];
+        local show = ::rpgvar["G1978"] && !::rpgvar["G839"] && p && ::Rokugan.disguise(p) == "maid";
+        rtSupper = carry(player3d, show, rtSupper, "h_tray_buns");
+    }
+    if(mapid == "M424" && ::rpgvar["G1962"] && !::rpgvar["G1071"] && !rtStorySet)
+        // The fitted road lies at 2.096 m, above the stock walkable plane.
+        rtStorySet = rtEnvironmentKit.add("flowers_street_prints",0.,2.111,0.,1.,0.);
     if(mapid == "M349" && !rtStorySet){
         rtStorySet = rtEnvironmentKit.add("snake_den_harbour_stair",50.62,2.015,12.33,0.73,0.);
         rtEnvironmentKit.castShade(rtStorySet);

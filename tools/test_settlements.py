@@ -52,15 +52,21 @@ class ScorpionRouteTests(unittest.TestCase):
 
     def test_teahouse_disguise_has_a_single_mandatory_many_faces_choice(self):
         maps = json.loads((Path(gm.PROJ) / "data" / "map.json").read_text(encoding="utf-8"))
-        # (the castle rework of 2026-11-23 moved the teahouse to M588)
-        shipped = maps["M588"]["event"]["#10#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
+        # The original mandatory choice now follows the player's decision
+        # to step behind the fitting screen. The guard is outside on M588.
+        screen = maps["M497"]["event"]["#7#"]["page"][0]
+        shipped = screen["cmdblock"][0]["cmdblocks"][0]
+        self.assertEqual(screen["cmdblock"][0]["cmdblocks"][1], [])
+        self.assertIn(gm.flag("G1977", False), screen["reqs"])
+        expected = gm.choices(("Many Faces: become a teahouse servant.", []))
+        take = gm.script('::Rokugan.takeDisguise("A181", "A185");')
         for commands in (gm.S02_SCP1, shipped):
             with self.subTest(scene="generator" if commands is gm.S02_SCP1 else "shipped"):
-                disguise = next(index for index, command in enumerate(commands)
-                                if command.get("text", "").startswith("Mitsue becomes a teahouse servant"))
-                self.assertEqual(commands[disguise - 1], gm.script('::Rokugan.takeDisguise("A181", "A185");'))
-                self.assertEqual(commands[disguise - 2],
-                                 gm.choices(("Many Faces: become a teahouse servant.", [])))
+                self.assertEqual([c for c in commands if c["cmd"] == "cmd_choices"], [expected])
+                self.assertEqual(commands.count(take), 1)
+                self.assertLess(commands.index(expected), commands.index(take))
+        self.assertLess(shipped.index(take), shipped.index(gm.setf("G1977")))
+        self.assertIn("Mitsue becomes a teahouse servant", str(maps["M588"]["event"]["#194#"]))
 
     def test_governor_retry_is_guaranteed_and_disguise_stays_available_until_the_reveal(self):
         import kudo_staging as kudo

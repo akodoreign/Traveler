@@ -26,6 +26,7 @@
 ::Rokugan.mkRoad <- function( from){
 	local dist = {}, first = {}, q = [from];
 	dist[from] <- 0;
+	if( from == "M586" && this.memorialActive()) return { dist = dist, first = first };
 	for( local i = 0; i < length( q); i++){
 		local cur = q[i];
 		if( !(cur in this.MK_LINKS)) continue;
@@ -56,6 +57,13 @@
 };
 
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
+	if( cur == "M586" && this.memorialActive()){
+		local pos = ::conf.map.M586.event[this.memorialTask()[0]].pos;
+		return [cur, pos[0] * 0.5, pos[2] * 0.5];
+	}
+	if( cur == "M276" && this.fordActive()){
+		foreach( b in this.MK_BEATS) if( b[0] == cur && this.mkReqs( b[3])) return [cur, b[1], b[2]];
+	}
 	local tid = int( ::rpgvar["G1244"] || 0);
 	if( ::rpgvar["G1801"] && tid >= 11 && tid <= 15){
 		local goal = null;
@@ -97,6 +105,34 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if( ::rpgvar["G837"] && !::rpgvar["G839"] && (cur == "M497" || "M588" in road.dist)){
+        local v = ::rpgvar;
+        if( cur != "M497"){
+            if( !v["G1978"]) return ["M588", 50.5, 28.0];
+            return v["G1979"] ? ["M588", 54.5, 3.5] : ["M588", 54.0, 10.5];
+        }
+        if( !v["G838"]){
+            if( !v["G1972"]) return ["M497", 7.5, 8.5];
+            if( !v["G1973"]) return ["M497", 10.5, 10.0];
+            if( !v["G1974"]) return ["M497", 9.5, 10.0];
+            if( !v["G1975"]) return ["M497", 7.5, 8.5];
+            return ["M497", 7.5, 9.0];
+        }
+        if( !v["G1976"]) return ["M497", 12.0, 8.0];
+        if( !v["G1977"]) return ["M497", 12.0, 6.5];
+        return v["G1978"] ? ["M497", 4.0, 6.0] : ["M497", 5.5, 7.5];
+    }
+    if( cur == "M479"){
+        if( !::rpgvar["G1961"]) return ["M479", 11.0, 10.5];
+        return ::rpgvar["G1962"] ? ["M479", 4.0, 6.0] : ["M479", 5.5, 7.0];
+    }
+    if( cur == "M496"){
+        if( ::rpgvar["G1075"]) return ["M496", 4.0, 6.0];
+        if( ::rpgvar["G1963"] || ::rpgvar["G1071"]) return ["M496", 9.5, 8.5];
+        return ::rpgvar["G1088"] ? ["M496", 4.0, 6.0] : ["M496", 6.5, 10.5];
+    }
+    if( pid == "P107" && ::rpgvar["G1068"] && !::rpgvar["G1071"] && ("M424" in road.dist))
+        return ::rpgvar["G1962"] ? ["M424", 17.5, 13.5] : ["M424", 41.5, 12.5];
     if( cur == "M478"){
         if( ::rpgvar["G843"]) return ["M478", 3.5, 6.0];
         return ::rpgvar["G1952"] ? ["M478", 10.5, 9.5] : ["M478", 6.5, 8.0];

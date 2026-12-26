@@ -1641,12 +1641,60 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	printf( "[RT] odd job: %S\n", this.expText);
 };
 ::Rokugan.lastExpText <- function( _ = 0){ return this.expText; };
-//	(2026-11-15 bug report: Scorpion S01, save at the end of the eavesdropping, reload: softlocked in the garden) a save
-//	taken inside a scene that then changes map carries G1398 = the move it still owed (tools/gen_maps.py resume_pass,
-//	RokuganResumeData.sk). Back on the field with no scene running, that move happens now.
+// resume_pass wraps the save prompt in a pair of G1398 scripts. Resume the
+// authored continuation after the pair. Picking its first map move would
+// skip the traveler selection, Lion's dawn party change and journal updates.
+::Rokugan.afterSave <- function( block, key){
+	foreach( i, c in block){
+		if( c.cmd == "cmd_script" && c.code == key && i + 3 < length( block) &&
+			block[i+2]["code"] == "::rpgvar[\"G1398\"] = 0;") return block.slice( i+3);
+		foreach( branch in c["cmdblocks"]){
+			local tail = this.afterSave( branch, key);
+			if( tail) return tail;
+		}
+	}
+	return null;
+};
+::Rokugan.resumeScene <- function( st, k, source = null){
+	local key = "::rpgvar[\"G1398\"] = " .. k .. ";";
+	foreach( id, ev in ::conf.map[source || st.mapid].event){
+		foreach( page in ev["page"]){
+			local tail = this.afterSave( page["cmdblock"], key);
+			if( !tail) continue;
+			local run = ::RPGMacroEventRunner( st, "RTRESUME", { reqs = null, runmode = 1, cmdblock = tail });
+			run.evid = id; // preserve the source of any return portal
+			printf( "[RT] Resume scene %d on %S after save\n", k, st.mapid);
+			run.update( 1);
+			if( run.mode == 2) st.manumacros .. run;
+			return true;
+		}
+	}
+	return false;
+};
+local returningToCourt = { stage = null };
 ::Rokugan.resumeTick <- function( st){
 	local k = int( ::rpgvar["G1398"] || 0);
-	if( k <= 0 || st["battle"] || !st["player3d"]) return;
+	if( st["battle"] || !st["player3d"] || st != ::rpgstage || st["paused"]) return;
+	if( k <= 0){
+		// Old loads could arrive at the ford with neither the first wave
+		// nor the exits enabled. Resume dawn including Shizue's decision.
+		if( (st.mapid == "M276" || st.mapid == "M274") && !st.mainevent &&
+			!::rpgvar["G561"] && ::rpgvar["G558"] && ::rpgvar["G559"] && !::rpgvar["G562"] &&
+			!::rpgvar["G573"] && !::rpgvar["G1347"] && !::rpgvar["G1363"] && this.journalPartyHas( "P103")){
+			this.resumeScene( st, 13, "M274");
+			return;
+		}
+		// A save from before the gate fix may be far beyond the keep.
+		// Let existing story transfers and the legacy stubs finish first.
+		if( st.mapid == "M586"){ returningToCourt.stage = null; return; }
+		if( !::rpgvar["G832"] || ::rpgvar["G837"] || st.mainevent ||
+			st == returningToCourt.stage || st.mapid == "M099" || st.mapid == "M345" || st.mapid == "M346" ||
+			!this.memorialActive()) return;
+		returningToCourt.stage = st;
+		printf( "[RT] Restoring Mitsue's unfinished memorial from %S\n", st.mapid);
+		::RPGMain.moveMap( { dest = { mapid = "M586", pos = (25.0, null, 5.5, 0.0) }, wipe = 1, remap = true });
+		return;
+	}
 	// The memorial's recovery event may already be running. Consume the pending move before it leaves.
 	if( st.mapid == "M345" && ::rpgvar["G837"]){
 		::rpgvar["G1398"] = 0;
@@ -1654,8 +1702,11 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	}
 	if( st.mainevent) return;
 	::rpgvar["G1398"] = 0;
+	if( this.resumeScene( st, k)) return;
+	// Legacy maps can have moved since the save. Never treat the first
+	// option of a missing traveler menu as a player's choice.
 	local r = ("RESUME" in ::Rokugan) && k < length( this.RESUME) ? this.RESUME[k] : null;
-	if( !r) return;
+	if( !r || r.mapid == "M100") return;
 	printf( "[RT] resume after load: on to %S (save-then-move scene %d)\n", r.mapid, k);
 	local d = { mapid = r.mapid };
 	if( "pos" in r) d.pos <- (r.pos[0], null, r.pos[2], r.pos[3]);

@@ -8,11 +8,15 @@ import phoenix_rendezvous as phoenix
 import dreaming_carp
 import megu_room
 import shutai_encounters
+import floating_flowers
+import willow_teahouse
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
 STEPS = kudo.OBJECTIVES + phoenix.OBJECTIVES + ("Leave the governor's rooms by the southwest stair.", phoenix.ESCORT)
 STEPS += dreaming_carp.OBJECTIVES
+STEPS += floating_flowers.OBJECTIVES
+STEPS += willow_teahouse.OBJECTIVES
 
 
 def put(path, body):
@@ -40,6 +44,8 @@ def apply(maps, gvars):
     dreaming_carp.apply(maps, gvars)
     megu_room.apply(maps, gvars)
     shutai_encounters.apply(maps, gvars)
+    floating_flowers.apply(maps, gvars)
+    willow_teahouse.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -80,6 +86,8 @@ def register(maps, root):
     kudo.write_room(project)
     dreaming_carp.write_box(project)
     megu_room.write_room(project)
+    floating_flowers.write_rooms(project)
+    willow_teahouse.write_room(project)
 
 
 def install(project=PROJECT):
@@ -91,6 +99,8 @@ def install(project=PROJECT):
     kudo.write_room(project)
     dreaming_carp.write_box(project)
     megu_room.write_room(project)
+    floating_flowers.write_rooms(project)
+    willow_teahouse.write_room(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

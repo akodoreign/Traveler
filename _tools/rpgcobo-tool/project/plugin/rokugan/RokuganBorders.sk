@@ -11,6 +11,9 @@ local rows = ref ? decodeJSON( ref.loadData()) : {};
 // The fitted upstairs rooms share the walls and roof of their source layout.
 if(!rows["M373"] && rows["M352"]) rows.M373 <- rows.M352;
 if(!rows["M478"] && rows["M354"]) rows.M478 <- rows.M354;
+if(!rows["M479"] && rows["M354"]) rows.M479 <- rows.M354;
+if(!rows["M496"] && rows["M354"]) rows.M496 <- rows.M354;
+if(!rows["M497"] && rows["M354"]) rows.M497 <- rows.M354;
 if( ::arguments.indexOf( "-rtnoborders") >= 0) rows = {};
 
 ::Rokugan.borders <- { stage = null, sea = [] };

@@ -901,6 +901,14 @@ local hedges = { M581 = true, M582 = true, M583 = true, M584 = true, M586 = true
 ::RPGStageEventRunner._rt_beforeGarden <- ::RPGStageEventRunner.moveMap;
 ::RPGStageEventRunner.moveMap <- function( cmd){
 	local dest = cmd["dest"];
+	// Block only the walk-out portals, never Norie's scripted teahouse transfer.
+	if( dest && data["role"] == "portal" && stage.mapid == "M586" && ::Rokugan.memorialActive()){
+		printf( "[RT] Memorial exit held toward %S\n", dest.mapid);
+		local step = dest.mapid == "M585" ? [1.6, 0.0] : [0.0, dest.mapid == "M583" ? 1.6 : -1.6];
+		moveChara( { who = 1, movetype = "walk", pos = step, movespd = 3, dirbase = 0, wait = true, playani = true });
+		talk( this, "Shosuro Norie", "Stay in the shrine court, Mitsue. " .. ::Rokugan.memorialTask()[1]);
+		return;
+	}
 	if( dest && dest["mapid"] in hedges && !(stage.mapid in hedges) && data["role"] == "portal" &&
 		!::Rokugan.hasGardenMask()){
 		if( stage.mapid == "M520"){
