@@ -1,21 +1,34 @@
-///  PolygonMesh made by tools/hiruma_sumai.py
+/// Hiruma Natsuko, field Sumai. Native 4K cotton weave.
 return {
 modeldata = "mawashi_hiruma.mdl"
-bnd = [0.000000,52.500000,0.000000,125.000000,112.500000,125.000000]
-
+bnd = [0.0,52.5,0.0,125.0,112.5,125.0]
 material = [
-	{
-		name = "Material_0"
-		tec = "pbr.basic"
-		mtype = 0
-		basecol = 0xffffffff
-		rough = 0.780000
-		metal = 0.000000
-		mparam = 0xff000000
-		texmap = 0x00000000
-		texture0 = "tex/crab/mawashi_hiruma.png"
-		texture1 = null
-		texture2 = null
-	}
+    {
+        name = "Crab_cotton"
+        tec = "pbr.basic"
+        mtype = 0
+        cullface = SK_OFF
+        basecol = 0xffffffff
+        rough = 1.0
+        metal = 1.0
+        mparam = 0xff000000
+        texmap = 0x02030000
+        texture0 = "tex/crab/mawashi_hiruma.png"
+        texture1 = "tex/crab/mawashi_hiruma_n.png"
+        texture2 = "tex/crab/mawashi_hiruma_s.png"
+    }
+    {
+        name = "Hiruma_athlete"
+        tec = "pbr.basic"
+        mtype = 2
+        basecol = 0xffffffff
+        rough = 1.0
+        metal = 1.0
+        mparam = 0xf26f4fdc
+        texmap = 0x00020300
+        texture0 = "tex/crab/hiruma_skin_srgb.png"
+        texture1 = "tex/crab/hiruma_skin_n.png"
+        texture2 = "tex/crab/hiruma_skin_s.png"
+    }
 ]
 }

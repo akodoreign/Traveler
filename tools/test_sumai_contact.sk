@@ -42,11 +42,67 @@ foreach(pad in [false,true]){
     for(local n=0;n<20 && g.state=="turn";n++) tick(g,125.);
     check(g.state=="result" && g.result==1,"landing gives one verdict");
     local a=g.leftHand, b=g.rival;
+    check(l.heightAdvantage(a)==0.,"broad rival keeps the low release");
     g.close();
     check(!a.ringContact && !b.ringContact && !::Rokugan.miniNow,"field cleanup");
 }
+// Verify the exact kit gate and exercise both short defenders through the
+// low phase of a rush. Distances here are in metres in the pair's frame.
+local segment=function(p,a,b){
+    local line=Vector3D(b).sub(a), rel=Vector3D(p).sub(a);
+    local t=Math.clamp(rel.dot(line)/line.dot(line),0.,1.);
+    return rel.sub(line.scale(t)).length();
+};
+foreach(id in ["EP334","EP389"]){
+    local field=::RTFieldSumai(root,{name="Probe",mdl=id,chance=35});
+    field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
+    local a=field.leftHand,b=field.rival,k=a.ringContact;
+    check(k.hiruma(a) && !k.hiruma(b) &&
+        !k.hiruma({nativeKey="trav_natsuko",nativeTailoring="mawashi_plain"}) &&
+        !k.hiruma({nativeKey="trav_shizue",nativeTailoring="mawashi_hiruma"}),"Hiruma kit only");
+    field.pair.lock(field,0.);
+    ::Rokugan.sumaiAct(a,"sumai_lock");
+    ::Rokugan.sumaiAct(b,"sumai_rush",.94);
+    sleep(320);
+    local gap=1., bend=1., drift=0.;
+    for(local j=0;j<17;j++){
+        local ms=410.+j*20.;
+        field.pair.clockClip(a,"sumai_lock",ms*30./65000.);
+        field.pair.clockClip(b,"sumai_rush",ms*28.2/47000.);
+        // Hidden bots can skip an entire render frame after a scene swap.
+        // Advance both model poses explicitly before inspecting their bones.
+        field.stageStep(20.);
+        a.updateMotion(20.); b.updateMotion(20.);
+        sleep(20);
+        if(j<2)continue;
+        local hand=a.widthRigid, enemy=b.widthRigid;
+        local point=function(key){
+            return hand[key].mat.getTranslation(Vector3D()).scale(a.nativeBody.scale.x,a.nativeBody.scale.y,a.nativeBody.scale.z);
+        };
+        local toLocal=function(p){
+            p.scale(-b.nativeBody.scale.x,b.nativeBody.scale.y,-b.nativeBody.scale.z);
+            p.x+=k.spacing;
+            return p;
+        };
+        local shoulder=point("upperF"),elbow=point("foreF"),wrist=point("handF");
+        local palm=point("middleF1"), head=enemy.head.mat;
+        local cheek=toLocal(Vector3D(0.,10.,5.5).transform0(head).add(head.getTranslation(Vector3D())));
+        gap=Math.min(gap,Math.min(segment(cheek,shoulder,elbow),segment(cheek,elbow,wrist)));
+        local socket=enemy.upperN.mat.getTranslation(Vector3D());
+        drift=Math.max(drift,Math.abs(palm.y-(socket.y+.97)*b.nativeBody.scale.y));
+        bend=Math.min(bend,Vector3D(palm).sub(wrist).normalize().dot(Vector3D(wrist).sub(elbow).normalize()));
+    }
+    printf("[CONTACT] %S face lane %f shoulder drift %f wrist cosine %f\n",id,gap,drift,bend);
+    check(gap>.065 && drift<.006 && bend>.52,"rush clears face and holds shoulder");
+    field.pair.turn(field,-1.,.23,1.36);
+    check(k.sweep>.98 && k.grip<.2,"short defender releases under the outside arm");
+    field.pair.turn(field,-1.,.4,1.36);
+    check(k.sweep==0. && k.grip==0.,"outside arm clears before landing");
+    field.close();
+}
 local g=::RTSumai(root,"sumai_matsu");
 g.done=true; g.aiq=null; g.showPanel(false); g.reset(); g.ready();
+check(!g.me.ringContact.hiruma(g.me) && !g.foe.ringContact.hiruma(g.foe),"formal grip stays separate");
 g.st=g.drumAt+120.; press(g,"fire",true);
 check(g.winding && !g.pair.touch,"charge precedes contact");
 foreach(dt in [113.,164.,94.,76.,188.,140.,105.]) tick(g,dt);

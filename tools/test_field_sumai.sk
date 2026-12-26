@@ -16,6 +16,12 @@ try{
     printf("[FIT] actor %s outfit %s face %s\n",hero.nativeKey,hero.nativeTailoring,hero.facePath);
     if(hero.nativeHead || a.rival.nativeHead || hero.nativeTailoring!="mawashi_hiruma" ||
         hero.nativeKey!="trav_natsuko" || k.ringWear) throw "ring kit";
+    local parts=hero.nativeOutfit.mesh.face;
+    if(length(parts)!=2 || parts[0].m.name!="Crab_cotton" || parts[1].m.name!="Hiruma_athlete")
+        throw "wrong field surfaces";
+    foreach(surface in hero.nativeBody.mesh.face)
+        if(surface.m.visiblemask!=0) throw "overlapping base body";
+    printf("[FIT] fitted skin and cotton, base hidden\n");
     a.showPanel(false,"",[],[]);
     a.state="pose";
     a.rival.setVisible(false);

@@ -1287,6 +1287,13 @@ class RokuganNativePicture extends RPG3DPicture
 		if( record["knees"] ) attachGuard( record.knees );
 		if( record.mesh.startsWith( "mawashi_")){
 			// The top replaces the wrap, including its join at the inner arm.
+			// An opt-in Hiruma kit includes its own exposed skin over the original rig.
+			// Leave earlier single-material outfits and all other wrestlers unchanged.
+			if( nativeSkin == "trav_natsuko" && record.mesh == "mawashi_hiruma" &&
+				length( nativeOutfit.mesh.face) == 2 && nativeOutfit.mesh.face[1].m.name == "Hiruma_athlete"){
+				foreach( surface in nativeBody.mesh.face) surface.m.visiblemask = 0;
+				return;
+			}
 			if( record.mesh != "mawashi_cords_m") wearUnder( "sumai_shoulders");
 			foreach( surface in nativeBody.mesh.face){
 				if( surface.m.name == "cece8de_wrap") surface.m.visiblemask = 0;

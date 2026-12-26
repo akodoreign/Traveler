@@ -95,9 +95,18 @@ class TestOutdoor(unittest.TestCase):
             for k in ("name", "id", "parent", "bind"):
                 np.testing.assert_equal(bone[k], rest[k])
         kit = hf.Mesh(hf.read("resource/native_tailoring/mawashi_hiruma.mdl"))
-        self.assertGreaterEqual(sum(map(len, kit.faces)), 50000)
-        with Image.open(P/"resource/native_tailoring/tex/crab/mawashi_hiruma.png") as dye:
-            self.assertEqual(dye.size, (4096, 4096))
+        self.assertEqual(len(kit.faces), 2)
+        for surface in kit.faces:
+            self.assertGreaterEqual(len(surface), 50000)
+        folder = P / "resource/native_tailoring"
+        material = (folder / "mawashi_hiruma.pm").read_text(encoding="utf8")
+        self.assertLess(material.index('"Crab_cotton"'), material.index('"Hiruma_athlete"'))
+        for layer, albedo in (("mawashi_hiruma", ""), ("hiruma_skin", "_srgb")):
+            for slot, suffix in enumerate((albedo, "_n", "_s")):
+                texture = f"tex/crab/{layer}{suffix}.png"
+                self.assertIn(f'texture{slot} = "{texture}"', material)
+                with Image.open(folder / texture) as dye:
+                    self.assertEqual(dye.size, (4096, 4096))
         self.assertTrue(set(kit.bones) <= {b["name"] for b in joints})
         self.assertFalse(any(b.startswith("skirt") for b in kit.bones))
         self.assertTrue(np.all(kit.stream[hf.WEIGHT].sum(1) == 255))

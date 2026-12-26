@@ -107,11 +107,120 @@ class RTSumaiContact {
         if(limit>0.) amount*=Math.min(1.,limit/Math.max(.001,Vector3D(turn).sub(axis).length()*len));
         return turn.scale(amount).add(Vector3D(axis).scale(1.-amount)).normalize();
     }
+    function hiruma(a){
+        return a.nativeKey=="trav_natsuko" && a.nativeTailoring=="mawashi_hiruma";
+    }
+    // Only the outdoor pair has Natsuko's wide cotton belt. Restrict the
+    // hand finish to those two disposable models. All other casts and the
+    // registered movement bank retain their original controls.
+    function fitTurn(a,group,center,dir,aim,blend,rigid=true){
+        if(dir.dot(dir)<.0001 || blend<=0.)return;
+        dir.normalize();aim.normalize();
+        local turn=Vector3D(aim).scale(blend).add(Vector3D(dir).scale(1.-blend));
+        if(turn.dot(turn)<.0001)return;
+        turn.normalize();
+        local mid=Vector3D(dir).add(turn);
+        if(mid.dot(mid)<.0001)return;
+        mid.normalize();
+        foreach(b in group){
+            local q=b.mat.getTranslation(Vector3D()).sub(center);
+            q.sub(Vector3D(dir).scale(2.*q.dot(dir)));
+            q.sub(Vector3D(mid).scale(2.*q.dot(mid)));
+            a.gripSwing(b.name,dir,turn,q.add(center),rigid);
+        }
+    }
+    function fitWrist(a,side,amount){
+        local bones=a.widthRigid;
+        local elbow=bones["fore"..side].mat.getTranslation(Vector3D());
+        local wrist=bones["hand"..side].mat.getTranslation(Vector3D());
+        local knuckle=bones["middle"..side.."1"].mat.getTranslation(Vector3D());
+        local shoulder=bones["upper"..side].mat.getTranslation(Vector3D());
+        local axis=Vector3D(knuckle).sub(wrist), forearm=Vector3D(wrist).sub(elbow);
+        local armLength=Vector3D(elbow).sub(shoulder).length()+forearm.length()-.04;
+        local span=axis.length();
+        if(span<.01 || forearm.length()<.01)return;
+        axis.normalize();forearm.normalize();
+        local blend=Math.clamp((.78-axis.dot(forearm))*.83,0.,.67)*amount;
+        if(blend<.001)return;
+        // Keep the middle knuckle anchored, relieving the bend by drawing the
+        // wrist toward its own forearm. Re-fit the same elbow at its true length.
+        local turn=Vector3D(axis).scale(1.-blend).add(Vector3D(forearm).scale(blend)).normalize();
+        local change=Vector3D(axis).sub(turn).scale(span);
+        if(Vector3D(wrist).add(change).sub(shoulder).length()>armLength)return;
+        fitTurn(a,palms[side],knuckle,axis,turn,1.);
+        a.gripChain(side,shoulder,elbow,wrist,change,Vector3D(-.35,-.92,side=="N" ? -.84 : .84),0.);
+    }
+    function fitDigits(a,side,front,amount){
+        local bones=a.widthRigid;
+        local high=Math.clamp((a.nativeBody.scale.y/other.nativeBody.scale.y-1.05)*6.,0.,1.);
+        // During a drive a short opponent may drop the lower turn beyond
+        // Natsuko's reach. Follow the upper binding with the finger pads.
+        local up=front ? high*smooth((lowError-.009)/.032) : 0.;
+        foreach(name in ["index","middle","ring","little"]){
+            local joint=name..side;
+            local group=[bones[joint.."1"],bones[joint.."2"],bones[joint.."3"]];
+            local knuckle=group[0].mat.getTranslation(Vector3D());
+            local dir=group[2].mat.getTranslation(Vector3D()).sub(knuckle);
+            local tangent=front ? Vector3D(.60-.09*high,-.50-.29*high,-.65+.31*high) : Vector3D(.20,.38,.89);
+            if(up>0.)tangent.scale(1.-up).add(Vector3D(.65,-.31,.68).scale(up));
+            fitTurn(a,group,knuckle,dir,tangent,.84*amount);
+            local pad=group[1].mat.getTranslation(Vector3D());
+            local tip=group[2].mat.getTranslation(Vector3D()).sub(pad);
+            local hook=front ? Vector3D(.75,-.58,-.27+.18*high) : Vector3D(.67,.05,.74);
+            if(up>0.)hook.scale(1.-up).add(Vector3D(.58,-.27,.79).scale(up));
+            fitTurn(a,[group[1],group[2]],pad,tip,hook,.66*amount);
+        }
+    }
+    waiting = false;
+    sweep = 0.;
+    function clearArm(a){
+        if(sweep<=0.)return;
+        // As the belt lets go, take the outside arm over the thrower's
+        // head before opening it out for the landing.
+        local b=a.widthRigid, pivot=b.upperF.mat.getTranslation(Vector3D());
+        local axis=Vector3D(0.,0.,1.), aim=Vector3D(0.,.85,.53);
+        fitTurn(a,[b.upperF,b.foreF],pivot,axis,aim,sweep,false);
+        fitTurn(a,palms.F,pivot,axis,aim,sweep);
+    }
+    function heightAdvantage(a){
+        return smooth((a.nativeBody.scale.y/other.nativeBody.scale.y-1.06)/.09);
+    }
+    // The two native models update in sequence. For the Hiruma pair, wait
+    // for both poses and solve both low arms before aiming at either shoulder.
+    // A clavicle may advance to reach the belt, moving that shoulder again.
     function solve(a){
+        local paired=hiruma(a) || hiruma(other);
+        if(!paired || grip<=0.){
+            waiting=false;
+            solvePose(a,paired,true,true);
+            clearArm(a);
+            return;
+        }
+        local peer=other.ringContact;
+        if(!peer.waiting){ waiting=true; return; }
+        waiting=peer.waiting=false;
+        peer.solvePose(other,true,true,false);
+        solvePose(a,true,true,false);
+        peer.solvePose(other,true,false,true);
+        solvePose(a,true,false,true);
+        peer.clearArm(other);
+        clearArm(a);
+    }
+    function guardHead(a,amount){
+        // A shorter wrestler tucks the chin and slips the forehead inside
+        // the high forearm. Swing neck and skull as one around the neck root.
+        if(amount<=.001)return;
+        local neck=a.widthRigid.neck.mat.getTranslation(Vector3D());
+        local axis=Vector3D(0.,1.,0.);
+        local aim=Vector3D(-.46*amount,1.,.37*amount);
+        fitTurn(a,[a.widthRigid.neck,a.widthRigid.head],neck,axis,aim,1.);
+    }
+    function solvePose(a,dress,low,highArm){
         local bones=a.widthRigid, scale=a.nativeBody.scale;
-        slip=lowError=highError=error=0.;
+        if(low) slip=lowError=highError=error=0.;
         foreach(side in ["N","F"]){
             local front=side=="N", sign=front ? -1. : 1.;
+            if(front ? !low : !highArm)continue;
             if(plant>0.){
                 // Advance one foot at a time. Between its swings, the ankle's
                 // world X is constant, including on a reversal or a dropped frame.
@@ -141,10 +250,47 @@ class RTSumaiContact {
             // On the high side take the inside edge of the deltoid. A
             // broader opponent's outer shoulder can be beyond arm span.
             goal.z=(front ? -10.3*other.travelerWidth-goal.z : -goal.z*.74)*os.z/scale.z;
+            local outside=0.;
+            local handWeight=dress ? smooth(grip) : 0.;
+            if(dress){
+                local male=other.nativeTailoring=="mawashi_cords_m", width=other.travelerWidth;
+                local socket=peer[front ? "pelvis" : "upperN"].mat.getTranslation(Vector3D());
+                local high=Math.clamp((scale.y/os.y-1.05)*6.,0.,1.);
+                local own=hiruma(other);
+                // On a low rush, wrap the outside wrist around the shoulder.
+                // Leave a lane for the opponent's forehead inside the arm.
+                if(!front && !own){
+                    local head=peer.head.mat.getTranslation(Vector3D());
+                    outside=smooth((.36-spacing+head.x*os.x)/.104)*heightAdvantage(a);
+                    other.ringContact.guardHead(other,outside*smooth(grip/.2));
+                }
+                goal.x=(spacing-(socket.x+(front ? (own ? 6.25 : 6.98)*width : (male ? 5.08-.62*outside : 3.91)))*os.x)/scale.x;
+                goal.y=(socket.y+(front ? (own ? .48 : .94+2.72*high) : .97))*os.y/scale.y;
+                goal.z=(front ? -(own ? 8.71 : 9.12)*width-socket.z : -socket.z*(.89+.08*outside))*os.z/scale.z;
+            }
             local sh=bones["upper"..side].mat.getTranslation(Vector3D());
             local el=bones["fore"..side].mat.getTranslation(Vector3D());
             local wr=bones["hand"..side].mat.getTranslation(Vector3D());
+            if(outside>0.){
+                // Open the upper arm by retracting its clavicle as the rival
+                // ducks. Preserve the length of all three links.
+                local sternum=bones.collarF.mat.getTranslation(Vector3D());
+                local axis=Vector3D(sh).sub(sternum), span=axis.length();
+                local turn=Vector3D(axis.normalize()).add(Vector3D(-.53,.06,0.).scale(outside*handWeight)).normalize();
+                a.gripSwing("collarF",axis,turn,sternum);
+                local off=turn.scale(span).add(sternum).sub(sh);
+                sh.add(off); el.add(off); wr.add(off);
+                a.gripMove(palms[side],off);
+            }
             local palm=bones["middle"..side.."1"].mat.getTranslation(Vector3D());
+            if(dress){
+                // Roll from the wrist before solving the reach, never extend the
+                // hand to disguise reach error. Leave the thumb on the upper rim.
+                local dh=Math.clamp((os.y/scale.y-1.)*5.,-1.,1.);
+                local aim=front ? Vector3D(.78,-.45+.23*dh,.19) : Vector3D(.66,.12+.45*dh,.64-.77*outside);
+                fitTurn(a,palms[side],wr,Vector3D(palm).sub(wr),aim,.73*handWeight);
+                palm=bones["middle"..side.."1"].mat.getTranslation(Vector3D());
+            }
             local delta=goal.sub(palm).scale(grip);
             // Project onto the arm's reach sphere. Scaling the shift from
             // a straight wrist can strand the palm far from the target.
@@ -190,8 +336,14 @@ class RTSumaiContact {
             }
             if(front) lowError=residual; else highError=residual;
             error=Math.max(error,residual);
-            a.gripChain(side,sh,el,wr,Vector3D(ray).add(sh).sub(wr),Vector3D(-.35,-.92,sign*.84),.66);
+            local pole=Vector3D(-.35-.96*outside,-.92+.74*outside,sign*(.84-.23*outside));
+            local mix=dress ? (.66+.22*outside)*smooth(grip/.54) : .66;
+            a.gripChain(side,sh,el,wr,Vector3D(ray).add(sh).sub(wr),pole,mix);
             a.gripMove(palms[side],delta);
+            if(dress){
+                fitWrist(a,side,handWeight);
+                fitDigits(a,side,front,handWeight);
+            }
         }
     }
 }
@@ -210,7 +362,7 @@ class RTSumaiPair {
         left.ringContact=right.ringContact=null;
     }
     function release(){
-        foreach(a in [left,right]) a.ringContact.grip=a.ringContact.plant=0.;
+        foreach(a in [left,right]) a.ringContact.grip=a.ringContact.plant=a.ringContact.sweep=0.;
         touch=false;
     }
     function track(g,mid,half,dist,span,weight=1.,hands=1.){
@@ -219,6 +371,7 @@ class RTSumaiPair {
             local dir=a==left ? 1. : -1., k=a.ringContact;
             g.at(a,mid-dir*half,floorY,0.);
             g.face(a,dir,0.);
+            k.sweep=0.;
             k.plant=weight;
             k.step=dist/span;
             k.stride=dir*span;
@@ -266,6 +419,8 @@ class RTSumaiPair {
         local side=Math.sin(PI*f);
         g.at(down,x+dir*gap+(to-x-dir*gap)*f,floorY,-.12*f+.34*side);
         g.face(up,dir*Math.cos(1.67*side),-Math.sin(1.67*side));
+        if(down.ringContact.hiruma(down))
+            down.ringContact.sweep=down.ringContact.heightAdvantage(down)*smooth((t-.135)/.09)*(1.-smooth((t-.25)/.105));
         local grasp=1.-smooth((t-.12)/.14);
         up.ringContact.grip=down.ringContact.grip=grasp;
         up.ringContact.plant=down.ringContact.plant=1.-smooth(t/.18);
