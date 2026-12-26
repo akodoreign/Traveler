@@ -1,0 +1,9 @@
+// Playbot only. Read each objective, clock and live prop state after interacting.
+local st=::rpgstage, r=::Rokugan, v=::rpgvar, c=r.clock, p=::rpgstat.playermap["P105"];
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+local tea=st.mapid=="M497" ? st.rtStorySet : null;
+printf("[WILLOW] %S %d %d %d %S %.1f %.1f %d %d %d %S %d %.2f %d\n",
+   st.mapid,c.day(),int(c.hour()),int(v["G1227"]||0),g ? g[0] : "none",g ? g[1] : 0.0,g ? g[2] : 0.0,
+   ::rpgstat.countItems("I018"),::rpgstat.countItems("I198"),::rpgstat.countItems("W145"),
+   r.disguise(p) || "none",st.rtSupper ? 1 : 0,tea ? tea.slide : -1.0,int(v["G1398"]||0));
+flushStdOut();

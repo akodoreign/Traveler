@@ -22636,7 +22636,7 @@ def marker_pass(mp):
         # (user 2026-12-12: the compass turns purple when the objective is in a building - RokuganCompass.cpInterior)
         # every interior map: the INTERIORS rooms, the embedded ROOM_OFS rooms and the generated service interiors
         inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT)
-                       | {"M373", "M478", "M479", "M496"} if k in mp)
+                       | {"M373", "M478", "M479", "M496", "M497"} if k in mp)
         # its own file (plugin.sk loads it after this one), so an older build rewriting this file can't drop it
         with open(os.path.join(PROJ, "plugin", "rokugan", "RokuganCompassData.sk"), "w", encoding="utf-8",
                      newline="\n") as cf:
