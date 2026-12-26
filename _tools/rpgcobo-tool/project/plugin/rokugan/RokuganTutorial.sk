@@ -398,7 +398,12 @@ local target = function( st, glow){
 		if( !list || !list.visible) return null;
 		foreach( i, c in b.cmdchr.getBattleCommandList()) if( c.lbl.toLowerCase().indexOf( COMMAND[glow]) >= 0){	//	("$T.attack" is one of them)
 			local row = list.findChild( "bcmd" .. i);
-			return row ? rectOf( row) : null;
+			local bounds = row ? rectOf( row) : null;
+			// Anchor the note above the whole grid, even for a bottom-row command.
+			local first = list.findChild( "bcmd0");
+			local top = first ? rectOf( first) : null;
+			if( bounds && top) bounds .. top[1];
+			return bounds;
 		}
 	}
 	return null;
@@ -483,9 +488,9 @@ local place = function( st){
 	local PH = 50.0 + ROW * (Math.max( 3.6, T.rows) + 0.4), x = 24.0, y = menu ? H - PH - 14.0 : 46.0;
 	T.panel.setRect( x, y, PW, PH);
 	if( T.pic) T.pic.setRect( x + 8, y + PH - 166, T.pic.bnd.w, 158);
-	T.name.setRect( x + 152, y + 12, 300, 24);
+	T.name.setRect( x + 152, y + 12, 341, 24);
 	foreach( i, v in T.lines) v.setRect( x + 152, y + 34 + i * ROW, PW - 170, 24);
-	T.leaveview.setRect( x + PW - 330, y + 13, 320, 20);
+	T.leaveview.setRect( x + PW - 262, y + 13, 246, 20);
 };
 local show = function( text){
 	if( text == T.shown) return;
@@ -518,7 +523,8 @@ local glowAt = function( r, tip, dt){
 	if( on){
 		local W = T.root.bnd.w, H = T.root.bnd.h, tw = 24.0 + wide( tip, 17);
 		local x = Math.clamp( a[0] - tw * 0.5, 10.0, W - tw - 10.0), y = a[1] + a[3] * 0.5 + 6.0;
-		if( y > H - 40.0) y = a[1] - a[3] * 0.5 - 32.0;
+		if( length( r) > 4) y = Math.max( 10.0, r[4] - 46.0);
+		else if( y > H - 40.0) y = a[1] - a[3] * 0.5 - 32.0;
 		T.tipbg.setRect( x, y, tw, 28);
 		T.tip.setRect( x + 11, y + 3, tw, 24);
 		T.tip.setText( tip);
@@ -609,10 +615,17 @@ local tick = function( st, dt){
 	local family = readDevice();
 	if( step.till == "talked") tip = button( BTN_A, family) .. " to talk";
 	if( step.till == "hired") tip = button( BTN_A, family) .. " to hire the ronin";
-	if( step.till == "closed") tip = button( BTN_B, family) .. " to close the bag";
-	if( glow == "equip" && shownView( "menu_sub")) tip = "Weapon slot, then the new blade";
 	local task = focus();
 	local cue = task in CUES ? CUES[task] : "Listen";
+	// Keep the menu readable. The gold header follows the highlighted row.
+	if( glow in MENUKEY && inMenu()){
+		if( glow == "equip"){
+			local sub = shownView( "menu_sub");
+			cue = !sub ? "Equipment" : sub.findChild( "eqW110") ? "Choose the blade" : "Weapon slot";
+		}else if( step.till == "closed") cue = button( BTN_B, family) .. " to close";
+		else cue = tip;
+		tip = "";
+	}
 	if( st["battle"] && st.battle["cmdchr"]){
 		local cmd = battleTask( st.battle.cmdchr);
 		if( cmd){ glow = cmd; if( step.till == "void" && cmd == "attack"){ tip = "Attack with Void"; cue = tip; } }
@@ -632,7 +645,8 @@ local tick = function( st, dt){
 	}
 	local over = !speaking();
 	T.leaveview.setText( !over ? "Skip available after this line" :
-		(T.releaseSkip ? "Release the skip button first" : "Hold Delete or View/Select to skip"));
+		(T.releaseSkip ? "Release the skip button first" :
+			(family == null ? "Hold Delete to skip" : "Hold Pause to skip")));
 	if( over && (step.till == "voice" || step.till in T.did)) return next();
 	if( !over || talk) return;
 	//	he has said it and waits: shouts for good hits, and a nudge when nothing happens for a long time
