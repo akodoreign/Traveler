@@ -110,6 +110,27 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 };
 ::Rokugan.journalSideText <- function(q){
     local v=::rpgvar;
+    if(v["G1801"] && q.id>=11 && q.id<=15){
+        local mid=::rpgstage ? ::rpgstage.mapid : null;
+        if(q.id==11){
+            if(mid=="M453") return "Confront Nashiko in the heart of the glade.";
+            if(mid=="M452" && v["G1187"]) return "Prepare at the glade, then take the eastern path to face Nashiko.";
+            if(v["G1170"]) return mid=="M445" ? "Go through the stockade gate and follow Nashiko into the Shinomen Mori." :
+                "Follow Nashiko through the Shinomen Mori to the glade.";
+            if(v["G1172"]){
+                local wave=1;
+                foreach(i,k in ["G1163","G1164","G1165","G1166","G1167","G1168"])
+                    if(v[k]) wave=i+2;
+                return "Defend the stockade gate at the Shrine of Osano-Wo. Wave %d of 7 is approaching." % wave;
+            }
+        }
+        if(q.id==12 && ["M457","M458","M459","M465","M466","M467","M468","M469","M460","M461","M462","M184","M185","M186","M463"].indexOf(mid)>=0)
+            return mid=="M463" ? "Face Oni no Okura in the lord's hall." :
+                "Cross the deep Shadowlands and reach the lord's hall at Shiro Hiruma.";
+        if(q.id==13 && (mid=="M491" || mid=="M464"))
+            return mid=="M464" ? "Face the Orochi in the dark water." : "Sail to the dark water off the Crane coast.";
+        if(q.id==14 && v["G1802"]) return "Meet Hiro at the old well behind Tomie Cho's hut, beyond the paddies.";
+    }
     if(q.id==7 && v["G1616"] && (!v["G270"] || v["G286"]))
         return this.OBJECTIVES[v["G1909"] ? 295 : v["G1908"] ? 293 : 294];
     if(q.id!=8 || !v["G1985"]) return q.text;
@@ -259,8 +280,12 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 		if( goal && this.journalLocationOpen( goal[0], reachable)) available.append( tabs[0][0]);
 	}
 	foreach( q in this.JOURNAL_SIDE){
-		if( !this.journalSideOpen( q, true) || !("MK_QUEST" in this) || !(q.id in this.MK_QUEST)) continue;
-		if( this.journalLocationOpen( this.MK_QUEST[q.id][0], reachable))
+        if( !this.journalSideOpen( q, true)) continue;
+        local goal = null;
+        if( q.id >= 11 && q.id <= 15 && ("journeyGoal" in this) && ::rpgstage){
+            goal = this.journeyGoal( q.id, ::rpgstage.mapid, reachable);
+        }else if( ("MK_QUEST" in this) && (q.id in this.MK_QUEST)) goal = this.MK_QUEST[q.id];
+        if( goal && this.journalLocationOpen( goal[0], reachable))
 			available.append( { id = q.id, title = q.title, text = this.journalSideText(q) });
 	}
 	foreach( q in (this["JOURNAL_QUESTS"] || [])){
