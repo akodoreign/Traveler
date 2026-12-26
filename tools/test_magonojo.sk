@@ -8,6 +8,7 @@ printf("[RIVER] %S %S %d %S %.1f %.1f %S %d %d %.2f %.2f\n",st.mapid,flags,
     int(v["G1227"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,
     team,::rpgstat.countItems("I165",false),int(v["G1398"]||0),p.x,p.z);
 if(st.mapid=="M250"){
+    printf("[RIVER-REEDS] %d %d %.2f\n",v["G1810"] ? 1 : 0,::rpgstat.countItems("I100",false),p.y);
     local group="",distance=-1.;
     foreach(n in [8,9,10,12,94,95,97,98,99]){
         local e=st.getEvent(n),a=e?e["rp3d"]:null;

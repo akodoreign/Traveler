@@ -1,0 +1,96 @@
+// The ledge shares the field with Haruki's warehouse investigation.
+// All rewards and all repeat gates live on the original map pages.
+::RPGStage.rtLion <- null;
+::RPGStage.rtBeforeLion <- ::RPGStage.updateStageBody;
+local m=::Rokugan.roadMotion;
+::Rokugan.roomForRice <- function(){
+    local r=::rpgstat,item=r.items.find(@(i) i && i.dataid=="I100");
+    if(!item || !item.data["stacknum"]) return false;
+    local excess=r.countItems("I100",false)+2-item.data.stacknum;
+    if(excess<=0) return false;
+    // The ordinary +2 reward caps at 99. Stow the surplus as the standard
+    // road bag merge does, without touching another traveler's inventory.
+    local spare=clone item;
+    spare.num=excess;
+    r.reduceItemID("I100",excess);
+    r.storage .. spare;
+    return true;
+};
+local make=function(st){
+    local env=st.rtEnvironmentKit;
+    local s={key="",ms=0.,time=0.,bank=::getMotionData(::getResource("/resource/native_environment/magonojo.mot")),q={}};
+    local add=function(name,x,y,z,scale=1.,h=0.){
+        local g=env.add("lionway_" .. name,x,y,z,scale,h);
+        env.castShade(g);
+        return g;
+    };
+    if(st.mapid=="M250"){
+        add("reeds",60.,.94,4.98);
+        s.q.rice <- add("rice",60.,1.61,5.12);
+    }
+    return s;
+};
+local stride=function(st,x,z,ms){
+    local a=st.player3d;
+    st.mainevent.setManualAction(a);
+    m.walk(st,0,x,z,ms);
+    local w=a["nativeWeapon"];
+    if(w){
+        w.setVisible(false);
+        st.mainevent._setstopfunc("rt_lion_collect",@() w.setVisible(a.visible));
+    }
+};
+::Rokugan.lionBeat <- function(key){
+    local st=::rpgstage;
+    if(!st.mainevent) return;
+    if(!st.rtLion) st.rtLion=make(st);
+    local s=st.rtLion;
+    s.key=key;
+    s.ms=0.;
+    if(key=="down"){
+        stride(st,58.15,5.81,1030.);
+        m.focus(st,59.,5.49,6.3);
+    }
+    if(key=="reach"){
+        stride(st,60.,5.73,610.);
+        m.focus(st,60.,5.33,9.94);
+    }
+    if(key=="climb"){
+        m.release(st.player3d);
+        stride(st,59.41,7.21,1010.);
+        m.focus(st,59.6,6.55,6.2);
+    }
+};
+local ledge=function(st,s,v){
+    local t=s.ms,k=s.key,a=st.player3d;
+    local g=s.q.rice;
+    if(v["G477"] || k=="climb"){ g.setVisible(false); return; }
+    if(k=="down" || k=="reach" || k=="climb"){
+        local f=::Rokugan.pfol;
+        if(f.stage==st) foreach(i,b in f.objs){
+            local x=(k=="down" ? 58.15 : 60.)+(i%2==0 ? -1.47 : 1.47);
+            m.place(b,x,2.4,7.52+1.08*int(i/2),Math.PI);
+            m.turn(b,a.pos.x,a.pos.z);
+            if(f.walking[i]){ f.walking[i]=false; b.anime2({id="stand"}); }
+        }
+    }
+    if(k=="reach" && t>=610.){
+        m.face(a,Math.PI);
+        m.pose(a,s.bank,150.+44.*m.unit((t-610.)/916.));
+        local h=m.midhands(a),u=m.unit((t-919.)/337.);
+        m.prop(g,Math.lerp(60.,h.x,u),Math.lerp(1.61,h.y+.08,u),Math.lerp(5.12,h.z,u),.076*u,0.);
+    }else m.prop(g,60.,1.61,5.12,.05,0.);
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeLion(dt);
+    if(mapid!="M250" || !player3d || !rtEnvironmentKit) return;
+    if(!rtLion) rtLion=make(this);
+    local s=rtLion;
+    s.time+=dt*.001;
+    s.ms+=dt;
+    if(!mainevent && s.key!=""){
+        m.release(player3d);
+        s.key="";
+    }
+    if(mapid=="M250") ledge(this,s,::rpgvar);
+};

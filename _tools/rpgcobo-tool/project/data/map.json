@@ -377585,31 +377585,26 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Shizue goes down carefully and comes back up carefully. Akodo tacticians do not fall in rivers.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionBeat(\"down\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I100",
-                      "num": 2,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got Rice Ball x2.",
-                      "uiclose": 2
+                      "cmd": "cmd_wait",
+                      "time": 1220
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G477",
+                      "lvar": "G1810",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Check the bundle in the reeds, just east along the ledge.)",
+                      "uiclose": 2
                     }
                   ],
                   []
@@ -377653,6 +377648,63 @@
                 "lvar": "G477",
                 "op": "==",
                 "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Climb down again.",
+                "text1": "Leave it.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionBeat(\"down\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1220
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Check the bundle in the reeds, just east along the ledge.)",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1810",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G477",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -379940,6 +379992,150 @@
           69,
           4,
           24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#100#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-100",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1940
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"climb\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1270
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::rpgstat.members.find(@(m) m).dataid==\"P103\";",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Shizue goes down carefully and comes back up carefully. Akodo tacticians do not fall in rivers.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.roomForRice();",
+                "desc": "SCRIPT"
+              },
+              {
+                "LV": 1,
+                "cmd": "cmd_itemop",
+                "itemid": "I100",
+                "num": 2,
+                "op": 0
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Got Rice Ball x2.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G477",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(The extra rice went into storage.)",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1810",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G477",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          120,
+          3,
+          10,
           2
         ],
         "role": "custom",

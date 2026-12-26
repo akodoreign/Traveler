@@ -413,6 +413,9 @@ local roadside=function(st,s,v,a){
         pose(a,s.bank,230.+39.*unit((t-448.)/720.));
     }
 };
+// Reuse the same field rig and native movement on the adjoining road.
+::Rokugan.roadMotion <- {unit=unit,face=face,pose=pose,walk=walk,focus=focus,release=release,
+    joint=joint,midhands=midhands,prop=prop,place=place,actor=actor,turn=turn,bankActor=bankActor};
 ::RPGStage.updateStageBody <- function(dt){
     this.rtBeforeRiver(dt);
     if(mapid!="M250" || !player3d || !rtEnvironmentKit) return;

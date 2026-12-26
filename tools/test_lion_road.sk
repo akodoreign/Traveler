@@ -1,0 +1,49 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="";
+// Only in this probe, suppress unrelated wandering battles on the longer return trips.
+st.encinc=0.;
+local pack=::arguments.indexOf("-rtpack");
+if(pack>=0 && !r["lionPack"]){
+    local target=int(::arguments[pack+1]);
+    ::rpgstat.addItemID("I100",target-::rpgstat.countItems("I100",false));
+    r.lionPack <- true;
+}
+foreach(k in ["G1810","G477","G1811","G1812","G1813","G1814"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,stored=0;
+foreach(item in ::rpgstat.storage) if(item && item.dataid=="I100") stored+=item.num;
+r.lionVisit <- int(r["lionVisit"]||0)+1;
+printf("[LION] %S %S %S %d %d %.2f %.2f %.2f\n",st.mapid,flags,team,
+       ::rpgstat.countItems("I100",false),stored,p.x,p.y,p.z);
+local test=::arguments.indexOf("-rtliontrace");
+local save=::arguments.indexOf("-rtlionsave");
+if(save>=0 && !r["lionSave"] && v[::arguments[save+1]] && r.lionVisit==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.lionSave <- true;
+    printf("[LION-SAVE] %S\n",st.mapid);
+}
+if(test>=0 && !r["lionAudit"]){
+    r.lionAudit <- true;
+    local name=::arguments[test+1],captured={};
+    local times={down=793,reach=1580,climb=876};
+    newthread().start(@(){
+        for(local i=0;i<4200;i++){
+            sleep(35);
+            local stage=::rpgstage;
+            if(!stage || !stage.rtLion || stage["battle"]) continue;
+            local s=stage.rtLion,k=s.key;
+            if(!k || !times[k] || captured[k] || s.ms<times[k]) continue;
+            captured[k] <- true;
+            local group="";
+            foreach(n in [100]){
+                local e=stage.getEvent(n),a=e ? e["rp3d"] : null;
+                if(a && a.visible) group=group .. "-" .. n;
+            }
+            printf("[LION-ACTION] %S %.1f %S\n",k,s.ms,group);
+            r.rtshot("tmp/rt_shot/bot_lion_" .. name .. "_" .. k .. ".raw");
+        }
+    });
+}
