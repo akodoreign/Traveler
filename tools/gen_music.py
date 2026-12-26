@@ -2383,6 +2383,18 @@ def cue(intro_fn, body_fn, rng, lufs_intro, lufs_body):
     a = intro_fn(rng)
     b = body_fn(rng)
     xa, xb = master(a, lufs_intro), master(b, lufs_body)
+    # The last breath in The Fall reaches the cut. Let each intro decay
+    # into the next section, keeping the exact repeat point for both aliases.
+    attack = np.sin(np.linspace(0, np.pi / 2, round(0.002 * SR))) ** 2
+    for part, seconds in ((xa, 1.65), (xb, 0.006)):
+        release = np.cos(np.linspace(0, np.pi / 2, round(seconds * SR))) ** 2
+        part[:, :len(attack)] *= attack
+        part[:, -len(release):] *= release
+    # Let the quiet waves come in behind the last note. The loop itself
+    # keeps its full level on subsequent passes.
+    if body_fn is c_quiet_body:
+        swell = np.sin(np.linspace(0, np.pi / 2, 2 * SR)) ** 2
+        xa[:, -len(swell):] += xb[:, -len(swell):] * swell
     return np.concatenate([xa, xb], axis=1), xa.shape[1]
 
 
@@ -2395,24 +2407,24 @@ def c_victory_intro(rng):
     sc, root = RYO, 62
     tr.sc, tr.root = sc, root
     F = M("2:.25 3:.25 5:.5 r:.5 5:.5 4:.5 5:.5 7:1 | 6:.5 5:.5 3:.5 4:.5 5:2 | 7:4", 3)
-    play(tr, F, biwa, 0, sc, root, pan=-0.2, gain=1.0, vel=1.0)
-    blow(tr, F, "shinobue", 0, sc, root + 12, pan=0.25, gain=0.75)
-    play(tr, shift(F, -2), koto, 0, sc, root + 12, pan=-0.35, gain=0.5, tag="ctr")
+    play(tr, F, biwa, 0, sc, root, pan=-0.22, gain=0.72, vel=1.0)
+    blow(tr, F, "shinobue", 0, sc, root + 12, pan=0.24, gain=0.49)
+    play(tr, shift(F, -2), koto, 0, sc, root + 12, pan=-0.42, gain=0.34, tag="ctr")
     for b, r in ((0, 38), (1, 43), (2, 38)):
         for pan in (-0.6, 0.6):
-            tr.add(guitar(snap(tr, r), (4 if b == 2 else 1.6) * tr.spb, rng, drive=2.4, chord=(0, fifth(tr, snap(tr, r)), 12)), tr.at(b), pan, 0.4, 0.1, 0.0, "gtr")
+            tr.add(guitar(snap(tr, r), (4 if b == 2 else 1.6) * tr.spb, rng, drive=2.4, chord=(0, fifth(tr, snap(tr, r)), 12)), tr.at(b), pan, 0.32, 0.1, 0.0, "gtr")
         tr.add(bass(snap(tr, r), (4 if b == 2 else 1.8) * tr.spb, rng), tr.at(b), 0.0, 0.7, 0.0, 0.0, "bass")
     for b in (0, 2):
-        tr.add(kit("crash", rng), tr.at(b), 0.3, 0.8, 0.1, 0.0, "drums")
-        tr.add(kit("kick", rng), tr.at(b), 0.0, 0.8, 0.0, 0.0, "drums")
+        tr.add(kit("crash", rng), tr.at(b), 0.32, 0.54, 0.1, 0.0, "drums")
+        tr.add(kit("kick", rng), tr.at(b), 0.0, 0.69, 0.0, 0.0, "drums")
         tr.add(drum("odaiko", rng), tr.at(b), 0.0, 0.8, 0.2, 0.0, "taiko")
     for beat in (1, 2, 3):
-        tr.add(kit("snare", rng), tr.at(1, beat), 0.0, 0.4 + 0.1 * beat, 0.05, 0.0, "drums")
+        tr.add(kit("snare", rng), tr.at(1, beat), 0.0, 0.31 + 0.08 * beat, 0.05, 0.0, "drums")
     for i, d in enumerate(range(0, 11)):                                       # the koto glissando on the last chord
-        tr.add(koto(deg(sc, root, d), 2.4, rng), tr.at(2) + i * 0.035, -0.3 + 0.06 * i, 0.45, None, 0.0, "arp")
+        tr.add(koto(deg(sc, root, d), 2.4, rng), tr.at(2) + i * 0.035, -0.3 + 0.06 * i, 0.36, None, 0.0, "arp")
     chord_pad(tr, 2, [62, 66, 69, 74], 1, "strings", gain=0.45, att=0.05)
-    tr.add(bell(880, 3.0, rng), tr.at(2), 0.4, 0.3, 0.4, 0.0, "bell")
-    reverb(tr, rt60=1.8, wet=0.9)
+    tr.add(bell(880, 3.0, rng), tr.at(2), 0.39, 0.23, 0.34, 0.0, "bell")
+    reverb(tr, rt60=1.8, wet=0.81)
     return tr
 
 
@@ -2423,14 +2435,15 @@ def c_victory_body(rng):
     tr.sc, tr.root = sc, root
     mel = M("3:1 5:1 4:.5 3:.5 2:1 | 3:3 r:1 | 2:1 3:1 2:.5 1:.5 0:1 | 1:3 r:1 | 3:1 5:1 4:.5 3:.5 2:1 | "
             "3:2 5:2 | 4:1 3:.5 2:.5 1:1 2:1 | 0:3 r:1", 8)
-    play(tr, mel, koto, 0, sc, root + 12, pan=-0.1, gain=0.9)
+    play(tr, mel, koto, 0, sc, root + 12, pan=-0.14, gain=0.69)
     H = [62, 67, 59, 69, 62, 67, 69, 62]
     for k, r in enumerate(H):
         tri = TRIADS[r]
-        arp(tr, k, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 2, 1, 3], step=1.0, pan=0.3, gain=0.3)
+        arp(tr, k, [tri[0] - 12, tri[1] - 12, tri[2] - 12, tri[0]], [0, 2, 1, 3], step=1.0, pan=0.27, gain=0.32)
         tr.add(bass_koto(snap(tr, r - 24), 2.2, rng), tr.at(k), 0.0, 0.6, 0.1, 0.0, "bass")
-        taiko_bar(tr, k, [(0, "shime", 0.4), (2, "shime", 0.3), (3.5, "kakko", 0.3)], 0.6)
-    reverb(tr, rt60=2.0, wet=1.0)
+        taiko_bar(tr, k, [(0, "shime", 0.4), (2, "shime", 0.3), (3.5, "kakko", 0.3)], 0.54)
+    reverb(tr, rt60=2.0, wet=0.92)
+    tone_loop(tr, [(42, -1.0), (120, 0.0), (470, 0.6), (1300, -0.7), (2800, -2.1), (6400, -0.4), (15000, 0.0)])
     return tr
 
 
@@ -2439,11 +2452,11 @@ def c_inn_intro(rng):
     sc, root = YO, 67
     tr.sc, tr.root = sc, root
     for i, d in enumerate((4, 3, 2, 0, 2, 0, -1, 0)):
-        tr.add(koto(deg(sc, root, d), 3.0, rng, decay=0.7, vel=0.85), i * 0.55, -0.2, 0.6, None, 0.01, "lead")
+        tr.add(koto(deg(sc, root, d), 3.0, rng, decay=0.7, vel=0.85), i * 0.55, -0.16, 0.48, None, 0.01, "lead")
     tr.add(bass_koto(deg(sc, root - 24, 0), 4.0, rng), 0.0, 0.0, 0.5, 0.2, 0.0, "bass")
     tr.add(bass_koto(deg(sc, root - 24, 0), 4.0, rng), 3.3, 0.0, 0.4, 0.2, 0.0, "bass")
-    tr.add(sho(keyed(tr, [67, 71, 74, 76]), 5.0, rng), 0.0, 0.0, 0.25, 0.4, 0.0, "pad")
-    tr.add(bell(float(hz(deg(sc, root + 12, 0))), 4.0, rng, ratios=(1.0, 2.71, 5.15)), 4.6, 0.3, 0.4, 0.4, 0.0, "bell")
+    tr.add(sho(keyed(tr, [67, 71, 74, 76]), 5.0, rng), 0.0, 0.07, 0.31, 0.37, 0.0, "pad")
+    tr.add(bell(float(hz(deg(sc, root + 12, 0))), 4.0, rng, ratios=(1.0, 2.71, 5.15)), 4.6, 0.27, 0.27, 0.39, 0.0, "bell")
     reverb(tr, rt60=2.6, wet=1.0)
     return tr
 
@@ -2460,15 +2473,15 @@ def c_fall_intro(rng):
     tr = Track(4, 54, rng=rng, send=0.4, loop=False)
     sc, root = IN, 62
     tr.sc, tr.root = sc, root
-    blow(tr, M("4:3 3:1 | 1:4 | 0:2 -1:2 | -2:4", 4), "shakuhachi", 0, sc, root, pan=0.0, gain=0.9)
+    blow(tr, M("4:3 3:1 | 1:4 | 0:2 -1:2 | -2:4", 4), "shakuhachi", 0, sc, root, pan=0.04, gain=0.62)
     for i, d in enumerate((5, 4, 3, 2, 1, 0, -1, -2)):
-        tr.add(koto(deg(sc, root, d), 2.5, rng, decay=0.8, vel=0.8), tr.at(0, 1 + i * 0.75), -0.3, 0.35, None, 0.01,
+        tr.add(koto(deg(sc, root, d), 2.5, rng, decay=0.8, vel=0.8), tr.at(0, 1 + i * 0.75), -0.24, 0.33, None, 0.01,
                "arp")
     tr.add(drum("odaiko", rng), tr.at(0), 0.0, 0.6, 0.3, 0.0, "taiko")
     tr.add(drum("odaiko", rng), tr.at(2), 0.0, 0.5, 0.3, 0.0, "taiko")
-    tr.add(bell(float(hz(58)), 6.0, rng, beat=1.5), tr.at(2, 0), 0, 0.5, 0.4, 0.0, "bell")
+    tr.add(bell(float(hz(58)), 6.0, rng, beat=1.5), tr.at(2, 0), 0.23, 0.43, 0.39, 0.0, "bell")
     tr.add(bass_koto(deg(sc, root - 24, 0), 8.0, rng), tr.at(0), 0.0, 0.5, 0.2, 0.0, "bass")
-    reverb(tr, rt60=4.0, wet=1.0)
+    reverb(tr, rt60=4.0, wet=0.91)
     return tr
 
 
@@ -3384,9 +3397,9 @@ TRACKS = {
     "kitchen_hard": ("MU133", "Mind the Leek! (Everything Is on Fire)", t_kitchen(True), "loop", -13.5),
 }
 CUES = {
-    "victory": ("MU112", "Victory", c_victory_intro, c_victory_body, "MU021", -12.5, -19.0),
-    "inn": ("MU113", "A Night's Rest", c_inn_intro, c_quiet_body, "MU022", -16.0, -40.0),
-    "fall": ("MU114", "The Fall", c_fall_intro, c_quiet_body, "MU017", -16.0, -40.0),
+    "victory": ("MU112", "Victory", c_victory_intro, c_victory_body, "MU021", -18.0, -21.7),
+    "inn": ("MU113", "A Night's Rest", c_inn_intro, c_quiet_body, "MU022", -20.1, -40.0),
+    "fall": ("MU114", "The Fall", c_fall_intro, c_quiet_body, "MU017", -20.0, -40.0),
 }
 MUSIC = {k: v[0] for k, v in TRACKS.items()}                                   # gen_maps / gen_data: key -> MU id
 MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138", "skiff": "MU139", "snowlight": "MU141",
