@@ -3,7 +3,7 @@
 	P100 = { start = "G054", open = "G2511", end = "G200", enough = 16, where = "around Hoshi-no-Ichi", quests = [
 		{ taken = "G2520", hunted = "G2521", done = "G2522", mark = [["M103", 40.5, 17.0, "Gonbei, by his empty hen coops in Hoshi-no-Ichi."], ["M104", 33.0, 7.0, "The old quarry, up the north trail: Gonbei's forty hens."], ["M103", 40.5, 17.0, "Back to Gonbei in Hoshi-no-Ichi, with the hens."]] },
 		{ taken = "G2523", hunted = "G2524", done = "G2525", mark = [["M103", 47.0, 13.0, "The fishwife in Hoshi-no-Ichi has empty barrels."], ["M470", 24.0, 13.0, "The Yasuki coast road, east of town: the salt cart."], ["M103", 47.0, 13.0, "Back to the fishwife in Hoshi-no-Ichi."]] },
-		{ taken = "G2526", hunted = "G2527", done = "G2528", mark = [["M130", 33.0, 15.0, "The nezumi in the Egg Caves have lost somebody small."], ["M132", 27.5, 18.0, "Deep in the Egg Caves, past the painted eggs: the smallest nezumi."], ["M130", 33.0, 15.0, "Back up to Tk'ria in the Egg Caves' nests."]] }] },
+		{ taken = "G2526", hunted = "G2527", done = "G2528", mark = [["M130", 33.5, 18.5, "The nezumi in the Egg Caves have lost somebody small."], ["M132", 29.5, 18.5, "Deep in the Egg Caves, past the painted eggs: the smallest nezumi."], ["M130", 33.5, 18.5, "Back up to Tk'ria in the Egg Caves' nests."]] }] },
 	P101 = { start = "G321", open = "G2512", end = "G346", enough = 16, where = "in the valley hamlet", quests = [
 		{ taken = "G2529", hunted = "G2530", done = "G2531", mark = [["M202", 32.0, 15.0, "An old woman in the valley hamlet has a lantern to light."], ["M203", 45.0, 12.0, "Mountains' Cloak Forest: the old lantern post."], ["M202", 32.0, 15.0, "Back to Widow Hana in the hamlet."]] },
 		{ taken = "G2532", hunted = "G2533", done = "G2534", mark = [["M202", 36.0, 14.0, "A porter in the valley hamlet has lost his load."], ["M201", 43.0, 12.0, "The road west, toward the academy: a hundred umbrellas."], ["M202", 36.0, 14.0, "Back to Porter Goro in the hamlet."]] },
@@ -38,9 +38,9 @@ if( !("M103" in ::Rokugan.QM_NPC)) ::Rokugan.QM_NPC["M103"] <- [];
 if( !("M103" in ::Rokugan.QM_NPC)) ::Rokugan.QM_NPC["M103"] <- [];
 ::Rokugan.QM_NPC["M103"].append( [47.0, 13.0, [[["G054", "G2522"], "G2523", "G2525"]]]);
 ::Rokugan.JOURNAL_QUESTS.append( { id = 302, who = "P100", title = "The Smallest Nezumi", open = ["G054", "G2525"], taken = "G2526", hunted = "G2527", done = "G2528", job = null, offer = "The nezumi in the Egg Caves have lost somebody small.", hunt = "Deep in the Egg Caves, past the painted eggs: the smallest nezumi.", back = "Back up to Tk'ria in the Egg Caves' nests." });
-::Rokugan.MK_QUEST[302] <- ["M130", 33.0, 15.0, "M132", 27.5, 18.0];
+::Rokugan.MK_QUEST[302] <- ["M130", 33.5, 18.5, "M132", 29.5, 18.5];
 if( !("M130" in ::Rokugan.QM_NPC)) ::Rokugan.QM_NPC["M130"] <- [];
-::Rokugan.QM_NPC["M130"].append( [33.0, 15.0, [[["G054", "G2525"], "G2526", "G2528"]]]);
+::Rokugan.QM_NPC["M130"].append( [33.5, 18.5, [[["G054", "G2525"], "G2526", "G2528"]]]);
 ::Rokugan.bustnames["Tk'ria"] <- "npc_nezumi_warrior";
 ::Rokugan.MK_GATES["M101>M140"] <- [[["G2511", "==", true]]];
 ::Rokugan.JOURNAL_QUESTS.append( { id = 303, who = "P101", title = "The Last Lantern", open = ["G321"], taken = "G2529", hunted = "G2530", done = "G2531", job = null, offer = "An old woman in the valley hamlet has a lantern to light.", hunt = "Mountains' Cloak Forest: the old lantern post.", back = "Back to Widow Hana in the hamlet." });

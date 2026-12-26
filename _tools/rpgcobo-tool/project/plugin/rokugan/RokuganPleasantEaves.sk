@@ -1,0 +1,341 @@
+// Pleasant Eaves. Quest state lives in the map pages, including the choice
+// and every reward. The street tableau is rebuilt on entry and after a load.
+::RPGStage.rtEaves <- null;
+::RPGStage.rtBeforeEaves <- ::RPGStage.updateStageBody;
+local actor=function(st,n){
+    local e=st.getEvent(n), a=e ? e["rp3d"] : null;
+    return a && a.visible && a["nativeBody"] ? a : null;
+};
+local walk=function(st,n,x,z,ms){
+    local a=n ? actor(st,n) : st.player3d;
+    if(!a || !st.mainevent) return;
+    local dx=x-a.pos.x,dz=z-a.pos.z;
+    local speed=1000.*Math.sqrt(dx*dx+dz*dz)/ms;
+    if(speed<.05) return;
+    local heading=Math.atan2(dx,dz);
+    st.mainevent.setManualAction(a);
+    a.dir=heading;
+    a.matdirty=true;
+    a.anime2({id=speed>=4.5 ? "run" : "walk"});
+    st.mainevent.moveChara({who=n ? st.getEvent(n) : 1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+local face=function(a,d){
+    if(!a) return;
+    a.dir=d;
+    a.matdirty=true;
+};
+local pose=function(a,bank,frame){
+    if(!a || !a["nativeBody"] || !bank) return;
+    local id="rt_eaves";
+    if(!a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=0,en=235,spd=.001,loop=true,replay=false};
+    }
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id) layer=a.anime2({id=id});
+    if(!layer) return;
+    layer.partsmap=bank.partsmap;
+    layer.animating=false;
+    layer.frametime=frame;
+    layer.weight=1.;
+    a.animlayers.layers[1]=null;
+    local m=a.nativeBody;
+    a.animlayers.integrateBonePoses(m.bones,m.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=m.animating=true;
+    if(a.nativeOutfit) a.nativeOutfit.animating=true;
+    if(a.nativeFace) a.nativeFace.animating=true;
+};
+local stand=function(a){
+    if(a && a.animlayers.layers[0] && a.animlayers.layers[0].id=="rt_eaves")
+        a.anime2({id="stand"});
+};
+
+
+local unit=@(q) Math.clamp(q,0.,1.);
+local place=function(a,x,y,z,h){
+    a.pos(x,y,z);
+    a.dir=h;
+    a.matdirty=true;
+};
+
+local rensei=function(st){
+    local f=::Rokugan.pfol;
+    foreach(i,m in ::rpgstat.members.filter(@(m) m)) if(m.dataid=="P101"){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+local joint=function(a,name){
+    local b=a.nativeBody;
+    return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+
+local focus=function(st,x,z,zoom){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,dzoom=zoom,dpos=[x-p.x,.08,z-p.z],fade=520,easing=2});
+    st.mainevent._setstopfunc("rt_street",@() st.resetCamerawork({fade=480,easing=2}));
+};
+
+local turn=function(a,x,z){
+    if(a) face(a,Math.atan2(x-a.pos.x,z-a.pos.z));
+};
+local prop=function(g,x,y,z,h,b){
+    g.pos(x,y,z);
+    g.rot.setHPB(h,0.,b);
+    g.matdirty=true;
+    g.setVisible(true);
+};
+local flank=function(st,s,a){
+    local p=st.player3d, f=::Rokugan.pfol;
+    if(f.stage!=st) return;
+    local row=0;
+    foreach(i,b in f.objs){
+        if(a==b) continue;
+        local x=s.cx+(row%2 ? 1. : -1.)*(1.32+.68*(row/2));
+        place(b,x,p.pos.y,8.58,x>s.cx ? -.81 : .81);
+        if(f.walking[i]){ f.walking[i]=false; b.anime2({id="stand"}); }
+        row++;
+    }
+};
+local direct=function(st,s,a,x,z){
+    local p=st.player3d;
+    s.cx=x;
+    s.cz <- z;
+    if(a!=p){
+        place(a,x,p.pos.y,z,0.);
+        x-=.8;
+    }
+    st.mainevent.setManualAction(p);
+    walk(st,0,x,z,617.);
+    if(::rpgvar["G293"]) foreach(e in st.events){
+        local d=e ? e["data"] : null;
+        if(!d || d["moveaction"]!="rt_follow" || !d["reqs0"]) continue;
+        local hire=d.reqs0.find(@(q) q.lvar=="G293" && q.rvar==::rpgvar["G293"]);
+        local b=hire ? e["rp3d"] : null;
+        if(!b || !b.visible) continue;
+        st.mainevent.setManualAction(b);
+        place(b,s.cx-2.23,p.pos.y,9.34,1.43);
+        b.anime2({id="stand"});
+    }
+};
+::Rokugan.eavesBeat <- function(key){
+    local st=::rpgstage,s=st.rtEaves;
+    if(!s || !st.mainevent) return;
+    local a=rensei(st) || st.player3d;
+    s.key=key;
+    s.ms=0.;
+    foreach(n in [4,5,6,159,160,161,162]){
+        local b=actor(st,n);
+        if(b) st.mainevent.setManualAction(b);
+    }
+    if(key=="street" || key=="kick"){
+        focus(st,33.,9.7,9.84);
+        if(key=="street"){
+            walk(st,5,32.24,9.76,510.);
+            walk(st,6,33.72,9.86,611.);
+        }
+    }
+    if(key=="street") direct(st,s,a,31.17,8.85);
+    if(key=="intervene" || key=="approach") direct(st,s,a,32.88,8.63);
+    if(key=="hilt"){
+        direct(st,s,a,32.05,8.78);
+        if(a["nativeWeapon"]){
+            local w=a.nativeWeapon;
+            st.mainevent._setstopfunc("rt_eaves_steel",@() w.setVisible(a.visible));
+        }
+    }
+    if(key=="crest" || key=="pay" || key=="hilt") focus(st,32.94,9.26,10.12);
+    if(key=="retreat"){
+        walk(st,5,31.81,10.38,890.);
+        walk(st,6,34.28,10.09,787.);
+    }
+    if(key=="scatter" || key=="leave" || key=="bow"){
+        if(key!="bow"){
+            walk(st,5,25.86,9.9,key=="scatter" ? 996. : 1600.);
+            walk(st,6,39.84,9.63,key=="scatter" ? 968. : 1590.);
+        }
+    }
+    if(key=="pay"){
+        walk(st,5,32.26,9.28,558.);
+        walk(st,6,33.56,9.24,594.);
+    }
+    if(key=="cloth"){
+        direct(st,s,a,32.08,9.13);
+        if(a["nativeWeapon"]){
+            local w=a.nativeWeapon;
+            w.setVisible(false);
+            st.mainevent._setstopfunc("rt_eaves_weapon",@() w.setVisible(a.visible));
+        }
+    }
+    if(key=="unwrap") focus(st,32.77,9.25,10.35);
+    if(key=="draw") focus(st,32.57,9.15,11.18);
+    if(key=="sanae"){
+        walk(st,159,31.78,10.54,732.);
+        focus(st,32.88,10.17,8.8);
+    }
+    if(key=="door"){
+        direct(st,s,a,28.28,11.21);
+        walk(st,161,28.51,12.14,570.);
+    }
+    if(key=="staff") focus(st,29.12,10.13,8.97);
+    if(key=="ask") direct(st,s,a,28.63,9.13);
+    if(key=="kiku"){
+        walk(st,160,33.9,11.3,708.);
+        walk(st,162,29.25,9.81,877.);
+        focus(st,31.02,10.41,7.54);
+    }
+    if(key=="seigen"){
+        walk(st,162,31.19,10.88,1520.);
+        walk(st,160,30.17,9.54,1750.);
+        focus(st,31.23,10.43,7.55);
+    }
+};
+local beat=function(st,s,v){
+    local key=s.key, t=s.ms, a=rensei(st) || st.player3d;
+    local e=actor(st,4), b=actor(st,5), c=actor(st,6), k=actor(st,162);
+    foreach(n,g in s.props) g.setVisible(false);
+    if(v["G303"]) return;
+    // Like an automatic scene, these directed talk actions let passers-by
+    // pause for the cast. Town life resumes as soon as control returns.
+    if(key!="" && ::Rokugan.town.stage==st) ::Rokugan.town.scene=true;
+    if(s.cx){
+        flank(st,s,a);
+        local x=s.cx, z=s.cz;
+        if(a!=st.player3d) place(a,x,st.player3d.pos.y,z,0.);
+        if(x>31.) turn(a,33.,9.5);
+        else turn(a,29.5,x>28.4 || key=="staff" ? 8.5 : 12.5);
+    }
+    turn(actor(st,159),33.,9.5);
+    turn(actor(st,160),33.,9.5);
+    if(!v["G1854"]){
+        local moment=key=="kick" ? t : 0.;
+        local fold=moment<=685. ? moment : moment-685.;
+        turn(e,32.4,8.8);
+        pose(e,s.bank,24.+21.*unit((fold-245.)/370.));
+        if(key=="kick" || key=="street" || key==""){
+            if(key!="street"){
+                turn(b,33.,9.5); turn(c,33.,9.5);
+                pose(b,s.bank,22.*unit(moment/687.));
+                pose(c,s.bank,22.*unit((moment-685.)/687.));
+            }
+        }else if(key=="intervene" || key=="hilt" || key=="crest" || key=="count" || key=="bow"){
+            turn(b,32.88,8.63); turn(c,32.88,8.63);
+            if(key=="bow"){
+                pose(b,s.bank,68.+25.*unit(t/1120.));
+                pose(c,s.bank,68.+25.*unit((t-183.)/1130.));
+            }else if(key=="count" && b && c && a["nativeBody"]){
+                pose(a,s.bank,212.+21.*unit(t/410.));
+                pose(b,s.bank,94.+21.*unit(t/450.));
+                pose(c,s.bank,94.+21.*unit((t-756.)/490.));
+                for(local i=0;i<2;i++){
+                    local h=joint(a,i ? "handN" : "handF"), target=joint(i ? c : b,i ? "handF" : "handN");
+                    local u=unit((t-480.-i*795.)/619.);
+                    if(i && t<1090.) continue;
+                    prop(s.props[i ? "other" : "zeni"],Math.lerp(h.x,target.x,u),
+                         Math.lerp(h.y,target.y,u)+.066+.092*Math.sin(Math.PI*u),Math.lerp(h.z,target.z,u),0.,0.);
+                }
+            }
+        }
+        if(key=="hilt" || key=="scatter"){
+            local threat=key=="hilt";
+            if(!threat || t>610.){
+                local u=threat ? unit((t-610.)/461.) : 1.-unit((t-347.)/630.);
+                pose(a,s.bank,212.+20.*u);
+                if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+                local h=joint(a,"handN");
+                prop(s.props.edge,h.x,h.y,h.z,.71,.87+.47*u);
+            }
+        }
+    }
+    local wrap=s.props.wrap;
+    if(!v["G1855"] && e){
+        turn(e,32.08,9.13);
+        local lifting=key=="cloth", open=key=="unwrap", pass=key=="catch";
+        local shown=key=="draw" || key=="glint" || key=="sanae";
+        if(!lifting && !open && !pass && !shown){
+            if(v["G1854"]) pose(e,s.bank,24.);
+            local l=joint(e,"handN"),r=joint(e,"handF");
+            prop(wrap,(l.x+r.x)*.5,(l.y+r.y)*.5+.025,(l.z+r.z)*.5,-.2,.015);
+        }else if(a["nativeBody"]){
+            local u=lifting ? unit(t/786.) : 1.;
+            pose(e,s.bank,46.+20.*u);
+            if(shown || pass) pose(a,s.bank,212.+22.*(pass ? unit(t/564.) : 1.));
+            local left=joint(e,"handN"), right=joint(e,"handF");
+            local x=(left.x+right.x)*.5,y=(left.y+right.y)*.5+.083,z=(left.z+right.z)*.5;
+            local j=Math.sin(t*.045)*.014;
+            if(lifting || (open && t<832.)){
+                prop(wrap,x,y-.05*(1.-u),z,-.2,
+                     .014+j+(open ? unit(t/851.) : 0.));
+            }else{
+                local q=shown ? 1. : pass ? unit((t-289.)/818.) : 0.;
+                left=joint(a,"handN"); right=joint(a,"handF");
+                x=Math.lerp(x,(left.x+right.x)*.5,q);
+                y=Math.lerp(y,(left.y+right.y)*.5+.09,q)+.113*Math.sin(Math.PI*q);
+                z=Math.lerp(z,(left.z+right.z)*.5,q);
+                // Keep the scabbard parallel to the two wrists, away from
+                // the chest even when the player turns in profile.
+                local h=Math.atan2(left.z-right.z,right.x-left.x);
+                if(Math.cos(h)<0.) h+=Math.PI;
+                h=-.21+(h+.21)*q;
+                local dx=Math.cos(h), dz=-Math.sin(h);
+                x+=Math.sin(a.dir)*.066*q;
+                z+=Math.cos(a.dir)*.066*q;
+                prop(s.props.saya,x,y,z,h,.145+j*(1.-q));
+                local d=shown ? .067*(key=="draw" ? unit(t/918.) : 1.) : 0.;
+                prop(s.props.kakita,x+d*dx,y+.14*d,z+d*dz,h,.145+j*(1.-q));
+                if(key=="glint" && t<965.){
+                    local f=Math.sin(.00325*t);
+                    s.props.glint.scale << Vector3D(f,f,f);
+                    prop(s.props.glint,x+.137*dx,y+.052,z+.137*dz,.02,t*.0014);
+                }
+            }
+        }
+    }
+    if(k){
+        // The traveller has one staff. Keep the normal field spear off
+        // this event while she lowers the pilgrim's staff and steps away.
+        if(k["nativeWeapon"]) k.nativeWeapon.setVisible(false);
+        turn(actor(st,161),33.,9.5);
+        if(key!="seigen" && key!="kiku") turn(k,28.63,9.13);
+        local u=v["G1856"] ? 1. : key=="staff" ? unit((t-148.)/1290.) : 0.;
+        if(u<1.) pose(k,s.bank,68.+25.*u);
+        local hand=joint(k,"handF");
+        local roll=unit((u-.28)/.72);
+        local x=Math.lerp(hand.x,30.29,roll), z=Math.lerp(hand.z,8.79,roll);
+        prop(s.props.staff,x,2.063+.77*Math.cos(u*1.571),z,.12,u*1.571);
+    }
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeEaves(dt);
+    if(mapid!="M202" || !player3d || !rtEnvironmentKit || !::rpgvar["G302"]) return;
+    local v=::rpgvar;
+    if(!rtEaves){
+        if(v["G303"]) return;
+        rtEaves={key="",ms=0.,cx=null,props={},
+                 bank=::getMotionData(::getResource("/resource/native_environment/eaves_action.mot"))};
+        foreach(name in ["wrap","saya","kakita","zeni","other","staff","glint","edge"]){
+            local file=name=="other" ? "zeni" : name=="glint" ? "glow" : name;
+            local g=rtEnvironmentKit.add("eaves_" .. file,0.,0.,0.,1.,0.);
+            if(name=="glint") foreach(f in g.mesh.face) f.m.mparam=0x00ffffff;
+            rtEaves.props[name] <- g;
+        }
+    }
+    local s=rtEaves;
+    if(!mainevent){
+        if(s.key!="") stand(rensei(this) || player3d);
+        s.key="";
+        s.cx=null;
+        if(v["G335"] && v["G304"] && !v["G1854"] && !v["G303"]){
+            // An old save made after resolving the intervention must not
+            // charge the player or give Heaven's Glory twice.
+            v["G1853"]=v["G1854"]=true;
+            if(::rpgstat.countItems("I140",false)) v["G1855"]=true;
+            v["G1227"]=v["G1855"] ? 346 : 345;
+        }
+    }
+    s.ms+=dt;
+    beat(this,s,v);
+};

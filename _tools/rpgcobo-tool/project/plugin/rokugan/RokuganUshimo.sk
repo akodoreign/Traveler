@@ -1,0 +1,291 @@
+// Ushimo's house. In-flight actions use only the live event. The flags,
+// party and map pages own the outcome, including returns to the sickbed.
+::RPGStage.rtSickbed <- null;
+::RPGStage.rtUshimoPending <- null;
+::RPGStage.rtBeforeSickbed <- ::RPGStage.updateStageBody;
+local actor=function(st,n){
+    local e=st.getEvent(n), a=e ? e["rp3d"] : null;
+    return a && a.visible && a["nativeBody"] ? a : null;
+};
+local walk=function(st,n,x,z,ms){
+    local a=n ? actor(st,n) : st.player3d;
+    if(!a || !st.mainevent) return;
+    local dx=x-a.pos.x,dz=z-a.pos.z;
+    local speed=1000.*Math.sqrt(dx*dx+dz*dz)/ms;
+    if(speed<.05) return;
+    local heading=Math.atan2(dx,dz);
+    st.mainevent.setManualAction(a);
+    a.dir=heading;
+    a.matdirty=true;
+    a.anime2({id=speed>=4.5 ? "run" : "walk"});
+    st.mainevent.moveChara({who=n ? st.getEvent(n) : 1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+local face=function(a,d){
+    if(!a) return;
+    a.dir=d;
+    a.matdirty=true;
+};
+local pose=function(a,bank,frame){
+    if(!a || !a["nativeBody"] || !bank) return;
+    local id="rt_bedside";
+    if(!a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=0,en=503,spd=.001,loop=true,replay=false};
+    }
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id) layer=a.anime2({id=id});
+    if(!layer) return;
+    layer.partsmap=bank.partsmap;
+    layer.animating=false;
+    layer.frametime=frame;
+    layer.weight=1.;
+    a.animlayers.layers[1]=null;
+    local m=a.nativeBody;
+    a.animlayers.integrateBonePoses(m.bones,m.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=m.animating=true;
+    if(a.nativeOutfit) a.nativeOutfit.animating=true;
+    if(a.nativeFace) a.nativeFace.animating=true;
+};
+local stand=function(a){
+    if(a && a.animlayers.layers[0] && a.animlayers.layers[0].id=="rt_bedside")
+        a.anime2({id="stand"});
+};
+
+
+local unit=@(q) Math.clamp(q,0.,1.);
+local place=function(a,x,y,z,h){
+    a.pos(x,y,z);
+    a.dir=h;
+    a.matdirty=true;
+};
+
+local member=function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,m in ::rpgstat.members.filter(@(m) m)) if(m.dataid==id){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+local joint=function(a,name){
+    local b=a.nativeBody;
+    return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+
+local focus=function(st,x,z,zoom){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,dzoom=zoom,dpos=[x-p.x,.08,z-p.z],fade=520,easing=2});
+    st.mainevent._setstopfunc("rt_bedside_camera",@() st.resetCamerawork({fade=480,easing=2}));
+};
+
+local turn=function(a,x,z){
+    if(a) face(a,Math.atan2(x-a.pos.x,z-a.pos.z));
+};
+local prop=function(g,x,y,z,h,b){
+    g.pos(x,y,z);
+    g.rot.setHPB(h,0.,b);
+    g.matdirty=true;
+    g.setVisible(true);
+};
+
+local flanks=[[5.12,8.28],[5.28,7.24],[10.8,8.72],[11.1,7.59],[11.72,9.27],[10.24,6.86]];
+local company=function(st,a,u){
+    local f=::Rokugan.pfol, n=0;
+    if(f.stage!=st) return;
+    foreach(i,b in f.objs){
+        if(b==a || b==u || n>=length(flanks)) continue;
+        local pt=flanks[n++];
+        place(b,pt[0],st.player3d.pos.y,pt[1],pt[0]<8. ? 1.27 : -1.27);
+        if(f.walking[i]){ f.walking[i]=false; b.anime2({id="stand"}); }
+    }
+};
+local settle=function(st,s,a,x,z){
+    s.x=x; s.z=z; s.travel=true;
+    local p=st.player3d;
+    st.mainevent.setManualAction(p);
+    if(a!=p){
+        place(a,x,p.pos.y,z,0.);
+        x=10.34; z=7.19;
+    }
+    walk(st,0,x,z,691.);
+    if(a["nativeWeapon"]){
+        local w=a.nativeWeapon;
+        w.setVisible(false);
+        st.mainevent._setstopfunc("rt_ushimo_weapon",@() w.setVisible(a.visible));
+    }
+    if(::rpgvar["G293"]) foreach(e in st.events){
+        local d=e ? e["data"] : null;
+        if(!d || d["moveaction"]!="rt_follow" || !d["reqs0"]) continue;
+        local hire=d.reqs0.find(@(q) q.lvar=="G293" && q.rvar==::rpgvar["G293"]);
+        local b=hire ? e["rp3d"] : null;
+        if(!b || !b.visible) continue;
+        st.mainevent.setManualAction(b);
+        place(b,11.33,p.pos.y,6.97,-.98);
+        b.anime2({id="stand"});
+    }
+};
+::Rokugan.ushimoBeat <- function(key){
+    local st=::rpgstage, s=st.rtSickbed;
+    if(!st.mainevent) return;
+    if(!s){ st.rtUshimoPending=key; return; }
+    s.key=key;
+    s.ms=0.;
+    local a=member(st,"P102") || st.player3d;
+    if(key=="enter") settle(st,s,a,6.46,7.36);
+    if(key=="listen" || key=="quiet" || key=="measure") settle(st,s,a,8.46,7.25);
+    if(key=="take") settle(st,s,a,5.53,8.27);
+    if(key=="vigil") settle(st,s,a,7.51,7.62);
+    if(key=="bow") face(a,1.17);
+    if(key=="leave"){
+        stand(a);
+        walk(st,0,5.37,7.06,1640.);
+    }
+    if(key=="turn") turn(a,6.,9.);
+    if(key=="rise" && !s.x) settle(st,s,a,8.46,7.25);
+    if(key=="show") focus(st,8.63,8.07,3.01);
+    if(key=="sniff") focus(st,5.97,8.26,3.72);
+    if(key=="sleep") focus(st,8.19,8.49,2.15);
+};
+local grip=function(a){
+    local l=joint(a,"handN"),r=joint(a,"handF");
+    return Vector3D((l.x+r.x)*.5,(l.y+r.y)*.5+.047,(l.z+r.z)*.5);
+};
+local scene=function(st,s,v,dt){
+    local key=s.key, t=s.ms, q=s.props, p=st.player3d;
+    local a=member(st,"P102") || p, e=actor(st,3);
+    local u=actor(st,4), witness=member(st,"P134");
+    if(witness && key!="") u=witness;
+    local sleep=v["G1864"] || (v["G775"] && v["G773"]);
+    local ease=sleep ? 1. : key=="sleep" ? unit(t/1460.) : 0.;
+    s.time+=dt*(.0051-.00353*ease);
+    if(e){
+        place(e,8.,1.,8.92,-Math.HPI);
+        local breath=.5+.5*Math.sin(s.time+.33*Math.sin(1.82*s.time));
+        pose(e,s.bank,(1.-.79*ease)*24.*breath);
+        if(e["nativeWeapon"]) e.nativeWeapon.setVisible(false);
+    }
+    if(key!="" && s.x){
+        company(st,a,u);
+        if(s.travel && t>711.){
+            p.anime2({id="stand"});
+            s.travel=false;
+        }
+        if(p!=a && !s.travel && key!="leave") turn(p,8.46,8.89);
+        if(a!=p) place(a,s.x,p.pos.y,s.z,0.);
+        if(key!="leave" && (t>656. || key=="sniff" || key=="show" || key=="count" || key=="sip")){
+            if(key=="sniff" || key=="count") face(a,1.47);
+            else if(key=="take" || key=="turn") turn(a,6.,9.);
+            else if(key=="vigil" || key=="sleep" || key=="enter") turn(a,8.52,8.91);
+            else turn(a,9.5,7.5);
+        }
+        if(a["nativeWeapon"] && a.nativeWeapon.visible) a.nativeWeapon.setVisible(false);
+    }
+    if(key=="bow") pose(a,s.bank,473.+30.*unit(t/1410.));
+    if(key=="sip") pose(a,s.bank,294.-14.*unit(t/1340.));
+    if(key=="vigil" && t>720.) pose(a,s.bank,342.-48.*unit((t-720.)/999.));
+    if(key=="sleep") pose(a,s.bank,294.-5.*unit(t/1598.));
+    local give=key=="show", sip=key=="sip", rising=key=="rise", quiet=key=="quiet";
+    local wait=key=="vigil" || key=="sleep";
+    local tip=sip ? unit((t-115.)/990.) : 0.;
+    if(u && (!v["G1354"] || (u==witness && s.x && u!=p))){
+        local pos=unit((t-610.)/930.);
+        local n=sip ? unit(t/728.) : 0.;
+        if(u==witness){
+            // Do not duplicate a previously recruited Ushimo. The actual
+            // party member takes his usual place during the conversation.
+            place(u,9.5,1.4,7.5,-.94);
+        }else{
+            // The talk point and Ushimo share one location. A second
+            // collision body would intercept the reach ray from some angles.
+            local b=u["b3body"];
+            if(b && b.group) b.setCollisionFilter(0,0);
+            place(u,9.5-.43*n,1.,7.5+.86*n,-.86);
+        }
+        if(give || quiet || rising || (key=="listen" && t>710.)) turn(u,8.46,7.25);
+        else turn(u,8.62,8.92);
+        if(u["nativeWeapon"] && u.nativeWeapon.visible){
+            local w=u.nativeWeapon;
+            w.setVisible(false);
+            if(u==witness && st.mainevent)
+                st.mainevent._setstopfunc("rt_ushimo_sword",@() w.setVisible(u.visible));
+        }
+        local frame=27.+2.*Math.sin(s.time*.34);
+        if(give) frame=149.+36.*unit(t/1010.);
+        else if(sip) frame=189.+29.*tip;
+        else if(quiet || key=="listen") frame=26.+18.*pos;
+        else if(rising) frame=55.+36.*unit(t/1130.);
+        else if(wait || key=="leave" || key=="bow") frame=25.;
+        pose(u,s.bank,Math.max(25.,frame)+(u==witness ? 252. : 0.));
+    }
+    local table=Vector3D(6.,1.55,9.), h=table;
+    local angle=0., roll=0.;
+    if(key=="take" || key=="sniff" || key=="count"){
+        local motion=key=="take" ? 92.+20.*unit((t-673.)/527.)
+            : key=="sniff" ? 113.+34.*unit(t/1370.) : 111.;
+        if(key!="take" || t>673.) pose(a,s.bank,motion+252.);
+        local l=grip(a), r=key=="take" ? unit((t-668.)/534.) : 1.;
+        h=Vector3D(Math.lerp(table.x,l.x,r),Math.lerp(table.y,l.y,r),Math.lerp(table.z,l.z,r));
+        angle=t*.0031;
+        roll=key=="count" ? -.87*(.5+.5*Math.sin(t*.0082)) : -.13;
+    }else if(key=="measure" || give){
+        local r=give ? 1. : unit((t-654.)/680.);
+        if(give || t>650.) pose(a,s.bank,342.-15.*r);
+        if(give) pose(a,s.bank,401.+37.*unit(t/1320.));
+        h=grip(a);
+        if(give && u){
+            local goal=grip(u), y=unit((t-482.)/878.);
+            h=Vector3D(Math.lerp(h.x,goal.x,y),Math.lerp(h.y,goal.y,y),Math.lerp(h.z,goal.z,y));
+            roll=-.68*Math.sin(y*Math.PI);
+        }
+    }else if(v["G1862"] && !v["G1863"] && !sip){
+        h=joint(a,"handF");
+        h.y+=.06;
+    }else if(sip || v["G1863"]){
+        h=Vector3D(9.83,1.15,8.35);
+    }
+    prop(q.jar,h.x,h.y,h.z,angle,roll);
+    if(sip && u){
+        local cup=grip(u);
+        prop(q.bowl,cup.x,cup.y+.045,cup.z,0.,.45*tip);
+    }else if(v["G1863"]){
+        prop(q.bowl,9.55,1.063,8.31,0.,0.);
+    }else prop(q.bowl,5.73,1.46,9.08,0.,0.);
+    foreach(i,mark in s.packets){
+        local n=unit((t-280.-i*621.)/369.);
+        if(key=="count" && n>0.)
+            prop(mark,Math.lerp(h.x,5.83+.14*i,n),Math.lerp(h.y,1.42,n),Math.lerp(h.z,8.85,n),.2,0.);
+        else if(v["G1862"]) prop(mark,5.83+.14*i,1.42,8.85,.2,0.);
+        else mark.setVisible(false);
+    }
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeSickbed(dt);
+    if(mapid!="M327" || !player3d || !rtEnvironmentKit) return;
+    if(!rtSickbed){
+        rtSickbed={key="",ms=0.,time=0.,x=null,z=null,travel=false,props={},packets=[],
+            bank=::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"))};
+        local kit=rtEnvironmentKit;
+        kit.add("ushimo_shutters",8.,1.,9.495,1.,0.);
+        kit.add("ushimo_futon",8.,1.,8.92,1.,0.);
+        kit.add("ushimo_cover",8.,1.,8.92,1.,0.);
+        kit.add("ushimo_tray",6.,1.,9.,1.,0.);
+        foreach(name in ["jar","bowl"]) rtSickbed.props[name] <- kit.add("ushimo_" .. name,0.,0.,0.,1.,0.);
+        for(local i=0;i<3;i++) rtSickbed.packets.append(kit.add("ushimo_packet",0.,0.,0.,1.,0.));
+        if(rtUshimoPending){
+            ::Rokugan.ushimoBeat(rtUshimoPending);
+            rtUshimoPending=null;
+            dt=0.;
+        }
+    }
+    local s=rtSickbed;
+    if(!mainevent && s.key!=""){
+        stand(member(this,"P102") || player3d);
+        stand(member(this,"P134"));
+        s.x=s.z=null;
+        s.key="";
+    }
+    s.ms+=dt;
+    scene(this,s,::rpgvar,dt);
+};

@@ -431393,6 +431393,40 @@
             ],
             "standani": null,
             "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1855",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1856",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -432302,9 +432336,9 @@
             0,
             1.0,
             0,
-            2.5,
             3.0,
-            2.5
+            3.0,
+            6.8
           ]
         },
         "mdlid": "CE000",
@@ -432316,345 +432350,47 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G335",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Pleasant Eaves of Mountains' Cloak Forest Village. A long name for a short street.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Shouting. Village youths kick a thin man curled in the mud: Ebisu, a firewood-gatherer of the eta, the lowest outcasts, clutching a cloth bundle.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Village youth",
-                      "text": "Eta filth! Where'd you steal a sword?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Ebisu",
-                      "text": "Found! Found it! By the water! Wanted... wanted sake...",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Kakita Rensei",
-                            "text": "Would you shame yourselves before a Kakita blade, gentlemen?",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The youths see the Crane mon on his armour and back away.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Village youth",
-                            "text": "A Crane... Sorry, my lord. Sorry.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G304",
-                            "op": "=",
-                            "rvar": 1
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Rensei's hand goes to his hilt. The youths scatter.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G304",
-                            "op": "=",
-                            "rvar": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G060",
-                            "op": "-=",
-                            "rvar": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Honor -1)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "amount": 50,
-                            "cmd": "cmd_moneyop",
-                            "op": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "worried",
-                            "key": "message_talk",
-                            "name": "Kakita Rensei",
-                            "text": "Please. Buy yourselves... dinner. Elsewhere.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Crimson to the ears, Rensei counts the coins into their hands.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G304",
-                            "op": "=",
-                            "rvar": 3
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 286,
-                        "right": 286,
-                        "y": 380
-                      },
-                      "text0": "Charm: \"Would you shame yourselves before a Kakita blade?\"",
-                      "text1": "Draw your sword. (Honor -1)",
-                      "text2": "Pay them to stop. (50 zeni)"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Ebisu unwraps the bundle with shaking hands. A wakizashi in a plain scabbard. Kakita Rensei draws it a finger's width.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The steel catches the dusk. For a moment the whole street seems to reflect in it - and Rensei sees himself, measured against something perfect, and falling short.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "surprise",
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Kakita Rensei",
-                      "text": "...Heaven's Glory Reflected in the Soul's Steel.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsuki Seigen",
-                      "text": "You know it?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kakita Rensei",
-                      "text": "Every Kakita student knows the name. It was made by the first Kakita's own student. It belongs to...",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Kakita Rensei",
-                      "text": "To Kakita Morihoshi's house. To his son.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Doji Sanae",
-                      "text": "To the boy we came to make disappear.",
-                      "uiclose": 2
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I140",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got Heaven's Glory.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The village headman, Torishigawa, an unremarkable old man, watches from his doorway - very attentively.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Across the street, a young woman in Matsu colours sets down a pilgrim's staff: Matsu Kiku.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Matsu Kiku",
-                      "text": "That eta will be beaten again the moment you leave. I'm Matsu Kiku. I'm going your way.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kakita Rensei",
-                      "text": "You don't know our way.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Matsu Kiku",
-                      "text": "Into that forest. Everyone who looks at that sword goes into that forest. Please let me come.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Matsu Kiku",
-                      "text": "I'm on pilgrimage. I'm trying not to hit anyone. It would help to have someone to stand behind.",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G305",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G232",
-                            "op": "=",
-                            "rvar": 6
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Matsu Kiku will answer your call in battle: Support, a free action once a round. (A guest's calls run out, and they don't come again.)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G305",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Matsu Kiku will guard Lady Sanae's palanquin with the others. (Swap guests at the inn.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 335,
-                        "right": 335,
-                        "y": 380
-                      },
-                      "text0": "Kiku fights beside you. (Seigen guards the palanquin.)",
-                      "text1": "Seigen fights beside you. (Kiku guards the palanquin.)"
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G303",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: Mountains' Cloak Forest, by the north path. Tonight.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 17
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G335",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G302",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Pleasant Eaves of Mountains' Cloak Forest Village. A long name for a short street.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G335",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 343,
+                "desc": "Story step"
               }
             ],
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G335",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 5
           }
@@ -432964,11 +432700,566 @@
               "id": "stand"
             },
             "cmdblock": [],
-            "memo": "prop",
+            "memo": "",
             "moveaction": "stop",
-            "movespd": 0,
+            "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1853",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eavesBeat(\"intervene\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 730
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"crest\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 710
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Kakita Rensei",
+                      "text": "Would you shame yourselves before a Kakita blade, gentlemen?",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"retreat\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 930
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The youths see the Crane mon on his armour and back away.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Village youth",
+                      "text": "A Crane... Sorry, my lord. Sorry.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1520
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G304",
+                      "op": "=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1854",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 345,
+                      "desc": "Story step"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"hilt\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1110
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"scatter\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1050
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Rensei's hand goes to his hilt. The youths scatter.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G304",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G060",
+                      "op": "-=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Honor -1)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1854",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 345,
+                      "desc": "Story step"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W=::rpgstat.money>=50;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "amount": 50,
+                            "cmd": "cmd_moneyop",
+                            "op": 1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.eavesBeat(\"pay\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 710
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "worried",
+                            "key": "message_talk",
+                            "name": "Kakita Rensei",
+                            "text": "Please. Buy yourselves... dinner. Elsewhere.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.eavesBeat(\"count\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2160
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Crimson to the ears, Rensei counts the coins into their hands.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.eavesBeat(\"leave\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G304",
+                            "op": "=",
+                            "rvar": 3
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1854",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 345,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(You need 50 zeni to pay them.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 286,
+                  "right": 286,
+                  "y": 380
+                },
+                "text0": "Charm: \"Would you shame yourselves before a Kakita blade?\"",
+                "text1": "Draw your sword. (Honor -1)",
+                "text2": "Pay them to stop. (50 zeni)"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1853",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1854",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W=::Rokugan.clock.part()==\"dusk\";",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait with Ebisu until dusk.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(17.5); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"cloth\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 810
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"unwrap\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1610
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"catch\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1210
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"draw\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1030
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Ebisu unwraps the bundle with shaking hands. A wakizashi in a plain scabbard. Kakita Rensei draws it a finger's width.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"glint\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1100
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The steel catches the dusk. For a moment the whole street seems to reflect in it - and Rensei sees himself, measured against something perfect, and falling short.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "surprise",
+                      "cmd": "cmd_showmsg",
+                      "emo": "surprised",
+                      "key": "message_talk",
+                      "name": "Kakita Rensei",
+                      "text": "...Heaven's Glory Reflected in the Soul's Steel.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsuki Seigen",
+                      "text": "You know it?",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Kakita Rensei",
+                      "text": "Every Kakita student knows the name. It was made by the first Kakita's own student. It belongs to...",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Kakita Rensei",
+                      "text": "To Kakita Morihoshi's house. To his son.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"sanae\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 820
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Doji Sanae",
+                      "text": "To the boy we came to make disappear.",
+                      "uiclose": 2
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "I140",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got Heaven's Glory.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1855",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 346,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1854",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1855",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1855",
+                "op": "==",
+                "rvar": true
+              }
+            ],
             "standani": null,
             "trigger": 0
           }
@@ -432980,6 +433271,11 @@
           0
         ],
         "reqs0": [
+          {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
           {
             "lvar": "G303",
             "op": "==",
@@ -433297,7 +433593,17 @@
         ],
         "reqs0": [
           {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
+          {
             "lvar": "G303",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1854",
             "op": "==",
             "rvar": false
           }
@@ -433613,7 +433919,17 @@
         ],
         "reqs0": [
           {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
+          {
             "lvar": "G303",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1854",
             "op": "==",
             "rvar": false
           }
@@ -433918,7 +434234,7 @@
         ],
         "reqs0": [
           {
-            "lvar": "G303",
+            "lvar": "G302",
             "op": "==",
             "rvar": true
           }
@@ -436118,6 +436434,630 @@
         "role": "custom",
         "spawndist": 1,
         "memo": "people"
+      },
+      "#163#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-163",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G335",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Pleasant Eaves of Mountains' Cloak Forest Village. A long name for a short street.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G335",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eavesBeat(\"street\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 730
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eavesBeat(\"kick\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1440
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Shouting. Village youths kick a thin man curled in the mud: Ebisu, a firewood-gatherer of the eta, the lowest outcasts, clutching a cloth bundle.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Village youth",
+                "text": "Eta filth! Where'd you steal a sword?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Ebisu",
+                "text": "Found! Found it! By the water! Wanted... wanted sake...",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eavesBeat(\"approach\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 777
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1853",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 344,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1853",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G304",
+                "op": "==",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          66,
+          4,
+          19,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G303",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1853",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G304",
+            "op": "==",
+            "rvar": 0
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            4.0,
+            3.0,
+            3.6
+          ]
+        }
+      },
+      "#159#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP305",
+        "name": "*custom-159",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          63,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G303",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#160#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP398",
+        "name": "*custom-160",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          69,
+          4,
+          22,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G303",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#161#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP461",
+        "name": "*custom-161",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eavesBeat(\"door\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1380
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The village headman, Torishigawa, an unremarkable old man, watches from his doorway - very attentively.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eavesBeat(\"staff\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1650
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Across the street, a young woman in Matsu colours sets down a pilgrim's staff: Matsu Kiku.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1856",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 347,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1855",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1856",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1856",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          57,
+          4,
+          25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G303",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1855",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#162#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP399",
+        "name": "*custom-162",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1855",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1856",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eavesBeat(\"ask\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 860
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Matsu Kiku",
+                "text": "That eta will be beaten again the moment you leave. I'm Matsu Kiku. I'm going your way.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Kakita Rensei",
+                "text": "You don't know our way.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Matsu Kiku",
+                "text": "Into that forest. Everyone who looks at that sword goes into that forest. Please let me come.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Matsu Kiku",
+                "text": "I'm on pilgrimage. I'm trying not to hit anyone. It would help to have someone to stand behind.",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G305",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G232",
+                      "op": "=",
+                      "rvar": 6
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"kiku\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1900
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Matsu Kiku will answer your call in battle: Support, a free action once a round. (A guest's calls run out, and they don't come again.)",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G305",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G232",
+                      "op": "=",
+                      "rvar": 5
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eavesBeat(\"seigen\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1900
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Matsu Kiku will guard Lady Sanae's palanquin with the others. (Swap guests at the inn.)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 335,
+                  "right": 335,
+                  "y": 380
+                },
+                "text0": "Kiku fights beside you. (Seigen guards the palanquin.)",
+                "text1": "Seigen fights beside you. (Kiku guards the palanquin.)"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G303",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: Mountains' Cloak Forest, by the north path. Tonight.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 17
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G302",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G303",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1856",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          59,
+          4,
+          17,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G302",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G303",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1855",
+            "op": "==",
+            "rvar": true
+          }
+        ]
       }
     },
     "exitmap": {
@@ -474387,6 +475327,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pupBeat(\"ride\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1880
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "An armoured beetle the size of a handcart, with a viper for company. And on the beetle's back, a very small nezumi is having the best day of his life.",
@@ -474394,24 +475343,173 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_battle1",
-                "mapid": "M132",
-                "gid": 5,
-                "losefunc": 0,
-                "bgmid": null,
-                "keeprset": false
+                "cmd": "cmd_compute",
+                "lvar": "G1851",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "people",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2526",
+                "op": "==",
+                "rvar": true
               },
               {
-                "cmd": "cmd_if",
-                "reqs": [
-                  {
-                    "lvar": "RESULT",
-                    "op": "==",
-                    "rvar": 1
-                  }
-                ],
+                "lvar": "G2527",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1851",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1852",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Get him off the beetle.",
+                "text1": "Keep your distance.",
                 "cmdblocks": [
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.pupBeat(\"jump\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1160
+                    },
+                    {
+                      "cmd": "cmd_battle1",
+                      "mapid": "M132",
+                      "gid": 5,
+                      "losefunc": 0,
+                      "bgmid": null,
+                      "keeprset": false
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1852",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.pupBeat(\"land\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "people",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2526",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2527",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1851",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1852",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Hold out your arm.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.pupBeat(\"arm\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1110
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.pupBeat(\"climb\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1570
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
@@ -474425,7 +475523,8 @@
                       "op": "=",
                       "rvar": true
                     }
-                  ]
+                  ],
+                  []
                 ]
               }
             ],
@@ -474433,15 +475532,31 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G2526",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2527",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1852",
+                "op": "==",
+                "rvar": true
+              }
+            ],
             "standani": null,
-            "trigger": 5
+            "trigger": 2
           }
         ],
         "pos": [
-          55,
+          59,
           3,
-          36,
+          37,
           2
         ],
         "reqs0": [
@@ -474464,9 +475579,9 @@
             0,
             1.0,
             0,
-            3.5,
-            3.5,
-            3.5
+            2.45,
+            3.0,
+            2.45
           ]
         },
         "rt_glint": true
@@ -638327,11 +639442,29 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pupBeat(\"six\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2590
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "A nezumi mother counts her pups by the light of one stolen lantern. She gets to six, stops, and counts again.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pupBeat(\"again\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1950
               },
               {
                 "cmd": "cmd_showmsg",
@@ -638352,10 +639485,9 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1244",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_script",
+                      "code": "if(!::Rokugan.peopleTracked()) ::rpgvar[\"G1244\"]=::rpgvar[\"G2511\"] ? 302 : 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -638438,6 +639570,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pupBeat(\"home\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1980
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pupBeat(\"ears\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1910
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pupBeat(\"family\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1330
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Whole! He is whole. Nezumi remember, Crab-with-knives. Tonight we put you in the story, the one about tomorrow.",
@@ -638496,6 +639655,27 @@
                 "text": "Three doors on the coast will always be open for Hiruma Natsuko. Up on the Wall, the gatekeeper has heard about it. Back to the Wall: the Hida road is open.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1244",
+                    "op": "==",
+                    "rvar": 302
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1244",
+                      "op": "=",
+                      "rvar": 0
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "people",
@@ -638528,6 +639708,137 @@
                 "text": "Small one asks every day: when does Crab-with-knives fight the next beetle?",
                 "name": "Tk'ria",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "W=::Rokugan.clock.hour()>=18.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Stay for Tk'ria's story.",
+                      "text1": "Say goodnight.",
+                      "cmdblocks": [
+                        [],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W=false;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the story at dusk.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.pupBeat(\"story\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2380
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Hold out your arm again.",
+                      "text1": "Say goodnight.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.pupBeat(\"play\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2130
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.pupBeat(\"bow\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1830
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.pupBeat(\"wave\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 800
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "people",
@@ -638546,9 +639857,9 @@
           }
         ],
         "pos": [
-          66,
+          67,
           3,
-          30,
+          37,
           2
         ],
         "reqs0": [
@@ -862028,6 +863339,88 @@
             "reqs": null,
             "standani": null,
             "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Stay by her side until she sleeps.",
+                "text1": "Come back later.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ushimoBeat(\"vigil\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1830
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local c=::Rokugan.clock; c.setTotal(c.total()+1./3.); c.check();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ushimoBeat(\"sleep\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1840
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1864",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 352,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G775",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1863",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1864",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
@@ -862331,18 +863724,18 @@
               "id": "stand"
             },
             "cmdblock": [],
-            "memo": "prop",
+            "memo": "",
             "moveaction": "stop",
-            "movespd": 0,
+            "movespd": 4,
             "pararun": false,
             "reqs": [
               {
-                "lvar": "G793",
+                "lvar": "G1354",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G1354",
+                "lvar": "G784",
                 "op": "==",
                 "rvar": false
               }
@@ -862352,19 +863745,19 @@
           }
         ],
         "pos": [
-          18,
+          19,
           2,
-          14,
-          1
+          15,
+          2
         ],
         "reqs0": [
           {
-            "lvar": "G793",
+            "lvar": "G1354",
             "op": "==",
             "rvar": false
           },
           {
-            "lvar": "G1354",
+            "lvar": "G784",
             "op": "==",
             "rvar": false
           }
@@ -862687,221 +864080,33 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G775",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A small house. A woman in a sickbed, thin, grey, breathing badly: Tsuhime. Seppun Ushimo kneels beside her, unarmed.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ushimo",
-                      "text": "Her \"doctor\" gave me the sake. A kind old man. Gaijin medicine for her pain.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ushimo",
-                      "text": "He said one sentence to me as he left. I've heard it ever since.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "think",
-                      "cmd": "cmd_showmsg",
-                      "emo": "angry",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "...Real gaijin medicine. Real comfort. Wrapped around one poisoned suggestion.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "(Akuro. The Chameleon tattoo. He wore a doctor's face.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G773",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Gendo turns the medicine jar in his hands, sniffs it, counts the doses. Real gaijin medicine, and nothing else in it. He shows Ushimo how much, and how often, and how to make her sleep.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ushimo",
-                            "text": "...She's asleep. She hasn't slept in a month.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G748",
-                            "op": "+=",
-                            "rvar": 10
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.historyHUD();",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "History +10%.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "The World That Should Not Be: a capital with no Kitsuki courts. A Crane-blue eye in a Lion's face. A wall that was never built, and the Shadowlands walking in through the gap.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "The ink pulls Gendo back, gasping, to the moment before. (History: 30%.)",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G748",
-                                  "op": "=",
-                                  "rvar": 30
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G787",
-                                  "op": "=",
-                                  "rvar": true
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.historyHUD();",
-                                  "desc": "SCRIPT"
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "G748",
-                                "op": "<=",
-                                "rvar": 0
-                              }
-                            ]
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ushimo",
-                            "text": "I was at the end of my rope. You cut a different sentence. Let me carry a sword beside you, Gendo-of-no-family.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P134",
-                            "slot": -1
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P134\"], n = ::rpgstat.members.find( @( v) v && v != p); if( n && p.LV < n.LV) p.setLV( n.LV);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G793",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Seppun Ushimo joins the party. (Seppun Draw: his iaijutsu, for someone else's sake.)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Gendo bows, and leaves the past where it lies. Behind him, Ushimo doesn't look up.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Help her.",
-                      "text1": "Leave the past alone."
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G775",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: the duplicate portal painting by the south entrance was painted by someone. There's a painter's studio next door. Then: rumours of a massacre at Shiro Izumida, down the south road (west).",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 99
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G775",
-                    "op": "==",
-                    "rvar": false
-                  }
-                ]
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"enter\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1440
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "A small house. A woman in a sickbed, thin, grey, breathing badly: Tsuhime. Seppun Ushimo kneels beside her, unarmed.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1860",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 348,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -862911,6 +864116,11 @@
             "reqs": [
               {
                 "lvar": "G775",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1860",
                 "op": "==",
                 "rvar": false
               }
@@ -863879,6 +865089,756 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#81#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-81",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"listen\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1090
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ushimo",
+                "text": "Her \"doctor\" gave me the sake. A kind old man. Gaijin medicine for her pain.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ushimo",
+                "text": "He said one sentence to me as he left. I've heard it ever since.",
+                "uiclose": 2
+              },
+              {
+                "act": "think",
+                "cmd": "cmd_showmsg",
+                "emo": "angry",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "...Real gaijin medicine. Real comfort. Wrapped around one poisoned suggestion.",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "(Akuro. The Chameleon tattoo. He wore a doctor's face.)",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ushimoBeat(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 710
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G773",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1861",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 349,
+                      "desc": "Story step"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ushimoBeat(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1660
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Gendo bows, and leaves the past where it lies. Behind him, Ushimo doesn't look up.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ushimoBeat(\"leave\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1770
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G775",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the duplicate portal painting by the south entrance was painted by someone. There's a painter's studio next door. Then: rumours of a massacre at Shiro Izumida, down the south road (west).",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 99
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M323",
+                        "pos": [
+                          27,
+                          null,
+                          10,
+                          0.0
+                        ]
+                      },
+                      "wipe": 1,
+                      "remap": true
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Help her.",
+                "text1": "Leave the past alone."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G775",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1860",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1861",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"measure\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1370
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"show\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1640
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"sip\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1840
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Gendo turns the medicine jar in his hands, sniffs it, counts the doses. Real gaijin medicine, and nothing else in it. He shows Ushimo how much, and how often, and how to make her sleep.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1863",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 351,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G775",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1862",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1863",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"quiet\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1180
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ushimo",
+                "text": "...She's asleep. She hasn't slept in a month.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G748",
+                "op": "+=",
+                "rvar": 10
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.historyHUD();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "History +10%.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The World That Should Not Be: a capital with no Kitsuki courts. A Crane-blue eye in a Lion's face. A wall that was never built, and the Shadowlands walking in through the gap.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The ink pulls Gendo back, gasping, to the moment before. (History: 30%.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G748",
+                      "op": "=",
+                      "rvar": 30
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G787",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyHUD();",
+                      "desc": "SCRIPT"
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G748",
+                    "op": "<=",
+                    "rvar": 0
+                  }
+                ]
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ushimo",
+                "text": "I was at the end of my rope. You cut a different sentence. Let me carry a sword beside you, Gendo-of-no-family.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "W=!!::rpgstat.members.find(@(p) p && p.dataid==\"P134\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G793",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W=::Rokugan.partyCount()<::Rokugan.partyCap();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ushimoBeat(\"rise\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1280
+                          },
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P134",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "local p = ::rpgstat.playermap[\"P134\"], n = ::rpgstat.members.find( @( v) v && v != p); if( n && p.LV < n.LV) p.setLV( n.LV);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G793",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Seppun Ushimo joins the party. (Seppun Draw: his iaijutsu, for someone else's sake.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(The party is full. Return to Ushimo when you have room.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G775",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: the duplicate portal painting by the south entrance was painted by someone. There's a painter's studio next door. Then: rumours of a massacre at Shiro Izumida, down the south road (west).",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 99
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G775",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1864",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Ask Ushimo to join you.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W=!!::rpgstat.members.find(@(p) p && p.dataid==\"P134\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G793",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W=::Rokugan.partyCount()<::Rokugan.partyCap();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ushimoBeat(\"rise\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1280
+                                },
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P134",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "local p = ::rpgstat.playermap[\"P134\"], n = ::rpgstat.members.find( @( v) v && v != p); if( n && p.LV < n.LV) p.setLV( n.LV);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G793",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Seppun Ushimo joins the party. (Seppun Draw: his iaijutsu, for someone else's sake.)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(The party is full. Return to Ushimo when you have room.)",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G775",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G773",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1354",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G784",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          19,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#80#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-80",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"sniff\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1420
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.ushimoBeat(\"count\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2380
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1862",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 350,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G775",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1861",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1862",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          12,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G775",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1861",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1862",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {

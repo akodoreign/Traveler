@@ -1,0 +1,70 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="";
+st.encinc=0.;
+// A cold shader cache can keep the initial fade up for several seconds.
+// Wait for real controls instead of guessing from launch time.
+if(st.mapid=="M202" && st.player3d.pos.x>32.5 && st.player3d.pos.x<33.5 &&
+        st.player3d.pos.z>=8.4 && st.player3d.pos.z<=8.8 &&
+        !v["G1855"] && (v["G1853"] || v["G304"])){
+    for(local j=0;j<190;j++){
+        local e=st.getEvent(4);
+        if(e && e["rp3d"] && st.searchdst==e.rp3d && e.eventTriggerable()) break;
+        sleep(54);
+    }
+}
+foreach(k in ["G335","G1853","G1854","G1855","G1856","G303","G305"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+r.eavesVisit <- int(r["eavesVisit"]||0)+1;
+if(r.eavesVisit==1 && ::arguments.indexOf("-rteavespoor")>=0) ::rpgstat.money=10;
+local people="";
+if(goal && st.mapid=="M202" && v["G303"]){
+    local point=r.mkPoint(st,goal,r.mkRoad(st.mapid));
+    if(point) printf("[NORTH] %.1f %.1f\n",point[0],point[1]);
+}
+if(st.mapid=="M202") foreach(n in [4,5,6,7,8,159,160,161,162]){
+    local e=st.getEvent(n);
+    if(e && e["rp3d"] && e.rp3d.visible)
+        printf("[EP] %d %.2f %.2f %.2f %S %S %S\n",n,e.rp3d.pos.x,e.rp3d.pos.y,e.rp3d.pos.z,
+            e["page"] ? e.page["trigger"] : "none", e.eventTriggerable(), st.searchdst==e.rp3d);
+    people=people .. (e && e["rp3d"] && e.rp3d.visible ? "1" : "0");
+}
+printf("[EAVES] %S %S %d %S %.1f %.1f %d %d %d %d %d %S %d %d %d %.2f %.1f %.1f /%S\n",st.mapid,flags,
+    int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,::rpgstat.money,
+    ::rpgstat.countItems("I140",false),int(v["G060"]||0),int(v["G304"]||0),int(v["G232"]||0),team,
+    int(v["G293"]||0),int(v["G294"]||0),r.clock.day(),r.clock.hour(),p.x,p.z,people);
+local save=::arguments.indexOf("-rteavessave");
+if(save>=0 && !r["eavesSave"] && v[::arguments[save+1]] && r.eavesVisit==int(::arguments[save+3])){
+    // Recreate the old guard selection handoff with I140 already granted.
+    if(::arguments[::arguments.indexOf("-rteavestrace")+1]=="stock"){
+        v["G1853"]=v["G1854"]=v["G1855"]=false;
+        v["G1227"]=16;
+    }
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.eavesSave <- true;
+    printf("[EAVES-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rteavestrace");
+if(trace>=0 && !r["eavesWatch"]){
+    r.eavesWatch <- true;
+    newthread().start(@(){
+        local shots={},prefix="tmp/rt_shot/bot_eaves_" .. ::arguments[trace+1] .. "_";
+        local times={street=563.,kick=314.,second=988.,crest=640.,hilt=1003.,bow=560.,scatter=346.,count=856.,other=1807.,
+            cloth=604.,unwrap=714.,["catch"]=830.,draw=891.,glint=480.,sanae=789.,door=945.,staff=913.,ask=800.,kiku=1200.,seigen=1640.};
+        for(local i=0;i<3400;i++){
+            sleep(33);
+            local st=::rpgstage;
+            if(!st || !st["rtEaves"]) continue;
+            local k=st.rtEaves.key;
+            if(k=="kick" && st.rtEaves.ms>854.) k="second";
+            if(k=="count" && st.rtEaves.ms>1450.) k="other";
+            if(!times[k] || shots[k] || st.rtEaves.ms<times[k]) continue;
+            shots[k] <- true;
+            printf("[BEAT] %S %.2f\n",k,st.rtEaves.ms);
+            r.rtshot(prefix .. k .. ".raw");
+        }
+    });
+}

@@ -14,6 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from people_quests_data import ROADS  # noqa: E402
+import pup_den  # noqa: E402
 from seamstresses import bare, event, patch  # noqa: E402
 
 PROJ = os.path.join(HERE, "..", "_tools", "rpgcobo-tool", "project")
@@ -126,10 +127,12 @@ def apply(mp, g=None):
                         x["lvar"] = opened if x["lvar"] == gate["flag"] else x["lvar"]
                     if e.get("memo") == "barricade":
                         e["page"].append(pg(bare([g.say(gate["guard"], gate["says"])]), [req(road["start"])]))
+    pup_den.apply(mp)
     print("people: %d roads, %d quests" % (len(ROADS), sum(len(r["quests"]) for r in ROADS)))
 
 
 def flags(data):
+    pup_den.flags(data)
     for r, road in enumerate(ROADS):
         data["G%d" % (FIRST_OPEN + r)] = {"defval": False, "name": "%s: the people are helped, the road is open" % road["pid"], "type": 1}
         for k, q in enumerate(road["quests"]):

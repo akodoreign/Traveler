@@ -168,6 +168,28 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if(pid=="P102" && ::rpgvar["G772"]){
+        local v=::rpgvar;
+        // G750 can unlock the house early. Keep the existing dinner lead
+        // until Gendo hears the directions or actually enters the room.
+        if(!v["G775"] && (v["G771"] || v["G1860"] || cur=="M327") && "M327" in road.dist){
+            if(!v["G1860"]) return ["M327",5.5,7.5];
+            if(v["G1861"] && !v["G1862"]) return ["M327",6.,9.];
+            if(v["G1863"] && !v["G1864"]) return ["M327",8.,8.5];
+            return ["M327",9.5,7.5];
+        }
+        if(v["G775"] && v["G1227"]==99 && !v["G777"]){
+            if(!v["G776"] && !v["G774"] && "M328" in road.dist) return ["M328",8.,8.];
+            if("M333" in road.dist) return ["M333",45.,13.];
+        }
+    }
+    if( pid=="P101" && ::rpgvar["G302"] && !::rpgvar["G303"] &&
+            (cur=="M202" || ::rpgvar["G335"]) && ("M202" in road.dist)){
+        local v=::rpgvar;
+        if(v["G1856"]) return ["M202",29.5,8.5];
+        if(v["G1855"]) return ["M202",28.5,12.5];
+        return v["G335"] ? ["M202",33.,9.5] : ["M202",16.,10.];
+    }
     if(pid=="P100"){
         local eggs=this.eggGoal(cur,road);
         if(eggs) return eggs;
@@ -424,6 +446,10 @@
 	local hop = road.first[goal[0]];
 	if( !(cur in this.MK_EXITS)) return null;
 	local p = st.player3d.pos, best = null, bd = 999999.0;			//	(no 1e9 literals in this dialect)
+    // The north transfer covers the whole edge. The open lane through
+    // the village and the trees is the dirt road by the torii.
+    if(cur=="M202" && hop=="M203" && ::rpgvar["G303"] && ::rpgvar["G1227"]==17)
+        return [50.5,Math.abs(p.x-50.5)>1.5 && p.z<16. ? 10. : 28.8];
 	//	(user: "on screens where there is no objectives the star should float at the edge ... where you are supposed
 	//	to go") the hop may be a story move with no door on this map: then the walkable exit whose map is nearest the goal
 	//	(a story move's exit - a futon whose late page has a scene - only while that page can run: 6th item)

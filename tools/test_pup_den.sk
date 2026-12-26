@@ -1,0 +1,66 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="",lev="";
+// Keep the scripted encounter. Suppress wandering bats on these long walks
+// in this probe only. encinc belongs to the live stage, not the saved game.
+st.encinc=0.;
+foreach(k in ["G2526","G1851","G1852","G2527","G2528","G2511"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m){
+    team=team .. "-" .. m.dataid;
+    lev=lev .. "-" .. m.LV;
+}
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),s=st.rtPup;
+local pups=0,beetles=0;
+if(s){
+    if(s.pup.visible) pups++;
+    foreach(b in s["litter"]||[]) if(b.visible) pups++;
+    if(s["beetle"] && s.beetle.visible) beetles++;
+    if(s["viper"] && s.viper.visible) beetles++;
+}
+printf("[PUP] %S %S %d %S %.1f %.1f %d %d %d %d %.2f %.2f %S %S %d %d %d %d\n",st.mapid,flags,
+    int(v["G1244"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,::rpgstat.money,
+    ::rpgstat.countItems("I001",false),pups,beetles,p.x,p.z,team,lev,int(v["G293"]||0),int(v["G294"]||0),
+    int(v["G1227"]||0),int(v["G608"]||0));
+printf("[CLOCK] %d %.3f\n",r.clock.day(),r.clock.hour());
+local save=::arguments.indexOf("-rtpupsave");
+r.pupVisit <- int(r["pupVisit"]||0)+1;
+if(save>=0 && !r["pupSave"] && v[::arguments[save+1]] && r.pupVisit==int(::arguments[save+3])){
+    local snap=st.getSnapshot();
+    if(::arguments.indexOf("-rtpupold")>=0){
+        local e=st.getEvent(91);
+        snap.estatmap[e.evid] <- {mode=1,spawnpos=(33.,1.5,15.,Math.PI),pageidx=3};
+    }
+    ::rpgstat.stagemap[st.mapid] <- snap;
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.pupSave <- true;
+    printf("[PUP-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtpuptrace");
+if(trace>=0 && !r["pupWatch"]){
+    r.pupWatch <- true;
+    newthread().start(@(){
+        local shots={},prefix="tmp/rt_shot/bot_pup_" .. ::arguments[trace+1] .. "_";
+        local times={story=1760.,play=1300.,bow=1430.,wave=510.,six=1160.,again=1180.,ride=1090.,jump=450.,land=870.,arm=884.,
+                     climb=793.,hood=1450.,home=1290.,ears=958.,family=814.};
+        for(local i=0;i<4800;i++){
+            sleep(38);
+            local st=::rpgstage;
+            // The test bot always attacks. Emulate the escape result in
+            // this one arena to exercise the unmodified non-win return.
+            if(st && st.mapid=="M813" && st.battle && !shots["flee"] && ::arguments.indexOf("-rtpupflee")>=0){
+                st.battle.forceend=0;
+                shots.flee <- true;
+                printf("[PUP-FLEE] requested 0\n");
+            }
+            if(!st || !st["rtPup"]) continue;
+            local k=st.rtPup.key;
+            if(k=="climb" && st.rtPup.ms>1450.) k="hood";
+            if(!times[k] || shots[k] || st.rtPup.ms<times[k]) continue;
+            shots[k] <- true;
+            local u=st.rtPup.pup.pos;
+            printf("[BEAT] %S %.2f %.2f %.2f\n",k,u.x,u.y,u.z);
+            r.rtshot(prefix .. k .. ".raw");
+        }
+    });
+}
