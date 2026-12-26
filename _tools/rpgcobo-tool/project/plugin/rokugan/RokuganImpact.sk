@@ -575,6 +575,152 @@ local duskGround = { castle=true, drowned=true, taint=true, winter=true };
 };
 
 
+// The item result and the two Scorpion story outcomes are independent.
+// Receive both, but let the story take visual precedence on the same contact.
+local traceRoot = "/resource/efx/rt/trace/";
+local traceSkills = { S004="purse", S125="sleeve", S580="hook", S122="deduce", S400="evidence" };
+::Damage.rtTheftMark <- false;
+::SkillCommand.rtReadMark <- null;
+local traceName = function( skill ){
+	if( !skill || skill["skilltype"] != "attack" || skill["dmgtype"] ) return null;
+	foreach( key, name in traceSkills ){
+		local ref = ::conf.skill[key];
+		if( ref && (ref == skill || (ref.name == skill.name && ref["useact"] == skill["useact"] &&
+			ref["atkact"] == skill["atkact"] && ref["hitact"] == skill["hitact"])) ) return name;
+	}
+	return null;
+};
+
+// Draw the object out of the pocket, then pull it into the receiver's
+// hand. One particle moves for the duration of the original item notice.
+local carryHome = function( stage, name, at, inverse, receiver ){
+	local battle = stage.battle, actor = battle.getChara3D( receiver );
+	if( !actor || !actor["nativeBody"] || !actor.visible || receiver.isDead() ) return false;
+	local hand = actor.nativeBody.findBone( "handN" ) ? "handN" : "chest";
+	local end = foreground( ::Rokugan.bodyPoint( actor, hand ), inverse, .59 );
+	local delta = Vector3D( end ).sub( at );
+	local reverse = Vector3D( delta ).transform0( stage.cam.viewmat ).x < 0;
+	local fx = mark( stage, name, at, inverse, reverse, 1.0, traceRoot );
+	if( !fx ) return false;
+	local start = skGetTime();
+	stage.subthread( function(){
+		try{
+			while( ::rpgstage == stage && stage.battle == battle && fx.alive && actor.visible ){
+				local t = (skGetTime()-start)/476.0;
+				if( t >= 1.0 ) break;
+				local u = t*t*(3.0-2.0*t);
+				fx.pos( Vector3D( at ).add( Vector3D( delta ).scale( u ) ).add( 0, 2.4*u*(1.0-u), 0 ) );
+				fx.matdirty = true;
+				sleep( 8 );
+			}
+			if( fx.alive ) fx.kill();
+		}catch( ex ){ printexception( ex ); }
+	});
+	return true;
+};
+
+::Rokugan.theftMark <- function( dmg, result, owner=null ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !dmg || dmg.rtTheftMark || dmg.miss || dmg.skip || dmg.heal ||
+			!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
+			dmg.dst.isDead() || dmg.dst.escaped || ("hitefx" in dmg.ovctx) ) return false;
+		local art = traceName( dmg.skill );
+		if( art != "purse" && art != "sleeve" && art != "hook" ) return false;
+		local story = result == "box" || result == "face" || result == "cling";
+		if( story ){
+			if( art != "sleeve" || !dmg.dst.data[result == "box" ? "rt_ritual" : "rt_stolenface"] ) return false;
+		}else if( result != "take" && result != "spent" && result != "denied" && result != "empty" ) return false;
+		local name = result == "take" ? art : result;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible || !elementPath( traceRoot, name ) ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local at = foreground( this.bodyPoint( target ), inverse, 1.34 );
+		if( result == "take" || result == "face" || result == "box" )
+			dmg.rtTheftMark = carryHome( stage, name, at, inverse, owner || dmg.src );
+		else
+			dmg.rtTheftMark = !!mark( stage, name, at, inverse, false, 1.0, traceRoot );
+		return dmg.rtTheftMark;
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// Deduce reads one subject after the notebook closes. Evidence reads each
+// living foe when the game reveals its weaknesses, including a queued move.
+::Rokugan.readMark <- function( cmd, enemy, group ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !cmd || !(cmd.src instanceof ::RPGPlayer) || !(enemy instanceof ::RPGEnemy) ||
+			enemy.isDead() || enemy.escaped ) return false;
+		local name = traceName( cmd.skill );
+		if( name != (group ? "evidence" : "deduce") ) return false;
+		local target = battle.getChara3D( enemy );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local nx = enemy["skill"];
+		target.nativeInquiry = { group=group, next=nx ? "NEXT: " .. nx.name : null, time=skGetTime() };
+		if( group && nx ) name = "forecast";
+		if( !elementPath( traceRoot, name ) ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local chest = this.bodyPoint( target ), at = Vector3D( chest );
+		local scale = statusSpacing( stage, target, at, chest, inverse, false );
+		foreground( at, inverse, 1.35 );
+		if( !mark( stage, name, at, inverse, false, group ? scale : Math.max( .82, scale ), traceRoot ) ) return false;
+		if( !cmd.rtReadMark ) cmd.rtReadMark = {};
+		cmd.rtReadMark[enemy] <- true;
+		return true;
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// A native label bounces for longer than its 300 ms queue slot. Keep the
+// rank-three forecast off the Deduce line, and separate neighboring reads
+// in screen order. Do not reposition another skill's NEXT message.
+local storyLines = {
+	["IRON BOX STOLEN"]=1, ["FACE TAKEN BACK"]=1, ["(it holds on to the face)"]=1,
+	["Crystal hurts it. Everything else just annoys it."]=2,
+	["That isn't yours. I'll give it back to its owner."]=2,
+	["Mine. I always give mine back."]=2
+};
+::Rokugan.traceLayout <- function( actor, text ){
+	local read = actor.nativeInquiry, row = storyLines[text];
+	if( !row && (!read || (text != "DEDUCED" && text != read.next) || skGetTime()-read.time > 1400) ) return null;
+	local b = ::rpgstage["battle"];
+	if( !b || !actor.scn ) return null;
+	local area = actor.scn.ref.bnd, pad = 19+8*length( text );
+	local lo = pad, hi = area.w-pad, y;
+	if( row ) y = area.h * (row == 1 ? .294 : .225);
+	else if( !read.group ) y = area.h * (text == "DEDUCED" ? .303 : .23);
+	else{
+		local here = actor.projectBounds(), center = here.x + (here.w >> 1);
+		local count = 0, rank = 0, left = center, right = center, before = true, widest = pad;
+		foreach( enemy in b.enemies ){
+			if( !enemy || enemy.isDead() || enemy.escaped ) continue;
+			local body = b.getChara3D( enemy );
+			if( !body || !body.visible ) continue;
+			local bounds = body.projectBounds(), x = bounds.x + (bounds.w >> 1);
+			local nx = enemy["skill"];
+			widest = Math.max( widest, 19+8*(nx ? 6+length( nx.name ) : 7) );
+			if( body == actor ) before = false;
+			if( x < center || (before && x == center) ) rank++;
+			left = Math.min( left, x );
+			right = Math.max( right, x );
+			count++;
+		}
+		local split = (count+1) >> 1;
+		if( !split ) return null;
+		local column = Math.max( .5*(left+right), 2*widest+15 );
+		if( rank >= split ) lo = column+pad;
+		else if( count > 1 ) hi = column-pad;
+		y = area.h*(split > 2 ? .303 : .282) + (rank%split-(split-1)*.5)*48;
+	}
+	return function( v ){
+		local r = actor.projectBounds();
+		v.pos( Math.clamp( r.x + (r.w >> 1), lo, hi ), y, 0 );
+	};
+};
+
 // The four commands against the true form resolve before the ordinary
 // use animation. The original speech, later contacts and turn rules stand.
 local oathRoot = "/resource/efx/rt/oath/";

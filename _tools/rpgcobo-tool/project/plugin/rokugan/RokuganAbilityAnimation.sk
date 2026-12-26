@@ -300,6 +300,10 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local remedy = !isAttack && !row["travel"] ?
 		(::Rokugan.recoveryRoute( skill ) || ::Rokugan.ringRoute( skill )) : null;
 	local spell = kata || form || element || remedy || ::Rokugan.kamiRoute( id );
+	// The receipt or the read already gave the result. Keep the same hand
+	// motion and release beat without announcing a second prize or clue.
+	local reads = this["rtReadMark"];
+	local resolved = (dmg && dmg["rtTheftMark"]) || (reads && (!isAttack || (dmg && reads[dmg.dst])));
 	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
 	local boostRank = skill["rt_vcrit"];
@@ -330,7 +334,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			local release = skGetTime() + beat;
 			if( layer && onStage( stage, battle ) ){
 				if( spell ) charge = makeMark( stage, spell.charge, gesturePoint( rp3d ), strength );
-				else makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
+				else if( !resolved ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
 			}
 			while( skGetTime() < release && onStage( stage, battle ) ){
 				if( charge && charge.alive ){
@@ -344,7 +348,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 				if( isAttack && target ){
 					if( row["travel"] )
 						launch( stage, battle, rp3d, target, dmg, asset, row, strength, spell );
-					else if( !form ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+					else if( !form && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
 					if( (row["travel"] || form) && spell && layer && !dmg.miss && onStage( stage, battle ) ){
 						// A quick blade or shot arrives before the gesture finishes.
 						// Keep a small moving spark there until hit_normal resolves.
@@ -359,7 +363,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 					// A no-strike kiho grants the caster a stance. Its selected
 					// target can still be an enemy left over from the school menu.
 					::Rokugan.kataStance( stage, rp3d, kata );
-				}else if( !isAttack && !(remedy && remedy.prepare) ){
+				}else if( !isAttack && !resolved && !(remedy && remedy.prepare) ){
 					local placed = false;
 					foreach( member in (selected || []) ){
 						local recipient = battle.getChara3D( member );

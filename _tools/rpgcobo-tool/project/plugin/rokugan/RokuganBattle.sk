@@ -272,6 +272,7 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 				if( !d || d.isDead()) continue;
 				state( d).known = state( d).known | weakbits( d);
 				local nx = d["skill"];
+				if( this["readMark"] ) this.readMark( cmd, d, true );
 				pop( d, nx ? "NEXT: " .. nx.name : "DEDUCED", 0xffe080ff);
 				log( "evidence: %S next %S" % (d.name, nx ? nx.name : "-"));
 			}
@@ -301,6 +302,7 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 			foreach( d in (cmd.dsts || [])){
 				if( d instanceof ::RPGEnemy){
 					state( d).known = state( d).known | weakbits( d);
+					if( this["readMark"] && !(cmd["rtReadMark"] && cmd.rtReadMark[d]) ) this.readMark( cmd, d, false );
 					pop( d, "DEDUCED", 0xffe080ff);
 				}
 			}
