@@ -23266,16 +23266,14 @@ SIDE_QUESTS = [
     # (key, road, title, giver map, x, z, sprite, giver name, opens (flags), hunt map, battle gids, offer, hunt text,
     #  reminder, thanks, reward zeni, job unlocked (or None))
     ("sq_salt", "P100", "Salt and Goblins", "M103", 48, 26, "h_yojimbo", "Hida yojimbo", [],
-     "M102", [1], "Goblins keep hitting the salt carts on the Coast Road. Nobody's paid me to stop them. You look "
-     "like nobody's paid you either.",
+     "M102", [1], "Goblins hit another salt cart on the Coast Road. See this bruise? Feel like giving them one to match?",
      "Goblins burst out of the rocks by the road, waving salt sacks like trophies.",
-     "The Coast Road, west of town. The goblins come to you.", "That's the salt road quiet. Here. Hida pay.", 300, None),
+     "The Coast Road, west of town. The goblins come to you.", "The salt carts got through. Here's your pay.", 300, None),
     ("sq_nest", "P100", "The Tide-Crab Nest", "M103", 48, 26, "h_yojimbo", "Hida yojimbo", ["sq_salt"],
-     "M102", [2, 2], "The crabs nest under the same road. Two broods. A yojimbo learns to stand in front of the "
-     "cart, not behind it. Clear them and I'll teach you how.",
+     "M102", [2, 2], "Now I've got two broods of tide crabs under that same road. Clear them out and I'll teach you how to guard a caravan.",
      "The sand heaves. Tide crabs, a whole brood - and a second one behind it.",
      "The Coast Road again: the tide-crab nest.",
-     "You stood in front of the cart. That's the whole job. The rest is breathing.", 500, "J020"),
+     "First lesson. Put yourself between the cart and trouble. You'd be surprised how many get that wrong.", 500, "J020"),
     ("sq_letters", "P101", "Lost Letters", "M210", 30, 16, "courtier", "Daidoji courtier", ["G346"],
      "M216", [1], "A border patrol took my courier's satchel on the coast road. The letters are poems. Very "
      "compromising poems. Discreetly, Kakita-sama.",
@@ -23440,6 +23438,10 @@ def _the(g):
     return "the " + g
 
 
+# Keep brief Journal reminders separate from a speaker giving directions.
+SQ_SPOKEN_REMINDERS = {"sq_nest": "Head west along the Coast Road. Watch the sand for movement."}
+
+
 def side_quest_events(m, ev, mid):
     # one giver per spot, with every quest of the chain on it in order (a later page wins when its reqs are met)
     givers = {}
@@ -23467,7 +23469,7 @@ def side_quest_events(m, ev, mid):
                                      narrate("Side quest taken: %s. (%s) The Journal "
                                                                    "tracks it." % (title, remind))]),
                           ("\"Not now.\"", []))]),
-                ([flag(taken), flag(hunted, False)], [say(gname, remind)]),
+                ([flag(taken), flag(hunted, False)], [say(gname, SQ_SPOKEN_REMINDERS.get(key, remind))]),
                 ([flag(hunted), flag(done, False)],
                  [say(gname, thanks), setf(done)] + reward + [narrate("Side quest done: %s." % title)]),
                 ([flag(done)], [say(gname, "The road's quieter for it.")])]
