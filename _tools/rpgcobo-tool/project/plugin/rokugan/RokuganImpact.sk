@@ -154,6 +154,71 @@ local spellImpact = function( stage, target, dmg, id, original ){
 	return id;
 };
 
+// Distinct forms which used to share the sword and punch callbacks. The
+// gesture and the resolving hit consult the same route. A shallow copy keeps
+// all three callback identities. Kata, overrides and scripted throws do not.
+local formRoot = "/resource/efx/rt/technique/";
+local forms = {
+	S011={ impact="cleave", charge="steel" },
+	S020={ impact="rake" },
+	S106={ impact="toss", charge="clay", travel=true },
+	S121={ impact="draw", charge="gold" },
+	S126={ impact="coins", charge="gold", travel=true },
+	S132={ impact="sand", charge="clay", travel=true },
+	S139={ impact="granite", charge="clay" },
+	S140={ impact="venom", charge="bile" },
+	S142={ impact="stars", charge="steel", travel=true },
+	S148={ impact="smash", charge="flame" },
+	S172={ impact="granite", charge="clay" },
+	S177={ impact="net", charge="tide", travel=true },
+	S182={ impact="fang" },
+	S402={ impact="bite" },
+	S481={ impact="daisho", charge="tide" },
+	S482={ impact="chain", charge="steel" },
+	S489={ impact="needle", charge="gold" },
+	S506={ impact="storm", charge="arc" },
+	S507={ impact="kama", charge="steel" },
+	S584={ impact="roots", charge="bile", travel=true },
+	S589={ impact="rake" },
+	S597={ impact="shadow" },
+	S607={ impact="lion", charge="flame" },
+	S623={ impact="shadow" },
+	S631={ impact="thorn" },
+	S690={ impact="rake" },
+	S983={ impact="pole" }
+};
+local formPath = function( name ){
+	local path = formRoot .. name;
+	return ::getResource( path .. ".webp" ) && ::getResource( path .. ".ptd" ) ? path .. ".ptd" : null;
+};
+::Rokugan.techniqueRoute <- function( dmg, id ){
+	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || (id != "FX023" && id != "FX027") ||
+		("hitefx" in dmg.ovctx) ) return null;
+	local skill = dmg.skill;
+	if( skill["skilltype"] != "attack" || skill["rt_kata"] || skill["rt_spear_throw"] ||
+		skill["rt_pitch_resin"] || !skill["hitact"] || skill.hitact["id"] != "hit_normal" ||
+		skill.hitact["hitefx"] != id ) return null;
+	foreach( key, row in forms ){
+		local ref = ::conf.skill[key];
+		if( !ref || (skill != ref && (skill.name != ref.name || skill.hitact != ref["hitact"] ||
+			skill["useact"] != ref["useact"] || skill["atkact"] != ref["atkact"])) ) continue;
+		local charge = row["charge"] ? formPath( row.charge ) : null;
+		local bolt = row["travel"] ? formPath( row.impact .. "_flight" ) : null;
+		if( !formPath( row.impact ) || (row["charge"] && !charge) ||
+			(row["travel"] && !bolt) ) return null;
+		return { impact=row.impact, charge=charge, bolt=bolt };
+	}
+	return null;
+};
+
+// During a held gesture place the small contracting spark against the near
+// surface of the opponent. On small creatures the centre is behind the hat.
+::Rokugan.techniquePoint <- function( stage, actor, target ){
+	local inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	return foreground( this.strikePoint( actor, target ), inverse );
+};
+
 // One travelling catchlight. Follow the blade end in its moving bone's
 // coordinates, then let it decay while the much faster edge carries through.
 ::Rokugan.traceEdge <- function( run, row, rest ){
@@ -246,7 +311,14 @@ local spellImpact = function( stage, target, dmg, id, original ){
 		local bits = dmg.skill["elembits"] | 0;
 		local kind = this.impactKind( id, bits, dmg.result );
 		if( !kind ) return id;
+		local form = kind == "guard" || kind == "miss" ? null : this.techniqueRoute( dmg, id );
 		local at = this.strikePoint( actor, target );
+		if( form ){
+			kind = form.impact;
+			if( kind == "toss" || kind == "roots" ) at = Vector3D( target.pos ).add( 0,.38,0 );
+			if( kind == "sand" ) at = target.nativeBody.findBone( "head" ) ?
+				this.bodyPoint( target, "head" ) : this.bodyPoint( target ).add( 0,.36,0 );
+		}
 		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
 		local reverse = incoming.x > .0;
 		local critical = dmg.result == DMG_CRITICAL;
@@ -254,7 +326,8 @@ local spellImpact = function( stage, target, dmg, id, original ){
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		foreground( at, inverse );
-		if( !mark( stage, kind, at, inverse, reverse, critical ? 1.13 : 1.0 ) ) return id;
+		if( !mark( stage, kind, at, inverse, reverse, critical ? 1.13 : 1.0,
+			form ? formRoot : root ) ) return id;
 		if( critical ) mark( stage, "critical", at, inverse, reverse, 1.0 );
 		if( (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
 		return { waittime=original["waittime"] };

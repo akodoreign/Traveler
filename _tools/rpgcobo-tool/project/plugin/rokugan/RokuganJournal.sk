@@ -81,8 +81,29 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 		"Confront Rokuro on the eastern bank." : "Move east along the shield line to meet the next wave."];
 	return null;
 };
+::Rokugan.wardPatient <- function(cur, pid){
+	local v = ::rpgvar;
+	if(pid != "P104" || !(cur == "M289" || cur == "M290" || cur == "M291" ||
+		(cur == "M288" && v["G651"] && !v["G660"]))) return 0;
+	if(v["G1990"] && !v["G653"]) return 1;
+	if(v["G1991"] && !v["G654"]) return 2;
+	if(v["G1992"] && !v["G657"]) return 3;
+	if(v["G1993"] && !v["G659"]) return 4;
+	return 0;
+};
+::Rokugan.wardObjective <- function(){
+	if(!::rpgstage || !(::rpgvar["G1990"] || ::rpgvar["G1991"] || ::rpgvar["G1992"] || ::rpgvar["G1993"])) return null;
+	local cur = ::rpgstage.mapid, patient = this.wardPatient(cur, this.journalLead());
+	if(!patient) return null;
+	local names = ["", "Hana", "the charcoal-burner", "the Lion deserter", "the ronin"];
+	if(cur != "M290") return ["Fever road", patient == 1 ? "Carry Hana to the temple hospital." :
+		"Take " .. names[patient] .. " to the temple hospital."];
+	return ["Temple hospital", ["", "Lay Hana on the first mat near the entrance.",
+		"Help the charcoal-burner onto the marked mat.", "Find a quiet mat for the Lion.",
+		"Ask the ronin to stand watch at the door."][patient]];
+};
 ::Rokugan.journalMainText <- function(){
-	local focus = this.forcedObjective();
+	local focus = this.forcedObjective() || this.wardObjective();
 	if( focus) return focus[1];
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
 	return (oi >= 0 && oi < length( objs)) ? objs[oi] : "No objective yet. Talk to the people around you.";
