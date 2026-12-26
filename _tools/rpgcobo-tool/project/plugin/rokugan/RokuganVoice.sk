@@ -142,24 +142,30 @@ if( idx) foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEve
 	cls.showMessage <- voiceShowMessage;
 }
 printf( "[RT] voices: %d lines\n", idx ? length( idx.lines) : 0);
-// X012 normally shows anonymous villager text. Only redirect individual
-// followers whose own lines have been identified and recorded.
+// A follower's G293 ID stays with them across maps. Multiple people can
+// share a model or title, and X012 also carries silent stage directions.
+// For a line with an acting cue, match the full message and speak only text.
+local followerLines = {
+	[1] = { model = "EP387", name = "Ashigaru Archer", emo = "neutral",
+		text = "Still got a few arrows left. You see anything up ahead?" },
+	[2] = { model = "EP388", name = "Kuni Shugenja", emo = "neutral",
+		cue = "(listening to the ground) ...The stones are counting.", text = "The stones are counting." },
+	[8] = { model = "EP393", name = "Hiruma Scout", emo = "worried",
+		text = "Smoke on the wind. Something big's moving to the east." },
+	[12] = { model = "EP473", name = "Ronin Yojimbo", emo = "worried",
+		cue = "(watching the trees) ...Something's in there.", text = "Something's in there." }
+};
 ::RPGStageEventRunner._rt_hire_ui <- ::RPGStageEventRunner.showUI;
 ::RPGStageEventRunner.showUI <- function( cmd){
-	// showMessage hands the named line back to showUI. Only the original
-	// anonymous X012 call should be redirected.
+	// showMessage re-enters showUI with a name. Only intercept the anonymous call.
 	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
-		data["moveaction"] == "rt_follow" && data["mdlid"] == "EP388" && ::rpgvar["G293"] == 2 &&
-		data["msg"] == "(listening to the ground) ...The stones are counting."){
-		return this.showMessage( { key = "message_talk", name = "Kuni Shugenja",
-			text = "The stones are counting.", emo = "neutral", uiclose = 2 });
-	}
-	// EP393 also belongs to the Centipede Scout. Only hire number 8 says this.
-	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
-		data["moveaction"] == "rt_follow" && data["mdlid"] == "EP393" && ::rpgvar["G293"] == 8 &&
-		data["msg"] == "Smoke on the wind. Something big's moving to the east."){
-		return this.showMessage( { key = "message_talk", name = "Hiruma Scout",
-			text = data["msg"], emo = "worried", uiclose = 2 });
+		data["moveaction"] == "rt_follow" && data["reqs0"] ){
+		local n = ::rpgvar["G293"] || 0, line = followerLines[n];
+		if( line && data["mdlid"] == line.model && data["msg"] == (line["cue"] || line.text) &&
+			data.reqs0.find( @( q) q.lvar == "G293" && q.op == "==" && q.rvar == n ) ){
+			return this.showMessage( { key = "message_talk", name = line.name,
+				text = line.text, emo = line.emo, uiclose = 2 });
+		}
 	}
 	return this._rt_hire_ui( cmd);
 };

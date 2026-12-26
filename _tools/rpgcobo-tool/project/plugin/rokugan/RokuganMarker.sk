@@ -105,6 +105,24 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if( pid == "P104" && (cur == "M289" || cur == "M290" || cur == "M291")){
+        local v = ::rpgvar;
+        if(v["G1990"] && !v["G653"]) return ["M290", 5.0, 8.0];
+        if(v["G1991"] && !v["G654"]) return ["M290", 9.0, 8.0];
+        if(v["G1992"] && !v["G657"]) return ["M290", 12.0, 8.0];
+        if(v["G1993"] && !v["G659"]) return ["M290", 3.5, 8.5];
+        if(v["G651"] && !v["G660"] && (v["G1227"]==78 || v["G1227"]==81)){
+            if(v["G650"]>=5) return ["M289", 14.5, 10.0];
+            if(cur=="M290" && !v["G681"]) return ["M290", 7.5, 8.5];
+            local villages=[["G652",21.],["G653",27.],["G654",59.],["G655",65.],["G658",71.]];
+            local ferry=[["G682",26.],["G657",45.],["G659",51.]];
+            foreach(area in (cur=="M291" ? ["M291","M289"] : ["M289","M291"])){
+                foreach(stop in (area=="M291" ? ferry : villages)){
+                    if(!v[stop[0]]) return [area, stop[1], 11.5];
+                }
+            }
+        }
+    }
     if( ::rpgvar["G837"] && !::rpgvar["G839"] && (cur == "M497" || "M588" in road.dist)){
         local v = ::rpgvar;
         if( cur != "M497"){

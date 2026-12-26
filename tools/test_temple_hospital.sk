@@ -1,0 +1,25 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),s=st.rtWard;
+// A test warp sets botleg and would otherwise prevent walking through the next portal.
+r.botleg=null;
+local snap=::arguments.indexOf("-rtwardstate");
+if(snap>=0 && !r["wardSaved"] && st.mapid=="M289" && v["G1990"] && !v["G653"]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[snap+1]).save(ObjectOutput.encode(::rpgstat));
+    r.wardSaved <- true;
+    printf("[WARD] saved escort\n");
+}
+local tags="";
+foreach(n in [5,6,7,121,200,201,202,203,210,211,212,213,222,232]){
+    local e=st.getEvent(n), a=e ? e["rp3d"]:null;
+    if(a && a.visible) tags=tags .. " " .. n;
+}
+printf("[FVR] %S %d %d %d%d%d%d %d%d%d%d %S %.1f %.1f %d%d%S\n",st.mapid,int(v["G650"] || 0),int(v["G1227"]||0),
+      v["G1990"]?1:0,v["G1991"]?1:0,v["G1992"]?1:0,v["G1993"]?1:0,
+      v["G653"]?1:0,v["G654"]?1:0,v["G657"]?1:0,v["G659"]?1:0,g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,
+       s && s.child && s.child.visible?1:0,s && s.hat && s.hat.visible?1:0,tags);
+local p=::rpgstat.playermap["P104"];
+printf("[WARD] mp %d rest %d scroll %d journal %d alternate %d\n",int(p.MP),v["G674"]?1:0,v["G681"]?1:0,
+       int(v["G1244"]||0),v["G1348"]?1:0);
+flushStdOut();

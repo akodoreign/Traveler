@@ -61,8 +61,8 @@ HIRUMA RYOICHI: Your father's map got wet.
 NATSUKO: (too quickly) It's oiled. It's fine.
 NATSUKO: It's been through worse than rain.
 HIRUMA RYOICHI: You still look at it every night.
-HIRUMA RYOICHI: Thirty years of Hiruma died looking for that road home, Natsuko.
-NATSUKO: Then the thirty-first should at least look at the map first.
+HIRUMA RYOICHI: Your father spent thirty years on that map, Natsuko. Fifteen generations before him died looking.
+NATSUKO: He gave it thirty years. I can give it a few minutes every night.
 (Beat. The rain eases.)
 NATSUKO: (quietly) Go to sleep, Ryoichi. I've got the watch.
 HIRUMA RYOICHI: You always have the watch.

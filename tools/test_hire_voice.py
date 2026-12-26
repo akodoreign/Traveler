@@ -13,6 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "_tools/rpgcobo-tool/project"
 SCOUT = "Hiruma Scout"
 WARNING = "Smoke on the wind. Something big's moving to the east."
+FOLLOWERS = {
+    1: ("Ashigaru Archer", "Still got a few arrows left. You see anything up ahead?"),
+    2: ("Kuni Shugenja", "The stones are counting."),
+    8: (SCOUT, WARNING),
+    12: ("Ronin Yojimbo", "Something's in there."),
+}
 TITLE = "Iuchi Water-Shugenja"
 PAY = "Coin first, Ide-sama."
 
@@ -29,6 +35,32 @@ def lines(v):
 
 
 class Voices(unittest.TestCase):
+    def test_wall_hires_keep_their_identity_across_replies_and_following(self):
+        maps = json.loads((PROJECT / "data/map.json").read_bytes())
+        cast = json.loads((ROOT / "tools/_speaker_voices.json").read_bytes())
+        index = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
+        recordings = set()
+        for n, mid, event, role, count in [(1, "M101", "#40#", "ashigaru_archer", 5),
+                                            (12, "M202", "#24#", "yojimbo", 6)]:
+            name, spoken = FOLLOWERS[n]
+            self.assertEqual(cast[name], role)
+            self.assertEqual(list(cast.values()).count(role), 1)
+            dialogue = {(speaker, t) for speaker, t in lines(maps[mid]["event"][event]) if speaker}
+            replies = {text for speaker, text in dialogue if speaker == name}
+            self.assertEqual(len(replies), count)
+            traveler = "Hiruma Natsuko" if n == 1 else "Kakita Rensei"
+            self.assertEqual({speaker for speaker, _ in dialogue}, {name, traveler})
+            # A response from the Traveler still gets the Traveler's own recording.
+            for speaker, text in dialogue | {(name, spoken)}:
+                entry = tuple(index[key(speaker, text)])
+                self.assertNotIn(entry, recordings)
+                recordings.add(entry)
+            rule = {"lvar": "G293", "op": "==", "rvar": n}
+            actors = [ev for ev in maps["M101"]["event"].values()
+                      if ev.get("moveaction") == "rt_follow" and rule in (ev.get("reqs0") or [])]
+            self.assertEqual(len(actors), 1)
+            self.assertIn(spoken, actors[0]["msg"])
+
     def test_person_key(self):
         for h in HIRELINGS:
             name, n = h["name"], h["n"]
@@ -75,7 +107,7 @@ class Voices(unittest.TestCase):
 
 def engine(n):
     import playbot
-    label = "scout_voice_" + str(n)
+    label = "follower_voice_" + str(n)
     probe = str(Path(__file__).resolve().with_suffix(".sk"))
     with patch.object(playbot, "start_pos", return_value="[30.0,3.0,9.5,0.0]"):
         _, late = playbot.launch(label, "M101", 60, 19, ["wait 2100", "evalf " + probe, "wait 1600",
@@ -83,19 +115,19 @@ def engine(n):
             lv="6", hidden=True, quiet=True, fast=False, extra=["hear"], secs=88)
     log = (ROOT / "_art/preview/bot" / label / "log.txt").read_text(errors="replace")
     assert not late and "BOT finished" in log and "Exception in thread" not in log and "[RT] voice:" not in log
-    assert f"[HVOICE] scout {n} present 1" in log and log.count("[HVOICE] closed") == 1
+    assert f"[HVOICE] hire {n} present 1" in log and log.count("[HVOICE] closed") == 1
     for number in (55, 61):
         assert log.count(f"[HVOICE] {number} {key(TITLE, PAY, number)} Ide Tamotsu") == 2
-    hits = re.findall(r"\[RT\] voice (-?\d+) Hiruma Scout", log)
-    assert hits == ([key(SCOUT, WARNING)] if n == 8 else []), hits
+    hits = re.findall(r"\[RT\] voice (-?\d+) ", log)
+    assert hits == ([key(*FOLLOWERS[n])] if n in FOLLOWERS else []), (n, hits)
     if hits:
         assert "HEAR END " + hits[0] in log and "HEAR CUT " + hits[0] not in log
-    print("Verified separate identities and scout", n, "spoken warnings", len(hits))
+    print("Verified hireling", n, "spoken warnings", len(hits), flush=True)
 
 
 if __name__ == "__main__":
     if "--engine" in sys.argv:
-        for n in (8, 44):
+        for n in (*FOLLOWERS, 44):
             engine(n)
     else:
         unittest.main()

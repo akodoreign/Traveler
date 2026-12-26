@@ -24,7 +24,7 @@ local motion = function(){
 };
 local carry = function(actor, show, slot, model = "h_tray_fish"){
     if(slot && (!show || slot.actor != actor)){
-        slot.tray.setVisible(false);
+        if(slot.tray) slot.tray.setVisible(false);
         slot.actor.animemap = slot.normal;
         local previous = slot.actor.animlayers.layers[0];
         if(previous) previous.id = "_put_plate";
@@ -33,14 +33,15 @@ local carry = function(actor, show, slot, model = "h_tray_fish"){
     }
     if(!show || !actor || !actor["nativeBody"]) return null;
     if(!slot){
-        local tray = actor.addNativePart("/resource/town/" .. model, null, 0);
-        foreach(m in tray.getMaterials()) m.mtype = 0;
+        local tray = model ? actor.addNativePart("/resource/town/" .. model, null, 0) : null;
+        if(tray) foreach(m in tray.getMaterials()) m.mtype = 0;
         slot = {actor=actor, tray=tray, normal=actor.animemap, mot=motion()};
         // Replace just this figure's walking and resting actions. The player's
         // normal movement code still chooses the action and controls speed.
         actor.animemap = clone actor.animemap;
         foreach(id in ["stand","stand_f","stand_b","walk","run"]){
-            local c = ::Rokugan.TOWN_CLIPS[id == "walk" || id == "run" ? "t_carry" : "t_carry_stand"];
+            local action = model ? "t_carry" : "t_load";
+            local c = ::Rokugan.TOWN_CLIPS[id == "walk" || id == "run" ? action : action .. "_stand"];
             actor.animemap[id] <- {st=c[0], en=c[1], loop=true, spd=30.0, replay=false};
         }
         local active = actor.animlayers.layers[0];
@@ -50,7 +51,7 @@ local carry = function(actor, show, slot, model = "h_tray_fish"){
     local layer = actor.animlayers.layers[0];
     local posed = layer && ["stand","stand_f","stand_b","walk","run"].contains(layer.id);
     if(posed) layer.partsmap = slot.mot.partsmap;
-    slot.tray.setVisible(posed && actor.visible);
+    if(slot.tray) slot.tray.setVisible(posed && actor.visible);
     return slot;
 };
 
@@ -288,6 +289,101 @@ local matchmaker = function(st, dt){
     s.hat.matdirty = true;
 };
 
+// Only the quest flags persist. Rebuild the carried child, borrowed kasa and
+// resting poses when the party returns from a fight or reloads on the road.
+::RPGStage.rtWard <- null;
+local wardActor = function(st,id){
+    local ev=st.getEvent(id), a=ev ? ev["rp3d"] : null;
+    return a && a.visible && a["nativeBody"] ? a : null;
+};
+local wardPose = function(actor, key){
+    local c = ::Rokugan.TOWN_CLIPS[key];
+    actor.animemap = clone actor.animemap;
+    actor.animemap[key] <- {st=c[0], en=c[1], spd=30., loop=true, replay=false};
+    local layer=actor.anime2({id=key});
+    if(layer) layer.partsmap=motion().partsmap;
+};
+local feverWard = function(st,dt){
+    local v=::rpgvar, ward=st.mapid=="M290", kit=st.rtEnvironmentKit;
+    if(!st.rtWard) st.rtWard={ child=null, load=null, hat=null, mat=null, rested={}, scaled=null,
+                               layDown=null, staff=null };
+    local s=st.rtWard, carryHana=v["G1990"] && !v["G653"];
+    if(st.mapid=="M289"){
+        local hana=wardActor(st,6);
+        if(hana && s.scaled!=hana){ hana.setFieldNpcScale(.67); s.scaled=hana; }
+    }
+    local parent=st.player3d, party=::Rokugan.pfol;
+    if(carryHana && party.stage==st){
+        local mem=::rpgstat.members.filter(@(m) m);
+        foreach(i,m in mem) if(i && m.dataid=="P104" && i<=length(party.objs)) parent=party.objs[i-1];
+    }
+    s.load=carry(parent,carryHana,s.load,null);
+    if(s.staff && (!carryHana || !parent || s.staff!=parent["nativeWeapon"])){
+        s.staff.setVisible(true);
+        s.staff=null;
+    }
+    if(carryHana && parent && parent["nativeBody"]){
+        if(parent["nativeWeapon"] && (s.staff || parent.nativeWeapon.visible)){
+            s.staff=parent.nativeWeapon;
+            s.staff.setVisible(false);
+        }
+        if(!s.child){
+            s.child=RPG3DObject.create3DObject({mdlid="EP541"});
+            st.scn.addObject(s.child);
+            s.child.setFieldNpcScale(.67);
+            wardPose(s.child,"t_squat");
+        }
+        local b=parent.nativeBody, h=b.findBone("head").mat.getTranslation(Vector3D()).transform(b.gmat);
+        local q=Vector3D(0.,-.49,-.32).rotate(parent.dir,0.,0.).add(h);
+        if(ward && s.layDown!=null){
+            local t=Math.min(1.,s.layDown+dt/800.);
+            s.layDown=t;
+            q.x+=(5.-q.x)*t-.34*Math.sin(t*Math.PI);
+            q.z+=(9.-q.z)*t;
+            q.y+=(1.54-q.y)*t+.27*Math.sin(t*Math.PI);
+        }
+        s.child.pos(q.x,q.y,q.z);
+        s.child.dir=parent.dir;
+        s.child.matdirty=true;
+        s.child.setVisible(parent.visible);
+    }else if(s.child) s.child.setVisible(false);
+    if(ward && v["G1992"] && !s.mat){
+        s.mat=kit.add("hoshi_tea_mat",12.,1.04,9.,1.,0.);
+        kit.castShade(s.mat);
+    }
+    local lion=v["G1992"] && !v["G657"] ? wardActor(st,202) : null;
+    // This party variant uses the rider's existing figure, never a second
+    // body with the same face beside the ferry or in the ward.
+    if(!lion && v["G1348"] && v["G1992"] && !v["G657"] && party.stage==st){
+        local mem=::rpgstat.members.filter(@(m) m);
+        foreach(i,m in mem) if(m.dataid=="P128" && i<=length(party.objs))
+            lion=i ? party.objs[i-1] : st.player3d;
+        if(lion && (!lion.visible || !lion["nativeBody"])) lion=null;
+    }
+    if(lion){
+        if(!s.hat){
+            s.hat=kit.add("flowers_oyuki_kasa",0.,0.,0.,1.05,0.);
+            kit.castShade(s.hat);
+        }
+        local b=lion.nativeBody, h=b.findBone("head").mat.getTranslation(Vector3D()).transform(b.gmat);
+        s.hat.pos(h.x,h.y+.18,h.z);
+        s.hat.matdirty=true;
+        s.hat.setVisible(true);
+    }else if(s.hat) s.hat.setVisible(false);
+    if(!ward) return;
+    foreach(id in [210,211,212]){
+        local a=wardActor(st,id);
+        if(!a) continue;
+        if(s.rested[id]!=a){
+            s.rested[id] <- a;
+            if(id==210) a.setFieldNpcScale(.67);
+            a.nativeBody.pos.y += id==212 ? .09 : .54;
+            a.nativeBody.matdirty=true;
+            wardPose(a,"t_doze");
+        }
+    }
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
@@ -295,6 +391,7 @@ local matchmaker = function(st, dt){
     if(mapid == "M354") dreamingCarp(this, dt);
     if(mapid == "M496") office(this, dt);
     if(mapid == "M424") matchmaker(this, dt);
+    if(mapid == "M289" || mapid == "M290" || mapid == "M291") feverWard(this, dt);
     if(mapid == "M497" || mapid == "M588"){
         if(mapid == "M497") willowTea(this,dt);
         else willowGarden(this);

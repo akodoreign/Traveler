@@ -12,6 +12,7 @@ import floating_flowers
 import willow_teahouse
 import kanemori_proposal
 import hire_departure
+import temple_hospital
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -50,6 +51,7 @@ def apply(maps, gvars):
     willow_teahouse.apply(maps, gvars)
     kanemori_proposal.apply(maps, gvars)
     hire_departure.apply(maps)
+    temple_hospital.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
