@@ -91,7 +91,9 @@ def engine(case):
     if case=="escort":
         return reload_game("bless",case,[*detour,"goto 75 20 20500","wait 790",CHECK,*rise],choice="1")
     if case in ("reeds","ledge"):
-        return run(case,[CHECK,"face 116 12",*INTERACT,"wait 1290",CHECK],
+        collect=(["until G1810 6500","wait 710",CHECK,"goto 120 12.4 6700","face 120 10",*INTERACT,
+                  "until G477 8100"] if case=="reeds" else [])
+        return run(case,[CHECK,"face 116 12",*INTERACT,*collect,"wait 1290",CHECK],
             lead="P103",x=116,z=14.8,flags="G470,G472",extra=["tank"],choice="0" if case=="reeds" else "1")
     if case=="scout":
         return run(case,[CHECK,"until G1895 8800","wait 1090",CHECK,"shot @name_stand"],
@@ -185,7 +187,14 @@ def verify(case,rows,log):
     if case=="lion":
         assert "burned warehouses" in log and "Out come the Jade Chains" in log
     if case in ("ledge","reeds"):
-        assert ("Got Rice Ball x2." in log)==(case=="reeds")
+        marks=re.findall(r"^\[RIVER-REEDS\] (\d) (\d+) ([\d.]+)",log,re.M)
+        assert len(marks)==len(rows) and marks[0][0]=="0"
+        took=case=="reeds"
+        assert marks[-1][0]==str(int(took)) and int(marks[-1][1])-int(marks[0][1])==2*int(took)
+        assert log.count("Got Rice Ball x2.")==int(took)
+        if took:
+            assert marks[1][:2]==("1",marks[0][1]) and rows[1][1]=="00000000000"
+            assert float(marks[1][2])<2.1 and float(marks[-1][2])>2.27
     if case in ("reload","checkpoint","lion","ledge","reeds"):
         assert not seen,(case,seen)
 
@@ -234,7 +243,14 @@ class Magonojo(unittest.TestCase):
         self.assertEqual(e["#3#"]["page"][-1]["trigger"],0)
         self.assertEqual(e["#3#"]["page"][-1]["reqs"],e["#96#"]["page"][0]["reqs"])
         self.assertIn(story.setv("G473"),list(commands(e["#3#"]["page"][1])))
-        self.assertEqual(e["#6#"]["page"][1]["reqs"],[story.flag("G477")])
+        top=e["#6#"]["page"]
+        self.assertEqual(top[1]["reqs"],[story.flag("G477")])
+        self.assertIn(story.setv("G1810"),list(commands(top[0])))
+        self.assertNotIn("I100",str(top))
+        parcel=e["#100#"]["page"][0]
+        self.assertEqual(parcel["reqs"],[story.flag("G1810"),story.flag("G477",False)])
+        self.assertEqual([c["num"] for c in commands(parcel) if c.get("itemid")=="I100"],[2])
+        self.assertIn(story.setv("G477"),list(commands(parcel)))
         self.assertEqual(e["#94#"]["reqs0"][-1],story.flag("G1351",False))
         self.assertEqual(e["#95#"]["reqs0"],[*story.SHRINE,story.flag("G1899",False)])
         for n in (12,97,98,99):
