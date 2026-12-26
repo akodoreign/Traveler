@@ -80,6 +80,19 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(door["dest"], {"mapid": home, "evid": 1})
             self.assertEqual(back["dest"]["mapid"], town)
 
+    def test_archery(self):
+        for i, name in enumerate(("bowstring", "arrow_hit", "arrow_pass", "bullseye", "arrow_glance"), 321):
+            entry = self.sounds[f"SE{i}"]
+            self.assertEqual(entry["wav"], f"/resource/snd/rt_{name}.wav")
+            self.assertEqual(entry["src3d"], "3D_OFF")
+            self.assertEqual(entry["muteg"], 0)  # a close hit can overlap the bowstring
+        for file in ("RokuganMini.sk", "RokuganMini3D.sk", "RokuganCastleGames.sk"):
+            script = (PLUGIN / file).read_text(encoding="utf-8")
+            for i in range(321, 325):
+                self.assertIn(f'"SE{i}"', script, file)
+            if file != "RokuganCastleGames.sk":
+                self.assertIn('"SE325"', script, file)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)

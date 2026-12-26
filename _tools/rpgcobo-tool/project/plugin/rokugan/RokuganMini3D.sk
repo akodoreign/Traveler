@@ -199,7 +199,7 @@ class RTYumi3D extends ::RTStage3D
 	}
 	function loose(){
 		arrows--; shots++; cool = 300.0;
-		sfx( "SE204");
+		::Rokugan.archerySound( "SE321");
 		local w = (1.0 - draw) * 46.0, b = basis();
 		local sx = cx + frand( -w, w), sy = cy + frand( -w, w), d = ray( sx, sy, b), h = under( b, d);
 		if( h) h.t.doomed = true;
@@ -230,14 +230,15 @@ class RTYumi3D extends ::RTStage3D
 			if( a.h) hitTarget( a.h);
 			else{
 				streak = 0; board();
-				pop( a.d.x, a.d.y, a.d.z, "miss", 0xe0e0e8ff, 24); sfx( "SE210");
+				pop( a.d.x, a.d.y, a.d.z, "miss", 0xe0e0e8ff, 24); ::Rokugan.archerySound( "SE323");
 			}
 		}
 	}
 	function hitTarget( h){
 		local t = h.t, spec = YKIND[t.kind], pts = spec.pts, txt = "";
 		hits++;
-		if( t.kind == "butt" && h.m <= 0.17){ bulls++; pts++; txt = "Bullseye! "; }
+		local bull = t.kind == "butt" && h.m <= 0.17;
+		if( bull){ bulls++; pts++; txt = "Bullseye! "; }
 		streak++; bestStreak = Math.max( bestStreak, streak);
 		if( streak > 3) pts++;
 		local was = score;
@@ -246,7 +247,8 @@ class RTYumi3D extends ::RTStage3D
 		pop( t.x, t.y + 0.7, t.z, txt .. "+" .. pts, streak > 3 ? 0xffa04aff : 0xffe08aff, 34);
 		if( spec.bit) burst( spec.bit, t.x, t.y, t.z - 0.3, 9);
 		if( streak % 3 == 0 || txt != "") burst( "mini_bit_gold", t.x, t.y, t.z - 0.4, 7, 3.0, 3.6);
-		sfx( t.kind == "crow" ? "SE208" : "SE207");
+		::Rokugan.archerySound( bull ? "SE324" :
+			(t.kind == "crow" || t.kind == "lantern" ? "SE325" : "SE322"));
 		if( streak == 3) foreach( c in crowd) c.hop = 1400.0;
 		if( score >= goal && was < goal){ foreach( c in crowd) c.hop = 2600.0; pop( 0.0, 3.4, 9.0, "The goal! Keep shooting for glory.", 0x8fe388ff, 34); }
 		board();
@@ -704,7 +706,7 @@ class RTYabusame3D extends ::RTStage3D
 	}
 	function next(){ foreach( t in tg) if( !t.done) return t; return null; }
 	function loose(){
-		shots++; held = 0.0; sfx( "SE204"); ride( "ride_loose");
+		shots++; held = 0.0; ::Rokugan.archerySound( "SE321"); ride( "ride_loose");
 		later( 420.0, function(){ if( pose == "ride_loose") ride( "ride_ready"); }.bindenv( this));
 		local t = next(), gap = t ? x - t.x : -99.0, pts = pointsAt( gap);
 		// Start at the animated grip, including the horse's vertical motion.
@@ -720,12 +722,12 @@ class RTYabusame3D extends ::RTStage3D
 		local h = fly.hit, early = fly.early;
 		fly = null;
 		feedback = 470.0;
-		if( !h){ lmsg.setText( early ? "Too early!" : "Too late!"); sfx( "SE210"); return; }
+		if( !h){ lmsg.setText( early ? "Too early!" : "Too late!"); ::Rokugan.archerySound( "SE323"); return; }
 		mark( h.t, h.pts); hits++; if( h.pts == 2) centres++;
 		score += h.pts; h.t.fall = 0.01;
 		burst( h.pts == 2 ? "mini_bit_gold" : "mini_bit_straw", h.t.x, 2.0, BZ - 0.2, h.pts == 2 ? 14 : 8, 3.0, 3.4);
 		pop( h.t.x, 2.9, BZ, h.pts == 2 ? "Centre! +2" : "+1", h.pts == 2 ? 0x9cff7aff : 0xffe08aff, 36);
-		lmsg.setText( h.pts == 2 ? "Centre! The crowd roars." : "On the board."); sfx( h.pts == 2 ? "SE207" : "SE003");
+		lmsg.setText( h.pts == 2 ? "Centre! The crowd roars." : "On the board."); ::Rokugan.archerySound( h.pts == 2 ? "SE324" : "SE322");
 	}
 	function step( dt){
 		stageStep( dt); tt += dt;
