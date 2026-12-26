@@ -133413,9 +133413,9 @@
             0,
             1.0,
             0,
+            0.25,
             1.0,
-            1.0,
-            1.0
+            0.45
           ]
         },
         "mdlid": "CE000",
@@ -133843,9 +133843,9 @@
             0,
             1.0,
             0,
+            0.25,
             1.0,
-            1.0,
-            1.0
+            0.45
           ]
         },
         "mdlid": "CE000",
@@ -135022,6 +135022,970 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#200#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-200",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Lay Hana on the mat.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 450
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgstage.rtWard.layDown = 0.;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 850
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G653",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "At the temple hospital, they rest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": "==",
+                          "rvar": 5
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 81,
+                            "desc": "RT objective"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1990",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G653",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          10,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#210#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP541",
+        "name": "*custom-210",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Little Hana",
+                "text": "I'm still being good. Just in case.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1990",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G653",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          10,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#201#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP462",
+        "name": "*custom-201",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Help the charcoal-burner onto the mat.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 450
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(201, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 580
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(201, 9.5, 9.0, .75);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 820
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G654",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "At the temple hospital, they rest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": "==",
+                          "rvar": 5
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 81,
+                            "desc": "RT objective"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G654",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          18,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#211#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP462",
+        "name": "*custom-211",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Charcoal-burner",
+                "text": "Stubborn of you. Thank you.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G654",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          19,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#202#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP555",
+        "name": "*custom-202",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Find a quiet mat for the Lion.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 450
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(202, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 580
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(202, 12.0, 9.0, .75);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 820
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G657",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "At the temple hospital, they rest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": "==",
+                          "rvar": 5
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 81,
+                            "desc": "RT objective"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1348",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#212#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP555",
+        "name": "*custom-212",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Lion deserter",
+                "text": "I deserted from the raid on the Magonojo. Don't tell anyone that either.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1348",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#222#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-222",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Find a quiet mat for the Lion.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 450
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G657",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "At the temple hospital, they rest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": "==",
+                          "rvar": 5
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 81,
+                            "desc": "RT objective"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1348",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#232#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-232",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Lion deserter",
+                "text": "I deserted from the raid on the Magonojo. Don't tell anyone that either.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1348",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#203#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP473",
+        "name": "*custom-203",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Ask the ronin to stand watch at the door.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 450
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(203, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 580
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G659",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "At the temple hospital, they rest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": "==",
+                          "rvar": 5
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 81,
+                            "desc": "RT objective"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1993",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G659",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          7,
+          2,
+          17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#213#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP473",
+        "name": "*custom-213",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Ronin bodyguard",
+                "text": "I guard the hospital door now. It needs guarding more than a grave does.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1993",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G659",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          7,
+          2,
+          17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {
@@ -903023,51 +903987,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G657",
+                      "lvar": "G1992",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -903089,6 +904026,11 @@
             "reqs": [
               {
                 "lvar": "G1348",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1992",
                 "op": "==",
                 "rvar": false
               }
@@ -903275,51 +904217,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G657",
+                      "lvar": "G1992",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -903354,6 +904269,11 @@
                 "lvar": "G1348",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -903384,6 +904304,11 @@
               },
               {
                 "lvar": "G1348",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1992",
                 "op": "==",
                 "rvar": false
               }
@@ -903719,51 +904644,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G659",
+                      "lvar": "G1993",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -903781,7 +904679,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G1993",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -903887,51 +904791,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G659",
+                      "lvar": "G1993",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -903958,6 +904835,11 @@
               },
               {
                 "lvar": "G659",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1993",
                 "op": "==",
                 "rvar": false
               }
@@ -903987,6 +904869,11 @@
                 "lvar": "G659",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1993",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -904788,51 +905675,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G657",
+                      "lvar": "G1992",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -904856,6 +905716,11 @@
                 "lvar": "G1348",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -905040,51 +905905,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G657",
+                      "lvar": "G1992",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -905119,6 +905957,11 @@
                 "lvar": "G1348",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -905151,6 +905994,11 @@
                 "lvar": "G1348",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -905172,6 +906020,143 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#201#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP462",
+        "name": "*custom-201",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G654",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          89,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "moveaction": "rt_follow",
+        "gap": 2.5,
+        "lead": null
+      },
+      "#202#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP555",
+        "name": "*custom-202",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1348",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          89,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "moveaction": "rt_follow",
+        "gap": 3.45,
+        "lead": null
+      },
+      "#203#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP473",
+        "name": "*custom-203",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1993",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G659",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          89,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "moveaction": "rt_follow",
+        "gap": 4.3999999999999995,
+        "lead": null
       }
     },
     "exitmap": {
@@ -1324732,51 +1325717,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G653",
+                      "lvar": "G1990",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -1324794,7 +1325752,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G1990",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1324900,51 +1325864,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G653",
+                      "lvar": "G1990",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   []
@@ -1324971,6 +1325908,11 @@
               },
               {
                 "lvar": "G653",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1990",
                 "op": "==",
                 "rvar": false
               }
@@ -1325000,6 +1325942,11 @@
                 "lvar": "G653",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1990",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1325327,51 +1326274,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G654",
+                      "lvar": "G1991",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   [
@@ -1325399,7 +1326319,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -1325505,51 +1326431,24 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the temple hospital, they rest.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G654",
+                      "lvar": "G1991",
                       "op": "=",
                       "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Five of the sick are eased. The Council must hear what is spreading. Objective: back to Kyuden Isawa to report (the north road).",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 81
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": "==",
-                          "rvar": 5
-                        }
-                      ]
                     }
                   ],
                   [
@@ -1325588,6 +1326487,11 @@
                 "lvar": "G654",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1325615,6 +1326519,11 @@
                 "lvar": "G654",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1326824,6 +1327733,220 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#201#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP462",
+        "name": "*custom-201",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G654",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          89,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "moveaction": "rt_follow",
+        "gap": 2.5,
+        "lead": null
+      },
+      "#202#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP555",
+        "name": "*custom-202",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1992",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G657",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1348",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          89,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "moveaction": "rt_follow",
+        "gap": 3.45,
+        "lead": null
+      },
+      "#203#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP473",
+        "name": "*custom-203",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1993",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G659",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          89,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "moveaction": "rt_follow",
+        "gap": 4.3999999999999995,
+        "lead": null
+      },
+      "#205#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-205",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Charcoal-burner",
+                "text": "I told you to take a child. I can walk.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Isawa Haruki",
+                "text": "Good. Walk with me.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1994",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1991",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G654",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1994",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          104,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.3,
+            3.0,
+            2.5
+          ]
+        }
       }
     },
     "exitmap": {
