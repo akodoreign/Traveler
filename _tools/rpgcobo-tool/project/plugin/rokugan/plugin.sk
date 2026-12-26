@@ -145,6 +145,7 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganPhoto.sk");		//	photo mode: P, both sticks, or the pause screen (after everything that wraps the stage)
 	runsk( srcdir .. "/RokuganDayNightData.sk");	//	which maps live with the clock (tools/daynight_maps.py)
 	runsk( srcdir .. "/RokuganDayNight.sk");		//	the clock, the light of the hour, the tide of the land-bridge (after everything that wraps the stage)
+	runsk( srcdir .. "/RokuganAmbience.sk");	// Outdoor loops follow the clock and effects slider.
 	runsk( srcdir .. "/RokuganTownMoves.sk");	//	the clips of the townsfolk (tools/town_motion.py)
 	runsk( srcdir .. "/RokuganTownHouses.sk");	//	the homes behind doors that used to be shut (tools/town_houses.py; after the marker, compass, dye and clock lists)
 	try{ runsk( srcdir .. "/RokuganTownLife.sk"); }catch( ex){ printexception( ex); }	//	residents with a trade and a day, animals, noren, stands (tools/town_life.py; after the clock)

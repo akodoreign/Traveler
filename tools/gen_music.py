@@ -694,6 +694,19 @@ def limit(x, ceil=0.89, rel=0.08, blk=64, loop=True):
     return np.clip(y, -0.995, 0.995)
 
 
+def tone_loop(tr, curve):
+    """Broad equalization in dB on the uncompressed stereo mix.
+    Filter each full period so ringing crosses the loop boundary. Cues with
+    a separate intro need a different treatment at their first downbeat.
+    """
+    assert tr.loop and tr.i0 == 0
+    hz, db = np.asarray(curve).T
+    f = np.maximum(_freqs(tr.n), 1.0)
+    response = 10 ** (np.interp(np.log(f), np.log(hz), db) / 20.0)
+    for ch in (tr.L, tr.R):
+        ch[:] = np.fft.irfft(np.fft.rfft(ch) * response, tr.n)
+
+
 def master(tr, target=-14.0):
     """tr: a Track (or a (2, n) array). DC and sub-28 Hz out, gain to the loudness target, the limiter; twice, so
     the limiting's loudness loss is made up."""
@@ -1357,26 +1370,30 @@ def t_sea(rng):
             (28, a2, "kf")]
     for bar0, mel, who in plan:
         if "k" in who:
-            play(tr, mel, koto, bar0, sc, root + 12, pan=-0.2, gain=0.95)
+            play(tr, mel, koto, bar0, sc, root + 12, pan=-0.23, gain=0.77)
             if bar0 < 12:
-                blow(tr, shift(ans, 0), "shinobue", bar0, sc, root + 12, pan=0.35, gain=0.45, tag="ctr")
+                blow(tr, shift(ans, 0), "shinobue", bar0, sc, root + 12, pan=0.32, gain=0.36, tag="ctr")
         if "f" in who:
             blow(tr, mel if who == "f" else shift(mel, 5), "shinobue", bar0, sc, root + 12 if who == "f" else root,
-                 pan=0.3, gain=0.7 if who == "f" else 0.5)
+                 pan=0.3, gain=0.59 if who == "f" else 0.38)
             if who == "f":
-                play(tr, shift(mel, -2), koto, bar0, sc, root + 12, pan=-0.3, gain=0.5, tag="ctr")
+                play(tr, shift(mel, -2), koto, bar0, sc, root + 12, pan=-0.3, gain=0.43, tag="ctr")
     H = [0, 3, 2, 0, 0, 3, 4, 1] * 2 + [3, 4, 2, 1, 3, 4, 2, 3] + [0, 3, 2, 0, 0, 3, 4, 1]
     for k in range(32):
         d = H[k]
-        tr.add(bass_koto(deg(sc, root - 24, d), 2.4, rng), tr.at(k), 0.0, 0.7, 0.1, 0.004, "bass")
-        tr.add(bass_koto(deg(sc, root - 24, d + 3), 1.2, rng), tr.at(k, 2.5), 0.0, 0.45, 0.1, 0.004, "bass")
-        arp(tr, k, stack(sc, root, d), [0, None, 2, 1, None, 3, 2, None], pan=0.25, gain=0.3)
+        tr.add(bass_koto(deg(sc, root - 24, d), 2.4, rng), tr.at(k), 0.0, 0.83, 0.1, 0.004, "bass")
+        tr.add(bass_koto(deg(sc, root - 24, d + 3), 1.2, rng), tr.at(k, 2.5), 0.0, 0.53, 0.1, 0.004, "bass")
+        arp(tr, k, stack(sc, root, d), [0, None, 2, 1, None, 3, 2, None], pan=0.27, gain=0.34)
         if k >= 8:
             taiko_bar(tr, k, [(0, "shime", 0.5), (1.5, "shime", 0.35), (2, "shime", 0.45), (3.5, "kakko", 0.35)],
-                      0.55)
+                      0.71)
     wl, wr = waves(tr.n, rng, 0.22)
-    tr.ambience(wl, wr, 1.0)
-    reverb(tr, rt60=2.2, wet=1.0)
+    # Keep a trace of the old wave bed. The field now has its own stereo surf on the effects bus.
+    tr.ambience(wl, wr, 0.25)
+    reverb(tr, rt60=2.05, wet=0.88, bright=3200)
+    # Soften the shared upper partials of the leading koto and answering shinobue.
+    tone_loop(tr, [(40, 0), (150, 1.3), (440, 0.6), (960, -0.5), (2050, -3.4),
+                   (3400, -3.0), (6200, -0.8), (10000, 0.5), (18000, -1.0)])
     return tr
 
 
@@ -3292,7 +3309,7 @@ TRACKS = {
     "boss": ("MU105", "The Fortunes Turn Away", t_boss, "loop", -11.5),
     "court": ("MU106", "Halls of the Gozoku", t_court, "loop", -16.0),
     "shrine": ("MU107", "Incense and Bells", t_shrine, "loop", -17.0),
-    "sea": ("MU108", "Salt Wind", t_sea, "loop", -15.0),
+    "sea": ("MU108", "Salt Wind", t_sea, "loop", -16.0),
     "night": ("MU109", "Moon Over the Paddies", t_night, "loop", -17.0),
     "past": ("MU110", "Ink Between the Years", t_past, "loop", -17.0),
     "shadow": ("MU111", "Where the Kami Do Not Go", t_shadow, "loop", -16.0),
@@ -3322,7 +3339,7 @@ CUES = {
     "fall": ("MU114", "The Fall", c_fall_intro, c_quiet_body, "MU017", -16.0, -40.0),
 }
 MUSIC = {k: v[0] for k, v in TRACKS.items()}                                   # gen_maps / gen_data: key -> MU id
-MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138"})  # mastered loops supplied in resource/bgm
+MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138", "skiff": "MU139"})  # mastered loops supplied in resource/bgm
 
 # Battle themes by the group's tag ("Scripted (b_boss_kommei)" -> b_boss_kommei). Anything not listed: groups named
 # boss / duel get the boss theme, everything else the battle theme (battle_music below).

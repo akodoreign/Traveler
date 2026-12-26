@@ -1,0 +1,71 @@
+import SoundID;
+
+// Stereo location recordings are looping effects. Keeping them off the
+// BGM channel lets the score change or duck without rewinding the water.
+local daylightOnly = ::arguments.indexOf( "-rtnodaynight") >= 0;
+::Rokugan.ambientCue <- function( st, night){
+	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
+	local mini = this["miniNow"];
+	if( mini && mini["game"] != "photo") return null;
+	local mid = st.mapid, kind = this.dnKind( mid);
+	if( kind != "live") return null;
+	local song = st.map["bgmid"];
+	if( song == "MU139") return night ? "SE312" : "SE311";
+	if( song == "MU108") return "SE313";
+	return null;
+};
+
+// At most the current recording and the previous one are live. Start
+// loading silently. A cancelled asynchronous decode cannot play later
+// because SoundPlayable.stop() clears its mixer before starting the source.
+local beds = [];
+local startBed = function( id){
+	local item = ::conf._resource.snd[id];
+	if( !item) return;
+	local p = ::playSound( id, { gain = 0.0, memcache = 0 });
+	if( !p) return;
+	beds.append( { id = id, player = p, level = 0.0, gain = item.gain, ready = false });
+	printf( "[RT] ambience %S %S\n", id, item.wav);
+};
+::Rokugan.ambientTick <- function( dt){
+	local st = ::rpgstage;
+	local paused = !!::RPGMain["pause"] || ::soundmanager.pause;
+	local wanted = this.ambientCue( st, !daylightOnly && this.clock.isNight());
+	if( ::soundmanager.sevol <= 0.0) wanted = null;
+	local current = beds.find( @( b) b.id == wanted);
+	if( !current && wanted && !paused && beds.len() < 2) startBed( wanted);
+	foreach( bed in beds){
+		local p = bed.player, keep = bed.id == wanted;
+		if( !p.ssref){
+			if( !keep){ p.stop(); removei; }
+			continue;
+		}
+		local src = p.getSoundSource();
+		if( !src || src.getState() == SK_SND_DONE){ p.stop(); removei; continue; }
+		if( !bed.ready){ src[SK_SND_LOOP] = true; bed.ready = true; }
+		// Wave sources support looping but only streamed music supports pause.
+		// Fade to silence while paused and retain the same recording on resume.
+		// Pull the bed back during events. SoundPlayable.setVolume follows
+		// the live Effects control and does not touch music or speech.
+		local target = (!keep || paused) ? 0.0 : (st["mainevent"] ? 0.53 : 1.0);
+		local step = dt / (paused ? 140.0 : (target > bed.level ? 1200.0 : 620.0));
+		bed.level += Math.max( -step, Math.min( step, target - bed.level));
+		p.setVolume( bed.level * bed.gain);
+		if( !keep && bed.level <= 0.0){ p.stop(); removei; }
+	}
+};
+// The stage itself stops updating on pause and during map loads. A light
+// audio thread can still finish the outgoing fade or quiet the source.
+if( !::isNoSound()) newthread().start( function(){
+	local last = skGetTime();
+	try{
+		for(;;){
+			sleep( 40);
+			local dt = skGetTime( last); last = skGetTime();
+			::Rokugan.ambientTick( Math.min( 100, dt));
+		}
+	}catch( ex){
+		foreach( b in beds) b.player.stop();
+		printexception( ex);
+	}
+});
