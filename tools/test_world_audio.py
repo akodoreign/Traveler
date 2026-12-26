@@ -368,6 +368,12 @@ class WorldAudioTest(unittest.TestCase):
             hit = skills[key]["hitact"]
             self.assertEqual((hit["hitsnd"], hit["hitdelay"]), ("SE207", 100))
 
+    def test_thrust_sound(self):
+        cue = self.sounds["SE207"]
+        self.assertEqual(cue["wav"], "/resource/snd/rt_thrust.wav")
+        self.assertEqual((cue["src3d"], cue["tags"], cue["gain"]), ("NORMAL", 8, 1.3))
+        self.assertEqual((cue["info"]["ch"], cue["info"]["length"]), (1, 21008))
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
