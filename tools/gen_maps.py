@@ -28936,6 +28936,15 @@ _CHEST_FOOTINGS = {
 
 def make(i):
     r = _make_open(i)
+    if i == "M357":
+        # Keep the trail clear and leave the four loose Miya shards intact.
+        # This map also has a seamstress (#115) and a roadblock (#116)
+        # installed after registration. Keep all three save keys stable.
+        ev = r[1]
+        if ev.n > 116:
+            raise ValueError("Check west marsh chest key #117#")
+        ev.n = 116
+        ev.chest(54, 22, "W162")
     if i in _CHEST_FOOTINGS:
         key, original, fitted = _CHEST_FOOTINGS[i]
         e = r[1].ev[key]

@@ -26,6 +26,11 @@ TEX = "/resource/native_weapons/tex/"
 K, Y, N, B, C, F = "sword", "yari", "staff", "bow", "club", "sickle"
 JADE = {"jade": 1}
 ITEMS = {
+    # Pale facets and plum cord distinguish Kudo's ritual edges from steel and jade.
+    "W162": (K, dict(size="tanto", len=12.2, wide=1.82, thick=.55, point=3.6, guard="mokko",
+                     temper="suguha", steel="99e5ff", fit="silver", wrap="572746", paint="272037",
+                     cord="ab4972", collar="silver", glow=1)),
+    "W163": (F, dict(wood="42233c", accent="b35d7d", fit="silver", steel="98eaff", glow=1)),
     # katana
     "W100": (K, dict(temper="suguha", fit="iron", wrap="2a2622", paint="1d1713", cord="4a3a2c", guard="round", collar="copper", sheathfit="iron")),
     "W110": (K, dict(temper="notare", fit="brass", wrap="1f2a4a", paint="141824", cord="27386a", guard="mokko")),
@@ -222,7 +227,7 @@ MATERIAL = """	{
 def pm(model, materials, bounds="0.000000,52.500000,0.000000,125.000000,112.500000,125.000000"):
     """materials: [(name, picture path without ending, glow 0-255, both sides seen)]"""
     body = "".join(MATERIAL % (name, "0xff%02x0000" % glow, tex, tex, tex, "\n\t\tcullface = SK_OFF" if both else "") for name, tex, glow, both in materials)
-    return f'///  Forged by tools/weapon_forge.py (C++).\n/// \nreturn {{\nmodeldata = "{model}"\nbnd = [{bounds}]\n\nmaterial = [\n{body}]\n}}\n'
+    return f'///  Forged by tools/weapon_forge.py (C++).\n///\nreturn {{\nmodeldata = "{model}"\nbnd = [{bounds}]\n\nmaterial = [\n{body}]\n}}\n'
 
 
 def paint():

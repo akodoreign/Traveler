@@ -53,7 +53,9 @@ def brew(k, v):
         return None
     f, out = v.get("atkform") or "0", {}
     if v["skilltype"] == "attack":
-        out = {"dmg": int(float(f))}
+        # A brew inherits the item's listed power. The target's defense
+        # is accounted for separately by the battle formula.
+        out = {"dmg": int(float(f.removesuffix("+dst.MDEF")))}
         if v.get("elembits"):
             out["elem"] = v["elembits"]
         put = [o["condid"] for o in v.get("option") or [] if o.get("opttype") == "opt_putcond"]

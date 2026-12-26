@@ -1,0 +1,13 @@
+// Evaluate on either side of opening the chest, then after a fresh-process reload.
+local st=::rpgstage, chest=st.getEvent(117), n=::rpgstat.countItems("W162",false);
+local opened=chest && chest["evar"] && chest.evar["A"];
+printf("[REED] %S %d %d\n",st.mapid,opened?1:0,n);
+local i=::arguments.indexOf("-rtreedsave");
+if(i>=0 && opened && n==1){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[i+1]).save(ObjectOutput.encode(::rpgstat));
+    printf("[REED] snapshot\n");
+}
+flushStdOut();

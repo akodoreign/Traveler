@@ -1,0 +1,46 @@
+// Measure the installed attack formulas against the actual chapter boss.
+local b = ::rpgstage.battle, pc = b.members[0], foe = b.enemies[0];
+printf("[KUDO] %S vs %S\n",pc.dataid,foe.dataid);
+if(pc.dataid!="P105" || foe.dataid!="E460") throw Exception("Wrong Kudo battle");
+local power = { I199=45, I197=110, I400=160 };
+foreach(id in ["I199","I197","I400","S102"]){
+    local sk = id[0]=="I"[0] ? ::conf.item[id] : ::conf.skill[id];
+    local d = Damage(SkillCommand(pc,sk,[foe]),foe);
+    d.calcDamage();
+    d.finishDamage();
+    if(id in power){
+        if(d.edr!=1.5 || d.val!=int(power[id]*1.5)) throw Exception("Kudo item damage " .. id);
+    } else if(d.edr!=0.5) throw Exception("Steel resistance changed");
+    printf("[KUDO] %S atk %.2f def %.2f rate %.2f damage %d\n",id,d.atk,d.def,d.edr,d.val);
+}
+foreach(row in [["P105","W162","tanto"],["P136","W163","kama"]]){
+    local who=::rpgstat.playermap[row[0]], id=row[1];
+    who.setEquip(0,RPGObject.create(id));
+    local item=who.getWeapon();
+    if(!item || item.dataid!=id) throw Exception("Cannot equip " .. id);
+    local model=RPG3DObject.create3DObject({mdlid=who.data.mdlid,rt_wearer=who});
+    if(!model.nativeWeapon || model.nativeWeaponKind!=row[2] || model.nativeWeaponPath!=id)
+        throw Exception("Missing weapon " .. id);
+    if(!model.anime2(#{id="atk_slash"})) throw Exception("Missing attack " .. id);
+    local sk=who.getAttackSkill(), d=Damage(SkillCommand(who,sk,[foe]),foe);
+    d.calcDamage();
+    d.finishDamage();
+    printf("[KUDO] %S %S %S atk %.2f def %.2f rate %.2f damage %d\n",row[0],id,model.nativeWeaponKind,d.atk,d.def,d.edr,d.val);
+    if(d.edr!=1.5 || sk.elembits!=8192) throw Exception("Crystal damage " .. id);
+}
+// Send actual damage through the shield and ritual callbacks. Force
+// contact only for this deterministic check after the natural rolls above.
+local state=::Rokugan.state(foe);
+if(state.res!=7 || state.broken) throw Exception("Hana's starting shields");
+foreach(skill in [::conf.skill.S102,::conf.item.I199,::conf.item.I197,::conf.skill.S112,
+                  ::conf.skill.S113,::conf.skill.S112,::conf.skill.S113,::conf.skill.S112]){
+    local d=Damage(SkillCommand(pc,skill,[foe]),foe), before=state.res;
+    d.calcDamage();
+    d.miss=false;
+    ::Rokugan.onAttack(d);
+    d.finishDamage();
+    if(state.res!=before-(skill==::conf.skill.S102 ? 0 : 1)) throw Exception("Wrong shield loss");
+}
+if(!state.broken || !::rpgvar["G866"] || ::rpgvar["G867"] || !::Rokugan.ritual.stopped)
+    throw Exception("Hana should drop the box and leave it for Mitsue to steal");
+printf("[KUDO] complete\n");
