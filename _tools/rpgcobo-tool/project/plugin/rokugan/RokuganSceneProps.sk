@@ -1213,7 +1213,123 @@ local soupPose=function(a,bank,frame){
             movetype="obj",rot=[seat ? -168. : 44.,0.,0.],easing=0,wait=false});
     }
 };
+// Kiyo's item return uses the small end of the counter by the soup pot.
+// The event owns inventory. This only borrows the nearer of the two bowls.
+::RPGStage.rtPearl <- null;
+local releasePearl=function(st){
+    local s=st.rtPearl;
+    if(!s || !s.active) return;
+    s.active=false;
+    s.restore=true;
+    s.pin.setVisible(false);
+    if(s.bowl){
+        s.bowl.pos(57.74,2.899,17.74);
+        s.bowl.matdirty=true;
+        s.bowl.setVisible(true);
+    }
+    if(s.weapon) s.weapon.setVisible(true);
+    local k=wardActor(st,4);
+    if(k){
+        k.pos(s.kx,s.ky,s.kz);
+        k.dir=s.dir;
+        k.anime2({id="stand_f"});
+        k.matdirty=true;
+    }
+    st.resetCamerawork({fade=460,easing=2});
+};
+::Rokugan.pearlBeat <- function(key){
+    local st=::rpgstage, k=wardActor(st,4), p=st.player3d, kit=st.rtEnvironmentKit;
+    if(!st.mainevent || !kit || !p || !p["nativeBody"] || !k) return;
+    if(!st.rtPearl){
+        if(key!="approach") return;
+        st.rtPearl={active=false, restore=false, pin=kit.add("kiyo_pearl_pin",57.55,2.91,17.83,1.,.52),
+            bowl=kit.kiyoBowl, weapon=null, beat="",age=0.,kx=k.pos.x,ky=k.pos.y,kz=k.pos.z,dir=k.dir};
+        st.rtPearl.pin.setVisible(false);
+    }
+    local s=st.rtPearl;
+    s.beat=key;
+    s.age=0.;
+    if(key=="approach"){
+        s.active=true;
+        s.weapon=p["nativeWeapon"] && p.nativeWeapon.visible ? p.nativeWeapon : null;
+        if(s.weapon) s.weapon.setVisible(false);
+        st.mainevent._setstopfunc("rt_pearl",@() releasePearl(st));
+        st.mainevent.setManualAction(p);
+        local dx=58.04-p.pos.x, dz=17.13-p.pos.z;
+        local speed=Math.sqrt(dx*dx+dz*dz)/.86;
+        if(speed>.03){
+            p.dir=Math.atan2(dx,dz);
+            p.matdirty=true;
+            p.anime2({id="walk"});
+            st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+                movetype="obj",rot=[-19.,0.,0.],easing=0,wait=false});
+        }
+        ::Rokugan.sceneWalk(4,57.27,17.82,.76);
+        st.setCamerawork({type=1,target=0,dzoom=11.9,dpos=[.86,.12,.47],fade=850,easing=2});
+    }else if(key=="place"){
+        k.dir=1.67; p.dir=-1.22;
+        k.matdirty=p.matdirty=true;
+        k.anime2({id="stand_f"});
+        wardPose(p,"t_carry_stand");
+    }else if(key=="take"){
+        wardPose(k,"t_carry_stand");
+        p.anime2({id="stand"});
+    }else if(key=="serve"){
+        k.dir=2.05; k.matdirty=true;
+        wardPose(p,"t_carry_stand");
+    }else if(key=="home"){
+        k.anime2({id="stand_f"});
+        ::Rokugan.sceneWalk(4,s.kx,s.kz,.76);
+    }else if(key=="end"){
+        p.anime2({id="stand"});
+        releasePearl(st);
+    }
+};
+local pearlExchange=function(st,dt){
+    local s=st.rtPearl;
+    if(!s) return;
+    if(!s.active){
+        // The item switch changes Kiyo's event page after the walk ends.
+        // Re-arm her idle once the runner has released the manual actions.
+        if(s.restore && !st.mainevent){
+            local a=wardActor(st,4);
+            if(a && !a.manuaction){
+                s.restore=false;
+                if(!a.animlayers.layers[0]) a.anime2({id="stand_f"});
+            }
+        }
+        return;
+    }
+    local k=wardActor(st,4), p=st.player3d;
+    if(!st.mainevent || !k || !p || !p["nativeBody"]){releasePearl(st);return;}
+    s.age+=dt;
+    local key=s.beat, pin=s.pin, b=s.bowl;
+    if(key=="approach") return;
+    local received=key=="take", serving=key=="serve" || key=="home";
+    local t=Math.clamp(s.age/(serving ? 1060. : 670.),0.,1.);
+    t=t*t*(3.-2.*t);
+    pin.setVisible(!serving && (!received || t<1.));
+    if(!serving){
+        local h=wallJoint(received ? k : p,received ? "handN" : "handF");
+        local w=received ? t : 1.-t;
+        pin.pos(57.69+(h.x-57.69)*w,2.925+(h.y-2.925)*w+.09*Math.sin(t*Math.PI),
+                17.56+(h.z-17.56)*w);
+        pin.matdirty=true;
+    }else if(b){
+        local l=wallJoint(p,"handN"), r=wallJoint(p,"handF");
+        local a=wallJoint(k,"handN"), c=wallJoint(k,"handF");
+        local u=key=="home" ? 1. : Math.clamp((t-.32)/.68,0.,1.);
+        local v=Math.min(1.,t/.32)*(1.-u);
+        local w=1.-v-u;
+        b.pos(57.74*w+(a.x+c.x)*.5*v+(l.x+r.x)*.5*u,
+              2.899*w+((a.y+c.y)*.5+.035)*v+(l.y+r.y)*.5*u+.09*Math.sin(u*Math.PI),
+              17.74*w+(a.z+c.z)*.5*v+(l.z+r.z)*.5*u);
+        b.matdirty=true;
+    }
+};
+
 local noodleStall=function(st,dt){
+    pearlExchange(st,dt);
     local kit=st.rtEnvironmentKit, v=::rpgvar;
     if(!st.rtSoup){
         local paid=v["G1822"] && !v["G013"];
