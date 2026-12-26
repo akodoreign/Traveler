@@ -252,12 +252,13 @@ class RTSumai extends ::RTStage3D
 	function shout( id, gain, always = false){
 		if( shoutT > 0.0 && !always) return;
 		shoutT = 1500.0;
+		if( ::isNoSound() || ::soundmanager.sevol <= 0.0) return;
 		if( talkSp && talkSp.isPlaying()) gain *= 0.6;			//	(the hall lets the two at the desk finish)
 		try{ ::playSound( id, { gain = gain }); }catch( ex){ printexception( ex); }
 	}
 	function soundStep( dt){
 		shoutT -= dt; bedT -= dt;
-		if( bedT > 0.0) return;
+		if( bedT > 0.0 || ::isNoSound() || ::soundmanager.sevol <= 0.0) return;
 		bedT = 15500.0;										//	(18 s each, 2.5 s of fade at both ends: they lie over each other)
 		local hot = state == "bout" && hype >= 45.0;
 		try{ beds.append( ::playSound( hot ? "SE303" : "SE302", { gain = hot ? 0.42 : 0.36 })); }catch( ex){ printexception( ex); }

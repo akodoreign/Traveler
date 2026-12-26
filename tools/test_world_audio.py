@@ -413,6 +413,16 @@ class WorldAudioTest(unittest.TestCase):
                          ("cmd_snd", "SE110", "ATKCHR"))
         self.assertEqual((leave[-1]["cmd"], leave[-1]["result"]), ("cmd_battleend", 0))
 
+    def test_sumai_muted_crowd(self):
+        ring = (PLUGIN / "RokuganSumai.sk").read_text(encoding="utf-8")
+        shout = ring.split("function shout(", 1)[1].split("function soundStep(", 1)[0]
+        step = ring.split("function soundStep(", 1)[1].split("function quiet(", 1)[0]
+        for block, timer in ((shout, "shoutT = 1500.0"), (step, "bedT -= dt")):
+            self.assertLess(block.index(timer), block.index("::soundmanager.sevol <= 0.0"))
+            self.assertLess(block.index("::soundmanager.sevol <= 0.0"), block.index("::playSound("))
+        self.assertLess(step.index("::soundmanager.sevol <= 0.0"), step.index("bedT = 15500.0"))
+        self.assertIn("gain *= 0.6", shout)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
