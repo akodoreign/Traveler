@@ -1,0 +1,187 @@
+// In a disposable M511 field testplay, bot wait,2100|evalf,../../tools/test_paper_effects.sk.
+// These are the original two-dimensional classes chosen when with3d cannot open a set.
+local root = ::rootview.findChild( "stageui"), checks = { n = 0 }, help = ::RPGMain._btnhelp;
+local check = function( ok, what){
+	if( !ok) throw Exception( "VFX TEST FAIL " .. what);
+	printf( "[VFX] PASS %S\n", what); checks.n++;
+};
+local count = function( fx, row = -1){
+	local n = 0;
+	foreach( a in fx.motion.pool) if( a.ms && (row < 0 || row == a.row)) n++;
+	return n;
+};
+local quiet = function( fx){
+	foreach( p in fx.pages) if( p.life || p.v.visible) return false;
+	foreach( a in fx.motion.pool) if( a.ms || a.v.visible) return false;
+	return true;
+};
+local open = function( g){
+	// Suppress the wall-clock callback. The tests call the real board methods.
+	g.done = true; g.aiq = null; g.showPanel( false); g.readInput(); g.chosen( 0);
+	g.step( 1);
+	check( g.paperFX.helped && !::RPGMain._btnhelp, g.game .. " clears field hints");
+	return g.paperFX;
+};
+local close = function( g){
+	g.close();
+	check( !g.err && !length( g.views) && !::Rokugan.miniNow && quiet( g.paperFX)
+		&& !g.paperFX.helped && ::RPGMain._btnhelp == help, g.game .. " closes and restores help");
+};
+local g = ::RTMemory( root), fx = open( g);
+check( length( fx.pages) == 4 && length( fx.motion.pool) == 10, "fixed-size deck effects");
+g.st = 4999.0; g.step( 15);
+check( g.state == "preview" && g.cards[0].up && quiet( fx), "no pair hints during the preview");
+g.st = 5000.0; g.step( 1);
+check( g.state == "play" && !g.cards[0].up && quiet( fx), "exact five-second preview");
+local same = -1, other = -1;
+foreach( k, c in g.cards){
+	if( k && c.id == g.cards[0].id) same = k;
+	if( c.id != g.cards[0].id) other = k;
+}
+g.flip( 0); g.step( 100);
+check( fx.pages[1].v.sp.tex0 == g.cards[0].img.sp.tex0 && fx.pages[1].v.visible && !fx.pages[3].v.visible,
+	"show only the turned face");
+g.flip( 0); g.step( 1300);
+check( g.flips == 1 && fx.pages[1].v.visible && !count( fx), "first portrait waits without a repeating flash");
+g.askQuit(); g.step( 320);
+check( !fx.pages[1].v.visible && g.state == "quit", "quit overlay takes precedence");
+g.showPanel( false); g.chosen( 0); g.step( 30);
+check( fx.pages[1].v.visible && length( g.open) == 1, "resume single card");
+g.flip( other); g.step( 80);
+check( g.peek == 1020.0 && count( fx, 2) == 8 && g.misses == 0, "wrong pair on existing timer");
+g.step( 1019);
+check( g.cards[0].up && !fx.pages[1].v.visible && !fx.pages[3].v.visible, "faces vanish before cards turn back");
+g.step( 1);
+check( g.misses == 1 && quiet( fx) && !g.cards[0].up && !g.cards[other].up, "peek ends on time");
+g.flip( 0); g.flip( same); g.step( 83);
+check( g.matched == 1 && g.cards[0].done && g.cards[same].done && count( fx, 1) == 8, "two quick flips and a pair");
+g.step( 1000);
+check( quiet( fx) && g.cards[0].done, "matched cards stay put");
+g.deal(); g.preview();
+check( !g.matched && quiet( fx), "fresh deal");
+close( g);
+
+g = ::RTInk( root); fx = open( g);
+g.gSeq = [1,1,0]; g.gShowT = 1.0; g.step( 1);
+check( g.gShowI == 1 && count( fx, 3) == 1 && !fx.pages[0].life, "demonstration gives no future design");
+g.step( 421); check( quiet( fx) && g.state == "show", "quiet repeat gap");
+g.step( 139); check( g.gShowI == 2 && count( fx, 3) == 1, "repeated direction");
+g.step( 560); g.step( 560);
+check( g.state == "play" && quiet( fx), "hand off to player");
+g.hit.right = true; g.step( 1); g.hit.right = false; g.step( 165);
+check( g.gPos == 1 && fx.pages[0].cell == 6 && fx.pages[0].drawn == 74, "one stroke reveals one third");
+g.hit.down = true; g.step( 1); g.hit.down = false;
+check( g.gLives == 2 && g.state == "pause" && count( fx, 4) == 1, "spill");
+g.st = 901; g.step( 901);
+check( g.state == "show" && quiet( fx), "retry discards old ink");
+
+for( local i = 0; i < 6; i++){
+	g.gDesign = i; g.newRound();
+	g.state = "play";
+	foreach( k in g.gSeq){
+		local key = ["up","right","down","left"][k];
+		g.hit[key] = true; g.step( 7); g.hit[key] = false; g.step( 71);
+	}
+	g.step( 345);
+	check( g.gDesign == i+1 && fx.pages[0].cell == 6+i && fx.pages[0].drawn == 224
+		&& fx.pages[0].v.visible && (i == 5 ? g.state == "won" : count( fx, 5) == 1), "finished tattoo " .. i);
+}
+g.step( 1600); check( quiet( fx), "crest clears on results");
+close( g);
+
+g = ::RTKitsuki( root); fx = open( g);
+for( local i = 0; i < 6; i++){
+	g.gIdx = i;
+	g.showCase();
+	local caseID = g.gOrder[i], answer = ::Rokugan.KITSUKI_CASES[caseID][3];
+	g.gSel = (answer+1)%4; g.draw(); g.step( 800);
+	check( quiet( fx), "unanswered clue stays hidden " .. caseID);
+	g.answer(); g.step( 222);
+	check( fx.pages[0].v.visible && fx.pages[0].y == 234+54*g.gSel && !fx.pages[1].v.visible
+		&& !fx.pages[2].v.visible, "wrong mark precedes solution");
+	g.step( 196);
+	check( fx.pages[2].cell == caseID && fx.pages[2].drawn > 0 && fx.pages[2].drawn < 224
+		&& fx.pages[1].v.visible && fx.pages[1].y == 234+54*answer, "matching evidence under the correct row");
+	g.step( 192);
+	check( fx.pages[2].drawn == 224 && g.gWrong == i+1 && !g.gRight, "illustration complete");
+}
+g.st = 601.0; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.state == "lost" && quiet( fx), "early advance clears all evidence");
+g.showPanel( false); g.chosen( 0);
+g.gSel = ::Rokugan.KITSUKI_CASES[g.gOrder[0]][3]; g.answer(); g.step( 80);
+check( g.gRight == 1 && !g.gWrong && !fx.pages[0].v.visible && fx.pages[1].v.visible,
+	"correct answer without penalty after retry");
+close( g);
+
+g = ::RTRings( root); fx = open( g);
+g.gOn = [true, true, true, true, false]; g.gSel = 1;
+g.hit.fire = true; g.step( 1); g.hit.fire = false; g.step( 43);
+check( g.gMoves == 1 && !g.gOn[0] && !g.gOn[1] && !g.gOn[2] && count( fx) == 3
+	&& fx.motion.pool[1].v.visible && !fx.motion.pool[0].v.visible, "touched ring leads both neighbours");
+local views = length( g.views);
+for( local i = 0; i < 2400; i++){
+	g.press( 1, g.gOn);
+	fx.rings( g, 1, false);
+	fx.step( g, 16);
+}
+check( count( fx) == 3 && length( g.views) == views && !g.gOn[1], "repeated reversals stay bounded");
+g.gOn[4] = true;
+g.hit.fire = true; g.step( 1); g.hit.fire = false; g.step( 229);
+check( g.state == "pause" && count( fx) == 5 && fx.pages[0].v.visible && fx.pages[0].cell == 15,
+	"balanced crest and five elemental waves");
+g.st = 1100; g.step( 872);
+check( quiet( fx) && g.gTrial == 0, "effects finish within the existing pause");
+g.st++; g.step( 1); check( g.gTrial == 1 && quiet( fx), "next ring trial");
+close( g);
+
+g = ::RTGo( root); fx = open( g);
+check( g.views.findi( @( v) v == fx.motion.pool[9].v) < g.views.findi( @( v) v == g.gStones[0][0]),
+	"stones and cursor above the particles");
+g.move( 40, 1); g.step( 58);
+check( count( fx, 13) && g.gBoard[40] == 1 && g.gLastMk.visible, "slate");
+g.move( 41, 2); g.step( 58);
+check( count( fx, 14) && g.gBoard[41] == 2 && g.gTurn == 1, "white shell");
+g.gCur = 40; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.gMoveNo == 2 && count( fx, 17) == 1 && !fx.pages[0].life, "occupied point");
+g.gKo = 42; g.gCur = 42; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.gKo == 42 && !g.gBoard[42] && count( fx, 17) == 1, "ko remains blocked");
+g.newGame();
+foreach( row in [3,4,5]){
+	foreach( col in [2,3,4,5]) g.gBoard[row*9+col] = 2;
+	g.gBoard[row*9+1] = g.gBoard[row*9+6] = 1;
+}
+foreach( col in [2,3,4,5]) g.gBoard[2*9+col] = g.gBoard[6*9+col] = 1;
+g.gBoard[42] = 0; g.move( 42, 1); g.step( 160);
+check( g.gCapB == 12 && count( fx, 16) == 8 && count( fx, 13) == 1 && fx.pages[0].cell == 17,
+	"twelve captures leave room for the stone and white bowl");
+g.hit.back = true; g.step( 16); g.hit.back = false;
+check( quiet( fx) && g.state == "askpass", "pass panel clears effects");
+g.showPanel( false); g.chosen( 0);
+check( g.gPassed == 1 && count( fx, 0) && !fx.pages[0].life, "pass without a capture");
+close( g);
+
+local lookup = ::Rokugan.miniArt;
+foreach( name in ["paper_motion", "table_motion", "both"]){
+	foreach( klass in [::RTMemory, ::RTInk, ::RTKitsuki, ::RTRings, ::RTGo]){
+		try{
+			::Rokugan.miniArt = function( key){
+				if( key == name) return ::Rokugan.miniSpriteWhite();
+				if( name == "both" && (key == "paper_motion" || key == "table_motion")) return lookup( "tag");
+				return lookup( key);
+			};
+			g = klass( root);
+		}catch( ex){ ::Rokugan.miniArt = lookup; throw ex; }
+		::Rokugan.miniArt = lookup;
+		fx = open( g);
+		if( g.game == "memory"){ g.st = 5000; g.step( 1); g.flip( 0); g.flip( 1); }
+		if( g.game == "ink"){ g.gShowT = 1; g.step( 1); }
+		if( g.game == "kitsuki") g.answer();
+		if( g.game == "rings"){ g.hit.fire = true; g.step( 1); g.hit.fire = false; }
+		if( g.game == "go"){ g.gBoard[1] = 2; g.gBoard[2] = g.gBoard[10] = 1; g.move( 0, 1); }
+		g.step( 190);
+		check( (length( fx.pages) > 0) == (name == "table_motion") && (length( fx.motion.pool) > 0) == (name == "paper_motion")
+			&& !g.err && (name != "both" || quiet( fx)), g.game .. " missing or mis-sized " .. name);
+		close( g);
+	}
+}
+printf( "[PAPERFX] PASS %d checks\n[VFX] DONE\n", checks.n);

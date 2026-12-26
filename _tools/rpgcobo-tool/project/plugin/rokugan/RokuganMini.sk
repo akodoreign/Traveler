@@ -380,9 +380,11 @@ class RTMini extends SKImageView
 			chosen( i);
 		}
 	}
+	paperFX = null;
 	fakepad = false;
 	function close(){
 		if( fakepad){ fakepad = false; ::gpui.gpdevice = null; }
+		if( paperFX) paperFX.close();
 		foreach( v in views) if( v) v.removeFromParent();
 		views = [];
 		if( ::Rokugan.miniNow == this) ::Rokugan.miniNow = null;
@@ -915,6 +917,7 @@ class RTMemory extends RTMini
 		rect( 0, H - 50, W, 50, 0x120c0cff);
 		rect( 0, H - 50, W, 2, 0xc9a45cff);
 		lmsg = label( 30, H - 44, W - 60, 40, 20, 0xf4f0e6ff, 1);
+		paperFX = ::RTPaperEffects( this);
 		cursor = [rect( 0, 0, 10, 4, 0xffe08aff), rect( 0, 0, 10, 4, 0xffe08aff), rect( 0, 0, 4, 10, 0xffe08aff),
 			rect( 0, 0, 4, 10, 0xffe08aff)];
 		try{
@@ -953,6 +956,7 @@ class RTMemory extends RTMini
 		return a.slice( 0, MEM_PAIRS);
 	}
 	function deal(){
+		paperFX.reset();
 		if( cards) foreach( c in cards) foreach( v in [c.back, c.mark, c.front, c.img]) v.removeFromParent();
 		local f = faces(), deck = [];
 		foreach( i, v in f){ deck.append( i); deck.append( i); }
@@ -1020,6 +1024,7 @@ class RTMemory extends RTMini
 	//	the same as declining another round: Fujio gathers the cards and the event goes on.
 	resumeState = null;
 	function askQuit(){
+		paperFX.pause();
 		resumeState = state; state = "quit";
 		showPanel( true, "Put the cards away?", ["\"Leaving already? The faces will keep.\"", "",
 			"Pairs " .. matched .. " of " .. MEM_PAIRS .. ".", ""], ["Keep playing", "Stop"]);
@@ -1028,10 +1033,12 @@ class RTMemory extends RTMini
 		local c = cards[k];
 		if( c.up || c.done || length( open) >= 2) return;
 		c.up = true; open.append( k); flips++;
+		if( length( open) == 1) paperFX.turn( c);
 		sfx( "SE000");
 		if( length( open) == 1) lmsg.setText( c.name .. "...");						//	(the cards are too small for names)
 		if( length( open) == 2){
 			local a = cards[open[0]], b = cards[open[1]];
+			paperFX.compare( this, a, b);
 			if( a.id == b.id){
 				a.done = b.done = true; a.up = b.up = false; open = []; matched++; hits++;
 				lmsg.setText( "Fujio: " .. (MEM_HIT[(hits - 1) % length( MEM_HIT)] % [a.name]));
@@ -1067,6 +1074,7 @@ class RTMemory extends RTMini
 		flip( k);
 	}
 	function step( dt){
+		paperFX.step( this, dt);
 		if( state == "preview"){
 			local left = 5 - int( st / 1000.0);
 			lmsg.setText( "Memorize the faces...  " .. Math.max( left, 1));
@@ -1109,6 +1117,7 @@ class RTMemory extends RTMini
 		if( matched >= MEM_PAIRS) finish( true);
 	}
 	function finish( won){
+		paperFX.reset();
 		log( "memory: round %d over, %S (%d pairs, %d misses, %d flips, %.1f s)" % [round + 1, won ? "won" : "lost", matched,
 			misses, flips, st / 1000.0]);
 		aidown = {};

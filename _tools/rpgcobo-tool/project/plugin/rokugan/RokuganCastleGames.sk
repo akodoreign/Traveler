@@ -42,6 +42,7 @@ class RTInk extends ::RTMini
 		gTop = label( W - 420, 10, 390, 34, 20, 0xd9c9a0ff, 2);
 		rect( 0, H - 50, W, 50, 0x0c0f14ff); rect( 0, H - 50, W, 2, 0xc9a45cff);
 		gMsg = label( 30, H - 44, W - 60, 40, 20, 0xf4f0e6ff, 1);
+		paperFX = ::RTPaperEffects( this);
 		local cx = W / 2, cy = H / 2 - 10, s = 120.0;
 		local at = [[cx - s / 2, cy - s * 1.6], [cx + s * 0.6, cy - s / 2], [cx - s / 2, cy + s * 0.6], [cx - s * 1.6, cy - s / 2]];
 		gTiles = []; gTileLbl = [];
@@ -63,6 +64,7 @@ class RTInk extends ::RTMini
 		shot( "intro");
 	}
 	function newRound(){
+		paperFX.reset();
 		gSeq = [];
 		for( local i = 0; i < LENS[gDesign]; i++) gSeq.append( irand( 4));
 		gPos = 0; gShowI = 0; gShowT = 700.0; state = "show";
@@ -75,6 +77,7 @@ class RTInk extends ::RTMini
 		gTop.setText( "Design %d / %d     Slips %d" % [gDesign + 1, length( LENS), 3 - gLives]);
 	}
 	function step( dt){
+		paperFX.step( this, dt);
 		playShot( this, dt);
 		if( state == "pause"){ if( st > 900.0) newRound(); return; }		//	(st counts up in RTMini.tick)
 		if( state == "show"){
@@ -83,6 +86,7 @@ class RTInk extends ::RTMini
 			if( phase <= 0.0){
 				if( gShowI >= length( gSeq)){ state = "play"; st = 0.0; gPos = 0; gMsg.setText( "Your brush. (" .. ctl( "move") .. ")"); draw(); return; }
 				draw( gSeq[gShowI]); sfx( "SE001");
+				paperFX.dab( this, gSeq[gShowI], true, true);
 				gShowI++; gShowT = 560.0;
 			}else if( phase < 140.0) draw();
 			return;
@@ -97,6 +101,7 @@ class RTInk extends ::RTMini
 		}else foreach( i, d in DIRS) if( hit[d]) k = i;
 		if( k < 0) return;
 		draw( k);
+		paperFX.dab( this, k, false, k == gSeq[gPos]);
 		if( k == gSeq[gPos]){
 			sfx( "SE000"); gPos++;
 			if( gPos >= length( gSeq)){
@@ -112,6 +117,7 @@ class RTInk extends ::RTMini
 		}
 	}
 	function finish( won){
+		paperFX.inkEnd( this, won);
 		log( "ink: round %d over, %S (design %d, %d slips)" % [round + 1, won ? "won" : "lost", gDesign + 1, 3 - gLives]);
 		draw();
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
@@ -167,6 +173,7 @@ class RTKitsuki extends ::RTMini
 		gWho = label( 60, 90, W - 120, 34, 24, 0xffe08aff);
 		gSays = label( 60, 130, W - 120, 34, 24, 0xf4f0e6ff);
 		rect( 60, 186, W - 120, 2, 0x5a5040ff);
+		paperFX = ::RTPaperEffects( this);
 		gOpts = [];
 		for( local i = 0; i < 4; i++) gOpts.append( label( 100, 214 + i * 54, W - 200, 40, 24, 0xf4f0e6ff));
 		rect( 0, H - 90, W, 90, 0x10100cff); rect( 0, H - 90, W, 2, 0xc9a45cff);
@@ -188,6 +195,7 @@ class RTKitsuki extends ::RTMini
 		gIdx = 0; gRight = 0; gWrong = 0; showCase();
 	}
 	function showCase(){
+		paperFX.reset();
 		local c = CASES[gOrder[gIdx]];
 		gSel = 0; gAnswered = false; state = "play"; st = 0.0;
 		gWho.setText( c[0] .. ":");
@@ -204,6 +212,7 @@ class RTKitsuki extends ::RTMini
 		gTop.setText( "Case %d / 6     Right %d  Wrong %d" % [gIdx + 1, gRight, gWrong]);
 	}
 	function step( dt){
+		paperFX.step( this, dt);
 		playShot( this, dt);
 		if( state == "next"){ if( st > 2600.0 || (st > 600.0 && hit.fire)){ gIdx++; if( gIdx >= 6) finish(); else showCase(); } return; }
 		if( state != "play") return;
@@ -223,12 +232,14 @@ class RTKitsuki extends ::RTMini
 	}
 	function answer(){
 		local c = CASES[gOrder[gIdx]];
+		paperFX.evidence( this, c[3]);
 		if( gSel == c[3]){ gRight++; sfx( "SE003"); gMsg.setText( "Yes. " .. c[4]); }
 		else{ gWrong++; sfx( "SE004"); gMsg.setText( "No - " .. c[2][gSel] .. " proves nothing. " .. c[4]); }
 		state = "next"; st = 0.0;
 		gTop.setText( "Case %d / 6     Right %d  Wrong %d" % [gIdx + 1, gRight, gWrong]);
 	}
 	function finish(){
+		paperFX.reset();
 		local won = gRight >= 5;
 		log( "kitsuki: round %d over, %S (%d right, %d wrong)" % [round + 1, won ? "won" : "lost", gRight, gWrong]);
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
@@ -259,6 +270,7 @@ class RTRings extends ::RTMini
 	constructor( r){
 		super( r, 0x14101cff);
 		game = "rings";
+		paperFX = ::RTPaperEffects( this);
 		rect( 0, 0, W, 48, 0x0c0a12ff); rect( 0, 48, W, 2, 0xc9a45cff);
 		label( 30, 6, 700, 40, 28, 0xf4e2b0ff).setText( "The Five Rings");
 		gTop = label( W - 420, 10, 390, 34, 20, 0xd9c9a0ff, 2);
@@ -287,6 +299,7 @@ class RTRings extends ::RTMini
 	}
 	function press( i, arr){ foreach( d in [-1, 0, 1]){ local k = (i + d + 5) % 5; arr[k] = !arr[k]; } }
 	function newTrial(){
+		paperFX.reset();
 		gOn = [true, true, true, true, true];
 		local used = [];
 		while( true){
@@ -310,6 +323,7 @@ class RTRings extends ::RTMini
 		gTop.setText( "Trial %d / 3     Moves %d / %d" % [gTrial + 1, gMoves, gLimit]);
 	}
 	function step( dt){
+		paperFX.step( this, dt);
 		playShot( this, dt);
 		if( state == "pause"){ if( st > 1100.0){ gTrial++; if( gTrial >= 3) finish( true); else newTrial(); } return; }
 		if( state != "play") return;
@@ -332,10 +346,12 @@ class RTRings extends ::RTMini
 		draw();
 		local all = true;
 		foreach( v in gOn) if( !v) all = false;
+		paperFX.rings( this, k, all);
 		if( all){ sfx( "SE003"); gMsg.setText( "\"Balanced.\""); state = "pause"; st = 0.0; return; }
 		if( gMoves >= gLimit) finish( false);
 	}
 	function finish( won){
+		paperFX.reset();
 		log( "rings: round %d over, %S (trial %d, %d moves)" % [round + 1, won ? "won" : "lost", gTrial + 1, gMoves]);
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
 		if( won) showPanel( true, "The rings are still.", ["\"Earth holds Water, Water calms Fire, Fire lifts Air...\"",
@@ -650,6 +666,7 @@ class RTGo extends ::RTMini
 			rect( gOx, gOy + k * CELL - 1, span, 2, 0x3a2614ff);
 		}
 		foreach( p in [[2, 2], [6, 2], [2, 6], [6, 6], [4, 4]]) rect( gOx + p[0] * CELL - 4, gOy + p[1] * CELL - 4, 8, 8, 0x3a2614ff);
+		paperFX = ::RTPaperEffects( this);
 		gStones = [];
 		for( local i = 0; i < GO_N * GO_N; i++){
 			local x = gOx + (i % GO_N) * CELL, y = gOy + (i / GO_N) * CELL;
@@ -673,6 +690,7 @@ class RTGo extends ::RTMini
 		shot( "intro");
 	}
 	function newGame(){
+		paperFX.reset();
 		gBoard = [];
 		for( local k = 0; k < GO_N * GO_N; k++) gBoard.append( 0);
 		gKo = -1; gTurn = 1; gMoveNo = 0; gCur = 40; gLast = -1; gPassed = 0;
@@ -704,10 +722,12 @@ class RTGo extends ::RTMini
 	function move( i, c){
 		if( i < 0){
 			gPassed++; gLast = -1; gKo = -1;
+			paperFX.pass( this);
 			gMsg.setText( (c == 1 ? "You pass." : "Nishi passes.") .. (gPassed >= 2 ? "" : ""));
 			sfx( "SE001");
 		}else{
 			local r = goPlay( gBoard, i, c, gKo);
+			paperFX.stone( this, i, c, r);
 			gBoard = r.board; gKo = r.ko; gLast = i; gPassed = 0;
 			if( c == 1) gCapB += r.captured; else gCapW += r.captured;
 			sfx( r.captured ? "SE003" : "SE000");
@@ -723,6 +743,7 @@ class RTGo extends ::RTMini
 		draw();
 	}
 	function step( dt){
+		paperFX.step( this, dt);
 		playShot( this, dt);
 		if( state == "nishi"){
 			gAiT -= dt;
@@ -751,12 +772,14 @@ class RTGo extends ::RTMini
 		gCur = y * GO_N + x;
 		if( hit.back){
 			state = "askpass";
+			paperFX.reset();
 			showPanel( true, "Pass?", ["\"Passing is a move too. Two in a row and we count.\"", "", "", ""],
 				["Pass", "Keep playing"]);
 			return;
 		}
 		if( hit.fire){
 			if( !goPlay( gBoard, gCur, 1, gKo)){
+				paperFX.stone( this, gCur, 1, null);
 				sfx( "SE004");
 				gMsg.setText( gBoard[gCur] ? "There's a stone there." : gCur == gKo ? "Ko: you can't take back at once. Play elsewhere first." : "That stone would have no liberties.");
 				draw(); return;
@@ -768,6 +791,7 @@ class RTGo extends ::RTMini
 		draw();
 	}
 	function finish(){
+		paperFX.reset();
 		local sc = goScore( gBoard), won = sc[0] > sc[1];
 		gResult = sc;
 		log( "go: round %d over, %S (black %d, white %.1f, %d moves, captures %d / %d)" % [round + 1,
