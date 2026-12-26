@@ -583,6 +583,44 @@ class WorldAudioTest(unittest.TestCase):
             self.assertTrue(self.maps[mid]["name"].endswith(" - Stables and stores"))
             self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M591", "M602"} else "MU106")
 
+    def test_hidden_find_sounds(self):
+        objects = {
+            "behind a crate": ("SE349", "crate"),
+            "under a loose stone": ("SE350", "stone"),
+            "on the back of a shelf": ("SE351", "shelf"),
+            "between the sacks": ("SE352", "sacks"),
+            "inside a barrel": ("SE353", "barrel"),
+            "in an old jar": ("SE354", "jar"),
+        }
+        for sid, name in objects.values():
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_find_{name}.wav")
+            self.assertEqual((sound["src3d"], sound["info"]["ch"], sound["muteg"]), ("NORMAL", 1, 0))
+        finds = json.loads(Path(__file__).with_name("hidden_finds.json").read_bytes())
+        self.assertEqual({f["where"] for group in finds.values() for f in group}, set(objects))
+        for mid, group in finds.items():
+            for find in group:
+                flag = find["flag"]
+                events = self.maps[mid]["event"].values()
+                hits = [ev for ev in events if any(c.get("lvar") == flag for page in ev.get("page", [])
+                                                    for c in page["cmdblock"])]
+                self.assertEqual(len(hits), 1, mid)
+                event = hits[0]
+                self.assertEqual(event["pos"][0:3:2], [find["x"], find["z"]])
+                first, again = event["page"]
+                self.assertEqual((first["trigger"], first["reqs"], again["trigger"]), (1, None, 1))
+                sound, reveal, reward, result, done = first["cmdblock"]
+                where = find["where"]
+                self.assertEqual(sound, {"cmd": "cmd_snd", "sndid": objects[where][0], "who": 2, "ch": 0, "vol": 100})
+                self.assertEqual(reveal["text"], f"Something is tucked {where}.")
+                self.assertEqual(reward, {"cmd": "cmd_itemop", "itemid": find["item"], "op": 0, "num": find["num"], "LV": 1})
+                amount = "" if find["num"] == 1 else f" x{find['num']}"
+                self.assertEqual(result["text"], f"Got {find['label']}{amount}.")
+                self.assertEqual(done, {"cmd": "cmd_compute", "lvar": flag, "op": "=", "rvar": True})
+                self.assertEqual(again["reqs"], [{"lvar": flag, "op": "==", "rvar": True}])
+                self.assertEqual(len(again["cmdblock"]), 1)
+                self.assertEqual(again["cmdblock"][0]["text"], "Nothing else " + where.replace("a ", "the ", 1) + ".")
+
     def test_stable_supply_pickup(self):
         sound = self.sounds["SE337"]
         self.assertEqual(sound["wav"], "/resource/snd/rt_supply_crate.wav")

@@ -28706,11 +28706,26 @@ _HF = os.path.join(HERE, "hidden_finds.json")
 HIDDEN_FINDS = json.load(open(_HF, encoding="utf-8")) if os.path.exists(_HF) else {}
 
 
+HIDDEN_FIND_SOUNDS = {
+    "behind a crate": "SE349",
+    "under a loose stone": "SE350",
+    "on the back of a shelf": "SE351",
+    "between the sacks": "SE352",
+    "inside a barrel": "SE353",
+    "in an old jar": "SE354",
+}
+
+
 def hidden_finds(i, ev):
     for f in HIDDEN_FINDS[i]:
         where = f["where"]
+        sound = HIDDEN_FIND_SOUNDS.get(where)
+        first = [{"cmd": "cmd_snd", "sndid": sound, "who": 2, "ch": 0, "vol": 100}] if sound else []
+        first.append(narrate("Something is tucked %s." % where))
+        first.extend(got(f["item"], f["label"], f["num"]))
+        first.append(setf(f["flag"]))
         ev.talk(f["x"], f["z"], "CE000", [
-            (None, [narrate("Something is tucked %s." % where)] + got(f["item"], f["label"], f["num"]) + [setf(f["flag"])]),
+            (None, first),
             ([flag(f["flag"])], [narrate("Nothing else %s." % where.replace("a ", "the ", 1))]),
         ], trigger=1)
 
