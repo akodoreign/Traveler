@@ -101775,294 +101775,54 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Hostess",
-                "text": "The court's first contests: painting in the garden, then the Grand Sumai.",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1883",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
-                      "text": "The court gathers around blank silk in Shiro Akodo’s Central Garden.",
+                      "name": "Hostess",
+                      "text": "The Grand Sumai is about to begin.",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The Central Garden. The hostess: \"The theme is tranquillity. Not the garden - what the garden makes you feel.\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
                       "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G492",
-                            "op": "=",
-                            "rvar": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The judges murmur.",
-                            "uiclose": 2
-                          },
-                          {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I157",
-                            "num": 1,
-                            "op": 0
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got a Scroll of Acclaim.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G492",
-                            "op": "=",
-                            "rvar": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Polite approval.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G492",
-                            "op": "=",
-                            "rvar": 3
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "A judge sighs.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G492",
-                            "op": "=",
-                            "rvar": 4
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Akodo Nishi",
-                            "text": "...That's not tranquil at all. It's lovely.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
+                      "backenable": false,
                       "pos": {
-                        "left": 407,
-                        "right": 407,
+                        "left": 340,
+                        "right": 340,
                         "y": 380
                       },
-                      "text0": "A single snowflake on a sword blade.",
-                      "text1": "A sleeping lion.",
-                      "text2": "The garden, very accurately.",
-                      "text3": "Nishi-sama's go stones, mid-game."
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Kaiu Yutaka shows his painting: a Wall battle; below it a mother bird feeding chicks in a nest.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kaiu Yutaka",
-                      "text": "The Wall is the noise. The nest is what the noise is for.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Akodo Shizue",
-                      "text": "Then your painting isn't of the Wall at all.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kaiu Yutaka",
-                      "text": "Don't tell the judges.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The great hall, cleared to the walls, with a clay ring in the middle. The hostess: \"The Ikoma school's Grand Sumai! Every samurai of the court may enter. Please keep your sandals on.\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Wrestling: three bouts, no weapons. Losing a bout only ends your tournament.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Ikoma bard",
-                      "text": "Did you know my grandfather-",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1231",
-                      "op": "=",
-                      "rvar": 0
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_bard\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p);",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G609",
-                                  "op": "=",
-                                  "rvar": true
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "W",
-                                "op": "==",
-                                "rvar": true
-                              }
-                            ]
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "",
-                            "desc": "SUMAI"
-                          },
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 58,
-                            "keeprset": false,
-                            "losefunc": 1,
-                            "mapid": "M001"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": -1
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G609",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "G609",
-                                "op": "==",
-                                "rvar": true
-                              }
-                            ]
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1231",
-                                  "op": "=",
-                                  "rvar": 1
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G1231",
-                          "op": "==",
-                          "rvar": 0
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_if",
+                      "text0": "Begin.",
+                      "text1": "Not yet.",
                       "cmdblocks": [
                         [
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
-                            "name": "Matsu bushi",
-                            "text": "RAAH!",
+                            "name": "",
+                            "text": "The great hall, cleared to the walls, with a clay ring in the middle. The hostess: \"The Ikoma school's Grand Sumai! Every samurai of the court may enter. Please keep your sandals on.\"",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Wrestling: three bouts, no weapons. Losing a bout only ends your tournament.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Ikoma bard",
+                            "text": "Did you know my grandfather-",
                             "uiclose": 2
                           },
                           {
@@ -102073,7 +101833,7 @@
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_matsu\");",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_bard\");",
                             "desc": "SCRIPT"
                           },
                           {
@@ -102119,7 +101879,7 @@
                                 {
                                   "bgmid": null,
                                   "cmd": "cmd_battle1",
-                                  "gid": 59,
+                                  "gid": 58,
                                   "keeprset": false,
                                   "losefunc": 1,
                                   "mapid": "M001"
@@ -102187,15 +101947,8 @@
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
-                                  "name": "",
-                                  "text": "The final: Kaiu Yutaka, who hasn't moved his feet once.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(He wants you to come to him. Every Crab does. Break his holds until his foot moves.)",
+                                  "name": "Matsu bushi",
+                                  "text": "RAAH!",
                                   "uiclose": 2
                                 },
                                 {
@@ -102206,7 +101959,7 @@
                                 },
                                 {
                                   "cmd": "cmd_script",
-                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_wall\");",
+                                  "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_matsu\");",
                                   "desc": "SCRIPT"
                                 },
                                 {
@@ -102252,7 +102005,7 @@
                                       {
                                         "bgmid": null,
                                         "cmd": "cmd_battle1",
-                                        "gid": 60,
+                                        "gid": 59,
                                         "keeprset": false,
                                         "losefunc": 1,
                                         "mapid": "M001"
@@ -102318,24 +102071,183 @@
                                   "cmdblocks": [
                                     [
                                       {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G494",
-                                        "op": "=",
-                                        "rvar": 1
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "The final: Kaiu Yutaka, who hasn't moved his feet once.",
+                                        "uiclose": 2
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
-                                        "text": "Prize: a miniature jade-bladed tanto.",
+                                        "text": "(He wants you to come to him. Every Crab does. Break his holds until his foot moves.)",
                                         "uiclose": 2
                                       },
                                       {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Kaiu Yutaka",
-                                        "text": "You moved me. Nobody moves me.",
-                                        "uiclose": 2
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1231",
+                                        "op": "=",
+                                        "rvar": 0
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"sumai_wall\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p);",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_memberop",
+                                                    "op": 0,
+                                                    "playerid": "P132",
+                                                    "slot": null
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "G609",
+                                                    "op": "=",
+                                                    "rvar": true
+                                                  }
+                                                ]
+                                              ],
+                                              "reqs": [
+                                                {
+                                                  "lvar": "W",
+                                                  "op": "==",
+                                                  "rvar": true
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "",
+                                              "desc": "SUMAI"
+                                            },
+                                            {
+                                              "bgmid": null,
+                                              "cmd": "cmd_battle1",
+                                              "gid": 60,
+                                              "keeprset": false,
+                                              "losefunc": 1,
+                                              "mapid": "M001"
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_memberop",
+                                                    "op": 0,
+                                                    "playerid": "P132",
+                                                    "slot": -1
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "G609",
+                                                    "op": "=",
+                                                    "rvar": false
+                                                  }
+                                                ]
+                                              ],
+                                              "reqs": [
+                                                {
+                                                  "lvar": "G609",
+                                                  "op": "==",
+                                                  "rvar": true
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "G1231",
+                                                    "op": "=",
+                                                    "rvar": 1
+                                                  }
+                                                ]
+                                              ],
+                                              "reqs": [
+                                                {
+                                                  "lvar": "RESULT",
+                                                  "op": "==",
+                                                  "rvar": 1
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1231",
+                                            "op": "==",
+                                            "rvar": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G494",
+                                              "op": "=",
+                                              "rvar": 1
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "",
+                                              "text": "Prize: a miniature jade-bladed tanto.",
+                                              "uiclose": 2
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Kaiu Yutaka",
+                                              "text": "You moved me. Nobody moves me.",
+                                              "uiclose": 2
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "",
+                                              "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
+                                              "uiclose": 2
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Kaiu Yutaka",
+                                              "text": "You made me move my left foot. Take it.",
+                                              "uiclose": 2
+                                            }
+                                          ]
+                                        ],
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1231",
+                                            "op": "==",
+                                            "rvar": 1
+                                          }
+                                        ]
                                       }
                                     ],
                                     [
@@ -102388,126 +102300,189 @@
                                 "rvar": 1
                               }
                             ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
-                            "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Kaiu Yutaka",
-                            "text": "You made me move my left foot. Take it.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G1231",
-                          "op": "==",
-                          "rvar": 1
-                        }
-                      ]
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "W137",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got the Jade Tanto.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Up in the high seats, Akodo Toturi says two words to his karo. The karo writes something down.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G491",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_condop",
-                            "cmdtgt": 11,
-                            "condbits": 1,
-                            "ignoredead": true,
-                            "op": 2,
-                            "showpop": false
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "HP",
-                            "val": 100
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "MP",
-                            "val": 100
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "W137",
+                            "num": 1,
+                            "op": 0
                           },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "(Rested. HP and MP restored.)",
+                            "text": "Got the Jade Tanto.",
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showui",
-                            "key": "menu_save",
-                            "op": null,
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Up in the high seats, Akodo Toturi says two words to his karo. The karo writes something down.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G491",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 359,
+                            "desc": "Story step"
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "charaid": "P000",
+                                  "cmd": "cmd_condop",
+                                  "cmdtgt": 11,
+                                  "condbits": 1,
+                                  "ignoredead": true,
+                                  "op": 2,
+                                  "showpop": false
+                                },
+                                {
+                                  "charaid": "P000",
+                                  "cmd": "cmd_hpmp",
+                                  "cmdtgt": 11,
+                                  "hp1": true,
+                                  "op": 1,
+                                  "pid": "HP",
+                                  "val": 100
+                                },
+                                {
+                                  "charaid": "P000",
+                                  "cmd": "cmd_hpmp",
+                                  "cmdtgt": 11,
+                                  "hp1": true,
+                                  "op": 1,
+                                  "pid": "MP",
+                                  "val": 100
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Rested. HP and MP restored.)",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showui",
+                                  "key": "menu_save",
+                                  "op": null,
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Rest and save.",
+                            "text1": "Not yet."
                           }
                         ],
                         []
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Rest and save.",
-                      "text1": "Not yet."
+                      ]
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Begin.",
-                "text1": "Not yet."
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1875",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hostess",
+                            "text": "The plum curtains lead out to the garden.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.galleryProgress();",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hostess",
+                            "text": "The court's first contests: painting in the garden, then the Grand Sumai.",
+                            "uiclose": 2
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.galleryAdmit();",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 950
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1875",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 353,
+                                  "desc": "Story step"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1350
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The gallery is through the plum curtains on the north wall, east of the dais.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Begin.",
+                            "text1": "Not yet."
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -106351,6 +106326,160 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#100#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-100",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M499",
+                  "pos": [
+                    16.0,
+                    null,
+                    7.0,
+                    0.0
+                  ]
+                },
+                "wipe": 1,
+                "remap": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1875",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M499",
+                  "pos": [
+                    16.0,
+                    null,
+                    7.0,
+                    0.0
+                  ]
+                },
+                "wipe": 1,
+                "remap": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          70,
+          10,
+          65,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.35,
+            1.0,
+            0.88
+          ]
+        }
+      },
+      "#101#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-101",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The gallery is roped off. Speak to the hostess in the great hall.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1875",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          70,
+          10,
+          62,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
@@ -782097,6 +782226,13 @@
                       "lvar": "G493",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 51,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -782159,6 +782295,31 @@
                 "name": "",
                 "text": "The bushido paintings, in order like a scroll.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"duty\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Duty   /   Central Dojo",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
               }
             ],
             "memo": "",
@@ -782167,7 +782328,7 @@
             "pararun": false,
             "reqs": null,
             "standani": null,
-            "trigger": 1
+            "trigger": 2
           },
           {
             "ani": {
@@ -782194,7 +782355,7 @@
               }
             ],
             "standani": null,
-            "trigger": 1
+            "trigger": 2
           }
         ],
         "pos": [
@@ -782639,6 +782800,31 @@
                 "name": "",
                 "text": "The painting \"Honor\", Nishi's favourite.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"honor\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Honor   /   North Dojo",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
               }
             ],
             "memo": "",
@@ -782647,7 +782833,7 @@
             "pararun": false,
             "reqs": null,
             "standani": null,
-            "trigger": 1
+            "trigger": 2
           }
         ],
         "pos": [
@@ -785372,6 +785558,142 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#100#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1120",
+        "name": "*custom-100",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "There isn't so much as a splinter under that empty hook.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          32,
+          10,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G495",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#101#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP621",
+        "name": "*custom-101",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Has anyone thought to count the others?",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          24,
+          10,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G495",
+            "op": "==",
+            "rvar": false
+          }
+        ]
       }
     },
     "exitmap": {
@@ -1636944,6 +1637266,4051 @@
             "rvar": true
           }
         ]
+      }
+    }
+  },
+  "M499": {
+    "bg": {
+      "tex": "/resource/mapbg/M511.webp",
+      "type": "tex"
+    },
+    "bgmid": "MU106",
+    "camwork": {
+      "fovy": 30,
+      "hpb": [
+        0,
+        31,
+        0
+      ],
+      "viewport": 10.65,
+      "yoffs": 0.95
+    },
+    "canenter_hole": false,
+    "canenter_water": false,
+    "encntrate": 0.0,
+    "encount": [],
+    "exitmap": {
+      "dest": null
+    },
+    "mapshot": {
+      "crop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "mapshotmode": 0,
+    "marker": {},
+    "name": "Shiro Akodo - Central Garden gallery",
+    "reverbid": "plain",
+    "rsetid": "rt_hd2d_field",
+    "size": [
+      64,
+      64,
+      40
+    ],
+    "vs": 23,
+    "weather": {
+      "type": null
+    },
+    "event": {
+      "#1#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-1",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M511",
+                  "pos": [
+                    35.0,
+                    null,
+                    30.25,
+                    3.141593
+                  ]
+                },
+                "wipe": 1,
+                "remap": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          32,
+          2,
+          11,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.65,
+            1.0,
+            0.66
+          ]
+        }
+      },
+      "#2#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-2",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_wait",
+                "time": 450
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryWide();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 750
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The court gathers around blank silk in Shiro Akodo’s Central Garden.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The Central Garden. The hostess: \"The theme is tranquillity. Not the garden - what the garden makes you feel.\"",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1876",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1876",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          32,
+          2,
+          14,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#10#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-10",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"wall\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Below the Wall   /   Kaiu Yutaka",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1877",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          11,
+          2,
+          28,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.59,
+            1.0,
+            0.51
+          ]
+        }
+      },
+      "#11#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-11",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"plum\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "First Plum   /   The Doji poet",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1878",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          25,
+          2,
+          28,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.59,
+            1.0,
+            0.51
+          ]
+        }
+      },
+      "#12#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-12",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"ferry\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Last Crossing   /   The Mantis envoy",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1879",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          39,
+          2,
+          28,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.59,
+            1.0,
+            0.51
+          ]
+        }
+      },
+      "#13#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-13",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The silk has been taken down. The other entries are still on display.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"blade\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "One Snowflake   /   Akodo Shizue",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"lion\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "After the Hunt   /   Akodo Shizue",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"garden\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The Central Garden   /   Akodo Shizue",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryPrint(\"stones\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Three Stones   /   Akodo Shizue",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.closeGalleryPrint();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 230
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "What will you paint?",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryBrush();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2640
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G492",
+                      "op": "=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 770
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"blade\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "One Snowflake   /   Akodo Shizue",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The judges murmur.",
+                      "uiclose": 2
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "I157",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got a Scroll of Acclaim.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryBrush();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2640
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G492",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 770
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"lion\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "After the Hunt   /   Akodo Shizue",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Polite approval.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryBrush();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2640
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G492",
+                      "op": "=",
+                      "rvar": 3
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 770
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"garden\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The Central Garden   /   Akodo Shizue",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A judge sighs.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryBrush();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2640
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G492",
+                      "op": "=",
+                      "rvar": 4
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 770
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"stones\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Three Stones   /   Akodo Shizue",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Nishi",
+                      "text": "...That's not tranquil at all. It's lovely.",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 407,
+                  "right": 407,
+                  "y": 380
+                },
+                "text0": "A single snowflake on a sword blade.",
+                "text1": "A sleeping lion.",
+                "text2": "The garden, very accurately.",
+                "text3": "Nishi-sama's go stones, mid-game."
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          53,
+          2,
+          28,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.6,
+            1.0,
+            0.51
+          ]
+        }
+      },
+      "#20#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP570",
+        "name": "*custom-20",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1877",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"wall\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Below the Wall   /   Kaiu Yutaka",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1877",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryProgress();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1880",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Kaiu Yutaka shows his painting: a Wall battle; below it a mother bird feeding chicks in a nest.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kaiu Yutaka",
+                      "text": "The Wall is the noise. The nest is what the noise is for.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Then your painting isn't of the Wall at all.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kaiu Yutaka",
+                      "text": "Don't tell the judges.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kaiu Yutaka",
+                "text": "Where did you look first?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "At the fire on the battlements.",
+                "text1": "At the green caterpillar.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kaiu Yutaka",
+                      "text": "Good. I spent half the morning getting those flames to lean the right way.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kaiu Yutaka",
+                      "text": "Mami spotted it too. She wanted to know which chick got it.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1880",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          16,
+          2,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#21#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP549",
+        "name": "*custom-21",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1878",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"plum\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "First Plum   /   The Doji poet",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1878",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryProgress();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Doji poet",
+                "text": "The snow under my plum tree gave me trouble. Can you tell what passed there?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "A hare. Four marks at a time.",
+                "text1": "All I saw were two fallen petals.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Doji poet",
+                      "text": "I followed it almost to the kitchen. The cook swears he never saw it.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Doji poet",
+                      "text": "I nearly brushed them off. They fell on the silk while I was working.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1881",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          30,
+          2,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#22#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP622",
+        "name": "*custom-22",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1879",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"ferry\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Last Crossing   /   The Mantis envoy",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1879",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryProgress();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Mantis envoy",
+                "text": "If you wanted to board my ferry, which light would you follow?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "The lantern in the prow.",
+                "text1": "The moon. The lantern on shore is out.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Mantis envoy",
+                      "text": "Then mind your step. I tied her up with a very long rope.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Mantis envoy",
+                      "text": "I ran out of oil. I kept enough to light the boat.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1882",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          44,
+          2,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#23#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP566",
+        "name": "*custom-23",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Akodo Nishi",
+                "text": "You have a whole length of silk to yourself. What will you do with it?",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Akodo Nishi",
+                "text": "The snow will melt as soon as the blade warms. I hope nobody picks it up.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Akodo Nishi",
+                "text": "A lion can sleep through anything if the right person keeps watch.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Akodo Nishi",
+                "text": "Even the bend in the bridge. Did you count the posts?",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Akodo Nishi",
+                "text": "Those three stones on the left. I still wonder what would have happened if I'd left them alone.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G492",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          57,
+          2,
+          25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#24#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP571",
+        "name": "*custom-24",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1877",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryPrint(\"wall\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Below the Wall   /   Kaiu Yutaka",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeGalleryPrint();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 230
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1877",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.galleryProgress();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kaiu Mami",
+                "text": "Yutaka gave those little birds a better view of the battle than any of us had. What would you move?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "The nest. It's too close to the fire.",
+                "text1": "The battle. The birds were there first.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kaiu Mami",
+                      "text": "He'll say the branch is green. I'll tell him you agree with me.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kaiu Mami",
+                      "text": "Ha! I'll have that entered in the siege manual.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1884",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          13,
+          2,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#25#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP620",
+        "name": "*custom-25",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Soshi courtier",
+                "text": "Which would you hang in your room?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "The plum. I like the tracks in the snow.",
+                "text1": "The ferry. Nobody is asking the boatman to hurry.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Soshi courtier",
+                      "text": "I'd be up all night waiting to see what followed them.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Soshi courtier",
+                      "text": "You noticed the rope, then. He's tied up for the night.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1885",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          39,
+          2,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#26#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP572",
+        "name": "*custom-26",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hostess",
+                "text": "The artists are standing beside their work. Your silk is at the east end.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hostess",
+                "text": "I'll see you in the hall for the wrestling.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1883",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hostess",
+                "text": "Take your time. We're keeping the paintings up.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          37,
+          2,
+          13,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#30#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP583",
+        "name": "*custom-30",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Court judge",
+                "text": "I'd like to hear what you saw. Finish your entry and speak to all three painters first.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Court judge",
+                "text": "In the painting of the Wall, who is waiting to be fed?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Three chicks beneath the fighting.",
+                "text1": "The soldiers on watch.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Court judge",
+                      "text": "Three. I had to put my nose to the silk to see the smallest one.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Court judge",
+                      "text": "Quite likely. The sparrow had three smaller mouths to feed.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Court judge",
+                "text": "One last question. Where did the envoy put the only flame in the harbour?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "On the boat. You can see its reflection.",
+                "text1": "In the lantern on the quay.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Court judge",
+                      "text": "Just so. Even tied up, that boat seems ready to leave.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Court judge",
+                      "text": "The one on the quay is dark. Follow the gold in the water back to the boat.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Court judge",
+                "text": "Thank you, Akodo-san. The wrestlers are ready in the great hall.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1883",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.galleryProgress();",
+                "desc": "SCRIPT"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1883",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G492",
+                "op": ">",
+                "rvar": 0
+              },
+              {
+                "lvar": "G1877",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1878",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1879",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1880",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1881",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1882",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Court judge",
+                "text": "The hostess is waiting for you in the hall.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1883",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Court judge",
+                "text": "I wonder who will notice the sparrow first next year.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          32,
+          2,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#127#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP387",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "Still got a few arrows left. You see anything up ahead?",
+        "name": "*villager-27",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 1
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#128#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP388",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(listening to the ground) ...The stones are counting.",
+        "name": "*villager-28",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 2
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#129#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP389",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "That wall's leaning. Everything's leaning.",
+        "name": "*villager-29",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 3
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#130#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP390",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "Drink your tea. No, all of it.",
+        "name": "*villager-30",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 4
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#131#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP391",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "Smells like rain. Smells like goblin.",
+        "name": "*villager-31",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 5
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#132#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP392",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "My knees say it'll snow.",
+        "name": "*villager-32",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 6
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#133#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP342",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "Big sky. Good hills. Bad soup.",
+        "name": "*villager-33",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 7
+          },
+          {
+            "lvar": "G1345",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#134#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP393",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "Smoke on the wind. Something big's moving to the east.",
+        "name": "*villager-34",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 8
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#135#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP394",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(writing on an ofuda) Hold still. No, the other arm.",
+        "name": "*villager-35",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 9
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#136#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP395",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "Third stone's safe. All the others: squish.",
+        "name": "*villager-36",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 10
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#137#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP462",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(muttering a prayer for the Green Ronin, then one for you)",
+        "name": "*villager-37",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 11
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#138#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP473",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(watching the trees) ...Something's in there.",
+        "name": "*villager-38",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 12
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#139#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP541",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(two lanterns bobbing on a rope between them)",
+        "name": "*villager-39",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 13
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#140#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP485",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(watching the tide) ...Low water in an hour.",
+        "name": "*villager-40",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 14
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#141#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP486",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(murmuring the tide prayers)",
+        "name": "*villager-41",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 15
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#142#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP542",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(testing the wind with a wet finger)",
+        "name": "*villager-42",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 16
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#143#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP543",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(murmuring to the breeze)",
+        "name": "*villager-43",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 17
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#145#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP553",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(trimming a wick)",
+        "name": "*villager-45",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 19
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#146#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP555",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(leaning on the spear)",
+        "name": "*villager-46",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 20
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#147#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP561",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(whispering to ancestors who don't answer)",
+        "name": "*villager-47",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 21
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#148#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP561",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(polishing a jade disc)",
+        "name": "*villager-48",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 22
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#149#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP573",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(humming the Ballad of Matsu Joruri)",
+        "name": "*villager-49",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 23
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#150#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP542",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(stringing a hunting bow)",
+        "name": "*villager-50",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 24
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#151#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP555",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(watching the road for inspectors)",
+        "name": "*villager-51",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 25
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#152#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP390",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(grinding herbs in a bowl)",
+        "name": "*villager-52",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 26
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#153#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP561",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(murmuring to the river's dead)",
+        "name": "*villager-53",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 27
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#154#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP573",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(clearing a very loud throat)",
+        "name": "*villager-54",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 28
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#155#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP574",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(leaning on a long spear)",
+        "name": "*villager-55",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 29
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#156#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP564",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(cupping a small flame in both hands)",
+        "name": "*villager-56",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 30
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#157#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP378",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(leaning on a long oak staff)",
+        "name": "*villager-57",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 31
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#158#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP495",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(knocking snow off a long carrying-pole)",
+        "name": "*villager-58",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 32
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#159#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP371",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(reciting the names of the dead under her breath)",
+        "name": "*villager-59",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 33
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#160#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP394",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(spinning a long staff idly)",
+        "name": "*villager-60",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 34
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#161#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP575",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(praying under her breath for her village)",
+        "name": "*villager-61",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 35
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#162#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP486",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(praying into the wind)",
+        "name": "*villager-62",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 36
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#163#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP378",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(leaning on an oak staff against the wind)",
+        "name": "*villager-63",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 37
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#164#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP463",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(reciting a Tao verse slightly wrong)",
+        "name": "*villager-64",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 38
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#165#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP390",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(grinding something that smells of the sea)",
+        "name": "*villager-65",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 39
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#166#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP614",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(squinting at the water, counting breaths)",
+        "name": "*villager-66",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 40
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#167#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP616",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(humming to a kami who is very, very old)",
+        "name": "*villager-67",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 41
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#168#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP551",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(polishing a yari that is already very clean)",
+        "name": "*villager-68",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 42
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#169#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP564",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(practising a mudra, and getting it slightly wrong)",
+        "name": "*villager-69",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 43
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#170#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP393",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(watching the ridge, very still)",
+        "name": "*villager-70",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 44
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#171#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP588",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(rolling bandages, humming a court song)",
+        "name": "*villager-71",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 45
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#172#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP635",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(practising a bow nobody will ever see)",
+        "name": "*villager-72",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 46
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#173#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP636",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(sweeping the road as he walks, out of habit)",
+        "name": "*villager-73",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 47
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#174#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP637",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(sniffing the wind toward the river, frowning)",
+        "name": "*villager-74",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 48
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#175#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP661",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(not looking at the horizon where the city is)",
+        "name": "*villager-75",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 49
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#176#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP662",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(gone from where she was standing; back again)",
+        "name": "*villager-76",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 50
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#177#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP673",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(standing exactly between two things, out of habit)",
+        "name": "*villager-77",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 51
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#178#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP390",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(gathering roots from the roadside as she walks)",
+        "name": "*villager-78",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 52
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#179#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP687",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(sniffing the air for the smell of rain)",
+        "name": "*villager-79",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 53
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#180#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP688",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(checking both swords, then the path, then both swords)",
+        "name": "*villager-80",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 54
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#181#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP699",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(testing the air for damp, out of habit)",
+        "name": "*villager-81",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 55
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#182#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1100",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(whistling to a horse that isn't there)",
+        "name": "*villager-82",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 56
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#183#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP673",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(standing exactly between two things, out of habit)",
+        "name": "*villager-83",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 57
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#184#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP390",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(gathering roots from the roadside as she walks)",
+        "name": "*villager-84",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 58
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1107",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(humming a different song, on purpose)",
+        "name": "*villager-85",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 59
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#186#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1108",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(warming her hands on nothing)",
+        "name": "*villager-86",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 60
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#187#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP699",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(testing the wind for rain)",
+        "name": "*villager-87",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 61
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#188#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1112",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(checking the wax in his ears, again)",
+        "name": "*villager-88",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 62
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#189#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1127",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(checking the fuses, one by one)",
+        "name": "*villager-89",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 63
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#190#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1128",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(watching the sky for wings)",
+        "name": "*villager-90",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 64
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#191#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1139",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(polishing a very old blade, very carefully)",
+        "name": "*villager-91",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 65
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#192#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1140",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(sniffing the air, as if it were soup)",
+        "name": "*villager-92",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 66
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#193#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1149",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(counting arrows, then goats, then arrows)",
+        "name": "*villager-93",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 67
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#194#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1150",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(sifting green dust through her fingers)",
+        "name": "*villager-94",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 68
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#195#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1155",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(squinting up at the smoke on the mountain)",
+        "name": "*villager-95",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 69
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#196#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1156",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(holding up a wet finger, frowning at the smoke)",
+        "name": "*villager-96",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 70
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#197#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1161",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(cracking his knuckles at the forest)",
+        "name": "*villager-97",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 71
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#198#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP1162",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "(counting arrowheads, lips moving)",
+        "name": "*villager-98",
+        "pop": null,
+        "pos": [
+          2,
+          1,
+          2,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G293",
+            "op": "==",
+            "rvar": 72
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
       }
     }
   }
