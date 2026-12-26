@@ -1497329,11 +1497329,107 @@
         "col": 0,
         "flags": 1,
         "mdlid": "EP327",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "Leave means leave, Hiruma. The cart won't wait.",
-        "name": "*villager-2",
-        "pop": null,
+        "name": "*custom-2",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Hida Tomoe",
+                "text": "Still in one piece? Good. See that you stay that way.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hida Tomoe",
+                "text": "Leave means leave, Hiruma. The cart won't wait.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G011",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G054",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Hida Tomoe",
+                "text": "The cart made it, Hiruma. Now take that leave.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G011",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G054",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
         "pos": [
           21,
           2,
@@ -1497341,9 +1497437,8 @@
           2
         ],
         "reqs0": null,
-        "role": "villager",
-        "spawndist": 1,
-        "standani": null
+        "role": "custom",
+        "spawndist": 1
       },
       "#20#": {
         "col": 0,

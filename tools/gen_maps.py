@@ -3584,11 +3584,20 @@ DOOR_EV = {}          # (outer map, room) -> event id, filled when the outer map
 
 
 def office():
+    # The cart may still be on the road when Natsuko returns to the Wall.
+    # Only the arrival at the market confirms G012. G054 ends the leave order.
+    orders = [
+        (None, [sayd("Hida Tomoe", "Still in one piece? Good. See that you stay that way.", "happy")]),
+        (ESCORT + [flag("G054", False)],
+         [sayd("Hida Tomoe", "Leave means leave, Hiruma. The cart won't wait.", "determined")]),
+        ([flag("G011"), flag("G012"), flag("G054", False)],
+         [sayd("Hida Tomoe", "The cart made it, Hiruma. Now take that leave.", "worried")]),
+    ]
     return interior("M110", "Garrison - Tomoe's office", 16, 8, [          # (user: the desk swallowed the player
         ("counter", 8, 5), ("shelf", 2, 9), ("shelf", 14, 9), ("candle", 5, 7), ("candle", 12, 7),   # and Tomoe:
         ("lowchest", 2, 4), ("box", 14, 4), ("tatami", 7, 1)],               # bigger room, desk back, Tomoe behind it)
         ("M101", DOOR_EV[("M101", "office")]),
-        npcs=[(9, 7, EP["tomoe"], "npc", "Leave means leave, Hiruma. The cart won't wait.")],
+        npcs=[(9, 7, EP["tomoe"], "talk", orders)],
         scenes=[((8, 2), "G011", S02, "G010")])
 
 
