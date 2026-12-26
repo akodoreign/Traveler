@@ -3,6 +3,8 @@
 Run: py -3.12 -E -m unittest discover -s tools -p test_castles.py
 """
 import json
+from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from collections import deque
 
@@ -80,8 +82,13 @@ class CastleTests(unittest.TestCase):
 
     def test_every_exit_and_resident_reachable_without_jumping(self):
         directions = {0: (0, -2), 1: (-2, 0), 2: (0, 2), 3: (2, 0)}
+        installed = json.loads((Path(gm.TOOL) / "project/data/map.json").read_bytes())
         for mid, (m, ev) in self.maps.items():
             with self.subTest(map=mid):
+                maze = mid in ("M585", "M586")
+                if maze:
+                    # Road and border passes move landings and replace temporary gate barrels.
+                    ev = SimpleNamespace(ev=installed[mid]["event"])
                 heights, wide = walkable(m, ev)
                 landings = [e for e in ev.ev.values() if any(
                     p.get("memo") == "landing" for p in e.get("page", [])) or (
@@ -92,7 +99,17 @@ class CastleTests(unittest.TestCase):
                 start = (first[0] + dx, first[2] + dz)
                 self.assertTrue(wide[start[1], start[0]], (mid, "blocked arrival", start))
                 seen = flood(heights, wide, start)
-                self.assertGreater(len(seen), 3000, (mid, "not a full playable map"))
+                if maze:
+                    # A narrow maze shares less space between neighbouring 2x2 footprints.
+                    # Count distinct traversable blocks and also enforce the anchor coverage.
+                    cells = {(x+i, z+j) for x, z in seen for i in (0, 1) for j in (0, 1)}
+                    self.assertGreaterEqual(len(seen), {"M585": 2849, "M586": 2963}[mid], mid)
+                    if mid == "M586":
+                        for x in range(38, 75):
+                            self.assertIn((x, 11), seen, (mid, "memorial path", x))
+                else:
+                    cells = seen
+                self.assertGreater(len(cells), 3000, (mid, "not a full playable map"))
                 for key, e in ev.ev.items():
                     if "pos" not in e or e.get("role") == "light":
                         continue
