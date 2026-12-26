@@ -1139,6 +1139,50 @@ local formPath = function( name ){
 	}catch( ex ){ printexception( ex ); }
 };
 
+// The beetle's pitch is already in flight before hit_normal. The jaw
+// closes here only on a landed hit. The status check is independent.
+local wildRoot = "/resource/efx/rt/wild/";
+local wildArts = {
+	S162={ art="wolf" },
+	S179={ art="peck", anchor="head" },
+	S181={ art="tusks" },
+	S490={ art="wasp" },
+	S514={ art="python", anchor="wrap" },
+	S515={ art="sting" },
+	S591={ art="baffle", anchor="head" },
+	S624={ art="cocoon", anchor="wrap" },
+	S643={ art="orochi", anchor="wrap" },
+	S659={ art="rider", anchor="hoof" },
+	S665={ art="bat" },
+	S666={ art="pincer" },
+	S668={ art="earth", anchor="earth" },
+	S669={ art="roll" },
+	S670={ art="tiger" },
+	S675={ art="grubs", anchor="wrap" },
+	S683={ art="ravager" },
+	S687={ art="shell" },
+	S694={ art="red", anchor="hoof" },
+	S981={ art="mandibles", anchor="wrap", pitch=2 }
+};
+::Rokugan.wildRoute <- function( dmg, id ){
+	if( id != "FX023" || !dmg || dmg.skip || dmg.miss || dmg.heal || dmg.src == dmg.dst ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
+	local skill = dmg.skill;
+	if( !skill || !skill["enemyuse"] || skill["skilltype"] != "attack" || skill["rt_kata"] ||
+		skill["rt_spear_throw"] || !skill["hitact"] || skill.hitact["id"] != "hit_normal" ||
+		skill.hitact["hitefx"] != id ) return null;
+	foreach( key, row in wildArts ){
+		local ref = ::conf.skill[key];
+		// A copied attack keeps its contact. An unrelated skill with the same
+		// name or a replacement callback keeps the ordinary weapon effect.
+		if( !ref || (skill != ref && (skill.name != ref.name || skill.hitact != ref["hitact"] ||
+			skill["useact"] != ref["useact"] || skill["atkact"] != ref["atkact"])) ) continue;
+		if( row["pitch"] != skill["rt_pitch_resin"] || !elementPath( wildRoot, row.art ) ) return null;
+		return row;
+	}
+	return null;
+};
+
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
@@ -1179,12 +1223,23 @@ local formPath = function( name ){
 		if( kata && (kata.stance || kata.skill != dmg.skill || ("hitefx" in dmg.ovctx) ||
 			dmg.skill.hitact["hitefx"] != id) ) kata = null;
 		local form = kata || (landed ? this.techniqueRoute( dmg, id ) : null);
+		local wild = landed && !form && target.visible ? this.wildRoute( dmg, id ) : null;
 		local at = this.strikePoint( actor, target );
+		local bank = kata ? kataRoot : (form ? formRoot : root);
 		if( form ){
 			kind = form.impact;
 			if( kind == "toss" || kind == "roots" ) at = Vector3D( target.pos ).add( 0,.38,0 );
 			if( kind == "sand" ) at = target.nativeBody.findBone( "head" ) ?
 				this.bodyPoint( target, "head" ) : this.bodyPoint( target ).add( 0,.36,0 );
+		}else if( wild ){
+			kind = wild.art;
+			bank = wildRoot;
+			local anchor = wild["anchor"];
+			if( anchor == "wrap" ) at = this.bodyPoint( target );
+			if( anchor == "head" ) at = target.nativeBody.findBone( "head" ) ?
+				this.bodyPoint( target, "head" ) : this.bodyPoint( target ).add( 0,.32,0 );
+			if( anchor == "earth" || anchor == "hoof" )
+				at = Vector3D( target.pos ).add( 0, anchor == "earth" ? .41 : .69, 0 );
 		}
 		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
 		local reverse = incoming.x > .0;
@@ -1192,9 +1247,16 @@ local formPath = function( name ){
 		if( kind == "miss" ) at.add( 0, .56, 0 );
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
+		local size = critical ? 1.13 : 1.0;
+		if( wild ){
+			// Stay on the real point of contact. A ranged snare can drift a
+			// little away from a bystander, without moving the biting actor.
+			local shift = kind == "mandibles" || kind == "grubs";
+			local room = statusSpacing( stage, target, at, this.bodyPoint( target ), inverse, false, shift );
+			size = Math.max( .73, room ) * (critical ? 1.07 : 1.0);
+		}
 		foreground( at, inverse );
-		if( !mark( stage, kind, at, inverse, reverse, critical ? 1.13 : 1.0,
-			kata ? kataRoot : (form ? formRoot : root) ) ) return id;
+		if( !mark( stage, kind, at, inverse, reverse, size, bank ) ) return id;
 		if( critical ) mark( stage, "critical", at, inverse, reverse, 1.0 );
 		if( (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
 		return { waittime=original["waittime"] };
