@@ -1,0 +1,29 @@
+// Testplay only. Observe the actual field actors and contract, including a paid hire swap.
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+local party=false, prop=false, hired=false, home=false;
+foreach(m in ::rpgstat.members) if(m && m.dataid=="P125") party=true;
+local visible=function(n){
+    local e=st.getEvent(n);
+    return !!(e && e["rp3d"] && e.rp3d.visible);
+};
+if(st.mapid=="M170") prop=visible(6);
+if(st.mapid=="M104") home=visible(15);
+foreach(e in st.events){
+    local d=e ? e["data"] : null;
+    if(d && d["mdlid"]=="EP342" && d["moveaction"]=="rt_follow" && e["rp3d"] && e.rp3d.visible){
+        local a=e.rp3d;
+        printf("[GONTA-ACTOR] %S assigned=%d placed=%d action=%d location=%.2f,%.2f\n",st.mapid,
+            ::reqchk(d.reqs0,e)?1:0, a["scn"] ? 1:0, a["mainaction"] ? 1:0, a.pos.x,a.pos.z);
+        hired=true;
+    }
+}
+local followers=0;
+foreach(o in r.pfol.objs) if(o.visible) followers++;
+printf("[GONTA] %S %d %d %d %d %d %d %d %d %d\n",st.mapid,
+       prop ? 1:0, hired ? 1:0, home ? 1:0, party ? 1:0, followers,
+       int(v["G293"]||0),int(v["G294"]||0),v["G1345"]?1:0,v["G257"]?1:0);
+if(::arguments.indexOf("-rtpayarcher")>=0 && !r["payArcherTest"]){
+    r.payArcherTest <- true;
+    ::rpgstat.money=2000;
+}
+flushStdOut();

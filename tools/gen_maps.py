@@ -4026,12 +4026,17 @@ def trap_tunnels():
     ev.chest(55, 17, "I131", 2)
     ev.prop(78, 13, EP["squeak"], reqs=[flag("G051"), flag("G241", False)], d=1)
     for x, z, k in ((78, 13, "gonta"), (79, 17, "hidden1"), (77, 18, "hidden2")):
-        ev.prop(x, z, EP[k], reqs=[flag("G015"), flag("G051", False), flag("G241", False)], d=1)
+        reqs = [flag("G015"), flag("G051", False), flag("G241", False)]
+        if k == "gonta":
+            # A hired Gonta already walks beside the scout. His two friends still wait here.
+            reqs.append({"lvar": "G293", "op": "!=", "rvar": 7})
+        ev.prop(x, z, EP[k], reqs=reqs, d=1)
+    # G241 dismisses the waiting figures. Keep the Hidden Ones on screen through Gonta's reply.
     ev.scene(74, 15, "G241", [
-        if_([flag("G051")], S02_SQUEAK + join("P122", "Squeak", [], lv=22) + [setf("G256")],
-            [if_([flag("G015")], S02_GONTA + join("P125", "Gonta", [], lv=22) + [setf("G257")],
-                 [narrate("The far mouth of the tunnels. Nobody waits for her. That's fine. It usually is.")])])],
-        touch=True)
+        if_([flag("G051")], [setf("G241")] + S02_SQUEAK + join("P122", "Squeak", [], lv=22) + [setf("G256")],
+            [if_([flag("G015")], S02_GONTA + [setf("G241")] + join("P125", "Gonta", [], lv=22) + [setf("G257")],
+                 [setf("G241"), narrate("The far mouth of the tunnels. Nobody waits for her. That's fine. It usually is.")])])],
+        touch=True, mark_on_start=False)
     ev.talk(87, 15, "CE000", [(None, PONR)], trigger=5)
     return m, ev
 
@@ -23795,7 +23800,7 @@ def party_npc_pass(ev):
     """(user 2026-11-14: "make sure NPCs do not spawn while they are already in the party") A map NPC drawn with a
     player character's model (villagers and non-scene custom events) stays away while that character is in the party
     (flag G1220 + number, plugin RokuganParty partyFlags). Gate every NPC page so page-specific conditions cannot
-    override it. Hireling followers (G293) and scenes are left alone."""
+    override it. Gonta can be both hired and in the party. Only the party member should appear in that case."""
     if not _PARTY_MDL:
         pl = json.load(open(os.path.join(PROJ, "data", "player.json"), encoding="utf-8"))
         for pid, p in pl.items():
@@ -23805,7 +23810,11 @@ def party_npc_pass(ev):
     twins = []
     for e in ev.ev.values():
         pid = _PARTY_MDL.get(e.get("mdlid"))
-        if not pid or e.get("memo") in ("barricade", "court-actor") or "G293" in json.dumps(e.get("reqs0")):
+        if not pid or e.get("memo") in ("barricade", "court-actor"):
+            continue
+        # Most hires use shared models. Only Gonta's contract belongs to P125.
+        hires = [r for r in e.get("reqs0") or [] if r.get("lvar") == "G293"]
+        if hires and not (pid == "P125" and len(hires) == 1 and hires[0].get("rvar") == 7):
             continue
         role, pages = e.get("role"), e.get("page") or []
         if role != "villager" and not (role == "custom" and pages and
