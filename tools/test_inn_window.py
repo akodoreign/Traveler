@@ -53,8 +53,11 @@ def run(case, steps, x=15, z=17, start="M120", flags=FLAGS, save=None,
     teams = [line.split() for line in re.findall(r"\[TEAM\] (.*)", log)]
     assert len(teams) == len(rows)
     for team, row in zip(teams, rows):
-        assert team[1:3] == ["7","3"] and "P123" in row[-1]
-        assert team[3:] == (["0","0"] if row[0]=="M106" else ["1","1"])
+        if case == "unaccompanied":
+            assert team[1:] == ["0","0","0","0"] and row[-1].count("-") == 1
+        else:
+            assert team[1:3] == ["7","3"] and "P123" in row[-1]
+            assert team[3:] == (["0","0"] if row[0]=="M106" else ["1","1"])
         if row[0] == "M106":
             assert row[7] == "22.500"
     if save:
@@ -103,6 +106,28 @@ def alley():
                                              "untilmap M105 15600", "wait 1830", CHECK])
     assert rows[-1][0] == "M105" and rows[-1][2] == "9"
     assert rows[-1][3:6] == ["M105","75.0","11.0"]
+
+
+def unaccompanied():
+    # Refuse Gonta's bout and take the free room without recruiting anybody.
+    # Play continuously into the older coast road and through the cave entrance.
+    import test_night_road as road
+    steps = ["wait 3800", CHECK, *WAKE, *follow(2,96,17), *follow(3,92), *follow(4,67),
+             *follow(5,44), *follow(6,32), *follow(7,18), "goto 12 16 7600",
+             "untilmap M105 15600", "wait 1830", CHECK, road.CHECK,
+             "goto 150 22 11400", "wait 580", road.CHECK, "goto 130 22 12600",
+             "wait 640", road.CHECK, *road.EGGS, *road.MEET, *road.TAKE,
+             "shot window_unaccompanied_cave_approach", "goto 96 25 5800", *road.CAVES]
+    flags = "G100,G101,G011,G012,G013,G014,G016,G021,G1227=6"
+    rows, log = run("unaccompanied", steps, flags=flags, party="")
+    assert [r[2] for r in rows] == ["6","328","329","330","330","331","331","9","9"]
+    assert rows[-1][0] == "M105"
+    night = [s.split() for s in re.findall(r"\[NIGHT\] (.*)", log)]
+    assert [r[2] for r in night] == ["9","324","325","326","327","7","7"]
+    assert night[-1][0] == "M130" and night[-1][1] == "11101"
+    assert log.count("Who's the big man?") == log.count("Scout-who-fights-at-night!") == 1
+    clothes = check_clothes(log)
+    assert clothes[0][1:] == clothes[-1][1:] and clothes[-1][1:3] == ["A173","1"]
 
 
 def midnight():
@@ -165,6 +190,6 @@ class Window(unittest.TestCase):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--engine"]:
         {"stay": stay, "tiles": tiles, "alley": alley,
-         "midnight": midnight, "returned": returned}[sys.argv[2]]()
+         "midnight": midnight, "returned": returned, "unaccompanied": unaccompanied}[sys.argv[2]]()
     else:
         unittest.main()
