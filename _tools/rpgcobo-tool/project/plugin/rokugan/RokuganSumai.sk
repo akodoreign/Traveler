@@ -166,7 +166,7 @@ class RTSumaiContact {
             // Follow the round of the deltoid. The little finger wraps
             // farther over the edge than the index, with a deeper curl
             // on the approach to Shizue's lower shoulder line.
-            local curl=courtPalm ? .21*i+(other.nativeKey=="trav_shizue" ? .14 : 0.) : 0.;
+            local curl=courtPalm ? (other.nativeKey=="trav_shizue" ? .21*i+.13 : .285*i-.16) : 0.;
             if(courtPalm)tangent=Vector3D(.57+.38*curl,.04-.53*curl,.82-.64*curl);
             if(up>0.)tangent.scale(1.-up).add(Vector3D(.65,-.31,.68).scale(up));
             fitTurn(a,group,knuckle,dir,tangent,.84*amount);
@@ -275,7 +275,7 @@ class RTSumaiContact {
             // Place the knuckles on the near deltoid. The larger rig
             // carries a thicker shoulder over the same joint.
             local depth=1.5;
-            if(courtPalm)depth=other.nativeTailoring=="mawashi_cords_m" ? 5.4 : 3.65;
+            if(courtPalm)depth=other.nativeTailoring=="mawashi_cords_m" ? 5.51 : 3.65;
             goal.x=(spacing-(goal.x+(front ? 8.2 : depth))*os.x)/scale.x;
             goal.y=(goal.y+(front ? 2.2 : .5))*os.y/scale.y;
             // On the high side take the inside edge of the deltoid. A
@@ -369,7 +369,10 @@ class RTSumaiContact {
             if(front) lowError=residual; else highError=residual;
             error=Math.max(error,residual);
             local pole=Vector3D(-.35-.96*outside,-.92+.74*outside,sign*(.84-.23*outside));
-            local mix=(dress || court(a)) ? (.66+.22*outside)*smooth(grip/.54) : .66;
+            // As the upper arm folds back, the authored elbow can pass
+            // through the wrist line. Keep its bend on the outside of
+            // the body until the fingers open.
+            local mix=(dress || court(a)) ? (courtPalm ? .94 : .66+.22*outside)*smooth(grip/.54) : .66;
             a.gripChain(side,sh,el,wr,Vector3D(ray).add(sh).sub(wr),pole,mix);
             a.gripMove(palms[side],delta);
             if(dress || courtPalm){
@@ -421,6 +424,17 @@ class RTSumaiPair {
             local clip=::Rokugan.SUMAI_CLIPS[name];
             layer.frametime=clip[0]+(clip[1]-clip[0])*Math.clamp(t,0.,1.);
         }
+    }
+    function followDrive(){
+        // Let the receiver absorb the shove just after the driving
+        // shoulder leads. Both clips still finish on the same beat.
+        local driver=left, receiver=right;
+        if(right.animlayers.layers[0].id=="sumai_drive"){ driver=right; receiver=left; }
+        local layer=driver.animlayers.layers[0];
+        if(layer.id!="sumai_drive" || receiver.animlayers.layers[0].id!="sumai_give")return;
+        local clip=::Rokugan.SUMAI_CLIPS.sumai_drive;
+        local t=Math.clamp((layer.frametime-clip[0])/(clip[1]-clip[0]),0.,1.);
+        clockClip(receiver,"sumai_give",t-.072*Math.sin(PI*t));
     }
     function approach(g,t,start,mid=0.){
         local f=smooth(t/0.84), span=start-gap, half=start-span*f;
@@ -1733,7 +1747,12 @@ class RTSumai extends ::RTStage3D
             if(st<540.){ drawBars(); return; }
             winding=false;
         }
-        if(shoveWait<=0. && !tell && busy<=0. && !story && me.animlayers.layers[0].id=="sumai_drive") idle();
+        if(shoveWait<=0. && busy<=0. && !story && me.animlayers.layers[0].id=="sumai_drive"){
+            // The last drive frame is still. Resume the weight shift even
+            // when a new hold has started, preserving the rival's wind-up.
+            if(tell)act(me,"sumai_lock");
+            else idle();
+        }
         sposV -= (story > 0.0 ? 0.0 : cfg.push * (hard ? 1.22 : 1.0) * (busy > 0.0 ? 0.3 : 1.0) * 4.2) * dt * 0.001;
 		sposV -= sposV * Math.min( 1.0, dt * 0.0032);
 		spos += sposV * dt * 0.001 * 1.35;
@@ -1750,6 +1769,7 @@ class RTSumai extends ::RTStage3D
         local slipping=busy>140. && me.animlayers.layers[0].id=="sumai_dodge";
         local hold=me.ringContact.grip;
         hold=Math.clamp(hold+(flexing || story>0. || slipping ? -dt/105. : dt/135.),0.,1.);
+        pair.followDrive();
         pair.lock(this,spos,hold,dt);
         if( spos <= -1.0 && !saved){ rope(); return; }
         if( spos >= 1.0 || spos <= -1.0){ drawBars(); ringOut( spos > 0.0); return; }
