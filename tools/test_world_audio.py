@@ -276,6 +276,36 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU101" if mid in ("M525", "M530") else "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE363", "SE364")))
 
+    def test_keep_approaches(self):
+        for sid, key, frames, gain in (("SE365", "keep_doves", 2381400, .40),
+                                       ("SE366", "keep_beams", 2205000, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual(sound["src3d"], "3D_OFF")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local keepApproaches = {", 1)[1].split("};", 1)[0]
+        approaches = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(approaches, {"M541", "M552", "M563", "M574", "M585", "M596", "M607", "M618"})
+        start = env.index('if( mid in keepApproaches)')
+        self.assertLess(env.index('if( mini &&'), start)
+        self.assertLess(env.index('if( kind != "live")'), start)
+        rule = env[start:].split('}', 1)[0]
+        self.assertIn('if( mid == "M541" && ::rpgvar && ::rpgvar["G1644"]) return null;', rule)
+        self.assertIn('return night ? "SE366" : "SE365";', rule)
+        ponds = env.split("local gardenPonds = {", 1)[1].split("};", 1)[0]
+        pond_maps = set(re.findall(r"M[0-9]{3}", ponds))
+        self.assertTrue({"M549", "M555", "M571", "M577", "M588"} <= pond_maps)
+        self.assertTrue(approaches.isdisjoint(pond_maps))
+        floors = {f"M{n}" for n in (501, 506, 511, 516, 521, 526, 531, 624)}
+        self.assertTrue(approaches.isdisjoint(floors | {"M148", "M153", "M653"}))
+        for mid in approaches:
+            scene = self.maps[mid]
+            self.assertTrue(scene["name"].endswith(" - Keep approach"))
+            self.assertEqual(scene["bgmid"], "MU101" if mid in ("M596", "M607") else "MU106")
+            self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE365", "SE366")))
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
