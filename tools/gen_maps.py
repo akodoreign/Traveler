@@ -1744,22 +1744,22 @@ def yosai_inn(ev, x, z, mid):
                    'if( n && p.LV < n.LV) p.setLV( n.LV);'),
             setf("G608"), narrate("Togashi Yosai joins the party. (Dragon's Breath, Arrowroot; his tattoos heal him a "
                                   "little every turn.)")]
-    ask = [alone, if_([flag("W")], [choices(("Travel with me.", [say("Yosai", "Excellent. If I die, tell them I was "
-                                                                              "taller.")] + come),
-                                            ("Not now.", [say("Yosai", "I'll be here. Probably. Statistically.")]))],
-                      [say("Yosai", "You've already got company. I'll keep the bench warm. Benches love me.")])]
-    meet = [say("Yosai", "A traveler! Togashi Yosai. I hunt men who skin monks, and the Fortunes hunt me. We're all "
-                         "very busy."),
-            say("Yosai", "I've got tattoos that breathe fire and tattoos that steal wounds, and none of them do my "
-                         "taxes."),
-            say("Yosai", "Somewhere a woman is writing two letters at once. Nobody ever reads the second one. Strange "
-                         "times."),
+    ask = [alone, if_([flag("W")], [choices(("Travel with me.", [sayd("Yosai", "Excellent. If I die, tell them I was "
+                                                                              "taller.", "happy")] + come),
+                                            ("Not now.", [sayd("Yosai", "I'll be here. Probably. Unless the bench gets up first.", "happy")]))],
+                      [sayd("Yosai", "You've already got company. I'll keep the bench warm. Benches love me.", "happy")])]
+    meet = [sayd("Yosai", "A traveler! Togashi Yosai. I hunt men who skin monks, and the Fortunes hunt me. We're all "
+                          "very busy.", "happy"),
+            sayd("Yosai", "I've got tattoos that breathe fire and tattoos that steal wounds, and none of them do my "
+                          "taxes.", "happy"),
+            sayd("Yosai", "Somewhere a woman is writing two letters at once. Nobody ever reads the second one. Strange "
+                          "times.", "neutral"),
             setf("G607")] + ask
     first = [(None, meet)] if mid in YOSAI_MEET else [(None, [])]
     line = YOSAI_SAYS.get(mid, YOSAI_ANY[sum(map(ord, mid)) % len(YOSAI_ANY)])
     # (user 2026-11-15: "he likes to show up at inns while in party") G608 can be stale (a path start clears it, the
     # Dragon story adds him without it): also hide him while P132 is actually in the party (RokuganParty G1220 + 132)
-    return ev.talk(x, z, SC["yosai"], first + [([flag("G607")], [say("Yosai", line)] + ask)],
+    return ev.talk(x, z, SC["yosai"], first + [([flag("G607")], [sayd("Yosai", line, "neutral" if mid == "M111" else None)] + ask)],
             reqs=([flag("G608", False), flag("G1352", False)] if mid in YOSAI_MEET else
                   [flag("G607"), flag("G608", False), flag("G759", False), flag("G1352", False)]))
 
