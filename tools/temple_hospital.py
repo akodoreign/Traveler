@@ -38,12 +38,13 @@ PATIENTS = (
 )
 FLAGS = {f"G199{i}": f"The fever road: Bless escort for {p[3]}" for i, p in enumerate(PATIENTS)}
 FLAGS["G1994"] = "The fever road: argued with the charcoal-burner on the way"
-MARKER = """    if( pid == "P104" && (cur == "M289" || cur == "M290" || cur == "M291")){
+MARKER = """    local patient = this.wardPatient(cur, pid);
+    if(patient == 1) return ["M290", 5.0, 8.0];
+    if(patient == 2) return ["M290", 9.0, 8.0];
+    if(patient == 3) return ["M290", 12.0, 8.0];
+    if(patient == 4) return ["M290", 3.5, 8.5];
+    if( pid == "P104" && (cur == "M289" || cur == "M290" || cur == "M291")){
         local v = ::rpgvar;
-        if(v["G1990"] && !v["G653"]) return ["M290", 5.0, 8.0];
-        if(v["G1991"] && !v["G654"]) return ["M290", 9.0, 8.0];
-        if(v["G1992"] && !v["G657"]) return ["M290", 12.0, 8.0];
-        if(v["G1993"] && !v["G659"]) return ["M290", 3.5, 8.5];
         if(v["G651"] && !v["G660"] && (v["G1227"]==78 || v["G1227"]==81)){
             if(v["G650"]>=5) return ["M289", 14.5, 10.0];
             if(cur=="M290" && !v["G681"]) return ["M290", 7.5, 8.5];
@@ -163,13 +164,15 @@ def apply(maps, gvars):
                 raise ValueError("Review the Lion rider party variant")
             bless(proxies[0], i)
         if i:
-            for out in ("M289", "M291"):
+            for out in ("M288", "M289", "M291"):
+                if out == "M288" and out not in maps:
+                    continue  # A partial rebuild can omit Kyuden Isawa.
                 req = pending(i)
                 if i == 2:
                     req.append(flag("G1348", False))
                 pg = page([], req, 0)
                 pg["moveaction"] = "rt_follow"
-                escort = event(200+i, [89, 4, 20, 2], [pg], mdl)
+                escort = event(200+i, [155 if out == "M288" else 89, 4, 20, 2], [pg], mdl)
                 escort.update(moveaction="rt_follow", gap=1.55+i*.95, lead=None, spawndist=5)
                 add(maps[out]["event"], escort)
         x, z = pos

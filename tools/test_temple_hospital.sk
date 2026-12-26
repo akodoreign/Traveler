@@ -10,6 +10,7 @@ if(snap>=0 && !r["wardSaved"] && st.mapid=="M289" && v["G1990"] && !v["G653"]){
     r.wardSaved <- true;
     printf("[WARD] saved escort\n");
 }
+printf("[WARD-GOAL] %d %S\n",r.wardPatient(st.mapid, r.journalLead()),r.journalMainText());
 local tags="";
 foreach(n in [5,6,7,121,200,201,202,203,210,211,212,213,222,232]){
     local e=st.getEvent(n), a=e ? e["rp3d"]:null;

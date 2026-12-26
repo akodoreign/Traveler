@@ -1,6 +1,6 @@
-"""Run with Python 3.11. Use --engine road, ward, aisle, spell, alternate, hana or resume.
+"""Run with Python 3.11. Use --engine road, ward, aisle, spell, alternate, hana, resume, west, ferry or town.
 
-Run hana and then resume in separate invocations to close and restart the game.
+Run hana first to make the isolated save used by resume, west and ferry.
 """
 from copy import deepcopy
 import json
@@ -22,23 +22,32 @@ class TempleHospital(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         data = json.loads((PROJECT/"data/map.json").read_bytes())
-        cls.maps = {mid: data[mid] for mid in ("M289", "M290", "M291")}
+        cls.maps = {mid: data[mid] for mid in ("M288", "M289", "M290", "M291")}
         cls.flags = json.loads((PROJECT/"data/gvar.json").read_bytes())
 
     def test_rebuild_and_party_proxy(self):
         import gen_maps
         fresh = {mid: gen_maps.make(mid)[1].ev for mid in self.maps}
-        for pick in range(8):
+        for pick in range(1 << len(fresh)):
             maps = deepcopy(self.maps)
             for n, mid in enumerate(maps):
                 if pick & (1 << n):
                     maps[mid]["event"] = deepcopy(fresh[mid])
+            # The castle pass moves town doors after gen_maps.make. Check each
+            # actual input, including a partially regenerated town, in place.
+            gates = {k: deepcopy(e) for k, e in maps["M288"]["event"].items() if e.get("dest")}
             hospital.apply(maps, self.flags)
+            self.assertEqual(gates, {k: e for k, e in maps["M288"]["event"].items() if e.get("dest")})
             once = deepcopy(maps)
             hospital.apply(maps, self.flags)
             self.assertEqual(maps, once)
             if not pick:
                 self.assertEqual(maps, self.maps)
+            for eid in ("#201#", "#202#", "#203#"):
+                town = deepcopy(maps["M288"]["event"][eid])
+                self.assertEqual(town["pos"], [155, 4, 20, 2])
+                town["pos"][0] = 89
+                self.assertEqual(town, maps["M289"]["event"][eid])
             proxy = maps["M291"]["event"]["#121#"]
             self.assertIn(hospital.flag("G1348"), proxy["reqs0"])
             self.assertIn("G1992", str(proxy))
@@ -99,7 +108,8 @@ class TempleHospital(unittest.TestCase):
 
     def test_no_changed_spells_portals_or_journal(self):
         import gen_maps
-        for mid in self.maps:
+        # The three original ward maps keep the chapter generator's portal IDs.
+        for mid in ("M289", "M290", "M291"):
             before, after = gen_maps.make(mid)[1].ev, self.maps[mid]["event"]
             for eid, e in before.items():
                 if e.get("dest"):
@@ -251,7 +261,27 @@ def hana():
     src.unlink()
 
 
-def resume():
+def town():
+    # All accepted patients, then the party variant of the Lion rider.
+    for proxy in (False, True):
+        case = "town_party" if proxy else "town"
+        flags = FLAGS + ",G1990,G1991,G1992,G1993" + (",G1348" if proxy else "")
+        log, rows = run(case, "M288", 148, 20, ["wait 2550", CHECK, f"shot ward_{case}_gate"],
+                      "", flags, party="P128" if proxy else "")
+        assert "[WARD-GOAL] 1 Carry Hana to the temple hospital." in log
+        assert rows[0][1:9] == ["2", "78", "1111", "0000", "M290", "5.0", "8.0", "11"]
+        assert set(rows[0][9:]) & {"201", "202", "203"} == ({"201", "203"} if proxy else {"201", "202", "203"})
+
+
+def west():
+    resume("west")
+
+
+def ferry():
+    resume("ferry")
+
+
+def resume(case="reload"):
     # Use an exclusive slot and leave every existing player save untouched.
     import playbot
     tool = Path(playbot.TOOL)
@@ -264,17 +294,36 @@ def resume():
     with dest.open("xb") as out:
         out.write(payload)
     try:
-        steps = ["untilmap M289 26000", "wait 2400", CHECK, "shot ward_reload_road",
-                 "goto 89 20 10000", "goto 89 24 6000", "untilmap M290 12000", "wait 1250", CHECK,
+        detour, extra_maps = [], []
+        if case == "west":
+            detour = ["goto 6 20 17500", "goto 0 20 6500", "untilmap M288 12000",
+                      "wait 1650", CHECK, "shot ward_west_carry", "goto 161 20 6500",
+                      "untilmap M289 12000", "wait 1450", CHECK]
+            extra_maps = ["M288", "M289"]
+        elif case == "ferry":
+            detour = ["goto 175 20 23000", "goto 181 20 5500", "untilmap M291 11500",
+                      "wait 1600", CHECK, "goto 52 20 14700", "wait 650", CHECK,
+                      "shot ward_ferry_landing", "goto 6 20 14100", "goto 0 20 6500",
+                      "untilmap M289 12000", "wait 1450", CHECK]
+            extra_maps = ["M291", "M291", "M289"]
+        steps = ["untilmap M289 26000", "wait 2400", CHECK, f"shot ward_{case}_road", *detour,
+                 "goto 89 20 24000", "goto 89 24 6000", "untilmap M290 12000", "wait 1250", CHECK,
                  "goto 7 12 6000", "untilmap M289 12000", "wait 1150", CHECK,
                  "goto 89 20 6000", "goto 89 24 6000", "untilmap M290 12000", "wait 1250", CHECK,
                  "goto 10 14 5000", "talkto 10 16", "until G653 6500", "untilmap M290 9000",
-                 "goto 12 14 5500", "wait 1000", CHECK, "shot ward_reload_bed",
+                 "goto 12 14 5500", "wait 1000", CHECK, f"shot ward_{case}_bed",
                  "talkto 10 18", "wait 950", CHECK]
-        log, rows = run("reload", "M903", 17, 11, steps, "0,0", "G000", [f"loadsave {slot}"], pinned=True)
+        log, rows = run(case, "M903", 17, 11, steps, "0,0", "G000",
+                        [f"loadsave {slot}"] + (["tank"] if detour else []), pinned=True)
         assert "LOADSAVE done on M289" in log
-        assert [r[0] for r in rows] == ["M289", "M290", "M289", "M290", "M290", "M290"]
-        assert all(r[3:9] == ["1000", "0000", "M290", "5.0", "8.0", "10"] for r in rows[:4])
+        hints = re.findall(r"\[WARD-GOAL\] (.*)", log)
+        assert len(hints) == len(rows)
+        for hint, row in zip(hints[:-2], rows[:-2]):
+            assert hint == ("1 Lay Hana on the first mat near the entrance." if row[0] == "M290"
+                            else "1 Carry Hana to the temple hospital.")
+        assert all(h.startswith("0 ") for h in hints[-2:])
+        assert [r[0] for r in rows] == ["M289", *extra_maps, "M290", "M289", "M290", "M290", "M290"]
+        assert all(r[1:9] == ["2", "78", "1000", "0000", "M290", "5.0", "8.0", "10"] for r in rows[:-2])
         assert all(r[1:5] == ["3", "78", "1000", "1000"] and "210" in r[9:] for r in rows[-2:])
         assert rows[-1][5:8] == ["M290", "7.5", "8.5"]
     finally:
@@ -284,7 +333,7 @@ def resume():
 
 if __name__ == "__main__":
     if "--engine" in sys.argv:
-        tests = {c.__name__: c for c in (road, hana, resume, ward, alternate, spell, aisle)}
+        tests = {c.__name__: c for c in (road, hana, resume, west, ferry, town, ward, alternate, spell, aisle)}
         tests[sys.argv[-1] if sys.argv[-1] in tests else "road"]()
     else:
         unittest.main()
