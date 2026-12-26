@@ -42,7 +42,7 @@ CUES = {
             r"mobs? (?:it|him|her|them|the)|crowds? (?:round|around)|surrounds? (?:him|her|them|the))\b",
     "object": r"\b(?:hand(?:s|ed)? (?:out|over|back|him|her|you)|picks? up|sets? (?:down|up)|carr(?:y|ies)|"
               r"takes?|gives?|brings?|brought|fetch(?:es)?|delivers?|passes? (?:him|her|you)|sends?|"
-              r"orders? (?:tea|food)|lays? out|opens?|pays?|places?|puts? down|drops?|draws?|serves?|"
+              r"(?:is|was|starts?) packing|packs? up|packs (?:his|her|the)|orders? (?:tea|food)|lays? out|opens?|pays?|places?|puts? down|drops?|draws?|serves?|"
               r"cop(?:y|ies|ying|ied) (?:an?|the|his|her|their|my)|"
               r"raises? (?:a|the|his|her) (?:torch|cup|sword)|drinks (?:the|his|her|a)|"
               r"brushes (?:his|her|their)|buckling (?:his |her )?armou?r|"
