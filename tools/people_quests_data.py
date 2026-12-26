@@ -21,7 +21,7 @@ ROADS = [
                   found="The hens fall in behind Natsuko, two by two. Nobody on the Wall is ever going to believe this.",
                   thanks="Thirty-eight, thirty-nine... forty! And that one's laid an egg. That's breakfast, Hiruma-sama. By tomorrow we'll have enough for the whole street."),
              dict(who="Fishwife", giver=("M103", "#6#"), after="Salt herring! Two zeni. For you, none, and don't you argue with me.",
-                  title="Salt for the Winter",
+                  title="Salt for the Winter", bonus=("I102", "Salt Herring", 2),
                   pre="The fishwife's barrels stand in a row, scrubbed and empty. She keeps looking up the east road.",
                   offer="My sister's salt cart is three days late on the Yasuki road. No salt, no herring. No herring, no winter. "
                         "You walk toward trouble anyway. Would you walk that way?",
