@@ -2,7 +2,9 @@ local st=::rpgstage, v=::rpgvar, r=::Rokugan;
 local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), j=r.journalTracked(), ids="";
 foreach(m in ::rpgstat.members) if(m) ids=ids .. "-" .. m.dataid;
 if(st.mapid=="M498" && ::arguments.indexOf("-rthuntweak")>=0){
-    foreach(m in ::rpgstat.members) if(m) m.HP=1;
+    // At 1 HP Michio can heal Goro before the enemy acts, turning the
+    // defeat probe into a victory. Exhaust spell points in this probe only.
+    foreach(m in ::rpgstat.members) if(m){ m.HP=1; m.MP=0; }
 }
 local save=::arguments.indexOf("-rthuntstate");
 if(save>=0 && !r["huntSaved"] && st.mapid=="M498" && v["G1988"] && !v["G1968"]){
