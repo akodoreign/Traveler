@@ -202,7 +202,11 @@ class WorldAudioTest(unittest.TestCase):
     def test_muted_menu_scope(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         shots = script.split("local menuShots = {")[1].split("};")[0]
-        self.assertEqual(set(re.findall(r"(\w+)\s*=", shots)), {"ui_move", *(f"SE{i:03d}" for i in range(6))})
+        one_shots = {"ui_move", *(f"SE{i:03d}" for i in (*range(6), 11, 12, 13, 18))}
+        self.assertEqual(set(re.findall(r"(\w+)\s*=", shots)), one_shots)
+        for key in one_shots - {"ui_move"}:
+            self.assertEqual(self.sounds[key]["tags"], 1)
+            self.assertEqual(self.sounds[key]["src3d"], "3D_OFF")
         aliases = (PROJECT / "src/rpg/RPGConstants.sk").read_text(encoding="utf-8")
         self.assertRegex(aliases, r'"ui_move"\s*=\s*"SE000"')
 
