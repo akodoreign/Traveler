@@ -74,7 +74,11 @@ local samplePose=function(actor){
         local hand=b.widthRigid;
         return hand[key.."F3"].mat.getTranslation(Vector3D()).sub(hand[key.."F1"].mat.getTranslation(Vector3D())).normalize();
     };
-    local raised=0.,turned=0.,parallel=0.;
+    local axis=function(actor,fromKey,toKey){
+        local hand=actor.widthRigid;
+        return hand[toKey].mat.getTranslation(Vector3D()).sub(hand[fromKey].mat.getTranslation(Vector3D())).normalize();
+    };
+    local raised=0.,turned=0.,parallel=0.,wristCos=1.,lowCos=0.;
     foreach(t in [.4,24./35.]){
         field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
         field.pair.lock(field,.4*t,1.,16.);
@@ -83,9 +87,29 @@ local samplePose=function(actor){
         samplePose(a); samplePose(b);
         if(t<.5)raised=finger("middle").y; else turned=finger("middle").y;
         parallel=Math.max(parallel,finger("index").dot(finger("little")));
+        wristCos=Math.min(wristCos,axis(b,"foreF","handF").dot(axis(b,"handF","middleF1")));
+        lowCos=Math.max(lowCos,axis(a,"indexN1","indexN3").dot(axis(a,"littleN1","littleN3")));
     }
     printf("[CONTACT] Gonta finger arc %f %f %f\n",raised,turned,parallel);
     check(raised-turned>.10 && turned<.07 && parallel<.95 && b.ringContact.grip==1.,"outside fingers follow the shoulder through a drive");
+    printf("[CONTACT] high wrist and belt fingers %f %f\n",wristCos,lowCos);
+    check(wristCos>.80 && lowCos<.97,"ease the high wrist and wrap low fingers around the belt");
+    // At frame 2441 the inside elbow used to pass through the ribs.
+    // Both throwers should open this lane and release their fingers.
+    foreach(dir in [1,-1]){
+        local up=dir>0 ? a : b,down=dir>0 ? b : a;
+        ::Rokugan.sumaiAct(up,"sumai_pivot",1.,.04);
+        ::Rokugan.sumaiAct(down,"sumai_roll",1.,.04);
+        sleep(180);
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.turn(field,dir,24./36.,-1.36*dir);
+        samplePose(a); samplePose(b);
+        local body=up.widthRigid;
+        local room=body.chest.mat.getTranslation(Vector3D()).z-body.foreN.mat.getTranslation(Vector3D()).z;
+        local curl=axis(up,"handF","middleF1").dot(axis(up,"littleF1","littleF3"));
+        printf("[CONTACT] pivot direction %d elbow lane %f curl %f\n",dir,room,curl);
+        check(room>12. && curl>.6 && curl<.90 && up.ringContact.grip==0.,"released elbow clears ribs and fingers relax");
+    }
     field.close();
 }
 foreach(id in ["EP334","EP389"]){

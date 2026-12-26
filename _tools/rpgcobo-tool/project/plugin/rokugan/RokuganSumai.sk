@@ -141,7 +141,8 @@ class RTSumaiContact {
         local span=axis.length();
         if(span<.01 || forearm.length()<.01)return;
         axis.normalize();forearm.normalize();
-        local blend=Math.clamp((.78-axis.dot(forearm))*.83,0.,courtPalm ? .53 : .67)*amount;
+        local rest=side=="F" && hiruma(other) ? .91 : .78;
+        local blend=Math.clamp((rest-axis.dot(forearm))*.83,0.,courtPalm ? .53 : .67)*amount;
         if(blend<.001)return;
         // Keep the middle knuckle anchored, relieving the bend by drawing the
         // wrist toward its own forearm. Re-fit the same elbow at its true length.
@@ -157,6 +158,14 @@ class RTSumaiContact {
         // During a drive a short opponent may drop the lower turn beyond
         // Natsuko's reach. Follow the upper binding with the finger pads.
         local up=front ? high*smooth((lowError-.009)/.032) : 0.;
+        // Follow the opponent's pelvis rotation. At full reach let the
+        // fingertips take a little more of the load on the upper wrap.
+        local belt=front && hiruma(a);
+        local beltAngle=0.;
+        if(belt){
+            local turnIn=Vector3D(1.,0.,0.).transform0(other.widthRigid.pelvis.mat).x;
+            beltAngle=.062*smooth(lowError/.015)-.48*turnIn-.116*high;
+        }
         // The Hiruma shoulder rolls as the belt takes the load. Follow
         // the collar and the upper arm, keeping the palm and thumb planted.
         local wrap=!front && hiruma(other);
@@ -181,6 +190,10 @@ class RTSumaiContact {
             if(courtPalm)tangent=Vector3D(.57+.38*curl,.04-.53*curl,.82-.64*curl);
             local close=roll*(1.14-.132*i);
             if(wrap)tangent=Vector3D(.22+.144*i+.18*close,.40-.12*i-.32*close,.87-.14*i-.14*close);
+            // Stagger the pads along the curved belt instead of driving
+            // the index through it while the little finger hangs free.
+            local padTurn=belt ? (.108*(i-1)+beltAngle)*(1.-up) : 0.;
+            if(padTurn!=0.)tangent.add(Vector3D(padTurn,0.,padTurn));
             if(up>0.)tangent.scale(1.-up).add(Vector3D(.65,-.31,.68).scale(up));
             fitTurn(a,group,knuckle,dir,tangent,.84*amount);
             local pad=group[1].mat.getTranslation(Vector3D());
@@ -188,6 +201,7 @@ class RTSumaiContact {
             local hook=front ? Vector3D(.75,-.58,-.27+.18*high) : Vector3D(.67,.05,.74);
             if(courtPalm)hook=Vector3D(.72+.18*curl,-.22-.38*curl,.59-.64*curl);
             if(wrap)hook=Vector3D(.67+.065*i+.08*close,.05-.13*i-.28*close,.73-.14*i-.18*close);
+            if(padTurn!=0.)hook.add(Vector3D(padTurn,0.,padTurn));
             if(up>0.)hook.scale(1.-up).add(Vector3D(.58,-.27,.79).scale(up));
             fitTurn(a,[group[1],group[2]],pad,tip,hook,.66*amount);
         }
@@ -201,9 +215,36 @@ class RTSumaiContact {
         fitTurn(a,[upper,b["fore"..side]],pivot,axis,aim,amount,false);
         fitTurn(a,palms[side],pivot,axis,aim,amount);
     }
+    // After release, swing the elbow clear of the ribs and let the
+    // fingers curl toward the palm as the thrower recovers.
+    function followThrow(a,layer){
+        local frame=layer.frametime-::Rokugan.SUMAI_CLIPS.sumai_pivot[0];
+        local amount=layer.weight*smooth((frame-10.)/8.)*(1.-smooth((frame-25.)/9.));
+        if(amount<=0.)return;
+        armArc(a,"N",Vector3D(0.,-1.,0.),Vector3D(.17,-1.,-.58),amount);
+        local bones=a.widthRigid;
+        foreach(side in ["N","F"]){
+            local wrist=bones["hand"..side].mat.getTranslation(Vector3D());
+            local along=bones["middle"..side.."1"].mat.getTranslation(Vector3D()).sub(wrist).normalize();
+            local edge=bones["index"..side.."1"].mat.getTranslation(Vector3D()).sub(bones["little"..side.."1"].mat.getTranslation(Vector3D()));
+            local palm=Vector3D(along.y*edge.z-along.z*edge.y,along.z*edge.x-along.x*edge.z,along.x*edge.y-along.y*edge.x).normalize();
+            if(side=="F")palm.scale(-1.);
+            foreach(i,name in ["index","middle","ring","little"]){
+                local key=name..side;
+                local group=[bones[key.."1"],bones[key.."2"],bones[key.."3"]];
+                local basePoint=group[0].mat.getTranslation(Vector3D());
+                local axis=group[2].mat.getTranslation(Vector3D()).sub(basePoint);
+                fitTurn(a,group,basePoint,axis,palm,(.17+.057*i)*amount);
+                local pad=group[1].mat.getTranslation(Vector3D());
+                local tip=group[2].mat.getTranslation(Vector3D()).sub(pad);
+                fitTurn(a,[group[1],group[2]],pad,tip,palm,.27*amount);
+            }
+        }
+    }
     function clearArm(a){
         foreach(layer in a.animlayers.layers){
             if(!layer || !layer["id"] || layer.weight<=0.)continue;
+            if(layer.id=="sumai_pivot" && grip<=0.)followThrow(a,layer);
             if(layer.id=="sumai_crouch" && hiruma(a) && grip<1.){
                 // Let the fingers hang ahead of the thighs. Fade this
                 // swing as the hands settle, even if the crouch lingers.
