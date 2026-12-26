@@ -2238,18 +2238,20 @@ def guest_join(n):
                                           "and they don't come again.)" % name)]
 
 
+from guest_returns import guest_return
+
+
 def guest_npc(ev, x, z, n, story, again, current, d=2, extra=None):
-    """The guest before (side-story icon, the story) and after (ask them along again; their line while current).
-    extra: one more (label, cmds) option after they've joined (Takeo: race the yard again)."""
+    """Keep the side activity available even after the guest has left for good."""
     key, name, f = GUESTS[n]
     ev.talk(x, z, SCI[key], [(None, story)], reqs=[flag(f, False)], d=d)
-    more = [extra] if extra else []
+    more = ([extra] if extra else []) + [("Not now.", [])]
+    other = [choices(*more)] if extra else []
+    ask = ("Ask %s to come along." % name,
+           [setf("G232", n), narrate("%s will answer the Guest call." % name)])
     ev.talk(x, z, SC[key], [
-        (None, [say(name, again), choices(*([("Ask %s to come along." % name,
-                                              [setf("G232", n), narrate("%s will answer the Guest call." % name)])] +
-                                            more + [("Not now.", [])]))]),
-        ([{"lvar": "G232", "op": "==", "rvar": n}], [say(name, current)] +
-         ([choices(*(more + [("Not now.", [])]))] if extra else []))], reqs=[flag(f)], d=d)
+        (None, guest_return(n, [say(name, again), choices(ask, *more)], other)),
+        ([flag("G232", n)], guest_return(n, [say(name, current)] + other, other))], reqs=[flag(f)], d=d)
 
 
 TAKEO_FIGHT = [
@@ -5015,9 +5017,11 @@ def inn_guest(ev, x, z, n, line, path="G303"):
     """G-1: the guest who isn't travelling waits at the inn; talk to swap. (path: the flag that opens the guest roster
     on that traveler's path: G303 = Crane Ch1 S03.)"""
     key, name, f = GUESTS[n]
-    ev.talk(x, z, SC[key], [(None, [say(name, line), choices(
+    offer = [say(name, line), choices(
         ("Ask %s to come along." % name, [setf("G232", n), narrate("%s will answer the Guest call." % name)]),
-        ("Not now.", []))])], reqs=[flag(f), flag(path), {"lvar": "G232", "op": "!=", "rvar": n}])
+        ("Not now.", []))]
+    ev.talk(x, z, SC[key], [(None, guest_return(n, offer))],
+            reqs=[flag(f), flag(path), {"lvar": "G232", "op": "!=", "rvar": n}])
 
 
 def pleasant_eaves():

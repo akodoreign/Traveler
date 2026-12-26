@@ -905,6 +905,23 @@ local _ebase = ::RPGEnemy.getBaseOptions;
 	foreach( v in ::rpgstat.members) if( v && v.dataid == "P101") return true;		//	where Rensei goes, she goes
 	return false;
 };
+// The selection in G232 can outlive a guest. A return visit uses the same
+// roster as Support. Never put a departed guest back or refill a lifetime call.
+::Rokugan.guestInParty <- function( n){
+	return (n == 7 && ::rpgvar["G1343"]) || (n == 9 && ::rpgvar["G1351"]);
+};
+::Rokugan.canAskGuest <- function( n){
+	if( this.guestInParty( n) || !this.guestPresent( n)) return false;
+	return this.guestRoster().indexOf( n) >= 0;
+};
+::Rokugan.guestUnavailable <- function( n){
+	local name = this.guestName( n);
+	if( this.guestInParty( n)) return name .. " is already in your party.";
+	if( !this.guestPresent( n)) return name .. " is away for now.";
+	if( this.usesLeft( null, this.guestSkillFor( n)) <= 0) return name .. " has no calls left.";
+	if( int( ::rpgvar["G1448"] || 0) & (1 << n)) return name .. " has left your company for good.";
+	return name .. " is away for now.";
+};
 ::Rokugan.guestSkills <- function(){
 	local a = [];
 	foreach( n in this.guestRoster()){
