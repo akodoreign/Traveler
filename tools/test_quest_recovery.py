@@ -143,7 +143,7 @@ def engine():
         return log
 
     for name, mid, x, z, lead, flags, oid in (
-        ("pilgrim", "M379", 32, 19, "P105", "G936,G944,G1666,G1667,G1227=128", 129),
+        ("pilgrim", "M379", 32, 19, "P105", "G936,G944,G1666,G1667,G1227=201", 129),
         ("cliffs", "M297", 80, 20, "P104", "G673,G683,G1227=192", 84),
     ):
         key = 1000 + oid
@@ -155,6 +155,21 @@ def engine():
             assert "HP and MP restored" not in log and "joins the party" not in log
             if name == "pilgrim":
                 assert "[PILGRIM] A190" in log
+
+    # A save from before checkpoint 1129 still contains the chapter heading.
+    # Never force a later wardrobe change or re-run a completed shrine visit.
+    for label, flag, old, expected in [
+        ("letter", "", 201, 129), ("changed", "", 129, 129), ("shrine", ",G945", 201, 201)
+    ]:
+        log = run("pilgrim_" + label, "M379", 32, 19, "P105",
+                  f"G936,G944,G1666,G1667,G1227={old}" + flag,
+                  ["wait 5100", "vars G1398 G1227", check, "pos"])
+        if log:
+            due = label == "letter"
+            assert log.count("Resume scene 1129 on M379 after save") == int(due)
+            assert ("[PILGRIM] A190" in log) == due
+            assert f"BOT var G1227 = {expected}" in log and "BOT var G1398 = 0" in log
+            assert "HP and MP restored" not in log and "The box first." not in log
 
     def handoff(log):
         assert "BOT MAP M588" in log

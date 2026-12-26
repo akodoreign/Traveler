@@ -494,7 +494,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 	cls.showMessage <- function( cmd){
 		local t = cmd["text"];
 		// Map commands use an empty name for the narrator. Short cues include "Dawn.".
-		if( t && (!cmd["name"] || cmd["name"] == "")){
+		if( t && !cmd["rtKeepClock"] && (!cmd["name"] || cmd["name"] == "")){
 			t = "" .. t;
 			if( length( t) > 60) t = t.substring( 0, 60);
 			if( t in ::Rokugan.DN_SCENES){

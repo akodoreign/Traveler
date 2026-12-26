@@ -1,0 +1,28 @@
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), j=r.journalTracked(), cast="", flags="";
+foreach(id in ["G710","G1912","G1913","G1914","G1915","G1916","G1917","G711","G712"])
+    flags=flags .. (v[id] ? "1" : "0");
+foreach(i in [3,4,5,183,184,185,186,187]){
+    local e=st.getEvent(i), a=e ? e["rp3d"] : null;
+    if(!a || !a.visible || !a["nativeBody"]) continue;
+    cast=cast .. " #" .. i .. "=" .. a.nativeKey .. " " .. a.pos.x .. "/" .. a.pos.y .. "/" .. a.pos.z;
+    if(a.animlayers.layers[0]) cast=cast .. "/" .. a.animlayers.layers[0].id;
+}
+printf("[TEA] %S %S %d %d %.2f %S %.1f %.1f\n",st.mapid,flags,int(v["G1227"]||0),
+       ::rpgstat.countItems("I178",false),r.clock.hour(),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.);
+printf("[CAST] %S\n",cast);
+if(j) printf("[TEA-J] %S\n",j[1]);
+if(st.mapid=="M306" && st.rtTea){
+    local b=st.rtTea.bowl;
+    printf("[BOWL] %d %.2f %.2f %.2f\n",b.visible?1:0,b.pos.x,b.pos.y,b.pos.z);
+}
+local save=::arguments.indexOf("-rtteastate");
+if(save>=0 && !r["teaSaved"] && st.mapid=="M306" && v[::arguments[save+1]]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.teaSaved <- true;
+    printf("[TEA-SAVE] saved guest\n");
+}
+flushStdOut();
