@@ -1,4 +1,4 @@
-"""Run unittest or --engine win, retreat, load, defeat, embers in separate invocations."""
+"""Run unittest or --engine win, retreat, load, defeat, embers, voice in separate invocations."""
 from copy import deepcopy
 from pathlib import Path
 import json
@@ -195,6 +195,33 @@ def embers():
     assert log.count("One thing unmade.") == 1
 
 
+def voice():
+    """Play the nest conversation at normal speed, including the reply and the aftermath."""
+    import playbot
+    from pack_voices import key
+    event = json.loads((PROJECT/"data/map.json").read_bytes())["M498"]["event"]["#10#"]
+    warning, = [c for c in commands(event) if c.get("name") == "Hiruma Goro"]
+    assert warning["emo"] == "worried"
+    voice_id = key(warning["name"], warning["text"])
+    steps = ["wait 3400", "talkto 39 44", "untilmap M498 55000", "wait 2000", CHECK,
+             *APPROACH, "talkto 56 20", "wait 1100", "shot goro_voice_warning",
+             "until G1968 160000", "untilmap M498 16000", "wait 1350", CHECK,
+             "goto 55 20 9500", "talkto 58 20", "until G1969 23000", "wait 1350", "shot goro_voice_fire",
+             "until G1213 68000", "untilmap M101 30000", "wait 1300", CHECK]
+    _, late = playbot.launch("goro_voice", "M101", 39, 40, steps, choice="0,0,0,0",
+                             vars_=FLAGS+INVESTIGATED, lead="P100", lv="78",
+                             extra=["clock 11", "tank", "hear"], secs=360,
+                             hidden=True, quiet=True, fast=False, laptop=True)
+    log = (ROOT/"_art/preview/bot/goro_voice/log.txt").read_text(errors="replace")
+    assert not late and "BOT finished" in log
+    assert not any(s in log for s in ("NOT reached", "NOT set", "Exception in thread", "BOT STUCK"))
+    assert log.count("HEAR END " + voice_id + " ") == 1 and "HEAR CUT " + voice_id not in log
+    assert log.index("HEAR END " + voice_id) < log.index("Somebody has. Kill it, Hiruma.")
+    rows = [s.split() for s in re.findall(r"\[HUNT\] (.*)", log)]
+    assert rows[-1][0:6] == ["M101", "11101111", "-P100", "215", "8", "3"]
+    print("Goro's warning finished before Michio replied. Three pouches on return.")
+
+
 def load():
     import playbot
     payload=(ROOT/"_art/preview/bot/hunt_retreat/state.bin").read_bytes()
@@ -217,6 +244,6 @@ def load():
 
 if __name__=="__main__":
     if "--engine" in sys.argv:
-        {c.__name__: c for c in (win, retreat, load, defeat, embers)}[sys.argv[-1]]()
+        {c.__name__: c for c in (win, retreat, load, defeat, embers, voice)}[sys.argv[-1]]()
     else:
         unittest.main()
