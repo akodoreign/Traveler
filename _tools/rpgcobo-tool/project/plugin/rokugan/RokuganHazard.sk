@@ -953,9 +953,9 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		if( !(d instanceof ::RPGPlayer) || d.isDead()) continue;
 		local mp = Math.min( d.MP, Math.max( 1, d.MAXMP / 6));
 		d.MP -= mp;
-		local st = this.state( d);
+		local st = this.state( d), before = st.bp;
 		if( st.bp > 0) st.bp--;
-		this.pop( d, "-%d MP  -1 VP" % mp, 0xc080ffff);
+		this.pop( d, "%d MP  %d VP" % (-mp, st.bp-before), 0xc080ffff);
 	}
 	this.bark( "breath", this.member( "Ijako") || cmd.src, "Ijako: It's eating our breath, not our blood!");
 };
