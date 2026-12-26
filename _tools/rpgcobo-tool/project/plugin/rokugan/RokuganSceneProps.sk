@@ -1129,9 +1129,33 @@ local kumpeiShore=function(st,dt){
     }
 };
 
+// The end of each road is a searchable event. Use its fitted position so
+// the object, the prompt and the objective still agree after a map rebuild.
+local roadEnds = {
+    M151 = [89, "G286"], M509 = [106, "G434"], M529 = [103, "G830"],
+    M273 = [94, "G573"], M297 = [95, "G698"], M379 = [97, "G953"],
+    M413 = [83, "G1031"], M438 = [102, "G1154"]
+};
+local roadEnd = function(st, gate){
+    if(!::rpgvar[gate[1]]) return;
+    local ev = st.map.event[gate[0]];
+    if(!ev) return;
+    local kit = st.rtEnvironmentKit, p = ev.pos;
+    local x = p[0]*.5, y = p[1]*.5, z = p[2]*.5;
+    if(st.mapid == "M509" || st.mapid == "M529"){
+        local desk = kit.add("hoshi_tea_table", x-.14,y+.012,z+.08,.76,0.);
+        kit.castShade(desk);
+        st.rtStorySet = kit.add("willow_papers", x-.39,y+.39,z+.08,1.12,-.14);
+    }else{
+        st.rtStorySet = kit.add("scorp2_m_ojatara_stone_waypost", x-.39,y,z+.04,1.34,0.);
+        kit.castShade(st.rtStorySet);
+    }
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
+    if(!rtStorySet && mapid in roadEnds) roadEnd(this, roadEnds[mapid]);
     if(mapid=="M305" || mapid=="M306") guestHouse(this,dt);
     if(mapid=="M304") silkPier(this,dt);
     if(mapid=="M307") dumpField(this,dt);
