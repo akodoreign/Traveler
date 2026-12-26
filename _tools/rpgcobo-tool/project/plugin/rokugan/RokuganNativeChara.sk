@@ -166,8 +166,140 @@ local widthTranslation = Vector3D();
 	return celebData.handProps.indexOf( name) >= 0 ? name .. "_" .. celebData.free[actor.celebration.group] : name;
 };
 
+// Scoped to the fitted natsuko build. Nothing activates unless the
+// actor has an exact matching face stream, including the headwear variant.
+local travelerBuild = {trav_natsuko=1.075};
+local actorSerial = 0;
+local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
+local cueFile = ::getResource(HUMAN .. "expressions/trav_natsuko_speech.json");
+local speech = cueFile ? decodeJSON(cueFile.loadData()) : {};
+::Rokugan.startTravelerLine <- function(actor,cmd){
+    local state=actor.faceTake, text=cmd["text"] || "";
+    state.talk=true;
+    state.lineStart=skGetTime();
+    state.limit=length(text)*61+200;
+    state.track=null;
+    if(typeof(text)==SS_STRING && typeof(cmd.name)==SS_STRING && ("voiceKey" in ::Rokugan)){
+        local key=::Rokugan.voiceKey(cmd.name,text);
+        if(key in speech)state.track=speech[key];
+        if(faceTrace)printf("[FACE DIALOGUE] %S key=%S cues=%d\n",actor.nativeKey,key,
+                            state.track?length(state.track):0);
+    }
+};
+local loadFaceTake = function( actor, path, key ){
+    if(!(key in travelerBuild) || !actor.nativeFace || !path)return null;
+    local src=::getResource(HUMAN .. "expressions/" .. key .. ".fce");
+    if(!src)return null;
+    local data=src.loadData(), part=actor.nativeFace, base=part.mesh.vtx, count=base.len();
+    if(data.get4Code()!="FCE2")return null;
+    local available=false, n=data.geti();
+    if(n<1||n>48)return null;
+    for(local i=0;i<n;i++)if(data.geti()==count)available=true;
+    if(!available || data.geti()!=19)return null;
+    local offsets=[0];
+    for(local i=0;i<19;i++){
+        offsets.append(data.pos);
+        local runs=data.geti();
+        if(runs<1 || runs>8192)return null;
+        for(local j=0;j<runs;j++){
+            local start=data.geti(), amount=data.geti();
+            if(start<0 || amount<=0 || start+amount>count || amount*12>data.remain)return null;
+            data.pos=data.pos+amount*12;
+        }
+    }
+    if(data.remain)return null;
+    local raw=::getResource(path .. ".mdl").loadData();
+    if(raw.get4Code()!="SMDL")return null;
+    raw.pos=14;
+    if(raw.geti()!=0x00010003)return null;
+    raw.pos=24;
+    if(raw.geti()!=count||raw.remain<count*12)return null;
+    local pos=ByteBuffer();
+    pos.endian=1;
+    pos.puti(1);pos.puti(count*16);pos.puti(0x00010003);
+    pos.putb(16);pos.putb(0);pos.puti(0);pos.puti(count);
+    pos.putBuffer(raw,count*12);
+    local seed=++actorSerial*379;
+    return {part=part,base=base,data=data,pos=pos,offsets=offsets,cache={},last=0,
+            talk=false,started=skGetTime(),next=1300+(seed%2200),seed=seed,
+            lineStart=0,limit=0,track=null};
+};
+local livePose = function( state, id ){
+    if(id==state.last)return;
+    if(!id)state.part.mesh.vtx=state.base;
+    else{
+        if(!(id in state.cache)){
+            local base=state.pos, pose=ByteBuffer(), source=state.data;
+            base.pos=0;pose.putBuffer(base);
+            source.pos=state.offsets[id];
+            local groups=source.geti();
+            for(local i=0;i<groups;i++){
+                local first=source.geti(), len=source.geti();
+                pose.pos=22+first*12;
+                pose.putBuffer(source,len*12);
+            }
+            pose.pos=0;
+            local vb=VertexBuffer();
+            vb.loadData(pose);
+            if(vb.len()!=state.base.len())throw Exception("Traveler face stream size");
+            state.cache[id]<-[state.base,vb];
+        }
+        state.part.mesh.vtx=state.cache[id];
+    }
+    state.last=id;
+};
+local performFace = function( actor, state ){
+    if(!actor.visible || actor.nativeFace!=state.part)return;
+    local tick=skGetTime(), ms=skGetTime(state.started);
+    local layer=actor.animlayers.layers[0];
+    local act=layer && layer["id"] ? layer.id : "stand";
+    local clip=act;
+    if(act.len()>2){
+        local suffix=act.substring(act.len()-2);
+        if(suffix=="_f" || suffix=="_b")clip=act.substring(0,act.len()-2);
+    }
+    local sleeping=clip=="die" || clip=="dead" || clip=="collapse" || clip=="sleep";
+    local smile=clip=="laugh" || clip=="happy" || clip=="victory" || clip.startsWith("_native_victory");
+    local strain=clip=="hurt" || clip=="damage" || clip.startsWith("slash") || clip=="hit";
+    local blink=ms-state.next;
+    if(blink>225){
+        state.seed=(state.seed*73+41)%8191;
+        state.next=ms+2530+state.seed%3260;
+    }
+    local target=0,aperture=0;
+    if(state.talk && state.track){
+        local frame=int(skGetTime(state.lineStart)/40);
+        if(frame>=0 && frame<length(state.track))aperture=int(state.track.substring(frame,frame+1));
+    }else if((state.talk && skGetTime(state.lineStart)<state.limit) || (!state.talk && (clip=="talk" || clip=="speak"))){
+        local beat=(ms+state.seed)%1190;
+        if(beat<78 || (beat>=164 && beat<236) || (beat>=416 && beat<532) ||
+            (beat>=688 && beat<748) || (beat>=855 && beat<923))aperture=1;
+        else if(beat<164 || (beat>=238 && beat<416) || (beat>=750 && beat<855))aperture=2;
+    }
+    if(sleeping)target=2;
+    else if(blink>=0 && blink<=225){
+        local full=blink>=47 && blink<136;
+        target=aperture?(full?17:16):smile?(full?14:13):(full?2:1);
+    }else if(aperture)target=smile?11:aperture==3?10:aperture==2?6:5;
+    else if(strain)target=4;
+    else if(smile)target=8;
+    else if(clip=="guard" || clip=="fight" || clip=="aimw")target=3;
+    else if(clip=="surprise")target=9;
+    else if(clip=="sad"||clip=="cry")target=12;
+    else if(clip=="think"||clip=="nod")target=15;
+    else if(clip=="stand" && !state.talk && blink> -620 && blink< -160)
+        target=state.seed%2?18:19;
+    if(target==state.last)return;
+    local fresh=target!=0 && !(target in state.cache);
+    livePose(state,target);
+    if(faceTrace)printf("[FACE] %S clip=%S talk=%d pose=%d cold=%d ms=%d width=%f\n",
+          actor.nativeKey,act,state.talk?1:0,target,fresh?1:0,skGetTime(tick),actor.travelerWidth);
+};
+
 class RokuganNativePicture extends RPG3DPicture
 {
+	faceTake = null;
+	facePath = null;
 	nativeBody = null;
 	nativeSkin = null;				//	whose body (file in native_human), for wearUnder
 	nativeFace = null;
@@ -532,6 +664,7 @@ class RokuganNativePicture extends RPG3DPicture
 				if( ::getResource( variant .. ".pm") && ::getResource( variant .. ".mdl")) face = variant;
 			}
 			nativeFace = addNativePart( face, null, 0);
+			facePath = face;
 		}
 		local fittedHeadband = false;
 		// A borrowed portrait head (an NPC without its own) lists the donor's fitted accessories too.
@@ -633,6 +766,211 @@ class RokuganNativePicture extends RPG3DPicture
 		part.mesh.bones = part.mesh.wmapname.map( @( name) lookup[name] || nativeBody.findBone( name));
 	}
 
+    // An external plate uses the existing shin bind frame and follows the
+    // angle bisector at the patella. Do not edit the shared bone hierarchy.
+    guardPart = null;
+    guardDrivers = null;
+    function attachGuard( item ){
+        guardPart = addNativePart( TAILOR .. item, null, 0);
+        nativeDecals .. guardPart;
+    }
+    function bindGuards(){
+        if(!guardPart || !widthPose) return;
+        guardDrivers = [];
+        local bones = [];
+        foreach( key in guardPart.mesh.wmapname ){
+            local top = nativeBody.findBone(key == "shinN" ? "thighN" : "thighF");
+            local bottom = nativeBody.findBone(key);
+            local output = Bone();
+            output.name = bottom.name;
+            output.invbindpose = bottom.invbindpose;
+            output.parts = bottom.parts;
+            output.mat = Matrix();
+            bones .. output;
+            guardDrivers .. {top=top, bottom=bottom, output=output, a=Quaternion(), b=Quaternion(), basis=Matrix(),
+                             centre=Vector3D(), unit=Vector3D(1.0,1.0,1.0)};
+        }
+        guardPart.mesh.bones = bones;
+    }
+    function updateGuards(){
+        if(!guardDrivers) return;
+        local w = travelerWidth;
+        foreach( joint in guardDrivers ){
+            // Both native thigh and shin bind frames have determinant -1.
+            // Reflect before extracting a rotation and restore that basis
+            // after interpolation, preserving the plate's outward normal.
+            local a = joint.basis.set(joint.top.mat).lscale(1,1,-1).getRotation(joint.a);
+            local b = joint.basis.set(joint.bottom.mat).lscale(1,1,-1).getRotation(joint.b);
+            local t = (a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w)<0.0 ? -1.0 : 1.0;
+            a.x+=t*b.x; a.y+=t*b.y; a.z+=t*b.z; a.w+=t*b.w;
+            local length = Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z+a.w*a.w);
+            if(length<0.0001)continue;
+            a.x/=length; a.y/=length; a.z/=length; a.w/=length;
+            local p=joint.bottom.mat.getTranslation(joint.centre);
+            joint.output.mat.setSRT(p,joint.unit,a);
+            joint.output.mat.lscale(1,1,-1);
+            joint.output.mat.scale(w,1.0,w);
+            joint.output.mat.setTranslation(p.scale(w,1.0,w));
+        }
+    }
+
+    // The native yari bank drives the far elbow into the lamellar plates in
+    // guard and ready. Retarget the two elbow planes on the render skeleton.
+    // The same translation goes to the shaft, palms and all 28 finger joints.
+    // Motion data, gameplay hit probes, facing and other actors stay intact.
+    yariGrips = null;
+    yariNear = null;
+    yariFar = null;
+    function bindYariGrip(){
+        if(nativeKey!="trav_natsuko" || nativeWeaponKind!="yari" || !nativeWeapon || !widthPose) return;
+        yariGrips = []; yariNear = []; yariFar = [];
+        foreach(key,bone in widthRigid){
+            if(key=="weapon" || key.startsWith("hand") || key.startsWith("thumb") ||
+               key.startsWith("index") || key.startsWith("middle") ||
+               key.startsWith("ring") || key.startsWith("little")){
+                yariGrips .. bone;
+                if(key=="weapon")continue;
+                if(key.contains("F"))yariFar .. bone;
+                else yariNear .. bone;
+            }
+        }
+    }
+    function gripSwing(key,oldDir,newDir,root){
+        // Shortest swing from one unit direction to the other. Compose in
+        // model space so the authored roll and the reflected bind stay intact.
+        local axis=Vector3D(oldDir).add(newDir);
+        if(axis.dot(axis)<.00001)return;
+        axis.normalize();
+        foreach(bone in [widthRigid[key],widthDeform[key]]){
+            local m=bone.mat;
+            local axes=[Vector3D(1,0,0),Vector3D(0,1,0),Vector3D(0,0,1)];
+            foreach(v in axes){
+                v.transform0(m);
+                v.sub(Vector3D(oldDir).scale(2.0*v.dot(oldDir)));
+                v.sub(Vector3D(axis).scale(2.0*v.dot(axis)));
+            }
+            local x=axes[0],y=axes[1],z=axes[2];
+            m.set(Matrix(x.x,x.y,x.z,0.0,y.x,y.y,y.z,0.0,z.x,z.y,z.z,0.0,root.x,root.y,root.z,1.0));
+        }
+    }
+    function gripChain(side,a,e,w,shift,pole,mix){
+        local upper=Vector3D(e).sub(a), lower=Vector3D(w).sub(e);
+        local target=Vector3D(w).add(shift), dir=Vector3D(target).sub(a);
+        local span=dir.length();
+        if(span<.0001)return;
+        dir.scale(1.0/span);
+        local oldPole=Vector3D(upper).sub(Vector3D(dir).scale(upper.dot(dir)));
+        pole.sub(Vector3D(dir).scale(pole.dot(dir)));
+        if(pole.length()<.00001)return;
+        pole.normalize();
+        if(mix<.9999 && oldPole.length()>.00001)
+            pole.scale(mix).add(oldPole.normalize().scale(1.0-mix));
+        if(pole.length()<.00001)return;
+        local along=(upper.dot(upper)+span*span-lower.dot(lower))/(2.0*span);
+        local radius=Math.sqrt(Math.max(.0,upper.dot(upper)-along*along));
+        local elbow=Vector3D(a).add(dir.scale(along)).add(pole.normalize().scale(radius));
+        gripSwing("upper"..side,upper.normalize(),Vector3D(elbow).sub(a).normalize(),a);
+        gripSwing("fore"..side,lower.normalize(),target.sub(elbow).normalize(),elbow);
+    }
+    function gripReach(a,e,w,shift){
+        local reach=Vector3D(e).sub(a).length()+Vector3D(w).sub(e).length()-.04;
+        local line=Vector3D(w).sub(a), length2=shift.dot(shift);
+        if(length2<.00001)return 1.0;
+        local b=line.dot(shift),c=line.dot(line)-reach*reach;
+        if(length2+2.0*b+c<=0.0)return 1.0;
+        return Math.clamp((Math.sqrt(Math.max(0.0,b*b-length2*c))-b)/length2,0.0,1.0);
+    }
+    function gripMove(group,shift){
+        local tmp=Vector3D();
+        foreach(bone in group)bone.mat.setTranslation(bone.mat.getTranslation(tmp).add(shift));
+    }
+    function updateYariGrip(){
+        if(!yariGrips || !animlayers)return;
+        local main=animlayers.layers[0], second=animlayers.layers[1];
+        local use=0.0, folded=0.0, seated=0.0, bow=0.0, open=0.0;
+        foreach(layer in [main,second]){
+            if(!layer || !layer["id"])continue;
+            local id=layer.id;
+            if(id.startsWith("crossarms"))folded+=layer.weight;
+            else if(id=="sit" || id=="seiza")seated+=layer.weight;
+            else if(id=="seiza_rei")bow+=layer.weight;
+            else if(id.startsWith("point") || id.startsWith("shrug"))open+=layer.weight;
+            else if(id=="aimw" || id=="guard" || id=="fight" || id=="shield" || id=="damage" ||
+               id=="slash1" || id=="atk" || id.startsWith("atk_"))use+=layer.weight;
+        }
+        if(use+folded+seated+bow+open<.001)return;
+        local mat=widthRigid.chest.mat, chest=mat.getTranslation(Vector3D());
+        local side=Vector3D(1,0,0).transform0(mat).scale(1,0,1);
+        if(side.length()<.01)return;
+        side.normalize();
+        local front=Vector3D(side.z,0,-side.x);
+        local a=widthRigid.upperF.mat.getTranslation(Vector3D()),e=widthRigid.foreF.mat.getTranslation(Vector3D());
+        local w=widthRigid.handF.mat.getTranslation(Vector3D()),p=Vector3D(w).sub(chest);
+        local b=widthRigid.upperN.mat.getTranslation(Vector3D()),k=widthRigid.foreN.mat.getTranslation(Vector3D());
+        local h=widthRigid.handN.mat.getTranslation(Vector3D()),q=Vector3D(h).sub(chest);
+        // A fading gesture can outlive the onset of a hit. Let the
+        // dominant clip decide which hand constraints are applicable.
+        if(seated+bow>Math.max(use,folded+open)){
+            // In seiza the spear is stowed. Keep the fingers clear of
+            // the sash knot, and on the outside of the trousers in a bow.
+            if(nativeTailoring!="L_natsuko")return;
+            local total=Math.max(1.0,seated+bow);
+            seated/=total; bow/=total;
+            local panel=widthRigid.skirt0a.mat.getTranslation(Vector3D());
+            foreach(s in [1,-1]){
+                local far=s>0, shoulder=far?a:b, elbow=far?e:k, hand=far?w:h;
+                // The left plate is raised by the sash knot. Follow the
+                // live plate height so breathing does not lift the right
+                // fingertips off their support, or bury the left ones.
+                local digit=widthRigid[far?"middleF3":"middleN3"].mat.getTranslation(Vector3D());
+                local support=panel.y+(far?.43:-.82);
+                local delta=Vector3D(front).scale(3.42*seated+.18*bow);
+                delta.add(Vector3D(side).scale(s*(-.29*seated+.38*bow)));
+                delta.y=.55*bow+seated*Math.clamp(support-digit.y,-2.25,.0);
+                delta.scale(gripReach(shoulder,elbow,hand,delta));
+                gripChain(far?"F":"N",shoulder,elbow,hand,delta,Vector3D(side).scale(s),.0);
+                gripMove(far?yariFar:yariNear,delta);
+            }
+            return;
+        }
+        if(!nativeWeapon.visible)return;
+        if(folded+open>use){
+            // Gesture clips keep the spear vertical in the right hand.
+            // Adjust only the elbow plane on that side. The independent
+            // left arm folds over the plates without moving the shaft.
+            local turn=Vector3D(side).scale(-1).add(Vector3D(front).scale(.27));
+            turn.y=-.64;
+            gripChain("N",b,k,h,Vector3D(),turn,.34*Math.min(1.0,folded+open));
+            local angle=Math.clamp((8.0-p.dot(side))*.10,0.0,1.0);
+            local amount=Math.min(1.0,folded)*angle*angle*(3.0-2.0*angle);
+            if(amount<.001)return;
+            local delta=Vector3D(front).scale(Math.clamp(15.6-p.dot(front),0.0,5.5));
+            delta.add(Vector3D(side).scale(Math.clamp(-3.9-p.dot(side),0.0,3.5)));
+            delta.y=1.45; delta.scale(amount*gripReach(a,e,w,delta));
+            local outward=Vector3D(front).add(side);
+            outward.y=-.48;
+            gripChain("F",a,e,w,delta,outward,amount);
+            gripMove(yariFar,delta);
+            return;
+        }
+        // Ease out continuously as the off hand opens or leaves the shaft.
+        local s=Math.clamp((1.0-p.dot(side))*.167,0.0,1.0);
+        local weight=Math.min(use,1.0)*s*s*(3.0-2.0*s);
+        if(weight<.001)return;
+        local dx=Math.clamp(18.7-p.dot(front),0.0,13.5);
+        local dz=Math.clamp(-4.8-p.dot(side)+1.8*Math.clamp((dx-7.0)/3.0,0.0,1.0),0.0,7.2);
+        local clear=Math.clamp((q.dot(front)+dx-6.0)*.15,0.0,1.0);
+        dz=Math.lerp(Math.min(dz,Math.max(0.0,-14.4-q.dot(side))),dz,clear)*Math.clamp(dx*.29,0.0,1.0);
+        local shift=Vector3D(front).scale(dx).add(Vector3D(side).scale(dz));
+        shift.y=dx*.22;
+        shift.scale(weight*Math.min(gripReach(a,e,w,shift),gripReach(b,k,h,shift)));
+        local farPole=Vector3D(front).add(side),nearPole=Vector3D(front).scale(-.35).sub(Vector3D(side).scale(1.7));
+        farPole.y=-.47;nearPole.y=-.48;
+        gripChain("F",a,e,w,shift,farPole,weight);
+        gripChain("N",b,k,h,shift,nearPole,weight*Math.clamp(dx*.18,0.0,1.0));
+        gripMove(yariGrips,shift);
+    }
+
 	function setTravelerWidth( size){
 		if( widthPose || size == 1.0 || !nativeBodyTemplate) return;
 		travelerWidth = size;
@@ -648,6 +986,8 @@ class RokuganNativePicture extends RPG3DPicture
 		foreach( part in [nativeFace, nativeHead, nativeHeadband, nativeMask, nativeWeapon]) bindTravelerWidth( part, true);
 		if( nativeDecals) foreach( part in nativeDecals) bindTravelerWidth( part);
 		if( nativeOrnaments) foreach( part in nativeOrnaments) bindTravelerWidth( part);
+		bindGuards();
+		bindYariGrip();
 		seatHat( hatParts);
 		updateTravelerWidth();
 	}
@@ -663,6 +1003,8 @@ class RokuganNativePicture extends RPG3DPicture
 			source.getTranslation( widthTranslation).scale( w, 1.0, w);
 			output.setTranslation( widthTranslation);
 		}
+		updateGuards();
+		updateYariGrip();
 	}
 
 	//	The new clothes (tools/loom.py): what this person wears in place of an old outfit. Everyone picks one look by name and keeps it.
@@ -800,6 +1142,7 @@ class RokuganNativePicture extends RPG3DPicture
 		local look = sewnLook( record, clan);
 		nativeOutfit = look ? addSewn( look, record, clan) : addTailoredPart( record, clan);
 		nativeTailoring = record.mesh;
+		if( record["knees"] ) attachGuard( record.knees );
 		if( record.mesh.startsWith( "mawashi_")){
 			// The top replaces the wrap, including its join at the inner arm.
 			if( record.mesh != "mawashi_cords_m") wearUnder( "sumai_shoulders");
@@ -1071,6 +1414,14 @@ class RokuganNativePicture extends RPG3DPicture
 		updateCelebration();
 		updateBattleFidget( dt);
 		updateFieldFidget( dt);
+        if(faceTake){
+            try{ performFace(this,faceTake); }
+            catch(ex){
+                faceTake.part.mesh.vtx=faceTake.base;
+                faceTake=null;
+                printexception(ex);
+            }
+        }
 		return super.update( dt, pmatdirty);
 	}
 
@@ -1346,6 +1697,13 @@ local nativeFoe = RokuganNativeFoe;
 	actor.setNative( pc, key, spec, wear);
 	// A209 uses the proportions that the dance ribbon was authored to follow.
 	if( player && actor.nativeBodyTemplate && (!wear || wear.body != "A209"))
-		actor.setTravelerWidth( actor.nativeBodyTemplate.indexOf( "female") >= 0 ? 1.17 : 1.20);
+		actor.setTravelerWidth( key in travelerBuild ? travelerBuild[key] :
+            actor.nativeBodyTemplate.indexOf( "female") >= 0 ? 1.17 : 1.20);
+    if(key in travelerBuild && actor.nativeFace && actor.facePath){
+        local begin=skGetTime();
+        try{actor.faceTake=loadFaceTake(actor,actor.facePath,key);}catch(ex){printexception(ex);}
+        if(faceTrace)printf("[FACE READY] %S key=%S active=%d width=%f ms=%d\n",key,
+           actor.facePath,actor.faceTake?1:0,actor.travelerWidth,skGetTime(begin));
+    }
 	return actor;
 };
