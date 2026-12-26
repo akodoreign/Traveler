@@ -226,7 +226,8 @@ class WorldAudioTest(unittest.TestCase):
     def test_battle_speech_mix(self):
         source = (PROJECT / "src/rpg/action/ManualMoveAction.sk").read_text(encoding="utf-8")
         sounds = source.split("function snd( x){")[1].split("function phase(")[0]
-        ids = set(re.findall(r"SE[0-9]+", sounds))
+        spells = sounds.split("local spells = #{")[1].split("}")[0]
+        ids = set(re.findall(r"SE[0-9]+", spells))
         self.assertEqual(ids, {"SE229", "SE220", "SE234", "SE240", "SE242", "SE243"})
         self.assertIn("voice.isPlaying()", sounds)
         self.assertIn('::rpgstage["battle"]', sounds)
@@ -373,6 +374,25 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(cue["wav"], "/resource/snd/rt_thrust.wav")
         self.assertEqual((cue["src3d"], cue["tags"], cue["gain"]), ("NORMAL", 8, 1.3))
         self.assertEqual((cue["info"]["ch"], cue["info"]["length"]), (1, 21008))
+
+    def test_muted_skill_one_shots(self):
+        source = (PROJECT / "src/rpg/action/ManualMoveAction.sk").read_text(encoding="utf-8")
+        sounds = source.split("function snd( x){")[1].split("function phase(")[0]
+        shots = sounds.split("local shots = #{")[1].split("}")[0]
+        ids = set(re.findall(r"SE[0-9]+", shots))
+        skills = json.loads((PROJECT / "data/skill.json").read_bytes())
+        wanted = {"SE209", "SE210", "SE215"}  # shield, miss and critical
+        for skill in skills.values():
+            for phase in ("use", "atk", "hit"):
+                key = (skill.get(phase + "act") or {}).get(phase + "snd")
+                if key:
+                    wanted.add(key)
+        self.assertEqual(ids, wanted)
+        self.assertIn("::soundmanager.sevol <= 0.0", sounds)
+        self.assertIn('!x["loop"]', sounds)
+        for key in ids:
+            entry = self.sounds[key]
+            self.assertEqual((entry["muteg"], entry["src3d"]), (0, "NORMAL"))
 
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
