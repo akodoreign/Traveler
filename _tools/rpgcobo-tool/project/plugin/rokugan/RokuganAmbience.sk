@@ -49,6 +49,11 @@ local gardenPonds = {
 	M211 = 1, M281 = 1, M548 = 1, M549 = 1, M550 = 1, M555 = 1,
 	M570 = 1, M571 = 1, M572 = 1, M577 = 1, M588 = 1
 };
+// Air under the eaves belongs only on the exposed watch terraces.
+local watchTerraces = {
+	M545 = 1, M556 = 1, M567 = 1, M578 = 1,
+	M589 = 1, M600 = 1, M611 = 1, M622 = 1
+};
 ::Rokugan.ambientCue <- function( st, night){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
@@ -66,6 +71,7 @@ local gardenPonds = {
 	if( song == "MU142") return "SE320";
 	if( mid in this.DN_SNOW) return "SE317";
 	if( mid in gardenPonds) return night ? "SE331" : "SE330";
+	if( mid in watchTerraces) return night ? "SE334" : "SE333";
 	if( mid in streets || (mid >= "M631" && mid <= "M652"))
 		return night ? "SE315" : "SE316";
 	if( song == "MU102" || song == "MU135" || song == "MU107")

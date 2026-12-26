@@ -447,6 +447,22 @@ class WorldAudioTest(unittest.TestCase):
         self.assertIn("bedT = 15500.0", ring)
         self.assertIn('hot ? "SE303" : "SE302"', ring)
 
+    def test_watch_terraces(self):
+        for sid, name, frames, gain in (("SE333", "banner", 2072700, .41),
+                                        ("SE334", "eaves", 1940400, .43)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{name}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local watchTerraces = {", 1)[1].split("};", 1)[0]
+        sites = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(sites, {"M545", "M556", "M567", "M578", "M589", "M600", "M611", "M622"})
+        self.assertIn('if( mid in watchTerraces) return night ? "SE334" : "SE333";', env)
+        for mid in sites:
+            self.assertTrue(self.maps[mid]["name"].endswith(" - Watch terrace"))
+            self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M600", "M611"} else "MU106")
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
