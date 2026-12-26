@@ -78,8 +78,9 @@ local dress=function(st,s){
         kit.add("ryozo_wax",x,1.5,z,1.,.1);
         s.wicks.append(kit.add("ryozo_wick",x,1.98,z,1.,.1));
     }
+    local stones=["ryozo_shale","ryozo_flake","ryozo_slab","ryozo_shard"];
     for(local i=0;i<24;i++){
-        local a=kit.add("ryozo_shale",0.,0.,0.,.72+.22*(i%5),i*.74);
+        local a=kit.add(stones[(i+i/7)%4],0.,0.,0.,.67+.19*((3*i+i/4)%6),i*.74);
         a.setVisible(false);
         s.shale.append(a);
     }

@@ -170,14 +170,5 @@ def write_props(project):
     glow.round((0.,.01,0.),(.042,.089,.042),(1.,.54,.064))
     glow.round((0.,-.016,0.),(.045,.043,.046),(1.,.96,.585))
     glow.save(root,"ryozo_wick")
-    rock = Shape()
-    rock.round((0.,.13,0.),(.38,.26,.31),(.217,.249,.225))
-    rock.round((-.11,.23,.04),(.25,.22,.26),(.218,.236,.22))
-    rock.save(root,"ryozo_shale")
-    cleft = Shape()
-    for i in range(19):
-        a=i*tau/37
-        x=.085*cos(a*9.)
-        cleft.round((x,1.14*sin(a),1.21*cos(a)),(.31+x,.27-x,.28+x),(.14+x*.4,.168+x*.36,.16+x*.41))
-    cleft.round((-.27,.02,0.),(.31,1.18,1.13),(.015,.021,.019))
-    cleft.save(root,"ryozo_cleft")
+    from egg_stone import write_stone
+    write_stone(root)
