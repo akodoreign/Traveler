@@ -212,7 +212,14 @@ wait( ammotime);
 hit_normal = 
 `if( this["cri"]) criticalHit();
 efx( hitefx);
-snd( hitsnd);
+// Each target gets the same healing or ward wave on the same frame.
+// Share its gain across the cast while keeping each source at its target.
+local cue = hitsnd;
+if( cue == "SE220" || cue == "SE234"){
+	local targets = this["dmg"]["cmd"]["dsts"];
+	if( length( targets) > 1) cue = { id = cue, gain = 1.0 / length( targets) };
+}
+snd( cue);
 wait( hitdelay);
 anime( hitani);
 wait( EFX);
