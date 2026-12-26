@@ -28920,8 +28920,28 @@ _CW = os.path.join(HERE, "_cave_walls.json")                               # cel
 _make_open = make                                                          # and ("M337 open") the ways through the openings
 
 
+# Local corrections in final block coordinates after border padding and roadway passes.
+_CHEST_FOOTINGS = {
+    "M131": ("#12#", [89, 3, 20], [92, 3, 19]),
+    "M254": ("#4#", [68, 3, 15], [68, 4, 12]),
+    "M318": ("#80#", [59, 3, 46], [59, 3, 30]),
+    "M384": ("#12#", [88, 3, 16], [85, 3, 19]),
+    "M387": ("#11#", [54, 4, 30], [64, 4, 27]),
+    "M425": ("#84#", [78, 3, 44], [70, 3, 42]),
+    "M428": ("#85#", [45, 3, 40], [51, 3, 40]),
+    "M430": ("#21#", [30, 4, 36], [23, 4, 35]),
+    "M432": ("#9#", [96, 5, 16], [94, 5, 19]),
+}
+
+
 def make(i):
     r = _make_open(i)
+    if i in _CHEST_FOOTINGS:
+        key, original, fitted = _CHEST_FOOTINGS[i]
+        e = r[1].ev[key]
+        if e.get("role") != "itemchest" or e.get("mdlid") != "CV036" or e["pos"][:3] not in (original, fitted):
+            raise ValueError(f"Check chest location on {i} {key}")
+        e["pos"][:3] = fitted
     if os.path.exists(_CW):
         cw, m = json.load(open(_CW, encoding="utf-8")), r[0]
         known = set(map(tuple, m.walls))
