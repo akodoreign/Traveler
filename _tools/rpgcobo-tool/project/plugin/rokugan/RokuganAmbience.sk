@@ -36,12 +36,19 @@ local caverns = {
 	M398 = 1, M405 = 1, M406 = 1, M407 = 1, M480 = 1, M481 = 1, M482 = 1,
 	M483 = 1, M484 = 1, M485 = 1, M486 = 1, M487 = 1, M488 = 1, M489 = 1
 };
+// The Shadowlands have their own sky and do not use the outdoor clock.
+// Keep the wind on their open roads, clear of the keep and guest rooms.
+local wastes = {
+	M171 = 1, M172 = 1, M173 = 1, M174 = 1, M175 = 1, M176 = 1, M177 = 1,
+	M458 = 1, M459 = 1, M460 = 1, M465 = 1, M466 = 1, M467 = 1, M468 = 1, M469 = 1
+};
 ::Rokugan.ambientCue <- function( st, night){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
 	if( mini && mini["game"] != "photo") return null;
 	local mid = st.mapid, kind = this.dnKind( mid);
 	if( kind == "in" && mid in caverns) return "SE326";
+	if( kind == "in" && mid in wastes) return "SE327";
 	if( kind != "live") return null;
 	local song = st.map["bgmid"];
 	if( song == "MU139") return night ? "SE312" : "SE311";
