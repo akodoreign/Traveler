@@ -128220,6 +128220,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"east\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1130
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -128372,6 +128381,10 @@
                 "name": "",
                 "text": "Side quest done: Deserters on the Shrine Road.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 270
               }
             ],
             "memo": "",
@@ -128431,6 +128444,15 @@
                 "name": "",
                 "text": "Side quest: The Sergeant's Drill",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"list\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1130
               },
               {
                 "cmd": "cmd_showmsg",
@@ -128597,6 +128619,10 @@
                 "name": "",
                 "text": "Side quest done: The Sergeant's Drill.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 270
               }
             ],
             "memo": "",
@@ -128656,6 +128682,15 @@
                 "name": "",
                 "text": "Side quest: The Champion's Challenge",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"letter\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1130
               },
               {
                 "cmd": "cmd_showmsg",
@@ -129106,6 +129141,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"press\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2100
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "A paper seller is ironing wet pages with a warm stone, one at a time. There is a very large pile still to go.",
@@ -129131,10 +129175,9 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1244",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_script",
+                      "code": "if(!::Rokugan.peopleTracked()) ::rpgvar[\"G1244\"]=::rpgvar[\"G2513\"] ? 306 : 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -129212,6 +129255,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"duck\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1860
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The duck page! You saved the duck page! There's a family that has been waiting for that since the Emperor's grandfather. Oh, there will be trouble. Thank you!",
@@ -129263,6 +129315,27 @@
                 "text": "${::Rokugan.lastExpText(0)}",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1244",
+                    "op": "==",
+                    "rvar": 306
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1244",
+                      "op": "=",
+                      "rvar": 0
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "people",
@@ -129369,6 +129442,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"helmet\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 890
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "A small boy in a paper helmet is standing guard beside nothing at all.",
@@ -129394,10 +129476,9 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1244",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_script",
+                      "code": "if(!::Rokugan.peopleTracked()) ::rpgvar[\"G1244\"]=::rpgvar[\"G2513\"] ? 307 : 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -129480,6 +129561,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"returnSword\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1860
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "...When I'm taller, I'm going to be in your army. And I'll read books too. Both.",
@@ -129531,6 +129621,27 @@
                 "text": "${::Rokugan.lastExpText(0)}",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1244",
+                    "op": "==",
+                    "rvar": 307
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1244",
+                      "op": "=",
+                      "rvar": 0
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "people",
@@ -129637,6 +129748,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"pack\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2100
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "A shrine keeper is packing for a journey, unpacking again, and apologising to his broom.",
@@ -129662,10 +129782,9 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1244",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_script",
+                      "code": "if(!::Rokugan.peopleTracked()) ::rpgvar[\"G1244\"]=::rpgvar[\"G2513\"] ? 308 : 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -129748,6 +129867,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"broom\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1860
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "In order? From the left? Then I suppose I'm staying. Somebody ought to sweep up after them.",
@@ -129801,11 +129929,109 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Three households in Hiruto's town light a stick of incense for a Lion that night. West lies the winter road, and Shiro Akodo.",
-                "name": "",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1244",
+                    "op": "==",
+                    "rvar": 308
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1244",
+                      "op": "=",
+                      "rvar": 0
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Visit the three households.",
+                "text1": "Another time.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h=::Rokugan.clock.hour(); W = h>=17.5 && h<22.;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1814",
+                            "op": "=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Visit the three incense bowls along the north side of the street. Return to the keeper afterwards.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until dusk.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(18.);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1814",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Visit the three incense bowls along the north side of the street. Return to the keeper afterwards.)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "people",
@@ -129838,6 +130064,109 @@
                 "text": "Quiet as a swept floor, Akodo-sama. I'd almost forgotten what that sounds like.",
                 "name": "Shrine keeper",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1814",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Visit the three households.",
+                      "text1": "Another time.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "local h=::Rokugan.clock.hour(); W = h>=17.5 && h<22.;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1814",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Visit the three incense bowls along the north side of the street. Return to the keeper afterwards.)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Wait until dusk.",
+                                  "text1": "Come back later.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.waitForSceneHour(18.);",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1814",
+                                        "op": "=",
+                                        "rvar": 1
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "(Visit the three incense bowls along the north side of the street. Return to the keeper afterwards.)",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 270
               }
             ],
             "memo": "people",
@@ -129849,6 +130178,85 @@
                 "lvar": "G2546",
                 "op": "==",
                 "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "(The incense bowls stand beside three doors on this street.)",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2546",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1814",
+                "op": ">",
+                "rvar": 0
+              },
+              {
+                "lvar": "G1814",
+                "op": "<",
+                "rvar": 8
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Three households in Hiruto's town light a stick of incense for a Lion that night. West lies the winter road, and Shiro Akodo.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 270
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1814",
+                "op": "=",
+                "rvar": 9
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2546",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1814",
+                "op": "==",
+                "rvar": 8
               }
             ],
             "standani": null,
@@ -129901,6 +130309,573 @@
         "role": "portal",
         "spawndist": 5,
         "wipe": 2
+      },
+      "#144#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1115",
+        "name": "*custom-144",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W=((int(::rpgvar[\"G1814\"])-1)&1)==0 && ::rpgvar[\"G1814\"]<8;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h=::Rokugan.clock.hour(); W = h>=17.5 && h<22.;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.lionBeat(\"light0\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1890
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1814\"]+=1;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1814",
+                                "op": "==",
+                                "rvar": 8
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(All three households have lit their incense. Speak to the shrine keeper.)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until dusk.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(18.);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.lionBeat(\"light0\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1890
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1814\"]+=1;",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1814",
+                                      "op": "==",
+                                      "rvar": 8
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "(All three households have lit their incense. Speak to the shrine keeper.)",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(This household has already paid its respects.)",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          47,
+          4,
+          22,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2546",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1814",
+            "op": ">",
+            "rvar": 0
+          },
+          {
+            "lvar": "G1814",
+            "op": "<",
+            "rvar": 9
+          }
+        ]
+      },
+      "#145#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1119",
+        "name": "*custom-145",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W=((int(::rpgvar[\"G1814\"])-1)&2)==0 && ::rpgvar[\"G1814\"]<8;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h=::Rokugan.clock.hour(); W = h>=17.5 && h<22.;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.lionBeat(\"light1\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1890
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1814\"]+=2;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1814",
+                                "op": "==",
+                                "rvar": 8
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(All three households have lit their incense. Speak to the shrine keeper.)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until dusk.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(18.);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.lionBeat(\"light1\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1890
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1814\"]+=2;",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1814",
+                                      "op": "==",
+                                      "rvar": 8
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "(All three households have lit their incense. Speak to the shrine keeper.)",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(This household has already paid its respects.)",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          62,
+          4,
+          22,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2546",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1814",
+            "op": ">",
+            "rvar": 0
+          },
+          {
+            "lvar": "G1814",
+            "op": "<",
+            "rvar": 9
+          }
+        ]
+      },
+      "#146#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1116",
+        "name": "*custom-146",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W=((int(::rpgvar[\"G1814\"])-1)&4)==0 && ::rpgvar[\"G1814\"]<8;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h=::Rokugan.clock.hour(); W = h>=17.5 && h<22.;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.lionBeat(\"light2\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1890
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1814\"]+=4;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1814",
+                                "op": "==",
+                                "rvar": 8
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(All three households have lit their incense. Speak to the shrine keeper.)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until dusk.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(18.);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.lionBeat(\"light2\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1890
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1814\"]+=4;",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1814",
+                                      "op": "==",
+                                      "rvar": 8
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "(All three households have lit their incense. Speak to the shrine keeper.)",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(This household has already paid its respects.)",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          79,
+          4,
+          22,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2546",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1814",
+            "op": ">",
+            "rvar": 0
+          },
+          {
+            "lvar": "G1814",
+            "op": "<",
+            "rvar": 9
+          }
+        ]
       }
     },
     "exitmap": {
@@ -378549,11 +379524,11 @@
         "mdl": {
           "r": [
             0,
-            0.5,
+            1.0,
             0,
-            0.5,
-            0.5,
-            0.5
+            2.1,
+            3.0,
+            2.1
           ]
         },
         "mdlid": "CE000",
@@ -378581,6 +379556,15 @@
                 "cmd": "cmd_if",
                 "cmdblocks": [
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionBeat(\"block\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1630
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
@@ -378656,7 +379640,7 @@
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 5
           }
         ],
         "pos": [
@@ -378674,11 +379658,11 @@
         "mdl": {
           "r": [
             0,
-            0.5,
+            1.0,
             0,
-            0.5,
-            0.5,
-            0.5
+            2.1,
+            3.0,
+            2.1
           ]
         },
         "mdlid": "CE000",
@@ -378707,6 +379691,15 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionBeat(\"bands\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1630
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Two bands of deserters, one behind the other.",
@@ -378733,39 +379726,17 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_battle1",
-                            "mapid": "M250",
-                            "gid": 1,
-                            "losefunc": 0,
-                            "bgmid": null,
-                            "keeprset": false
+                            "cmd": "cmd_compute",
+                            "lvar": "G1865",
+                            "op": "=",
+                            "rvar": true
                           },
                           {
-                            "cmd": "cmd_if",
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ],
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1266",
-                                  "op": "=",
-                                  "rvar": true
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "text": "Side quest: The Sergeant's Drill - done here. Back to the Lion sergeant.",
-                                  "name": "",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ]
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(The second band is still blocking the road just east of here.)",
+                            "uiclose": 2
                           }
                         ]
                       ]
@@ -378800,10 +379771,15 @@
                 "lvar": "G1265",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1865",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 5
           }
         ],
         "pos": [
@@ -378928,11 +379904,29 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"read\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1980
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Two deserters warm their hands over a small fire. One is reading aloud from a tax roll, and doing the voices.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"ambush\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1100
               },
               {
                 "cmd": "cmd_battle1",
@@ -378954,17 +379948,17 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Shizue saves all but one page. That one she reads twice, and copies from memory before the ash is cold.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
                       "cmd": "cmd_compute",
-                      "lvar": "G2539",
+                      "lvar": "G1811",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Check the records beside the fire, north of the road.)",
+                      "uiclose": 2
                     }
                   ]
                 ]
@@ -378995,6 +379989,11 @@
             "lvar": "G2539",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1811",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
@@ -379005,9 +380004,9 @@
             0,
             1.0,
             0,
-            3.5,
-            3.5,
-            3.5
+            2.5,
+            3.0,
+            2.5
           ]
         },
         "rt_glint": true
@@ -379024,11 +380023,29 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"wolves\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1980
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The wolves have been sitting under that tree since morning. They are patient animals. So is Shizue.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"chase\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1100
               },
               {
                 "cmd": "cmd_battle1",
@@ -379050,17 +380067,17 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "A wooden sword, small, much mended. On the grip somebody has carved: FOR KENTA, WHEN HE IS TALLER.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
                       "cmd": "cmd_compute",
-                      "lvar": "G2542",
+                      "lvar": "G1812",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Reach for the wooden sword in the low branch north of the road.)",
+                      "uiclose": 2
                     }
                   ]
                 ]
@@ -379091,6 +380108,11 @@
             "lvar": "G2542",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1812",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
@@ -379101,9 +380123,9 @@
             0,
             1.0,
             0,
-            3.5,
-            3.5,
-            3.5
+            2.5,
+            3.0,
+            2.5
           ]
         },
         "rt_glint": true
@@ -380156,6 +381178,705 @@
             1.0
           ]
         }
+      },
+      "#101#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-101",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          34,
+          4,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1262",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1263",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#102#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-102",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          34,
+          4,
+          21,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1262",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1263",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#107#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-107",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"second\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1560
+              },
+              {
+                "cmd": "cmd_battle1",
+                "mapid": "M250",
+                "gid": 1,
+                "losefunc": 0,
+                "bgmid": null,
+                "keeprset": false
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "RESULT",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1266",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Side quest: The Sergeant's Drill - done here. Back to the Lion sergeant.",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1265",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1266",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1865",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          43,
+          4,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            2.1,
+            3.0,
+            2.1
+          ]
+        }
+      },
+      "#105#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-105",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          45,
+          4,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1265",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1266",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#106#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-106",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          45,
+          4,
+          21,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1265",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1266",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#103#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-103",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          36,
+          4,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1265",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1266",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1865",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#104#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-104",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          36,
+          4,
+          21,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1265",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1266",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1865",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#110#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-110",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"copy\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 4880
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Shizue saves all but one page. That one she reads twice, and copies from memory before the ash is cold.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2539",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2538",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1811",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2539",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          54,
+          4,
+          24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#108#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-108",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          52,
+          4,
+          24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2538",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2539",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1811",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#109#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP412",
+        "name": "*custom-109",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          56,
+          4,
+          24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2538",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2539",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1811",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#113#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-113",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"sword\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2850
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "A wooden sword, small, much mended. On the grip somebody has carved: FOR KENTA, WHEN HE IS TALLER.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2542",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2541",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1812",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2542",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          120,
+          4,
+          25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#111#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP440",
+        "name": "*custom-111",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          118,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2541",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2542",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1812",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#112#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP440",
+        "name": "*custom-112",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          122,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2541",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2542",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1812",
+            "op": "==",
+            "rvar": false
+          }
+        ]
       }
     },
     "exitmap": {
@@ -1175270,45 +1176991,110 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The lights form a line when they see her mon. Then something behind them, older and hungrier, blows half of them out.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_battle1",
-                "mapid": "M250",
-                "gid": 11,
-                "losefunc": 0,
-                "bgmid": null,
-                "keeprset": false
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W = h>=17.5 && h<22.;",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_if",
                 "reqs": [
                   {
-                    "lvar": "RESULT",
+                    "lvar": "W",
                     "op": "==",
-                    "rvar": 1
+                    "rvar": false
                   }
                 ],
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until dusk.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionBeat(\"file\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3190
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "Shizue faces the last small lights and says it as her uncle would have: \"Company. Dismissed. Well done.\" They go out one by one, from left to right.",
+                      "text": "The lights form a line when they see her mon. Then something behind them, older and hungrier, blows half of them out.",
                       "name": "",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G2545",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_battle1",
+                      "mapid": "M250",
+                      "gid": 11,
+                      "losefunc": 0,
+                      "bgmid": null,
+                      "keeprset": false
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1813",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Stand before the three remaining lights and give the order.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
                     }
-                  ]
+                  ],
+                  []
                 ]
               }
             ],
@@ -1175318,7 +1177104,7 @@
             "pararun": false,
             "reqs": null,
             "standani": null,
-            "trigger": 5
+            "trigger": 2
           }
         ],
         "pos": [
@@ -1175337,6 +1177123,11 @@
             "lvar": "G2545",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1813",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
@@ -1175347,9 +1177138,9 @@
             0,
             1.0,
             0,
-            3.5,
-            3.5,
-            3.5
+            1.0,
+            1.0,
+            1.0
           ]
         },
         "rt_glint": true
@@ -1175641,6 +1177432,377 @@
           ]
         },
         "rt_glint": true
+      },
+      "#84#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-84",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lionBeat(\"dismiss\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 3120
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Shizue faces the last small lights and says it as her uncle would have: \"Company. Dismissed. Well done.\" They go out one by one, from left to right.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2545",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2544",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2545",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1813",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          68,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#85#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-85",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          63,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2544",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2545",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#86#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-86",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          65,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2544",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2545",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#87#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-87",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          67,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2544",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2545",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#88#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-88",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          69,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2544",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2545",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#89#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-89",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          71,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2544",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2545",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#90#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-90",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          73,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2544",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2545",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#91#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-91",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          68,
+          4,
+          29,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2544",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2545",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1813",
+            "op": "==",
+            "rvar": false
+          }
+        ]
       }
     },
     "exitmap": {

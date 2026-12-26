@@ -15,6 +15,11 @@ foreach(item in ::rpgstat.storage) if(item && item.dataid=="I100") stored+=item.
 r.lionVisit <- int(r["lionVisit"]||0)+1;
 printf("[LION] %S %S %S %d %d %.2f %.2f %.2f\n",st.mapid,flags,team,
        ::rpgstat.countItems("I100",false),stored,p.x,p.y,p.z);
+local story="",goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+foreach(q in ["G1262","G1263","G1264","G1265","G1865","G1266","G1267","G2538","G2539","G2540","G2541","G2542","G2543","G2544","G2545","G2546"])
+    story=story .. (v[q] ? "1" : "0");
+printf("[LION-Q] %S %d %d %.3f %d %S %.1f %.1f\n",story,int(v["G1814"]||0),int(::rpgstat.money),r.clock.total(),
+       int(v["G1244"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.);
 local test=::arguments.indexOf("-rtliontrace");
 local save=::arguments.indexOf("-rtlionsave");
 if(save>=0 && !r["lionSave"] && v[::arguments[save+1]] && r.lionVisit==int(::arguments[save+3])){
@@ -28,17 +33,24 @@ if(save>=0 && !r["lionSave"] && v[::arguments[save+1]] && r.lionVisit==int(::arg
 if(test>=0 && !r["lionAudit"]){
     r.lionAudit <- true;
     local name=::arguments[test+1],captured={};
-    local times={down=793,reach=1580,climb=876};
+    local times={down=793,reach=1580,climb=876,block=1191,bands=1220,second=1100,
+                 read=1321,ambush=934,wolves=1389,chase=822,copy=3990,sword=2170,file=1740,dismiss=1250,
+                 east=785,list=853,letter=886,press=1184,duck=1330,helmet=694,returnSword=1490,pack=1330,broom=918,
+                 light0=1587,light1=1587,light2=1587};
     newthread().start(@(){
         for(local i=0;i<4200;i++){
             sleep(35);
             local stage=::rpgstage;
             if(!stage || !stage.rtLion || stage["battle"]) continue;
             local s=stage.rtLion,k=s.key;
+            if(k=="copy" && s.ms<2600.){
+                k=s.ms<1640. ? "once" : "twice";
+                times.once <- 1200.; times.twice <- 2070.;
+            }
             if(!k || !times[k] || captured[k] || s.ms<times[k]) continue;
             captured[k] <- true;
             local group="";
-            foreach(n in [100]){
+            foreach(n in [85,86,87,88,89,90,91,97,101,102,103,104,105,106,108,109,111,112,140,141,142,144,145,146]){
                 local e=stage.getEvent(n),a=e ? e["rp3d"] : null;
                 if(a && a.visible) group=group .. "-" .. n;
             }
