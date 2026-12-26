@@ -1,0 +1,5 @@
+// The gathering sets the journey flag and opens all eight active seats.
+local r = ::Rokugan, v = ::rpgvar;
+local members = ::rpgstat.members.filter( @(p) p);
+printf("[HOSHI-GATHER] %d %d %d %d %d\n", v["G1801"] ? 1 : 0, v["G1363"] ? 1 : 0,
+    length(members), length(r.fReserve()), r.partyCap());

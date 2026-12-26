@@ -150,6 +150,16 @@ local voiceShowMessage = function( cmd){
 		local c = this.replaceTemplate( cmd);
 		local name = c["name"], text = c["text"];
 		if( text && (this instanceof ::RPGStageEventRunner)){
+			// X014 also runs at other inns. Name its three anonymous lines only
+			// on Hoshi's registered counter pages, without mutating the shared command.
+			if( name == "" && this.data["mdlid"] == "EP339" ){
+				local keeper = ::Rokugan.eventVoiceName( this, "Innkeeper");
+				if( keeper == "@npc/hoshi_innkeeper" && idx.lines[::Rokugan.voiceKey( keeper, text)] ){
+					cmd = clone cmd;
+					cmd.name = name = "Innkeeper";
+					cmd.emo <- "happy";
+				}
+			}
 			local person = ::Rokugan.eventVoiceName( this, name);
 			// Original packs use bare names. Switch only when this person's take is installed.
 			if( person != name && idx.lines[::Rokugan.voiceKey( person, text)]) name = person;

@@ -1866,8 +1866,10 @@ local returningToCourt = { stage = null };
 	local a = ::rpgstat.members.filter( @( v) v).map( @( v) v.name), b = this.fReserve().map( @( v) v.name);
 	return "Fighting: " .. a.join( ", ") .. ".\nWaiting: " .. b.join( ", ") .. ".";
 };
-::Rokugan.fSummary <- function(){
+::Rokugan.fSummary <- function( gathered = false){
 	local a = ::rpgstat.members.filter( @( v) v).map( @( v) v.name), b = this.fReserve().map( @( v) v.name);
+	// Hoshi's gathering fills all eight active slots and leaves no second party.
+	if( gathered && length( a) == 8 && !length( b)) return "All eight travelers have joined forces.\n" .. a.join( ", ") .. ".";
 	return "Party A: " .. a.join( ", ") .. ".\nParty B: " .. b.join( ", ") .. ".";
 };
 
