@@ -168,6 +168,10 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if(pid=="P104" && ::rpgvar["G585"] && (::rpgvar["G586"] || ::rpgvar["G590"]) && !::rpgvar["G591"]){
+        local next=this.hojuGoal();
+        if(next[0] in road.dist) return next;
+    }
     if(pid=="P103" && ::rpgvar["G489"] && "M511" in road.dist){
         local gallery=this.galleryGoal(cur);
         if(gallery && gallery[0] in road.dist) return gallery;

@@ -32,6 +32,8 @@ import pleasant_eaves
 import ushimo_house
 import court_frames
 import court_gallery
+import hoju_motion
+import hoju_study
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -62,6 +64,7 @@ STEPS += egg_return.OBJECTIVES
 STEPS += pleasant_eaves.OBJECTIVES
 STEPS += ushimo_house.OBJECTIVES
 STEPS += court_gallery.OBJECTIVES
+STEPS += hoju_study.OBJECTIVES
 
 
 def put(path, body):
@@ -111,6 +114,7 @@ def apply(maps, gvars):
     pleasant_eaves.apply(maps,gvars)
     ushimo_house.apply(maps,gvars)
     court_gallery.apply(maps,gvars)
+    hoju_study.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -132,6 +136,8 @@ def retain_coast(mid, fresh, previous):
         "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
         "M630": {82: "M182", 83: "G1773", 84: "G1776"},
     }
+    if mid in hoju_study.EDITED:
+        hoju_study.retain(mid,fresh,previous)
     if mid in ("M511","M512"):
         court_gallery.retain(mid,fresh,previous)
     if mid == "M327":
@@ -188,6 +194,7 @@ def register(maps, root):
     pleasant_eaves.write_props(project)
     ushimo_house.write_props(project)
     court_frames.write_props(project)
+    hoju_motion.write_props(project)
 
 
 def install(project=PROJECT):
@@ -218,6 +225,7 @@ def install(project=PROJECT):
     pleasant_eaves.write_props(project)
     ushimo_house.write_props(project)
     court_frames.write_props(project)
+    hoju_motion.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 
