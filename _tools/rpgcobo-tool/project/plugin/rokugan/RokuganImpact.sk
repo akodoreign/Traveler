@@ -430,10 +430,109 @@ foreach( action in ["use_charge","use_darkcharge"] ){
 		"efx( ::Rokugan.elementCharge( rp3d, this[\"useani\"], useefx ) );" );
 };
 
+// Field volleys share stock FX across arrows, falling stone and spirits.
+// Hired support has timed travel. Enemy attacks arrive together at hit_normal.
+local volleyRoot = "/resource/efx/rt/volley/";
+local volleyArts = {
+	S111={ art="jadebolt", quick=true },
+	S147={ art="collapse", hand="stone", still=true },
+	S173={ art="archer", hand="gust" },
+	S183={ art="gonta", hand="stone" },
+	S184={ art="scouting", hand="gem" },
+	S194={ art="double", hand="gust" },
+	S441={ art="prayer", hand="gem" },
+	S447={ art="cliff" },
+	S455={ art="river" },
+	S457={ art="silence" },
+	S500={ art="centipede", hand="fire" },
+	S521={ art="horse", hand="gust" },
+	S552={ art="outrider", hand="spark" },
+	S601={ art="memory", hand="gust" },
+	S604={ art="dust", hand="gem" },
+	S614={ art="crater", hand="gust" },
+	S617={ art="thunder", hand="spark" },
+	S627={ art="smoke" },
+	S653={ art="boulders" },
+	S662={ art="stones" },
+	S685={ art="legion" },
+	S691={ art="roll" },
+	S693={ art="faces" }
+};
+local volleyGround = {
+	archer=true, scouting=true, cliff=true, collapse=true, gonta=true, boulders=true, stones=true
+};
+// The coastal and cavern encounters share three generic bursts, even
+// when attacks describe earth, lightning or illness. The existing dragon
+// transformation and the concoction gesture keep their own release cues.
+local tideRoot = "/resource/efx/rt/tide/";
+local tideArts = {
+	S027={ art="drain" },
+	S410={ art="swell" },
+	S420={ art="lantern" },
+	S428={ art="oil", hand="fire" },
+	S456={ art="ford" },
+	S460={ art="breath" },
+	S530={ art="flare", scatter=true },
+	S539={ art="rain", hand="tide" },
+	S548={ art="pepper", scatter=true },
+	S551={ art="rollers", hand="tide" },
+	S561={ art="agasha", hand="fire" },
+	S565={ art="powder", hand="spark" },
+	S567={ art="iuchi", hand="tide" },
+	S572={ art="osano", scatter=true },
+	S578={ art="moxa" },
+	S586={ art="hanabi", hand="spark" },
+	S625={ art="cinders", scatter=true },
+	S642={ art="whale" },
+	S672={ art="slide" },
+	S676={ art="quake", scatter=true },
+	S677={ art="curse" },
+	S679={ art="vault", scatter=true },
+	S680={ art="miasma", scatter=true },
+	S686={ art="blackwater" },
+	S692={ art="spring" }
+};
+local tideGround = {
+	oil=true, ford=true, slide=true, quake=true, curse=true, vault=true, spring=true
+};
+::Rokugan.volleyRoute <- function( dmg, id ){
+	local tide = id == "FX422" || id == "FX452" || id == "FX437";
+	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || ("hitefx" in dmg.ovctx) ||
+		(!tide && id != "FX458" && id != "FX479" && id != "FX463" && id != "FX404") ) return null;
+	local skill = dmg.skill;
+	if( skill["skilltype"] != "attack" || skill["rt_kata"] || skill["rt_pitch_resin"] ||
+		typeof( skill["hitact"] ) != SS_TABLE || skill.hitact["id"] != "hit_normal" ||
+		skill.hitact["hitefx"] != id ) return null;
+	local arts = tide ? tideArts : volleyArts, bank = tide ? tideRoot : volleyRoot;
+	foreach( key, row in arts ){
+		local ref = ::conf.skill[key];
+		if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+			ref["hitact"] != skill.hitact || ref["useact"] != skill["useact"])) ) continue;
+		local name = row.art, hand = row["hand"], quick = row["quick"];
+		// Nine Faces at Once belongs to the whole formation. Share the nine
+		// masks in target order, keeping the ordinary miss or guard cue.
+		if( name == "faces" && dmg["cmd"] ){
+			local targets = dmg.cmd["dsts"], count = length( targets );
+			if( count >= 2 && count <= 4 ){
+				local place = targets.indexOf( dmg.dst );
+				if( place >= 0 ) name = "faces%d" % (9/count + (place < 9%count ? 1 : 0));
+			}
+		}
+		local charge = hand ? elementPath( spellRoot, hand ) : null;
+		local travel = quick || (hand && !row["still"]);
+		local bolt = travel ? elementPath( bank, name .. "_flight" ) : null;
+		if( (hand && !charge) || (travel && !bolt) || !elementPath( bank, name ) ) return null;
+		return { impact=name, bank=bank, charge=charge, bolt=bolt, quick=quick,
+			still=row["still"], scatter=row["scatter"], ground=tide ? tideGround[name] : volleyGround[name] };
+	}
+	return null;
+};
+
 local spellImpact = function( stage, target, dmg, id, original ){
 	local skill = dmg.skill;
 	if( dmg.result == DMG_SKIP || ("hitefx" in dmg.ovctx) ) return id;
-	local element = ::Rokugan.elementRoute( dmg, id ), name = element ? element.impact : null;
+	local element = ::Rokugan.elementRoute( dmg, id ) || ::Rokugan.volleyRoute( dmg, id );
+	local name = element ? element.impact : null;
 	if( !element ) foreach( key, row in kami ){
 		local ref = ::conf.skill[key];
 		if( !ref || id != ref.hitact.hitefx || (skill != ref && (ref.name != skill.name ||
@@ -449,9 +548,12 @@ local spellImpact = function( stage, target, dmg, id, original ){
 		::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
 	local missed = dmg.miss || dmg.result == DMG_MISS;
 	local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
+	local volley = element && (element["bank"] == volleyRoot || element["bank"] == tideRoot);
+	local ground = volley && element["ground"];
 	if( missed ) at.add( 0, .56, 0 );
 	if( !kind ){
-		at.add( 0, lift[name] || .24, 0 );
+		if( ground ) at = Vector3D( target.pos ).add( 0, .43, 0 );
+		else at.add( 0, volley ? .08 : (lift[name] || .24), 0 );
 		if( name == "ward" ) at.add( Vector3D( 1,0,0 ).transform0( inverse ).scale(
 			dmg.dst instanceof ::RPGPlayer ? -.61 : .61 ) );
 	}
@@ -459,10 +561,13 @@ local spellImpact = function( stage, target, dmg, id, original ){
 	// A spell can erupt across a whole formation in one frame. Share the
 	// camera-plane separation already used for simultaneous conditions.
 	if( element && !kind && dmg["cmd"] && length( dmg.cmd["dsts"] ) > 1 ){
-		local room = statusSpacing( stage, target, at, ::Rokugan.bodyPoint( target ), inverse, false );
-		size *= Math.min( .85, room );
+		// Stagger the silhouette of falling debris and lightning across the
+		// rank. Keep directional attacks pointing along the actual trajectory.
+		if( element["scatter"] && dmg.cmd.dsts.indexOf( dmg.dst ) % 2 == 1 ) reverse = !reverse;
+		local room = statusSpacing( stage, target, at, ::Rokugan.bodyPoint( target ), inverse, !!ground );
+		size *= Math.min( volley && dmg.dst instanceof ::RPGPlayer ? .64 : .85, room );
 	}
-	local bank = kind ? root : element ? elementRoot : spellRoot;
+	local bank = kind ? root : element ? (element["bank"] || elementRoot) : spellRoot;
 	local atFront = foreground( Vector3D( at ), inverse, kind ? 1.05 : 1.82 );
 	local finish = @() mark( stage, kind || name, atFront, inverse, reverse, size, bank );
 	// Stock Ice II and Void Bolt have no attack clip. Fit their trace into
@@ -471,6 +576,84 @@ local spellImpact = function( stage, target, dmg, id, original ){
 		stage, actor, at, inverse, element.bolt, skill.hitact["hitdelay"], finish );
 	if( !flight && !finish() ) return id;
 	return { waittime=original["waittime"] };
+};
+
+// Kata are translated into renamed weapon skills or a no-strike Wait.
+// Keep the selected ID. Several schools teach forms with the same name.
+local kataRoot = "/resource/efx/rt/kata/";
+local kataArts = {
+	stone={
+		S740="stamp", S742="shell", S743="wall", S744="shards",
+		S745="quake", S768="undercut", S773="basalt", S778="heart",
+		S782="coil", S785="fault", S793="centipede"
+	},
+	gust={
+		S741="gust", S746="draw", S748="falcon", S749="wheel",
+		S750="crane", S753="heaven", S766="feint", S771="snare",
+		S775="swift", S786="rush", S798="pinions"
+	},
+	spark={
+		S747="dawn", S754="thunder", S755="scissors", S787="comet"
+	},
+	gem={
+		S751="pierce", S752="truth", S757="breath", S769="rend"
+	},
+	jade={
+		S756="brother"
+	},
+	tide={
+		S758="breakers", S759="river", S760="stream", S772="sweep",
+		S779="ebb", S780="part", S784="surf", S796="mirror"
+	},
+	fire={
+		S761="sear", S762="wildfire", S763="roar", S765="vengeance",
+		S774="torch", S783="cinder", S791="tiger", S794="phoenix",
+		S795="sun"
+	},
+	moon={
+		S764="winter", S789="freeze"
+	},
+	void={
+		S767="barbed", S770="blind", S776="night", S777="self",
+		S781="sky_dragon", S788="karma", S790="voidfist", S792="raven",
+		S797="infinity"
+	}
+};
+::Rokugan.kataRoute <- function( cmd, dmg ){
+	local pair = cmd["rtAbilitySelection"], skill = cmd.skill;
+	if( !pair || !skill || !(cmd.src instanceof ::RPGPlayer) ) return null;
+	local key = pair[0], ref = pair[2];
+	if( !ref || ref != ::conf.skill[key] || !ref["rt_kata"] || skill.name != ref.name ||
+		skill["rt_kata"] || skill["rt_spear_throw"] || skill["rt_pitch_resin"] ) return null;
+	local stance = ref["rt_knostrike"];
+	if( stance ){
+		if( dmg || skill["skilltype"] != "noop" || skill["useact"] != ::conf.skill.S000.useact ) return null;
+	}else{
+		if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || dmg.cmd != cmd ||
+			dmg.skill != skill || skill["skilltype"] != "attack" || ("hitefx" in dmg.ovctx) ||
+			typeof( skill["hitact"] ) != SS_TABLE || skill.hitact["id"] != "hit_normal" ||
+			!physical[skill.hitact["hitefx"]] ) return null;
+		local base = cmd.src.getAttackSkill();
+		if( !base || skill["useact"] != base["useact"] || skill["atkact"] != base["atkact"] ||
+			skill.hitact != base["hitact"] ) return null;
+	}
+	foreach( family, forms in kataArts ){
+		local name = forms[key];
+		if( !name ) continue;
+		local hand = elementPath( spellRoot, family );
+		if( !hand || !elementPath( kataRoot, name ) ) return null;
+		return { impact=name, charge=hand, stance=stance, skill=skill };
+	}
+	return null;
+};
+
+::Rokugan.kataStance <- function( stage, caster, art ){
+	local inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	local chest = this.bodyPoint( caster ), at = Vector3D( chest );
+	local room = statusSpacing( stage, caster, at, chest, inverse, false );
+	return mark( stage, art.impact, foreground( at, inverse ),
+		inverse, false, room, kataRoot );
 };
 
 // Distinct forms which used to share the sword and punch callbacks. The
@@ -640,7 +823,11 @@ local formPath = function( name ){
 		local bits = dmg.skill["elembits"] | 0;
 		local kind = this.impactKind( id, bits, dmg.result );
 		if( !kind ) return id;
-		local form = kind == "guard" || kind == "miss" ? null : this.techniqueRoute( dmg, id );
+		local landed = kind != "guard" && kind != "miss";
+		local kata = landed && dmg["cmd"] ? dmg.cmd["rtKataArt"] : null;
+		if( kata && (kata.stance || kata.skill != dmg.skill || ("hitefx" in dmg.ovctx) ||
+			dmg.skill.hitact["hitefx"] != id) ) kata = null;
+		local form = kata || (landed ? this.techniqueRoute( dmg, id ) : null);
 		local at = this.strikePoint( actor, target );
 		if( form ){
 			kind = form.impact;
@@ -656,7 +843,7 @@ local formPath = function( name ){
 		stage.cam.viewmat.invert34u( inverse );
 		foreground( at, inverse );
 		if( !mark( stage, kind, at, inverse, reverse, critical ? 1.13 : 1.0,
-			form ? formRoot : root ) ) return id;
+			kata ? kataRoot : (form ? formRoot : root) ) ) return id;
 		if( critical ) mark( stage, "critical", at, inverse, reverse, 1.0 );
 		if( (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
 		return { waittime=original["waittime"] };

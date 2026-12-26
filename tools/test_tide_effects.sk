@@ -1,0 +1,104 @@
+// Disposable battle. -testplay -battle M001 3 -debuglv 20 -rtfast
+// -rtbot evalf,../../tools/test_tide_effects.sk -rt "lead P104;party P100,P101,P103"
+import DamageResultType;
+// Wait for the first command prompt. During loading, real time can advance
+// before the battle updates spawned effects, especially on a cold start.
+for( local tries = 0; !::rpgstage.battle.cmdchr && tries < 300; tries++ ) sleep( 50 );
+if( !::rpgstage.battle.cmdchr ) throw Exception( "VFX TEST FAIL command prompt timeout" );
+local b = ::rpgstage.battle, pc = b.members[0], foe = b.enemies[0];
+local actor = b.getChara3D( pc ), dst = b.getChara3D( foe );
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+local names = ["S027","S410","S420","S428","S456","S460","S530","S539","S548","S551",
+	"S561","S565","S567","S572","S578","S586","S625","S642","S672","S676",
+	"S677","S679","S680","S686","S692"];
+local probe = function( key ){
+	local sk = ::conf.skill[key];
+	local a = sk.enemyuse ? foe : pc, other = sk.enemyuse ? pc : foe;
+	local hit = Damage( SkillCommand( a, sk, [other] ), other );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( hit ) ::Rokugan.volleyRoute( hit, hit.skill.hitact.hitefx );
+check( actor["nativeBody"] && dst["nativeBody"], "two native models" );
+local seen = {};
+foreach( key in names ){
+	local hit = probe( key ), skill = hit.skill, art = route( hit ), old = skill.hitact.hitefx;
+	check( art && !seen[art.impact] && !!art.bolt == !!(skill["rt_hire"] || skill["rt_guest"]) &&
+		!!art.charge == !!(skill["rt_hire"] || skill["rt_guest"]), key .. " route" );
+	seen[art.impact] <- true;
+	hit.skill = clone skill;
+	check( route( hit ).impact == art.impact, key .. " shallow copy" );
+	foreach( field in ["useact", "atkact", "hitact"] ){
+		hit.skill[field] = clone skill[field];
+		check( !route( hit ), key .. " other " .. field );
+		hit.skill[field] = skill[field];
+	}
+	hit.skill.rt_vcrit <- 15;
+	check( route( hit ).impact == art.impact, key .. " Void copy" );
+	local hp = hit.dst.HP, events = length( hit.cmd.events );
+	local result = ::Rokugan.impactEffect( b.getChara3D( hit.dst ), hit, old );
+	check( typeof( result ) == SS_TABLE && result.waittime == ::conf._resource.efx[old].waittime &&
+		hit.dst.HP == hp && length( hit.cmd.events ) == events, key .. " unchanged wait and events" );
+	sleep( 164 );
+}
+check( length( seen ) == 25, "25 separate contacts" );
+foreach( key in ["S138","S301","S303","S318","S319","S321","S330","S335","S337","S339","S342","S346","S428"] ){
+	local hit = probe( key );
+	if( key == "S428" ) hit.ovctx.hitefx <- "FX422";
+	check( !route( hit ), key .. " other callback or override" );
+}
+local sample = probe( "S428" );
+sample.skill = clone sample.skill;
+sample.skill.name = "Renamed";
+check( !route( sample ), "renamed" );
+sample = probe( "S428" );
+sample.skip = true;
+check( !route( sample ), "skipped action" );
+sample.skip = false;
+sample.heal = true;
+check( !route( sample ), "healing substitution" );
+sample.heal = false;
+check( !::Rokugan.volleyRoute( sample, "FX452" ), "other effect" );
+
+sample.skill = clone sample.skill;
+sample.skill.rt_pitch_resin <- true;
+check( !route( sample ), "pitch resin" );
+sample = probe( "S428" );
+local lantern = probe( "S420" ), blaze = probe( "S530" );
+check( lantern.skill.name == blaze.skill.name && route( lantern ).impact == "lantern" &&
+	route( blaze ).impact == "flare", "two signatures with the same display name" );
+local fetch = ::getResource;
+foreach( test in [["S428","tide/oil"], ["S428","tide/oil_flight"], ["S428","spell/fire"],
+	["S539","spell/tide"], ["S565","tide/powder_flight"], ["S572","tide/osano"],
+	["S027","tide/drain"], ["S460","tide/breath"], ["S578","tide/moxa"], ["S677","tide/curse"]] )
+	foreach( ext in [".ptd", ".webp"] ){
+		local blocked = "/resource/efx/rt/" .. test[1] .. ext;
+		local hit = probe( test[0] ), old = hit.skill.hitact.hitefx;
+		::getResource = @( path ) path == blocked ? null : fetch( path );
+		local fallback = route( hit );
+		local result = ::Rokugan.impactEffect( b.getChara3D( hit.dst ), hit, old );
+		::getResource = fetch;
+		check( !fallback && result == old && route( hit ), test[1] .. ext .. " fallback and restore" );
+	}
+
+local trace = { last=null };
+foreach( test in [[DMG_HIT,"tide/oil"], [DMG_MISS,"contact/miss"], [DMG_SHIELD,"contact/guard"]] ){
+	sample.result = test[0];
+	trace.last = null;
+	::getResource = function( path ){
+		if( typeof( path ) == SS_STRING && path.indexOf( "/resource/efx/rt/" ) == 0 &&
+			path.indexOf( ".ptd" ) > 0 ) trace.last = path;
+		return fetch( path );
+	};
+	local result = ::Rokugan.impactEffect( dst, sample, "FX422" );
+	::getResource = fetch;
+	check( trace.last == "/resource/efx/rt/" .. test[1] .. ".ptd" &&
+		result.waittime == ::conf._resource.efx.FX422.waittime, test[1] .. " retained wait" );
+	sleep( 785 );
+}
+check( !::rpgstage.scn.findObject( @( obj ) obj instanceof SK3DEffect && obj.efx &&
+	typeof( obj.efx["efx"] ) == SS_STRING && obj.efx.efx.indexOf( "/resource/efx/rt/tide/" ) == 0 ), "cleanup" );
+printf( "[VFX] DONE\n" );

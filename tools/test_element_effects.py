@@ -17,6 +17,7 @@ PLUGIN = PROJECT / "plugin/rokugan"
 class ElementEffects(unittest.TestCase):
     def test_routes(self):
         source = (PLUGIN / "RokuganImpact.sk").read_text(encoding="utf8")
+        source = source.split("local elements = {", 1)[1].split("};", 1)[0]
         rows = re.findall(r'(S\d{3})=\{ art="(\w+)"(?:, hand="(\w+)")?(, quick=true)? \}', source)
         self.assertEqual(len(rows), 26)
         self.assertEqual(len({row[0] for row in rows}), len(rows))

@@ -37,6 +37,7 @@ local wardShapes = { shingles=true, tiles=true, bars=true, enclosure=true, cresc
 };
 
 ::SkillCommand.rtAbilitySelection <- null;
+::SkillCommand.rtKataArt <- null;
 ::Rokugan._rt_activeAbilityPre <- ::Rokugan.onPreCommand;
 ::Rokugan.onPreCommand <- function( command ){
 	local original = command.src instanceof ::RPGPlayer && command.skill ?
@@ -45,6 +46,7 @@ local wardShapes = { shingles=true, tiles=true, bars=true, enclosure=true, cresc
 	// Kata become clones of the weapon strike or a no-strike Wait carrying the same name.
 	// Copy becomes the foe's last skill with its own callbacks and target selection.
 	command.rtAbilitySelection = null;
+	command.rtKataArt = null;
 	if( original && command.skill && command.skill != ::conf.skill["S000"] &&
 		((original[2]["rt_kata"] && original[2].name == command.skill.name) ||
 		 original[0] == "S505" || (original[2]["rt_jade_raise"] && command.skill["rt_jade_raise"])) )
@@ -281,15 +283,23 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local path = markRoot .. asset .. ".ptd";
 	if( !caster || !caster["nativeBody"] || !caster["manuaction"] || !::getResource( path ) )
 		return this._rt_activeAbilityAct( func, ctx );
-	// Both types have a compact hand cue and at most one travelling sprite.
+	// Only arm a kata here, after signature and protected clip checks. The
+	// corresponding hit_normal uses the same route, even on a repeat cut.
+	local kata = rtAbilitySelection && profile[2]["rt_kata"] && !row["travel"] ?
+		::Rokugan.kataRoute( this, dmg ) : null;
 	local form = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
 		::Rokugan.techniqueRoute( dmg, skill.hitact["hitefx"] ) : null;
 	if( form && (!form.charge || (row["travel"] && !form.bolt)) ) form = null;
+	if( kata && isAttack ) form = kata;
 	local element = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
-		::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) : null;
+		(::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) ||
+		 ::Rokugan.volleyRoute( dmg, skill.hitact["hitefx"] )) : null;
+	// Gonta's learned Landslide stays on the enemy. Suppress the duplicate
+	// stamp during its release and leave the resolved hit in charge.
+	if( element && element["still"] ) form = element;
 	local remedy = !isAttack && !row["travel"] ?
 		(::Rokugan.recoveryRoute( skill ) || ::Rokugan.ringRoute( skill )) : null;
-	local spell = form || element || remedy || ::Rokugan.kamiRoute( id );
+	local spell = kata || form || element || remedy || ::Rokugan.kamiRoute( id );
 	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
 	local boostRank = skill["rt_vcrit"];
@@ -304,6 +314,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 		native = length( script ) ? compilestring_c( script, script ) : null;
 		context = { ...func, ...ctx };
 	}
+	rtKataArt = kata;
 	if( isVoid ) rtAbilityVoid = id;
 	else rtAbilityOrdinary = id;
 	return this._rt_activeAbilityAct( function(){
@@ -344,6 +355,10 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 							spark.timescale = 763.0/(hold+40);
 						}
 					}
+				}else if( kata && kata.stance ){
+					// A no-strike kiho grants the caster a stance. Its selected
+					// target can still be an enemy left over from the school menu.
+					::Rokugan.kataStance( stage, rp3d, kata );
 				}else if( !isAttack && !(remedy && remedy.prepare) ){
 					local placed = false;
 					foreach( member in (selected || []) ){

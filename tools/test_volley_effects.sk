@@ -1,0 +1,104 @@
+// Disposable battle. -testplay -battle M001 3 -debuglv 20 -rtfast
+// -rtbot evalf,../../tools/test_volley_effects.sk -rt "lead P104;party P100,P101,P103"
+import DamageResultType;
+// Wait for the first command prompt. During loading, real time can advance
+// before the battle updates spawned effects, especially on a cold start.
+for( local tries = 0; !::rpgstage.battle.cmdchr && tries < 300; tries++ ) sleep( 50 );
+if( !::rpgstage.battle.cmdchr ) throw Exception( "VFX TEST FAIL command prompt timeout" );
+local b = ::rpgstage.battle, pc = b.members[0], foe = b.enemies[0];
+local actor = b.getChara3D( pc ), dst = b.getChara3D( foe );
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+local names = ["S111","S147","S173","S183","S184","S194","S441","S447","S455","S457",
+	"S500","S521","S552","S601","S604","S614","S617","S627","S653","S662","S685","S691","S693"];
+local probe = function( key ){
+	local sk = ::conf.skill[key];
+	local a = sk.enemyuse ? foe : pc, other = sk.enemyuse ? pc : foe;
+	local hit = Damage( SkillCommand( a, sk, [other] ), other );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( hit ) ::Rokugan.volleyRoute( hit, hit.skill.hitact.hitefx );
+check( actor["nativeBody"] && dst["nativeBody"], "two native models" );
+local seen = {};
+foreach( key in names ){
+	local hit = probe( key ), skill = hit.skill, art = route( hit ), old = skill.hitact.hitefx;
+	check( art && !seen[art.impact] && !!art.bolt == !!(skill["rt_hire"] || key == "S111") &&
+		!!art.charge == !!(skill["rt_hire"] || key == "S147"), key .. " route" );
+	seen[art.impact] <- true;
+	hit.skill = clone skill;
+	check( route( hit ).impact == art.impact, key .. " shallow copy" );
+	foreach( field in ["useact", "atkact", "hitact"] ){
+		hit.skill[field] = clone skill[field];
+		check( !route( hit ), key .. " other " .. field );
+		hit.skill[field] = skill[field];
+	}
+	if( art.quick ) continue;
+	local hp = hit.dst.HP, events = length( hit.cmd.events );
+	local result = ::Rokugan.impactEffect( b.getChara3D( hit.dst ), hit, old );
+	check( typeof( result ) == SS_TABLE && result.waittime == ::conf._resource.efx[old].waittime &&
+		hit.dst.HP == hp && length( hit.cmd.events ) == events, key .. " unchanged wait and events" );
+	sleep( 164 );
+}
+check( length( seen ) == 23, "23 separate contacts" );
+foreach( key in ["S304","S347","S352","S356","S357","S358","S361","S362","S363","S378","S379","S173"] ){
+	local hit = probe( key );
+	if( key == "S173" ) hit.ovctx.hitefx <- "FX458";
+	check( !route( hit ), key .. " other callback or override" );
+}
+local sample = probe( "S173" );
+sample.skill = clone sample.skill;
+sample.skill.name = "Renamed";
+check( !route( sample ), "renamed" );
+sample = probe( "S173" );
+sample.skip = true;
+check( !route( sample ), "skipped action" );
+sample.skip = false;
+sample.heal = true;
+check( !route( sample ), "healing substitution" );
+sample.heal = false;
+check( !::Rokugan.volleyRoute( sample, "FX479" ), "other effect" );
+
+local fetch = ::getResource;
+foreach( test in [["S173","volley/archer"], ["S173","volley/archer_flight"], ["S173","spell/gust"],
+	["S147","spell/stone"], ["S111","volley/jadebolt_flight"], ["S693","volley/faces"]] )
+	foreach( ext in [".ptd", ".webp"] ){
+		local blocked = "/resource/efx/rt/" .. test[1] .. ext;
+		local hit = probe( test[0] ), old = hit.skill.hitact.hitefx;
+		::getResource = @( path ) path == blocked ? null : fetch( path );
+		local fallback = route( hit );
+		local result = ::Rokugan.impactEffect( b.getChara3D( hit.dst ), hit, old );
+		::getResource = fetch;
+		check( !fallback && result == old && route( hit ), test[1] .. ext .. " fallback and restore" );
+	}
+
+local party = b.members.filter( @( member ) member && !member.isDead() );
+check( length( party ) == 4, "four-person formation" );
+foreach( n, expected in [["faces"], ["faces5","faces4"], ["faces3","faces3","faces3"],
+	["faces3","faces2","faces2","faces2"]] ){
+	local targets = party.slice( 0, n+1 ), cmd = SkillCommand( foe, ::conf.skill.S693, targets );
+	foreach( i, member in targets ){
+		local hit = Damage( cmd, member );
+		check( route( hit ).impact == expected[i], "Nine Faces, team %d, slot %d" % (n+1, i+1) );
+	}
+}
+local trace = { last=null };
+foreach( test in [[DMG_HIT,"volley/archer"], [DMG_MISS,"contact/miss"], [DMG_SHIELD,"contact/guard"]] ){
+	sample.result = test[0];
+	trace.last = null;
+	::getResource = function( path ){
+		if( typeof( path ) == SS_STRING && path.indexOf( "/resource/efx/rt/" ) == 0 &&
+			path.indexOf( ".ptd" ) > 0 ) trace.last = path;
+		return fetch( path );
+	};
+	local result = ::Rokugan.impactEffect( dst, sample, "FX458" );
+	::getResource = fetch;
+	check( trace.last == "/resource/efx/rt/" .. test[1] .. ".ptd" &&
+		result.waittime == ::conf._resource.efx.FX458.waittime, test[1] .. " retained wait" );
+	sleep( 765 );
+}
+check( !::rpgstage.scn.findObject( @( obj ) obj instanceof SK3DEffect && obj.efx &&
+	typeof( obj.efx["efx"] ) == SS_STRING && obj.efx.efx.indexOf( "/resource/efx/rt/volley/" ) == 0 ), "cleanup" );
+printf( "[VFX] DONE\n" );
