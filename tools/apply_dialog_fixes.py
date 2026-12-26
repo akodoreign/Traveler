@@ -865,9 +865,7 @@ FIXES = [
     *[("dir", "M110", "Hiruma Natsuko|[determined] " + t, {"emo": "determined"}) for t in (
         "One and a half, Tomoe-sama.", "I'd rather not.", "And if I refuse?", "...I'll take the cart.",
         "I'll try, Tomoe-sama. I don't know how.")],
-    # ---- W-04: thirty years (her father's map) vs fifteen generations (the Hiruma) read as one number
-    ("sub", "M100", "Thirty years of Hiruma died looking for that road home, Natsuko.",
-     "Your father spent thirty years on that map, Natsuko. Fifteen generations before him died looking."),
+    # W-04 is in the Crab chapter 1 source now. The two numbers refer to different things.
     # ---- W-05: the Crab Ch3 summary stated the abandoned-Ryozo branch as if it always happened
     ("sub", "M101", "She brought Kage home - and learned that a name left in the dark doesn't stay lost.",
      "She brought Kage home - and learned that her father had been right all along."),
