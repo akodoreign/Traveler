@@ -411,8 +411,6 @@ local nextMapSong = ::RPGMain._nextbgmid;
 	local kind = this.dnKind( mid);
 	if( D.stage != st){
 		D.stage = st; D.env = null; D.snap = true; D.fire = false; D.tideWarned = false; D.kind = kind;
-		if( kind == "fixed") C.turnTo( this.DN_FIXED[mid]);
-		if( kind == "at") C.turnTo( this.DN_AT[mid]);
 		if( kind == "arena" && D.from && this.dnKind( D.from) == "in") D.kind = "in";
 		D.seen <- -1; D.seent <- 0.0; 
 		matsBack(); D.known = {}; D.lights = [];
@@ -473,6 +471,11 @@ local nextMapSong = ::RPGMain._nextbgmid;
 ::RPGStage._rt_daynight_launch <- ::RPGStage.launch;
 ::RPGStage.launch <- function( opt = null){
 	::Rokugan.dn.from = ::rpgstage ? ::rpgstage["mapid"] : null;
+	// A resumed scene can narrate dawn before the first stage tick.
+	// Apply the entrance hour first, so the scene can advance past it.
+	local rt = ::Rokugan, kind = rt.dnKind( this.mapid);
+	if( kind == "fixed") rt.clock.turnTo( rt.DN_FIXED[this.mapid]);
+	if( kind == "at") rt.clock.turnTo( rt.DN_AT[this.mapid]);
 	return this._rt_daynight_launch( opt);
 };
 ::RPGStage._rt_daynight_update <- ::RPGStage.updateStageBody;
@@ -487,7 +490,8 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 	cls._rt_dn_showMessage <- cls.showMessage;
 	cls.showMessage <- function( cmd){
 		local t = cmd["text"];
-		if( t && !cmd["name"] && length( "" .. t) > 5){
+		// Map commands use an empty name for the narrator. Short cues include "Dawn.".
+		if( t && (!cmd["name"] || cmd["name"] == "")){
 			t = "" .. t;
 			if( length( t) > 60) t = t.substring( 0, 60);
 			if( t in ::Rokugan.DN_SCENES){

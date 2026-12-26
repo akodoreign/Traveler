@@ -5,3 +5,5 @@ local g = ::Rokugan.mkGoal( st.mapid, road);
 printf( "[RECOVERY] %S %S %S\n", st.mapid, g ? g[0] .. " " .. g[1] .. "," .. g[2] : "none",
     ::Rokugan.journalMainText());
 printf( "[RECOVERY] lead %S track %d\n", ::rpgstat.members.find( @( v) v).dataid, int( ::rpgvar["G1244"] || 0));
+
+printf( "[CLOCK] %S day %d hour %.3f bgm %S\n", st.mapid, ::Rokugan.clock.day(), ::Rokugan.clock.hour(), ::getBGMID());
