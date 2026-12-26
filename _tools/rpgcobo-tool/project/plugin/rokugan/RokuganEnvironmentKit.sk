@@ -17,6 +17,7 @@ class RokuganEnvironmentKit {
     waterTextures = null;
     waterSeconds = 7.6;
     patronSeats = null;
+    soupBowl = null;
     clothFlags = null;
     poolLighting = null;
     lampNight = 0.0;            //  RokuganDayNight.sk: the lanterns are lit after dark
@@ -155,7 +156,20 @@ class RokuganEnvironmentKit {
             waves = ::Rokugan.makeWaves(stage.mapid,water,waterTextures,waterSeconds);
         }
         foreach(row in def.placements){
+            // The two diners need a clear bench, away from the stall post.
+            // Keep the counter service in place and track the actual bowl.
+            if(stage.mapid=="M103"){
+                if(row[0]=="patron_chair") row=["scorp2_m_cedar_bench",53.87,2.,16.53,1.14,0.];
+                else if(row[0]=="patron_table") row=["patron_table",53.85,2.,16.15,1.,0.];
+                else if(row[0]=="scorp2_m_soup_bowl" && row[1]<56.){
+                    local first=row[1]<55.2;
+                    row=[row[0],first ? 53.50 : 54.13,2.65,16.18,1.,row[5]];
+                }
+                else if(row[0]=="castle_kaiu_lantern" && Math.abs(row[1]-53.97)<.1)
+                    row=[row[0],54.96,row[2],17.39,row[4],row[5]];
+            }
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
+            if(stage.mapid=="M103" && row[0]=="scorp2_m_soup_bowl" && row[1]==53.5) soupBowl=obj;
             castShade(obj);
             if(row[0]!="wind_grass" && row[0]!="coast_flowers") seeThrough(obj);
             if(length(row)>6 && row[6]>0.0)
@@ -175,7 +189,13 @@ class RokuganEnvironmentKit {
             boats.append([obj,row]);
         }
         cameraRange = def["camera"];
+        if(stage.mapid=="M103"){
+            local wing=add("hoshi_stall_wing",53.85,2.,16.5,1.,0.);
+            castShade(wing);
+            seeThrough(wing);
+        }
         foreach(seat in def["seats"] || []){
+            if(stage.mapid=="M103" && seat.event==10) continue; // RokuganSceneProps seats Taneo until he pays.
             local ref = ::getResource(environmentRoot .. seat.motion .. ".mot");
             patronSeats.append([seat.event,::getMotionData(ref),null]);
         }

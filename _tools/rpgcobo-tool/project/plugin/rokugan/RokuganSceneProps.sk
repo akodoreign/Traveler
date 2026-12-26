@@ -1152,10 +1152,123 @@ local roadEnd = function(st, gate){
     }
 };
 
+// The optional customers at the stall keep their normal conversation pages.
+// Only these two actors use the seated motion, and only on this map.
+::RPGStage.rtSoup <- null;
+local soupPose=function(a,bank,frame){
+    local id="rt_soup_stall";
+    if(!a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=0,en=185,spd=.001,loop=true,replay=false};
+    }
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id) layer=a.anime2({id=id});
+    if(layer){
+        layer.partsmap=bank.partsmap;
+        layer.animating=false;
+        layer.frametime=frame;
+        layer.weight=1.;
+        a.animlayers.layers[1]=null;
+        local m=a.nativeBody;
+        a.animlayers.integrateBonePoses(m.bones,m.gmat,true);
+        a.updateTravelerWidth();
+        a.animating=m.animating=true;
+        if(a.nativeOutfit) a.nativeOutfit.animating=true;
+        if(a.nativeFace) a.nativeFace.animating=true;
+    }
+};
+::Rokugan.soupBeat <- function(key){
+    local st=::rpgstage, s=st.rtSoup, player=st.player3d;
+    if(!s) return;
+    s.beat=key;
+    s.age=0.;
+    if(key=="rise"){
+        s.paid=true;
+        local a=wardActor(st,10);
+        if(a) a.anime2({id="stand"});
+    }
+    if(key=="left"){
+        local a=wardActor(st,10);
+        if(a){
+            a.anime2({id="stand"});
+            a.dir=-Math.HPI;
+            a.matdirty=true;
+        }
+    }
+    if(key=="approach" || key=="return"){
+        local seat=key=="approach";
+        if(!seat && s.weapon){
+            s.weapon.setVisible(true);
+            s.weapon=null;
+        }
+        local x=seat ? 54.36 : 55.23, z=seat ? 16.52 : 15.46;
+        local dx=x-player.pos.x,dz=z-player.pos.z;
+        local speed=Math.sqrt(dx*dx+dz*dz)/.66;
+        if(speed<.01) return;
+        st.mainevent.setManualAction(player);
+        player.dir=Math.atan2(dx,dz);
+        player.matdirty=true;
+        player.anime2({id="walk"});
+        st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+            movetype="obj",rot=[seat ? -168. : 44.,0.,0.],easing=0,wait=false});
+    }
+};
+local noodleStall=function(st,dt){
+    local kit=st.rtEnvironmentKit, v=::rpgvar;
+    if(!st.rtSoup){
+        local paid=v["G1822"] && !v["G013"];
+        st.rtSoup={beat="",age=0.,weapon=null,paid=paid,
+            bank=::getMotionData(::getResource("/resource/native_environment/taneo_soup.mot")),
+            coins=kit.add("hoshi_table_coins",53.75,2.66,16.16,.93,0.)};
+    }
+    local s=st.rtSoup, a=wardActor(st,10), b=kit.soupBowl, p=st.player3d;
+    if(!st.mainevent) s.beat="";
+    s.age+=dt;
+    local key=s.beat;
+    local seated=key!="" && key!="approach" && key!="return";
+    if(seated && p && p["nativeBody"]){
+        soupPose(p,s.bank,185.);
+        if(!s.weapon && p["nativeWeapon"] && p.nativeWeapon.visible){
+            s.weapon=p.nativeWeapon;
+            s.weapon.setVisible(false);
+        }
+    }else if(s.weapon){
+        s.weapon.setVisible(true);
+        s.weapon=null;
+    }
+    s.coins.setVisible(s.paid || (key=="pay" && s.age>=570.));
+    if(!a) return;
+    if(s.paid){
+        // Re-entry between paying and asking Kiyo must not put him back in
+        // his seat. His usual town rumour is available after that exchange.
+        if(key=="" && !v["G013"]){
+            a.pos(52.4,2.,14.35);
+            a.dir=-Math.HPI;
+            a.matdirty=true;
+        }
+        return;
+    }
+    local f=0.;
+    if(key=="drink") f=Math.min(116.,s.age*.03);
+    else if(key=="laugh") f=Math.min(149.,116.+s.age*.03);
+    else if(key=="pay") f=Math.min(184.,149.+s.age*.03);
+    soupPose(a,s.bank,f);
+    if(a["nativeWeapon"] && a.nativeWeapon.visible) a.nativeWeapon.setVisible(false);
+    if(b){
+        local u=Math.clamp((f-24.)/29.,0.,1.) * Math.clamp((100.-f)/29.,0.,1.);
+        u=u*u*(3.-2.*u);
+        local h=wallJoint(a,"head");
+        b.pos(53.5,2.65+(h.y-2.75)*u,16.18+(h.z-.14-16.18)*u);
+        b.rot.setHPB(.07,-.39*u,0.);
+        b.matdirty=true;
+    }
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
     if(!rtStorySet && mapid in roadEnds) roadEnd(this, roadEnds[mapid]);
+    if(mapid=="M103") noodleStall(this,dt);
     if(mapid=="M305" || mapid=="M306") guestHouse(this,dt);
     if(mapid=="M304") silkPier(this,dt);
     if(mapid=="M307") dumpField(this,dt);

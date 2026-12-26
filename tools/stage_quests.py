@@ -16,6 +16,8 @@ import temple_hospital
 import fever_watch
 import last_hunt
 import hoshi_cart
+import drop_soup
+import drop_soup_motion
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -37,6 +39,7 @@ STEPS += poisoned_tea.OBJECTIVES
 STEPS += silk_pier.OBJECTIVES
 STEPS += muika_dump.OBJECTIVES
 STEPS += kumpei_boathouse.OBJECTIVES
+STEPS += drop_soup.OBJECTIVES
 
 
 def put(path, body):
@@ -74,6 +77,7 @@ def apply(maps, gvars):
     wall_return.apply(maps, gvars)
     hoshi_cart.hitch(maps["M101"]["event"])
     hoshi_cart.market(maps)
+    drop_soup.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -130,6 +134,7 @@ def register(maps, root):
     bent_sword.write_blades(project)
     poisoned_tea.write_kama(project)
     muika_dump.write_props(project)
+    drop_soup_motion.write_props(project)
 
 
 def install(project=PROJECT):
@@ -149,6 +154,7 @@ def install(project=PROJECT):
     bent_sword.write_blades(project)
     poisoned_tea.write_kama(project)
     muika_dump.write_props(project)
+    drop_soup_motion.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

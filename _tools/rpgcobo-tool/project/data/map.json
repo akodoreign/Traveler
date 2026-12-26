@@ -56469,12 +56469,36 @@
             "reqs": null,
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G013",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
-          110,
+          107,
           4,
-          34,
+          33,
           2
         ],
         "reqs0": null,
@@ -57972,9 +57996,9 @@
             0,
             1.0,
             0,
-            2.5,
+            2.15,
             3.0,
-            2.5
+            2.05
           ]
         },
         "mdlid": "CE000",
@@ -57986,240 +58010,313 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G013",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Inside the noodle stall: a big Crab bushi, red-faced, glares at his bowl.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "emo": "angry",
-                      "name": "Crab bushi",
-                      "text": "Egg-drop soup!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "emo": "worried",
-                      "name": "Kiyo",
-                      "text": "Yes, my lord!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "emo": "angry",
-                      "name": "Crab bushi",
-                      "text": "Where. Is. The. EGG.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kiyo",
-                      "text": "There isn't an egg in the whole town, my lord! I swear it!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "emo": "angry",
-                      "name": "Crab bushi",
-                      "text": "Then what am I drinking?!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hiruma Natsuko sits down beside him on the bench.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Drop soup.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "emo": "surprised",
-                      "name": "Crab bushi",
-                      "text": "...What?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "No egg. Just the drop. Very pure. Very Crab.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Drink it and let the girl go.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Long pause. He drinks. He starts to laugh, a big helpless laugh.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "emo": "happy",
-                      "name": "Crab bushi",
-                      "text": "Drop soup! Ha! You're from the Wall.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Is it that obvious?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "emo": "happy",
-                      "name": "Crab bushi",
-                      "text": "Nobody else would talk to me like that.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "He leaves coins for the whole table and stomps out, still laughing.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kiyo",
-                      "text": "Thank you, my lady! He's been shouting for three days!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "I'm not a lady. I'm a scout. Why are there no eggs?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kiyo",
-                      "text": "Nobody knows! The hens lay, and by morning the eggs are gone.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kiyo",
-                      "text": "And it isn't just eggs. Fans. Mirrors. Hairpins. Little pretty things.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kiyo",
-                      "text": "Everyone says it's the Hidden Ones.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "The who?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kiyo",
-                      "text": "Ronin! A gang camped at the old quarry. Thieves, all of them, the magistrate says.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "A gang that steals eggs and hairpins. Terrifying.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: look around Hoshi-no-Ichi.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 4
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G013",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G012",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Inside the noodle stall: a big Crab bushi, red-faced, glares at his bowl.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "angry",
+                "name": "Crab bushi",
+                "text": "Egg-drop soup!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "worried",
+                "name": "Kiyo",
+                "text": "Yes, my lord!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "angry",
+                "name": "Crab bushi",
+                "text": "Where. Is. The. EGG.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kiyo",
+                "text": "There isn't an egg in the whole town, my lord! I swear it!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "angry",
+                "name": "Crab bushi",
+                "text": "Then what am I drinking?!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1821",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 315,
+                "desc": "Story step"
               }
             ],
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G013",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1821",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"approach\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 780
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"sit\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 600
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Hiruma Natsuko sits down beside him on the bench.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Drop soup.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "surprised",
+                "name": "Crab bushi",
+                "text": "...What?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "No egg. Just the drop. Very pure. Very Crab.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Drink it and let the girl go.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1180
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"drink\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 3870
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Long pause. He drinks. He starts to laugh, a big helpless laugh.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"laugh\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 650
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "happy",
+                "name": "Crab bushi",
+                "text": "Drop soup! Ha! You're from the Wall.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Is it that obvious?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "emo": "happy",
+                "name": "Crab bushi",
+                "text": "Nobody else would talk to me like that.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"pay\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1290
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"rise\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 480
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(10,52.52,16.55,.63);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 710
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(10,52.4,14.35,1.03);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1140
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"left\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 420
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "He leaves coins for the whole table and stomps out, still laughing.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.soupBeat(\"return\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 850
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1822",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 316,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G013",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1821",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1822",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
-          112,
+          109,
           4,
-          31,
+          32,
           2
         ],
         "role": "custom",
@@ -59567,12 +59664,167 @@
             ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G013",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kiyo",
+                "text": "Thank you, my lady! He's been shouting for three days!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "I'm not a lady. I'm a scout. Why are there no eggs?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kiyo",
+                "text": "Nobody knows! The hens lay, and by morning the eggs are gone.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kiyo",
+                "text": "And it isn't just eggs. Fans. Mirrors. Hairpins. Little pretty things.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kiyo",
+                "text": "Everyone says it's the Hidden Ones.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "surprised",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "The who?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kiyo",
+                "text": "Ronin! A gang camped at the old quarry. Thieves, all of them, the magistrate says.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "A gang that steals eggs and hairpins. Terrifying.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G013",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: look around Hoshi-no-Ichi.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 4
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G019",
+                    "op": ">=",
+                    "rvar": 3
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 2,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G013",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1822",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
-          116,
+          113,
           4,
-          37,
+          34,
           2
         ],
         "reqs0": null,

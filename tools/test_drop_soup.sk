@@ -1,0 +1,57 @@
+local st=::rpgstage, r=::Rokugan, v=::rpgvar;
+if(::arguments.indexOf("-rtpearl")>=0){
+    if(!r["soupPearl"]){
+        ::rpgstat.addItemID("I112",1);
+        r.soupPearl <- true;
+    }
+    printf("[HAIRPIN] %d %d\n",::rpgstat.countItems("I112",false),::rpgstat.countItems("I115",false));
+}
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), flags="";
+foreach(id in ["G1821","G1822","G013","G030","G037","G065"])
+    flags=flags .. (v[id] ? "1" : "0");
+printf("[SOUP] %S %S %d %d %S %.1f %.1f\n",st.mapid,flags,int(v["G1227"]||0),
+       int(v["G019"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.);
+local sample=function(a,id){
+    return a.nativeBody.findBone(id).mat.getTranslation(Vector3D()).transform(a.nativeBody.gmat);
+};
+if(st.mapid=="M103"){
+    foreach(n in [4,10]){
+        local e=st.getEvent(n), a=e ? e["rp3d"] : null;
+        if(a && a["nativeBody"] && a.visible)
+            printf("[CUSTOMER] %d %S %.2f %.2f %.2f %S\n",n,a.nativeKey,a.pos.x,a.pos.z,
+                   sample(a,"pelvis").y,a.animlayers.layers[0] ? a.animlayers.layers[0].id : "none");
+    }
+}
+local trace=::arguments.indexOf("-rtsouptrace");
+if(trace>=0 && !r["soupWatch"]){
+    r.soupWatch <- true;
+    newthread().start(@(){
+        local checks={}, prefix="tmp/rt_shot/bot_soup_" .. ::arguments[trace+1] .. "_";
+        local times={sit=320.,drink=1850.,laugh=510.,pay=640.,rise=1190.,left=210.};
+        for(local i=0;i<4200;i++){
+            sleep(35);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M103" || !s["rtSoup"]) continue;
+            local key=s.rtSoup.beat;
+            if(!times[key] || checks[key] || s.rtSoup.age<times[key]) continue;
+            local e=s.getEvent(10), a=e ? e["rp3d"] : null, p=s.player3d, b=s.rtEnvironmentKit.soupBowl;
+            if(!a || !a["nativeBody"] || !a.visible || !b || !p) continue;
+            local h=sample(a,"handN"), other=sample(a,"handF");
+            printf("[DINNER] %S %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %d %.3f %.3f\n",
+                   key,sample(a,"pelvis").y,sample(p,"pelvis").y,b.pos.y,h.y,other.y,h.z,b.pos.z,
+                   sample(a,"head").y,s.rtSoup.coins.visible?1:0,a.pos.x,a.pos.z);
+            checks[key] <- true;
+            r.rtshot(prefix .. key .. ".raw");
+        }
+    });
+}
+local save=::arguments.indexOf("-rtsoupstate");
+if(save>=0 && !r["soupSaved"] && v[::arguments[save+1]]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.soupSaved <- true;
+    printf("[SOUP-SAVE] %S\n",st.mapid);
+}
+flushStdOut();
