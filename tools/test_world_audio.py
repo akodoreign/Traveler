@@ -173,6 +173,23 @@ class WorldAudioTest(unittest.TestCase):
             item = self.music[key]
             self.assertEqual((item["looppoint"], item["info"]["length"]), (0, frames))
 
+    def test_menu_one_shots(self):
+        expected = (
+            ("click", 2803, 0.35, 0), ("select", 5620, 0.7, 2), ("noeffect", 3387, 0.5, 0),
+            ("apply", 29065, 0.95, 2), ("back", 14384, 0.4, 2), ("open", 22982, 0.5, 0),
+        )
+        for i, (name, frames, gain, group) in enumerate(expected):
+            key = f"SE{i:03d}"
+            cue = self.sounds[key]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_ui_{name}.wav")
+            self.assertEqual(cue["info"], dict(ch=2, format="16bit", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["muteg"], cue["tags"]), (gain, group, 1))
+            self.assertEqual((cue["memcache"], cue["src3d"]), (2 if i == 5 else 4, "3D_OFF"))
+            with wave.open(str(PROJECT / cue["wav"].lstrip("/"))) as pcm:
+                self.assertEqual(pcm.readframes(1), bytes(4))
+                pcm.setpos(frames - 1)
+                self.assertEqual(pcm.readframes(1), bytes(4))
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
