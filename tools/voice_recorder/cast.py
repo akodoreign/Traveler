@@ -50,6 +50,8 @@ V={
 "m_smooth":"A sly courtier of about thirty-five. Silky, insinuating, quiet male voice, light Japanese accent.",
 "hida_taneo":"A big young Crab fighter. Direct and chesty, punchy consonants, comic indignation that can break into an easy belly laugh.",
 "hida_yojimbo":"The bruised Hida caravan guard at Hoshi-no-Ichi. Low, gravelly but warm. Measured directions and a tired, wry sense of humour.",
+"hoshi_cart_driver":"Hoshi-no-Ichi supply cart driver. A practical young man, clear and slightly grainy, weary and a bit sharp when crowded.",
+"hoshi_merchant":"The Hoshi-no-Ichi buyer waiting for eggs. Clear, light, a hopeful upward catch and expressive disappointment.",
 "m_soldier_a":"A soldier of about thirty. Blunt, loud, hoarse male voice.",
 "m_soldier_b":"A veteran sergeant of about forty-five. Gravelly, weary, steady male voice.",
 "m_soldier_c":"A proud warrior of about thirty-five. Fierce, ringing, aggressive male voice.",
@@ -96,6 +98,8 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Cart Driver": return "hoshi_cart_driver"
+    if n == "Merchant": return "hoshi_merchant"
     if n in ('Hida yojimbo',): return "hida_yojimbo"
     if n in ('Hida Taneo', 'Crab bushi'): return "hida_taneo"
     if n == "Wall guard": return "wall_guard"
