@@ -696,10 +696,18 @@ def limit(x, ceil=0.89, rel=0.08, blk=64, loop=True):
 
 def tone_loop(tr, curve):
     """Broad equalization in dB on the uncompressed stereo mix.
-    Filter each full period so ringing crosses the loop boundary. Cues with
-    a separate intro need a different treatment at their first downbeat.
+    A cue with an intro has two ways into the first repeated beat. Bring
+    the final 4 ms of both approaches and the initial 2 ms of that beat
+    to a common zero before equalization, preserving every sample position.
     """
-    assert tr.loop and tr.i0 == 0
+    assert tr.loop
+    if tr.i0:
+        up = np.sin(np.linspace(0, np.pi / 2, round(0.002 * SR))) ** 2
+        down = np.cos(np.linspace(0, np.pi / 2, round(0.004 * SR))) ** 2
+        for ch in (tr.L, tr.R):
+            for part in (ch[:tr.i0], ch[tr.i0:]):
+                part[:len(up)] *= up
+                part[-len(down):] *= down
     hz, db = np.asarray(curve).T
     f = np.maximum(_freqs(tr.n), 1.0)
     response = 10 ** (np.interp(np.log(f), np.log(hz), db) / 20.0)
@@ -1178,12 +1186,12 @@ def t_battle(rng):
     # intro (bars 0-3, plays once): riff in unison, the band joins on bar 2
     for b in range(4):
         r = [A, A, C, G][b]
-        riff(tr, b, r, RIFF, gain=1.0)
+        riff(tr, b, r, RIFF, gain=0.70)
         riff(tr, b, r, RIFF, inst=lambda m, d, rg, **k: guitar(m, d, rg, drive=3.0, chord=(0, 12), mute=False),
-             pan=0.0, gain=0.35, octave=0, tag="gtr")
+             pan=0.08, gain=0.26, octave=0, tag="gtr")
         if b >= 2:
-            kit_bar(tr, b, "drive" if b == 2 else "half", 0.6, fill="taiko" if b == 3 else None, crash=b == 2)
-            bass_bar(tr, b, r - 12, "8ths", 0.75)
+            kit_bar(tr, b, "drive" if b == 2 else "half", 0.86, fill="taiko" if b == 3 else None, crash=b == 2)
+            bass_bar(tr, b, r - 12, "8ths", 0.72)
         else:
             taiko_bar(tr, b, [(0, "odaiko", 0.9), (2, "odaiko", 0.6), (3, "odaiko_rim", 0.6)], 0.7)
     sections = [(4, "A"), (12, "A2"), (20, "B"), (28, "BRK"), (32, "A3"), (40, "OUT")]
@@ -1198,33 +1206,36 @@ def t_battle(rng):
                 taiko_bar(tr, b, [(0, "odaiko", 1.0), (1, "shime", 0.6), (1.5, "shime", 0.5), (2, "odaiko", 0.8),
                                   (2.5, "odaiko_rim", 0.5), (3, "shime", 0.7), (3.5, "shime", 0.8)], 0.7)
                 bass_bar(tr, b, A - 12, "push", 0.8)
-                riff(tr, b, A, RIFF if k % 2 == 0 else RIFF2, gain=0.85)
+                riff(tr, b, A, RIFF if k % 2 == 0 else RIFF2, gain=0.63)
                 if last:
-                    kit_bar(tr, b, "light", 0.5, fill="roll")
+                    kit_bar(tr, b, "light", 0.69, fill="roll")
                 continue
             style = "half" if sec == "B" and k < 4 else "drive"
-            kit_bar(tr, b, style, 0.6, fill=("taiko" if k % 4 == 3 else None) if not last else "snare",
+            kit_bar(tr, b, style, 0.86, fill=("taiko" if k % 4 == 3 else None) if not last else "snare",
                     crash=(k % 4 == 0))
-            bass_bar(tr, b, r - 12, "8ths", 0.75, nxt=nxt - 12)
-            gtr_bar(tr, b, r, "open" if sec == "B" and k < 4 else "chug", 0.42, drive=2.2)
+            bass_bar(tr, b, r - 12, "8ths", 0.72, nxt=nxt - 12)
+            gtr_bar(tr, b, r, "open" if sec == "B" and k < 4 else "chug", 0.30, drive=2.2)
             if sec == "OUT":
-                riff(tr, b, r, RIFF if k < 4 else RIFF2, gain=0.95)
+                riff(tr, b, r, RIFF if k < 4 else RIFF2, gain=0.625)
         if sec == "A":
-            play(tr, MA, biwa, bar0, sc, root + 12, pan=-0.15, gain=1.1, vel=1.0)
+            play(tr, MA, biwa, bar0, sc, root + 12, pan=-0.22, gain=0.71, vel=1.0)
         elif sec == "A2":
-            blow(tr, MB, "shinobue", bar0, sc, root + 12, pan=0.25, gain=1.0)
+            blow(tr, MB, "shinobue", bar0, sc, root + 12, pan=0.26, gain=0.68)
             for k in (3, 7):
-                riff(tr, bar0 + k, progA[k], RIFF2, gain=0.6, pan=-0.3)
+                riff(tr, bar0 + k, progA[k], RIFF2, gain=0.43, pan=-0.36)
         elif sec == "B":
-            play(tr, MC, biwa, bar0, sc, root, pan=-0.1, gain=1.1, vel=1.0)
-            play(tr, shift(MC, -2), lead, bar0, sc, root, pan=0.3, gain=0.5, tag="lead2")
+            play(tr, MC, biwa, bar0, sc, root, pan=-0.2, gain=0.77, vel=1.0)
+            play(tr, shift(MC, -2), lead, bar0, sc, root, pan=0.32, gain=0.34, tag="lead2")
         elif sec == "A3":
-            play(tr, MA, biwa, bar0, sc, root + 12, pan=-0.2, gain=1.0, vel=1.0)
-            blow(tr, MA, "shinobue", bar0, sc, root + 12, pan=0.3, gain=0.55, tag="lead2")
-            play(tr, shift(MA, -2), lead, bar0, sc, root + 12, pan=0.15, gain=0.45, tag="lead2")
+            play(tr, MA, biwa, bar0, sc, root + 12, pan=-0.24, gain=0.68, vel=1.0)
+            blow(tr, MA, "shinobue", bar0, sc, root + 12, pan=0.32, gain=0.37, tag="lead2")
+            play(tr, shift(MA, -2), lead, bar0, sc, root + 12, pan=0.11, gain=0.30, tag="lead2")
         elif sec == "OUT":
-            blow(tr, cut(MB, 0, 4), "shinobue", bar0 + 4, sc, root + 12, pan=0.25, gain=0.8)
-    reverb(tr, rt60=1.2, wet=0.9)
+            blow(tr, cut(MB, 0, 4), "shinobue", bar0 + 4, sc, root + 12, pan=0.25, gain=0.52)
+    reverb(tr, rt60=1.08, wet=0.74, bright=3450)
+    # Retain the biwa attack but leave space for speech and short impacts.
+    tone_loop(tr, [(35, -2.1), (90, 0.2), (210, 0.5), (390, -0.4), (640, -2.9), (1300, -4.0),
+                   (2200, -4.85), (3500, -3.15), (5900, -1.1), (9500, 0.5), (15600, -0.8)])
     return tr
 
 
@@ -1246,15 +1257,15 @@ def t_boss(rng):
     progA, progB = [E, E, G_, D, E, E, D, B_], [G_, D, E, E, G_, D, B_, B_]
     # intro: a ringing chord, the o-daiko, the kane, a hichiriki held high and swelling; the kit builds on bar 3
     for pan in (-0.65, 0.65):
-        tr.add(guitar(E, 8 * tr.spb, rng, drive=3.0), tr.at(0), pan, 0.5, 0.2, 0.0, "gtr")
-        tr.add(guitar(D, 4 * tr.spb, rng, drive=3.0), tr.at(2), pan, 0.45, 0.2, 0.0, "gtr")
+        tr.add(guitar(E, 8 * tr.spb, rng, drive=3.0), tr.at(0), pan, 0.39, 0.2, 0.0, "gtr")
+        tr.add(guitar(D, 4 * tr.spb, rng, drive=3.0), tr.at(2), pan, 0.37, 0.2, 0.0, "gtr")
     for b in range(4):
         taiko_bar(tr, b, [(0, "odaiko", 1.0), (1.5, "odaiko", 0.6), (3, "odaiko", 0.75)], 0.75)
     KANE = float(hz(74))                          # the kane on D (it was 560 Hz, a C# under the melody's D)
-    tr.add(bell(KANE, 4.0, rng), tr.at(0), 0.5, 0.45, 0.4, 0.0, "bell")
-    tr.add(bell(KANE, 4.0, rng), tr.at(2), -0.5, 0.4, 0.4, 0.0, "bell")
-    blow(tr, M("3:6 4:2 | 5:8"), "hichiriki", 0, sc, root + 12, pan=0.2, gain=0.9)
-    kit_bar(tr, 3, "half", 0.6, fill="roll")
+    tr.add(bell(KANE, 4.0, rng), tr.at(0), 0.5, 0.33, 0.35, 0.0, "bell")
+    tr.add(bell(KANE, 4.0, rng), tr.at(2), -0.5, 0.30, 0.35, 0.0, "bell")
+    blow(tr, M("3:6 4:2 | 5:8"), "hichiriki", 0, sc, root + 12, pan=0.24, gain=0.59)
+    kit_bar(tr, 3, "half", 0.72, fill="roll")
     bass_bar(tr, 2, E - 12, "whole", 0.7)
     bass_bar(tr, 3, D - 12, "whole", 0.7)
     sections = [(4, "A"), (12, "A2"), (20, "B"), (28, "BRK"), (32, "C"), (40, "OUT")]
@@ -1270,38 +1281,41 @@ def t_boss(rng):
                                   (2, "shime", 0.6), (2.5, "shime", 0.6), (3, "odaiko", 0.9), (3.5, "kakko", 0.6)], 0.75)
                 bass_bar(tr, b, E - 12, "half", 0.8)
                 if k % 2 == 0:
-                    tr.add(bell(KANE, 3.0, rng), tr.at(b), 0.5, 0.4, 0.4, 0.0, "bell")
+                    tr.add(bell(KANE, 3.0, rng), tr.at(b), 0.5, 0.30, 0.35, 0.0, "bell")
                 if last:
-                    kit_bar(tr, b, "light", 0.5, fill="snare")
+                    kit_bar(tr, b, "light", 0.61, fill="snare")
                 continue
             style = {"A": "gallop", "A2": "drive", "B": "half", "C": "double", "OUT": "gallop"}[sec]
-            kit_bar(tr, b, style, 0.6, fill="taiko" if k % 4 == 3 and not last else ("snare" if last else None),
+            kit_bar(tr, b, style, 0.72, fill="taiko" if k % 4 == 3 and not last else ("snare" if last else None),
                     crash=k % 4 == 0)
             if sec in ("A", "OUT", "C"):
                 taiko_bar(tr, b, [(0, "odaiko", 0.6), (2.5, "odaiko", 0.4)], 0.6)
-            bass_bar(tr, b, r - 12, {"A": "gallop", "OUT": "gallop", "B": "half"}.get(sec, "8ths"), 0.75)
-            gtr_bar(tr, b, r, {"A": "gallop", "OUT": "gallop", "B": "half"}.get(sec, "chug"), 0.45, drive=3.0)
+            bass_bar(tr, b, r - 12, {"A": "gallop", "OUT": "gallop", "B": "half"}.get(sec, "8ths"), 0.68)
+            gtr_bar(tr, b, r, {"A": "gallop", "OUT": "gallop", "B": "half"}.get(sec, "chug"), 0.34, drive=3.0)
             if sec in ("A", "A2", "OUT") and k % 2 == 1:
-                riff(tr, b, r, RIFF, gain=0.55, pan=-0.35)
+                riff(tr, b, r, RIFF, gain=0.44, pan=-0.36)
             if k % 4 == 0:
-                tr.add(bell(KANE, 3.0, rng), tr.at(b), 0.5, 0.35, 0.4, 0.0, "bell")
+                tr.add(bell(KANE, 3.0, rng), tr.at(b), 0.5, 0.26, 0.35, 0.0, "bell")
         if sec == "A":
-            blow(tr, MH, "hichiriki", bar0, sc, root + 12, pan=0.2, gain=1.0)
+            blow(tr, MH, "hichiriki", bar0, sc, root + 12, pan=0.24, gain=0.73)
         elif sec == "A2":
-            play(tr, MH2, biwa, bar0, sc, root + 12, pan=-0.15, gain=1.1, vel=1.0)
+            play(tr, MH2, biwa, bar0, sc, root + 12, pan=-0.22, gain=0.64, vel=1.0)
             blow(tr, M("r:4 | 0:4 | 1:4 | 0:4 | r:4 | 3:4 | 1:4 | 0:4"), "hichiriki", bar0, sc, root + 12, pan=0.3,
-                 gain=0.5, tag="ctr")
+                 gain=0.36, tag="ctr")
         elif sec == "B":
-            play(tr, MG, lead, bar0, sc, root + 12, pan=0.15, gain=0.9)
-            play(tr, MG, biwa, bar0, sc, root, pan=-0.25, gain=0.7, tag="lead2")
+            play(tr, MG, lead, bar0, sc, root + 12, pan=0.18, gain=0.55)
+            play(tr, MG, biwa, bar0, sc, root, pan=-0.27, gain=0.50, tag="lead2")
             for k in range(0, 8, 2):
                 chord_pad(tr, bar0 + k, [progB[k] + 12, progB[k] + 19, progB[k] + 24], 2, "strings", gain=0.35)
         elif sec == "C":
-            blow(tr, MH, "hichiriki", bar0, sc, root + 12, pan=0.25, gain=0.95)
-            play(tr, shift(MH, -2), biwa, bar0, sc, root + 12, pan=-0.25, gain=0.8, tag="lead2")
+            blow(tr, MH, "hichiriki", bar0, sc, root + 12, pan=0.28, gain=0.66)
+            play(tr, shift(MH, -2), biwa, bar0, sc, root + 12, pan=-0.29, gain=0.52, tag="lead2")
         elif sec == "OUT":
-            play(tr, cut(MG, 4, 8), lead, bar0 + 4, sc, root + 12, pan=0.15, gain=0.8)
-    reverb(tr, rt60=1.8, wet=0.9)
+            play(tr, cut(MG, 4, 8), lead, bar0 + 4, sc, root + 12, pan=0.16, gain=0.52)
+    reverb(tr, rt60=1.62, wet=0.85, bright=3200)
+    # Keep the kane and reed above the low drums without a hard upper midrange.
+    tone_loop(tr, [(35, -2.2), (80, -0.55), (190, 0.4), (400, -0.6), (780, -2.85), (1370, -3.77),
+                   (2450, -4.55), (3600, -2.9), (5800, -0.6), (9300, 0.35), (15600, -1.25)])
     return tr
 
 
@@ -3317,8 +3331,8 @@ TRACKS = {
     "town": ("MU101", "Village Lanterns", t_town, "loop", -19.6),
     "road": ("MU102", "The Long Road", t_road, "loop", -19.0),
     "cave": ("MU103", "Beneath the Stone", t_cave, "loop", -17.5),
-    "battle": ("MU104", "Steel Drawn", t_battle, "loop", -12.0),
-    "boss": ("MU105", "The Fortunes Turn Away", t_boss, "loop", -11.5),
+    "battle": ("MU104", "Steel Drawn", t_battle, "loop", -19.25),
+    "boss": ("MU105", "The Fortunes Turn Away", t_boss, "loop", -19.0),
     "court": ("MU106", "Halls of the Gozoku", t_court, "loop", -19.25),
     "shrine": ("MU107", "Incense and Bells", t_shrine, "loop", -19.8),
     "sea": ("MU108", "Salt Wind", t_sea, "loop", -16.0),

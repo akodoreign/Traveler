@@ -76,7 +76,15 @@ class WallReturn(unittest.TestCase):
         self.assertIn("...Uncle?",str(branch))
         self.assertNotIn(gate.setv("G255"),scene)
         self.assertEqual([self.road[f"#{n}#"]["mdlid"] for n in (194,195,196,197,198,199,200,201)],
-                         ["EP386","EP393","EP302","EP334","EP346","EP347","EP393","EP393"])
+                         ["EP386","EP387","EP302","EP334","EP346","EP347","EP387","EP387"])
+
+    def test_messenger_cast(self):
+        heads=json.loads((PROJECT/"resource/native_human/index.json").read_bytes())
+        self.assertEqual(heads["side_h_archer"]["base"],"shared_male")
+        self.assertEqual(heads["side_craneguard"]["base"],"shared_male")
+        self.assertEqual(heads["side_craneguard"]["face"],"side_craneguard_portrait_face")
+        self.assertEqual(self.road["#85#"]["mdlid"],"EP393")
+        self.assertEqual(self.road["#42#"]["mdlid"],"EP387")
 
     def test_case_handoff_and_completion(self):
         offer=self.road["#194#"]["page"][1]["cmdblock"]
@@ -138,6 +146,7 @@ def run(case,steps,choices,flags=FLAGS,x=39,z=43,party="",extra=None,start="M101
     assert not late and "BOT finished" in log
     assert not any(s in log for s in ("Exception in thread","NOT set","NOT reached"," threw ",
                                       "BOT STUCK","missing scene actor"))
+    assert not re.search(r"\[COURIER\] #\d+ 0",log)
     return log,rows
 
 
@@ -159,7 +168,8 @@ def rescue():
     assert [r[0] for r in rows]==["M101","M101","M111","M101"]
     assert all(r[1:7]==["111000","-P100-P122-P125","292","M101","17.5","16.5"] for r in rows[1:])
     assert all(18.2<=float(r[7])<18.8 for r in rows)
-    assert "side_h_scout" in log and "side_veteran" in log and "side_kage_ch3" in log
+    assert "#195=side_h_archer" in log and "side_veteran" in log and "side_kage_ch3" in log
+    assert "[COURIER] #195 1" in log
     assert "fallen 1.00 cloak 1" in log and log.count("Sentry: ...Uncle?")==1
     assert log.index("Hiruma Kage: Keep it.")<log.index("Hiruma Kage: No. I'll keep it.")
 
@@ -220,7 +230,9 @@ def orders():
         log,rows=run("orders",["wait 1400",CHECK]+steps,"0,1,0,0",
                      FLAGS.replace("214","215")+",G255,G1341",43,36,party="P100,P121")
     assert rows[0][:7]==["M101","000100","-P100-P121","215","M101","23.0","18.0"]
-    assert "side_h_scout 23.0/18.0" in log
+    assert "#200=side_h_archer 23.0/18.0" in log
+    assert "#201=side_h_archer" in log
+    assert "[COURIER] #200 1" in log and "[COURIER] #201 1" in log
     assert log.count("The Champion's orders")==1 and "CHOICE 1: Not yet." in log
     assert [r[0] for r in rows]==["M101","M101","M101","M110","M101","M504"]
     assert all(r[1:7]==["000110","-P100-P121","293","M101","6.5","13.0"] for r in rows[1:-1])

@@ -122123,40 +122123,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shiba Ashimita",
-                "text": "My grandfather wants to know why we're at an inn. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(9);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 9
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shiba Ashimita",
+                      "text": "My grandfather wants to know why we're at an inn. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 9
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Shiba Ashimita to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Shiba Ashimita will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(9)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Shiba Ashimita to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -125309,40 +125337,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Akodo Ijako",
-                "text": "The dead in town are quieter than in the castle. Call me when you need them.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(8);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 8
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Ijako",
+                      "text": "The dead in town are quieter than in the castle. Call me when you need them.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 8
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Ijako will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Akodo Ijako to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Akodo Ijako will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(8)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Akodo Ijako to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -168122,40 +168178,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kitsuki Seigen",
-                "text": "A Doji castle and a forbidden play. Call me when you want to think, boy.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(5);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 5
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsuki Seigen",
+                      "text": "A Doji castle and a forbidden play. Call me when you want to think, boy.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 5
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Kitsuki Seigen will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Kitsuki Seigen to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Kitsuki Seigen will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(5)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Kitsuki Seigen to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -168205,40 +168289,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Matsu Kiku",
-                "text": "Nobody here hits anyone. It's horrible. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(6);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 6
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Matsu Kiku",
+                      "text": "Nobody here hits anyone. It's horrible. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 6
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Matsu Kiku will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Matsu Kiku to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Matsu Kiku will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(6)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Matsu Kiku to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -168288,40 +168400,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Hiruma Goro",
-                "text": "Everything's so clean. I keep my hands in my sleeves. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(7);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 7
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Hiruma Goro",
+                      "text": "Everything's so clean. I keep my hands in my sleeves. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 7
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Hiruma Goro to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Hiruma Goro will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(7)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Hiruma Goro to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -342474,7 +342614,7 @@
       "#195#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP393",
+        "mdlid": "EP387",
         "name": "*custom-195",
         "page": [
           {
@@ -342805,7 +342945,7 @@
       "#200#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP393",
+        "mdlid": "EP387",
         "name": "*custom-200",
         "page": [
           {
@@ -342851,7 +342991,7 @@
       "#201#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP393",
+        "mdlid": "EP387",
         "name": "*custom-201",
         "page": [
           {
@@ -377826,40 +377966,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kitsuki Seigen",
-                "text": "Ghosts don't get seasick, boy. Luckily I'm not a ghost. Call me when you want to think.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(5);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 5
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsuki Seigen",
+                      "text": "Ghosts don't get seasick, boy. Luckily I'm not a ghost. Call me when you want to think.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 5
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Kitsuki Seigen will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Kitsuki Seigen to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Kitsuki Seigen will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(5)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Kitsuki Seigen to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -378189,40 +378357,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Matsu Kiku",
-                "text": "I like boats! Nobody can run away. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(6);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 6
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Matsu Kiku",
+                      "text": "I like boats! Nobody can run away. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 6
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Matsu Kiku will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Matsu Kiku to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Matsu Kiku will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(6)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Matsu Kiku to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -378552,40 +378748,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Hiruma Goro",
-                "text": "Holding the rail. Holding it very hard. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(7);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 7
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Hiruma Goro",
+                      "text": "Holding the rail. Holding it very hard. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 7
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Hiruma Goro to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Hiruma Goro will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(7)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Hiruma Goro to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -425552,40 +425776,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kitsuki Seigen",
-                "text": "The forest won't solve itself, boy. Call me when you want to think.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(5);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 5
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsuki Seigen",
+                      "text": "The forest won't solve itself, boy. Call me when you want to think.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 5
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Kitsuki Seigen will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Kitsuki Seigen to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Kitsuki Seigen will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(5)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Kitsuki Seigen to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -425635,40 +425887,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Matsu Kiku",
-                "text": "I'm trying not to hit anyone. It's going well. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(6);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 6
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Matsu Kiku",
+                      "text": "I'm trying not to hit anyone. It's going well. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 6
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Matsu Kiku will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Matsu Kiku to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Matsu Kiku will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(6)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Matsu Kiku to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -480709,40 +480989,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Akodo Ijako",
-                "text": "The dead here are quiet. Kamatori's kami never left.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(8);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 8
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Ijako",
+                      "text": "The dead here are quiet. Kamatori's kami never left.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 8
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Ijako will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Akodo Ijako to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Akodo Ijako will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(8)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Akodo Ijako to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -481072,40 +481380,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shiba Ashimita",
-                "text": "Home. My grandfather screams less at home. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(9);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 9
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shiba Ashimita",
+                      "text": "Home. My grandfather screams less at home. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 9
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Shiba Ashimita to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Shiba Ashimita will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(9)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Shiba Ashimita to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -610750,40 +611086,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kitsuki Seigen",
-                "text": "A port full of pirates' rumours. Call me when you want to think, boy.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(5);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 5
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsuki Seigen",
+                      "text": "A port full of pirates' rumours. Call me when you want to think, boy.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 5
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Kitsuki Seigen will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Kitsuki Seigen to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Kitsuki Seigen will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(5)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Kitsuki Seigen to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -611153,40 +611517,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Matsu Kiku",
-                "text": "Pirates! Finally, people I'm allowed to hit. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(6);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 6
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Matsu Kiku",
+                      "text": "Pirates! Finally, people I'm allowed to hit. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 6
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Matsu Kiku will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Matsu Kiku to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Matsu Kiku will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(6)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Matsu Kiku to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -611236,40 +611628,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Hiruma Goro",
-                "text": "Boats. Hm. I'll hold the rail. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(7);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 7
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Hiruma Goro",
+                      "text": "Boats. Hm. I'll hold the rail. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 7
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hiruma Goro will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Hiruma Goro to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Hiruma Goro will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(7)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Hiruma Goro to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -706903,40 +707323,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Moto Benjiro",
-                "text": "The smell is stronger in town. Call me when you're ready.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(10);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 10
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Moto Benjiro",
+                      "text": "The smell is stronger in town. Call me when you're ready.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 10
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Moto Benjiro will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Moto Benjiro to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Moto Benjiro will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(10)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Moto Benjiro to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -709714,40 +710162,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Akodo Ijako",
-                "text": "The dead here are very proud of themselves. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(8);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 8
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Ijako",
+                      "text": "The dead here are very proud of themselves. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 8
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Ijako will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Akodo Ijako to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Akodo Ijako will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(8)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Akodo Ijako to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -710077,40 +710553,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shiba Ashimita",
-                "text": "My grandfather approves of this castle. Loudly. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(9);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 9
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shiba Ashimita",
+                      "text": "My grandfather approves of this castle. Loudly. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 9
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Shiba Ashimita to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Shiba Ashimita will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(9)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Shiba Ashimita to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -990700,40 +991204,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kitsuki Seigen",
-                "text": "The village kept a cup for me. Kind of them. Call me when you want to think, boy.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(5);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 5
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsuki Seigen",
+                      "text": "The village kept a cup for me. Kind of them. Call me when you want to think, boy.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 5
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Kitsuki Seigen will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Kitsuki Seigen to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Kitsuki Seigen will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(5)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Kitsuki Seigen to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -990783,40 +991315,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Matsu Kiku",
-                "text": "These people are kinder than my family. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(6);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 6
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Matsu Kiku",
+                      "text": "These people are kinder than my family. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 6
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Matsu Kiku will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Matsu Kiku to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Matsu Kiku will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(6)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Matsu Kiku to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1082429,40 +1082989,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Akodo Ijako",
-                "text": "The river's dead are loud tonight. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(8);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 8
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Ijako",
+                      "text": "The river's dead are loud tonight. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 8
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Ijako will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Akodo Ijako to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Akodo Ijako will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(8)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Akodo Ijako to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1082792,40 +1083380,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shiba Ashimita",
-                "text": "Every Lion here is pretending not to be afraid. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(9);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 9
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shiba Ashimita",
+                      "text": "Every Lion here is pretending not to be afraid. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 9
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Shiba Ashimita to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Shiba Ashimita will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(9)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Shiba Ashimita to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1083181,40 +1083797,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Moto Benjiro",
-                "text": "I can make them stop being afraid for a breath. Call me.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(10);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 10
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Moto Benjiro",
+                      "text": "I can make them stop being afraid for a breath. Call me.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 10
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Moto Benjiro will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Moto Benjiro to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Moto Benjiro will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(10)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Moto Benjiro to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1108839,70 +1109483,59 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Ide Fujio",
-                "text": "Need a scandal, Hiruma? I have several drafted.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(3);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 3
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
-                      "text": "Ide Fujio will answer the Guest call.",
+                      "name": "Ide Fujio",
+                      "text": "Need a scandal, Hiruma? I have several drafted.",
                       "uiclose": 2
-                    }
-                  ],
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1231",
-                      "op": "=",
-                      "rvar": 0
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"memory\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
+                      "backenable": false,
+                      "cmd": "cmd_choices",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Ide Fujio",
-                            "text": "Faster than last time! Chapter nine is saved. Take this - I owe you more than ink.",
-                            "uiclose": 2
-                          },
-                          {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I131",
-                            "num": 1,
-                            "op": 0
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 3
                           },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "Got a Ginseng Tonic.",
+                            "text": "Ide Fujio will answer the Guest call.",
                             "uiclose": 2
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"memory\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_if",
                             "cmdblocks": [
@@ -1108911,41 +1109544,166 @@
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Ide Fujio",
-                                  "text": "The faces won that round.",
+                                  "text": "Faster than last time! Chapter nine is saved. Take this - I owe you more than ink.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
                                   "uiclose": 2
                                 }
                               ],
-                              []
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Ide Fujio",
+                                        "text": "The faces won that round.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
                             ],
                             "reqs": [
                               {
                                 "lvar": "G1231",
                                 "op": "==",
-                                "rvar": 2
+                                "rvar": 1
                               }
                             ]
                           }
-                        ]
+                        ],
+                        []
                       ],
-                      "reqs": [
-                        {
-                          "lvar": "G1231",
-                          "op": "==",
-                          "rvar": 1
-                        }
-                      ]
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Ide Fujio to come along.",
+                      "text1": "Play Faces of the Court again.",
+                      "text2": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Ide Fujio to come along.",
-                "text1": "Play Faces of the Court again.",
-                "text2": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.guestUnavailable(3)}",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"memory\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Ide Fujio",
+                                  "text": "Faster than last time! Chapter nine is saved. Take this - I owe you more than ink.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Ide Fujio",
+                                        "text": "The faces won that round.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Play Faces of the Court again.",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1108962,55 +1109720,44 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Ide Fujio",
-                "text": "My brush is wet and my reputation is terrible. Ready.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(3);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1231",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Ide Fujio",
+                      "text": "My brush is wet and my reputation is terrible. Ready.",
+                      "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"memory\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
+                      "backenable": false,
+                      "cmd": "cmd_choices",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Ide Fujio",
-                            "text": "Faster than last time! Chapter nine is saved. Take this - I owe you more than ink.",
-                            "uiclose": 2
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
                           },
                           {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I131",
-                            "num": 1,
-                            "op": 0
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"memory\");",
+                            "desc": "SCRIPT"
                           },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got a Ginseng Tonic.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
                           {
                             "cmd": "cmd_if",
                             "cmdblocks": [
@@ -1109019,40 +1109766,165 @@
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Ide Fujio",
-                                  "text": "The faces won that round.",
+                                  "text": "Faster than last time! Chapter nine is saved. Take this - I owe you more than ink.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
                                   "uiclose": 2
                                 }
                               ],
-                              []
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Ide Fujio",
+                                        "text": "The faces won that round.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
                             ],
                             "reqs": [
                               {
                                 "lvar": "G1231",
                                 "op": "==",
-                                "rvar": 2
+                                "rvar": 1
                               }
                             ]
                           }
-                        ]
+                        ],
+                        []
                       ],
-                      "reqs": [
-                        {
-                          "lvar": "G1231",
-                          "op": "==",
-                          "rvar": 1
-                        }
-                      ]
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Play Faces of the Court again.",
+                      "text1": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Play Faces of the Court again.",
-                "text1": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.guestUnavailable(3)}",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"memory\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Ide Fujio",
+                                  "text": "Faster than last time! Chapter nine is saved. Take this - I owe you more than ink.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Ide Fujio",
+                                        "text": "The faces won that round.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Play Faces of the Court again.",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1132727,41 +1133599,69 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "emo": "happy",
-                "name": "Yogo Mai",
-                "text": "More tea, Hiruma? Or more confessions?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(2);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 2
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "emo": "happy",
+                      "name": "Yogo Mai",
+                      "text": "More tea, Hiruma? Or more confessions?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Yogo Mai will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Yogo Mai to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Yogo Mai will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(2)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Yogo Mai to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1132778,12 +1133678,40 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "emo": "determined",
-                "name": "Yogo Mai",
-                "text": "Ready when you are. I'll ask nicely.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(2);"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "emo": "determined",
+                      "name": "Yogo Mai",
+                      "text": "Ready when you are. I'll ask nicely.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.guestUnavailable(2)}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1230214,40 +1231142,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Akodo Ijako",
-                "text": "The river's dead are loud tonight. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(8);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 8
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Ijako",
+                      "text": "The river's dead are loud tonight. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 8
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Ijako will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Akodo Ijako to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Akodo Ijako will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(8)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Akodo Ijako to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1230577,40 +1231533,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shiba Ashimita",
-                "text": "Every Lion here is pretending not to be afraid. Need me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(9);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 9
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Shiba Ashimita",
+                      "text": "Every Lion here is pretending not to be afraid. Need me?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 9
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Shiba Ashimita will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Shiba Ashimita to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Shiba Ashimita will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(9)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Shiba Ashimita to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1230966,40 +1231950,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Moto Benjiro",
-                "text": "I can make them stop being afraid for a breath. Call me.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(10);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 10
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Moto Benjiro",
+                      "text": "I can make them stop being afraid for a breath. Call me.",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 10
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Moto Benjiro will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Moto Benjiro to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Moto Benjiro will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(10)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Moto Benjiro to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1462694,82 +1463706,65 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kitsu Takeo",
-                "text": "The horses are saddled, Hiruma. Ride with me?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(1);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 1
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
-                      "text": "Kitsu Takeo will answer the Guest call.",
+                      "name": "Kitsu Takeo",
+                      "text": "The horses are saddled, Hiruma. Ride with me?",
                       "uiclose": 2
-                    }
-                  ],
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1615",
-                      "op": "=",
-                      "rvar": true
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1231",
-                      "op": "=",
-                      "rvar": 0
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"race\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
+                      "backenable": false,
+                      "cmd": "cmd_choices",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Kitsu Takeo",
-                            "text": "Ha! The Matsu won't even look at us now. Here - the stable's tonic, for the rider.",
-                            "uiclose": 2
-                          },
-                          {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I131",
-                            "num": 1,
-                            "op": 0
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 1
                           },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "Got a Ginseng Tonic.",
+                            "text": "Kitsu Takeo will answer the Guest call.",
                             "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1233",
-                            "op": "=",
-                            "rvar": true
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1615",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"race\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_if",
                             "cmdblocks": [
@@ -1462778,41 +1463773,184 @@
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Kitsu Takeo",
-                                  "text": "The horses are tired. Or we are. Again some other day.",
+                                  "text": "Ha! The Matsu won't even look at us now. Here - the stable's tonic, for the rider.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1233",
+                                  "op": "=",
+                                  "rvar": true
                                 }
                               ],
-                              []
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Kitsu Takeo",
+                                        "text": "The horses are tired. Or we are. Again some other day.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
                             ],
                             "reqs": [
                               {
                                 "lvar": "G1231",
                                 "op": "==",
-                                "rvar": 2
+                                "rvar": 1
                               }
                             ]
                           }
-                        ]
+                        ],
+                        []
                       ],
-                      "reqs": [
-                        {
-                          "lvar": "G1231",
-                          "op": "==",
-                          "rvar": 1
-                        }
-                      ]
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Ask Kitsu Takeo to come along.",
+                      "text1": "Race the yard again.",
+                      "text2": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Ask Kitsu Takeo to come along.",
-                "text1": "Race the yard again.",
-                "text2": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.guestUnavailable(1)}",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1615",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"race\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Kitsu Takeo",
+                                  "text": "Ha! The Matsu won't even look at us now. Here - the stable's tonic, for the rider.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1233",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Kitsu Takeo",
+                                        "text": "The horses are tired. Or we are. Again some other day.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Race the yard again.",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1462829,67 +1463967,50 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Kitsu Takeo",
-                "text": "I'm with you. Charge first, think later.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(1);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1615",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Kitsu Takeo",
+                      "text": "I'm with you. Charge first, think later.",
+                      "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1231",
-                      "op": "=",
-                      "rvar": 0
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"race\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
+                      "backenable": false,
+                      "cmd": "cmd_choices",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Kitsu Takeo",
-                            "text": "Ha! The Matsu won't even look at us now. Here - the stable's tonic, for the rider.",
-                            "uiclose": 2
-                          },
-                          {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I131",
-                            "num": 1,
-                            "op": 0
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got a Ginseng Tonic.",
-                            "uiclose": 2
+                            "cmd": "cmd_compute",
+                            "lvar": "G1615",
+                            "op": "=",
+                            "rvar": true
                           },
                           {
                             "cmd": "cmd_compute",
-                            "lvar": "G1233",
+                            "lvar": "G1231",
                             "op": "=",
-                            "rvar": true
-                          }
-                        ],
-                        [
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"race\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_if",
                             "cmdblocks": [
@@ -1462898,40 +1464019,183 @@
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Kitsu Takeo",
-                                  "text": "The horses are tired. Or we are. Again some other day.",
+                                  "text": "Ha! The Matsu won't even look at us now. Here - the stable's tonic, for the rider.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1233",
+                                  "op": "=",
+                                  "rvar": true
                                 }
                               ],
-                              []
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Kitsu Takeo",
+                                        "text": "The horses are tired. Or we are. Again some other day.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
                             ],
                             "reqs": [
                               {
                                 "lvar": "G1231",
                                 "op": "==",
-                                "rvar": 2
+                                "rvar": 1
                               }
                             ]
                           }
-                        ]
+                        ],
+                        []
                       ],
-                      "reqs": [
-                        {
-                          "lvar": "G1231",
-                          "op": "==",
-                          "rvar": 1
-                        }
-                      ]
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Race the yard again.",
+                      "text1": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Race the yard again.",
-                "text1": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.guestUnavailable(1)}",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1615",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1231",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1231\"] = ::Rokugan.miniGame( \"race\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Kitsu Takeo",
+                                  "text": "Ha! The Matsu won't even look at us now. Here - the stable's tonic, for the rider.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I131",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Ginseng Tonic.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1233",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Kitsu Takeo",
+                                        "text": "The horses are tired. Or we are. Again some other day.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1231",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G1231",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Race the yard again.",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1583248,40 +1584512,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Daidoji Sakura",
-                "text": "Need a spear that knows when to say no, Hiruma?",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(4);"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G232",
-                      "op": "=",
-                      "rvar": 4
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Daidoji Sakura",
+                      "text": "Need a spear that knows when to say no, Hiruma?",
+                      "uiclose": 2
                     },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G232",
+                            "op": "=",
+                            "rvar": 4
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Daidoji Sakura will answer the Guest call.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Ask Daidoji Sakura to come along.",
+                      "text1": "Not now."
+                    }
+                  ],
+                  [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Daidoji Sakura will answer the Guest call.",
+                      "text": "${::Rokugan.guestUnavailable(4)}",
                       "uiclose": 2
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Ask Daidoji Sakura to come along.",
-                "text1": "Not now."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1583298,11 +1584590,39 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Daidoji Sakura",
-                "text": "I'm here, Hiruma.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "desc": "SCRIPT",
+                "code": "W = ::Rokugan.canAskGuest(4);"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Daidoji Sakura",
+                      "text": "I'm here, Hiruma.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.guestUnavailable(4)}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",

@@ -4,7 +4,7 @@ from copy import deepcopy
 
 from scene_review import annotate
 
-from audit_scene_staging import audit, PATHS
+from audit_scene_staging import audit, cues, PATHS
 
 
 class Audit(unittest.TestCase):
@@ -47,6 +47,17 @@ class Audit(unittest.TestCase):
         for run in self.rows["review"]:
             self.assertEqual(run["start"].rpartition("/")[0], run["end"].rpartition("/")[0])
             self.assertFalse("Rensei and Natsuko walk out" in run["cues"] and "Goro, rolling" in run["cues"])
+
+    def test_unspoken_elapsed_time_and_room_changes(self):
+        for text in ("Another day of treatments.", "A moment later, the lantern returns.",
+                     "Two nights have passed.", "Three hours pass.", "A week later."):
+            self.assertTrue({"hour","change"} <= cues(text))
+        self.assertNotIn("change",cues("Another night, miss?"))
+        self.assertNotIn("object",cues("A copy of the account."))
+        self.assertIn("walk",cues("The servant slips past."))
+        self.assertTrue({"place","change","object"} <= cues("A temple scriptorium. Monks copy a fat old book."))
+        self.assertTrue(any(r["ref"]=="M290/#217#/0" and "Another day of treatments" in r["cues"]
+                            for r in self.rows["review"]))
 
     def test_clock_and_journal(self):
         self.assertTrue(any(r["hour"] == "19.0" and "Rensei and Natsuko walk out" in r["text"]

@@ -27,6 +27,10 @@ if(st.mapid=="M101"){
         if(!a || !a.visible || !a["nativeBody"]) continue;
         actors=actors .. "-" .. i;
         models=models .. " #" .. i .. "=" .. a.nativeKey .. " " .. a.pos.x .. "/" .. a.pos.z;
+        if(i==195 || i==200 || i==201){
+            local courier=st.rtWallMessenger==a && a.nativeFace && (!a.nativeWeapon || !a.nativeWeapon.visible);
+            printf("[COURIER] #%d %d\n",i,courier?1:0);
+        }
     }
 }
 local save=::arguments.indexOf("-rtgatestate");
