@@ -93,6 +93,17 @@ class WorldAudioTest(unittest.TestCase):
             if file != "RokuganCastleGames.sk":
                 self.assertIn('"SE325"', script, file)
 
+    def test_sparring(self):
+        skills = json.loads((PROJECT / "data/skill.json").read_bytes())
+        for code, name, gain in (("SE201", "staff_hit", 0.9), ("SE204", "blade", 1.1),
+                                ("SE205", "pierce", 1.0), ("SE209", "guard", 1.1), ("SE210", "dodge", 1.1)):
+            entry = self.sounds[code]
+            self.assertEqual(entry["wav"], f"/resource/snd/rt_{name}.wav")
+            self.assertEqual((entry["src3d"], entry["muteg"], entry["tags"]), ("NORMAL", 0, 8))
+            self.assertEqual((entry["gain"], entry["detune"]), (gain, 0.1 if code == "SE201" else 0.0))
+        for skill, code in (("S105", "SE201"), ("S100", "SE204"), ("S101", "SE205")):
+            self.assertEqual(skills[skill]["hitact"]["hitsnd"], code)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
