@@ -53,6 +53,14 @@ local segment=function(p,a,b){
     local t=Math.clamp(rel.dot(line)/line.dot(line),0.,1.);
     return rel.sub(line.scale(t)).length();
 };
+// Evaluate the requested frame directly. Advancing the animation again
+// would sample another pose on a slow or hidden render frame.
+local samplePose=function(actor){
+    local body=actor.nativeBody;
+    actor.animlayers.integrateBonePoses(body.bones,body.gmat,true);
+    actor.updateTravelerWidth();
+    actor.ringContact.solve(actor);
+};
 foreach(id in ["EP334","EP389"]){
     local field=::RTFieldSumai(root,{name="Probe",mdl=id,chance=35});
     field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
@@ -60,6 +68,24 @@ foreach(id in ["EP334","EP389"]){
     check(k.hiruma(a) && !k.hiruma(b) &&
         !k.hiruma({nativeKey="trav_natsuko",nativeTailoring="mawashi_plain"}) &&
         !k.hiruma({nativeKey="trav_shizue",nativeTailoring="mawashi_hiruma"}),"Hiruma kit only");
+    if(id=="EP389"){
+        ::Rokugan.sumaiAct(a,"sumai_crouch");
+        sleep(320);
+        local ahead=100.;
+        for(local i=-4;i<10;i++){
+            field.stageStep(20.); a.updateMotion(20.); b.updateMotion(20.); sleep(20);
+            field.pair.clockClip(a,"sumai_crouch",Math.max(0.,i*.1));
+            samplePose(a);
+            if(i<0)continue;
+            foreach(side in ["N","F"]){
+                local wrist=a.widthRigid["hand"..side].mat.getTranslation(Vector3D());
+                local knee=a.widthRigid["shin"..side].mat.getTranslation(Vector3D());
+                ahead=Math.min(ahead,wrist.x-knee.x);
+            }
+        }
+        printf("[CONTACT] crouch wrist lead %f\n",ahead);
+        check(!k.grip && ahead>1.4,"crouch hands stay ahead of both knees");
+    }
     field.pair.lock(field,0.);
     ::Rokugan.sumaiAct(a,"sumai_lock");
     ::Rokugan.sumaiAct(b,"sumai_rush",.94);
@@ -96,6 +122,8 @@ foreach(id in ["EP334","EP389"]){
     check(gap>.065 && drift<.006 && bend>.52,"rush clears face and holds shoulder");
     field.pair.turn(field,-1.,.23,1.36);
     check(k.sweep>.98 && k.grip<.2,"short defender releases under the outside arm");
+    field.pair.turn(field,-1.,.31,1.36);
+    check(a.pos.x-field.o0.x>field.pair.x+.02,"belt rounds the short thrower after release");
     field.pair.turn(field,-1.,.4,1.36);
     check(k.sweep==0. && k.grip==0.,"outside arm clears before landing");
     field.close();
@@ -111,12 +139,44 @@ g.busy=0.; g.newTell(); g.tell.k="left"; g.tell.feint=false; g.runN=0;
 press(g,"left",false);
 check(!g.tell && g.runN==1,"keyboard answer");
 g.busy=0.; g.newTell(); g.tell.k="down"; g.tell.feint=false;
+g.tell.a="sumai_shove";
 local hp=g.hpM; press(g,"left",true);
 check(g.hpM<hp && !g.tell,"pad miss");
+local armPoint=function(key){
+    local scale=g.me.nativeBody.scale;
+    return g.me.widthRigid[key].mat.getTranslation(Vector3D()).scale(scale.x,scale.y,scale.z);
+};
+local poseAt=function(me,foe,t){
+    g.pair.clockClip(g.me,me,t);
+    g.pair.clockClip(g.foe,foe,t);
+    samplePose(g.foe); samplePose(g.me);
+};
+sleep(220);
+local bend=1.;
+for(local j=0;j<13;j++){
+    poseAt("sumai_give","sumai_drive",.36+j*.035);
+    local fore=armPoint("foreF"), wrist=armPoint("handF");
+    bend=Math.min(bend,Vector3D(wrist).sub(fore).normalize().dot(armPoint("middleF1").sub(wrist).normalize()));
+}
+printf("[CONTACT] missed shove wrist cosine %f\n",bend);
+check(bend>.45 && g.me.ringContact.grip==1.,"fold at the elbow during the missed shove");
 g.busy=0.; g.newTell(); g.tell.k="down"; g.tell.feint=false;
 g.answer(true);
 for(local n=0;n<6;n++) tick(g,43.);
 check(g.me.ringContact.grip==0. && g.foe.ringContact.grip==0.,"sidestep releases the belt");
+sleep(220);
+local lane=1.;
+for(local j=0;j<13;j++){
+    poseAt("sumai_dodge","sumai_give",.28+j*.035);
+    local scale=g.foe.nativeBody.scale, head=g.foe.widthRigid.head.mat;
+    local cheek=Vector3D(0.,10.,5.5).transform0(head).add(head.getTranslation(Vector3D()));
+    cheek.scale(-scale.x,scale.y,-scale.z);
+    cheek.x+=g.me.ringContact.spacing;
+    local elbow=armPoint("foreF"), wrist=armPoint("handF");
+    lane=Math.min(lane,Math.min(segment(cheek,elbow,wrist),segment(cheek,wrist,armPoint("middleF3"))));
+}
+printf("[CONTACT] Matsu sidestep clearance %f\n",lane);
+check(lane>.085,"high arm clears the Matsu face on release");
 for(local n=0;n<12;n++) tick(g,43.);
 check(g.me.ringContact.grip==1. && g.foe.ringContact.grip==1.,"return step regains the belt");
 local p=g.pair;
