@@ -721,6 +721,42 @@ local storyLines = {
 	};
 };
 
+// Breath-eater / Void Drain queue their resource line while the HP number
+// still bounces. The long pre-turn and pre-command notices can span three
+// faces. Keep these specific labels clear without moving damage or misses.
+local resourceRows = {
+	["Ijako: It's eating our breath, not our blood!"]=1,
+	["STRIKE FROM THE VOID +1 VP"]=1,
+	["The gentle echo stands between you."]=2,
+	["KITSUKI'S EYES +1 VP"]=2
+};
+for( local i=2; i<=5; i++ ) resourceRows["STAND AGAINST THE WAVES +%d" % i] <- 2;
+// Accept both the legacy drain text and unsigned zero balances.
+local drainEnds = { [" MP  -1 VP"]=true, [" MP  -0 VP"]=true, [" MP  0 VP"]=true };
+::Rokugan.resourceLayout <- function( actor, text, view ){
+	if( typeof( text ) != SS_STRING ) return null;
+	local row = resourceRows[text];
+	if( !row ){
+		if( length( text ) < 10 || (text[0] != '-' && text[0] != '0') ) return null;
+		local n = text.indexOf( " MP" );
+		if( n < 1 || !drainEnds[text.substring( n )] ) return null;
+		if( text[0] == '0' ? n != 1 : n < 2 ) return null;
+		for( local i=1; i<n; i++ ) if( text[i] < '0' || text[i] > '9' ) return null;
+		row = 2;
+	}
+	if( !actor || !actor.scn || !view || !::rpgstage["battle"] ) return null;
+	// The label's widget is only 112 px wide. Measure its laid-out glyphs
+	// once, then follow the speaker horizontally even during camera motion.
+	local area = actor.scn.ref.bnd, label = view.findChild( "dmglbl" );
+	local w = label && label["textbox"] ? label.textbox.bnd.w : 0;
+	local pad = Math.min( area.w*.5, 22 + (w > 0 ? w*.5 : 8*length( text )) );
+	local y = area.h * (row == 1 ? .249 : .333);
+	return function( v ){
+		local r = actor.projectBounds();
+		v.pos( Math.clamp( r.x + (r.w >> 1), pad, area.w-pad ), y, 0 );
+	};
+};
+
 // The four commands against the true form resolve before the ordinary
 // use animation. The original speech, later contacts and turn rules stand.
 local oathRoot = "/resource/efx/rt/oath/";

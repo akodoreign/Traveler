@@ -1580,6 +1580,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( !nativeBody) return super.popupDamage( str, col, type);
 		local v = createPopDamageView( str, col, type), self = this;
 		local place = ::Rokugan["traceLayout"] ? ::Rokugan.traceLayout( self, str ) : null;
+		if( !place && ::Rokugan["resourceLayout"] ) place = ::Rokugan.resourceLayout( self, str, v );
 		if( !place ) place = str == "HEARS THE SONG" && ::Rokugan["songLayout"] ? ::Rokugan.songLayout( self ) :
 			::Rokugan["oathLayout"] ? ::Rokugan.oathLayout( self, str ) : null;
 		v.addUpdateFunc( function(){
