@@ -1295,6 +1295,58 @@ local banePoint = function( actor, target, row ){
 	return false;
 };
 
+// Draws and cleaves use the existing attack motion and target. Kakita's
+// two draws, the two opening stances and both Feather Blades share names.
+// Their hit callbacks retain identity through a shallow skill copy.
+local sabreRoot = "/resource/efx/rt/sabre/";
+local sabreArts = {
+	S403={ art="draw" },
+	S404={ art="stance" },
+	S413={ art="captain" },
+	S423={ art="heir" },
+	S424={ art="master" },
+	S431={ art="ancestor" },
+	S446={ art="seppun" },
+	S450={ art="matsu" },
+	S484={ art="ushimo" },
+	S485={ art="sentry" },
+	S493={ art="cleave" },
+	S498={ art="axes" },
+	S516={ art="doji" },
+	S523={ art="furnace" },
+	S532={ art="pinion" },
+	S549={ art="dai" },
+	S590={ art="current" },
+	S599={ art="serpent" },
+	S606={ art="frozen" },
+	S655={ art="coin" }
+};
+local sabreIndex = { source=null, byHit={} };
+::Rokugan.sabreRoute <- function( dmg, id ){
+	if( id != "FX023" || !dmg || dmg.skip || dmg.heal || dmg.miss || dmg.src == dmg.dst ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
+	local sk = dmg.skill;
+	if( !sk || !sk["enemyuse"] || sk["skilltype"] != "attack" || sk["rt_kata"] ||
+		sk["rt_spear_throw"] || sk["rt_pitch_resin"] || ((sk["elembits"] | 0) & 16) ||
+		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
+		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != id ) return null;
+	// Build the lookup once per loaded skill table, outside the draw loop.
+	if( sabreIndex.source != ::conf.skill ){
+		sabreIndex.byHit = {};
+		foreach( key, row in sabreArts ){
+			local ref = ::conf.skill[key];
+			if( ref && ref["hitact"] ) sabreIndex.byHit[ref.hitact] <- key;
+		}
+		sabreIndex.source = ::conf.skill;
+	}
+	local key = sabreIndex.byHit[sk.hitact];
+	if( !key ) return null;
+	local ref = ::conf.skill[key], row = sabreArts[key];
+	if( !ref || sk.name != ref.name || sk["useact"] != ref["useact"] || sk["atkact"] != ref["atkact"] ||
+		sk.hitact != ref["hitact"] || !elementPath( sabreRoot, row.art ) ) return null;
+	return row;
+};
+
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
@@ -1337,6 +1389,7 @@ local banePoint = function( actor, target, row ){
 		local form = kata || (landed ? this.techniqueRoute( dmg, id ) : null);
 		local wild = landed && !form && target.visible ? this.wildRoute( dmg, id ) : null;
 		local bane = landed && !form && !wild && target.visible ? this.baneRoute( dmg, id ) : null;
+		local sabre = landed && !form && !wild && !bane && target.visible ? this.sabreRoute( dmg, id ) : null;
 		local at = this.strikePoint( actor, target );
 		local bank = kata ? kataRoot : (form ? formRoot : root);
 		if( form ){
@@ -1357,6 +1410,9 @@ local banePoint = function( actor, target, row ){
 			kind = bane.art;
 			bank = baneRoot;
 			at = banePoint( actor, target, bane );
+		}else if( sabre ){
+			kind = sabre.art;
+			bank = sabreRoot;
 		}
 		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
 		local reverse = incoming.x > .0;
@@ -1365,7 +1421,7 @@ local banePoint = function( actor, target, row ){
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		local size = critical ? 1.13 : 1.0;
-		if( wild || bane ){
+		if( wild || bane || sabre ){
 			// Stay on the real point of contact. A ranged snare can drift a
 			// little away from a bystander, without moving the biting actor.
 			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
