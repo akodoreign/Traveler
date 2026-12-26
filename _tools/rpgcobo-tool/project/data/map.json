@@ -335704,6 +335704,11 @@
                 "lvar": "G255",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -335759,10 +335764,29 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_wait",
+                      "time": 320
+                    },
+                    {
                       "cmd": "cmd_compute",
-                      "lvar": "G255",
+                      "lvar": "G1932",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(194, 18.5, 19.5, 1.14);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(9, \"t_call\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(199, \"t_greet\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -335772,9 +335796,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_wait",
+                      "time": 1120
+                    },
+                    {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneWalk(197, 20.5, 19.5, 1.78);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1770
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
@@ -335783,11 +335820,30 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1930",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(198, \"t_call\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Sentry",
                             "text": "...Uncle?",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 490
                           }
                         ]
                       ],
@@ -335800,117 +335856,38 @@
                       ]
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "rtfx": "8507a015b7a6",
-                      "text": "Inside the gate, Kage holds the map case out to Natsuko. Then he draws it back.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(9, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hiruma Kage",
-                      "text": "Keep it.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(199, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hiruma Kage",
-                      "text": "No. I'll keep it. Someone of rank should carry it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hiruma Kage",
-                      "text": "You'll walk beside me when we use it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Yes, my lord.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A messenger meets them inside: the court has already arranged Hiruma Kage's next marriage. To the late bride's dearest friend. Asako Kuhime.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "...The one with grey mud on her hem.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "\"Beyond the Wall\" - complete.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko followed her grieving lord into the Shadowlands and found her father's road was real. She brought Kage home - and learned that her father had been right all along.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: Hiruma Ryoichi, in the garrison yard, has news. (Chapter 4, recommended level 34)",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(198, \"stand\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 215
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "(Kage keeps the Map of the Road Home.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P122",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P125",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G255",
+                      "lvar": "G1927",
                       "op": "=",
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "desc": "RT ladder hint",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Word on the road: new creatures have moved into Hida road and Kyuden Hida since you passed - tougher than before (Lv 28-34). Good hunting, if you need seasoning before what comes next.",
-                      "uiclose": 2
+                      "cmd": "cmd_compute",
+                      "lvar": "G1932",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 291,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -335924,6 +335901,11 @@
                     "lvar": "G254",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G1927",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -335942,6 +335924,11 @@
                 "lvar": "G254",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1927",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -336022,6 +336009,29 @@
                       "rvar": 34
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgstage.rtWallDispatch=true;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(200, 21.5, 17.5, 0.74);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 800
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(200, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 590
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Hiruma messenger",
@@ -336076,24 +336086,35 @@
                       "who": 1
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(200, 19.0, 14.0, 0.95);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1010
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(200, 6.5, 13.0, 2.45);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2500
+                    },
+                    {
                       "cmd": "cmd_compute",
-                      "lvar": "G270",
+                      "lvar": "G1929",
                       "op": "=",
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M504",
-                        "pos": [
-                          31.5,
-                          null,
-                          29.0,
-                          0.0
-                        ]
-                      },
-                      "remap": true,
-                      "wipe": 1
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 293,
+                      "desc": "Story step"
                     }
                   ],
                   []
@@ -336124,6 +336145,11 @@
               },
               {
                 "lvar": "G1341",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1929",
                 "op": "==",
                 "rvar": false
               }
@@ -341481,6 +341507,29 @@
                       "rvar": 34
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgstage.rtWallDispatch=true;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(200, 21.5, 17.5, 0.74);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 800
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(200, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 590
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Hiruma messenger",
@@ -341535,24 +341584,35 @@
                       "who": 1
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(200, 19.0, 14.0, 0.95);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1010
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(200, 6.5, 13.0, 2.45);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2500
+                    },
+                    {
                       "cmd": "cmd_compute",
-                      "lvar": "G270",
+                      "lvar": "G1929",
                       "op": "=",
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M504",
-                        "pos": [
-                          31.5,
-                          null,
-                          29.0,
-                          0.0
-                        ]
-                      },
-                      "remap": true,
-                      "wipe": 1
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 293,
+                      "desc": "Story step"
                     }
                   ],
                   []
@@ -341585,6 +341645,11 @@
                 "lvar": "G1341",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1929",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -342245,6 +342310,642 @@
             0.6
           ]
         }
+      },
+      "#194#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP386",
+        "name": "*custom-194",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallOffer(true);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1931",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 690
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "rtfx": "8507a015b7a6",
+                "text": "Inside the gate, Kage holds the map case out to Natsuko. Then he draws it back.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hiruma Kage",
+                "text": "Keep it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 610
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1931",
+                "op": "=",
+                "rvar": false
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallOffer(false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 830
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hiruma Kage",
+                "text": "No. I'll keep it. Someone of rank should carry it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Hiruma Kage",
+                "text": "You'll walk beside me when we use it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Yes, my lord.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1928",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 292,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1927",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1928",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          37,
+          3,
+          39,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#195#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP393",
+        "name": "*custom-195",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(195, \"rei\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 610
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "A messenger meets them inside: the court has already arranged Hiruma Kage's next marriage. To the late bride's dearest friend. Asako Kuhime.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "...The one with grey mud on her hem.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1341",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(195, 23.0, 18.0, 1.45);",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(195, 20.5, 16.5, 1.45);",
+                      "desc": "SCRIPT"
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1510
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "\"Beyond the Wall\" - complete.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Natsuko followed her grieving lord into the Shadowlands and found her father's road was real. She brought Kage home - and learned that her father had been right all along.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: Hiruma Ryoichi, in the garrison yard, has news. (Chapter 4, recommended level 34)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 215
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "(Kage keeps the Map of the Road Home.)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_memberop",
+                "op": 0,
+                "playerid": "P122",
+                "slot": null
+              },
+              {
+                "cmd": "cmd_memberop",
+                "op": 0,
+                "playerid": "P125",
+                "slot": null
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G255",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "desc": "RT ladder hint",
+                "key": "message_talk",
+                "name": "",
+                "text": "Word on the road: new creatures have moved into Hida road and Kyuden Hida since you passed - tougher than before (Lv 28-34). Good hunting, if you need seasoning before what comes next.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1928",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          35,
+          3,
+          33,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#196#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP302",
+        "name": "*custom-196",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          42,
+          3,
+          43,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#197#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP334",
+        "name": "*custom-197",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G248",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          41,
+          3,
+          39,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#198#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP346",
+        "name": "*custom-198",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          44,
+          3,
+          39,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#199#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP347",
+        "name": "*custom-199",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G254",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          33,
+          3,
+          40,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#200#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP393",
+        "name": "*custom-200",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1929",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          41,
+          3,
+          33,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#201#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP393",
+        "name": "*custom-201",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Leave for Kyuden Hida.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(201, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 620
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 181,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G270",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M504",
+                        "pos": [
+                          31.5,
+                          null,
+                          29.0,
+                          0.0
+                        ]
+                      },
+                      "remap": true,
+                      "wipe": 1
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G255",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G270",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1929",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          13,
+          3,
+          26,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {

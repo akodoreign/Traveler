@@ -397,6 +397,109 @@ local feverWard = function(st,dt){
     }
 };
 
+// The Kommei encounter has already returned Kage to the field. While
+// the gate is open, put him and the rescued veteran in the two free lanes.
+::RPGStage.rtWall <- null;
+::RPGStage.rtWallDispatch <- false;
+local wallJoint = function(a,id){
+    local b=a.nativeBody;
+    return b.findBone(id).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+::Rokugan.wallOffer <- function(out){
+    local st=::rpgstage, k=wardActor(st,194), player=st.player3d;
+    if(!k || !player) return;
+    local dx=player.pos.x-k.pos.x, dz=player.pos.z-k.pos.z;
+    if(dx*dx+dz*dz>.01){
+        k.dir=Math.atan2(dx,dz);
+        player.dir=Math.atan2(-dx,-dz);
+        k.matdirty=player.matdirty=true;
+    }
+    wardPose(k,out ? "t_carry_stand" : "t_lamp_stand");
+};
+local gateReturn = function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    // When Ryoichi is travelling in the party, his normal stand-in is an
+    // invisible event. Keep the actual speaker on that same interaction.
+    if(v["G1341"] && v["G255"] && !v["G270"] && !v["G1929"] && !st.rtWallDispatch){
+        local courier=wardActor(st,200);
+        if(courier){
+            courier.pos.x=23.;
+            courier.pos.z=18.;
+            courier.matdirty=true;
+        }
+    }
+    if(!v["G254"] || (v["G255"] && !st.rtWall)) return;
+    if(!st.rtWall){
+        local tube=kit.add("kaiu_map_tube",0.,0.,0.,1.,0.);
+        local yari=kit.add("kaiu_fallen_yari",0.,0.,0.,1.,0.);
+        local coat=v["G248"] ? kit.add("kaiu_scout_cloak",0.,0.,0.,1.,0.) : null;
+        kit.castShade(tube);
+        kit.castShade(yari);
+        if(coat) kit.castShade(coat);
+        st.rtWall={tube=tube,yari=yari,coat=coat,k=null,sentry=null,ready=false,
+                   offer=0.,drop=v["G1930"] ? 1. : 0.,footX=21.8,footZ=19.8};
+    }
+    local s=st.rtWall;
+    if(v["G255"]){
+        s.tube.setVisible(false);
+        s.yari.setVisible(false);
+        if(s.coat) s.coat.setVisible(false);
+        st.rtWall=null;
+        return;
+    }
+    local k=wardActor(st,194), veteran=wardActor(st,197), guard=wardActor(st,198);
+    if(!v["G1927"] && !v["G1932"]){
+        if(k){ k.pos.z=22.3; k.matdirty=true; }
+        if(veteran){ veteran.pos.z=24.25; veteran.matdirty=true; }
+    }
+    if(s.coat){
+        s.coat.setVisible(!!veteran);
+        if(veteran){
+            local h=wallJoint(veteran,"head");
+            s.coat.pos(h.x,h.y-.06,h.z);
+            s.coat.rot.setHPB(veteran.dir,0.,0.);
+            s.coat.matdirty=true;
+        }
+    }
+    s.yari.setVisible(!!guard);
+    if(guard){
+        if(guard!=s.sentry){
+            s.sentry=guard;
+            if(guard["nativeWeapon"]) guard.nativeWeapon.setVisible(false);
+            if(!v["G1930"]) wardPose(guard,"t_spear_stand");
+        }
+        if(!v["G1930"]){
+            local h=wallJoint(guard,"handN");
+            s.footX=h.x;
+            s.footZ=h.z;
+        }else{
+            s.drop=Math.min(1.,s.drop+dt/706.);
+        }
+        local angle=s.drop*s.drop*1.57079;
+        s.yari.pos(s.footX,1.551,s.footZ);
+        s.yari.rot.setHPB(-.36,0.,-angle);
+        s.yari.matdirty=true;
+    }
+    s.tube.setVisible(!!k && v["G1927"]);
+    if(!k) return;
+    if(k!=s.k){
+        s.k=k;
+        s.ready=false;
+        if(k["nativeWeapon"]) k.nativeWeapon.setVisible(false);
+    }
+    if(!v["G1927"]) return;
+    if(!s.ready){
+        wardPose(k,"t_lamp_stand");
+        s.ready=true;
+    }
+    local a=wallJoint(k,"handN"), b=wallJoint(k,"handF");
+    s.offer=Math.max(0.,Math.min(1.,s.offer+(v["G1931"] ? 1. : -1.)*dt/456.));
+    local t=s.offer*.5;
+    s.tube.pos(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t+.035,a.z+(b.z-a.z)*t);
+    s.tube.rot.setHPB(k.dir,0.,-.22-1.35*s.offer);
+    s.tube.matdirty=true;
+};
+
 ::RPGStage.rtHunt <- null;
 local huntYard = function(st,dt){
     local v=::rpgvar, kit=st.rtEnvironmentKit;
@@ -497,7 +600,10 @@ local huntNest = function(st,dt){
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
-    if(mapid == "M101") huntYard(this,dt);
+    if(mapid == "M101"){
+        gateReturn(this,dt);
+        huntYard(this,dt);
+    }
     if(mapid == "M498") huntNest(this,dt);
     if(mapid == "M349") greyRobe(this);
     if(mapid == "M354") dreamingCarp(this, dt);
