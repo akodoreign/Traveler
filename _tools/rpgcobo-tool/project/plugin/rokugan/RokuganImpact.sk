@@ -1183,6 +1183,82 @@ local wildArts = {
 	return null;
 };
 
+// Hostile magic carried by normal attacks. A bane describes the strike,
+// never the success of a later condition, soul drain or caster HP cost.
+local baneRoot = "/resource/efx/rt/bane/";
+local baneArts = {
+	S130={ art="forget", anchor="head", cast="ofuda_cast" },
+	S133={ art="breath", anchor="throat", cast="smoke_cast" },
+	S134={ art="veil", anchor="head" },
+	S135={ art="shriek", anchor="head", cast="sound_cast" },
+	S136={ art="wail", anchor="chest", cast="water_cast" },
+	S151={ art="poppy", anchor="head", cast="pollen_cast" },
+	S180={ art="lure", anchor="chest", cast="ember_cast" },
+	S414={ art="bloodink", anchor="chest", cast="scarlet_cast" },
+	S417={ art="paper", anchor="strike" },
+	S418={ art="splash", anchor="head", cast="ink_cast" },
+	S422={ art="shelf", anchor="chest", cast="ofuda_cast" },
+	S435={ art="bolt", anchor="chest", cast="scarlet_cast" },
+	S436={ art="eater", anchor="throat", cast="crimson_cast" },
+	S438={ art="dread", anchor="throat" },
+	S462={ art="sacrifice", anchor="chest", cast="crimson_cast" },
+	S468={ art="fever", anchor="strike" },
+	S473={ art="eclipse", anchor="chest", cast="void_cast" },
+	S496={ art="living", anchor="chest", cast="ink_cast" },
+	S508={ art="leech", anchor="chest", cast="scarlet_cast" },
+	S509={ art="vapour", anchor="head", cast="poison_cast" },
+	S510={ art="choke", anchor="throat", cast="smoke_cast" },
+	S511={ art="box", anchor="chest", cast="ember_cast" },
+	S513={ art="mask", anchor="head", cast="face_cast" }
+};
+::Rokugan.baneRoute <- function( dmg, id ){
+	if( id != "FX023" || !dmg || dmg.skip || dmg.heal || dmg.miss || dmg.src == dmg.dst ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
+	local sk = dmg.skill;
+	if( !sk || !sk["enemyuse"] || sk["skilltype"] != "attack" || sk["rt_kata"] ||
+		sk["rt_spear_throw"] || sk["rt_pitch_resin"] || ((sk["elembits"] | 0) & 16) ||
+		!sk["atkact"] || !sk["hitact"] ||
+		sk["atkact"]["id"] != "atk_normal" || sk["hitact"]["id"] != "hit_normal" ||
+		sk.hitact["hitefx"] != id ) return null;
+	foreach( key, row in baneArts ){
+		local ref = ::conf.skill[key];
+		if( !ref || (sk != ref && (sk.name != ref.name || sk["useact"] != ref["useact"] ||
+			sk["atkact"] != ref["atkact"] || sk.hitact != ref["hitact"])) ) continue;
+		if( !elementPath( baneRoot, row.art ) || (row["cast"] && !elementPath( baneRoot, row.cast )) ) return null;
+		return row;
+	}
+	return null;
+};
+
+local banePoint = function( actor, target, row ){
+	if( row.anchor == "strike" ) return ::Rokugan.strikePoint( actor, target );
+	local at = ::Rokugan.bodyPoint( target );
+	if( row.anchor == "chest" ) return at;
+	local head = target.nativeBody.findBone( "head" ) ? ::Rokugan.bodyPoint( target, "head" ) :
+		Vector3D( at ).add( 0, .36, 0 );
+	return row.anchor == "head" ? head : at.add( head.sub( at ).scale( .6 ) );
+};
+
+// Use only the existing release interval. A copied move approaches in melee,
+// a reflected hit is self-targeted, and a shield or dodge owns its own cue.
+::Rokugan.baneFlight <- function( actor, dmg, delay ){
+	if( !dmg || !(dmg.src instanceof ::RPGEnemy) || !(dmg.dst instanceof ::RPGPlayer) ||
+		!actor || !actor["nativeBody"] || !actor.visible || !delay || delay != 100 ) return false;
+	try{
+		local row = this.baneRoute( dmg, "FX023" );
+		if( !row || !row["cast"] ) return false;
+		local stage = ::rpgstage, battle = stage["battle"];
+		if( !battle || actor != battle.getChara3D( dmg.src ) ) return false;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		return this.shortSpellFlight( stage, actor, banePoint( actor, target, row ), inverse,
+			baneRoot .. row.cast .. ".ptd", delay, @() null );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
@@ -1224,6 +1300,7 @@ local wildArts = {
 			dmg.skill.hitact["hitefx"] != id) ) kata = null;
 		local form = kata || (landed ? this.techniqueRoute( dmg, id ) : null);
 		local wild = landed && !form && target.visible ? this.wildRoute( dmg, id ) : null;
+		local bane = landed && !form && !wild && target.visible ? this.baneRoute( dmg, id ) : null;
 		local at = this.strikePoint( actor, target );
 		local bank = kata ? kataRoot : (form ? formRoot : root);
 		if( form ){
@@ -1240,6 +1317,10 @@ local wildArts = {
 				this.bodyPoint( target, "head" ) : this.bodyPoint( target ).add( 0,.32,0 );
 			if( anchor == "earth" || anchor == "hoof" )
 				at = Vector3D( target.pos ).add( 0, anchor == "earth" ? .41 : .69, 0 );
+		}else if( bane ){
+			kind = bane.art;
+			bank = baneRoot;
+			at = banePoint( actor, target, bane );
 		}
 		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
 		local reverse = incoming.x > .0;
@@ -1248,12 +1329,13 @@ local wildArts = {
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		local size = critical ? 1.13 : 1.0;
-		if( wild ){
+		if( wild || bane ){
 			// Stay on the real point of contact. A ranged snare can drift a
 			// little away from a bystander, without moving the biting actor.
-			local shift = kind == "mandibles" || kind == "grubs";
+			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
 			local room = statusSpacing( stage, target, at, this.bodyPoint( target ), inverse, false, shift );
-			size = Math.max( .73, room ) * (critical ? 1.07 : 1.0);
+			// Leave an adjacent face clear when the camera compresses the rank.
+			size = (bane ? Math.clamp( 1.2*room-.2, .655, 1.0 ) : Math.max( .73, room )) * (critical ? 1.07 : 1.0);
 		}
 		foreground( at, inverse );
 		if( !mark( stage, kind, at, inverse, reverse, size, bank ) ) return id;
