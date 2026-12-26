@@ -104,6 +104,14 @@ class WorldAudioTest(unittest.TestCase):
         for skill, code in (("S105", "SE201"), ("S100", "SE204"), ("S101", "SE205")):
             self.assertEqual(skills[skill]["hitact"]["hitsnd"], code)
 
+    def test_ring_and_battle(self):
+        for i, name, gain in ((111, "fall", 0.8), (200, "mat", 1.2), (202, "palm", 1.0),
+                              (203, "kick", 1.0), (215, "crack", 1.0), (228, "throw", 1.0)):
+            entry = self.sounds[f"SE{i}"]
+            self.assertEqual(entry["wav"], f"/resource/snd/rt_{name}.wav")
+            self.assertEqual((entry["src3d"], entry["gain"], entry["muteg"]), ("NORMAL", gain, 0))
+            self.assertEqual(entry["detune"], 0.1 if i == 202 else 0.0)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
