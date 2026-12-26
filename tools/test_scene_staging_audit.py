@@ -1,5 +1,8 @@
 """Run with python -E tools/test_scene_staging_audit.py."""
 import unittest
+from copy import deepcopy
+
+from scene_review import annotate
 
 from audit_scene_staging import audit, PATHS
 
@@ -52,6 +55,27 @@ class Audit(unittest.TestCase):
         self.assertFalse([r for r in self.rows["journal"] if not r["writers"]])
         step, = [r for r in self.rows["journal"] if r["id"] == 272 and r["phase"] == "step"]
         self.assertEqual(step["writers"], ["M183/#2#/1"])
+
+    def test_individual_findings_and_recheck(self):
+        summary = self.totals["review"]
+        self.assertEqual(sum(summary["by_finding"].values()), len(self.rows["review"]))
+        self.assertEqual(sum(summary["prior_notes"].values()), len(self.rows["decisions"]))
+        for road, counts in summary["by_route"].items():
+            self.assertEqual(sum(counts.values()), sum(r["road"] == road for r in self.rows["review"]))
+        row = deepcopy(next(r for r in self.rows["review"] if r["finding"] == "staged"))
+        lines = [deepcopy(r) for r in self.rows["lines"] if r["ref"] == row["ref"]]
+        commands = [r for r in self.rows["commands"] if r["ref"] == row["ref"]]
+        note = [row[k] for k in ("ref", "start", "page_digest", "finding", "evidence")]
+        annotate([row], lines, commands, notes=[note])
+        self.assertEqual(row["finding"], "staged")
+        lines[0]["text"] += " A changed line."
+        history, _ = annotate([row], lines, commands, notes=[note])
+        self.assertEqual((row["finding"], row["evidence"]), ("recheck", ""))
+        self.assertEqual(history[0]["match"], "changed")
+        history, _ = annotate([], [], [], notes=[note])
+        self.assertEqual(history[0]["match"], "absent")
+        with self.assertRaises(ValueError):
+            annotate([], [], [], notes=[note, note])
 
 
 if __name__ == "__main__":

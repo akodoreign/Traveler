@@ -1,5 +1,7 @@
 # Where the story moves while the player stands still
 
+For current branch findings, open [the review ledger guide](scene-findings.md). The totals below describe the earlier inventory snapshot.
+
 The priority is to keep the story. If the scene calls for an evening rendezvous, a gift passed between two people or a search in another building, let the player reach the place and see it happen. Preserve the original lines, choices, named actors, gates, consequences and next destination. Offer a way to wait locally or come back later. Test a saved game on both sides of each new step.
 
 ## Reproduce the inventory

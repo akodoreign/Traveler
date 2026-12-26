@@ -11,6 +11,8 @@ from pathlib import Path
 import re
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from scene_review import annotate
+
 PROJECT = Path(__file__).resolve().parents[1] / "_tools" / "rpgcobo-tool" / "project"
 PATHS = dict(zip(("P10%d" % i for i in range(8)),
                  "Crab Crane Dragon Lion Phoenix Scorpion Unicorn Ronin".split()))
@@ -313,9 +315,11 @@ def audit(project=PROJECT, source=AUTHORING):
         raise ValueError("Missing direct event speech")
     if len(lines) != census["cmd_showmsg"] or len(progress) + len(lines) != sum(census.values()):
         raise ValueError("Incomplete command index")
+    decisions, checked = annotate(reviews, lines, progress)
     return dict(maps=regions, pages=pages, lines=lines, commands=progress, events=actors, review=reviews, journal=journal,
+                decisions=decisions,
                 direct=direct, literals=extras, townfolk=folk, choices=choices, authoring=authored), dict(
-                maps=len(maps), macros=len(macros), paths=dict(coverage), commands=dict(walked),
+                maps=len(maps), macros=len(macros), paths=dict(coverage), commands=dict(walked), review=checked,
                 town_maps=len(town_maps), residents=residents, source_files=len({r["file"] for r in authored}),
                 clock_hooks=sum(r["hour"] is not None for r in lines),
                 distinct_direct=len({r["text"] for r in direct}), direct_types=dict(Counter(r["movement"] for r in direct)),
@@ -352,6 +356,7 @@ def main():
         args.zip.parent.mkdir(exist_ok=True, parents=True)
         with ZipFile(args.zip, "w", compression=ZIP_DEFLATED) as bundle:
             bundle.write(AUTHORING / "scene-staging.md", "README.md")
+            bundle.write(AUTHORING / "scene-findings.md", "scene-findings.md")
             bundle.write(args.out / "summary.json", "summary.json")
             for name in tables:
                 bundle.write(args.out / (name + ".csv"), name + ".csv")

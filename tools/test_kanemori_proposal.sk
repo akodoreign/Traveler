@@ -1,0 +1,27 @@
+// Test-only. Try the real theft branches in order, then release the roller.
+local st=::rpgstage, r=::Rokugan, v=::rpgvar, stats=::rpgstat;
+if(!("flowersRoll" in r)){
+    r.flowersRoll <- r.roll;
+    if(!v["G1080"]){
+        foreach(item in ["I423","I436","I421"]) stats.addItemID(item,1,1);
+        r.roll <- function(pct){
+            if(pct!=60) return this.flowersRoll(pct);
+            if(::rpgvar["G060"]==11) return false;
+            this.roll=this.flowersRoll;
+            return true;
+        };
+    }
+}
+local s=st.rtMatch, g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[MATCH] %d %d %d %d %d %d %d %d %d %d %S %.1f %.1f %.2f\n",r.clock.day(),int(r.clock.hour()),
+       int(v["G060"]||0),stats.countItems("I423"),stats.countItems("I436"),stats.countItems("I421"),
+       stats.countItems("I435"),stats.countItems("I101"),int(v["G1227"]||0),int(v["G1244"]||0),
+       g ? g[0] : "none",g ? g[1] : 0.,g ? g[2] : 0.,s ? s.served : -1.);
+local mark = "";
+foreach(id in [12,15,190,191,192,193,194,195,196,197,198,199,200]){
+    local ev=st.getEvent(id), a=ev ? ev["rp3d"] : null;
+    if(a && a.visible) mark = mark .. " " .. id;
+}
+printf("[CAST]%S\n",mark);
+if(s) printf("[KASA] %.2f %.2f %.2f\n",s.hat.pos.x,s.hat.pos.y,s.hat.pos.z);
+flushStdOut();

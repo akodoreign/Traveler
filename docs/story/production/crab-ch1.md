@@ -360,7 +360,7 @@ HIDA SACHIKO: Kyuden Hida! The Champion's castle! What did you *do*?
 NATSUKO: I went on leave.
 HIDA SACHIKO: (to the sky) Fortunes help us. Never let her rest again.
 NATSUKO: (reading the letter; quietly) He wants a Hiruma nobody at court would notice.
-NATSUKO: (folding it away, smiling a little) Well. That's me.
+NATSUKO: (folding it away, smiling a little) Oh... Huh. That would be me.
 [CHAPTER COMPLETE]
 
 ### Chapter complete card

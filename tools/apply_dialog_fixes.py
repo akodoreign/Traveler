@@ -618,13 +618,11 @@ FIXES = [
         ("Shosuro Mitsue", "Which one is lying, sensei?", "neutral", A("think")),
         ("Shosuro Norie", "Both. That is what makes it a town."),
     ]),
-    # Rui's briefing was one line holding four facts: split it with the newcomer's questions
-    ("sub", "M353", " Ten days ago: the Miya caravan robbed in the middle of town. A Crane banner, a broken sword, two stone Fortunes, an iron box. All of it back on the riverbank next morning. All but the box.", ""),
-    ("after", "M353", "Eleven days ago: the magistrate and three seniors, and the river-men at the port.", [
+    # Have Mitsue ask about the illness before Rui explains the caravan theft.
+    ("after", "M353", "Eleven days ago, the magistrate fell ill. So did all three of my seniors and the boatmen down at the port.", [
         ("Shosuro Mitsue", "Sick with what?", "neutral"),
-        ("Yoritomo Rui", "Nobody knows. And the next morning, the Miya caravan was robbed in the middle of town."),
-        ("Yoritomo Rui", "A Crane banner, a broken sword, two stone Fortunes. All of it dumped on the riverbank by "
-                         "dawn. All but one little iron box."),
+        ("Yoritomo Rui", "Nobody knows. Then the very next morning, someone robbed a Miya caravan right here in town.", "neutral"),
+        ("Yoritomo Rui", "By dawn, the thieves had dumped everything on the riverbank. A Crane banner, a broken sword, two stone Fortunes. The only thing missing was a little iron box.", "neutral"),
         ("Shosuro Mitsue", "Nobody robs a caravan to keep a box. Unless the box was the caravan.", "determined",
          A("think", True)),
     ]),

@@ -394,7 +394,7 @@ class RTTownEvent extends ::RPGStageEventRunner
 		//	(what they say: the day's words by day, the evening's after dark, never the same twice running)
 		local h = ::Rokugan.townHour(), l = h > 18.5 || h < 5.5 ? a.d.late : a.d.say;
 		if( a.d["night"] && a.clip == "t_doze") l = a.d.night;
-		a.d["said"] = ((a.d["said"] ?? -1) + 1) % length( l);
+		a.d["said"] <- ((a.d["said"] ?? -1) + 1) % length( l);
 		local talk0 = page.cmdblock[0];
 		talk0.text = l[a.d.said];
 		page.cmdblock = [talk0];

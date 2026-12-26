@@ -66,6 +66,59 @@ local carry = function(actor, show, slot, model = "h_tray_fish"){
     }else a.anime2({id=key});
 };
 
+// A replacement hire is already paid for. Give the outgoing follower the
+// existing farewell line, then let their own collision-aware walk take them
+// off the trail. No new flags or map transfers, and never wait for arrival.
+local farewellLane = function(a, player){
+    local p = a.pos, dx = p.x-player.pos.x, dz = p.z-player.pos.z;
+    local back = dx*dx+dz*dz < .09 ? player.dir+Math.PI : Math.atan2(dx,dz);
+    foreach(turn in [0.,.78,-.78,1.57,-1.57]){
+        local x = Math.sin(back+turn), z = Math.cos(back+turn), clear = true;
+        for(local i=1; i<=8; i++){
+            local y = ::Rokugan.floorAt(a,p.x+x*.25*i,p.z+z*.25*i,p.y+.6,-1.2);
+            if(y == null || Math.abs(y-p.y) > .2){ clear = false; break; }
+        }
+        if(clear) return Vector3D(p.x+x*2.,p.y,p.z+z*2.);
+    }
+    return null;
+};
+
+::Rokugan.hireFarewell <- function(leave){
+    local st = ::rpgstage, n = ::rpgvar["G293"];
+    if(!st || !st.player3d || !n) return;
+    try{
+        foreach(ev in st.events){
+            local d = ev ? ev["data"] : null;
+            if(!d || d["moveaction"] != "rt_follow" || !d["reqs0"]) continue;
+            local req = d.reqs0.find(@(v) v.lvar == "G293" && v.op == "==" && v.rvar == n);
+            local a = req ? ev["rp3d"] : null;
+            if(!a || !a.visible || !a.mainaction || !a["scn"]) continue;
+            local f = a.mainaction, p = st.player3d;
+            if(!leave){
+                f.resetAction();
+                f.moving = false;
+                a.dir = Math.atan2(p.pos.x-a.pos.x,p.pos.z-a.pos.z);
+                a.matdirty = true;
+                f.setAni("rei");
+                return;
+            }
+            local q = farewellLane(a,p);
+            if(!q){ f.setAni("stand"); return; }
+            local ox = a.pos.x, oz = a.pos.z;
+            a.dir = Math.atan2(q.x-ox,q.z-oz);
+            a.matdirty = true;
+            f.setAni("walk");
+            f.mvfunc = a.walkTo({target=q,spd=2.4})(16.);
+            if(f.mvfunc) sleep(850);
+            f.resetAction();
+            f.setAni("stand");
+            local dx = a.pos.x-ox, dz = a.pos.z-oz;
+            printf("[RT] hireling %d farewell %.2f m\n",n,Math.sqrt(dx*dx+dz*dz));
+            return;
+        }
+    }catch(ex){ printf("[RT] hire farewell skipped %S\n","" .. ex); }
+};
+
 // The hinge is 0.512 up, 0.30 behind the box centre in source model units.
 // Only the moving lid rotates. A saved game at the pillow opens on the same pose.
 local dreamingCarp = function(st, dt){
@@ -169,12 +222,79 @@ local willowGarden = function(st){
     }
 };
 
+::RPGStage.rtMatch <- null;
+::RPGStage.rtCup <- null;
+::Rokugan.flowersDrink <- function(id){
+    local st = ::rpgstage;
+    if(st.rtCup){
+        st.rtCup.part.setVisible(false);
+        this.sceneAction(st.rtCup.who,"stand");
+        st.rtCup = null;
+    }
+    if(!id) return;
+    local ev = st.getEvent(id), a = ev ? ev["rp3d"] : null;
+    if(!a || !a["nativeBody"]) return;
+    local cup = a.addNativePart("/resource/town/h_cup",null,0);
+    foreach(m in cup.getMaterials()) m.mtype = 0;
+    st.rtCup = {who=id,part=cup};
+    this.sceneAction(id,"t_drink");
+};
+
+local matchmaker = function(st, dt){
+    local kit = st.rtEnvironmentKit, v = ::rpgvar, jetty = v["G1981"];
+    if(!st.rtMatch){
+        st.rtMatch = {
+            hat = kit.add("flowers_oyuki_kasa",0.,0.,0.,1.,0.),
+            net = kit.add("tortoise_prop_net",68.36,2.11,7.1,.84,-1.10),
+            kettle = kit.add("scorp2_m_scorpion_willow_tea_service",68.85,2.61,12.24,1.1,.05),
+            served = v["G1082"] || v["G1984"] ? 1.0 : 0.0,
+            mending = 0.
+        };
+        kit.castShade(st.rtMatch.hat);
+        kit.castShade(st.rtMatch.net);
+        kit.castShade(kit.add("hoshi_tea_table",68.86,2.11,12.25,1.,0.));
+    }
+    local s = st.rtMatch;
+    s.net.setVisible(jetty);
+    s.kettle.setVisible(!v["G1080"]);
+    local ev = st.getEvent(jetty ? 192 : 15), a = ev ? ev["rp3d"] : null;
+    s.hat.setVisible(a && a.visible && !!a["nativeBody"]);
+    if(!a || !a.visible || !a["nativeBody"]) return;
+    if(v["G1982"] && !v["G1082"] && (v["G1983"] || st.mainevent == st.getEvent(191))){
+        local man = st.getEvent(191), k = man ? man["rp3d"] : null;
+        if(k && k.visible){
+            a.dir = Math.atan2(k.pos.x-a.pos.x,k.pos.z-a.pos.z);
+            k.dir = Math.atan2(a.pos.x-k.pos.x,a.pos.z-k.pos.z);
+            a.matdirty = k.matdirty = true;
+        }
+    } else if(jetty && !v["G1983"] && !st.mainevent){
+        s.mending -= dt;
+        if(s.mending <= 0.){
+            a.dir = Math.PI * .5;
+            a.matdirty = true;
+            ::Rokugan.sceneAction(192, "t_sew");
+            s.mending = 1700.;
+        }
+    }
+    local b = a.nativeBody;
+    local joint = function(name){ return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat); };
+    local h = joint("head"), hand = joint("handF");
+    if(v["G1984"]) s.served = Math.min(1.,s.served+dt*.00095);
+    local t = s.served, wave = Math.sin(t*Math.PI);
+    // Her left hand catches the brim. Keep the crown clear of her sleeve.
+    s.hat.pos(h.x+(hand.x-h.x-.29)*t-.36*wave, h.y+.17+(hand.y-h.y-.36)*t+.34*wave,
+              h.z+(hand.z-h.z)*t-.12*t);
+    s.hat.rot.setHPB(0.,-1.3*t,0.);
+    s.hat.matdirty = true;
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
     if(mapid == "M349") greyRobe(this);
     if(mapid == "M354") dreamingCarp(this, dt);
     if(mapid == "M496") office(this, dt);
+    if(mapid == "M424") matchmaker(this, dt);
     if(mapid == "M497" || mapid == "M588"){
         if(mapid == "M497") willowTea(this,dt);
         else willowGarden(this);
