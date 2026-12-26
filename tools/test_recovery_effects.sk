@@ -1,0 +1,134 @@
+// Disposable test battle. -testplay -battle M001 3 -debuglv 20 -rtfast
+// -rtbot evalf,../../tools/test_recovery_effects.sk -rt "lead P104;party P100,P101,P103"
+import DamageResultType;
+local b = ::rpgstage.battle, pc = b.members[0], ally = b.members[1];
+local actor = b.getChara3D( pc ), dst = b.getChara3D( ally );
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+local get = @( key ) key.indexOf( "I" ) == 0 ? ::conf.item[key] : ::conf.skill[key];
+check( actor["nativeBody"] && dst["nativeBody"], "two native models" );
+local art = {};
+foreach( group in [::conf.item, ::conf.skill] ) foreach( key, skill in group ){
+	if( !skill || (skill["skilltype"] != "heal" && skill["skilltype"] != "buff") ) continue;
+	local route = ::Rokugan.recoveryRoute( skill );
+	if( !route ) continue;
+	art[key] <- route.impact;
+	check( route.charge && !!route.prepare == (skill.useact["useefx"] == "FX063") &&
+		::Rokugan.recoveryRoute( clone skill ).impact == route.impact, key .. " canonical and shallow copy" );
+}
+check( length( art ) == 144, "all registered remedies" );
+foreach( key in ["S300", "S305", "S303", "I104", "I128"] )
+	check( !::Rokugan.recoveryRoute( get( key ) ), key .. " other bank or shared item particle" );
+local skill = ::conf.skill.S035, id = skill.hitact.hitefx;
+local probe = Damage( SkillCommand( pc, skill, [ally] ), ally );
+probe.result = DMG_HEAL;
+local stock = @() ::Rokugan.impactEffect( dst, probe, id ) == id;
+foreach( key in ["useact", "hitact", "atkact"] ){
+	probe.skill = clone skill;
+	probe.skill[key] = clone skill[key];
+	check( stock(), key .. " replacement" );
+}
+probe.skill = clone skill;
+probe.skill.name = "Another brew";
+check( stock(), "renamed" );
+probe.skill = skill;
+probe.ovctx.hitefx <- id;
+check( stock(), "damage override" );
+probe.ovctx = {};
+probe.skip = true;
+check( stock(), "skip" );
+probe.skip = false;
+foreach( result in [DMG_SKIP, DMG_SHIELD, DMG_MISS] ){
+	probe.result = result;
+	check( stock(), "no healing cue on unsuccessful result" );
+}
+probe.result = DMG_HEAL;
+check( ::Rokugan.impactEffect( dst, probe, "FX017" ) == "FX017", "mismatched resource" );
+local animation = skill.useact.useani;
+check( ::Rokugan.elementCharge( actor, clone animation, "FX063" ) == "FX063" &&
+	::Rokugan.elementCharge( actor, animation, "FX064" ) == "FX064", "custom charge" );
+local fetch = ::getResource;
+foreach( file in ["recovery/well.ptd","recovery/well.webp","spell/tide.ptd","spell/tide.webp",
+	"recovery/gather.ptd","recovery/gather.webp"] ){
+	local blocked = "/resource/efx/rt/" .. file;
+	::getResource = @( path ) path == blocked ? null : fetch( path );
+	local charge = file.indexOf( "recovery/gather" ) == 0;
+	local fallback = charge ? ::Rokugan.elementCharge( actor, animation, "FX063" ) == "FX063" : stock();
+	::getResource = fetch;
+	check( fallback && ::Rokugan.recoveryRoute( skill ).impact == "well", file .. " fallback and restore" );
+}
+
+local seen = { key="", hits=0, charges=0 };
+::Rokugan._test_recovery_cast <- ::Rokugan.elementCharge;
+::Rokugan.elementCharge <- function( subject, action, old ){
+	local value = this._test_recovery_cast( subject, action, old );
+	if( old == "FX063" ){
+		seen.charges++;
+		check( typeof( value ) == SS_TABLE && !value["efx"] &&
+			value.waittime == ::conf._resource.efx[old].waittime, seen.key .. " charge wait" );
+	}
+	return value;
+};
+::Rokugan._test_recovery <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( target, dmg, old ){
+	local hp = dmg.dst.HP, mp = dmg.dst.MP, tp = dmg.dst.TP, result = dmg.result;
+	local amount = dmg.val, source = dmg.src, recipient = dmg.dst;
+	local value = this._test_recovery( target, dmg, old );
+	seen.hits++;
+	check( typeof( value ) == SS_TABLE && !value["efx"] &&
+		value.waittime == ::conf._resource.efx[old].waittime, seen.key .. " contact wait" );
+	check( dmg.src == source && dmg.dst == recipient && recipient.HP == hp && recipient.MP == mp &&
+		recipient.TP == tp && dmg.result == result && dmg.val == amount &&
+		dmg.skill.hitact.hitefx == old, seen.key .. " target, points, damage and data unchanged" );
+	return value;
+};
+
+local apply = function( key, target, condition=null ){
+	local sk = get( key ), lift = (sk["remconds"]|0) & 1;
+	local targets = sk.cmdtgt == 11 ? b.members.filter( @( m ) m && !m.isDead() ) : [target];
+	foreach( ch in targets ){
+		if( condition && ch.hasCondition( condition ) ) ch.removeCondition( condition );
+		ch.HP = int( ch.MAXHP*.3 );
+		if( lift ){
+			ch.HP = 0;
+			ch.putCondition( "K000" );
+			b.getChara3D( ch ).anime2( #{ id="die" } );
+		}else if( sk["dmgtype"] == 4 ) ch.MP = 1;
+		else if( sk["dmgtype"] == 6 ) ch.TP = 1;
+		else if( condition && sk.skilltype == "heal" ) ch.putCondition( condition );
+	}
+	if( lift ) sleep( 1020 );
+	local cmd = SkillCommand( pc, sk, targets );
+	seen.key = key;
+	seen.charges = 0;
+	seen.hits = 0;
+	cmd.waitFor( pc );
+	local hp = target.HP, mp = target.MP, tp = target.TP;
+	cmd.execBody();
+	foreach( ch in targets ) cmd.waitFor( pc, ch );
+	check( seen.hits == length( targets ) && seen.charges == (sk.useact["useefx"] == "FX063" ? 1 : 0),
+		key .. " one callback per target and original charge count" );
+	if( condition ){
+		foreach( ch in targets ) check( !!ch.hasCondition( condition ) == (sk.skilltype == "buff"),
+			key .. " condition applied or removed" );
+	}else if( sk["dmgtype"] == 4 ) check( target.MP > mp, key .. " MP restored" );
+	else if( sk["dmgtype"] == 6 ) check( target.TP > tp, key .. " TP restored" );
+	else check( target.HP > hp && !target.isDead(), key .. " recovered" );
+};
+apply( "S035", ally );
+apply( "S038", ally );
+apply( "S040", ally, "K001" );
+apply( "I018", ally, "K001" );
+apply( "I020", ally, "K004" );
+apply( "I125", pc );
+apply( "I448", ally );
+apply( "S045", ally, "K022" );
+apply( "S123", ally, "K020" );
+apply( "S043", ally );
+apply( "I016", ally );
+::Rokugan.impactEffect = ::Rokugan._test_recovery;
+::Rokugan.elementCharge = ::Rokugan._test_recovery_cast;
+sleep( 912 );
+printf( "[VFX] DONE\n" );
