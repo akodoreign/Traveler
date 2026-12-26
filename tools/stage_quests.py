@@ -18,6 +18,7 @@ import last_hunt
 import wall_return
 import bent_sword
 import poisoned_tea
+import silk_pier
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -30,6 +31,7 @@ STEPS += last_hunt.OBJECTIVES
 STEPS += wall_return.OBJECTIVES
 STEPS += bent_sword.OBJECTIVES
 STEPS += poisoned_tea.OBJECTIVES
+STEPS += silk_pier.OBJECTIVES
 
 
 def put(path, body):
@@ -67,6 +69,7 @@ def apply(maps, gvars):
     wall_return.apply(maps, gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
+    silk_pier.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -79,6 +82,8 @@ def retain_coast(mid, fresh, previous):
         "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
         "M630": {82: "M182", 83: "G1773", 84: "G1776"},
     }
+    if mid == "M304" and previous is not None:
+        silk_pier.retain(fresh, previous["event"])
     if mid not in anchors or previous is None:
         return
     prior = previous["event"]
