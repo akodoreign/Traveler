@@ -16,6 +16,7 @@ WARNING = "Smoke on the wind. Something big's moving to the east."
 FOLLOWERS = {
     1: ("Ashigaru Archer", "Still got a few arrows left. You see anything up ahead?"),
     2: ("Kuni Shugenja", "The stones are counting."),
+    4: ("Village Herbalist", "Drink your tea. No, all of it."),
     8: (SCOUT, WARNING),
     12: ("Ronin Yojimbo", "Something's in there."),
 }
@@ -41,6 +42,7 @@ class Voices(unittest.TestCase):
         index = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
         recordings = set()
         for n, mid, event, role, count in [(1, "M101", "#40#", "ashigaru_archer", 5),
+                                            (4, "M103", "#27#", "village_herbalist", 4),
                                             (12, "M202", "#24#", "yojimbo", 6)]:
             name, spoken = FOLLOWERS[n]
             self.assertEqual(cast[name], role)
@@ -48,7 +50,7 @@ class Voices(unittest.TestCase):
             dialogue = {(speaker, t) for speaker, t in lines(maps[mid]["event"][event]) if speaker}
             replies = {text for speaker, text in dialogue if speaker == name}
             self.assertEqual(len(replies), count)
-            traveler = "Hiruma Natsuko" if n == 1 else "Kakita Rensei"
+            traveler = "Hiruma Natsuko" if n in (1, 4) else "Kakita Rensei"
             self.assertEqual({speaker for speaker, _ in dialogue}, {name, traveler})
             # A response from the Traveler still gets the Traveler's own recording.
             for speaker, text in dialogue | {(name, spoken)}:

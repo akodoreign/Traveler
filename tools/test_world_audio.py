@@ -224,6 +224,20 @@ class WorldAudioTest(unittest.TestCase):
         for key in ids:
             self.assertEqual(self.sounds[key]["src3d"], "NORMAL")
 
+    def test_result_cue_repeat_points(self):
+        # A one-time fanfare or short piece leads into a repeating section.
+        for song, alias, name, intro, frames in (
+            ("MU112", "MU021", "victory", 328745, 1142899),
+            ("MU113", "MU022", "inn", 604800, 957600),
+            ("MU114", "MU017", "fall", 784000, 1136800),
+        ):
+            for code in (song, alias):
+                entry = self.music[code]
+                self.assertEqual(entry["wav"], f"/resource/bgm/rt_{name}.ogg")
+                self.assertEqual((entry["startpoint"], entry["looppoint"], entry["endpoint"]), (0, intro, -1))
+                self.assertEqual(entry["info"]["length"], frames)
+        self.assertEqual(self.sounds["SE111"]["wav"], "/resource/snd/rt_fall.wav")
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)

@@ -1,0 +1,140 @@
+// Sayo's kitchen. Draw below the six timing controls and use the stage
+// camera for all contacts. Grade and combo ornaments follow their labels.
+local rows = { cut = 0, spring = 1, fire = 2, boil = 3, stir = 4, pound = 5, fold = 6, paw = 7,
+	flip = 8, slap = 9, pour = 10, spill = 11, serve = 12, dash = 13, streak = 14, steam = 15, bubble = 16 };
+class RTKitchenVFX
+{
+	ready = false; pool = null; vapour = null; bubbles = null;
+	constructor( g){
+		pool = []; vapour = []; bubbles = [];
+		try{
+			local s = ::Rokugan.miniArt( "kitchen_motion");
+			ready = s.tex0 && s.tex0.width == 1440 && s.tex0.height == 2040;
+		}catch( ex){}
+		if( !ready) return;
+		// Match the stage's steam and soup pools. Their clocks remain in the
+		// game. No new random draws, actors or per-strike UI views.
+		foreach( q in g.O.bub) bubbles.append( card( g));
+		foreach( q in g.steams) vapour.append( card( g));
+		for( local i = 0; i < 8; i++) pool.append( card( g));
+	}
+	function card( g){
+		local v = g.art( "kitchen_motion", 0, 0, 1, 1);
+		v.setVisible( false);
+		return { v = v, row = 0, frame = -1, x = 0.0, y = 0.0, z = 0.0, width = 0.0, aspect = 1.0,
+			ms = 0.0, age = 0.0, alpha = 1.0, dir = 1 };
+	}
+	function reset(){
+		foreach( a in pool){ a.ms = 0.0; a.v.setVisible( false); }
+		foreach( a in vapour){ a.ms = 0.0; a.v.setVisible( false); }
+		foreach( a in bubbles){ a.ms = 0.0; a.v.setVisible( false); }
+	}
+	function mark( name, x, y, z, width, ms, aspect = 1.0, alpha = 1.0, delay = 0, dir = 1){
+		foreach( a in pool) if( !a.ms){
+			a.row = rows[name]; a.frame = -1; a.age = 0.0-delay; a.ms = ms;
+			a.x = x; a.y = y; a.z = z; a.width = width; a.aspect = aspect;
+			a.alpha = alpha; a.dir = dir; a.v.setVisible( false);
+			return a;
+		}
+	}
+	// Use the clear side of the counter. The original moving label coordinates
+	// can cross the heat bars or go off the screen at the distant mortar.
+	function score( g, point, size){
+		if( !ready) return point;
+		if( size == 32 && g.state == "mess") return [g.W*0.50, 298.0];
+		if( size == 28 && g.state == "between") return [g.W*0.77, 263.0];
+		if( size == 36) return [g.W*0.20, 262.0];
+		if( size == 40) return [g.W-164.0, 264.0];
+		if( (size == 32 || size == 26) && g.state == "play")
+			return g.kind == "pound" ? [g.W*0.5, 316.0] : [g.W*0.20, 376.0];
+		return point;
+	}
+	function judge( g, q, x){
+		if( !ready) return;
+		local a = q == 1 ? 0.66 : 0.94;
+		if( q && !(g.combo%10)) foreach( d in [-1,1])
+			mark( "streak", g.W*0.20 + 145*d, 247.0, null, 100, 788, 1.0, 0.97, 0, d);
+		if( g.kind == "chop"){
+			if( q) mark( "cut", x, 0.495, -0.02, 0.34, 242, 1.0, a, 15);
+			else mark( "spring", x, 0.58, 0.0, 0.40, 444);
+		}else if( g.kind == "fire"){
+			if( q) mark( "fire", 0.0, 0.535, -0.15, 0.75, 625, 0.59, a);
+			else mark( "boil", 0.0, 0.76, 0.0, 0.81, 690, 0.72);
+		}else if( g.kind == "stir"){
+			if( q) mark( "stir", 0.0, 0.69, 0.0, 0.59, 337, 0.63, a);
+			else mark( "boil", 0.0, 0.72, 0.0, 0.66, 405, 0.60);
+		}else if( g.kind == "pound"){
+			if( g.pawSlip){
+				if( q) mark( "fold", x, 0.54, 0.25, 0.79, 302, 0.65, a);
+				else mark( "paw", x+0.52, 1.07, 0.25, 0.52, 602, 0.8);
+			}else if( q) mark( "pound", x, 0.48, 0.25, 1.02, 262, 0.62, a, 58);
+			else mark( "spring", x, 0.63, 0.25, 0.75, 472, 0.72);
+		}else if( g.kind == "grill"){
+			if( q) mark( "flip", x, 0.71, 0.0, 0.21, 334, 1.91, a);
+			else mark( "spring", x, 0.70, 0.0, 0.30, 380);
+		}else if( g.kind == "pour"){
+			if( q) mark( "pour", x, 0.65, -0.05, 0.32, 516, 0.88, a);
+			else mark( "spill", x, 0.66, -0.05, 0.46, 550, 1.0, 0.98, 36);
+		}
+	}
+	function chase( x, y, z, width, begin){
+		if( begin) mark( "dash", x, y, z, width, 870, 0.58, 0.8);
+		foreach( a in pool) if( a.ms && a.row == rows.dash){ a.x = x; a.y = y; a.z = z; }
+	}
+	function serve(){
+		foreach( d in [-1,1]) mark( "serve", d*0.36, 0.64, 0.0, 0.57, 1620, 1.18, 0.95, 290, d);
+	}
+	function draw( g, a, b, frame){
+		local x = a.x, y = a.y, w = a.width;
+		if( a.z != null){
+			local p = g.project( x, y, a.z, b);
+			if( p[2] <= 0.1){ a.v.setVisible( false); return; }
+			x = p[0]; y = p[1]; w = Math.min( 425.0, w*b.k/p[2]);
+		}else y -= a.age * 0.055;
+		local h = w*a.aspect;
+		if( x < -w*0.5 || x > g.W+w*0.5 || y < -h*0.5 || y > g.H+h*0.5){
+			a.v.setVisible( false); return;
+		}
+		if( frame != a.frame){
+			a.frame = frame;
+			a.v.sp.setSubBounds( [120*(frame+(a.dir<0 ? 1 : 0)), 120*a.row, 120*a.dir, 120]);
+		}
+		a.v.setRect( x-w*0.5, y-h*0.5, w, h);
+		a.v.setColor( 0xffffff00 | int( 255*a.alpha)); a.v.setVisible( true);
+	}
+	function bubble( g, b, i, x, y, z, t, on){
+		local a = bubbles[i];
+		if( !on){ a.v.setVisible( false); a.ms = 0.0; return; }
+		a.ms = 1; a.row = rows.bubble; a.x = x; a.y = y; a.z = z;
+		a.width = 0.113; a.aspect = 0.88; a.dir = i%2 ? -1 : 1;
+		// The pot jumps ahead of its surface on a boil-over.
+		a.alpha = Math.max( 0.0, 1.0-g.soot/480.0);
+		draw( g, a, b, Math.min( 11, int( 12*t)));
+	}
+	function step( g, dt){
+		if( !ready) return;
+		local b = null;
+		foreach( i, a in vapour){
+			local q = g.steams[i];
+			if( q.t <= 0.0 || g.pon || g.state == "ready"){
+				if( a.ms){ a.ms = 0.0; a.v.setVisible( false); }
+				continue;
+			}
+			if( !b) b = g.basis();
+			local t = 1.0 - q.t/1400.0;
+			a.ms = q.t; a.row = rows.steam; a.dir = i%2 ? -1 : 1;
+			a.x = q.x + 0.03*Math.sin( t*6.0 + q.x*40.0); a.y = q.y+0.42*t; a.z = q.z;
+			a.width = 0.17 + t*0.16; a.aspect = 1.62;
+			draw( g, a, b, int( 12*t));
+		}
+		foreach( a in pool){
+			if( !a.ms) continue;
+			a.age += dt;
+			if( a.age < 0.0) continue;
+			if( a.age >= a.ms){ a.v.setVisible( false); a.ms = 0.0; continue; }
+			if( a.z != null && !b) b = g.basis();
+			draw( g, a, b, int( 12*a.age/a.ms));
+		}
+	}
+}
+::RTKitchenVFX <- RTKitchenVFX;
