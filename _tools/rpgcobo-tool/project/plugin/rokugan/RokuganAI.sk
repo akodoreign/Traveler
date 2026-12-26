@@ -452,7 +452,9 @@ local log( s){ printf( "[RT] %S\n", s); }
 	}
 	//	a kappa still on its feet: bow to it (rt_bow, Dragon Ch2), then hit it while it's open
 	local kappa = foes.find( @( e) e.data["rt_kappa"] && !::Rokugan.state( e).broken);
-	local bow = kappa && skills.find( @( sk) sk["rt_bow"]);
+	// With two kappa, alternating bows lets each recover before anyone hits it.
+	local openKappa = foes.find( @( e) e.data["rt_kappa"] && ::Rokugan.state( e).broken);
+	local bow = kappa && !openKappa && skills.find( @( sk) sk["rt_bow"]);
 	if( bow){
 		log( "auto: %S bows to %S" % (pc.name, kappa.name));
 		return SkillCommand( pc, bow, [kappa]);
@@ -472,7 +474,7 @@ local log( s){ printf( "[RT] %S\n", s); }
 	if( !("formationSkillAllowed" in this) || this.formationSkillAllowed( pc, basic )) cands.append( basic );
 	//	(balance 2026-12-19: a kata needing another weapon only turned into a no-op strike - Gendo, katana kata with
 	//	no katana in hand, stood still every turn - so skip it unless borrowed, as ::Rokugan.useKata allows)
-	foreach( sk in skills) if( sk["skilltype"] == "attack" && (sk.cmdtgt == 1 || sk.cmdtgt == 7)
+	foreach( sk in skills) if( sk["skilltype"] == "attack" && !sk["rt_bow"] && (sk.cmdtgt == 1 || sk.cmdtgt == 7)
 		&& (!sk["rt_kreq"] || sk["rt_borrowed"] || ::Rokugan.kataWeaponOk( pc, sk))) cands.append( sk);
 	//	a warded foe (Tsukakoro) with no jade in hand: one traveler a round throws Jade Dust to open the ward
 	local warded = foes.find( @( e) e in ::Rokugan.immune), dust = ::conf.item["I104"];
