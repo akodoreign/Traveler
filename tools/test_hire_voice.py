@@ -17,6 +17,7 @@ FOLLOWERS = {
     1: ("Ashigaru Archer", "Still got a few arrows left. You see anything up ahead?"),
     2: ("Kuni Shugenja", "The stones are counting."),
     4: ("Village Herbalist", "Drink your tea. No, all of it."),
+    5: ("Hoshi Fisherman", "Smells like rain. Smells like goblin."),
     8: (SCOUT, WARNING),
     12: ("Ronin Yojimbo", "Something's in there."),
 }
@@ -40,9 +41,10 @@ class Voices(unittest.TestCase):
         maps = json.loads((PROJECT / "data/map.json").read_bytes())
         cast = json.loads((ROOT / "tools/_speaker_voices.json").read_bytes())
         index = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
-        recordings = set()
+        recordings = {}
         for n, mid, event, role, count in [(1, "M101", "#40#", "ashigaru_archer", 5),
                                             (4, "M103", "#27#", "village_herbalist", 4),
+                                            (5, "M103", "#28#", "hoshi_fisherman", 5),
                                             (12, "M202", "#24#", "yojimbo", 6)]:
             name, spoken = FOLLOWERS[n]
             self.assertEqual(cast[name], role)
@@ -50,13 +52,15 @@ class Voices(unittest.TestCase):
             dialogue = {(speaker, t) for speaker, t in lines(maps[mid]["event"][event]) if speaker}
             replies = {text for speaker, text in dialogue if speaker == name}
             self.assertEqual(len(replies), count)
-            traveler = "Hiruma Natsuko" if n in (1, 4) else "Kakita Rensei"
+            traveler = "Hiruma Natsuko" if n in (1, 4, 5) else "Kakita Rensei"
             self.assertEqual({speaker for speaker, _ in dialogue}, {name, traveler})
             # A response from the Traveler still gets the Traveler's own recording.
             for speaker, text in dialogue | {(name, spoken)}:
                 entry = tuple(index[key(speaker, text)])
-                self.assertNotIn(entry, recordings)
-                recordings.add(entry)
+                # Natsuko can make the same challenge to multiple hires.
+                # A packed take must belong to exactly one speaker and line.
+                pair = (speaker, text)
+                self.assertEqual(recordings.setdefault(entry, pair), pair)
             rule = {"lvar": "G293", "op": "==", "rvar": n}
             actors = [ev for ev in maps["M101"]["event"].values()
                       if ev.get("moveaction") == "rt_follow" and rule in (ev.get("reqs0") or [])]

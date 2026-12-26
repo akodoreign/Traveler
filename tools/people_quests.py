@@ -69,6 +69,7 @@ def quest_pages(g, r, road, k, q, old=None):
         pg([g.say(who, q["remind"])] + (old_talk(g, old) if q.get("keep") else []), [req(taken), req(hunted, False)]),
         pg([g.say(who, q["thanks"]), g.setf(done), {"cmd": "cmd_itemop", "itemid": "N000", "op": 0, "num": ZENI[k], "LV": 1},
             g.narrate("Got %d zeni." % ZENI[k])] + g.got("I001", "Healing Herb", 2) +
+           (g.got(*q["bonus"]) if q.get("bonus") else []) +
            [g.script("::Rokugan.peopleExp( %d);" % CAPS[k]), g.narrate("${::Rokugan.lastExpText(0)}")] + end,
            [req(hunted), req(done, False)])] + (
         [] if q.get("keep") or q.get("gone") else [pg([g.say(who, q["after"])], [req(done)])])
