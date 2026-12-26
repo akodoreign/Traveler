@@ -23734,9 +23734,9 @@ def hire_npc(ev, x, z, h):
     name, lead = h["name"], h.get("leader", "Natsuko")
     pay = [if_([{"lvar": "MONEY", "op": ">=", "rvar": h["price"]}],
                [{"cmd": "cmd_moneyop", "op": 1, "amount": h["price"]}] + hire_join(h),
-               [say(name, "Coin first, %s-sama." % FULL_NAMES[lead].split()[0] if lead in FULL_NAMES
+               [say(name, h.get("pay_line") or ("Coin first, %s-sama." % FULL_NAMES[lead].split()[0] if lead in FULL_NAMES
                      else "Coin first. Even heroes pay up front." if lead.startswith("the ")
-                     else "Coin first, %s. Ronin pay up front." % lead)])]
+                     else "Coin first, %s. Ronin pay up front." % lead))])]
     opts = [("Hire (%d zeni, %d uses)." % (h["price"], h["charges"]), pay)]
     if h.get("free_item"):                                       # Gonta: the Hidden Ones' Thanks pays once
         opts.insert(0, ("Call in the debt. (Free)", [
@@ -23748,7 +23748,7 @@ def hire_npc(ev, x, z, h):
         town = h["home"].replace("the ", "").split(" inn")[0]
         opts.append(("Charm to recruit (%d%%)." % h["charm"], [if_(
             [{"lvar": h["town"], "op": "<=", "rvar": 0}],
-            [say(name, "Everybody's heard about the Crane with the speeches. No."),
+            [say(name, h.get("refuse_charm", "Everybody's heard about the Crane with the speeches. No.")),
              narrate("(%s has had enough. Make amends at the inn.)" % town)],
             [say("Rensei", h["charm_line"]),
              script("W = ::Rokugan.roll( %d);" % h["charm"]),
@@ -23756,7 +23756,7 @@ def hire_npc(ev, x, z, h):
                  [say(name, h["taunt"]), setf(h["town"], 1, "-="),
                   narrate("(%s thinks a little less of the stiff young Crane.)" % town)])])]))
     elif h["sumai"]:
-        won = [narrate("Natsuko takes the belt, drops her hips, and throws."), say(name, "...Fair's fair. I'll come.")] + hire_join(h)
+        won = [narrate("Natsuko takes the belt, drops her hips, and throws."), say(name, h.get("sumai_won", "...Fair's fair. I'll come."))] + hire_join(h)
         lost = [narrate("Natsuko goes for the belt and ends up in the dust."), say(name, h["taunt"])] + honor(-1)
         ask = say("Natsuko", "Wrestle me. If I win, you come for nothing.")
         opts.append(("Sumai match to recruit.", [ask] + sumai_match(name, SC[h["key"]], h["sumai"], won, lost)))

@@ -61,6 +61,8 @@ V={
 "hiruma_scout":"Young adult female Crab field scout. Lively, quick and articulate, a frank warmth in greeting and a clipped, quiet delivery on watch.",
 "tamori_rain_caller":"Female Dragon shugenja from the mountain shrine. Relaxed alto, measured, each phrase carefully placed, restrained dry humor.",
 "agasha_fire_shugenja":"Resolute female Dragon shugenja with a firm, lightly roughened voice. Hard attacks, deliberate pauses, a clipped warning.",
+"ashigaru_archer":"Young Wall bowman. Quiet understatement and dry humor.",
+"yojimbo":"Wry and world-weary. He keeps trying to salvage his pride.",
 "kuni_shugenja":"A young female Crab earth shugenja. A clear, level middle register, brisk and firm, with dry amusement when challenged.",
 "m_mystic":"A shugenja priest of about forty. Measured, intense, low chanting quality, light Japanese accent.",
 "f_young_a":"A young woman of about twenty. Bright, friendly, light voice.",
@@ -91,6 +93,8 @@ def pick(n):
     if n == "Hiruma Scout": return "hiruma_scout"
     if n == "Tamori Rain-caller": return "tamori_rain_caller"
     if n == "Agasha Fire-Shugenja": return "agasha_fire_shugenja"
+    if n == "Ashigaru Archer": return "ashigaru_archer"
+    if n == "Ronin Yojimbo": return "yojimbo"
     if n == "Kuni Shugenja": return "kuni_shugenja"
     if n in own: return own[n]
     if n in girl: return "girl"

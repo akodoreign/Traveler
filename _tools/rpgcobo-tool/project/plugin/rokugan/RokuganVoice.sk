@@ -161,5 +161,17 @@ printf( "[RT] voices: %d lines\n", idx ? length( idx.lines) : 0);
 		return this.showMessage( { key = "message_talk", name = "Hiruma Scout",
 			text = data["msg"], emo = "worried", uiclose = 2 });
 	}
+	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
+		data["moveaction"] == "rt_follow" && data["mdlid"] == "EP387" && ::rpgvar["G293"] == 1 &&
+		data["msg"] == "Still got a few arrows left. You see anything up ahead?"){
+		return this.showMessage( { key = "message_talk", name = "Ashigaru Archer",
+			text = data["msg"], emo = "neutral", uiclose = 2 });
+	}
+	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
+		data["moveaction"] == "rt_follow" && data["mdlid"] == "EP473" && ::rpgvar["G293"] == 12 &&
+		data["msg"] == "(watching the trees) ...Something's in there."){
+		return this.showMessage( { key = "message_talk", name = "Ronin Yojimbo",
+			text = "Something's in there.", emo = "worried", uiclose = 2 });
+	}
 	return this._rt_hire_ui( cmd);
 };
