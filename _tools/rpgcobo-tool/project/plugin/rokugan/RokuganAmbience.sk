@@ -47,7 +47,9 @@ local startBed = function( id){
 	local wanted = this.ambientCue( st, !daylightOnly && this.clock.isNight());
 	if( ::soundmanager.sevol <= 0.0) wanted = null;
 	// Cover the space between lines and let the last consonant clear.
-	speech.hold = this["voiceNow"] ? 700 : Math.max( 0, speech.hold - dt);
+	// The last playable can remain assigned after a field remark ends.
+	local voice = this["voiceNow"];
+	speech.hold = (voice && voice.isPlaying()) ? 700 : Math.max( 0, speech.hold - dt);
 	local current = beds.find( @( b) b.id == wanted);
 	if( !current && wanted && !paused && beds.len() < 2) startBed( wanted);
 	foreach( bed in beds){

@@ -9,12 +9,17 @@ import tempfile
 
 
 def verify(log, late=False):
-    print(*[s for s in log.splitlines() if s.startswith(('[SEA]','[RT] ambience','[RT] voice ','[RT] BGM ')) or 'Exception in' in s],sep='\n')
+    print(*[s for s in log.splitlines() if s.startswith(('[SEA]','[BED]','[RT] ambience','[RT] voice ','[RT] BGM ')) or 'Exception in' in s],sep='\n')
     assert not late and 'BOT finished' in log and 'Exception in thread' not in log
     rows={s[1]:s[2:] for s in (ln.split() for ln in log.splitlines() if ln.startswith('[SEA] ')) if s[1]!='start'}
     for label in ('day','speech','recovery'):
         assert rows[label][:2]==['M304','MU139'] and rows[label][3:]==['1','0','0',str(int(label=='speech'))],label
     assert float(rows['speech'][2]) < float(rows['day'][2]) and rows['day'][2]==rows['recovery'][2]
+    # A finished one-shot voice can still be assigned to voiceNow.
+    # Verify the loop itself fades back up without an explicit voiceStop.
+    bed = {p[1]: float(p[2]) for p in (line.split() for line in log.splitlines() if line.startswith('[BED] '))}
+    assert 0 < bed['speech'] < bed['day'] * .2, bed
+    assert abs(bed['day'] - bed['recovery']) < .001, bed
     assert rows['night'][:2]==['M304','MU140'] and rows['night'][3:]==['0','1','0','0']
     assert rows['leave'][3:]==['0','1','1','0']
     for label in ('inside','still'):
@@ -47,6 +52,7 @@ def main():
     };
     ::portCheck <- function(label){
         local active = @(id) ((id in ::portSources) && ::portSources[id] && ::portSources[id].isPlaying()) ? 1 : 0;
+        if(active("SE311")) printf("[BED] %s %.5f\n",label,::portSources["SE311"].gain);
         printf("[SEA] %s %s %s %.4f %d %d %d %d\n",label,::rpgstage.mapid,::getBGMID(),::soundmanager.bgmvol,
             active("SE311"),active("SE312"),active("SE310"),
             (::Rokugan.voiceNow && ::Rokugan.voiceNow.isPlaying()) ? 1 : 0);
