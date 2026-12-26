@@ -126,10 +126,15 @@ def engine(case):
         # pass. Walk out of the inn so the active party enters the docks.
         flags += ",G607"
         party = "P107,P132" if case == "party" else "P107,P100,P101,P104"
-        mid, x, z = "M967", 19, 12
-        steps = ["wait 1600", "goto 19 6 6200", "untilmap M415 15500", "wait 2200", CHECK]
+        # Load the inn after adding the members. A direct debug spawn at
+        # M967 (19,12) can start below the floor with four party members.
+        mid, x, z = "M903", 17, 11
+        steps = ["wait 1900", "warp M967 19 12", "untilmap M967 15500", "wait 2200",
+                 "goto 19 6 6200", "untilmap M415 15500", "wait 2200", CHECK]
         if case == "full":
-            steps += ["goto 50 22 5200", "talkto 52 23", "wait 19200", CHECK]
+            # Approach from the north. The barrel at (48,24) captures Z
+            # if we speak from the west side of the monk.
+            steps += ["goto 52 20 6200", "talkto 52 23", "wait 19200", CHECK]
     elif case == "lost":
         flags += ",G607,G759"
     else:

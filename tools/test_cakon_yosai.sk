@@ -1,5 +1,7 @@
 // Native testplay status. Save into a unique temporary path only when the test requests it.
 local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+// The party test loaded the inn with warp. Resume walking after the real exit.
+if(st.mapid=="M415" && r.botleg=="M967") r.botleg=null;
 local e=st.getEvent(st.mapid=="M415" ? 87 : 77), actor=e ? e["rp3d"] : null;
 local n=0;
 foreach(m in ::rpgstat.members) if(m && m.dataid=="P132") n++;
