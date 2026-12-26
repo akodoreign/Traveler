@@ -132,7 +132,12 @@ class WorldAudioTest(unittest.TestCase):
                                                  ("MU115", "boss_oni", 306783, 3374609),
                                                  ("MU116", "duel", 252000, 2772000),
                                                  ("MU117", "intrigue", 230087, 3681391),
-                                                 ("MU118", "miniboss", 115043, 1955739)):
+                                                 ("MU118", "miniboss", 115043, 1955739),
+                                                 ("MU119", "final1", 588000, 4116000),
+                                                 ("MU120", "final2", 246960, 3704400),
+                                                 ("MU121", "final3", 529200, 6350400),
+                                                 ("MU122", "orochi", 336000, 3696000),
+                                                 ("MU123", "okura", 407077, 4884923)):
             data = self.music[key]
             self.assertEqual(data["wav"], f"/resource/bgm/rt_{name}.ogg")
             self.assertEqual((data["startpoint"], data["looppoint"], data["endpoint"]), (0, first_repeat, -1))
@@ -237,6 +242,24 @@ class WorldAudioTest(unittest.TestCase):
                 self.assertEqual((entry["startpoint"], entry["looppoint"], entry["endpoint"]), (0, intro, -1))
                 self.assertEqual(entry["info"]["length"], frames)
         self.assertEqual(self.sounds["SE111"]["wav"], "/resource/snd/rt_fall.wav")
+
+    def test_finale_and_postgame_music(self):
+        groups = self.maps["M001"]["encount"]
+        for group, song in ((167, "MU119"), (168, "MU120"), (169, "MU121"), (175, "MU119"),
+                            (172, "MU123"), (173, "MU122")):
+            self.assertEqual(groups[group]["bgmid"], song)
+
+    def test_title_and_ending_music(self):
+        for song, name, intro, frames, scenes in (
+            ("MU124", "travelers", 378000, 3780000, ("M000", "M444", "M455")),
+            ("MU125", "ending", 0, 5880000, ("M456",)),
+        ):
+            entry = self.music[song]
+            self.assertEqual(entry["wav"], f"/resource/bgm/rt_{name}.ogg")
+            self.assertEqual((entry["startpoint"], entry["looppoint"], entry["endpoint"]), (0, intro, -1))
+            self.assertEqual(entry["info"]["length"], frames)
+            for scene in scenes:
+                self.assertEqual(self.maps[scene]["bgmid"], song)
 
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
