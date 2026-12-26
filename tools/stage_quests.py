@@ -13,6 +13,7 @@ import willow_teahouse
 import kanemori_proposal
 import hire_departure
 import temple_hospital
+import fever_watch
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -20,6 +21,7 @@ STEPS = kudo.OBJECTIVES + phoenix.OBJECTIVES + ("Leave the governor's rooms by t
 STEPS += dreaming_carp.OBJECTIVES
 STEPS += floating_flowers.OBJECTIVES
 STEPS += willow_teahouse.OBJECTIVES
+STEPS += fever_watch.OBJECTIVES
 
 
 def put(path, body):
@@ -52,6 +54,7 @@ def apply(maps, gvars):
     kanemori_proposal.apply(maps, gvars)
     hire_departure.apply(maps)
     temple_hospital.apply(maps, gvars)
+    fever_watch.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
