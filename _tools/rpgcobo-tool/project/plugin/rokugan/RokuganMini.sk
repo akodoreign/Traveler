@@ -393,6 +393,11 @@ class RTMini extends SKImageView
 
 ///////////////////////////////////////////////////////////////////////////////
 //	Yumi: the archery contest
+// Both forms of archery share the same release, target and fly-by effects.
+// Muted shots still advance the contest without creating a silent source.
+::Rokugan.archerySound <- function( id){
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) sfx( id);
+};
 //	target kinds: points, hit radius, centre offset for the hit test, parts [dx, dy, w, h, colour, anim(1 = wing)]
 local STRAW = 0xd9b86aff, STRAW2 = 0xc9a35aff, WOOD = 0x6b4a2cff, INK = 0x16161cff;
 local YUMI_KINDS = {
@@ -554,7 +559,7 @@ class RTYumi extends RTMini
 	}
 	function loose(){
 		arrows--; cool = 260.0;
-		sfx( "SE204");
+		::Rokugan.archerySound( "SE321");
 		local best_ = null, bd = 0.0;
 		foreach( t in pool){
 			if( !t.on) continue;
@@ -563,15 +568,17 @@ class RTYumi extends RTMini
 		}
 		if( best_){
 			local pts = YUMI_KINDS[best_.kind].pts, txt = "+" .. pts;
-			if( best_.kind == "butt" && bd <= 9.0){ pts++; txt = "Bullseye! +" .. pts; }
+			local bull = best_.kind == "butt" && bd <= 9.0;
+			if( bull){ pts++; txt = "Bullseye! +" .. pts; }
 			score += pts;
 			pop( best_.x, best_.y - 50, txt, 0xffe08aff);
-			sfx( "SE207");
+			::Rokugan.archerySound( bull ? "SE324" :
+				(best_.kind == "crow" || best_.kind == "lantern" ? "SE325" : "SE322"));
 			kill( best_);
 			if( score >= goal && score - pts < goal) pop( W / 2, 260, "The goal! Keep shooting for glory.", 0x8fe388ff);
 		}else{
 			pop( cx, cy - 40, "miss", 0xc8c8c8ff);
-			sfx( "SE210");
+			::Rokugan.archerySound( "SE323");
 		}
 		drawBoard();
 	}

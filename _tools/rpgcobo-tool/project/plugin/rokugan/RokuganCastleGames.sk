@@ -431,12 +431,12 @@ class RTYabusame extends ::RTMini
 		gTop.setText( "Run %d / 3     Points %d" % [gRun + 1, gScore]);
 	}
 	function loose(){
-		gShots++; gFlash = 180.0; sfx( "SE010");
+		gShots++; gFlash = 180.0; ::Rokugan.archerySound( "SE321");
 		local bow = gHx + 52.0, best = null, bd = 99999.0;
 		foreach( t in gTargets) if( !t.done){ local d = fabs( t.x - bow); if( d < bd){ bd = d; best = t; } }
-		if( best && bd <= 14.0){ gScore += 2; best.done = true; gMsg.setText( "Centre! The crowd roars."); sfx( "SE003"); }
-		else if( best && bd <= 36.0){ gScore += 1; best.done = true; gMsg.setText( "On the board."); sfx( "SE000"); }
-		else gMsg.setText( "The arrow sails past.");
+		if( best && bd <= 14.0){ gScore += 2; best.done = true; gMsg.setText( "Centre! The crowd roars."); ::Rokugan.archerySound( "SE324"); }
+		else if( best && bd <= 36.0){ gScore += 1; best.done = true; gMsg.setText( "On the board."); ::Rokugan.archerySound( "SE322"); }
+		else{ gMsg.setText( "The arrow sails past."); ::Rokugan.archerySound( "SE323"); }
 	}
 	function step( dt){
 		playShot( this, dt);

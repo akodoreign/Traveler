@@ -1,0 +1,45 @@
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+if(st.mapid=="M101" && ::arguments.indexOf("-rtwalllock")>=0){
+    local kit=st.rtEnvironmentKit, door=kit.portcullises[0];
+    local test=function(){
+        local count=0;
+        foreach(c in door[4]) if(door[5].get(c[0],c[1])) count++;
+        printf("[GRILLE] %.2f %d %d %.1f\n",door[2],door[3]?1:0,count,st.player3d.pos.z);
+    };
+    test();
+    if(!r["pushedWall"] && st.player3d.pos.z<21.8){
+        r.pushedWall <- true;
+        ::rpgvar["G240"]=true;
+        kit.syncPortcullises(16);
+        test();
+    }
+}
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), ids="", actors="", models="";
+if(st.mapid=="M101" && st.rtWall){
+    local a=st.rtWall;
+    printf("[REGALIA] offer %.2f fallen %.2f cloak %d\n",a.offer,a.drop,(a.coat && a.coat.visible)?1:0);
+    if(v["G1931"] || (v["G1927"] && !v["G1928"] && a.offer>0.)){ flushStdOut(); return; }
+}
+foreach(m in ::rpgstat.members) if(m) ids=ids .. "-" .. m.dataid;
+if(st.mapid=="M101"){
+    for(local i=194;i<=201;i++){
+        local e=st.getEvent(i), a=e ? e["rp3d"] : null;
+        if(!a || !a.visible || !a["nativeBody"]) continue;
+        actors=actors .. "-" .. i;
+        models=models .. " #" .. i .. "=" .. a.nativeKey .. " " .. a.pos.x .. "/" .. a.pos.z;
+    }
+}
+local save=::arguments.indexOf("-rtgatestate");
+if(save>=0 && !r["gateSaved"] && st.mapid=="M101" && v["G1928"] && !v["G255"]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    r.gateSaved <- true;
+    printf("[WALL] saved map case\n");
+}
+printf("[GATE] %S %d%d%d%d%d%d %S %d %S %.1f %.1f %.3f %S\n",st.mapid,v["G1927"]?1:0,
+    v["G1928"]?1:0,v["G1930"]?1:0,v["G255"]?1:0,v["G1929"]?1:0,v["G270"]?1:0,
+    ids,int(v["G1227"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,r.clock.hour(),actors||"-");
+printf("[GATE CAST]%S\n",models);
+flushStdOut();

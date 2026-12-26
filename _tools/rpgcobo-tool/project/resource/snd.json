@@ -431,13 +431,13 @@
 	"SE201":{
 		"detune":0.1,
 		"gain":0.9,
-		"info":{"ch":2,"format":"adpcm","freq":44100,"length":20532},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":20727},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"hit_blow1"},
 		"src3d":"NORMAL",
 		"tags":8,
-		"wav":"/resource/snd/hit_blow1.wav"
+		"wav":"/resource/snd/rt_staff_hit.wav"
 	},
 	"SE202":{
 		"detune":0.1,
@@ -464,24 +464,24 @@
 	"SE204":{
 		"detune":0.0,
 		"gain":1.1,
-		"info":{"ch":1,"format":"adpcm","freq":44100,"length":13674},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":15876},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"hit_slash1"},
 		"src3d":"NORMAL",
 		"tags":8,
-		"wav":"/resource/snd/hit_slash1.wav"
+		"wav":"/resource/snd/rt_blade.wav"
 	},
 	"SE205":{
 		"detune":0.0,
 		"gain":1.0,
-		"info":{"ch":1,"format":"adpcm","freq":44100,"length":18336},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":19845},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"hit_slash2"},
 		"src3d":"NORMAL",
 		"tags":8,
-		"wav":"/resource/snd/hit_slash2.wav"
+		"wav":"/resource/snd/rt_pierce.wav"
 	},
 	"SE206":{
 		"detune":0.0,
@@ -519,24 +519,24 @@
 	"SE209":{
 		"detune":0.0,
 		"gain":1.1,
-		"info":{"ch":1,"format":"adpcm","freq":44100,"length":41658},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":34839},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"hit_shield1"},
 		"src3d":"NORMAL",
 		"tags":8,
-		"wav":"/resource/snd/hit_shield1.wav"
+		"wav":"/resource/snd/rt_guard.wav"
 	},
 	"SE210":{
 		"detune":0.0,
 		"gain":1.1,
-		"info":{"ch":1,"format":"adpcm","freq":44100,"length":12683},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":13362},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"hit_miss1"},
 		"src3d":"NORMAL",
 		"tags":8,
-		"wav":"/resource/snd/hit_miss1.wav"
+		"wav":"/resource/snd/rt_dodge.wav"
 	},
 	"SE211":{
 		"detune":0.0,
@@ -1230,6 +1230,61 @@
 		"src3d":"3D_OFF",
 		"tags":2,
 		"wav":"/resource/snd/rt_basin.ogg"
+	},
+	"SE321":{
+		"detune":0.0,
+		"gain":0.94,
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":15876},
+		"memcache":2,
+		"muteg":0,
+		"name":{"en":"Release the bowstring","ja":"Release the bowstring"},
+		"src3d":"3D_OFF",
+		"tags":4,
+		"wav":"/resource/snd/rt_bowstring.wav"
+	},
+	"SE322":{
+		"detune":0.0,
+		"gain":1.0,
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":14509},
+		"memcache":2,
+		"muteg":0,
+		"name":{"en":"Straw target","ja":"Straw target"},
+		"src3d":"3D_OFF",
+		"tags":8,
+		"wav":"/resource/snd/rt_arrow_hit.wav"
+	},
+	"SE323":{
+		"detune":0.0,
+		"gain":0.88,
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":17640},
+		"memcache":2,
+		"muteg":0,
+		"name":{"en":"Arrow flying past","ja":"Arrow flying past"},
+		"src3d":"3D_OFF",
+		"tags":4,
+		"wav":"/resource/snd/rt_arrow_pass.wav"
+	},
+	"SE324":{
+		"detune":0.0,
+		"gain":1.0,
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":23152},
+		"memcache":2,
+		"muteg":0,
+		"name":{"en":"Centre of the target","ja":"Centre of the target"},
+		"src3d":"3D_OFF",
+		"tags":8,
+		"wav":"/resource/snd/rt_bullseye.wav"
+	},
+	"SE325":{
+		"detune":0.0,
+		"gain":1.0,
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":13230},
+		"memcache":2,
+		"muteg":0,
+		"name":{"en":"Light archery target","ja":"Light archery target"},
+		"src3d":"3D_OFF",
+		"tags":8,
+		"wav":"/resource/snd/rt_arrow_glance.wav"
 	},
 	"_env":{
 		"irwavs":["/resource/IR/IR_room.wav","/resource/IR/IR_stadium.wav","/resource/IR/IR_hall.wav","/resource/IR/IR_cave.wav"],
