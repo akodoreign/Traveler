@@ -1453,8 +1453,8 @@ def crab_stores(st):
     store("R116", "Daidoji Armoury (Crane T2)", ["W110", "W102", "A109", "A110", "W114"])
     store("R117", "Garden Under Shadow Fish Market", ["I101", "I125", "I131", "I126", "I018"])
     store("R115", "Pleasant Eaves Peddler (Lion goods)", ["W101", "W100", "W102", "A101", "I100", "I018"])
-    store("R114", "Kyuden Hida Arms (T4)", ["W158", "W127", "W128", "W125", "W126", "A116", "A115", "I130", "I131", "I104"])
-    store("R113", "Wall Quartermaster (T3)", ["A115", "I130", "W120", "W122", "W123", "A112", "I131", "I104", "I128"])
+    store("R114", "Kyuden Hida Arms (T4)", ["W158", "W127", "W128", "W117", "W125", "W126", "A116", "A115", "I130", "I131", "I104"])
+    store("R113", "Wall Quartermaster (T3)", ["A115", "I130", "W117", "W120", "W122", "W123", "A112", "I131", "I104", "I128"])
     for rid, extra in (("R102", ["A170"]), ("R162", ["A170"]), ("R156", ["A170"]), ("R138", ["A170"]),
                        ("R100", ["A172"]), ("R126", ["A172"]), ("R128", ["A172"]),
                        ("R123", ["A171"]), ("R144", ["A171"])):          # the head items you can see
@@ -3625,6 +3625,8 @@ def main():
     s["S646"] = copy.deepcopy(s["S588"])
     s["S646"]["rt_uses"] = 3
     s["S646"]["desc"] = "Hiro sweeps the field with his no-dachi. (all enemies; three uses)"
+    import kisada
+    kisada.attack(s)
     kudo_equipment(s, "skill")
     save("skill", s)
 
@@ -3762,6 +3764,7 @@ def main():
         if wid in ("W116", "W117", "W123", "W128"):
             x["price"] = int(atk * 10 * 1.25)
         w[wid] = x
+    kisada.equip(w)
     kudo_equipment(w, "weapon")
     save("weapon", w)
 
@@ -5266,6 +5269,7 @@ def main():
         del gv2[k]
     for nm, v in species_var.items():
         gv2[v] = {"defval": 0, "name": "weakness memory: %s (revealed weakness bits)" % nm, "type": 2}
+    kisada.variables(gv2)
     save("gvar", gv2)
     for x in e.values():                                # job EXP (jobs_data.py): the same from every foe
         if isinstance(x, dict) and "jxp" in x:
@@ -5279,6 +5283,7 @@ def main():
     import foe_tuning                                   # health and attack from watched fights: last word on both
     print("foe abilities: %d, tuned: %d" % (
         foe_abilities.apply(e, foe_abilities.random_foes(load_built("map"))), foe_tuning.apply(e)))
+    kisada.tag(e)
     save("enemy", e)
     print("bestiary drops:", n_drops, "enemies")
 
@@ -5683,7 +5688,8 @@ def main():
                                 (173, "b_superboss_orochi", "M809", ["E607"]),
                                 # Crane Ch4 S03: she charges the rehearsal stage (gen_maps NASHIKO_STAGE)
                                 (174, "b_boss_nashiko_stage", "M832", ["E952"]),
-                                (175, "b_ss_hiro_well_guardian", "M886", ["E960"])):
+                                (175, "b_ss_hiro_well_guardian", "M886", ["E960"]),
+                                (176, "b_kisada_watch", "M814", ["E589", "E588", "E589"])):
         g = copy.deepcopy(groups[0])
         spots = ([(-0.6, 1.2), (-2.6, -0.8)] if gid == 14 else
                  [(-0.6, 0.2), (-1.2, 1.7), (-2.6, -0.8), (-2.8, 1.4)] if gid == 21 else

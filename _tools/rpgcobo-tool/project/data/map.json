@@ -210040,6 +210040,33 @@
         "mapid": "M886",
         "name": "Scripted (b_ss_hiro_well_guardian)",
         "rate": 0
+      },
+      {
+        "area": "GgAIAAj/AAAA/wAAAP8AAAD/AAAA/QAAAP8AAAD/AAAA/wAAAA==",
+        "bgmid": "MU104",
+        "enemies": [
+          {
+            "id": "E589",
+            "x": -0.4,
+            "z": 0.0
+          },
+          {
+            "id": "E588",
+            "x": -2.4,
+            "z": -0.4
+          },
+          {
+            "id": "E589",
+            "x": -1.5,
+            "z": 1.6
+          }
+        ],
+        "escape": true,
+        "filterbits": 127,
+        "gid": 176,
+        "mapid": "M814",
+        "name": "Scripted (b_kisada_watch)",
+        "rate": 0
       }
     ],
     "event": {
@@ -580048,19 +580075,302 @@
         "standani": null
       },
       "#11#": {
-        "col": 0,
-        "flags": 1,
+        "role": "custom",
         "mdlid": "EP300",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "...",
-        "name": "*villager-11",
-        "pop": null,
         "pos": [
           52,
           11,
           55,
           2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "...",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1320",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Two men still have the watch on Hida road. I sent their relief at dawn. The relief came back alone.",
+                "name": "Hida Kisada",
+                "uiclose": 2,
+                "emo": "worried"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Where did they lose the trail?",
+                "name": "Hiruma Natsuko",
+                "uiclose": 2,
+                "emo": "neutral",
+                "act": "think"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "At the wayside shrine, east of the castle. Can you find my men?",
+                "name": "Hida Kisada",
+                "uiclose": 2,
+                "emo": "neutral"
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "I'll start at the shrine.",
+                      "name": "Hiruma Natsuko",
+                      "uiclose": 2,
+                      "emo": "determined",
+                      "act": "rei"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1870",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Then see to it.",
+                      "name": "Hida Kisada",
+                      "uiclose": 2,
+                      "emo": "neutral"
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Take the watch.",
+                "text1": "I need to prepare."
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1320",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1870",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Bring me word of both men, Hiruma.",
+                "name": "Hida Kisada",
+                "uiclose": 2,
+                "emo": "worried"
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1320",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1873",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Both accounted for, my lord. They held the road against two oni and an onikage.",
+                "name": "Hiruma Natsuko",
+                "uiclose": 2,
+                "emo": "neutral",
+                "act": "rei"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "The older one taught me to stand watch. Did he tell you that?",
+                "name": "Hida Kisada",
+                "uiclose": 2,
+                "emo": "neutral"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "He told me I was late.",
+                "name": "Hiruma Natsuko",
+                "uiclose": 2,
+                "emo": "surprised"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "He used to tell me that, too.",
+                "name": "Hida Kisada",
+                "uiclose": 2,
+                "emo": "happy"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Here. Take my tetsubo. When the jade stirs under your hand, look to the dark.",
+                "name": "Hida Kisada",
+                "uiclose": 2,
+                "emo": "determined"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "I'll keep the watch, my lord.",
+                "name": "Hiruma Natsuko",
+                "uiclose": 2,
+                "emo": "determined",
+                "act": "rei"
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "W164",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got Kisada's Tetsubo.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1874",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G286",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1320",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1874",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Go easy on the old man. He was never late in his life.",
+                "name": "Hida Kisada",
+                "uiclose": 2,
+                "emo": "happy"
+              }
+            ]
+          }
         ],
         "reqs0": [
           {
@@ -580069,9 +580379,10 @@
             "rvar": false
           }
         ],
-        "role": "villager",
+        "col": 0,
+        "flags": 1,
         "spawndist": 1,
-        "standani": null
+        "name": "*custom-11"
       },
       "#110#": {
         "col": 0,
@@ -1420513,6 +1420824,691 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#87#": {
+        "role": "custom",
+        "mdlid": "EP334",
+        "pos": [
+          73,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "You're late.",
+                "name": "Watch veteran",
+                "uiclose": 2,
+                "emo": "neutral"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "And you're bleeding. Give me your arm.",
+                "name": "Hiruma Natsuko",
+                "uiclose": 2,
+                "emo": "worried"
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Tighter. There. My boy's at the shelter to the east. He drew them off me.",
+                      "name": "Watch veteran",
+                      "uiclose": 2,
+                      "emo": "worried"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Stay low. I'll find him.",
+                      "name": "Hiruma Natsuko",
+                      "uiclose": 2,
+                      "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1871",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Bind his wound.",
+                "text1": "Check the road first."
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1871",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "The shelter's east of here. Hurry.",
+                "name": "Watch veteran",
+                "uiclose": 2,
+                "emo": "worried"
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1873",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "My boy's safe? Good. Give the Bear my regards.",
+                "name": "Watch veteran",
+                "uiclose": 2,
+                "emo": "happy"
+              }
+            ]
+          }
+        ],
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1320",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1870",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1874",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-87"
+      },
+      "#88#": {
+        "role": "custom",
+        "mdlid": "EP330",
+        "pos": [
+          118,
+          4,
+          23,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Keep down! There's a horse by the milestone. I put two arrows through its heart.",
+                "name": "Shelter sentry",
+                "uiclose": 2,
+                "emo": "worried"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Still standing?",
+                "name": "Hiruma Natsuko",
+                "uiclose": 2,
+                "emo": "worried"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Still grazing. Two oni with it. Did you see my father?",
+                "name": "Shelter sentry",
+                "uiclose": 2,
+                "emo": "worried"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "He's waiting for you. Cover me from here.",
+                "name": "Hiruma Natsuko",
+                "uiclose": 2,
+                "emo": "determined"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1872",
+                "op": "=",
+                "rvar": true
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1872",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "By the stone, just east of us.",
+                "name": "Shelter sentry",
+                "uiclose": 2,
+                "emo": "neutral"
+              }
+            ]
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1873",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "I'll take him home. Tell Lord Kisada the road's clear.",
+                "name": "Shelter sentry",
+                "uiclose": 2,
+                "emo": "happy"
+              }
+            ]
+          }
+        ],
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1320",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1870",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1874",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1871",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-88"
+      },
+      "#89#": {
+        "role": "custom",
+        "mdlid": "EP208",
+        "pos": [
+          131,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_battle1",
+                      "mapid": "M001",
+                      "gid": 176,
+                      "losefunc": 1,
+                      "bgmid": null,
+                      "keeprset": false
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "All clear! Get your father. I'll report to Lord Kisada.",
+                            "name": "Hiruma Natsuko",
+                            "uiclose": 2,
+                            "emo": "determined"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1873",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Back to the shelter. We'll try again.",
+                            "name": "Hiruma Natsuko",
+                            "uiclose": 2,
+                            "emo": "hurt"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Drive them off the road.",
+                "text1": "Fall back."
+              }
+            ]
+          }
+        ],
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1320",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1870",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1874",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1872",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1873",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-89"
+      },
+      "#90#": {
+        "role": "custom",
+        "mdlid": "EP116",
+        "pos": [
+          146,
+          4,
+          22,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_battle1",
+                      "mapid": "M001",
+                      "gid": 176,
+                      "losefunc": 1,
+                      "bgmid": null,
+                      "keeprset": false
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "All clear! Get your father. I'll report to Lord Kisada.",
+                            "name": "Hiruma Natsuko",
+                            "uiclose": 2,
+                            "emo": "determined"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1873",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Back to the shelter. We'll try again.",
+                            "name": "Hiruma Natsuko",
+                            "uiclose": 2,
+                            "emo": "hurt"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Drive them off the road.",
+                "text1": "Fall back."
+              }
+            ]
+          }
+        ],
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1320",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1870",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1874",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1872",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1873",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-90"
+      },
+      "#91#": {
+        "role": "custom",
+        "mdlid": "EP208",
+        "pos": [
+          150,
+          4,
+          23,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_battle1",
+                      "mapid": "M001",
+                      "gid": 176,
+                      "losefunc": 1,
+                      "bgmid": null,
+                      "keeprset": false
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "All clear! Get your father. I'll report to Lord Kisada.",
+                            "name": "Hiruma Natsuko",
+                            "uiclose": 2,
+                            "emo": "determined"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1873",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Back to the shelter. We'll try again.",
+                            "name": "Hiruma Natsuko",
+                            "uiclose": 2,
+                            "emo": "hurt"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Drive them off the road.",
+                "text1": "Fall back."
+              }
+            ]
+          }
+        ],
+        "reqs0": [
+          {
+            "lvar": "G286",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1320",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1870",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1874",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1872",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1873",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-91"
       }
     },
     "exitmap": {

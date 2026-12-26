@@ -41,6 +41,8 @@ local TRACK = "G1244";
 	  text = "Find Hiro in the eta village outside Cakon, then meet him at the old well near Tomie Cho's hut beyond the paddies." },
 	{ id = 15, who = null, title = "Akuro's student", open = ["G1801"], done = "G1804",
 	  text = "Meet Yosai in the garden of the High House of Light, above the Dragon mountain road." },
+	{ id = 16, who = "P100", title = "The Last Watch", open = ["G286", "G1320"], done = "G1874",
+	  text = "Speak to Hida Kisada in the audience hall at Kyuden Hida." },
 ];
 
 local has = function( f){ return !!::rpgvar[f]; };
@@ -108,8 +110,23 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
 	return (oi >= 0 && oi < length( objs)) ? objs[oi] : "No objective yet. Talk to the people around you.";
 };
+::Rokugan.lastWatchGoal <- function(){
+    local v = ::rpgvar;
+    if(!v["G1870"] || v["G1873"]) return ["M504",26.,27.5];
+    if(!v["G1871"]) return ["M140",36.5,11.];
+    if(!v["G1872"]) return ["M140",59.,11.5];
+    return ["M140",65.5,11.];
+};
+
 ::Rokugan.journalSideText <- function(q){
     local v=::rpgvar;
+    if(q.id==16){
+        if(v["G1873"]) return "Report to Kisada in the audience hall at Kyuden Hida.";
+        if(v["G1872"]) return "Clear the oni and onikage by the milestone east of the shelter on Hida road.";
+        if(v["G1871"]) return "Look for the sentry's son at the shelter east of the shrine on Hida road.";
+        if(v["G1870"]) return "Find the missing watch by the wayside shrine on Hida road, east of Kyuden Hida.";
+        return q.text;
+    }
     if(v["G1801"] && q.id>=11 && q.id<=15){
         local mid=::rpgstage ? ::rpgstage.mapid : null;
         if(q.id==11){
@@ -282,7 +299,8 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	foreach( q in this.JOURNAL_SIDE){
         if( !this.journalSideOpen( q, true)) continue;
         local goal = null;
-        if( q.id >= 11 && q.id <= 15 && ("journeyGoal" in this) && ::rpgstage){
+        if(q.id==16) goal = this.lastWatchGoal();
+        else if( q.id >= 11 && q.id <= 15 && ("journeyGoal" in this) && ::rpgstage){
             goal = this.journeyGoal( q.id, ::rpgstage.mapid, reachable);
         }else if( ("MK_QUEST" in this) && (q.id in this.MK_QUEST)) goal = this.MK_QUEST[q.id];
         if( goal && this.journalLocationOpen( goal[0], reachable))
