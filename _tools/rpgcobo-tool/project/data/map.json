@@ -1266729,9 +1266729,9 @@
           }
         ],
         "pos": [
-          44,
+          46,
           4,
-          24,
+          25,
           2
         ],
         "reqs0": null,
@@ -1267053,256 +1267053,17 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G712",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A reeking garbage heap above the sea. A cheerful little woman in a stained apron waves. This is Muika, the mortician, an eta: the outcasts who handle the dead.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Muika",
-                      "text": "You're the clerk! The fish-hat clerk! Everyone's talking about you.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Everyone is very well informed.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Muika",
-                      "text": "The body's under the tarp. Skinned - well, not skinned. That's the strange thing.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "think",
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "...His tattoos are gone. The skin is blank.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Muika",
-                      "text": "Like someone poured them out of him. Thirty years I've washed the dead. Never seen that.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The earth under the dump trembles. Faint voices rise out of the ground.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Earth Kami",
-                      "text": "BLOOD! FIRE! PAIN! BLOOD! FIRE! PAIN!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "...Earth kami. Driven mad.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "On top of the heap, eating a persimmon, sits a tattooed monk with a shaved head and a cheerful face: Togashi Yosai.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "That's Togashi blood in the ground. It makes the spirits hysterical. Like sugar for children.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "And you are?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "Yosai. Togashi. That's Nobue. He owed me three strings of coin and a poem.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "I suppose I'll never get the poem.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "You knew him.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "We were brothers in the Order. He's the third brother this year to die like this.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "If the pattern holds, I'm next! So I thought I'd come and see who's doing it before it's my turn.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "Saves time.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Muika",
-                      "text": "Oh, I like him.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "...Would you like to help a junior yoriki with no authority?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "Would I! I've never been useful to the law before. It'll be a new way to nearly die.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P132",
-                      "slot": -1
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "local p = ::rpgstat.playermap[\"P132\"], n = ::rpgstat.members.find( @( v) v && v != p); if( n && p.LV < n.LV) p.setLV( n.LV);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G607",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G608",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G712",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Togashi Yosai joins the party. (Dragon's Breath, Arrowroot; his tattoos heal him a little every turn.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "That's seventeen.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Seventeen what?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Togashi Yosai",
-                      "text": "Times the Fortunes have tried to kill me. I keep count. It's only polite.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: someone in town knows where the monks went. Ask around the waterfront.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 88
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G712",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G711",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
+                "cmd": "cmd_compute",
+                "lvar": "G1805",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 307,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -1267311,14 +1267072,19 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G712",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G711",
+                "lvar": "G1805",
                 "op": "==",
-                "rvar": true
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1267706,12 +1267472,98 @@
             ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(3, \"t_greet\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 690
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "A reeking garbage heap above the sea. A cheerful little woman in a stained apron waves. This is Muika, the mortician, an eta: the outcasts who handle the dead.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Muika",
+                "text": "You're the clerk! The fish-hat clerk! Everyone's talking about you.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Everyone is very well informed.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Muika",
+                "text": "The body's under the tarp. Skinned - well, not skinned. That's the strange thing.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1806",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 308,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G712",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1805",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1806",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
-          44,
+          46,
           4,
-          25,
+          24,
           2
         ],
         "reqs0": null,
@@ -1268691,6 +1268543,552 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#183#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-183",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"t_squat\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dumpBeat(\"lift\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 940
+              },
+              {
+                "act": "think",
+                "cmd": "cmd_showmsg",
+                "emo": "surprised",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "...His tattoos are gone. The skin is blank.",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Muika",
+                "text": "Like someone poured them out of him. Thirty years I've washed the dead. Never seen that.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1807",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 309,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G712",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1806",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1807",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          40,
+          4,
+          25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#184#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-184",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dumpBeat(\"earth\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 720
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The earth under the dump trembles. Faint voices rise out of the ground.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dumpBeat(\"cry\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 570
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Earth Kami",
+                "text": "BLOOD! FIRE! PAIN! BLOOD! FIRE! PAIN!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "...Earth kami. Driven mad.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1808",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 310,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G712",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1807",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1808",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          50,
+          4,
+          21,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-185",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dumpBeat(\"bite\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1880
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "On top of the heap, eating a persimmon, sits a tattooed monk with a shaved head and a cheerful face: Togashi Yosai.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "That's Togashi blood in the ground. It makes the spirits hysterical. Like sugar for children.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "And you are?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "Yosai. Togashi. That's Nobue. He owed me three strings of coin and a poem.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "I suppose I'll never get the poem.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1809",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "surprised",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "You knew him.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "We were brothers in the Order. He's the third brother this year to die like this.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "If the pattern holds, I'm next! So I thought I'd come and see who's doing it before it's my turn.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "Saves time.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Muika",
+                "text": "Oh, I like him.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "...Would you like to help a junior yoriki with no authority?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "Would I! I've never been useful to the law before. It'll be a new way to nearly die.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G607",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::rpgstat.members.indexOf(::rpgstat.playermap[\"P132\"]) >= 0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G608",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P132",
+                            "slot": -1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "local p = ::rpgstat.playermap[\"P132\"], n = ::rpgstat.members.find( @( v) v && v != p); if( n && p.LV < n.LV) p.setLV( n.LV);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgstat.members.indexOf(::rpgstat.playermap[\"P132\"]) >= 0;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G608",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Togashi Yosai joins the party. (Dragon's Breath, Arrowroot; his tattoos heal him a little every turn.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G608",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Party full. Find Yosai at the Isle of Silk guest house when a place opens.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G712",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "That's seventeen.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Seventeen what?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Togashi Yosai",
+                "text": "Times the Fortunes have tried to kill me. I keep count. It's only polite.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: someone in town knows where the monks went. Ask around the waterfront.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 88
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G712",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1808",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          53,
+          8,
+          17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {

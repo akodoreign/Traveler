@@ -19,6 +19,7 @@ import wall_return
 import bent_sword
 import poisoned_tea
 import silk_pier
+import muika_dump
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -32,6 +33,7 @@ STEPS += wall_return.OBJECTIVES
 STEPS += bent_sword.OBJECTIVES
 STEPS += poisoned_tea.OBJECTIVES
 STEPS += silk_pier.OBJECTIVES
+STEPS += muika_dump.OBJECTIVES
 
 
 def put(path, body):
@@ -70,6 +72,7 @@ def apply(maps, gvars):
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
+    muika_dump.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -119,6 +122,7 @@ def register(maps, root):
     wall_return.write_props(project)
     bent_sword.write_blades(project)
     poisoned_tea.write_kama(project)
+    muika_dump.write_props(project)
 
 
 def install(project=PROJECT):
@@ -137,6 +141,7 @@ def install(project=PROJECT):
     wall_return.write_props(project)
     bent_sword.write_blades(project)
     poisoned_tea.write_kama(project)
+    muika_dump.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

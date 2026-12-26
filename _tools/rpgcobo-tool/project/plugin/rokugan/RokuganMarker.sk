@@ -136,6 +136,12 @@
         if(cur=="M306") return ["M306",3.5,6.];
         return ::rpgvar["G1935"] ? ["M304",23.5,4.5] : ["M304",22.5,7.5];
     }
+    if(pid=="P102" && ::rpgvar["G711"] && !::rpgvar["G712"] && ("M307" in road.dist)){
+        if(::rpgvar["G1808"]) return ["M307",26.5,8.5];
+        if(::rpgvar["G1807"]) return ["M307",25.,10.5];
+        if(::rpgvar["G1806"]) return ["M307",20.,12.5];
+        return ["M307",23.,12.];
+    }
     if(pid == "P100" && ::rpgvar["G254"] && !::rpgvar["G270"] && ("M101" in road.dist)){
         local v = ::rpgvar;
         if(!v["G255"]) return v["G1928"] ? ["M101",17.5,16.5] : ["M101",18.5,19.5];
