@@ -167,6 +167,30 @@ class WorldAudioTest(unittest.TestCase):
         for mid in ("M503", "M508", "M513", "M518", "M523", "M528", "M533", "M626"):
             self.assertEqual(self.maps[mid]["bgmid"], "MU143")
 
+    def test_training_yards(self):
+        for sid, key, frames, gain in (("SE357", "drill", 2205000, .40),
+                                       ("SE358", "tethers", 2116800, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual(sound["src3d"], "3D_OFF")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local trainingYards = {", 1)[1].split("};", 1)[0]
+        yards = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(yards, {"M537", "M559", "M581", "M592", "M603", "M614"})
+        self.assertIn('if( mid in trainingYards) return night ? "SE358" : "SE357";', env)
+        self.assertLess(env.index('if( mini &&'), env.index('if( mid in trainingYards)'))
+        self.assertLess(env.index('if( kind != "live")'), env.index('if( mid in trainingYards)'))
+        ponds = env.split("local gardenPonds = {", 1)[1].split("};", 1)[0]
+        self.assertTrue({"M548", "M570"} <= set(re.findall(r"M[0-9]{3}", ponds)))
+        self.assertTrue(yards.isdisjoint(re.findall(r"M[0-9]{3}", ponds)))
+        for mid in yards:
+            scene = self.maps[mid]
+            self.assertTrue(scene["name"].endswith(" - Training court"))
+            self.assertEqual(scene["bgmid"], "MU106")
+            self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE357", "SE358")))
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
