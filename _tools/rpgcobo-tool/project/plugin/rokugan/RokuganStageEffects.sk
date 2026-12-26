@@ -1,0 +1,159 @@
+// Winter Court and the four acts. Keep the live arrow and pad glyph unobstructed.
+// The stage geometry comes from the actor's animated body, including root motion.
+local edges = [0, 120, 240, 360, 486, 584, 730, 878, 1012, 1120, 1206, 1344, 1448, 1566, 1696, 1818, 1944, 2030];
+local rows = { perfect = 0, good = 1, miss = 2, sleeve = 3, lotus = 4, lift = 5, garden = 6, wake = 7,
+	turn = 8, stamp = 9, mie = 10, draw = 11, court = 12, mirror = 13, moon = 14, title = 15 };
+local acts = ["", "court", "mirror", "moon", "title"];
+
+class RTStageEffects
+{
+	ready = false; live = false; kabuki = false; pads = null; pool = null; lastStep = -1000.0;
+	model = null; hip = null; near = null; far = null; center = null;
+
+	constructor( g){
+		kabuki = g.game == "kabuki";
+		pads = []; pool = [];
+		try{
+			local s = ::Rokugan.miniArt( "stage_motion");
+			ready = s.tex0 && s.tex0.width == 1500 && s.tex0.height == 2030;
+		}catch( ex){}
+		if( !ready) return;
+		for( local i = 0; i < 8; i++) pool.append( card( g));
+		for( local i = 0; i < 4; i++) pads.append( card( g));
+	}
+	function card( g){
+		local v = g.art( "stage_motion", 0, 0, 1, 1);
+		v.setVisible( false);
+		return { v = v, row = 0, frame = -1, age = 0.0, ms = 0.0, x = 0.0, y = 0.0,
+			width = 1.0, aspect = 1.0, alpha = 1.0, dir = 1, follows = false };
+	}
+	function point( g, joint){
+		if( !joint) return null;
+		local p = joint.mat.getTranslation( Vector3D()).transform( model.gmat);
+		local q = ::Rokugan.screenAt( p.x, p.y, p.z);
+		if( !q) return null;
+		// At 960 x 540 the camera reports physical pixels and stageui still
+		// draws on a 1280 x 720 canvas. Leave screenAt's other callers alone.
+		local sx = g.W*1.0/::rootview.bnd.w, sy = g.H*1.0/::rootview.bnd.h;
+		return [q[0]*sx, q[1]*sy, q[2]*sy];
+	}
+	function performer( g){
+		local a = kabuki ? (::rpgstage ? ::rpgstage["player3d"] : null) : ::Rokugan.danceActor();
+		if( !a || !a["nativeBody"] || (kabuki && a["nativeKey"] != "trav_rensei")) return null;
+		if( model != a.nativeBody){
+			model = a.nativeBody;
+			hip = model.findBone( "pelvis");
+			near = model.findBone( "footN"); far = model.findBone( "footF");
+		}
+		return point( g, hip);
+	}
+	function planted( g){
+		local a = point( g, near), b = point( g, far);
+		if( !a || !b) return a || b || center;
+		// Width across both ankles when grounded. Prefer the supporting
+		// foot during a leap or when one knee is raised.
+		if( Math.abs( a[1]-b[1]) > a[2]*0.14) return a[1] > b[1] ? a : b;
+		return [(a[0]+b[0])*0.5, Math.max( a[1], b[1]), a[2]];
+	}
+	function clear(){
+		foreach( a in pads){ a.v.setVisible( false); a.ms = 0.0; }
+		foreach( a in pool){ a.v.setVisible( false); a.ms = 0.0; }
+	}
+	function play( a, name, x, y, width, ms, aspect, alpha, dir, follows, delay){
+		a.row = rows[name]; a.frame = -1; a.age = 0.0-delay; a.ms = ms;
+		a.x = x; a.y = y; a.width = width; a.aspect = aspect; a.alpha = alpha;
+		a.dir = dir; a.follows = follows; a.v.setVisible( false);
+	}
+	function mark( name, pos, scale, ms, aspect = 1.0, alpha = 1.0, dir = 1, follows = false, delay = 0){
+		if( !pos) return;
+		foreach( a in pool) if( !a.ms){
+			play( a, name, pos[0], pos[1], Math.min( 355.0, pos[2]*scale), ms, aspect, alpha, dir, follows, delay);
+			return;
+		}
+	}
+	function lane( g, k, name){
+		if( ready) play( pads[k], name, g.laneX[k]+g.LW*0.5, g.recY, 74.0, name == "miss" ? 301 : 233,
+			1.0, 1.0, 1, false, 0);
+	}
+	function hit( g, n, fine){
+		if( !ready) return;
+		local k = n.lane, c = g.combo;
+		lane( g, k, fine ? "perfect" : "good");
+		if( !center) return;
+		local milestone = c == 10 || c == 25 || c == 50 || (!kabuki && c > 50 && c%25 == 0);
+		if( milestone){
+			mark( kabuki ? acts[g.act] : "garden", center, kabuki ? 3.58 : 2.78, 720, 0.95, 0.96, 1, true);
+			mark( kabuki ? "stamp" : "lotus", planted( g), 2.04, 504, 0.39, 0.80, 1, false, 46);
+		}
+		// The second half of a chord receives its own button response, with
+		// only one movement on stage. Keep fast Hard passages easy to read.
+		local close = g.songMs-lastStep < 132.0;
+		if( milestone || !close) lastStep = g.songMs;
+		if( close || milestone) return;
+		local gain = fine ? 0.92 : 0.67, width = fine ? 1.0 : 0.83;
+		if( k == 1) mark( kabuki ? "stamp" : "lotus", planted( g), 2.17*width, 356, 0.42, gain);
+		else if( !kabuki){
+			if( k == 2) mark( "lift", center, 1.95*width, 355, 0.97, gain, 1, true);
+			else mark( "sleeve", center, 1.97*width, 325, 0.88, gain, k == 0 ? -1 : 1, true);
+		}else if( k == 0) mark( "turn", center, 2.25*width, 343, 0.58, gain, 1, true);
+		else if( k == 2) mark( "mie", center, 2.43*width, 365, 0.98, gain, 1, true);
+		else mark( "draw", center, 2.43*width, 337, 0.88, gain);
+	}
+	function finale( g, win){
+		if( !ready) return;
+		clear();
+		if( !win || !center) return;
+		mark( kabuki ? acts[g.act] : "garden", center, kabuki ? 4.10 : 3.14, 1060, 0.99, 0.97, 1, true);
+		mark( kabuki ? "stamp" : "lotus", planted( g), 2.51, 687, 0.42, 0.84);
+		if( !kabuki) foreach( d in [-1, 1]) mark( "wake", center, 3.55, 1080, 1.04, 0.93, d, true, 224);
+	}
+	function display( g, a, dt, button){
+		if( !a.ms) return;
+		a.age += dt;
+		if( a.age < 0.0) return;
+		if( a.age >= a.ms){ a.v.setVisible( false); a.ms = 0.0; return; }
+		local t = a.age/a.ms, frame = int( 10*t);
+		local x = a.x, y = a.y, w = a.width;
+		if( !button){
+			if( a.follows && center){ x = center[0]; y = center[1]; }
+			w *= 0.94 + 0.16*t;
+			// Neither moving effects nor the bow can enter the four lanes.
+			w = Math.min( w, (g.laneX[0]-x-6.0)*2.0);
+			if( kabuki) w = Math.min( w, (g.H-196.0-y)*2.0/a.aspect);
+			if( w < 20.0){ a.v.setVisible( false); return; }
+		}
+		if( a.frame != frame){
+			a.frame = frame;
+			a.v.sp.setSubBounds( [150*(frame+(a.dir < 0 ? 1 : 0)), edges[a.row], 150*a.dir, edges[a.row+1]-edges[a.row]]);
+		}
+		local h = w*a.aspect;
+		a.v.setRect( x-w*0.5, y-h*0.5, w, h);
+		a.v.setColor( 0xffffff00 | int( 255*a.alpha));
+		a.v.setVisible( true);
+	}
+	function step( g, dt){
+		if( !ready) return;
+		if( g.state != "play" && g.state != "ending"){
+			if( live){ clear(); center = null; live = false; }
+			return;
+		}
+		live = true;
+		center = performer( g);
+		foreach( a in pads) display( g, a, dt, true);
+		foreach( a in pool) display( g, a, dt, false);
+	}
+	function petal( g, p, k){
+		if( p.k < 0) p.v.setSprite( ::Rokugan.miniArt( "stage_motion"));
+		if( p.k != k){ p.k = k; p.v.sp.setSubBounds( [86*k, 1944, 86, 86]); }
+		local x = p.x+p.dx, y = p.y+p.dy, size = p.size*(p.life < 5000.0 ? 0.78 : 0.90);
+		local alpha = Math.min( 1.0, (p.life-p.t)/500.0);
+		if( center){
+			local dx = x-center[0], dy = y-center[1]+0.14*center[2], r = center[2];
+			alpha *= Math.clamp( (dx*dx+0.50*dy*dy)/(r*r*0.28), 0.12, 1.0);
+		}
+		alpha *= Math.clamp( (g.laneX[0]-x-16.0)/24.0, 0.0, 1.0);
+		p.v.setRect( x-size*0.5, y-size*0.5, size, size);
+		p.v.setColor( 0xffffff00 | int( 219*alpha));
+	}
+}
+::RTStageEffects <- RTStageEffects;

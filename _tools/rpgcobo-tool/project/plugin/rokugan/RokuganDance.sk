@@ -18,6 +18,7 @@ local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
 ///////////////////////////////////////////////////////////////////////////////
 //	Natsuko's dance clips (frame ranges in natsuko_dance.mot; tools/blender/natsuko_dance.py prints this table)
 runsk( dirname( callee().getSourceName()) .. "/RokuganDanceFeel.sk");
+runsk( dirname( callee().getSourceName()) .. "/RokuganStageEffects.sk");
 local DANCE_BANK = "/resource/native_chara/natsuko_dance.mot";
 ::Rokugan.DANCE_CLIPS <- {
 	dance_idle = [0, 29, true], dance_left = [30, 44, false], dance_right = [45, 59, false],
@@ -295,7 +296,7 @@ local GRADES = ["Laughed at", "B", "A", "S"];
 
 class RTDance extends ::RTMini
 {
-	hard = false; feel = null; practice = false; chart = null; notes = null; next = 0; songMs = -1000.0; started = false;
+	hard = false; feel = null; stageFX = null; practice = false; chart = null; notes = null; next = 0; songMs = -1000.0; started = false;
 	waitMs = 0.0; bgm = null; oldBgm = null; speed = 0.4; perfWin = 80.0; goodWin = 150.0; recY = 96.0;
 	laneX = null; LW = 60.0; threads = null; recs = null; flash = null; ljudge = null; lcombo = null; lmeter = null; meter = null;
 	busts = null; lreact = null; combo = 0; best = 0; nPerf = 0; nGood = 0; nMiss = 0; missRun = 0;
@@ -326,6 +327,7 @@ class RTDance extends ::RTMini
 		root.addChild( air); views.append( air);
 		pic( "veil", x0 - 90, recY - 150, total + 180, 300, 0xffffffff);
 		pic( "veil", x0 - 270, recY - 90, 300, 190, 0xffffffff);			//	(behind "Perfect" and the count)
+		stageFX = ::RTStageEffects( this);
 		threads = [];
 		for( local k = 0; k < 4; k++){
 			local x = x0 + k * (LW + 8.0);
@@ -367,6 +369,9 @@ class RTDance extends ::RTMini
 	}
 	//	n petals from a point; without a point: blossoms from above
 	function shed( n, x = null, y = 0.0, power = 1.0){
+		// Keep the exact simulation and recycling order. Only the painted
+		// origin follows the costume's animated waist.
+		local waist = x != null ? stageFX.center : null;
 		for( local i = 0; i < n; i++){
 			local p = null;
 			foreach( q in petals) if( !q.on){ p = q; break; }
@@ -376,6 +381,7 @@ class RTDance extends ::RTMini
 				petals.append( p);
 			}
 			local a = ::rnd.nextf( 0.0, 6.283), f = ::rnd.nextf( 0.10, 0.42) * power;
+			p.dx <- waist ? waist[0]-x : 0.0; p.dy <- waist ? waist[1]-y : 0.0;
 			p.on = true; p.t <- 0.0; p.size <- ::rnd.nextf( 13.0, 27.0); p.turn <- ::rnd.nextf( 0.0, 8.0);
 			p.spin <- ::rnd.nextf( 0.0025, 0.0075) * (::rnd( 0, 2) ? 1 : -1); p.sway <- ::rnd.nextf( 0.0, 6.0);
 			if( x != null){
@@ -387,6 +393,7 @@ class RTDance extends ::RTMini
 		}
 	}
 	function openRing( x, y, size, col, ms = 420.0){
+		if( stageFX.ready) return;
 		local g = null;
 		foreach( q in rings) if( q.t <= 0.0){ g = q; break; }
 		if( !g){
@@ -403,10 +410,11 @@ class RTDance extends ::RTMini
 	}
 	function looks( dt){
 		tt += dt;
-		local h = her();
+		stageFX.step( this, dt);
+		local h = stageFX.ready ? stageFX.center : her();
 		//	the light on her, a little warmer with every ten steps in a row
 		if( h){
-			local w = 3.0 * h[2], top = -20.0, bot = h[1] + 1.15 * h[2];
+			local w = (stageFX.ready ? 2.13 : 3.0) * h[2], top = -20.0, bot = h[1] + 1.15 * h[2];
 			beam.setRect( h[0] - w * 0.5, top, w, bot - top);
 			beam.setColor( alphaOf( 0xffeccc00, state == "play" || state == "ending" ? 120.0 + Math.min( 90.0, combo * 2.5) : 70.0));
 		}else beam.setColor( 0xffffff00);
@@ -421,6 +429,7 @@ class RTDance extends ::RTMini
 			p.x += (p.vx + 0.035 * Math.sin( p.t * 0.0013 + p.sway)) * dt; p.y += p.vy * dt;
 			p.turn += p.spin * dt;
 			local k = int( p.turn) & 7;
+			if( stageFX.ready){ stageFX.petal( this, p, k); continue; }
 			if( k != p.k){ p.k = k; p.v.setSprite( danceArt( "petal_" .. k)); }
 			p.v.setRect( p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
 			p.v.setColor( alphaOf( 0xffffff00, 235.0 * Math.min( 1.0, (p.life - p.t) / 500.0)));
@@ -496,6 +505,7 @@ class RTDance extends ::RTMini
 		if( firstPerformance && combo == 25) foreach( i, v in JUDGE_LIVE) react( i, v[2]);
 		flash[n.lane] = 160.0;
 		local cx = laneX[n.lane] + LW * 0.5, h = her(), fine = a <= perfWin;
+		stageFX.hit( this, n, fine);
 		openRing( cx, recY, LW * (fine ? 0.41 : 0.36), fine ? 0xffe9a800 : feel.colour( n.lane, LANE_COL));
 		if( h && fine) shed( 2, h[0], h[1], 0.7);
 		if( h && (combo == 10 || combo == 25 || (combo >= 50 && combo % 25 == 0))){
@@ -517,6 +527,7 @@ class RTDance extends ::RTMini
 		n.done = true;
 		dropViews( n);
 		nMiss++; combo = 0; missRun++;
+		stageFX.lane( this, n.lane, "miss");
 		feel.clearHit();
 		if( scoreActive) feel.falter( n.lane, false);
 		ljudge.setText( "Miss"); ljudge.setColor( 0xd8443cff);
@@ -627,6 +638,7 @@ class RTDance extends ::RTMini
 		if( "mikoRelease" in ::Rokugan) ::Rokugan.mikoRelease();
 		scoreActive = false;
 		::Rokugan.danceAnim( grade >= 1 ? "dance_finale" : "dance_shame");
+		stageFX.finale( this, grade >= 1);
 		if( grade >= 1) sfx( "SE300"); else sfx( "SE301");
 		local h = her();
 		if( h && grade >= 1){
