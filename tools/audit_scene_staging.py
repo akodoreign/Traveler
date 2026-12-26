@@ -18,15 +18,17 @@ PATHS = dict(zip(("P10%d" % i for i in range(8)),
                  "Crab Crane Dragon Lion Phoenix Scorpion Unicorn Ronin".split()))
 # Preserve both kinds of dialogue. A line prescribing the *next* objective or
 # recalling the past is still indexed but does not itself prove a skipped trip.
+ELAPSED = (r"(?:moments?|minutes?|hours?|days?|nights?|weeks?) (?:later|pass(?:es)?|(?:has|have) passed)|"
+           r"another (?:day|night|morning|evening) of|later that (?:day|night|morning|evening)")
 CUES = {
     "hour": r"\b(?:dawn|midday|midnight|noon|dusk|morning|evening|nightfall|sundown|sunrise|sunset|tonight|"
-            r"tomorrow|that night|next day|the second night|hours? later|days? later|next week|later|"
+            rf"tomorrow|that night|next day|the second night|{ELAPSED}|next week|later|"
             r"at (?:first|last) light|after dark|a while passes|a few hours|by the time|first bell|third bell)\b",
     "place": r"\b(?:inn|tavern|bridge|road|shore|harbou?r|river(?:bank)?|upstairs|downstairs|hall|office|"
              r"shrine|dojo|garden|gate|room|doorway|corridor|stairs?|cave|courtyard|castle|camp|pier|dock[s]?|"
-             r"town|well|stable[s]?|kitchen|tent|temple|market|house|chamber|village|cellar|quay|jetty)\b",
-    "walk": r"\b(?:walks?|steps?|leaves|heads?|runs?|ride[s]?|slips? (?:out|away)|reaches|wanders?|returns?|"
-            r"leads?|cross(?:es)?|follows?|climbs?|sets? out|goes|escorts?|comes? back|hurries|rushes|"
+             r"town|well|stable[s]?|kitchen|tent|temple|scriptorium|market|house|chamber|village|cellar|quay|jetty)\b",
+    "walk": r"\b(?:walks?|steps?|leaves|heads?|runs?|ride[s]?|slips? (?:out|away|past|through)|reaches|wanders?|returns?|"
+            r"leads?|cross(?:es)?|follows?|climbs?|sets? out|goes|escorts?|comes? back|hurries|rush(?:es)?|"
             r"gets? up|stands? up|disappears?|emerges?|strides?|stagger[s]?|flees|drags?|turns? back|"
             r"walked|followed|follow(?:ing|s)|went|climbed|rode|ran|takes? (?:his|her|their) leave|running feet)\b",
     "meet": r"\b(?:meets?|arrives?|comes? in|comes? by|enters?|waits?|greets?|kneels?|gathers?|assembles?|"
@@ -35,12 +37,16 @@ CUES = {
     "object": r"\b(?:hand(?:s|ed)? (?:out|over|back|him|her|you)|picks? up|sets? (?:down|up)|carr(?:y|ies)|"
               r"takes?|gives?|brings?|brought|fetch(?:es)?|delivers?|passes? (?:him|her|you)|sends?|"
               r"orders? (?:tea|food)|lays? out|opens?|pays?|places?|puts? down|drops?|draws?|serves?|"
+              r"cop(?:y|ies|ying|ied) (?:an?|the|his|her|their|my)|"
+              r"raises? (?:a|the|his|her) (?:torch|cup|sword)|drinks (?:the|his|her|a)|"
+              r"brushes (?:his|her|their)|buckling (?:his |her )?armou?r|"
               r"pins? (?:up|another)|offers?|cooks?|pours?|delivered|writes?|tucks? away|reads? (?:the|a))\b",
     "request": r"\b(?:meet me|come with|follow me|come back|take (?:this|it|them)|bring (?:this|me|it)|"
                r"wait (?:for|until|here)|speak (?:to|with)|go to|find (?:her|him)|return to|join me)\b",
     # Scene headings can skip a journey without using a movement verb.
     "change": r"\b(?:upstairs|downstairs|across the street|the next (?:day|morning|evening)|"
-              r"(?:days?|hours?|nights?) later|back (?:in|at) the|the following (?:day|morning))\b",
+              rf"{ELAPSED}|back (?:in|at) the|the following (?:day|morning))\b|"
+              r"^(?:an? |the )?(?:temple |abandoned )?scriptorium[.:,]",
 }
 CUES = {k: re.compile(v, re.I) for k, v in CUES.items()}
 EXCLUDE = re.compile(r"^(?:objective:|next:|got |side quest|word on the road:|chapter |odd job|"
