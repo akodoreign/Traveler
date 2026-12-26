@@ -1,0 +1,23 @@
+// Test-only. Let the first hire walk. For the second, simulate walls
+// around just the outgoing archer. Restore floor queries after handoff.
+local st=::rpgstage, r=::Rokugan;
+if(!("hireProbe" in r)){
+    r.hireProbe <- r.floorAt;
+    ::rpgstat.money = 0;
+}else if(::rpgvar["G293"] == 1){
+    r.floorAt <- function(a,x,z,y,dy){
+        if(::rpgstage.mainevent && a["event"] && a.event.data["mdlid"]=="EP387"){
+            printf("[HIRE] no floor\n");
+            return null;
+        }
+        return this.hireProbe(a,x,z,y,dy);
+    };
+}else r.floorAt = r.hireProbe;
+local show = "";
+foreach(id in [40,41,42,43]){
+    local ev=st.getEvent(id), a=ev ? ev["rp3d"] : null;
+    if(a && a.visible) show = show .. " " .. id;
+}
+printf("[HIRE] %d %d %d%S\n",int(::rpgvar["G293"]),int(::rpgvar["G294"]),::rpgstat.money,show);
+if(!::rpgstat.money) ::rpgstat.money=2000;
+flushStdOut();
