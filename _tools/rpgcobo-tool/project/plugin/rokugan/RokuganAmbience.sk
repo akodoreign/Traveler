@@ -11,11 +11,19 @@ local streets = {
 	M372 = 1, M375 = 1, M379 = 1, M387 = 1, M396 = 1, M416 = 1, M417 = 1, M424 = 1,
 	M438 = 1, M439 = 1
 };
+// Follow the rock chambers across the river cave and deep jade gallery
+// even as the music changes. Keep water out of the cells and palace halls.
+local caverns = {
+	M130 = 1, M131 = 1, M132 = 1, M133 = 1, M181 = 1, M183 = 1, M397 = 1,
+	M398 = 1, M405 = 1, M406 = 1, M407 = 1, M480 = 1, M481 = 1, M482 = 1,
+	M483 = 1, M484 = 1, M485 = 1, M486 = 1, M487 = 1, M488 = 1, M489 = 1
+};
 ::Rokugan.ambientCue <- function( st, night){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
 	if( mini && mini["game"] != "photo") return null;
 	local mid = st.mapid, kind = this.dnKind( mid);
+	if( kind == "in" && mid in caverns) return "SE326";
 	if( kind != "live") return null;
 	local song = st.map["bgmid"];
 	if( song == "MU139") return night ? "SE312" : "SE311";

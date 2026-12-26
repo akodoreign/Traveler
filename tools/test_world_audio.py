@@ -156,6 +156,23 @@ class WorldAudioTest(unittest.TestCase):
         # The wall sheds debris 1450 ms after the alarm begins at the stair.
         self.assertLess(horn["info"]["length"] * 1000, horn["info"]["freq"] * 1450)
 
+    def test_cavern_water(self):
+        script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        chambers = script.split("local caverns = {")[1].split("};")[0]
+        rooms = set(re.findall(r"M[0-9]+", chambers))
+        expected = {130, 131, 132, 133, 181, 183, 397, 398, 405, 406, 407, *range(480, 490)}
+        self.assertEqual(rooms, {f"M{i}" for i in expected})
+        self.assertEqual(self.sounds["SE326"]["wav"], "/resource/snd/rt_rill.ogg")
+        for m in rooms:
+            music = {"M482": "MU102", "M407": "MU111"}.get(m, "MU103")
+            self.assertEqual(self.maps[m]["bgmid"], music, m)
+        for m in ("M148", "M153", "M335", "M384", "M385"):
+            self.assertEqual(self.maps[m]["bgmid"], "MU103")
+            self.assertNotIn(m, rooms)
+        for key, frames in (("MU103", 4233600), ("MU109", 2919724)):
+            item = self.music[key]
+            self.assertEqual((item["looppoint"], item["info"]["length"]), (0, frames))
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
