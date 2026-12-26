@@ -1759,9 +1759,14 @@ def yosai_inn(ev, x, z, mid):
     line = YOSAI_SAYS.get(mid, YOSAI_ANY[sum(map(ord, mid)) % len(YOSAI_ANY)])
     # (user 2026-11-15: "he likes to show up at inns while in party") G608 can be stale (a path start clears it, the
     # Dragon story adds him without it): also hide him while P132 is actually in the party (RokuganParty G1220 + 132)
-    return ev.talk(x, z, SC["yosai"], first + [([flag("G607")], [sayd("Yosai", line, "neutral" if mid == "M111" else None)] + ask)],
-            reqs=([flag("G608", False), flag("G1352", False)] if mid in YOSAI_MEET else
-                  [flag("G607"), flag("G608", False), flag("G759", False), flag("G1352", False)]))
+    available = [flag("G608", False), flag("G1352", False)]
+    if mid not in YOSAI_MEET or mid == "M415":
+        available.insert(1, flag("G759", False))
+    first_reqs = available if mid in YOSAI_MEET else [flag("G607"), *available]
+    # Page conditions are independent. The dock encounter stays unavailable on either page while he is away.
+    repeat_reqs = [flag("G607"), *available] if mid == "M415" else [flag("G607")]
+    mood = "neutral" if mid in ("M111", "M415") else None
+    return ev.talk(x, z, SC["yosai"], first + [(repeat_reqs, [sayd("Yosai", line, mood)] + ask)], reqs=first_reqs)
 
 
 # Duels are one on one: Togashi Yosai steps aside for any duel group (enemies with rt_duel / rt_firstblood, read from
@@ -16994,8 +16999,9 @@ def battle_hut_inside():
 
 BATTLE_SPECS.update({"M883": battle_cakon_street, "M884": battle_canal_log, "M885": battle_paddies,
                      "M886": battle_hut_dusk, "M887": battle_hut_inside})
-YOSAI_MEET.add("M416")
-YOSAI_SAYS.update({"M416": "A tiger eats the slowest. The slowest believe it's because they're slow. The tiger "
+# Cakon has its inn at the docks, west of the market.
+YOSAI_MEET.add("M415")
+YOSAI_SAYS.update({"M415": "A tiger eats the slowest. The slowest believe it's because they're slow. The tiger "
                            "believes nothing. It's just hungry."})
 MAPS_LION.update({"M414": memory_riverbank, "M415": cakon_docks, "M416": cakon_market, "M417": cakon_alley,
                   "M418": eta_village, "M419": canal_bridge, "M420": paddy_edge, "M421": tomie_hut,
