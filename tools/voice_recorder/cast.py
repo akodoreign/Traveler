@@ -57,6 +57,8 @@ V={
 "m_common_b":"A tradesman of about thirty-five. Quick, nasal, talkative voice.",
 "m_monk":"A monk of about forty-five. Calm, soft, even male voice, light Japanese accent.",
 "m_thug":"A bandit of about thirty-five. Harsh, sneering, rough male voice.",
+"yoritomo_rui": "Young Mantis deputy. Brisk, practical and quick to take charge. Fatigue shows through in private.",
+"kuni_shugenja":"A young female Crab earth shugenja. A clear, level middle register, brisk and firm, with dry amusement when challenged.",
 "m_mystic":"A shugenja priest of about forty. Measured, intense, low chanting quality, light Japanese accent.",
 "f_young_a":"A young woman of about twenty. Bright, friendly, light voice.",
 "f_young_b":"A young samurai woman of about twenty-two. Brisk, confident, clear voice, light Japanese accent.",
@@ -82,6 +84,8 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Yoritomo Rui": return "yoritomo_rui"
+    if n == "Kuni Shugenja": return "kuni_shugenja"
     if n in own: return own[n]
     if n in girl: return "girl"
     if n in boy: return "boy"
