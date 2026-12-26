@@ -64,7 +64,7 @@ class WorldAudioTest(unittest.TestCase):
     def test_environment_and_clock(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         effects = set(re.findall(r'"(SE\d+)"', script))
-        self.assertTrue({"SE311", "SE312", "SE313"} <= effects)
+        self.assertTrue({f"SE{i}" for i in range(311, 318)} <= effects)
         for key in effects:
             self.assertEqual(self.sounds[key]["src3d"], "3D_OFF", key)
             self.assertEqual(self.sounds[key]["memcache"], 0, key)

@@ -24,7 +24,7 @@ HIRUMA GORO: Then my brother laughed, and it went away.
 ### Task — a troll attack on the brother's watchtower; the brother's perfect sword shatters
 [BATTLE b_ss_goro_troll]
 (Goro finishes the troll with the bent sword. His brother stares.)
-HIRUMA GORO'S BROTHER: …How did that thing survive?
+HIRUMA GORO'S BROTHER: My sword broke. How is yours still in one piece?
 HIRUMA GORO: It's *bent*. Bent things know how to take a hit.
 **Virtue echo — Courage:** HIRUMA GORO: "Courage isn't having the best sword. It's using the one you've got."
 [UPGRADE *Troll-Breaker* → 3 uses; ignores armour]

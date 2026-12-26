@@ -17,8 +17,20 @@ OUT = os.path.normpath(os.path.join(HERE, "..", "_tools", "rpgcobo-tool", "proje
 LIMIT = 48 * 1024 * 1024
 
 
-def key(name, text, hire_id=None):
+def event_speakers():
+    """All aliases for each event actor. Share the game's map/event/page table."""
+    with open(os.path.join(OUT, "events.json"), encoding="utf-8") as f:
+        routes = json.load(f)
+    return {(actor, name) for area in routes.values() for event in area.values()
+            for page in event.values() for name, actor in page.items()}
+
+
+def key(name, text, hire_id=None, npc_id=None):
     name = name.split(" (")[0] if name.find(" (") > 0 else name
+    if npc_id is not None:
+        if hire_id is not None or (npc_id, name) not in event_speakers():
+            raise ValueError(f"Incorrect event identity {npc_id!r} for {name!r}")
+        name = f"@npc/{npc_id}"
     if hire_id is not None:
         # G293 identifies a hire at home and in the field. Titles and models repeat.
         from hirelings import HIRELINGS
@@ -37,7 +49,7 @@ def main():
     rows = {}
     for l in open(os.path.join(src, "spoken.jsonl"), encoding="utf-8"):
         l = json.loads(l)
-        rows[key(l["name"], l["text"], l.get("hire_id"))] = l
+        rows[key(l["name"], l["text"], l.get("hire_id"), l.get("npc_id"))] = l
     lines, pack, buf, where = {}, 0, bytearray(), {}
     old, packs = {}, []
     if "--all" not in sys.argv and os.path.exists(os.path.join(OUT, "index.json")):

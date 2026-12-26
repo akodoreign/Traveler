@@ -192,8 +192,8 @@ IMURO: You understand that?
 RENSEI: (beat) …I understand the second part.
 SARIKO: (setting the pot down too hard) Where is he? He went into the forest at dawn and didn't come back.
 (A runner bursts in, out of breath.)
-RUNNER: Imuro! Lord Goroso's sergeant — Akodo Tama — he caught Morishu at the waterfall!
-RUNNER: He's to be executed in the castle yard. At dawn tomorrow.
+RUNNER: Imuro! Sergeant Akodo Tama caught Morishu at the waterfall!
+RUNNER: Lord Goroso's having him executed in the castle yard. Tomorrow at dawn.
 (Sariko's cup falls and breaks.)
 [SAVE]
 ### Travel Banter (village inn mat) — TB-crane1-a "Spilled Tea" (Rensei + Kiku)

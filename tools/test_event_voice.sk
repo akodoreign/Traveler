@@ -1,0 +1,27 @@
+// In two real scenes, play only the messenger's commands at normal speed.
+local r = ::Rokugan, st = ::rpgstage;
+local h = st.getEvent(st.mapid == "M101" ? 31 : 4);
+local stale = { stage = st, data = h.data, evid = h.evid, pagelist = h.pagelist, page = h.page };
+local old = { stage = { mapid = st.mapid }, data = h.data, evid = h.evid, pagelist = h.pagelist, page = h.page };
+printf("[EVENTVOICE] %S %S %S %S\n", r.eventVoiceName(h, "Runner (out of breath)"),
+    r.eventVoiceName(h, "Hiruma Natsuko"), r.eventVoiceName(stale, "Runner"), r.eventVoiceName(old, "Runner"));
+foreach(n in [55,61]){
+    local title = "Iuchi Water-Shugenja";
+    foreach(follow in [true,false]){
+        local ctx = { data = { moveaction = follow ? "rt_follow" : "stand",
+            reqs0 = [{ lvar = "G293", op = follow ? "==" : "!=", rvar = n }] }, stage = null };
+        local who = r.eventVoiceName(ctx, title);
+        printf("[EVENTVOICE] hire %d %S %S\n", n, r.voiceKey(who,"Coin first, Ide-sama."),
+            r.eventVoiceName(ctx,"Ide Tamotsu"));
+    }
+}
+local messages = [];
+foreach(cmd in h.page.cmdblock[0].cmdblocks[0]){
+    if(cmd["cmd"] == "cmd_showmsg" && cmd["name"] == "Runner") messages.append(cmd);
+}
+newthread().start(function(){
+    st.mainevent = h;
+    h.runCommandBlock(messages, {});
+    if(st.mainevent == h) st.mainevent = null;
+    printf("[EVENTVOICE] closed %d\n", length(messages));
+});
