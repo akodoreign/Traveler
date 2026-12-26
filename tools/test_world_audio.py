@@ -126,6 +126,14 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(skills[skill]["hitact"]["hitsnd"], code)
         self.assertEqual(items["I020"]["hitact"]["hitsnd"], "SE225")
 
+    def test_combat_intros(self):
+        for key, name, first_repeat, frames in (("MU104", "battle", 240545, 2886545),
+                                                 ("MU105", "boss", 278526, 3342316)):
+            data = self.music[key]
+            self.assertEqual(data["wav"], f"/resource/bgm/rt_{name}.ogg")
+            self.assertEqual((data["startpoint"], data["looppoint"], data["endpoint"]), (0, first_repeat, -1))
+            self.assertEqual(data["info"]["length"], frames)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
