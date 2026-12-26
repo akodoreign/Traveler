@@ -220,6 +220,34 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE359", "SE360")))
 
+    def test_guest_pavilions(self):
+        for sid, key, frames, gain in (("SE361", "tea_tray", 2249100, .40),
+                                       ("SE362", "lattice", 2160900, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual(sound["src3d"], "3D_OFF")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local guestPavilions = {", 1)[1].split("};", 1)[0]
+        rooms = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(rooms, {"M539", "M561", "M583", "M594", "M605", "M616"})
+        start = env.index('if( mid in guestPavilions)')
+        self.assertLess(env.index('if( mini &&'), start)
+        self.assertLess(env.index('if( kind != "live")'), start)
+        rule = env[start:].split('}', 1)[0]
+        self.assertIn('if( mid == "M539" && ::rpgvar && ::rpgvar["G1644"]) return null;', rule)
+        self.assertIn('return night ? "SE362" : "SE361";', rule)
+        ponds = env.split("local gardenPonds = {", 1)[1].split("};", 1)[0]
+        pond_maps = set(re.findall(r"M[0-9]{3}", ponds))
+        self.assertTrue({"M550", "M572"} <= pond_maps)
+        self.assertTrue(rooms.isdisjoint(pond_maps))
+        for mid in rooms:
+            scene = self.maps[mid]
+            self.assertTrue(scene["name"].endswith(" - Guest pavilion"))
+            self.assertEqual(scene["bgmid"], "MU101" if mid in ("M594", "M605") else "MU106")
+            self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE361", "SE362")))
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),

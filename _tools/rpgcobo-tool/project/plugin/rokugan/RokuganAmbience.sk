@@ -54,6 +54,12 @@ local pineGardens = {
 	M560 = 1, M566 = 1, M582 = 1, M593 = 1,
 	M604 = 1, M615 = 1, M621 = 1
 };
+// A tray on the veranda and a screen drawn at night. Doji and
+// Isawa have waterside guest pavilions, so keep their pond recordings.
+local guestPavilions = {
+	M539 = 1, M561 = 1, M583 = 1,
+	M594 = 1, M605 = 1, M616 = 1
+};
 // Papers and shutters under the open eaves. The sealed library and
 // the archives upstairs have their own interior scores.
 local archiveCourts = {
@@ -111,6 +117,10 @@ local stableYards = {
 	if( mid == "M538" || mid == "M544"){
 		if( ::rpgvar && ::rpgvar["G1644"]) return null;
 		return night ? "SE317" : "SE359";
+	}
+	if( mid in guestPavilions){
+		if( mid == "M539" && ::rpgvar && ::rpgvar["G1644"]) return null;
+		return night ? "SE362" : "SE361";
 	}
 	if( mid in archiveCourts) return night ? "SE356" : "SE355";
 	if( mid in trainingYards) return night ? "SE358" : "SE357";
