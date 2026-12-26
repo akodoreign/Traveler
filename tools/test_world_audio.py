@@ -134,6 +134,20 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual((data["startpoint"], data["looppoint"], data["endpoint"]), (0, first_repeat, -1))
             self.assertEqual(data["info"]["length"], frames)
 
+    def test_elemental_hits(self):
+        skills = json.loads((PROJECT / "data/skill.json").read_bytes())
+        src = (PROJECT / "src/rpg/setting/SkillTypes.sk").read_text(encoding="utf-8")
+        block = src.split("local impacts = #{")[1].split("};")[0]
+        mapped = dict(re.findall(r'(S[0-9]+)="(SE[0-9]+)"', block))
+        for n, name in ((240, "ember"), (241, "icicle"), (242, "frost"), (243, "inferno")):
+            self.assertEqual(self.sounds[f"SE{n}"]["wav"], f"/resource/snd/rt_{name}.wav")
+        for key, cue in (("S138", "SE243"), ("S326", "SE240"), ("S458", "SE240"), ("S677", "SE242")):
+            self.assertEqual(mapped[key], cue)
+        for key in mapped:
+            self.assertIn(skills[key]["hitact"]["hitsnd"], ("SE201", "SE204"))
+        for key in ("S003", "S100", "S111", "S321", "S523", "S596", "S606", "S764", "S789"):
+            self.assertNotIn(key, mapped)
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
