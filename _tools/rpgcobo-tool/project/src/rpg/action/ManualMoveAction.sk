@@ -1,3 +1,4 @@
+//	Modified for the Rokugan Traveler fan project (2026). Original: RPG-Cobo, Apache-2.0.
 import ControlID;
 import GamepadButtonCode;
 import VirtualKeyCode;
@@ -329,9 +330,28 @@ class ManualMoveAction
 
 	//	サウンド再生。
 	function snd( x){
-		if( x){
-			rp3d.playSound( x);
+		if( !x) return;
+		// Keep incoming spell attacks below a battle line. A completed
+		// recording can still be assigned to voiceNow between commands.
+		local voice = ::["Rokugan"] && ::Rokugan["voiceNow"];
+		if( voice && voice.ssref && voice.isPlaying() && ::rpgstage && ::rpgstage["battle"]){
+			local id = x["id"] || x;
+			local spells = #{ SE229=1, SE220=1, SE234=1, SE240=1, SE242=1, SE243=1 };
+			if( id in spells ){
+				// Preserve each target's share, including a caller's volume override.
+				local gain = x["gain"];
+				if( gain == undefined || gain == null){
+					local vol = x["vol"];
+					gain = (vol == undefined || vol == null) ? 1.0 : vol * 0.01;
+				}
+				if( gain <= 0.0) return;
+				// A skill can reuse the same descriptor for each target.
+				if( x["id"]) x = clone x;
+				else x = { id=id };
+				x.gain <- gain * 0.35;
+			}
 		}
+		rp3d.playSound( x);
 	}
 
 	//	フェーズを変更する。複数のアクション（攻撃、ヒットなど）の同期に使われる。

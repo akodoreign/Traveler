@@ -933,11 +933,102 @@ local silkPier=function(st,dt){
     s.purse.matdirty=true;
 };
 
+// The shroud remains under Muika's hand. The raised covering and the
+// monk's place in the party are reconstructed from the saved field state.
+::RPGStage.rtDump <- null;
+::Rokugan.dumpBeat <- function(key){
+    local s=::rpgstage.rtDump;
+    if(!s) return;
+    s.beat=key;
+    s.age=0.;
+};
+local dumpField=function(st,dt){
+    local kit=st.rtEnvironmentKit, v=::rpgvar;
+    if(!st.rtDump){
+        local shroud=kit.add("gusai_shroud",21.25,2.51,13.,1.,0.);
+        local tarp=kit.add("gusai_tarp",21.25,2.5,13.,1.,0.);
+        kit.castShade(tarp);
+        kit.castShade(shroud);
+        local debris=[], pots=["scorp2_m_cakon_fish_basket","cakon_thatch_bundle",
+                              "scorp2_m_hoshi_salt_sack","cakon_staved_barrel",
+                              "scorp2_m_hoshi_tea_bowl"];
+        foreach(i,pos in [[19.8,9.5],[20.45,10.1],[21.,9.4],[21.85,9.86],[20.95,10.45],
+                          [25.35,8.3],[25.88,8.14],[26.4,7.3],[27.21,7.37],[25.74,8.6],
+                          [31.7,9.85],[32.29,9.74],[32.7,9.44],[31.22,9.57],[32.66,10.18]]){
+            local h=::Rokugan.floorAt(st.player3d,pos[0],pos[1],5.,-4.);
+            if(h==null) continue;
+            local p=kit.add(pots[i%5],pos[0],h-.42,pos[1],i%5==4 ? 1. : .84,i*.61);
+            p.rot.setHPB(i*.61,-.09,.22*Math.sin(i));
+            p.matdirty=true;
+            kit.castShade(p);
+        }
+        for(local i=0;i<23;i++)
+            debris.append(kit.add(i%3==0?"mini_stone_white":"mini_stone_black",0.,0.,0.,.88+i%4*.44,0.));
+        local top=::Rokugan.floorAt(st.player3d,26.5,8.,5.,-3.);
+        st.rtDump={tarp=tarp,shroud=shroud,stones=debris,beat="",age=0.,
+            hilltop=top!=null ? top : 4.4,
+            fruit=kit.add("gusai_persimmon",0.,0.,0.,1.,0.)};
+    }
+    local s=st.rtDump;
+    if(!st.mainevent) s.beat="";
+    s.age+=dt;
+    local t=v["G1807"] && !v["G712"] ? 1. : s.beat=="lift" ? Math.min(1.,s.age/845.) : 0.;
+    s.tarp.pos(21.25,2.5+.31*Math.sin(t*Math.PI),13.+.35*t);
+    s.tarp.scale(1.,1.-.29*t,1.-.79*t);
+    s.tarp.matdirty=true;
+    local quake=s.beat=="earth" || s.beat=="cry";
+    foreach(i,part in s.stones){
+        local step=(s.age-37.*(i%9))/820.;
+        local power=quake && step>0. && step<1. ? Math.sin(step*Math.PI) : 0.;
+        local angle=i*2.4, x=24.5+Math.sin(angle)*(.32+.16*(i%6)), z=11.+Math.cos(angle)*.63;
+        part.pos(x+.08*power,2.025+power*(s.beat=="cry" ? .94 : .43),z);
+        part.rot.setHPB(angle,power*3.,power*angle);
+        part.matdirty=true;
+    }
+    local a=wardActor(st,2), party=::Rokugan.pfol;
+    // If the inn recruit is already following Gendo, use that one actor.
+    // A formation with Yosai in the lead keeps control of his own figure.
+    if(!a && v["G1352"] && !v["G712"] && v["G1808"] && party.stage==st){
+        local mem=::rpgstat.members.filter(@(m) m);
+        foreach(i,m in mem) if(m.dataid=="P132" && i<=length(party.objs)){
+            a=i ? party.objs[i-1] : st.player3d;
+            if(!a || !a["nativeBody"] || !a.visible || (!i && !st.mainevent)){
+                a=null;
+                break;
+            }
+            if(i){
+                a.pos(26.5,s.hilltop,8.);
+                a.dir=0.;
+                a.matdirty=true;
+            }
+        }
+    }
+    s.fruit.setVisible(false);
+    if(!a || v["G712"]) return;
+    local eating=s.beat=="bite" && !v["G1809"];
+    local key=v["G1809"] ? "stand" : eating ? "t_drink" : "t_squat";
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=key){
+        if(key=="stand") a.anime2({id=key});
+        else wardPose(a,key);
+    }
+    if(s.beat=="bite" && a!=st.player3d){
+        a.dir=Math.atan2(st.player3d.pos.x-a.pos.x,st.player3d.pos.z-a.pos.z);
+        a.matdirty=true;
+    }
+    if(v["G1809"]) return;
+    local h=wallJoint(a,"handN"), head=wallJoint(a,"head");
+    s.fruit.setVisible(true);
+    s.fruit.pos(h.x,Math.min(h.y+.04,head.y-.07),h.z-.045);
+    s.fruit.matdirty=true;
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
     if(mapid=="M305" || mapid=="M306") guestHouse(this,dt);
     if(mapid=="M304") silkPier(this,dt);
+    if(mapid=="M307") dumpField(this,dt);
     if(mapid=="M100" || mapid=="M101") swordField(this,dt);
     if(mapid == "M101"){
         gateReturn(this,dt);

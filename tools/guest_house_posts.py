@@ -1,4 +1,4 @@
-"""Bring the M306 timber frame clear of the plaster after dressing the room."""
+"""Separate the timbers from the wall panels in two Isle of Silk interiors."""
 import hashlib
 from pathlib import Path
 import struct
@@ -11,6 +11,13 @@ from borders.world import smdl
 ROOM = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project/resource/native_environment/m306_rs1_room.mdl"
 SOURCE = "68d970435bf94497d6df4f5de89f440ef7792015f54176184ec10d032308a552"
 FINISHED = "5d6b28abda70503c38925f2f8d6d9d2489eafc5f9895b8af6a3f80ece94a1cc5"
+BOATHOUSE = ROOM.with_name("m313_rs1_room.mdl")
+# Only these two models have been checked for the same wood group and post locations.
+REVISION = {
+    SOURCE: FINISHED,
+    "5aade056d325285018c594d59eb1574bdddf6e3f4e9bac5ade0c00ba40876636":
+        "884ab9898a362ecce8209049da6bf96a10ebc577426b3b3f93902385bcfbbb5b",
+}
 PROJECTION = 1 / 32  # metres, larger than the bevel on the timber edges
 
 
@@ -43,18 +50,19 @@ def frame(raw):
 def finish(raw):
     # The input is the dressed, optimized room shipped in v212. Never compound edits.
     digest = hashlib.sha256(raw).hexdigest()
-    if digest == FINISHED:
+    if digest in REVISION.values():
         return raw
-    if digest != SOURCE:
-        raise ValueError("M306 layout has changed, check post and wall positions")
+    if digest not in REVISION:
+        raise ValueError("Room layout has changed, check post and wall positions")
     result = frame(raw)
-    if hashlib.sha256(result).hexdigest() != FINISHED:
-        raise ValueError("Unexpected M306 output")
+    if hashlib.sha256(result).hexdigest() != REVISION[digest]:
+        raise ValueError("Unexpected timber frame output")
     return result
 
 
 if __name__ == "__main__":
-    raw = ROOM.read_bytes()
-    result = finish(raw)
-    if result != raw:
-        ROOM.write_bytes(result)
+    for path in (ROOM, BOATHOUSE):
+        raw = path.read_bytes()
+        result = finish(raw)
+        if result != raw:
+            path.write_bytes(result)
