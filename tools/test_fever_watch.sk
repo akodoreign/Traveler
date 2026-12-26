@@ -1,0 +1,26 @@
+local st=::rpgstage, r=::Rokugan, v=::rpgvar, memory=::rpgstat.gvarmap, c=r.clock;
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+r.botleg=null;
+local save=::arguments.indexOf("-rtwatchstate");
+if(save>=0 && !r["watchSaved"] && st.mapid=="M290" && v["G1996"] && !v["G1997"]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    r.watchSaved <- true;
+    printf("[WATCH] saved second patient\n");
+}
+if(::arguments.indexOf("-rtwatchlate")>=0 && !("RTFEVER" in memory)){
+    memory["RTFEVER"] <- c.total();
+    c.setTotal(c.total()+26.0);
+    c.check();
+}
+local tags="";
+foreach(n in [6,206,207,215,216,217,218]){
+    local e=st.getEvent(n), a=e ? e["rp3d"]:null;
+    if(a && a.visible) tags=tags .. " " .. n;
+}
+printf("[FVR] %S %d %d %d%d%d%d%d%d %S %.1f %.1f %.3f%S\n",st.mapid,int(v["G650"]),int(v["G1227"]),
+    v["G1995"]?1:0,v["G1996"]?1:0,v["G1997"]?1:0,v["G1998"]?1:0,v["G660"]?1:0,v["G661"]?1:0,
+    g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,"RTFEVER" in memory? c.total()-memory["RTFEVER"]:-1.,tags);
+flushStdOut();

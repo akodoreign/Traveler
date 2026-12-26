@@ -25310,6 +25310,7 @@ def _register_expansion_maps():
 _register_expansion_maps()
 # Keep the fishing ports together after the new wards have their default music.
 MUSIC_OVERRIDE.update(dict.fromkeys(("M220", "M304", "M630", "M633", "M634", "M750", "M753"), "skiff"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M254", "M269", "M270", "M283", "M284", "M422", "M431", "M432", "M433", "M473"), "snowlight"))
 
 
 KUDO_ROOM_LAYOUTS = {

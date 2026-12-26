@@ -158,6 +158,8 @@ def engine():
                    "vars G561 G562 G548 G556 G559 G1398", check])
         if log:
             assert log.count("Dawn. Mist on the water.") == 1 and "var G561 = true" in log
+            assert log.count("hour: the story says 6.0") == 1
+            assert re.search(r"\[CLOCK\] M276 day 1 hour 6\.\d+ bgm MU102", log)
             assert "var G1398 = 0" in log and "M276 23.0,9.5 Move east" in log
             if name == "ford":
                 assert log.count("Akodo Hiruto joins the party.") == 1 and "var G548 = false" in log

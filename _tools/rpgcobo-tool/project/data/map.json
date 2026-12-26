@@ -84650,7 +84650,7 @@
       "tex": "/resource/mapbg/M284.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -134281,7 +134281,13 @@
           13,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G1997",
+            "op": "==",
+            "rvar": false
+          }
+        ],
         "role": "villager",
         "spawndist": 1,
         "standani": null
@@ -135974,6 +135980,494 @@
           7,
           2,
           17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#215#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1130",
+        "name": "*custom-215",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G674",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1996",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          13,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#216#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1130",
+        "name": "*custom-216",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.wardWatch(12.0, false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until 12 hours have passed.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.wardWatch(12.0, true);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 450
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Kneel and ease the patient's fever.",
+                      "text1": "Not yet.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"t_pray\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2100
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(216, \"t_squat\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1150
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(0, \"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G650",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1997",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 285,
+                            "desc": "Story step"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1996",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1997",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G660",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 1
+          }
+        ],
+        "pos": [
+          13,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#218#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1130",
+        "name": "*custom-218",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1997",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          13,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#217#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1113",
+        "name": "*custom-217",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.wardWatch(24.0, false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until 24 hours have passed.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.wardWatch(24.0, true);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 450
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Finish the day's work.",
+                      "text1": "Not yet.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sceneAction(217, \"rei\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 680
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Another day of treatments. Two more of the sick live. (The thing at the centre grows while Haruki is kind.)",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_condop",
+                            "charaid": "P000",
+                            "cmdtgt": 11,
+                            "condbits": 1,
+                            "ignoredead": true,
+                            "op": 2,
+                            "showpop": false
+                          },
+                          {
+                            "cmd": "cmd_hpmp",
+                            "charaid": "P000",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "HP",
+                            "val": 100
+                          },
+                          {
+                            "cmd": "cmd_hpmp",
+                            "charaid": "P000",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "MP",
+                            "val": 100
+                          },
+                          {
+                            "cmd": "cmd_screenfxoff",
+                            "sfxbits": 7,
+                            "time": 900
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G661",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G660",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: the Council of Elemental Masters, in the audience hall at the top of Kyuden Isawa's keep.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 240,
+                            "desc": "RT objective"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1997",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G660",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "(The village elder.) Every bed is full. Every one.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1997",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G660",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          14,
+          2,
+          13,
           2
         ],
         "role": "custom",
@@ -349630,7 +350124,7 @@
       "tex": "/resource/mapbg/M431.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -500486,7 +500980,7 @@
       "tex": "/resource/mapbg/M270.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -604570,7 +605064,7 @@
       "tex": "/resource/mapbg/M422.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -731271,7 +731765,7 @@
       "tex": "/resource/mapbg/M269.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -1142586,7 +1143080,7 @@
       "tex": "/resource/mapbg/M254.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -1172283,7 +1172777,7 @@
       "tex": "/resource/mapbg/M432.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -1240446,7 +1240940,7 @@
       "tex": "/resource/mapbg/M433.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -1324562,7 +1325056,7 @@
             0,
             1.0,
             3.0,
-            1.0
+            3.5
           ]
         },
         "mdlid": "CE000",
@@ -1324587,11 +1325081,39 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_compute",
+                "lvar": "G1998",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 250
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(206, 16.0, 10.0, 1.30);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1400
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The road out of the fever villages. The village elder runs after Haruki.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(206, \"rei\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 420
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1324606,16 +1325128,22 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgstat.gvarmap[\"RTFEVER\"] <- ::Rokugan.clock.total();",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_compute",
-                      "lvar": "G661",
+                      "lvar": "G1995",
                       "op": "=",
                       "rvar": true
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G650",
-                      "op": "+=",
-                      "rvar": 2
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 283,
+                      "desc": "Story step"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1324625,65 +1325153,28 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Another day of treatments. Two more of the sick live. (The thing at the centre grows while Haruki is kind.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(206, \"rei\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_wait",
-                      "time": 1200
+                      "time": 680
                     },
                     {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(206, 23.0, 10.0, 1.35);",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_wait",
-                      "time": 1800
+                      "time": 1450
                     },
                     {
-                      "charaid": "P000",
-                      "cmd": "cmd_condop",
-                      "cmdtgt": 11,
-                      "condbits": 1,
-                      "ignoredead": true,
-                      "op": 2,
-                      "showpop": false
-                    },
-                    {
-                      "charaid": "P000",
-                      "cmd": "cmd_hpmp",
-                      "cmdtgt": 11,
-                      "hp1": true,
-                      "op": 1,
-                      "pid": "HP",
-                      "val": 100
-                    },
-                    {
-                      "charaid": "P000",
-                      "cmd": "cmd_hpmp",
-                      "cmdtgt": 11,
-                      "hp1": true,
-                      "op": 1,
-                      "pid": "MP",
-                      "val": 100
-                    },
-                    {
-                      "cmd": "cmd_screenfxoff",
-                      "sfxbits": 7,
-                      "time": 900
+                      "cmd": "cmd_compute",
+                      "lvar": "G1998",
+                      "op": "=",
+                      "rvar": false
                     }
                   ],
                   [
@@ -1324694,6 +1325185,32 @@
                       "name": "Isawa Haruki",
                       "text": "Every hour I stay, it spreads further. I'm sorry. I'm so sorry.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1998",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G660",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the Council of Elemental Masters, in the audience hall at the top of Kyuden Isawa's keep.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 240,
+                      "desc": "RT objective"
                     }
                   ]
                 ],
@@ -1324704,26 +1325221,6 @@
                 },
                 "text0": "Stay one more day.",
                 "text1": "Go now."
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G660",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Objective: the Council of Elemental Masters, in the audience hall at the top of Kyuden Isawa's keep.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "desc": "RT objective",
-                "lvar": "G1227",
-                "op": "=",
-                "rvar": 240
               }
             ],
             "memo": "",
@@ -1324738,6 +1325235,11 @@
               },
               {
                 "lvar": "G660",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1995",
                 "op": "==",
                 "rvar": false
               }
@@ -1327954,6 +1328456,165 @@
             2.5
           ]
         }
+      },
+      "#206#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1113",
+        "name": "*custom-206",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1998",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          46,
+          4,
+          20,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#207#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1160",
+        "name": "*custom-207",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Bless the water and give the patient a drink.",
+                "text1": "Not yet.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"t_pray\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1100
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.flowersDrink(207);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2750
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.flowersDrink(0); ::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(207, \"rei\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 670
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(207, 44.0, 11.5, 1.75);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1850
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G650",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1996",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 284,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1995",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1996",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G660",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          79,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {
@@ -1344638,7 +1345299,7 @@
       "tex": "/resource/mapbg/M473.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [
@@ -1488035,7 +1488696,7 @@
       "tex": "/resource/mapbg/M283.webp",
       "type": "tex"
     },
-    "bgmid": "MU102",
+    "bgmid": "MU141",
     "camwork": {
       "fovy": 30,
       "hpb": [

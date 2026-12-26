@@ -292,6 +292,19 @@ local matchmaker = function(st, dt){
 // Only the quest flags persist. Rebuild the carried child, borrowed kasa and
 // resting poses when the party returns from a fight or reloads on the road.
 ::RPGStage.rtWard <- null;
+// The promise is for one day measured from the original offer. Detours,
+// saves and crossing midnight all count towards the two watches.
+::Rokugan.wardWatch <- function(hours, advance){
+    local memory=::rpgstat.gvarmap, c=this.clock;
+    if(!("RTFEVER" in memory)) memory["RTFEVER"] <- c.total();
+    local target=memory["RTFEVER"]+hours;
+    if(c.total()>=target) return true;
+    if(!advance) return false;
+    c.setTotal(target);
+    this.dn.snap=true;
+    c.check();
+    return true;
+};
 local wardActor = function(st,id){
     local ev=st.getEvent(id), a=ev ? ev["rp3d"] : null;
     return a && a.visible && a["nativeBody"] ? a : null;
@@ -371,7 +384,7 @@ local feverWard = function(st,dt){
         s.hat.setVisible(true);
     }else if(s.hat) s.hat.setVisible(false);
     if(!ward) return;
-    foreach(id in [210,211,212]){
+    foreach(id in [210,211,212,215,216,218]){
         local a=wardActor(st,id);
         if(!a) continue;
         if(s.rested[id]!=a){
@@ -379,7 +392,7 @@ local feverWard = function(st,dt){
             if(id==210) a.setFieldNpcScale(.67);
             a.nativeBody.pos.y += id==212 ? .09 : .54;
             a.nativeBody.matdirty=true;
-            wardPose(a,"t_doze");
+            wardPose(a,id==218 ? "t_squat" : "t_doze");
         }
     }
 };

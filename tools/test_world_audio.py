@@ -61,6 +61,12 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(events.count('"SE310"'), 1, m)
             self.assertLess(events.index('"SE310"'), events.index("The ferryman pushes off."))
 
+    def test_snowy_passes(self):
+        for m in ("M254", "M269", "M270", "M283", "M284", "M422", "M431", "M432", "M433", "M473"):
+            self.assertEqual(self.maps[m]["bgmid"], "MU141", m)
+        self.assertEqual(self.music["MU141"]["wav"], "/resource/bgm/rt_snowlight.ogg")
+        self.assertEqual(self.maps["M434"]["bgmid"], "MU110")  # castle story music
+
     def test_environment_and_clock(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         effects = set(re.findall(r'"(SE\d+)"', script))
@@ -73,6 +79,7 @@ class WorldAudioTest(unittest.TestCase):
         for code in ("MU108", "MU139"):
             self.assertEqual(dict(pairs)[code], "MU140")
         self.assertEqual(self.music["MU140"]["wav"], "/resource/bgm/rt_moonwake.ogg")
+        self.assertEqual(dict(pairs)["MU141"], "MU137")
         for day, night in pairs:
             self.assertIn(day, self.music)
             self.assertIn(night, self.music)
