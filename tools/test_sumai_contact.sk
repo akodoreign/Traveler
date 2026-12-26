@@ -203,7 +203,38 @@ printf("[CONTACT] Matsu sidestep clearance %f\n",lane);
 check(lane>.085,"high arm clears the Matsu face on release");
 for(local n=0;n<12;n++) tick(g,43.);
 check(g.me.ringContact.grip==1. && g.foe.ringContact.grip==1.,"return step regains the belt");
+// Walk a complete drive through the turn of the receiving elbow.
+// The weight follows the push and both hands stay on their shoulders.
+g.busy=0.; g.shoveWait=0.; g.tell=null; g.story=0.; g.nextTell=1500.;
+press(g,"fire",false);
 local p=g.pair;
+sleep(210);
+local lastElbow=null, travel=0.;
+for(local j=0;j<=24;j++){
+    local t=.51+.019*j;
+    p.clockClip(g.me,"sumai_drive",t);
+    p.followDrive();
+    local f=g.foe.animlayers.layers[0].frametime;
+    if(j==0){
+        local clip=::Rokugan.SUMAI_CLIPS.sumai_give;
+        local lag=t-(f-clip[0])/(clip[1]-clip[0]);
+        check(lag>.045 && lag<.10,"weight follows the drive");
+    }
+    samplePose(g.foe); samplePose(g.me);
+    local elbow=g.foe.widthRigid.foreF.mat.getTranslation(Vector3D());
+    if(lastElbow)travel=Math.max(travel,Vector3D(elbow).sub(lastElbow).length()*g.foe.nativeBody.scale.x);
+    lastElbow=elbow;
+}
+printf("[CONTACT] elbow travel %f\n",travel);
+check(travel<.055,"receiving elbow stays on its arc");
+// A second prompt can arrive before the shove ends. The player's
+// release into her moving stance must leave that prompt intact.
+g.newTell(); g.tell.feint=false; g.tellT=900.;
+local pending=g.tell;
+for(local j=0;j<10;j++)tick(g,58.);
+check(g.tell==pending && g.me.animlayers.layers[0].id=="sumai_lock" &&
+    g.foe.animlayers.layers[0].id=="sumai_rush","resume stance during a hold");
+g.tell=null; g.showTell(null);
 for(local n=0;n<600;n++){
     p.lock(g,.8); p.lock(g,-.8); p.lock(g,0.);
 }
