@@ -1456,20 +1456,23 @@ def t_night(rng):
 def t_past(rng):
     """The year 400 and the ink (F# in, 66 BPM, 16 bars): high koto bells drowning in reverb, a sho that never
     resolves, a shakuhachi remembering."""
-    tr = Track(16, 66, rng=rng, send=0.5)
+    tr = Track(16, 66, rng=rng, send=0.42)
     sc, root = IN, 66
     tr.sc, tr.root = sc, root
     for b in range(0, 16, 4):
-        tr.add(sho(keyed(tr, [61, 66, 68, 73]), 4 * 4 * tr.spb + 1.0, rng), tr.at(b), 0.0, 0.4, 0.5, 0.0, "pad")
-        tr.add(bass_koto(deg(sc, root - 24, [0, 1, 0, -1][b // 4]), 6.0, rng), tr.at(b), 0.0, 0.35, 0.3, 0.0, "bass")
+        tr.add(sho(keyed(tr, [61, 66, 68, 73]), 4 * 4 * tr.spb + 1.0, rng), tr.at(b), -0.09, 0.285, 0.42, 0.0, "pad")
+        tr.add(bass_koto(deg(sc, root - 24, [0, 1, 0, -1][b // 4]), 6.0, rng), tr.at(b), 0.02, 0.56, 0.24, 0.0, "bass")
     for b in range(16):
         for i, d in enumerate((0, 2, 4, 6, 4, 2)):
             if rng.random() < 0.8:
                 tr.add(koto(deg(sc, root, d + [0, 1, 0, -1][b % 4]), 2.2, rng, decay=0.5), tr.at(b, i * 0.66),
-                       rng.uniform(-0.6, 0.6), 0.28, None, 0.0, "arp")
+                       rng.uniform(-0.47, 0.47), 0.246, None, 0.0, "arp")
     mel = M("5:6 4:2 | 3:4 r:4 | 4:4 5:2 6:2 | 5:8 | r:4 4:2 3:2 | 2:8", 12)
-    blow(tr, mel, "shakuhachi", 4, sc, root - 12, pan=0.2, gain=0.6)
-    reverb(tr, rt60=5.5, wet=1.0)
+    blow(tr, mel, "shakuhachi", 4, sc, root - 12, pan=0.24, gain=0.56)
+    reverb(tr, rt60=4.63, wet=0.89, bright=3590)
+    # Keep a long wash around the sho, with room for the lower flute.
+    tone_loop(tr, [(31, -2.5), (92, 0.6), (165, 1.4), (335, -0.2), (640, -2.0), (1070, -2.9),
+                   (1920, -3.7), (3160, -2.9), (4950, -1.4), (8900, 0.6), (16000, -0.8)])
     return tr
 
 
@@ -1477,31 +1480,34 @@ def t_shadow(rng):
     """The Shadowlands and maho (A hirajoshi: A B C E F, 64 BPM, 24 bars): a drone that grinds, a heartbeat that
     quickens, the biwa bending down, minor-second sho clusters, a horagai calling from far off, reversed swells,
     a hichiriki fragment with a tritone in it, and the wind."""
-    tr = Track(24, 64, rng=rng, send=0.4)
+    tr = Track(24, 64, rng=rng, send=0.36)
     sc, root = HIRA, 45
     tr.sc, tr.root = sc, root
     for b in range(24):
-        tr.add(biwa(root - 12 + [0, 1, 0, 6][b % 4], 4.0, rng, bend=-1.0, bend_at=1.0), tr.at(b), -0.3, 0.55, 0.3,
+        tr.add(biwa(root - 12 + [0, 1, 0, 6][b % 4], 4.0, rng, bend=-1.0, bend_at=1.0), tr.at(b), -0.28, 0.49, 0.28,
                0.01, "biwa")
         beats = [(0, "odaiko", 0.55), (0.4, "odaiko", 0.3)] if b < 16 else \
                 [(0, "odaiko", 0.6), (0.35, "odaiko", 0.35), (2, "odaiko", 0.45), (2.35, "odaiko", 0.28)]
-        taiko_bar(tr, b, beats, 0.7, pan_spread=0.1)
+        taiko_bar(tr, b, beats, 0.63, pan_spread=0.1)
         if b % 4 == 0:
-            tr.add(bass_koto(root - 12, 8.0, rng), tr.at(b), 0.0, 0.35, 0.1, 0.0, "bass")
-            tr.add(sho([root + 12, root + 13, root + 19, root + 20], 4 * 4 * tr.spb, rng), tr.at(b), 0.0, 0.35,
-                   0.5, 0.0, "pad")
+            tr.add(bass_koto(root - 12, 8.0, rng), tr.at(b), 0.0, 0.42, 0.105, 0.0, "bass")
+            tr.add(sho([root + 12, root + 13, root + 19, root + 20], 4 * 4 * tr.spb, rng), tr.at(b), -0.05, 0.295,
+                   0.44, 0.0, "pad")
         if b % 8 == 7:
-            tr.add(swell(4 * tr.spb, rng, 300, 4000), tr.at(b), 0.0, 0.8, 0.3, 0.0, "fx")
-    blow(tr, M("0:3 -1:1 | 0:4"), "horagai", 2, sc, root + 12, pan=-0.6, gain=0.35, send=0.8)
-    blow(tr, M("0:2 1:2 | 0:4"), "horagai", 14, sc, root + 12, pan=0.6, gain=0.3, send=0.8)
+            tr.add(swell(4 * tr.spb, rng, 300, 4000), tr.at(b), 0.0, 0.61, 0.25, 0.0, "fx")
+    blow(tr, M("0:3 -1:1 | 0:4"), "horagai", 2, sc, root + 12, pan=-0.47, gain=0.32, send=0.68)
+    blow(tr, M("0:2 1:2 | 0:4"), "horagai", 14, sc, root + 12, pan=0.47, gain=0.275, send=0.68)
     mel = M("3:4 | 4:2 3:2 | 2:3 3:1 | 1:4 | 3:3 1b:1 | 3:4 | 2:2 1:1 0:1 | 0:4", 8)
-    blow(tr, mel, "hichiriki", 8, sc, root + 24, pan=0.3, gain=0.65)
-    blow(tr, shift(cut(mel, 4, 8), -1), "shakuhachi", 18, sc, root + 12, pan=-0.3, gain=0.55)
+    blow(tr, mel, "hichiriki", 8, sc, root + 24, pan=0.30, gain=0.415)
+    blow(tr, shift(cut(mel, 4, 8), -1), "shakuhachi", 18, sc, root + 12, pan=-0.28, gain=0.46)
     for b in range(0, 24, 4):
-        tr.add(bell(float(hz(64)), 5.0, rng, beat=2.5), tr.at(b, 1), 0.5, 0.4, 0.5, 0.0, "bell")
+        tr.add(bell(float(hz(64)), 5.0, rng, beat=2.5), tr.at(b, 1), 0.39, 0.29, 0.44, 0.0, "bell")
     w = windnoise(tr.n, rng, 200, 1200, 9.0)
-    tr.ambience(w, np.roll(w, 13000), 0.07, send=0.2)
-    reverb(tr, rt60=4.5, wet=1.0, bright=2200)
+    tr.ambience(w, np.roll(w, 13000), 0.042, send=0.15)
+    reverb(tr, rt60=4.06, wet=0.9, bright=2280)
+    # Let the accelerating drum read below the hichiriki and distant shell.
+    tone_loop(tr, [(30, -2.5), (55, -0.5), (118, 0.6), (275, -0.55), (550, -1.8),
+                   (980, -2.6), (1820, -2.95), (2770, -2.2), (5600, 0.2), (8800, 0.5), (15800, -1.1)])
     return tr
 
 
@@ -3343,8 +3349,8 @@ TRACKS = {
     "shrine": ("MU107", "Incense and Bells", t_shrine, "loop", -19.8),
     "sea": ("MU108", "Salt Wind", t_sea, "loop", -16.0),
     "night": ("MU109", "Moon Over the Paddies", t_night, "loop", -20.4),
-    "past": ("MU110", "Ink Between the Years", t_past, "loop", -17.0),
-    "shadow": ("MU111", "Where the Kami Do Not Go", t_shadow, "loop", -16.0),
+    "past": ("MU110", "Ink Between the Years", t_past, "loop", -20.4),
+    "shadow": ("MU111", "Where the Kami Do Not Go", t_shadow, "loop", -19.9),
     "boss_oni": ("MU115", "Teeth of the Shadowlands", t_boss_oni, "loop", -11.5),
     "duel": ("MU116", "Two Breaths, One Cut", t_duel, "loop", -12.0),
     "intrigue": ("MU117", "Smiles Behind the Fan", t_intrigue, "loop", -12.5),

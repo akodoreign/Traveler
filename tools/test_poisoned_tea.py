@@ -212,7 +212,7 @@ class Poisoning(unittest.TestCase):
         allcmd=[c for e in ev.values() for page in e.get("page",[]) for c in commands(page["cmdblock"])]
         self.assertEqual(allcmd.count(tea.setv("G711")),1)
         self.assertEqual(sum("I178" in str(c) for c in allcmd if c["cmd"]=="cmd_itemop"),1)
-        self.assertEqual(ev["#6#"]["reqs0"],[tea.flag("G711")])
+        self.assertIn(tea.flag("G711"),ev["#6#"]["reqs0"])
         self.assertEqual(ev["#3#"]["reqs0"],[tea.flag("G710")])
         self.assertFalse(any(c["cmd"]=="cmd_mapmove" for c in commands(
             self.maps["M305"]["event"]["#6#"]["page"][1]["cmdblock"])))

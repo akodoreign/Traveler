@@ -118,6 +118,10 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+	// Once the fifth clue names Hojiki, an optional sixth clue in the
+	// guest wing must not redirect the main compass away from the barracks.
+	if( ::rpgvar["G1227"] == 37 && ::rpgvar["G444"] && ::rpgvar["G463"] &&
+		!::rpgvar["G468"] && ("M245" in road.dist)) return ["M245", 5.0, 8.5];
     if(pid=="P102" && ::rpgvar["G710"] && !::rpgvar["G711"] && ("M306" in road.dist)){
         local v=::rpgvar;
         if(cur=="M305") return ["M305",3.,5.5];
@@ -126,6 +130,11 @@
         if(v["G1913"] && !v["G1914"]) return ["M306",7.,6.5];
         if(v["G1914"] && !v["G1915"]) return ["M306",8.,7.5];
         return ["M306",9.5,8.];
+    }
+    if(pid=="P102" && ::rpgvar["G726"] && !::rpgvar["G727"] && ("M304" in road.dist)){
+        if(!::rpgvar["G1933"]) return ["M306",9.5,8.];
+        if(cur=="M306") return ["M306",3.5,6.];
+        return ::rpgvar["G1935"] ? ["M304",23.5,4.5] : ["M304",22.5,7.5];
     }
     if(pid == "P100" && ::rpgvar["G254"] && !::rpgvar["G270"] && ("M101" in road.dist)){
         local v = ::rpgvar;

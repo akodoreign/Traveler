@@ -197,6 +197,19 @@ class WorldAudioTest(unittest.TestCase):
         aliases = (PROJECT / "src/rpg/RPGConstants.sk").read_text(encoding="utf-8")
         self.assertRegex(aliases, r'"ui_move"\s*=\s*"SE000"')
 
+    def test_shadowlands_wind(self):
+        script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        ids = set(re.findall(r"M[0-9]+", script.split("local wastes = {")[1].split("};")[0]))
+        expected = [*range(171, 178), *range(458, 461), *range(465, 470)]
+        self.assertEqual(ids, {f"M{i}" for i in expected})
+        for mid in ids:
+            self.assertEqual(self.maps[mid]["bgmid"], "MU111")
+        self.assertTrue(ids.isdisjoint({"M154", "M354", "M407", "M461", "M462", "M463", "M497"}))
+        self.assertEqual(self.sounds["SE327"]["wav"], "/resource/snd/rt_ash_wind.ogg")
+        for song, frames in (("MU110", 2565818), ("MU111", 3969000)):
+            entry = self.music[song]
+            self.assertEqual((entry["startpoint"], entry["looppoint"], entry["info"]["length"]), (0, 0, frames))
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)

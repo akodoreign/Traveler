@@ -1,4 +1,4 @@
-"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford pilgrim cliffs stair] for live tests."""
+"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford pilgrim cliffs stair alternate ghost barracks] for live tests."""
 import json
 from pathlib import Path
 import re
@@ -63,11 +63,11 @@ class RecoveryTest(unittest.TestCase):
             self.assertIn("G1227", str(self.scenes[k][1][2:]))
 
     def test_rest_checkpoint_ids(self):
-        from checkpoint_objectives import apply, marker, OFFSET, PILGRIM
+        from checkpoint_objectives import apply, marker, OFFSET, PILGRIM, BRANCHES, WAR_CAMP
         from copy import deepcopy
         keys = {k: mid for k,(mid, _) in self.scenes.items() if k >= OFFSET}
         self.assertEqual(set(self.scenes) - set(keys), set(MENUS) | set(MOVES))
-        self.assertGreaterEqual(len(keys), 38)
+        self.assertGreaterEqual(len(keys), 44)
         # A partial rebuild can feed installed pages back through the generator.
         # Remove only the new markers and require both a fresh and a repeated
         # install to reproduce the file, even in reverse map order.
@@ -84,12 +84,41 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual(apply(maps), keys)
         self.assertEqual(apply(maps), keys)
         self.assertTrue(all(maps[mid] == self.maps[mid] for mid in maps))
+        alt = {v[0]: v[3] for v in BRANCHES.values()}
+        self.assertEqual(set(alt), {2268, 2329, 2330, 2331})
+        self.assertTrue(alt.keys() <= keys.keys())
+        self.assertEqual(keys[2337], "M337")
         for k in keys:
             choice, clear, *tail = self.scenes[k][1]
             self.assertEqual(choice["cmdblocks"][0][-1]["key"], "menu_save")
             self.assertFalse(choice["cmdblocks"][1])
-            self.assertEqual([c["rvar"] for c in tail if c.get("lvar") == "G1227"], [k-OFFSET])
+            if k == WAR_CAMP:
+                self.assertEqual(keys[k], "M337")
+                self.assertEqual(len(tail), 1)
+                self.assertTrue(tail[0]["text"].startswith("Three fronts, in any order"))
+            elif k in alt:
+                self.assertEqual(tuple(b[-1]["rvar"] for b in tail[0]["cmdblocks"]), alt[k])
+            else:
+                self.assertEqual([c["rvar"] for c in tail if c.get("lvar") == "G1227"], [k-OFFSET])
         self.assertEqual(self.scenes[OFFSET+129][1][2]["code"], PILGRIM)
+
+    def test_ghost_is_dismissed_before_clue_save(self):
+        page = self.maps["M242"]["event"]["#16#"]["page"][1]
+        rite, = [b for b in blocks(page["cmdblock"])
+                 if any(c.get("lvar") == "G458" and c.get("rvar") is False for c in b)]
+        clear = next(i for i,c in enumerate(rite) if c.get("lvar") == "G458")
+        check = rite[clear+1]
+        self.assertEqual(check["reqs"], [{"lvar": "G448", "op": "==", "rvar": False}])
+        clues = check["cmdblocks"][0]
+        self.assertEqual(clues[0]["lvar"], "G448")
+        self.assertEqual(clues[1]["lvar"], "G453")
+        # The fourth clue can offer a rest, but the five-clue objective
+        # only becomes available on the next clue, even after a reload.
+        fourth, fifth = clues[-2:]
+        self.assertEqual(fourth["reqs"][0], {"lvar": "G453", "op": "==", "rvar": 4})
+        self.assertIn("menu_save", str(fourth))
+        self.assertEqual(fifth["reqs"][0], {"lvar": "G453", "op": ">=", "rvar": 5})
+        self.assertIn("G463", str(fifth))
 
     def test_every_road_reopens_all_choices(self):
         for k, mid in MENUS.items():
@@ -170,6 +199,51 @@ def engine():
             assert ("[PILGRIM] A190" in log) == due
             assert f"BOT var G1227 = {expected}" in log and "BOT var G1398 = 0" in log
             assert "HP and MP restored" not in log and "The box first." not in log
+
+    for mid, x, z, lead, flags, goal in [
+        ("M268", 53, 21, "P103", "G525,G527=1", 57),
+        ("M268", 53, 21, "P103", "G525,G527=2", 58),
+        *[(mid, 8, 14, "P102", "G771" + extra, goal)
+          for mid in ("M329", "M330", "M331")
+          for extra, goal in [(",G772", 98), ("", 100)]],
+    ]:
+        key = 2000 + int(mid[1:])
+        log = run(f"alternate_{mid}_{goal}", mid, x, z, lead, flags + f",G1398={key}",
+                  ["wait 3500", "vars G1398 G1227", check, "pos"])
+        if log:
+            assert log.count(f"Resume scene {key} on {mid} after save") == 1
+            assert f"BOT var G1227 = {goal}" in log and "BOT var G1398 = 0" in log
+            assert "HP and MP restored" not in log and "skip menu_save" not in log
+
+    log = run("alternate_camp", "M337", 76, 20, "P102", "G798,G608,G1227=196,G1398=2337",
+              ["wait 3800", "vars G1398 G1227", check, "pos"])
+    if log:
+        assert log.count("Three fronts, in any order") == 1 and "BOT var G1398 = 0" in log
+        assert "BOT var G1227 = 196" in log and "rides to lead the relief" not in log
+        assert "HP and MP restored" not in log and "skip menu_save" not in log
+
+    # Declining the rite must leave the ghost in the courtyard. Performing
+    # it must count the clue once and dismiss the ghost before escalation.
+    ghost_state = "vars G448 G453 G458"
+    log = run("ghost", "M242", 60, 19, "P103", "G442,G446,G444,G456,G458",
+              ["wait 1300", "talkto 60 17", "wait 1650", ghost_state, "talkto 60 17",
+               "until G448 10000", "wait 1300", ghost_state, "pos"], "1,0")
+    if log:
+        for flag, before, after in (("G448", "false", "true"), ("G453", "0", "1"),
+                                    ("G458", "true", "false")):
+            assert re.findall(r"BOT var " + flag + r" = (\w+)", log) == [before, after]
+        assert log.count("A ghost that lies.") == 1
+
+    # The guest wing clue is still available. The barracks are the
+    # journal destination for both leads who share this investigation.
+    for lead in ("P103", "P104"):
+        log = run("barracks_" + lead, "M242", 35, 16, lead,
+                  "G442,G444,G446,G447,G448,G449,G450,G451,G453=5,G454,G455,"
+                  "G456,G457,G462,G463,G1227=37",
+                  ["wait 1800", check, "vars G452 G463 G1227", "pos"])
+        if log:
+            assert "[RECOVERY] M242 M245 5.0,8.5 Akodo Hojiki" in log
+            assert "BOT var G452 = false" in log and "BOT var G1227 = 37" in log
 
     def handoff(log):
         assert "BOT MAP M588" in log

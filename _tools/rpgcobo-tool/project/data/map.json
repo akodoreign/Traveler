@@ -32312,6 +32312,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2268;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -32366,6 +32371,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -106079,6 +106089,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2331;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -106133,6 +106148,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -181786,6 +181806,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2330;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -181840,6 +181865,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -277057,169 +277087,17 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G727",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Kitsuki Oharu, propped on cushions, still grey, listens to everything.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsuki Oharu",
-                      "text": "You let a Crane walk free because you couldn't prove it yet.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Yes, Oharu-sama.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsuki Oharu",
-                      "text": "You followed a code a child remembered wrongly.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Perfectly wrong, Oharu-sama.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsuki Oharu",
-                      "text": "I name you to continue the case under my seal.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsuki Oharu",
-                      "text": "They won't respect you, Gendo.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "rei",
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "No, Oharu-sama. But they'll remember being wrong about me.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "That will have to do.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The next morning. Kitsuki Gendo pays a fisherman out of his own purse. Tadayasu watches from the docks, laughing.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Tadayasu",
-                      "text": "Off to fish, clerk?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Off to catch something.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "\"Under the Skin\" - complete.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A senior magistrate poisoned, a seal in a clerk's hand, three monks emptied of their ink, and a cheerful tattooed man counting the ways he might be next. Gendo goes to Tortoise Island with a borrowed seal and no respect at all.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G727",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "desc": "RT ladder hint",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Word on the road: new creatures have moved into the silk hill path and Kyuden Gusai since you passed - tougher than before (Lv 8-18). Good hunting, if you need seasoning before what comes next.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Next: The Painting. The Tortoise ferry leaves from the Isle of Silk pier. (Recommended level 20)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 87
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1228",
-                      "op": "=",
-                      "rvar": 20
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G727",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G726",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
+                "cmd": "cmd_compute",
+                "lvar": "G1919",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 304,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -277228,14 +277106,19 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G726",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G727",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G726",
+                "lvar": "G1919",
                 "op": "==",
-                "rvar": true
+                "rvar": false
               }
             ],
             "standani": null,
@@ -277599,6 +277482,11 @@
             "lvar": "G711",
             "op": "==",
             "rvar": true
+          },
+          {
+            "lvar": "G726",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
@@ -279369,6 +279257,195 @@
               },
               {
                 "lvar": "G1917",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          19,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#188#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-188",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"t_squat\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 650
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Kitsuki Oharu, propped on cushions, still grey, listens to everything.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kitsuki Oharu",
+                "text": "You let a Crane walk free because you couldn't prove it yet.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Yes, Oharu-sama.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kitsuki Oharu",
+                "text": "You followed a code a child remembered wrongly.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Perfectly wrong, Oharu-sama.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(3, \"t_greet\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kitsuki Oharu",
+                "text": "I name you to continue the case under my seal.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kitsuki Oharu",
+                "text": "They won't respect you, Gendo.",
+                "uiclose": 2
+              },
+              {
+                "act": "rei",
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "No, Oharu-sama. But they'll remember being wrong about me.",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "That will have to do.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1934\"] = ::Rokugan.clock.day() + 1;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1933",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 305,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Stay with Oharu until morning.",
+                "text1": "Leave now.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.silkMorning();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G726",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G727",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1919",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1933",
                 "op": "==",
                 "rvar": false
               }
@@ -498594,6 +498671,12 @@
                             "zoom": true
                           },
                           {
+                            "cmd": "cmd_compute",
+                            "lvar": "G458",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
                             "cmd": "cmd_if",
                             "cmdblocks": [
                               [
@@ -499057,12 +499140,6 @@
                                 "rvar": false
                               }
                             ]
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G458",
-                            "op": "=",
-                            "rvar": false
                           }
                         ],
                         []
@@ -787151,6 +787228,11 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2337;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -787205,6 +787287,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1517003,6 +1517090,218 @@
             ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.silkReady();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait at the pier until morning.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.silkMorning(); W = true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1936",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.silkStep(\"fare\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 750
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(17, \"t_lamp_stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"t_lamp_stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.silkBeat(\"pay\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1170
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(183, \"laugh\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The next morning. Kitsuki Gendo pays a fisherman out of his own purse. Tadayasu watches from the docks, laughing.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.silkBeat(\"\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(0, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(17, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1935",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 306,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G726",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G727",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1933",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1935",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(17, \"t_call\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 640
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 306,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G726",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G727",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1935",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
@@ -1519850,6 +1520149,219 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#183#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP591",
+        "name": "*custom-183",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G726",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G727",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1936",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          49,
+          4,
+          11,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#184#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-184",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(183, \"t_call\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Tadayasu",
+                "text": "Off to fish, clerk?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.silkStep(\"edge\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 750
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.silkStep(\"board\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 970
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Off to catch something.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 830
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.silkStep(\"return\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 970
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "\"Under the Skin\" - complete.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "A senior magistrate poisoned, a seal in a clerk's hand, three monks emptied of their ink, and a cheerful tattooed man counting the ways he might be next. Gendo goes to Tortoise Island with a borrowed seal and no respect at all.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G727",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "desc": "RT ladder hint",
+                "key": "message_talk",
+                "name": "",
+                "text": "Word on the road: new creatures have moved into the silk hill path and Kyuden Gusai since you passed - tougher than before (Lv 8-18). Good hunting, if you need seasoning before what comes next.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Next: The Painting. The Tortoise ferry leaves from the Isle of Silk pier. (Recommended level 20)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 87
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1228",
+                "op": "=",
+                "rvar": 20
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G726",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G727",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1935",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          47,
+          4,
+          9,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
@@ -1526777,6 +1527289,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2329;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -1526831,6 +1527348,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
