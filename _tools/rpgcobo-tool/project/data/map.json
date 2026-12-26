@@ -133099,14 +133099,76 @@
             "ani": {
               "id": "stand"
             },
-            "cmdblock": [],
-            "memo": "prop",
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "rtfx": "38bd610376b6",
+                "text": "On the last mat, a healer with dark veins to her jaw presses a scroll into Haruki's hands.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Dying Healer",
+                "text": "It won't cure this. Nothing cures this.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Dying Healer",
+                "text": "But it'll teach you what \"cure\" means. Go and find the thing that started it.",
+                "uiclose": 2
+              },
+              {
+                "LV": 1,
+                "cmd": "cmd_itemop",
+                "itemid": "I173",
+                "num": 1,
+                "op": 0
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Got a Scroll: Hand of Jurojin.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G656",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G681",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Haruki learns Hand of Jurojin: it eases the sick for 4 MP.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
             "moveaction": "stop",
-            "movespd": 0,
+            "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G681",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
-            "trigger": 0
+            "trigger": 1
           }
         ],
         "pos": [
@@ -133451,81 +133513,6 @@
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
-                "rtfx": "38bd610376b6",
-                "text": "On the last mat, a healer with dark veins to her jaw presses a scroll into Haruki's hands.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Dying Healer",
-                "text": "It won't cure this. Nothing cures this.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Dying Healer",
-                "text": "But it'll teach you what \"cure\" means. Go and find the thing that started it.",
-                "uiclose": 2
-              },
-              {
-                "LV": 1,
-                "cmd": "cmd_itemop",
-                "itemid": "I173",
-                "num": 1,
-                "op": 0
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Got a Scroll: Hand of Jurojin.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G656",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G681",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Haruki learns Hand of Jurojin: it eases the sick for 4 MP.",
-                "uiclose": 2
-              }
-            ],
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G681",
-                "op": "==",
-                "rvar": false
-              }
-            ],
-            "standani": null,
-            "trigger": 1
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
                 "text": "The dying healer's mat is empty now.",
                 "uiclose": 2
               }
@@ -133551,7 +133538,13 @@
           17,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G681",
+            "op": "==",
+            "rvar": true
+          }
+        ],
         "role": "custom",
         "spawndist": 1
       },

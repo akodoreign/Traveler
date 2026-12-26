@@ -1,4 +1,4 @@
-"""Run with Python 3.11. Use --engine road, ward, spell, alternate, hana or resume.
+"""Run with Python 3.11. Use --engine road, ward, aisle, spell, alternate, hana or resume.
 
 Run hana and then resume in separate invocations to close and restart the game.
 """
@@ -113,6 +113,13 @@ class TempleHospital(unittest.TestCase):
         marker = (PROJECT/"plugin/rokugan/RokuganMarker.sk").read_text(encoding="utf-8")
         self.assertIn(hospital.MARKER, marker)
         self.assertLess(marker.index("JOURNAL_QUESTS"), marker.index(hospital.MARKER))
+        for eid in ("#4#", "#5#"):
+            shape = self.maps["M290"]["event"][eid]["mdl"]["r"]
+            self.assertLessEqual(shape[3], .45)
+        healer = self.maps["M290"]["event"]["#3#"]
+        self.assertEqual(healer["page"][0]["trigger"], 1)
+        self.assertIn(hospital.setv("G681"), healer["page"][0]["cmdblock"])
+        self.assertEqual(self.maps["M290"]["event"]["#4#"]["reqs0"], [hospital.flag("G681")])
         for n in (200, 201, 202, 203):
             x, _, z, _ = self.maps["M290"]["event"][f"#{n}#"]["pos"]
             self.assertIn(f'["M290", {x/2}, {z/2}]', hospital.MARKER)
@@ -188,6 +195,25 @@ def alternate():
     assert "alternate 1" in log and "alternate 0" not in log
 
 
+def aisle():
+    # Two normal approaches which used to fall just short of the scroll,
+    # handing the talk button to a resting patient more than two metres away.
+    steps = ["wait 1100", CHECK]
+    for x, z, dest in [(14.9, 15.8, 17), (15.0, 15.7, 17), (21.2, 14.6, 16)]:
+        # botWarp offsets by half a tile and snaps to the nearest floor.
+        steps += [f"warp M290 {x-.5:.1f} {z-.5:.1f}", f"face {int(round(x))} {dest}",
+                  "wait 250", "tap z", "until G681 7000" if dest == 17 else "until G674 7000",
+                  "untilmap M290 9000", "wait 950", CHECK]
+    log, rows = run("aisle", "M290", 14, 13, steps, "0,0,0",
+                    FLAGS+",G1990,G1991,G1992,G1993,G653,G654,G657,G659")
+    assert len(rows) == 4
+    before, reward, _ = log.partition("Got a Scroll: Hand of Jurojin.")
+    assert reward and log.count(reward) == 1
+    assert "Stubborn of you" not in before and "I deserted" not in before
+    assert log.count("rest 0 scroll 1 journal 0") == 2
+    assert "rest 1 scroll 1 journal 0" in log
+
+
 def spell():
     steps = ["wait 1050", CHECK, "talkto 90 23", "until G657 6000", "wait 950", CHECK,
              "talkto 90 23", "wait 950", CHECK, "goto 102 20 9000", "talkto 102 23",
@@ -244,7 +270,7 @@ def resume():
 
 if __name__ == "__main__":
     if "--engine" in sys.argv:
-        tests = {c.__name__: c for c in (road, hana, resume, ward, alternate, spell)}
+        tests = {c.__name__: c for c in (road, hana, resume, ward, alternate, spell, aisle)}
         tests[sys.argv[-1] if sys.argv[-1] in tests else "road"]()
     else:
         unittest.main()

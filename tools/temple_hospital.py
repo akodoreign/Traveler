@@ -90,6 +90,21 @@ def apply(maps, gvars):
             raise ValueError(f"Check the existing ward mats at {key}")
         check["mdl"]["r"][3] = .25
         check["mdl"]["r"][5] = .45
+    # EP588 stands between the player and the old scroll volume. Her body
+    # can occlude the reach ray and redirect Talk to a distant patient.
+    # Let the healer herself answer until the empty mat replaces her.
+    ward = maps["M290"]["event"]
+    healer, mat = ward["#3#"], ward["#4#"]
+    if healer["mdlid"] != "EP588" or healer["reqs0"] != [flag("G681", False)]:
+        raise ValueError("Check the dying healer before moving the scroll")
+    if len(mat["page"]) == 3:
+        handoff = mat["page"].pop(1)
+        if handoff["reqs"] != healer["reqs0"] or healer["page"][0]["cmdblock"]:
+            raise ValueError("Check the dying healer's scroll page")
+        healer["page"] = [handoff]
+        mat["reqs0"] = [flag("G681")]
+    if not healer["page"][0]["cmdblock"] or mat["reqs0"] != [flag("G681")]:
+        raise ValueError("Missing the dying healer's handoff")
     for key, name in FLAGS.items():
         data = dict(defval=False, name=name, type=1)
         if gvars.setdefault(key, data) != data:
