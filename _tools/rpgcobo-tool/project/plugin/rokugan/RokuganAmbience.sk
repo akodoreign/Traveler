@@ -66,6 +66,12 @@ local entranceReceptions = {
 	M500 = 1, M505 = 1, M510 = 1, M515 = 1,
 	M520 = 1, M525 = 1, M530 = 1, M623 = 1
 };
+// Birds leave the tiled roof over the keep stairs. After dark the
+// timber settles. Keep the stairs quiet during the siege at Hida.
+local keepApproaches = {
+	M541 = 1, M552 = 1, M563 = 1, M574 = 1,
+	M585 = 1, M596 = 1, M607 = 1, M618 = 1
+};
 // Papers and shutters under the open eaves. The sealed library and
 // the archives upstairs have their own interior scores.
 local archiveCourts = {
@@ -131,6 +137,10 @@ local stableYards = {
 	if( mid in entranceReceptions){
 		if( mid == "M500" && ::rpgvar && ::rpgvar["G1644"]) return null;
 		return night ? "SE364" : "SE363";
+	}
+	if( mid in keepApproaches){
+		if( mid == "M541" && ::rpgvar && ::rpgvar["G1644"]) return null;
+		return night ? "SE366" : "SE365";
 	}
 	if( mid in archiveCourts) return night ? "SE356" : "SE355";
 	if( mid in trainingYards) return night ? "SE358" : "SE357";
