@@ -1,0 +1,65 @@
+newthread().start(function(){
+    local g = null;
+    local check = function(ok, tag){
+        if(!ok) throw Exception("Sumai timing " .. tag);
+        printf("[TIMING] %S\n", tag);
+    };
+    try{
+        g = ::RTSumai(::rootview.findChild("stageui"), "sumai_wall");
+        g.done = true; g.aiq = null; g.showPanel(false); g.readInput(); g.calm(true);
+        local wait = function(t, ms){
+            while(skGetTime(t) < ms){ sleep(15); g.soundStep(15); }
+        };
+        local finish = function(){
+            local t = skGetTime();
+            wait(t, 180);
+            while(g.talkSp && g.talkSp.isPlaying() && skGetTime(t) < 6500) wait(skGetTime(), 20);
+            ::Rokugan.voiceStop();
+        };
+        local real = ::Rokugan.voiceSay;
+        ::Rokugan.voiceSay = function(name,text,gain=1.0){ return null; };
+        g.entrance(); g.st = 5700; g.step(16);
+        g.st = 8900; g.step(16);
+        ::Rokugan.voiceSay = real;
+        check(g.state == "drum" && !g.entranceWait, "disabled voice follows stock clock");
+        g.entrance(); g.talkSp = { isPlaying = @() true }; g.cineI = 7;
+        g.st = 5700; g.hit.fire = true; g.step(16); g.hit.fire = false;
+        check(g.state == "drum", "skip remains responsive");
+        g.talkSp = null;
+        local wall = g.cfg.enter;
+        foreach(short in [false,true]){
+            if(short) g.cfg.enter = "Wait. WAIT. Did his left foot-";
+            g.entrance(); g.st = 2400; g.step(16);
+            g.cfg.enter = wall;
+            local first = g.talkSp, t = skGetTime();
+            wait(t, 3300);
+            g.st = 5700; g.step(16);
+            check(short ? g.talkSp != first : g.talkSp == first, short ? "short name on time" : "Wall call still has the floor");
+            while(g.talkSp == first && skGetTime(t) < 6400){ sleep(15); g.st += 16; g.step(16); }
+            check(g.talkSp != first && !g.entranceWait, "player introduction takes over");
+            t = skGetTime(); wait(t, 3200);
+            g.st = 8900; g.step(16);
+            check(g.state == "cine", "player pose held");
+            while(g.state == "cine" && skGetTime(t) < 6400){ sleep(15); g.st += 16; g.step(16); }
+            check(g.state == "drum", "drum after names");
+            ::Rokugan.voiceStop();
+        }
+        g.talk("fin_hug", 0);
+        wait(skGetTime(), 2900); g.cheer(3500.0); finish();
+        g.talk("elbow", 0);
+        local t0 = skGetTime(), sp = g.talkSp;
+        wait(t0, 120);
+        g.talk("elbow", 0);
+        check(sp == g.talkSp, "busy booth declines an extra call");
+        wait(t0, 1650);
+        g.pin(); g.step(16);
+        check(g.talkSp == sp && sp.isPlaying(), "pin lets elbow finish");
+        wait(t0, 3550);
+        g.st = 1900; g.step(16); g.step(16);
+        check(g.kicked && g.talkSp != sp, "kick-out exact and audible");
+        finish();
+        printf("[TIMING] PASS\n");
+    }catch(ex){ printexception(ex); }
+    if(g) g.close();
+    ::rpgvar["G499"] = true;
+});
