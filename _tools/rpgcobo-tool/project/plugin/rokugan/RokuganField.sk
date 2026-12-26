@@ -1676,6 +1676,13 @@ local returningToCourt = { stage = null };
 	local k = int( ::rpgvar["G1398"] || 0);
 	if( st["battle"] || !st["player3d"] || st != ::rpgstage || st["paused"]) return;
 	if( k <= 0){
+		// Through v208 the dawn checkpoint recorded the handoff and five pouches,
+		// but the tunnel gate opened only after leaving the save menu.
+		if( st.mapid == "M101" && !st.mainevent && ::rpgvar["G1664"] &&
+			::rpgvar["G1665"] && !::rpgvar["G240"]){
+			::rpgvar["G240"] = true;
+			printf( "[RT] Restored the tunnel gate after the dawn handoff\n");
+		}
 		// Old loads could arrive at the ford with neither the first wave
 		// nor the exits enabled. Resume dawn including Shizue's decision.
 		if( (st.mapid == "M276" || st.mapid == "M274") && !st.mainevent &&

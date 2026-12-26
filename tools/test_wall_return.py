@@ -1,6 +1,6 @@
 """Tests for the Wall return.
 
-Run --engine rescue, resume, alone, orders, grille in separate processes.
+Run --engine rescue, resume, alone, orders, grille, dawn in separate processes.
 Resume loads the private save from rescue. Orders checks the former G255
 handoff with Ryoichi in the party, using the v204 test save when present.
 """
@@ -60,6 +60,16 @@ class WallReturn(unittest.TestCase):
             self.assertNotIn("Lady Mutsuye's dearest friend.",str(road))
             if not fresh:
                 self.assertEqual(self.road,road)
+
+    def test_dawn_save_includes_gate_unlock(self):
+        import gen_maps
+        for road in (self.road, gen_maps.make("M101")[1].ev):
+            dawn, = [e for e in road.values() if "G1665" in str(e)]
+            block = dawn["page"][1]["cmdblock"][0]["cmdblocks"][0]
+            self.assertEqual(block[0], gate.setv("G1665"))
+            self.assertEqual(block[-2], gate.setv("G240"))
+            self.assertEqual(block[-1].get("key"), "menu_save")
+            self.assertEqual([c["num"] for c in block if c.get("itemid") == "I130"], [5])
 
     def test_gate_and_optional_rescue(self):
         trigger=self.road["#14#"]["page"][1]
@@ -239,6 +249,17 @@ def orders():
     assert rows[-1][:4]==["M504","000111","-P100-P121","181"]
 
 
+def dawn():
+    # Legacy checkpoint at the prompt. The shrine and the handoff already
+    # played, but v208 had not yet committed the gate flag.
+    log,rows=run("dawn",["wait 1450","vars G1665 G240","hold up 1490",
+                         "untilmap M170 18000","wait 1200",CHECK],
+                 "0,0","G054,G200,G216,G1663,G1664,G1665",39,40)
+    assert log.count("Restored the tunnel gate after the dawn handoff")==1
+    assert "BOT var G240 = true" in log and "Got Jade Pouch" not in log
+    assert rows[-1][0]=="M170"
+
+
 def grille():
     steps=["wait 1300","hold up 970","wait 400","shot gate_grille_closed",CHECK,
            "hold down 570",CHECK,"wait 1150",CHECK,"shot gate_grille_lift","hold up 1390",
@@ -254,6 +275,6 @@ def grille():
 
 if __name__=="__main__":
     if "--engine" in sys.argv:
-        {c.__name__:c for c in (rescue,alone,resume,orders,grille)}[sys.argv[-1]]()
+        {c.__name__:c for c in (rescue,alone,resume,orders,grille,dawn)}[sys.argv[-1]]()
     else:
         unittest.main()
