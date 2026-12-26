@@ -285,7 +285,9 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local form = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
 		::Rokugan.techniqueRoute( dmg, skill.hitact["hitefx"] ) : null;
 	if( form && (!form.charge || (row["travel"] && !form.bolt)) ) form = null;
-	local spell = form || ::Rokugan.kamiRoute( id );
+	local element = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
+		::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) : null;
+	local spell = form || element || ::Rokugan.kamiRoute( id );
 	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
 	local boostRank = skill["rt_vcrit"];

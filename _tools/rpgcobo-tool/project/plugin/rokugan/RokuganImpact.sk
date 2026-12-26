@@ -125,33 +125,132 @@ local lift = { lotus=-.34, rampart=-.33, moon=.98, ward=.02 };
 	return { impact=row[0], charge=path .. ".ptd", bolt=path .. "_bolt.ptd" };
 };
 
+// Route by canonical action identity. Several unrelated effects share one
+// resource ID. An override must remain authoritative even for a named spell.
+local elementRoot = "/resource/efx/rt/element/";
+local elements = {
+	S073={ art="ember", hand="fire" },
+	S074={ art="comet", hand="fire" },
+	S076={ art="ice", hand="frost" },
+	S077={ art="snow", hand="frost", quick=true },
+	S138={ art="sunwheel", hand="fire" },
+	S318={ art="chant" },
+	S321={ art="katana" },
+	S323={ art="burst" },
+	S326={ art="orb" },
+	S330={ art="tooth" },
+	S334={ art="heart" },
+	S336={ art="noon" },
+	S339={ art="wall" },
+	S341={ art="rage", hand="fire" },
+	S342={ art="cyclone" },
+	S346={ art="tempest" },
+	S347={ art="yari" },
+	S352={ art="fog", hand="gust" },
+	S356={ art="web", hand="silk" },
+	S357={ art="windmill" },
+	S358={ art="knives", hand="gust" },
+	S361={ art="falcon" },
+	S362={ art="club" },
+	S378={ art="tomb" },
+	S383={ art="fray" },
+	S391={ art="eclipse", hand="void", quick=true }
+};
+local elementPath = function( bank, name ){
+	local path = bank .. name;
+	return ::getResource( path .. ".ptd" ) && ::getResource( path .. ".webp" ) ? path .. ".ptd" : null;
+};
+::Rokugan.elementRoute <- function( dmg, id ){
+	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || ("hitefx" in dmg.ovctx) ||
+		typeof( id ) != SS_STRING || id.indexOf( "FX4" ) != 0 && id.indexOf( "FX04" ) != 0 ) return null;
+	local skill = dmg.skill;
+	if( skill["skilltype"] != "attack" || typeof( skill["hitact"] ) != SS_TABLE ||
+		skill.hitact["id"] != "hit_normal" || skill.hitact["hitefx"] != id ) return null;
+	foreach( key, row in elements ){
+		local ref = ::conf.skill[key];
+		if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+			ref["hitact"] != skill.hitact || ref["useact"] != skill["useact"])) ) continue;
+		local hand = row["hand"], charge = null, bolt = null;
+		if( hand ){
+			charge = elementPath( hand == "frost" || hand == "silk" ? elementRoot : spellRoot, hand );
+			bolt = elementPath( elementRoot, row.art .. "_flight" );
+			if( !charge || !bolt ) return null;
+		}
+		if( !elementPath( elementRoot, row.art ) ) return null;
+		return { impact=row.art, charge=charge, bolt=bolt, quick=row["quick"] };
+	}
+	return null;
+};
+
+// The original four spells invoke use_charge or use_darkcharge before
+// releasing. Preserve that whole script and its wait, replacing only the
+// initial, white cast particle for the exact four animation tables.
+local basicCasts = { S073="kindle", S074="kindle", S076="rime", S077="rime" };
+::Rokugan.elementCharge <- function( actor, animation, id ){
+	if( !actor || !actor["nativeBody"] || (id != "FX063" && id != "FX064") ) return id;
+	try{
+		local stage = ::rpgstage, original = ::conf._resource.efx[id];
+		if( !stage || !stage["battle"] || !original ) return id;
+		foreach( key, name in basicCasts ){
+			local ref = ::conf.skill[key];
+			if( !ref || ref.useact.useani != animation || ref.useact.useefx != id ) continue;
+			if( !elementPath( elementRoot, name ) ) return id;
+			local inverse = Matrix();
+			stage.cam.viewmat.invert34u( inverse );
+			local fx = mark( stage, name, foreground( this.bodyPoint( actor ), inverse ), inverse, false, 1.0, elementRoot );
+			if( !fx ) return id;
+			if( original.waittime > 0 ) fx.timescale = 500.0 / original.waittime;
+			return { waittime=original.waittime };
+		}
+	}catch( ex ){ printexception( ex ); }
+	return id;
+};
+foreach( action in ["use_charge","use_darkcharge"] ){
+	::skillscriptmap[action] = ::skillscriptmap[action].replace( "efx( useefx);",
+		"efx( ::Rokugan.elementCharge( rp3d, this[\"useani\"], useefx ) );" );
+};
+
 local spellImpact = function( stage, target, dmg, id, original ){
 	local skill = dmg.skill;
 	if( dmg.result == DMG_SKIP || ("hitefx" in dmg.ovctx) ) return id;
-	foreach( key, row in kami ){
+	local element = ::Rokugan.elementRoute( dmg, id ), name = element ? element.impact : null;
+	if( !element ) foreach( key, row in kami ){
 		local ref = ::conf.skill[key];
 		if( !ref || id != ref.hitact.hitefx || (skill != ref && (ref.name != skill.name ||
 			ref["useact"] != skill["useact"] || ref["atkact"] != skill["atkact"])) ) continue;
-		local at = ::Rokugan.bodyPoint( target ), inverse = Matrix();
-		stage.cam.viewmat.invert34u( inverse );
-		local actor = stage.battle.getChara3D( dmg.src );
-		local reverse = actor && actor != target && Vector3D( at ).sub(
-			::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
-		local missed = dmg.miss || dmg.result == DMG_MISS;
-		local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
-		if( missed ) at.add( 0, .56, 0 );
-		if( !kind ){
-			at.add( 0, lift[row[0]] || .24, 0 );
-			if( row[0] == "ward" ) at.add( Vector3D( 1,0,0 ).transform0( inverse ).scale(
-				dmg.dst instanceof ::RPGPlayer ? -.61 : .61 ) );
-		}
-		local size = kind || dmg.critical ? 1.0 : .94;
-		foreground( at, inverse, kind ? 1.05 : 1.82 );
-		if( !mark( stage, kind || row[0], at, inverse, reverse, size,
-			kind ? root : spellRoot ) ) return id;
-		return { waittime=original["waittime"] };
+		name = row[0];
+		break;
 	}
-	return id;
+	if( !name ) return id;
+	local at = ::Rokugan.bodyPoint( target ), inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	local actor = stage.battle.getChara3D( dmg.src );
+	local reverse = actor && actor != target && Vector3D( at ).sub(
+		::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
+	local missed = dmg.miss || dmg.result == DMG_MISS;
+	local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
+	if( missed ) at.add( 0, .56, 0 );
+	if( !kind ){
+		at.add( 0, lift[name] || .24, 0 );
+		if( name == "ward" ) at.add( Vector3D( 1,0,0 ).transform0( inverse ).scale(
+			dmg.dst instanceof ::RPGPlayer ? -.61 : .61 ) );
+	}
+	local size = kind || dmg.critical ? 1.0 : .94;
+	// A spell can erupt across a whole formation in one frame. Share the
+	// camera-plane separation already used for simultaneous conditions.
+	if( element && !kind && dmg["cmd"] && length( dmg.cmd["dsts"] ) > 1 ){
+		local room = statusSpacing( stage, target, at, ::Rokugan.bodyPoint( target ), inverse, false );
+		size *= Math.min( .85, room );
+	}
+	local bank = kind ? root : element ? elementRoot : spellRoot;
+	local atFront = foreground( Vector3D( at ), inverse, kind ? 1.05 : 1.82 );
+	local finish = @() mark( stage, kind || name, atFront, inverse, reverse, size, bank );
+	// Stock Ice II and Void Bolt have no attack clip. Fit their trace into
+	// hit_normal's existing pre-reaction delay. Never hold up the command.
+	local flight = !kind && element && element.quick && actor && ::Rokugan.shortSpellFlight(
+		stage, actor, at, inverse, element.bolt, skill.hitact["hitdelay"], finish );
+	if( !flight && !finish() ) return id;
+	return { waittime=original["waittime"] };
 };
 
 // Distinct forms which used to share the sword and punch callbacks. The
@@ -304,7 +403,8 @@ local formPath = function( name ){
 		if( typeof( id ) != SS_STRING ) return id;
 		local original = ::conf._resource.efx[id];
 		if( !original ) return id;
-		if( !physical[id] ) return id.indexOf( "FX4" ) == 0 ? spellImpact( stage, target, dmg, id, original ) : id;
+		if( !physical[id] ) return id.indexOf( "FX4" ) == 0 || id.indexOf( "FX04" ) == 0 ?
+			spellImpact( stage, target, dmg, id, original ) : id;
 		if( !attack ) return id;
 		local actor = battle.getChara3D( dmg.src );
 		if( !actor ) return id;
