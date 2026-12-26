@@ -1,0 +1,17 @@
+// Playbot only. Pin a single 70% roll for each outcome and immediately
+// restore the real roller. This never runs in the shipped game.
+local st=::rpgstage, r=::Rokugan, g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+local a=st.getEvent(6).rp3d,b=st.getEvent(3).rp3d;
+if(!("shutaiTest" in r)){
+    r.shutaiTest <- r.roll;
+    r.roll <- function(pct){
+        if(pct!=70) return this.shutaiTest(pct);
+        this.roll = this.shutaiTest;
+        printf("[SHUTAI roll] %d\n", pct);
+        return ::rpgvar["G060"]==11;
+    };
+}
+printf("[SHUTAI] %.2f %S %.1f %.1f %.2f %.2f %.2f %.2f %.2f %.2f %d %d\n",
+    r.clock.total(),g ? g[0] : "none",g ? g[1] : 0.0,g ? g[2] : 0.0,a.pos.x,a.pos.z,b.pos.x,b.pos.z,
+    st.player3d.pos.x,st.player3d.pos.z,int(::rpgvar["G060"]),::rpgvar["G844"] ? 1 : 0);
+flushStdOut();

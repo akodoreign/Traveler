@@ -1,4 +1,6 @@
-"""python -E tools/test_dreaming_carp.py [--engine]"""
+"""python -E tools/test_dreaming_carp.py [--engine [--solo]]
+Run each engine case in a separate command. This game allows one instance per engine folder.
+"""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -71,7 +73,7 @@ class DreamingCarpTest(unittest.TestCase):
         self.assertEqual(live(state), [])
 
 
-def engine(cases=(True, False)):
+def engine(cases=(False,)):
     import playbot
     check = "evalf " + str(Path(__file__).resolve().with_suffix(".sk"))
     for solo in cases:
@@ -132,6 +134,6 @@ def engine(cases=(True, False)):
 
 if __name__ == "__main__":
     if "--engine" in sys.argv:
-        engine()
+        engine(("--solo" in sys.argv,))
     else:
         unittest.main()

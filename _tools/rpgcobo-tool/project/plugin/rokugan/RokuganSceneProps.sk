@@ -4,6 +4,21 @@
 ::RPGStage.rtStorySet <- null;
 ::RPGStage.rtStoryPropsUpdate <- ::RPGStage.updateStageBody;
 
+// The two panels of Noburo's street clothes are grey. Keep his usual
+// body, face, normal maps and walk. Reapply only when his actor is rebuilt.
+::RPGStage.rtNoburo <- null;
+local greyRobe = function(st){
+    local ev = st.getEvent(6), a = ev ? ev["rp3d"] : null;
+    if(!a || st.rtNoburo == a || a["nativeKey"] != "side_noburo" ||
+       !a["nativeOutfit"] || a.nativeTailoring != "A124") return;
+    st.rtNoburo = a;
+    local cloth = a.nativeOutfit.mesh.face;
+    foreach(i, key in ["ronin_4", "ronind_4"]){
+        local res = ::getResource("/resource/native_tailoring/cloth/" .. key .. "_srgb.png");
+        if(res && i < length(cloth)) cloth[i].m.tex0 = ::getTexture(res);
+    }
+};
+
 local motion = function(){
     return ::getMotionData(::getResource("/resource/native_chara/town.mot"));
 };
@@ -94,6 +109,7 @@ local dreamingCarp = function(st, dt){
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
+    if(mapid == "M349") greyRobe(this);
     if(mapid == "M354") dreamingCarp(this, dt);
     if(mapid == "M349" && !rtStorySet){
         rtStorySet = rtEnvironmentKit.add("snake_den_harbour_stair",50.62,2.015,12.33,0.73,0.);

@@ -7,6 +7,7 @@ import kudo_staging as kudo
 import phoenix_rendezvous as phoenix
 import dreaming_carp
 import megu_room
+import shutai_encounters
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -38,6 +39,7 @@ def apply(maps, gvars):
     phoenix.apply(maps, gvars)
     dreaming_carp.apply(maps, gvars)
     megu_room.apply(maps, gvars)
+    shutai_encounters.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
