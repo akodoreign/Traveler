@@ -55,7 +55,7 @@ local status = {
 
 // Measure spacing on the subject's camera plane. Fighters can be metres
 // apart in the scene and only a few pixels apart in a staggered formation.
-local statusSpacing = function( stage, target, at, chest, inverse, ground ){
+local statusSpacing = function( stage, target, at, chest, inverse, ground, shift=true ){
 	local p = Vector3D( chest ).transform( stage.cam.viewmat );
 	local room = 1.65, offset = Vector3D( 0 );
 	foreach( chr in stage.battle.charas ){
@@ -67,13 +67,13 @@ local statusSpacing = function( stage, target, at, chest, inverse, ground ){
 		local dx = p.x-q.x*p.z/q.z, dy = p.y-q.y*p.z/q.z;
 		local dist = Math.sqrt( dx*dx+dy*dy );
 		room = Math.min( room, dist );
-		if( dist > .01 && dist < 1.0 ){
+		if( shift && dist > .01 && dist < 1.0 ){
 			local w = (1.0-dist)/dist;
 			offset.add( dx*w, ground ? 0 : dy*w, 0 );
 		}
 	}
 	if( offset.length() > .22 ) offset.normalize().scale( .22 );
-	at.add( offset.transform0( inverse ) );
+	if( shift ) at.add( offset.transform0( inverse ) );
 	return Math.clamp( .33+.43*room, .56, 1.0 );
 };
 
@@ -182,9 +182,104 @@ local elementPath = function( bank, name ){
 	return null;
 };
 
-// The original four spells invoke use_charge or use_darkcharge before
-// releasing. Preserve that whole script and its wait, replacing only the
-// initial, white cast particle for the exact four animation tables.
+// Many medicines, mixed brews and even damaging items use the same FX.
+// Only the canonical callbacks and their shallow copies may replace a cue.
+local remedyRoot = "/resource/efx/rt/recovery/";
+local remedies = {
+	I001="herb", I010="vial", I011="vial", I016="breath", I018="antidote",
+	I019="cleanse", I020="bell", I100="meal", I101="herb", I102="meal",
+	I103="cleanse", I114="cleanse", I115="meal", I125="focus", I126="antidote",
+	I127="tea", I130="purify", I131="vial", I161="vial", I168="focus",
+	I190="vial", I203="meal", I243="meal", I246="meal", I269="meal",
+	I271="purify", I307="herb", I313="vial", I412="herb", I415="vial",
+	I424="tea", I439="meal", I445="focus", I446="focus", I447="vigor",
+	I448="vigor", I460="salt", I461="halo", I587="meal", I588="focus",
+	I589="meal", I590="cleanse", I591="vigor", I592="cleanse", I593="meal",
+	I594="meal", I595="meal", I596="cleanse", I597="focus", I598="cleanse",
+	S035="well", S036="spring", S038="rain", S040="cleanse", S043="wings",
+	S045="guard", S046="guard", S047="chant", S123="command", S127="herb",
+	S131="prayer", S144="ward", S146="scroll", S154="stick", S155="guard",
+	S156="chant", S157="stick", S158="stick", S159="ward", S164="blood",
+	S165="guard", S166="chant", S167="blood", S168="chant", S169="mountain",
+	S175="barricade", S176="tea", S185="purify", S187="prayer", S190="wings",
+	S192="rain", S310="tea", S312="blossom", S314="antidote", S316="spring",
+	S317="well", S392="blossom", S393="rain", S394="soul", S412="command",
+	S416="guard", S425="falcon", S426="falcon", S434="prayer", S439="trance",
+	S442="chant", S445="chant", S448="herb", S452="well", S453="chant",
+	S461="herb", S465="prayer", S467="prayer", S472="blood", S474="surge",
+	S480="bandage", S488="tea", S492="pikes", S495="prayer", S499="hearth",
+	S501="bandage", S504="herb", S525="ward", S526="guard", S527="veil",
+	S529="herb", S538="hearth", S543="chant", S544="meal", S546="guard",
+	S554="herb", S566="veil", S573="vial", S574="tea", S575="cleanse",
+	S576="cleanse", S579="herb", S583="bandage", S594="blossom", S595="blossom",
+	S609="bandage", S616="firebird", S634="trance", S650="barricade", S654="command",
+	S656="falcon", S658="command", S667="guard", S678="mountain", S684="herb",
+	S688="prayer", S799="surge", S950="herb", S951="tea"
+};
+local remedyHands = {
+	well="tide", spring="tide", rain="tide", vial="tide", soul="tide",
+	surge="tide", herb="bloom", blossom="bloom", meal="bloom", bandage="bloom",
+	tea="bloom", breath="gem", salt="gem", cleanse="gem", antidote="gem",
+	purify="gem", stick="gem", trance="void", veil="void", blood="void",
+	guard="stone", barricade="stone", mountain="stone", pikes="stone", firebird="fire",
+	hearth="fire", chant="fire", command="fire", vigor="fire", falcon="gust",
+	wings="spark", halo="spark", bell="spark", prayer="spark", ward="spark",
+	scroll="spark", focus="spark"
+};
+local remedyCasts = {
+	well="gather", spring="gather", rain="gather", cleanse="gather", herb="gather",
+	wings="invoke", prayer="invoke", ward="invoke", scroll="invoke", veil="invoke",
+	chant="rouse", command="rouse", hearth="rouse", guard="temper", barricade="temper",
+	mountain="temper", surge="temper"
+};
+local remedyByName = {};
+::Rokugan.recoveryRoute <- function( skill ){
+	if( !skill || (skill["skilltype"] != "heal" && skill["skilltype"] != "buff") ||
+		typeof( skill["hitact"] ) != SS_TABLE || skill.hitact["id"] != "hit_normal" ) return null;
+	local candidates = remedyByName[skill.name];
+	if( !candidates ){
+		candidates = [];
+		foreach( key, name in remedies ){
+			local ref = key.indexOf( "I" ) == 0 ? ::conf.item[key] : ::conf.skill[key];
+			if( ref && ref.name == skill.name ) candidates.append( [ref, name] );
+		}
+		if( length( candidates ) ) remedyByName[skill.name] <- candidates;
+	}
+	foreach( pair in candidates ){
+		local ref = pair[0], name = pair[1];
+		if( skill != ref && (skill.hitact != ref.hitact || skill["atkact"] != ref["atkact"] ||
+			skill["useact"] != ref["useact"] || skill["skilltype"] != ref.skilltype) ) continue;
+		local hand = elementPath( spellRoot, remedyHands[name] );
+		if( !hand || !elementPath( remedyRoot, name ) ) return null;
+		return { impact=name, charge=hand, prepare=skill.useact["useefx"] == "FX063" };
+	}
+	return null;
+};
+
+local recoveryImpact = function( stage, target, dmg, id, original ){
+	if( dmg.miss || dmg.result == DMG_SKIP || dmg.result == DMG_MISS || dmg.result == DMG_SHIELD ||
+		("hitefx" in dmg.ovctx) || !dmg.skill["hitact"] || dmg.skill.hitact["hitefx"] != id ) return null;
+	local remedy = ::Rokugan.recoveryRoute( dmg.skill );
+	if( !remedy ) return null;
+	// At contact a fallen ally is still lying on the ground. Let the
+	// wings open from that body before the native stand-up animation.
+	local down = dmg.dst.isDead(), chest = ::Rokugan.bodyPoint( target ), at = Vector3D( chest );
+	if( down ) at.add( 0, .28, 0 );
+	else at.add( 0, -.16, 0 );
+	local inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	// For restorative effects measure the gap without pushing paired
+	// ornaments toward the neighbouring face or outside the formation.
+	local room = statusSpacing( stage, target, at, chest, inverse, down, false );
+	local group = dmg["cmd"] && length( dmg.cmd["dsts"] ) > 1;
+	local size = down ? .92 : (group ? Math.min( .65, room*.72 ) : .49+.31*room);
+	if( !mark( stage, remedy.impact, foreground( at, inverse, 1.52 ), inverse,
+		false, size, remedyRoot ) ) return null;
+	return { waittime=original["waittime"] };
+};
+
+// Replace only the particle for the exact use_charge or use_darkcharge
+// animation. All callbacks and native waits remain in their original order.
 local basicCasts = { S073="kindle", S074="kindle", S076="rime", S077="rime" };
 ::Rokugan.elementCharge <- function( actor, animation, id ){
 	if( !actor || !actor["nativeBody"] || (id != "FX063" && id != "FX064") ) return id;
@@ -200,6 +295,19 @@ local basicCasts = { S073="kindle", S074="kindle", S076="rime", S077="rime" };
 			local fx = mark( stage, name, foreground( this.bodyPoint( actor ), inverse ), inverse, false, 1.0, elementRoot );
 			if( !fx ) return id;
 			if( original.waittime > 0 ) fx.timescale = 500.0 / original.waittime;
+			return { waittime=original.waittime };
+		}
+		if( id == "FX063" ) foreach( key, name in remedies ){
+			if( !remedyCasts[name] || key.indexOf( "I" ) == 0 ) continue;
+			local ref = ::conf.skill[key];
+			if( !ref || ref.useact["useani"] != animation || ref.useact["useefx"] != id ) continue;
+			if( !elementPath( remedyRoot, remedyCasts[name] ) ) return id;
+			local inverse = Matrix();
+			stage.cam.viewmat.invert34u( inverse );
+			local at = foreground( this.bodyPoint( actor ), inverse );
+			local fx = mark( stage, remedyCasts[name], at, inverse, false, 1.0, remedyRoot );
+			if( !fx ) return id;
+			if( original.waittime > 0 ) fx.timescale = 400.0 / original.waittime;
 			return { waittime=original.waittime };
 		}
 	}catch( ex ){ printexception( ex ); }
@@ -403,6 +511,10 @@ local formPath = function( name ){
 		if( typeof( id ) != SS_STRING ) return id;
 		local original = ::conf._resource.efx[id];
 		if( !original ) return id;
+		if( !attack && (dmg.skill["skilltype"] == "heal" || dmg.skill["skilltype"] == "buff") ){
+			local effect = recoveryImpact( stage, target, dmg, id, original );
+			if( effect ) return effect;
+		}
 		if( !physical[id] ) return id.indexOf( "FX4" ) == 0 || id.indexOf( "FX04" ) == 0 ?
 			spellImpact( stage, target, dmg, id, original ) : id;
 		if( !attack ) return id;

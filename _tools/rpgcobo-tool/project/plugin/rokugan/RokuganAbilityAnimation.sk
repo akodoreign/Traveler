@@ -287,7 +287,8 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	if( form && (!form.charge || (row["travel"] && !form.bolt)) ) form = null;
 	local element = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
 		::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) : null;
-	local spell = form || element || ::Rokugan.kamiRoute( id );
+	local remedy = !isAttack && !row["travel"] ? ::Rokugan.recoveryRoute( skill ) : null;
+	local spell = form || element || remedy || ::Rokugan.kamiRoute( id );
 	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
 	local boostRank = skill["rt_vcrit"];
@@ -342,13 +343,13 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 							spark.timescale = 763.0/(hold+40);
 						}
 					}
-				}else if( !isAttack ){
+				}else if( !isAttack && !(remedy && remedy.prepare) ){
 					local placed = false;
 					foreach( member in (selected || []) ){
 						local recipient = battle.getChara3D( member );
 						if( !recipient ) continue;
 						if( spell ){
-							local seed = makeMark( stage, spell.charge, pointOn( recipient ), strength*.78 );
+							local seed = makeMark( stage, spell.charge, pointOn( recipient ), strength*(remedy ? .51 : .78) );
 							seed.timescale = 1.85;
 						}else placeOnTarget( stage, asset, row, recipient, strength );
 						placed = true;
