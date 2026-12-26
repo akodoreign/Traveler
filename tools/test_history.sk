@@ -1,0 +1,66 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="";
+foreach(k in ["G586","G1661","G587","G602","G1892","G1893","G1894","G603","G604","G462","G1675"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+r.historyVisit <- int(r["historyVisit"]||0)+1;
+printf("[HIST] %S %S %d %S %.1f %.1f %.3f %S %d %d %d %.2f %.2f\n",st.mapid,flags,
+    int(v["G1227"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,
+    r.clock.total(),team,::rpgstat.countItems("I152",false),::rpgstat.countItems("I167",false),
+    ::rpgstat.countItems("I166",false),p.x,p.z);
+local test=::arguments.indexOf("-rthistorytrace");
+if(test>=0 && ::arguments[test+1]=="early" && r.historyVisit==1) r.clock.setTotal((r.clock.day()+1)*24.+10.);
+if(test>=0 && ::arguments[test+1]=="tracked"){
+    // Synthetic side selection on this copy only. Restore it immediately.
+    local saved=v["G1244"],taken=v["G2547"];
+    v["G1244"]=309;
+    v["G2547"]=true;
+    local target=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+    v["G2547"]=taken;
+    v["G1244"]=saved;
+    printf("[HIST-SIDE] %S %.1f %.1f\n",target[0],target[1],target[2]);
+}
+printf("[HIST-GATE] %S %d\n",v["G2514"] ? "open" : "closed",int(v["G1244"] || 0));
+local save=::arguments.indexOf("-rthistorysave");
+if(save>=0 && !r["historySave"] && v[::arguments[save+1]] && r.historyVisit==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    // Isolate the return to the study. Advance past the battle at Hiruto's
+    // hall only in the test snapshot, preserving the actual chest inventory.
+    if(::arguments[save+1]=="G1661"){
+        v["G597"]=true;
+        v["G598"]=true;
+        v["G600"]=true;
+        v["G601"]=true;
+        v["G602"]=true;
+        v["G484"]=true;
+    }
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.historySave <- true;
+    printf("[HIST-SAVE] %S\n",st.mapid);
+}
+
+
+if(test>=0 && !r["historyAudit"]){
+    r.historyAudit <- true;
+    local name=::arguments[test+1], captured={};
+    local times={copy=1290,tap=625,other=630,chest=1650,notes=670,fold=536,pocket=490,
+                 unfold=1100,five=1120,knock=840,history=740,depart=820,pond=895,sleeve=625};
+    newthread().start(@(){
+        for(local i=0;i<2500;i++){
+            sleep(33);
+            local stage=::rpgstage;
+            if(!stage || !stage.rtHoju) continue;
+            local s=stage.rtHoju,k=s.key;
+            if(!k || !times[k] || captured[k] || s.ms<times[k]) continue;
+            captured[k] <- true;
+            local b=stage.player3d.nativeBody;
+            local w=b.findBone("handF").mat.getTranslation(Vector3D()).transform(b.gmat);
+            printf("[HISTORY-GESTURE] %S %.1f hand %.3f %.3f %.3f\n",k,s.ms,w.x,w.y,w.z);
+            local layer=stage.player3d.animlayers.layers[0];
+            printf("[HIST-POSE] %S %S %.2f %.2f %.2f\n",k,layer.id,layer.frametime,layer.weight,stage.player3d.pos.y);
+            r.rtshot("tmp/rt_shot/bot_history_" .. name .. "_" .. k .. ".raw");
+        }
+    });
+}

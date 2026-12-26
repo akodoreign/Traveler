@@ -286646,102 +286646,228 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The inner garden, the evening after the binding. Shiba Ashimita stands by the pond with his hands in his sleeves, his head tipped as if someone at his shoulder is talking.",
-                "name": "",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=18. || h<1.;",
+                "desc": "SCRIPT"
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "My grandfather went quiet in the west tower. Now he won't stop. He says the jade is too small, and the Lion are too loud, and the soup has too much salt.",
-                "name": "Shiba Ashimita",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait by the pond until evening.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.); W=true;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 630
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W=false;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The kami say that about the soup too. Everyone agrees about the soup.",
-                "name": "Isawa Haruki",
-                "uiclose": 2,
-                "emo": "happy",
-                "act": "scratch"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "He says you count on your fingers because you're afraid of running out.",
-                "name": "Shiba Ashimita",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "...I'm afraid of getting to five and having to start again. One, two, three, four. Sensei was always five.",
-                "name": "Isawa Haruki",
-                "uiclose": 2,
-                "emo": "worried",
-                "act": "think",
-                "zoom": true
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Haruki's hand goes to his sleeve, where a folded paper is, and stays there.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Whatever you keep in that sleeve, he says, it's heavier than the chains were.",
-                "name": "Shiba Ashimita",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "It's only paper.",
-                "name": "Isawa Haruki",
-                "uiclose": 2,
-                "emo": "neutral"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "He says paper is the heaviest thing the Phoenix make. He's a Shiba. He would know. We carry it for them.",
-                "name": "Shiba Ashimita",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Ashimita listens again, frowning, as if he has been told to repeat something exactly.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "One more thing. \"Tell the boy his teacher was proud.\" ...He never met your teacher. He only says it.",
-                "name": "Shiba Ashimita",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "...Tell him thank you. Both of them. One, two.",
-                "name": "Isawa Haruki",
-                "uiclose": 2,
-                "emo": "sad",
-                "zoom": true
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G1675",
-                "op": "=",
-                "rvar": true
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"pond\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1050
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "The inner garden, the evening after the binding. Shiba Ashimita stands by the pond with his hands in his sleeves, his head tipped as if someone at his shoulder is talking.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "My grandfather went quiet in the west tower. Now he won't stop. He says the jade is too small, and the Lion are too loud, and the soup has too much salt.",
+                      "name": "Shiba Ashimita",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "The kami say that about the soup too. Everyone agrees about the soup.",
+                      "name": "Isawa Haruki",
+                      "uiclose": 2,
+                      "emo": "happy",
+                      "act": "scratch"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "He says you count on your fingers because you're afraid of running out.",
+                      "name": "Shiba Ashimita",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"four\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1100
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "...I'm afraid of getting to five and having to start again. One, two, three, four. Sensei was always five.",
+                      "name": "Isawa Haruki",
+                      "uiclose": 2,
+                      "emo": "worried",
+                      "act": "think",
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G587",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuBeat(\"sleeve\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 815
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Haruki's hand goes to his sleeve, where a folded paper is, and stays there.",
+                            "name": "",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Whatever you keep in that sleeve, he says, it's heavier than the chains were.",
+                            "name": "Shiba Ashimita",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "It's only paper.",
+                            "name": "Isawa Haruki",
+                            "uiclose": 2,
+                            "emo": "neutral"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "He says paper is the heaviest thing the Phoenix make. He's a Shiba. He would know. We carry it for them.",
+                            "name": "Shiba Ashimita",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"listen\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 740
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Ashimita listens again, frowning, as if he has been told to repeat something exactly.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "One more thing. \"Tell the boy his teacher was proud.\" ...He never met your teacher. He only says it.",
+                      "name": "Shiba Ashimita",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"two\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 660
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "...Tell him thank you. Both of them. One, two.",
+                      "name": "Isawa Haruki",
+                      "uiclose": 2,
+                      "emo": "sad",
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1675",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "",
@@ -286802,9 +286928,9 @@
           }
         ],
         "pos": [
-          54,
+          39,
           4,
-          14,
+          11,
           2
         ],
         "reqs0": [
@@ -1014988,6 +1015114,15 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"copy\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2420
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1015010,6 +1015145,15 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"tap\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1420
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Isawa Hoju",
@@ -1015030,6 +1015174,15 @@
                       "name": "Isawa Hoju",
                       "text": "Five fingers, five elements. And when you run out of fingers?",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"other\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1310
                     },
                     {
                       "act": "laugh",
@@ -1016138,6 +1016291,40 @@
             ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G602",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G603",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1894",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -1016473,11 +1016660,29 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"chest\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1780
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Under the tea things: a coil of jade chain, broken links, a lock. The lock is warm in his hand - and cold when he turns toward the west window.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"notes\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 790
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1016539,6 +1016744,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"fold\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 710
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Beneath the chains: a small folded paper, in a child's handwriting.",
@@ -1016550,6 +1016764,15 @@
                 "backenable": false,
                 "cmdblocks": [
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"pocket\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1090
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
@@ -1016580,6 +1016803,15 @@
                   ],
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"leave\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 730
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "He leaves it where it lies.",
@@ -1016595,6 +1016827,15 @@
                 },
                 "text0": "Take the folded paper.",
                 "text1": "Leave it."
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"shut\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 720
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1016697,11 +1016938,52 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Hoju's desk, and the empty chest under it.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G587",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Hoju's desk, and the empty chest under it.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"peek\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 825
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The folded paper still lies beneath the tea things.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"shut\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 720
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1016831,6 +1017113,367 @@
               },
               {
                 "lvar": "G1888",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=19. || h<5.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait at the desk until nightfall.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(19.); W=true;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 630
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W=false;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"sit\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 930
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuBeat(\"unfold\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "He sits at the empty desk and takes the folded paper from his sleeve. Unfolds it.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "A child's brushwork, wobbly, pressed hard into the paper:",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Note",
+                            "text": "\"I'm sorry, Mieko. I didn't mean to. Please wake up.\"",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "sad",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "...You kept this. Twelve years.",
+                            "uiclose": 2,
+                            "zoom": true
+                          },
+                          {
+                            "act": "think",
+                            "cmd": "cmd_showmsg",
+                            "emo": "sad",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "You knew, sensei. You knew all along. And you never said a word.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuBeat(\"five\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1620
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "He counts on his fingers. Fire. Water. Air. Earth. He stops at five. He doesn't start again.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuBeat(\"five\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1620
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "He sits at the empty desk. He counts on his fingers. Fire. Water. Air. Earth. He stops at five.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G587",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"knock\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1893",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1140
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A knock: a messenger. The Phoenix will hold a Silent Court in Isawa Hoju's memory. Every clan will send envoys.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 367,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G602",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G603",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1892",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1893",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The messenger is waiting at the door.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G602",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G603",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1893",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1894",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Ashimita is waiting by the garden door.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G602",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G603",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1894",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Hoju's desk stands empty.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G603",
                 "op": "==",
                 "rvar": true
               }
@@ -1017165,208 +1017808,7 @@
             "cmdblock": [
               {
                 "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G603",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The study is cleaned. Isawa Hoju's desk is bare. The Council has thanked Isawa Kamasari. No one mentioned Isawa Haruki.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "He sits at the empty desk and takes the folded paper from his sleeve. Unfolds it.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "A child's brushwork, wobbly, pressed hard into the paper:",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Note",
-                            "text": "\"I'm sorry, Mieko. I didn't mean to. Please wake up.\"",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "sad",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "...You kept this. Twelve years.",
-                            "uiclose": 2,
-                            "zoom": true
-                          },
-                          {
-                            "act": "think",
-                            "cmd": "cmd_showmsg",
-                            "emo": "sad",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "You knew, sensei. You knew all along. And you never said a word.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "He counts on his fingers. Fire. Water. Air. Earth. He stops at five. He doesn't start again.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "He sits at the empty desk. He counts on his fingers. Fire. Water. Air. Earth. He stops at five.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G587",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A knock: a messenger. The Phoenix will hold a Silent Court in Isawa Hoju's memory. Every clan will send envoys.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Messenger",
-                      "text": "The ceremony masters have been named. The second is a priest from the north. Isawa Mieko.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Isawa Haruki's hand closes over the note.",
-                      "uiclose": 2
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I166",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got Hoju's History.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "\"The Silent Kami\" - complete.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "His teacher murdered by maho, Haruki followed the silence west and bound a Bloodspeaker in jade. Now Hoju's memorial court is coming, and the girl from the note is one of its ceremony masters.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P131",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Shiba Ashimita",
-                      "text": "Kamasari wants his yojimbo back. Call me if you need someone to fall off a horse for you.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G462",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "desc": "RT ladder hint",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Word on the road: new creatures have moved into The shrine road (Phoenix side) and Hiruto's castle since you passed - tougher than before (Lv 8-18). Good hunting, if you need seasoning before what comes next.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Shiba Ashimita will answer the Guest call in battle from now on.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G604",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Next: the Silent Court. Zumiki, by the road east out of Kamatori. (Recommended level 20)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 46
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1228",
-                      "op": "=",
-                      "rvar": 20
-                    }
-                  ]
-                ],
                 "reqs": [
-                  {
-                    "lvar": "G603",
-                    "op": "==",
-                    "rvar": false
-                  },
                   {
                     "lvar": "G585",
                     "op": "==",
@@ -1017376,7 +1017818,42 @@
                     "lvar": "G602",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G603",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1892",
+                    "op": "==",
+                    "rvar": false
                   }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1892",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 366,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The study is cleaned. Isawa Hoju's desk is bare. The Council has thanked Isawa Kamasari. No one mentioned Isawa Haruki.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
                 ]
               }
             ],
@@ -1017386,11 +1017863,6 @@
             "pararun": false,
             "reqs": [
               {
-                "lvar": "G603",
-                "op": "==",
-                "rvar": false
-              },
-              {
                 "lvar": "G585",
                 "op": "==",
                 "rvar": true
@@ -1017399,6 +1017871,16 @@
                 "lvar": "G602",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G603",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1892",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1017413,6 +1017895,412 @@
         ],
         "role": "custom",
         "spawndist": 1
+      },
+      "#100#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP548",
+        "name": "*custom-100",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"receive\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 900
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Messenger",
+                "text": "The ceremony masters have been named. The second is a priest from the north. Isawa Mieko.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G587",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuBeat(\"sleeve\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 815
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Isawa Haruki's hand closes over the note.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"history\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1310
+              },
+              {
+                "LV": 1,
+                "cmd": "cmd_itemop",
+                "itemid": "I166",
+                "num": 1,
+                "op": 0
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Got Hoju's History.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1894",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 368,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G602",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G603",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1893",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1894",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          9,
+          2,
+          13,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G585",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G602",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G603",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1893",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1894",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#101#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP318",
+        "name": "*custom-101",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          22,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G585",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G602",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G603",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1894",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1351",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#102#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-102",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"farewell\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 930
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Shiba Ashimita",
+                "text": "Kamasari wants his yojimbo back. Call me if you need someone to fall off a horse for you.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hojuBeat(\"depart\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1640
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G603",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_memberop",
+                "op": 0,
+                "playerid": "P131",
+                "slot": null
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "\"The Silent Kami\" - complete.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G587",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "His teacher murdered by maho, Haruki followed the silence west and bound a Bloodspeaker in jade. Now Hoju's memorial court is coming, and the girl from the note is one of its ceremony masters.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Haruki bound the Bloodspeaker in jade. Isawa Mieko will serve at his teacher's memorial court.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G462",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "desc": "RT ladder hint",
+                "key": "message_talk",
+                "name": "",
+                "text": "Word on the road: new creatures have moved into The shrine road (Phoenix side) and Hiruto's castle since you passed - tougher than before (Lv 8-18). Good hunting, if you need seasoning before what comes next.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Shiba Ashimita will answer the Guest call in battle from now on.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G604",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Next: the Silent Court. Zumiki, by the road east out of Kamatori. (Recommended level 20)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 46
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1228",
+                "op": "=",
+                "rvar": 20
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G602",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G603",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1894",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          22,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
@@ -1106650,9 +1107538,9 @@
                       "dest": {
                         "mapid": "M253",
                         "pos": [
-                          13.5,
-                          null,
                           9.5,
+                          null,
+                          7.25,
                           0.0
                         ]
                       },
