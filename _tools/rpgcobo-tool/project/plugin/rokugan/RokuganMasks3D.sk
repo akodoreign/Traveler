@@ -91,6 +91,9 @@ class RTSadane3D extends ::RTStage3D
 		face( o, dx, dz);
 	}
 	function hud( place){
+		setupLights();
+		ringt = art( "ring", 0, 0, 10, 10, 0xffffffff); ringv = art( "ring", 0, 0, 10, 10, 0xffd84aff);
+		ringt.setVisible( false); ringv.setVisible( false);
 		plate( W - 480, 20, 456, 100); plate( 24, 20, 456, 100);
 		badges = [art( "mask_metal", 40, 29, 52, 52), art( "mask_metal", W - 464, 29, 52, 52)];
 		lMeMask = label( 100, 28, 239, 30, 21, 0xfff1ccff); lMeComp = label( 100, 58, 275, 26, 17, 0xc9d4f0ff);
@@ -121,9 +124,6 @@ class RTSadane3D extends ::RTStage3D
 		}
 		for( local i = 0; i < 5; i++) lCmd.append( label( W - 410, H - 196 + i * 29, 372, 28, 19, 0xffffffff));
 		lHint = label( W - 480, H - 50, 456, 24, 15, 0xb9c6ecff, 1);
-		setupLights();
-		ringt = art( "ring", 0, 0, 10, 10, 0xffffffff); ringv = art( "ring", 0, 0, 10, 10, 0xffd84aff);
-		ringt.setVisible( false); ringv.setVisible( false);
 		buildPanel();
 		refreshHints();
 	}
@@ -218,7 +218,8 @@ class RTSadane3D extends ::RTStage3D
 		if( mineSide) mine3 = s; else his3 = s;
 		pose( s, 0.0);
 		sfx( "SE111");
-		burst( "mini_orb_" .. t, s.x, s.y, s.z, 8, 2.0, 2.4);
+		sheet( t);
+		scatter( t, s.x, s.y, s.z, 8, 2.0, 2.4);
 	}
 	function mood( mineSide, a){ local s = mineSide ? mine3 : his3; if( s && s.act != "fall"){ s.act = a; s.t = 0.0; } }
 	//	a barb flies from one side; the ring closes on the other. The duel waits for `struck`, then reads `grade`
@@ -227,15 +228,36 @@ class RTSadane3D extends ::RTStage3D
 		grade = 0; struck = false;
 		fl = { from = a, to = b, t = -340.0, fx = fx, mine = fromMine, done = false, n = last ? 9 : power >= 65 ? 6 : 4, last = last, heavy = power >= 65 };
 		a.act = "lunge"; a.t = 0.0;
+		selectSheet( barb, a.type);
 		lCmd[4].setText( ctl( "fire") .. " as the rings meet");
 		if( !(a.type in needles)) needles[a.type] <- [];
 		local q = needles[a.type];
 		while( length( q) < 9) q.append( prop( "mini_orb_" .. a.type, 0.0, 0.0, 0.0, 0.0, 0.48));
 		foreach( o in q) o.setVisible( false);
 	}
+	// The stage popup clamps both labels to the same height. Keep the grade
+	// in the space between the masks and damage above its recipient.
+	marks = null;
+	function callout( key, x, text, col, size, width){
+		if( !marks) marks = {};
+		if( !(key in marks)) marks[key] <- { bg = art( "tag", 0, 0, 1, 1),
+			fg = label( 0, 0, width, 44, size, col, 1), t = 0.0, x = x, w = width, col = col };
+		local m = marks[key];
+		m.t = 950.0; m.x = x; m.w = width; m.col = col;
+		m.fg.setText( text);
+		markStep( m, 0.0);
+	}
+	function markStep( m, dt){
+		m.t -= dt;
+		local y = 202 - (950-m.t)*0.040, x = m.x-m.w/2;
+		local alpha = int( Math.max( 0.0, Math.min( 255.0, m.t*1.82)));
+		m.bg.setVisible( alpha > 0); m.fg.setVisible( alpha > 0);
+		m.bg.setRect( x, y-29, m.w, 58); m.bg.setColor( 0xffffff00 | alpha);
+		m.fg.setRect( x, y-24, m.w, 44); m.fg.setColor( (m.col & 0xffffff00) | alpha);
+	}
 	function damage( onMine, n, col){
 		local s = onMine ? mine3 : his3;
-		pop( s.x, s.y + 0.75, s.z - 0.3, "" .. n, col, 38);
+		callout( "damage", project( s.x, s.y, s.z)[0], "" .. n, col, 34, 92);
 	}
 	// Each mask that spoke gets a row. The first press fills the bars if they
 	// are still moving, then Continue dismisses the results.
@@ -288,75 +310,175 @@ class RTSadane3D extends ::RTStage3D
 		if( results && st < 1080.0 && hit.fire){ st = 1080.0; fillResults(); return; }
 		super.panelStep( dt);
 	}
-	// Reuse the same light sprites across turns. The moving head follows the
-	// 3D trajectory, including the camera shake and the extra Last Word arc.
-	lights = null; after = null; halos = null; crest = null;
+	// All art lives behind the plates, captions and input rings. These views
+	// use premultiplied miniArt sprites and the stage's existing cleanup path.
+	lights = null; after = null; gestures = null; sheets = null; barb = null; stamp = null;
 	function setupLights(){
-		lights = []; halos = [];
-		crest = art( "duel_metal", 0, 0, 1, 1); crest.setVisible( false);
-		for( local i = 0; i < 36; i++){
-			local v = art( i < 18 ? "duel_glow" : "duel_star", 0, 0, 1, 1);
+		lights = []; gestures = []; sheets = {};
+		// Two small glows and six trailing flecks, shared by all seven materials.
+		for( local i = 0; i < 8; i++){
+			local v = art( i < 2 ? "duel_glow" : "duel_star", 0, 0, 1, 1);
 			v.setVisible( false); lights.append( v);
 		}
-		for( local i = 0; i < 3; i++){ local v = art( "ring", 0, 0, 1, 1); v.setVisible( false); halos.append( v); }
+		for( local i = 0; i < 6; i++) gestures.append( tile( "stage"));
+		barb = tile(); stamp = tile();
+	}
+	// Missing or stale optional sheets never expose the miniArt white square.
+	// The 3D needles, grade, mask poses, sparks and ring work independently.
+	function sheet( name){
+		if( !(name in sheets)){
+			local sp = null, px = name == "stage" ? 1344 : 640;
+			try{
+				local s = ::Rokugan.miniArt( "duel_move_" .. name);
+				if( s.tex0 && s.tex0.width == px && s.tex0.height == px) sp = s;
+			}catch( ex){}
+			sheets[name] <- sp;
+		}
+		return sheets[name];
+	}
+	function tile( name = null){
+		local v = art( "duel_star", 0, 0, 1, 1);
+		v.setVisible( false);
+		local slot = { v = v, name = null, frame = -1, dir = 0 };
+		if( name) selectSheet( slot, name);
+		return slot;
+	}
+	function selectSheet( slot, name){
+		if( slot.name == name) return;
+		local sp = sheet( name);
+		slot.name = sp ? name : null; slot.frame = -1;
+		if( sp) slot.v.setSprite( clone sp);
 	}
 	function shine( v, x, y, size, col, alpha){
+		if( size < 1 || alpha < 0.008) return;
 		v.setVisible( true); v.setRect( x-size/2, y-size/2, size, size);
-		v.setColor( (col & 0xffffff00) | int( Math.min( 255.0, Math.max( 0.0, alpha * 255.0))));
+		v.setColor( (col & 0xffffff00) | int( Math.min( 255.0, alpha * 255.0)));
+	}
+	// Mirror the UVs, never the view or its hit area. The ten flight cells
+	// loop. The other fifteen run once, from contact through dissipation.
+	function paint( slot, frame, x, y, size, alpha, dir = 1){
+		if( !slot.name || alpha < 0.008) return;
+		if( slot.frame != frame || slot.dir != dir){
+			local stage = slot.name == "stage", n = stage ? 12 : 5, w = stage ? 112 : 128;
+			slot.v.sp.setSubBounds( [(frame % n + (dir < 0 ? 1 : 0))*w, int( frame/n)*w, w*dir, w]);
+			slot.frame = frame; slot.dir = dir;
+		}
+		shine( slot.v, x, y, size, 0xffffffff, alpha);
+	}
+	function gesture( i, row, t, x, y, size, alpha = 1.0, dir = 1){
+		if( t >= 0.0 && t < 1.0) paint( gestures[i], row*12 + int( t*12), x, y, size, alpha, dir);
+	}
+	// Preserve Stage3D's exact allocation and random draws. Its full-size
+	// shards used to hide the mask, particularly when all ten shared a pivot.
+	function scatter( type, x, y, z, n, speed, up){
+		local name = "mini_orb_" .. type;
+		burst( name, x, y, z, n, speed, up);
+		foreach( piece in bits) if( piece.on && piece.name == name){
+			piece.o.scale << Vector3D( 0.27, 0.27, 0.27);
+			piece.o.matdirty = true;
+		}
 	}
 	function pulse( s, target, fx, force = 0.0){
-		if( force > 0.0) crest.setSprite( ::Rokugan.miniArt( "duel_" .. target.type));
-		after = { a = s, b = target, fx = fx, t = 0.0, force = force };
+		if( force > 0.0) selectSheet( stamp, target.type);
+		// Count only the part of a long frame after the barb reached the mask.
+		local contact = force > 0.0 && fl != null;
+		after = { a = s, b = target, fx = fx, t = contact ? fl.t-FLY : 0.0, first = contact,
+			force = force, held = contact && s.mine ? grade : 0 };
+	}
+	// Both the projected brush and 3D escort use the same route. Keep the
+	// high point below the matchup strip, even with a full Last Word volley.
+	function route( a, b, t){
+		local e = t + 0.062*Math.sin( 2*PI*t), curve = Math.sin( PI*t), h = 0.13;
+		switch( a.type){
+			case "metal": h = 0.08; break;
+			case "wood": h = 0.23 + 0.12*Math.sin( 3*PI*t); break;
+			case "fire": h = 0.28 - 0.12*Math.sin( 2*PI*t); break;
+			case "water": h = 0.02 + 0.33*Math.sin( 2*PI*t); break;
+			case "earth": h = -0.39; break;
+			case "stone": h = 0.41; break;
+			case "silk": h = 0.16 + 0.12*Math.sin( 4*PI*t); break;
+		}
+		local x = a.x + (a.mine ? 0.12 : -0.12);
+		return [x + (b.x-x)*e, a.y + (b.y-a.y)*e + h*curve, a.z + (b.z-a.z)*e];
+	}
+	function drawBarb( eye){
+		local a = fl.from, b = fl.to, dir = a.mine ? 1 : -1;
+		if( fl.t < 0.0){
+			local u = 1.0 + fl.t/340.0, p = atMask( a, eye);
+			gesture( 2, 1, u, p[0], p[1], 191, u*1.3, dir);
+			shine( lights[0], p[0]+dir*37, p[1], 138, a.tint, u*0.61);
+			return;
+		}
+		local t = fl.t/FLY, w = route( a, b, t), p = project( w[0], w[1], w[2], eye);
+		local fade = Math.min( 1.0, Math.min( t*9, (1-t)*6.3));
+		local span = (fl.last ? 219 : fl.heavy ? 188 : 166)*(0.76+0.24*Math.sin( PI*t));
+		local cycle = fl.fx == "quick" ? 33.0 : 42.0, x = p[0], y = p[1];
+		shine( lights[0], x, y, span*0.76, a.tint, 0.64*fade);
+		shine( lights[1], x, y, span*0.36, 0xfff4d4ff, 0.76*fade);
+		// The bright tip tracks the lead needle, leaving the white ring open.
+		paint( barb, int( fl.t / cycle) % 10, x-dir*span*0.25, y, span, fade, dir);
+		for( local i = 0; i < 6; i++){
+			local lag = (i+1)*0.034;
+			if( t <= lag) break;
+			local v = route( a, b, t-lag), q = project( v[0], v[1], v[2], eye);
+			local h = Math.sin( i*2.4 + t*13);
+			shine( lights[i+2], q[0], q[1]+h*(10+i*3), 12+i*3, i%2 ? a.tint : 0xffefbaff, fade*0.88);
+		}
+	}
+	function atMask( s, eye){
+		local p = s.o.pos;
+		return project( p.x-o0.x, p.y-o0.y, p.z-o0.z, eye);
+	}
+	function response( dt, eye){
+		local v = after, a = v.a, b = v.b, p = atMask( a, eye), x = p[0], y = p[1], dir = a.mine ? -1 : 1;
+		if( v.first) v.first = false; else v.t += dt;
+		local t = Math.min( 1.0, v.t / (v.fx == "stun" ? 1250.0 : 790.0)), f = 1.0-t;
+		if( v.force > 0.0){
+			local k = v.t / 560.0, size = 192 + 86*(v.force-1);
+			if( k < 1.0){
+				paint( stamp, 10+int( k*15), x, y, size, v.held ? 0.73 : 1.0, dir);
+				if( v.held) gesture( 3, 2, k, x, y, 195, v.held == 2 ? 1.0 : 0.72, -dir);
+				if( v.force > 1.4) gesture( 4, 10, k, x, y, 259, 0.75, dir);
+				shine( lights[0], x-dir*42, y+4, 156, b.tint, 0.61*(1-k)*(1-k));
+			}
+		}
+		if( v.fx == "drain"){
+			local q = atMask( b, eye);
+			// Composure flows back underneath both masks, towards the caster.
+			for( local i = 0; i < 5; i++){
+				local u = t*1.38-i*.049;
+				if( u <= 0.0 || u >= 1.0) continue;
+				local h = Math.sin( PI*u), cx = x+(q[0]-x)*u, cy = y+(q[1]-y)*u+91*h;
+				if( !i) gesture( 5, 11, u, cx+dir*13, cy, 104, h, -dir);
+				shine( lights[2+i], cx, cy, 42-i*4, 0x74ffd5ff, h);
+			}
+		}else if( v.fx == "miss"){
+			gesture( 5, 8, t, x + dir*(19+131*t), y+23+49*t*t, 155, f, dir);
+		}else if( v.fx == "stun"){
+			gesture( 5, 3, (t-.12)/.88, x, y, 163, 1.0, dir);
+		}else if( v.force <= 0.0){
+			local row = v.fx == "heal" ? 4 : v.fx == "wit+" ? 5 : v.fx == "poise-" ? 6 : 7;
+			gesture( 5, row, t, x, y, 189, 1.0, dir);
+		}
+		if( t >= 1.0) after = null;
 	}
 	function lightStep( dt){
 		if( !lights) return;
 		foreach( v in lights) v.setVisible( false);
-		foreach( v in halos) v.setVisible( false);
-		crest.setVisible( false);
-		if( fl && fl.t >= -340.0 && fl.t < FLY){
-			local a = fl.from, b = fl.to, col = a.tint, f = fl.t / FLY;
-			if( f < 0){
-				local p = project( a.x, a.y, a.z), k = -fl.t / 340.0;
-				shine( halos[0], p[0], p[1], 55 + 126*k, col, 1.0-k);
-				shine( lights[0], p[0], p[1], 200 - k*130, col, (1.0-k)*0.65);
-			}else for( local i = 0; i < 18; i++){
-				local t = f - i * (fl.fx == "quick" ? 0.018 : 0.012);
-				if( t < 0.0) continue;
-				local u = t*t*(3.0-2.0*t), w = 1.0 - i/18.0;
-				local p = project( a.x+(b.x-a.x)*u, a.y+(b.y-a.y)*u+Math.sin( t*PI)*0.55, a.z+(b.z-a.z)*u);
-				local size = (fl.last ? 202 : fl.heavy ? 158 : 116)*w;
-				shine( lights[i], p[0], p[1], size, col, 0.88*w);
-				shine( lights[18+i], p[0], p[1]+Math.sin( 24*t)*i*0.9, size*(i ? 0.33 : 1.0), 0xfff8daff, w);
-			}
+		foreach( s in gestures) s.v.setVisible( false);
+		barb.v.setVisible( false); stamp.v.setVisible( false);
+		if( results || (!fl && !after && !transition( mine3) && !transition( his3))) return;
+		local eye = basis();
+		foreach( i, s in [mine3, his3]) if( transition( s)){
+			local p = atMask( s, eye), dir = s.mine ? 1 : -1;
+			if( s.act == "in") gesture( i, 0, s.t/520.0, p[0], p[1], 172, 0.90, dir);
+			else gesture( i, 9, (s.t-870.0)/520.0, p[0], p[1], 188, 0.94, dir);
 		}
-		if( !after) return;
-		local v = after, a = v.a, b = v.b, p = project( a.x, a.y, a.z), q = project( b.x, b.y, b.z);
-		v.t += dt;
-		local t = Math.min( 1.0, v.t / (v.fx == "stun" ? 1250.0 : 790.0)), f = 1.0-t;
-		local col = v.fx == "drain" || v.fx == "heal" ? 0x61ffcfff : v.fx == "stun" ? 0xffcc44ff : b.tint;
-		if( v.force > 0.0){
-			local k = Math.min( 1.0, v.t / 560.0);
-			local radius = (90.0+147.0*(1.0-(1.0-k)*(1.0-k)))*v.force;
-			shine( crest, p[0], p[1], radius, 0xffffffff, 1.0-k*k);
-		}
-		if( v.fx != "miss"){
-			shine( halos[1], p[0], p[1], 62+174*(1-f*f), col, f*f);
-			shine( halos[2], p[0], p[1], 48+138*t, 0xfff5d5ff, f*f);
-		}
-		for( local i = 0; i < 18; i++){
-			local h = i * 2.40, r = 24 + (1-f*f) * (38+i*4), x = p[0]+Math.cos(h)*r, y = p[1]+Math.sin(h)*r+45*t*t;
-			if( v.fx == "stun"){
-				if( i >= 6) break;
-				x = p[0]+47*Math.cos( i*PI/3+t*9); y = p[1]-42+13*Math.sin( i*PI/3+t*9);
-			}else if( v.fx == "drain"){
-				local k = Math.max( 0.0, Math.min( 1.0, t*1.4-i*0.021));
-				x = p[0]+(q[0]-p[0])*k; y = p[1]+(q[1]-p[1])*k+Math.sin( k*PI)*(64+22*Math.cos(h));
-			}else if( v.fx == "miss"){ x = p[0] + 100*t + i*4; y = p[1]+60*Math.sin(h)*t; }
-			else if( v.fx == "heal" || v.fx == "wit+"){ x = p[0]+56*Math.cos(h); y = p[1]+30*Math.sin(h)+42-126*t; }
-			shine( lights[i], x, y, 58*f+15, col, f*0.87);
-			shine( lights[18+i], x, y, (v.fx == "stun" ? 43 : 28)*f+8, 0xfff9daff, Math.min( 1.0, 2*f));
-		}
-		if( t >= 1.0) after = null;
+		if( fl && fl.t < FLY) drawBarb( eye);
+		if( after) response( dt, eye);
+	}
+	function transition( s){
+		return s && (s.act == "in" || (s.act == "fall" && s.t < 1390.0));
 	}
 	function howTo(){
 		okd = false;
@@ -382,7 +504,7 @@ class RTSadane3D extends ::RTStage3D
 			if( k < 1.0){ x -= d * 0.45 * Math.sin( k * PI * 0.5); p -= 0.25 * k; }
 			else{
 				local q = Math.min( 1.0, (t - 340.0) / 460.0), f = Math.sin( q * PI);
-				x += d * (0.68 * f - 0.18 * (1.0 - q)); z += d * 0.22 * f; p += 0.30 * f; sc *= 1.0 + 0.12 * f;
+				x += d * (0.68 * f - 0.45 * (1.0 - q)*(1.0 - q)); z += d * 0.22 * f; p += 0.30 * f - 0.25*(1.0-q); sc *= 1.0 + 0.12 * f;
 				if( q >= 1.0) s.act = "";
 			}
 		}else if( s.act == "hit"){
@@ -399,7 +521,7 @@ class RTSadane3D extends ::RTStage3D
 		}else if( s.act == "fall"){
 			local k = Math.min( 1.0, t / 900.0);
 			y = y + (0.16 - y) * k * k; p += 1.35 * k; b += 0.8 * k;
-			if( k >= 1.0 && s.o.visible){ s.o.setVisible( false); s.tail.setVisible( false); burst( "mini_orb_" .. s.type, x, 0.4, z, 14, 3.0, 3.6); sfx( "SE111"); }
+			if( k >= 1.0 && s.o.visible){ s.o.setVisible( false); s.tail.setVisible( false); scatter( s.type, x, 0.4, z, 14, 3.0, 3.6); sfx( "SE111"); }
 		}
 		s.o.rot.setHPB( h, p, b); s.o.scale << Vector3D( sc, sc, sc); at( s.o, x, y, z);
 		s.lag += (b - s.lag) * 0.08;
@@ -416,12 +538,14 @@ class RTSadane3D extends ::RTStage3D
 		if( f0 < 0.0) sfx( "SE001");
 		foreach( i, o in q){
 			if( i >= fl.n) break;
-			local k = (fl.t - i * 26.0) / (land - fl.n * 26.0);
+			local delay = i*19.0, k = (fl.t-delay)/(land-delay);
 			if( k <= 0.0 || k >= 1.0){ if( o.visible) o.setVisible( false); continue; }
-			local e = k * k * (3.0 - 2.0 * k), up = Math.sin( k * PI) * (0.55 + 0.12 * i), sw = Math.sin( k * PI) * (i % 2 ? 0.35 : -0.35) * (0.4 + 0.2 * i);
+			local pt = route( a, b, k), h = k*PI*2+i*2.4, r = i ? Math.sin( k*PI)*(0.07+0.023*i) : 0.0;
+			local scale = (i ? 0.25 : 0.39) * Math.min( 1.0, Math.min( 11*k, (1.0-k)*7.4));
 			if( !o.visible) o.setVisible( true);
-			o.rot.setHPB( dirTo( b.x - a.x, b.z - a.z), k * 9.0 + i, 0.0);
-			at( o, a.x + (b.x - a.x) * e + sw * 0.4, a.y + (b.y - a.y) * e + up, a.z + (b.z - a.z) * e + sw);
+			o.scale << Vector3D( scale, scale, scale);
+			o.rot.setHPB( dirTo( b.x-a.x, b.z-a.z), PI*0.5+0.16*Math.sin( h), h);
+			at( o, pt[0], pt[1]+Math.cos( h)*r, pt[2]+Math.sin( h)*r);
 		}
 		//	the ring
 		local c = project( b.x, b.y, b.z), k = fl.t / land, R = 48.0, r = R + (1.0 - k) * 170.0;
@@ -433,17 +557,19 @@ class RTSadane3D extends ::RTStage3D
 			if( hit.fire || (m == "win" && off > -20.0)){
 				fl.done = true;
 				grade = fabs( off) < 75.0 ? 2 : fabs( off) < 170.0 ? 1 : 0;
+				// A valid defensive press may arrive after the impact started.
+				if( !fl.mine && ("landed" in fl) && after) after.held = grade;
 				ringv.setColor( grade == 2 ? 0x8affa0ff : grade ? 0xffffffff : 0xff6a5aff);
 				sfx( grade == 2 ? "SE011" : grade ? "SE003" : "SE004");
-				pop( b.x, b.y + 0.42, b.z, grade == 2 ? (fl.mine ? "Cutting!" : "Not a flicker!") : grade ? (fl.mine ? "Sharp." : "Steady.") : "Too soon",
-					grade == 2 ? 0x9dffb0ff : grade ? 0xffffffff : 0xffa08aff, 34);
+				callout( "grade", W/2, grade == 2 ? (fl.mine ? "Cutting!" : "Not a flicker!") : grade ? (fl.mine ? "Sharp." : "Steady.") : "Too soon",
+					grade == 2 ? 0x9dffb0ff : grade ? 0xffffffff : 0xffa08aff, 30, grade == 2 && !fl.mine ? 244 : 184);
 			}
 		}
 		if( fl.t >= land && !("landed" in fl)){
 			fl.landed <- true;
 			pulse( b, a, fl.fx, fl.last ? 1.55 : fl.heavy ? 1.24 : 1.0);
-			cam.shake = fl.last ? 420.0 : fl.heavy ? 265.0 : 145.0;
-			burst( "mini_orb_" .. a.type, b.x, b.y, b.z - 0.3, fl.last ? 10 : fl.heavy ? 6 : 3, 2.2, 2.2);
+			cam.shake = fl.last ? 185.0 : fl.heavy ? 134.0 : 86.0;
+			scatter( a.type, b.x, b.y, b.z + 0.36, fl.last ? 10 : fl.heavy ? 6 : 3, 2.2, 2.2);
 		}
 		if( fl.t >= land + 70.0){
 			ringt.setVisible( false); ringv.setVisible( false); ringv.setColor( 0xffd84aff);
@@ -453,6 +579,7 @@ class RTSadane3D extends ::RTStage3D
 	}
 	function step( dt){
 		stageStep( dt);
+		if( marks) foreach( m in marks) if( m.t > 0.0) markStep( m, results ? m.t : dt);
 		if( !pon) foreach( k in ["up", "down", "left", "right", "fire", "back"]) if( hit[k]) presses.append( k);
 		foreach( s in [mine3, his3]) if( s) pose( s, dt);
 		if( fl) flight( dt);
@@ -463,7 +590,7 @@ class RTSadane3D extends ::RTStage3D
 			foeBar.setRect( W - 424, 91, Math.max( 1.0, BARW * foeShown), 10); foeBar.setColor( bar( foeShown));
 			meBar.setRect( 80, 91, Math.max( 1.0, BARW * meShown), 10); meBar.setColor( bar( meShown));
 			favBar.setRect( W / 2 - 119, 49, Math.max( 1.0, 238.0 * favShown / 100.0), 10);
-			favBar.setColor( fav >= 100.0 && (int( skGetTime() / 220) & 1) ? 0xffffffff : 0xffd070ff);
+			favBar.setColor( fav >= 100.0 ? Math.lerpcolor( 0xffd070ff, 0xfff6c9ff, 0.5+0.5*Math.sin( st*0.0045)) : 0xffd070ff);
 			if( his3 && tellL.visible){
 				local c = project( his3.x, his3.y + 0.60, his3.z);
 				local tx = Math.min( W - 330.0, c[0] + 96.0), ty = Math.max( 145.0, c[1] - 9.0);	//	(beside the mask, clear of the plates)
@@ -475,7 +602,8 @@ class RTSadane3D extends ::RTStage3D
 		if( was) foreach( w in was) try{
 			w.o.pos( w.x, w.y, w.z); w.o.prevpos << w.o.pos; w.o.dir = w.dir; w.o.matdirty = true; w.o.setVisible( true);
 		}catch( ex){ printexception( ex); }
-		was = null; mine3 = null; his3 = null; fl = null;
+		was = null; mine3 = null; his3 = null; fl = null; after = null; marks = null;
+		barb = null; stamp = null; gestures = null; lights = null; sheets = null;
 		super.close();
 	}
 }
