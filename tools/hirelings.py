@@ -70,10 +70,10 @@ HIRELINGS = [
     # In-chapter recruitables (user: every chapter needs its own back row): Ch3 beyond the Wall, Ch4 the siege night.
     dict(n=8, lv=32, key="h_scout", name="Hiruma Scout", sid="S184", charges=3, price=700, sumai=40,
          reqs=[("G255", False)], spots=[("M172", 44, 16)], home="the lava trees",
-         hello="Another Hiruma, this far out? I've a quiver of jade-tipped arrows and nobody to watch my back.",
-         joined="Three volleys of jade. Then I go back to my tree and wait for the next fool.",
-         taunt="(rolling clear, grinning) Not out here, cousin. Pay, or walk.",
-         bark="Smoke on the wind. Something big, east.",
+         hello="Another Hiruma, this far out? I've got a quiver full of jade-tipped arrows. You watch my back, and I'll watch yours.",
+         joined="Three volleys of jade. Then I'm heading back to my tree.",
+         taunt="(rolling clear, grinning) Ha! You'll have to pay me after all, cousin.",
+         bark="Smoke on the wind. Something big's moving to the east.",
          gone="Last jade arrow. I'll be back at the lava trees."),
     dict(n=9, lv=32, key="h_witch", name="Kuni Witch-hunter", sid="S185", charges=3, price=800, sumai=0,
          reqs=[("G255", False)], spots=[("M175", 56, 18)], home="Toshi no Kijo",
@@ -413,8 +413,8 @@ HIRELINGS = [
     # swords: Katana, the Bloodspeaker's weakness). Told in their hello lines.
     dict(n=53, lv=42, key="h_tamori", name="Tamori Rain-caller", sid="S539", charges=3, price=2400, sumai=0,
          leader="Mitsue", reqs=[("G945", True)], spots=[("M379", 58, 12)], home="the mountain town's shrine",
-         hello="The Furnace's spirits are fire. Fire hates rain. I call rain. You see where this is going, pilgrim.",
-         joined="Three rains. After that the sky needs a rest, and so do I.",
+         hello="The fire spirits up at the Furnace hate getting wet. Lucky for you, pilgrim, I can make it rain.",
+         joined="I can call down three storms. After that the sky needs a rest, and so do I.",
          bark="(sniffing the air for the smell of rain)",
          gone="That's my three rains. Back to the shrine to dry off."),
     dict(n=54, lv=42, key="h_guide", name="Mirumoto Mountain Guide", sid="S540", charges=3, price=2600, sumai=0,
@@ -469,9 +469,8 @@ HIRELINGS = [
          gone="That's my three. The prayer tent, if you need me."),
     dict(n=60, lv=32, key="h_agasha", name="Agasha Fire-Shugenja", sid="S561", charges=3, price=1600, sumai=0,
          leader="Tamotsu", reqs=[("G998", True)], spots=[("M404", 74, 13)], home="the Agasha tent",
-         hello="The general wants an army that can't hear. I want the dead in those mines to stop walking. Fire does "
-               "that, emissary. Fire does that very well.",
-         joined="Three fires. Don't stand downwind.",
+         hello="The general wants an army that can't hear. Me? I want the dead in those mines to stay down. A little fire ought to do it.",
+         joined="I can call fire three times. Don't stand downwind.",
          bark="(warming her hands on nothing)",
          gone="That's three fires. Back to the Agasha tent."),
     # Unicorn Ch4 (the siege camp before Shiro Iuchi; bosses.md: the Shuten Doji weak Jade/Water/Void, the possessed
