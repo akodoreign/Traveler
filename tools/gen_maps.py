@@ -17361,7 +17361,7 @@ def floating_flowers():
     ev.npc(95, 21, SC["miko"], "The river gives and the river takes. Mostly it takes boots.")
     shrine_rites(ev, 96, 25, "The river shrine. Paper fish hang from the eaves, turning in the wind.",
                  "Sayo sits with the river for a while.")
-    ev.chest(61, 2, "N000", 600)                                            # c: the jetty crate
+    ev.chest(54, 8, "N000", 600)                                            # c: the jetty crate
     ev.talk(3, 18, "CE000", [(None, [narrate("The road north, toward the Lion hills and a mountain still white to the "
                                              "shoulders."),
                                      choices(("Take it. (Chapter 3: The Village of the Wounded Lion - Recommended "
@@ -17658,7 +17658,7 @@ def wounded_lion_road():
                                                              flag("G1096", False)], trigger=5)
     save_shrine(m, ev, 68, 20)                                              # the frozen shrine
     ev.chest(58, 11, "I131", 1)                                             # c
-    ev.chest(92, 27, "I288", 1)                                             # c*: an empty snow-bear den
+    ev.chest(89, 26, "I288", 1)                                             # c*: an empty snow-bear den
     return m, ev
 
 
@@ -24309,6 +24309,9 @@ def labyrinth_yard(castle, col, row, m, ev):
             if o["t"] == "fill":
                 raised[max(o["z"], 0):o["z"] + o["d"], max(o["x"], 0):o["x"] + o["w"]] = True
     hedge &= ~raised                                          # never plant on buildings
+    # Three hedge ends pinched the memorial path to a single half-metre block.
+    if m.mid == "M586":
+        hedge[6:8, [27, 33, 39]] = False
     m.blk[hedge] = LABYRINTH_HEDGE
     m.hgt[hedge] = base + 5
     m.labyrinth = True                                        # (renderers: draw LABYRINTH_HEDGE as hedge)
