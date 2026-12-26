@@ -27,6 +27,9 @@ import inn_window
 import hoshi_roofs
 import egg_altar
 import egg_return
+import pup_den
+import pleasant_eaves
+import ushimo_house
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -54,6 +57,8 @@ STEPS += night_road.OBJECTIVES
 STEPS += inn_window.OBJECTIVES
 STEPS += egg_altar.OBJECTIVES
 STEPS += egg_return.OBJECTIVES
+STEPS += pleasant_eaves.OBJECTIVES
+STEPS += ushimo_house.OBJECTIVES
 
 
 def put(path, body):
@@ -99,6 +104,9 @@ def apply(maps, gvars):
     inn_window.apply(maps,gvars)
     egg_altar.apply(maps,gvars)
     egg_return.apply(maps,gvars)
+    pup_den.apply(maps,gvars)
+    pleasant_eaves.apply(maps,gvars)
+    ushimo_house.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -114,9 +122,16 @@ def retain_coast(mid, fresh, previous):
     """
     anchors = {
         "M104": {94: "G2521"},
+        "M202": {155: "G303",156: "G321",157: "G321",158: "G321"},
+        "M130": {91: "G2526"},
+        "M132": {92: "G2527"},
         "M470": {164: "M180", 165: "G1770", 166: "G1300", 167: "G1301", 168: "G2524"},
         "M630": {82: "M182", 83: "G1773", 84: "G1776"},
     }
+    if mid == "M327":
+        ushimo_house.retain(fresh,previous)
+    if mid == "M202":
+        pleasant_eaves.retain(fresh,previous)
     if mid == "M304" and previous is not None:
         silk_pier.retain(fresh, previous["event"])
         kumpei_boathouse.retain(fresh, previous["event"])
@@ -163,6 +178,9 @@ def register(maps, root):
     hoshi_roofs.write_props(project)
     egg_altar.write_props(project)
     egg_return.write_props(project)
+    pup_den.write_props(project)
+    pleasant_eaves.write_props(project)
+    ushimo_house.write_props(project)
 
 
 def install(project=PROJECT):
@@ -189,6 +207,9 @@ def install(project=PROJECT):
     hoshi_roofs.write_props(project)
     egg_altar.write_props(project)
     egg_return.write_props(project)
+    pup_den.write_props(project)
+    pleasant_eaves.write_props(project)
+    ushimo_house.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

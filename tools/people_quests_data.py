@@ -34,7 +34,7 @@ ROADS = [
                   found="The sister rights the cart by herself. \"Tell her I'm not late,\" she says. \"I'm thorough.\"",
                   thanks="Thorough! (she laughs until she has to sit down) That's her. That's really her. The whole street eats this "
                          "winter. Here. And take a herring. No - two. You smiled."),
-             dict(who="Tk'ria", giver=("M130", (66, 3, 30, 2)), mdl="EP354", bust="npc_nezumi_warrior",
+             dict(who="Tk'ria", giver=("M130", (67, 3, 37, 2)), mdl="EP354", bust="npc_nezumi_warrior",
                   idle="Sniff-sniff. Crab-with-knives is friend-smell. Come in, come in.", after="Small one asks every day: when does Crab-with-knives fight the next beetle?",
                   title="The Smallest Nezumi",
                   pre="A nezumi mother counts her pups by the light of one stolen lantern. She gets to six, stops, and counts again.",
@@ -44,7 +44,7 @@ ROADS = [
                   ask="The nezumi in the Egg Caves have lost somebody small.",
                   go="Deep in the Egg Caves, past the painted eggs: the smallest nezumi.",
                   back="Back up to Tk'ria in the Egg Caves' nests.",
-                  hunt=("M132", (55, 3, 36, 2)), fight=("M132", 5),
+                  hunt=("M132", (59, 3, 37, 2)), fight=("M132", 5),
                   find="An armoured beetle the size of a handcart, with a viper for company. And on the beetle's back, a very small "
                        "nezumi is having the best day of his life.",
                   found="He runs up Natsuko's arm and into her hood. \"Again!\" he says. \"Again-again!\"",
