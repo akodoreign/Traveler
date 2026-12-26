@@ -128,7 +128,11 @@ class WorldAudioTest(unittest.TestCase):
 
     def test_combat_intros(self):
         for key, name, first_repeat, frames in (("MU104", "battle", 240545, 2886545),
-                                                 ("MU105", "boss", 278526, 3342316)):
+                                                 ("MU105", "boss", 278526, 3342316),
+                                                 ("MU115", "boss_oni", 306783, 3374609),
+                                                 ("MU116", "duel", 252000, 2772000),
+                                                 ("MU117", "intrigue", 230087, 3681391),
+                                                 ("MU118", "miniboss", 115043, 1955739)):
             data = self.music[key]
             self.assertEqual(data["wav"], f"/resource/bgm/rt_{name}.ogg")
             self.assertEqual((data["startpoint"], data["looppoint"], data["endpoint"]), (0, first_repeat, -1))
