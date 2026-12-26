@@ -1,0 +1,171 @@
+// The S05 chase shares its actors and map case with the approach to the caves.
+// A save contains the four story gates. The models are rebuilt from them.
+::RPGStage.rtNightRoad <- null;
+::RPGStage.rtBeforeNightRoad <- ::RPGStage.updateStageBody;
+local rat = function(st){
+    local v=::rpgvar, id=v["G1830"] ? 84 : v["G026"] ? 6 : v["G027"] ? 83 : v["G025"] ? 5 : 4;
+    local e=st.getEvent(id), a=e ? e["rp3d"] : null;
+    if(a && a.visible && a["nativeBody"]) return a;
+    return null;
+};
+local turn = function(a,d){
+    if(!a) return;
+    a.dir=d;
+    a.matdirty=true;
+};
+local town = function(a,key){
+    local c=::Rokugan.TOWN_CLIPS[key];
+    a.animemap=clone a.animemap;
+    a.animemap[key] <- {st=c[0],en=c[1],spd=30.,loop=true,replay=false};
+    local layer=a.anime2({id=key});
+    if(layer) layer.partsmap=::getMotionData(::getResource("/resource/native_chara/town.mot")).partsmap;
+};
+local slide = function(st,x,z,seconds){
+    local p=st.player3d,dx=x-p.pos.x,dz=z-p.pos.z;
+    local speed=Math.sqrt(dx*dx+dz*dz)/seconds;
+    if(speed<.03) return;
+    local heading=Math.atan2(dx,dz);
+    turn(p,heading);
+    p.anime2({id=speed>4.5 ? "run" : "walk"});
+    st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+local focus = function(st,s,x,z){
+    local p=st.player3d;
+    st.mainevent.setManualAction(p);
+    s.weapon=s.beat=="reach" && p["nativeWeapon"] && p.nativeWeapon.visible ? p.nativeWeapon : null;
+    if(s.weapon) s.weapon.setVisible(false);
+    st.mainevent._setstopfunc("rt_road",@(){
+        if(s.weapon) s.weapon.setVisible(true);
+        s.weapon=null;
+        st.resetCamerawork({fade=480,easing=2});
+    });
+    st.setCamerawork({type=1,target=0,dzoom=10.5,dpos=[48.78-x,.07,13.4-z],fade=820,easing=2});
+};
+::Rokugan.roadBeat <- function(key){
+    local st=::rpgstage,s=st.rtNightRoad,me=st.mainevent,p=st.player3d;
+    if(!s || !me || !p) return;
+    local a=rat(st);
+    s.beat=key;
+    s.ms=0.;
+    if(a) me.setManualAction(a);
+    if(key=="trail" && a) ::Rokugan.sceneWalk(4,60.5,11.5,1.68);
+    if(key=="cliff" && a) ::Rokugan.sceneWalk(5,48.5,13.5,2.10);
+    if(key=="down"){
+        focus(st,s,49.74,12.34);
+        slide(st,49.74,12.34,.81);
+        turn(a,2.36);
+        if(a) a.anime2({id="stand"});
+    }
+    if(key=="show"){
+        turn(p,-.83);
+        p.anime2({id="stand"});
+        turn(a,-.51);
+        if(a) a.anime2({id="stand"});
+    }
+    if(key=="speak"){
+        if(a) ::Rokugan.sceneWalk(::rpgvar["G026"] ? 6 : 83,48.,13.5,.38);
+    }
+    if(key=="reach"){
+        focus(st,s,49.47,12.91);
+        slide(st,49.47,12.91,.47);
+        turn(a,2.16);
+        s.bent=false;
+    }
+    if(key=="lift") town(p,"t_carry_stand");
+    if(key=="check") turn(p,-1.39);
+    if(key=="lower") p.anime2({id="stand"});
+    if(key=="lead" && a) ::Rokugan.sceneWalk(84,48.,16.5,1.23);
+};
+local hand = function(a,id){
+    local b=a.nativeBody;
+    return b.findBone(id).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+// EP351 shares the ratling rig. Each arm is a single bone. Rotate in
+// model space about the shoulder to lift a paw without moving the tail.
+local pitch = function(b,angle,about=null){
+    local m=b.mat, c=Math.cos(angle), s=Math.sin(angle);
+    local rotate=function(u){
+        local y=u.y*c-u.z*s;
+        u.z=u.z*c+u.y*s;
+        u.y=y;
+        return u;
+    };
+    local x=rotate(Vector3D(1,0,0).transform0(m)), y=rotate(Vector3D(0,1,0).transform0(m)),
+          z=rotate(Vector3D(0,0,1).transform0(m)), t=m.getTranslation(Vector3D());
+    if(about) t=rotate(t.sub(about)).add(about);
+    m.set(Matrix(x.x,x.y,x.z,0.,y.x,y.y,y.z,0.,z.x,z.y,z.z,0.,t.x,t.y,t.z,1.));
+};
+local paws = function(a,key,ms,carrying){
+    local b=a.nativeBody, left=b.findBone("arm1"), right=b.findBone("arm-1");
+    if(!left || !right || (!carrying && key!="show")) return;
+    a.animlayers.integrateBonePoses(b.bones,b.gmat,true);
+    if(key=="show"){
+        pitch(right,-.83*Math.min(1.,ms/445.));
+    }else{
+        local bend=key=="down" ? Math.sin(Math.PI*Math.clamp((ms-80.)/1020.,0.,1.)) : 0.;
+        local hip=b.findBone("root"),pivot=hip.mat.getTranslation(Vector3D());
+        if(bend>0.) foreach(part in [hip,b.findBone("head"),left,right])
+            pitch(part,.48*bend,pivot);
+        local lift=key=="down" ? Math.max(0.,1.-ms/745.) : 1.;
+        foreach(arm in [left,right]) pitch(arm,-.52*lift-.31*bend);
+    }
+    a.animating=b.animating=true;
+};
+local update = function(st,dt){
+    local kit=st.rtEnvironmentKit,v=::rpgvar;
+    if(!st.rtNightRoad){
+        st.rtNightRoad={ms=0.,beat="",bent=false,weapon=null,
+            tube=kit.add("kaiu_map_tube",0.,0.,0.,1.,0.)};
+        kit.add("quarry_marks",76.14,2.075,12.66,.61,Math.PI);
+        kit.add("squeak_pin",65.22,2.081,10.76,1.14,.52);
+        kit.add("squeak_shells",51.62,2.04,13.01,1.,-.31);
+    }
+    local s=st.rtNightRoad,a=rat(st),p=st.player3d,tube=s.tube;
+    if(!st.mainevent) s.beat="";
+    s.ms+=dt;
+    local key=s.beat,ms=s.ms;
+    if(key=="speak" && ms>385. && a){
+        turn(a,2.16);
+        if(a.animlayers.layers[0] && a.animlayers.layers[0].id=="walk") a.anime2({id="stand"});
+    }
+    if(key=="reach" && ms>=510.){
+        turn(p,-1.42);
+        if(!s.bent) town(p,"t_squat");
+        s.bent=true;
+    }
+    if(key=="lift") turn(p,-1.42);
+    local down=v["G1830"] || key=="show" || key=="speak";
+    if(v["G024"] || key=="lead" || (!a && !down && key!="down")){
+        tube.setVisible(false);
+        return;
+    }
+    tube.setVisible(true);
+    if(a) paws(a,key,ms,!down);
+    local x=49.,y=2.16,z=13.,dir=-.37;
+    if(!down && a){
+        local root=hand(a,"root");
+        local t=key=="down" ? Math.clamp((ms-100.)/540.,0.,1.) : 0.;
+        t=t*t*(3.-2.*t);
+        x+=(root.x+.34*Math.sin(a.dir)-x)*(1.-t);
+        y+=(root.y+.045-y)*(1.-t);
+        z+=(root.z+.34*Math.cos(a.dir)-z)*(1.-t);
+        dir+=(a.dir-Math.PI-dir)*(1.-t);
+    }else if(key=="reach" || key=="lift" || key=="check" || key=="lower"){
+        local t=key=="reach" ? .72*Math.clamp((ms-793.)/136.,0.,1.) :
+                key=="lift" ? .72+.28*Math.min(ms/160.,1.) : 1.;
+        local h=hand(p,"handN"),f=hand(p,"handF");
+        x+=((h.x+f.x)*.5-x)*t;
+        y+=((h.y+f.y)*.5-y)*t;
+        z+=((h.z+f.z)*.5-z)*t;
+        dir+=(p.dir-dir)*t;
+        if(key=="lower" && ms>320.) tube.setVisible(false);
+    }
+    tube.pos(x,y,z);
+    tube.rot.setHPB(dir,0.,Math.HPI);
+    tube.matdirty=true;
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeNightRoad(dt);
+    if(mapid=="M105" && rtEnvironmentKit) update(this,dt);
+};
