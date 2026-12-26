@@ -1392838,6 +1392838,123 @@
                 "name": "Hiruma Natsuko",
                 "text": "Nobody in this camp has eaten an egg in a long time.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1826",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G015",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G016",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1824",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1825",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1829",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1826",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 320,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1827",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 321,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1828",
+                                      "op": "==",
+                                      "rvar": false
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 322,
+                                        "desc": "Story step"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 323,
+                                        "desc": "Story step"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "",
@@ -1392894,6 +1393011,123 @@
                 "name": "Hiruma Natsuko",
                 "text": "Too small for a man. Too many claws for a dog. And that smell... rotten eggs.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1828",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G015",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G016",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1824",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1825",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1829",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1826",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 320,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1827",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 321,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1828",
+                                      "op": "==",
+                                      "rvar": false
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 322,
+                                        "desc": "Story step"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 323,
+                                        "desc": "Story step"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "",
@@ -1392976,6 +1393210,15 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.quarryBeat(\"gather\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1100
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1393005,473 +1393248,17 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_move",
-                      "dirbase": 0,
-                      "movespd": 3,
-                      "movetype": "walk",
-                      "playani": true,
-                      "pos": [
-                        0,
-                        6.0
-                      ],
-                      "wait": true,
-                      "who": 1
+                      "cmd": "cmd_compute",
+                      "lvar": "G1823",
+                      "op": "=",
+                      "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A mountain of a man rises from the fire: Gonta.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Gonta",
-                      "text": "Crab dog. Come to watch the Yasuki burn us out?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Came to see if you're worth burning.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Gonta",
-                      "text": "I don't talk to Crab dogs.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Then don't talk. Wrestle.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Gonta",
-                      "text": "...Now you're speaking a language I like.",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 6,
-                            "keeprset": false,
-                            "losefunc": 1,
-                            "mapid": "M001"
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Gonta",
-                                  "text": "All right, scout! All right! You throw like a landslide!",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "determined",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "Now talk.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Gonta",
-                                  "text": "Look around you. Do we look like we're eating anyone's eggs?",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Gonta",
-                                  "text": "We're eating bark. Someone's robbing the whole coast - us too. My boy's carving got stolen. A wooden fish.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "surprised",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "...Who steals a wooden fish?",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Gonta",
-                                  "text": "Something small. Comes at night. Smells like a rotten egg.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Hiruma Natsuko walks back up to the ridge.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_move",
-                                  "dirbase": 0,
-                                  "movespd": 3,
-                                  "movetype": "walk",
-                                  "playani": true,
-                                  "pos": [
-                                    0,
-                                    -6.0
-                                  ],
-                                  "wait": true,
-                                  "who": 1
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "neutral",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "Sergeant. They don't have anything. Not even soup.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Guard Sergeant",
-                                  "text": "...The magistrate won't like it.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "determined",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "The magistrate doesn't like anything. Go home.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Gonta",
-                                  "text": "Crab! If you ever need a landslide, ask for Gonta!",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G015",
-                                  "op": "=",
-                                  "rvar": true
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G021",
-                                  "op": "=",
-                                  "rvar": true
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Objective: rest at the inn tonight. Rest. Apparently.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "desc": "RT objective",
-                                  "lvar": "G1227",
-                                  "op": "=",
-                                  "rvar": 5
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G020",
-                                  "op": "+=",
-                                  "rvar": 1
-                                },
-                                {
-                                  "cmd": "cmd_if",
-                                  "cmdblocks": [
-                                    [
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "Natsuko goes for the belt again. This time Gonta goes down, slowly. A little too slowly.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "surprised",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "...You let me do that.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Gonta",
-                                        "text": "Prove it.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G060",
-                                        "op": "-=",
-                                        "rvar": 1
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "(Honor -1)",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Gonta",
-                                        "text": "All right, scout! All right! You throw like a landslide!",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "determined",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "Now talk.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Gonta",
-                                        "text": "Look around you. Do we look like we're eating anyone's eggs?",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Gonta",
-                                        "text": "We're eating bark. Someone's robbing the whole coast - us too. My boy's carving got stolen. A wooden fish.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "surprised",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "...Who steals a wooden fish?",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Gonta",
-                                        "text": "Something small. Comes at night. Smells like a rotten egg.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "Hiruma Natsuko walks back up to the ridge.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_move",
-                                        "dirbase": 0,
-                                        "movespd": 3,
-                                        "movetype": "walk",
-                                        "playani": true,
-                                        "pos": [
-                                          0,
-                                          -6.0
-                                        ],
-                                        "wait": true,
-                                        "who": 1
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "neutral",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "Sergeant. They don't have anything. Not even soup.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Guard Sergeant",
-                                        "text": "...The magistrate won't like it.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "determined",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "The magistrate doesn't like anything. Go home.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Gonta",
-                                        "text": "Crab! If you ever need a landslide, ask for Gonta!",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G015",
-                                        "op": "=",
-                                        "rvar": true
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G021",
-                                        "op": "=",
-                                        "rvar": true
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "Objective: rest at the inn tonight. Rest. Apparently.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "desc": "RT objective",
-                                        "lvar": "G1227",
-                                        "op": "=",
-                                        "rvar": 5
-                                      }
-                                    ],
-                                    [
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Gonta",
-                                        "text": "Ground's soft here, Crab dog. Get up and try again.",
-                                        "uiclose": 2
-                                      }
-                                    ]
-                                  ],
-                                  "reqs": [
-                                    {
-                                      "lvar": "G020",
-                                      "op": ">=",
-                                      "rvar": 2
-                                    }
-                                  ]
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Gonta",
-                            "text": "Look all you like. Nothing here worth stealing.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G016",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G021",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Natsuko walks back up the trail. Behind her, the guards start down the ridge.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Objective: rest at the inn tonight.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
-                            "lvar": "G1227",
-                            "op": "=",
-                            "rvar": 6
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Sumai with him.",
-                      "text1": "Look around the camp first.",
-                      "text2": "Leave."
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 317,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -1393755,11 +1393542,47 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"pair\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1080
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"back\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1393828,11 +1393651,47 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"pair\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1080
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"back\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1393884,11 +1393743,47 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"pair\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1080
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"back\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1393957,11 +1393852,47 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"pair\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1080
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"back\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1394771,6 +1394702,19 @@
             "ani": {
               "id": "stand"
             },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
             "cmdblock": [
               {
                 "backenable": false,
@@ -1394800,6 +1394744,24 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"pair\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1080
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -1394807,11 +1394769,38 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"laugh\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 720
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Gonta",
                             "text": "All right, scout! All right! You throw like a landslide!",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"back\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1394851,80 +1394840,23 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hiruma Natsuko walks back up to the ridge.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_move",
-                            "dirbase": 0,
-                            "movespd": 3,
-                            "movetype": "walk",
-                            "playani": true,
-                            "pos": [
-                              0,
-                              -6.0
-                            ],
-                            "wait": true,
-                            "who": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "Sergeant. They don't have anything. Not even soup.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Guard Sergeant",
-                            "text": "...The magistrate won't like it.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "The magistrate doesn't like anything. Go home.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Gonta",
-                            "text": "Crab! If you ever need a landslide, ask for Gonta!",
-                            "uiclose": 2
+                            "cmd": "cmd_compute",
+                            "lvar": "G1829",
+                            "op": "=",
+                            "rvar": false
                           },
                           {
                             "cmd": "cmd_compute",
-                            "lvar": "G015",
+                            "lvar": "G1824",
                             "op": "=",
                             "rvar": true
                           },
                           {
                             "cmd": "cmd_compute",
-                            "lvar": "G021",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Objective: rest at the inn tonight. Rest. Apparently.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
                             "lvar": "G1227",
                             "op": "=",
-                            "rvar": 5
+                            "rvar": 318,
+                            "desc": "Story step"
                           }
                         ],
                         [
@@ -1394939,11 +1394871,45 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"yield\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2810
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "Natsuko goes for the belt again. This time Gonta goes down, slowly. A little too slowly.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"laugh\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 720
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1394976,16 +1394942,27 @@
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
-                                  "name": "",
-                                  "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
                                   "name": "Gonta",
                                   "text": "All right, scout! All right! You throw like a landslide!",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1395025,89 +1395002,81 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Hiruma Natsuko walks back up to the ridge.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_move",
-                                  "dirbase": 0,
-                                  "movespd": 3,
-                                  "movetype": "walk",
-                                  "playani": true,
-                                  "pos": [
-                                    0,
-                                    -6.0
-                                  ],
-                                  "wait": true,
-                                  "who": 1
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "neutral",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "Sergeant. They don't have anything. Not even soup.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Guard Sergeant",
-                                  "text": "...The magistrate won't like it.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "determined",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "The magistrate doesn't like anything. Go home.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Gonta",
-                                  "text": "Crab! If you ever need a landslide, ask for Gonta!",
-                                  "uiclose": 2
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1829",
+                                  "op": "=",
+                                  "rvar": false
                                 },
                                 {
                                   "cmd": "cmd_compute",
-                                  "lvar": "G015",
+                                  "lvar": "G1824",
                                   "op": "=",
                                   "rvar": true
                                 },
                                 {
                                   "cmd": "cmd_compute",
-                                  "lvar": "G021",
-                                  "op": "=",
-                                  "rvar": true
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Objective: rest at the inn tonight. Rest. Apparently.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "desc": "RT objective",
                                   "lvar": "G1227",
                                   "op": "=",
-                                  "rvar": 5
+                                  "rvar": 318,
+                                  "desc": "Story step"
                                 }
                               ],
                               [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"tumble\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Gonta",
                                   "text": "Ground's soft here, Crab dog. Get up and try again.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1829",
+                                  "op": "=",
+                                  "rvar": false
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 323,
+                                  "desc": "Story step"
                                 }
                               ]
                             ],
@@ -1395137,41 +1395106,109 @@
                       "name": "Gonta",
                       "text": "Look all you like. Nothing here worth stealing.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1829",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1826",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 320,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1827",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 321,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1828",
+                                      "op": "==",
+                                      "rvar": false
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 322,
+                                        "desc": "Story step"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 323,
+                                        "desc": "Story step"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
                     }
                   ],
                   [
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G016",
+                      "lvar": "G1829",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1825",
                       "op": "=",
                       "rvar": true
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G021",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko walks back up the trail. Behind her, the guards start down the ridge.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: rest at the inn tonight.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
                       "lvar": "G1227",
                       "op": "=",
-                      "rvar": 6
+                      "rvar": 319,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -1395202,6 +1395239,21 @@
               },
               {
                 "lvar": "G1345",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1824",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1825",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1823",
                 "op": "==",
                 "rvar": false
               }
@@ -1396160,6 +1396212,123 @@
                 "name": "Gonta's boy",
                 "text": "At night. And after, everything smelled like bad eggs.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1827",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G015",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G016",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1824",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1825",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1829",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1826",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 320,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1827",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 321,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1828",
+                                      "op": "==",
+                                      "rvar": false
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 322,
+                                        "desc": "Story step"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 323,
+                                        "desc": "Story step"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "",
@@ -1396183,11 +1396352,29 @@
                 "op": 1
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.quarryBeat(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 640
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Natsuko holds out the wooden fish.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.quarryBeat(\"fish\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 880
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1396597,6 +1396784,16 @@
             "lvar": "G016",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1824",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1825",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "villager",
@@ -1396988,6 +1397185,19 @@
             "ani": {
               "id": "stand"
             },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
             "cmdblock": [
               {
                 "backenable": false,
@@ -1397017,6 +1397227,24 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"pair\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1080
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -1397024,11 +1397252,38 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"laugh\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 720
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Gonta",
                             "text": "All right, scout! All right! You throw like a landslide!",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"back\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1397068,80 +1397323,23 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hiruma Natsuko walks back up to the ridge.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_move",
-                            "dirbase": 0,
-                            "movespd": 3,
-                            "movetype": "walk",
-                            "playani": true,
-                            "pos": [
-                              0,
-                              -6.0
-                            ],
-                            "wait": true,
-                            "who": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "Sergeant. They don't have anything. Not even soup.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Guard Sergeant",
-                            "text": "...The magistrate won't like it.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "The magistrate doesn't like anything. Go home.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Gonta",
-                            "text": "Crab! If you ever need a landslide, ask for Gonta!",
-                            "uiclose": 2
+                            "cmd": "cmd_compute",
+                            "lvar": "G1829",
+                            "op": "=",
+                            "rvar": false
                           },
                           {
                             "cmd": "cmd_compute",
-                            "lvar": "G015",
+                            "lvar": "G1824",
                             "op": "=",
                             "rvar": true
                           },
                           {
                             "cmd": "cmd_compute",
-                            "lvar": "G021",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Objective: rest at the inn tonight. Rest. Apparently.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "desc": "RT objective",
                             "lvar": "G1227",
                             "op": "=",
-                            "rvar": 5
+                            "rvar": 318,
+                            "desc": "Story step"
                           }
                         ],
                         [
@@ -1397156,11 +1397354,45 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"yield\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2810
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "Natsuko goes for the belt again. This time Gonta goes down, slowly. A little too slowly.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"laugh\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 720
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1397193,16 +1397425,27 @@
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
-                                  "name": "",
-                                  "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
                                   "name": "Gonta",
                                   "text": "All right, scout! All right! You throw like a landslide!",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1397242,89 +1397485,81 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Hiruma Natsuko walks back up to the ridge.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_move",
-                                  "dirbase": 0,
-                                  "movespd": 3,
-                                  "movetype": "walk",
-                                  "playani": true,
-                                  "pos": [
-                                    0,
-                                    -6.0
-                                  ],
-                                  "wait": true,
-                                  "who": 1
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "neutral",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "Sergeant. They don't have anything. Not even soup.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Guard Sergeant",
-                                  "text": "...The magistrate won't like it.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "determined",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "The magistrate doesn't like anything. Go home.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Gonta",
-                                  "text": "Crab! If you ever need a landslide, ask for Gonta!",
-                                  "uiclose": 2
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1829",
+                                  "op": "=",
+                                  "rvar": false
                                 },
                                 {
                                   "cmd": "cmd_compute",
-                                  "lvar": "G015",
+                                  "lvar": "G1824",
                                   "op": "=",
                                   "rvar": true
                                 },
                                 {
                                   "cmd": "cmd_compute",
-                                  "lvar": "G021",
-                                  "op": "=",
-                                  "rvar": true
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Objective: rest at the inn tonight. Rest. Apparently.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "desc": "RT objective",
                                   "lvar": "G1227",
                                   "op": "=",
-                                  "rvar": 5
+                                  "rvar": 318,
+                                  "desc": "Story step"
                                 }
                               ],
                               [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"tumble\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Gonta",
                                   "text": "Ground's soft here, Crab dog. Get up and try again.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1829",
+                                  "op": "=",
+                                  "rvar": false
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 323,
+                                  "desc": "Story step"
                                 }
                               ]
                             ],
@@ -1397354,41 +1397589,109 @@
                       "name": "Gonta",
                       "text": "Look all you like. Nothing here worth stealing.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1829",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1826",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 320,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1827",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 321,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1828",
+                                      "op": "==",
+                                      "rvar": false
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 322,
+                                        "desc": "Story step"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 323,
+                                        "desc": "Story step"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
                     }
                   ],
                   [
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G016",
+                      "lvar": "G1829",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1825",
                       "op": "=",
                       "rvar": true
                     },
                     {
                       "cmd": "cmd_compute",
-                      "lvar": "G021",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko walks back up the trail. Behind her, the guards start down the ridge.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: rest at the inn tonight.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
                       "lvar": "G1227",
                       "op": "=",
-                      "rvar": 6
+                      "rvar": 319,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -1397421,6 +1397724,21 @@
                 "lvar": "G1345",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1824",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1825",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1823",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1397548,6 +1397866,925 @@
           ]
         },
         "rt_glint": true
+      },
+      "#95#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-95",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.quarryBeat(\"rise\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 810
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "A mountain of a man rises from the fire: Gonta.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Gonta",
+                "text": "Crab dog. Come to watch the Yasuki burn us out?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Came to see if you're worth burning.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Gonta",
+                "text": "I don't talk to Crab dogs.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.quarryBeat(\"yari\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 490
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Then don't talk. Wrestle.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Gonta",
+                "text": "...Now you're speaking a language I like.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1823",
+                "op": "=",
+                "rvar": false
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sumaiBegin( \"P100\"); ::Rokugan.soloBegin( \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "bgmid": null,
+                      "cmd": "cmd_battle1",
+                      "gid": 6,
+                      "keeprset": false,
+                      "losefunc": 1,
+                      "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sumaiEnd( \"P100\"); ::Rokugan.soloEnd();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"pair\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1080
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1670
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"laugh\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 720
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "All right, scout! All right! You throw like a landslide!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quarryBeat(\"back\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1190
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "Now talk.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "Look around you. Do we look like we're eating anyone's eggs?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "We're eating bark. Someone's robbing the whole coast - us too. My boy's carving got stolen. A wooden fish.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "surprised",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "...Who steals a wooden fish?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Gonta",
+                            "text": "Something small. Comes at night. Smells like a rotten egg.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1829",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1824",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 318,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G020",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"yield\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2810
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Natsuko goes for the belt again. This time Gonta goes down, slowly. A little too slowly.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Gonta lands flat on his back. The camp goes silent. Then he roars with laughter.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"laugh\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 720
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "surprised",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "...You let me do that.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Prove it.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G060",
+                                  "op": "-=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Honor -1)",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "All right, scout! All right! You throw like a landslide!",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "determined",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "Now talk.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Look around you. Do we look like we're eating anyone's eggs?",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "We're eating bark. Someone's robbing the whole coast - us too. My boy's carving got stolen. A wooden fish.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "surprised",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "...Who steals a wooden fish?",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Something small. Comes at night. Smells like a rotten egg.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1829",
+                                  "op": "=",
+                                  "rvar": false
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1824",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 318,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"pair\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1080
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"tumble\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1670
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Gonta",
+                                  "text": "Ground's soft here, Crab dog. Get up and try again.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"recover\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1030
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.quarryBeat(\"back\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1190
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1829",
+                                  "op": "=",
+                                  "rvar": false
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 323,
+                                  "desc": "Story step"
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G020",
+                                "op": ">=",
+                                "rvar": 2
+                              }
+                            ]
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "RESULT",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Gonta",
+                      "text": "Look all you like. Nothing here worth stealing.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1829",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1826",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 320,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1827",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 321,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1828",
+                                      "op": "==",
+                                      "rvar": false
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 322,
+                                        "desc": "Story step"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1227",
+                                        "op": "=",
+                                        "rvar": 323,
+                                        "desc": "Story step"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1829",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1825",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 319,
+                      "desc": "Story step"
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Sumai with him.",
+                "text1": "Look around the camp first.",
+                "text2": "Leave."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          66,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G015",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G016",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1823",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            2.4,
+            3.0,
+            2.5
+          ]
+        }
+      },
+      "#96#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP346",
+        "name": "*custom-96",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Hiruma Natsuko walks back up to the ridge.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Sergeant. They don't have anything. Not even soup.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 630
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Guard Sergeant",
+                "text": "...The magistrate won't like it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "The magistrate doesn't like anything. Go home.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.quarryBeat(\"withdraw\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1910
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.quarryBeat(\"call\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 470
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Gonta",
+                "text": "Crab! If you ever need a landslide, ask for Gonta!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G015",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G021",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: rest at the inn tonight. Rest. Apparently.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 5
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1824",
+                "op": "=",
+                "rvar": false
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          62,
+          7,
+          10,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G015",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G016",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1824",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#97#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP346",
+        "name": "*custom-97",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=12. && h<13.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait here until noon.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(12.); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.quarryBeat(\"advance\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2650
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Natsuko walks back up the trail. Behind her, the guards start down the ridge.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G016",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G021",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: rest at the inn tonight.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 6
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1825",
+                      "op": "=",
+                      "rvar": false
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          62,
+          7,
+          10,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G015",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G016",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1825",
+            "op": "==",
+            "rvar": true
+          }
+        ]
       }
     },
     "exitmap": {

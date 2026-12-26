@@ -202,7 +202,11 @@ class WorldAudioTest(unittest.TestCase):
     def test_muted_menu_scope(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         shots = script.split("local menuShots = {")[1].split("};")[0]
-        self.assertEqual(set(re.findall(r"(\w+)\s*=", shots)), {"ui_move", *(f"SE{i:03d}" for i in range(6))})
+        one_shots = {"ui_move", *(f"SE{i:03d}" for i in (*range(6), 11, 12, 13, 18))}
+        self.assertEqual(set(re.findall(r"(\w+)\s*=", shots)), one_shots)
+        for key in one_shots - {"ui_move"}:
+            self.assertEqual(self.sounds[key]["tags"], 1)
+            self.assertEqual(self.sounds[key]["src3d"], "3D_OFF")
         aliases = (PROJECT / "src/rpg/RPGConstants.sk").read_text(encoding="utf-8")
         self.assertRegex(aliases, r'"ui_move"\s*=\s*"SE000"')
 
@@ -271,6 +275,23 @@ class WorldAudioTest(unittest.TestCase):
         for mid in ("M356", "M357", "M358"):
             self.assertEqual(self.maps[mid]["bgmid"], "MU111")
         self.assertEqual(self.maps["M355"]["bgmid"], "MU109")
+
+    def test_game_feedback_sounds(self):
+        for i, name, frames, gain, group in (
+            (11, "file", 35377, 1.0, 4),
+            (12, "problem", 23099, 0.8, 4),
+            (13, "command", 18740, 0.5, 0),
+            (18, "complete", 38571, 0.8, 0),
+        ):
+            cue = self.sounds[f"SE{i:03d}"]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_ui_{name}.wav")
+            self.assertEqual(cue["info"], dict(ch=2, format="16bit", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["muteg"], cue["tags"]), (gain, group, 1))
+            self.assertEqual((cue["memcache"], cue["src3d"]), (2, "3D_OFF"))
+            with wave.open(str(PROJECT / cue["wav"].lstrip("/"))) as pcm:
+                self.assertEqual(pcm.readframes(1), bytes(4))
+                pcm.setpos(frames - 1)
+                self.assertEqual(pcm.readframes(1), bytes(4))
 
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
