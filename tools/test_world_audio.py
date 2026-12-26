@@ -315,6 +315,27 @@ class WorldAudioTest(unittest.TestCase):
                     self.assertGreater(impact, 2 * shard)
                     self.assertLess(peak(1.45, 2.98), 128)
 
+    def test_garden_ponds(self):
+        theme = self.music["MU135"]
+        self.assertEqual(theme["wav"], "/resource/bgm/rt_garden.ogg")
+        self.assertEqual((theme["info"]["length"], theme["startpoint"], theme["looppoint"]), (2646000, 0, 0))
+        for key, name, frames in (("SE330", "iris_pond", 2403450), ("SE331", "willow_pond", 1852200)):
+            cue = self.sounds[key]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{name}.ogg")
+            self.assertEqual(cue["info"], {"ch": 2, "format": "ogg", "freq": 44100, "length": frames})
+
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        ponds = env.split("local gardenPonds = {", 1)[1].split("};", 1)[0]
+        places = set(re.findall(r"M[0-9]{3}", ponds))
+        self.assertEqual(places, {"M211", "M281", "M548", "M549", "M550", "M555",
+                                  "M570", "M571", "M572", "M577", "M588"})
+        self.assertIn('if( mid in gardenPonds) return night ? "SE331" : "SE330";', env)
+        clock = (PLUGIN / "RokuganDayNightData.sk").read_text(encoding="utf-8")
+        water = clock.split("::Rokugan.DN_WATER <- {", 1)[1].split("};", 1)[0]
+        self.assertLessEqual(places, set(re.findall(r"M[0-9]{3}", water)))
+        for mid in places:
+            self.assertEqual(self.maps[mid]["bgmid"], "MU135" if mid in {"M211", "M281"} else "MU106")
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
