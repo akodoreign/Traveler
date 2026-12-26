@@ -50,6 +50,9 @@ local wastes = {
 	if( kind == "in" && mid in caverns) return "SE326";
 	if( kind == "in" && mid in wastes) return "SE327";
 	if( kind != "live") return null;
+	// Keep the same pool across the two reaches, then let the
+	// heart clearing fall quiet while its music continues.
+	if( mid == "M356" || mid == "M357") return night ? "SE329" : "SE328";
 	local song = st.map["bgmid"];
 	if( song == "MU139") return night ? "SE312" : "SE311";
 	if( song == "MU108") return "SE313";

@@ -164,7 +164,12 @@ def stall_wing(mesh):
 def write_props(project):
     from foe_fidgets import motion_bytes
     import cave_mouths as mesh
+    import kiyo_pearl
     root = project / "resource/native_environment"
+    for name, data in kiyo_pearl.build().items():
+        path = root / name
+        if not path.exists() or path.read_bytes() != data:
+            path.write_bytes(data)
     parts = load(root / "taneo_chair.mot")["parts"]
     # The current rig extends the 50 character joints with 16 skirt joints.
     if len(parts) not in (50,66) or parts[49]["name"]!="littleF3":

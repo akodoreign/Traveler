@@ -22,6 +22,10 @@ if(st.mapid=="M103"){
                    sample(a,"pelvis").y,a.animlayers.layers[0] ? a.animlayers.layers[0].id : "none");
     }
 }
+if(::arguments.indexOf("-rtpearl")>=0 && v["G065"] && !r["checkedPearl"]){
+    r.checkedPearl <- true;
+    r.rtshot("tmp/rt_shot/bot_soup_pearl_restored.raw");
+}
 local trace=::arguments.indexOf("-rtsouptrace");
 if(trace>=0 && !r["soupWatch"]){
     r.soupWatch <- true;
@@ -32,6 +36,21 @@ if(trace>=0 && !r["soupWatch"]){
             sleep(35);
             local s=::rpgstage;
             if(!s || s.mapid!="M103" || !s["rtSoup"]) continue;
+            if(s["rtPearl"] && s.rtPearl.active){
+                local q=s.rtPearl, frame=q.beat, when={place=690.,take=365.,serve=935.,home=610.};
+                if(frame=="serve" && !checks["lift"] && q.age>=410.){
+                    checks["lift"] <- true;
+                    r.rtshot(prefix .. "lift.raw");
+                }
+                if(when[frame] && !checks[frame] && q.age>=when[frame]){
+                    checks[frame] <- true;
+                    local a=s.getEvent(4).rp3d;
+                    printf("[RETURN] %S %d %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n",
+                           frame,q.pin.visible?1:0,q.pin.pos.x,q.pin.pos.y,q.pin.pos.z,
+                           q.bowl.pos.x,q.bowl.pos.y,q.bowl.pos.z,a.pos.x,a.pos.z,s.player3d.pos.x);
+                    r.rtshot(prefix .. frame .. ".raw");
+                }
+            }
             local key=s.rtSoup.beat;
             if(!times[key] || checks[key] || s.rtSoup.age<times[key]) continue;
             local e=s.getEvent(10), a=e ? e["rp3d"] : null, p=s.player3d, b=s.rtEnvironmentKit.soupBowl;

@@ -16,6 +16,23 @@ def beat(key, ms):
     return [code(f'::Rokugan.soupBeat("{key}");'), wait(ms)]
 
 
+def stage_hairpin(kiyo):
+    page = kiyo["page"][1]
+    original = page["cmdblock"]
+    if any("pearlBeat" in c.get("code", "") for c in original):
+        return
+    if len(original) != 8 or original[0].get("itemid") != "I112" or original[5].get("itemid") != "I115":
+        raise ValueError("Review Kiyo's pearl hairpin exchange")
+
+    def move(key, ms):
+        return [code(f'::Rokugan.pearlBeat("{key}");'), wait(ms)]
+
+    page["cmdblock"] = [*move("approach", 970), original[0], *move("place", 740),
+                        original[1], original[2], *move("take", 730), original[3],
+                        original[4], *move("serve", 1190), original[5], original[6], original[7],
+                        *move("home", 830), code('::Rokugan.pearlBeat("end");')]
+
+
 def apply(maps, gvars):
     for key,label in FLAGS.items():
         record=dict(defval=False,name=label,type=1)
@@ -23,6 +40,7 @@ def apply(maps, gvars):
             raise ValueError("Review the Hoshi noodle stall flag " + key)
     events=maps["M103"]["event"]
     stall, taneo, kiyo=(events[f"#{n}#"] for n in (23,10,4))
+    stage_hairpin(kiyo)
     if "G1821" in str(stall["page"][0]):
         return
     src=stall["page"][0]["cmdblock"][0]["cmdblocks"][0]

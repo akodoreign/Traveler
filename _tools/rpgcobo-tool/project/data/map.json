@@ -59558,11 +59558,29 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pearlBeat(\"approach\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 970
+              },
+              {
                 "LV": 1,
                 "cmd": "cmd_itemop",
                 "itemid": "I112",
                 "num": 1,
                 "op": 1
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pearlBeat(\"place\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 740
               },
               {
                 "cmd": "cmd_showmsg",
@@ -59579,6 +59597,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pearlBeat(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 730
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "emo": "happy",
                 "key": "message_talk",
@@ -59592,6 +59619,15 @@
                 "name": "Kiyo",
                 "text": "Here - drop soup. On the house. Forever.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pearlBeat(\"serve\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1190
               },
               {
                 "LV": 1,
@@ -59612,6 +59648,20 @@
                 "lvar": "G065",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pearlBeat(\"home\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 830
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.pearlBeat(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",

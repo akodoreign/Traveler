@@ -261,6 +261,17 @@ class WorldAudioTest(unittest.TestCase):
             for scene in scenes:
                 self.assertEqual(self.maps[scene]["bgmid"], song)
 
+    def test_west_marsh(self):
+        script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        self.assertIn('if( mid == "M356" || mid == "M357") return night ? "SE329" : "SE328"', script)
+        for code, name, frames in (("SE328", "reeds", 2249100), ("SE329", "frogs", 1962450)):
+            entry = self.sounds[code]
+            self.assertEqual(entry["wav"], f"/resource/snd/rt_{name}.ogg")
+            self.assertEqual((entry["info"]["ch"], entry["info"]["length"]), (2, frames))
+        for mid in ("M356", "M357", "M358"):
+            self.assertEqual(self.maps[mid]["bgmid"], "MU111")
+        self.assertEqual(self.maps["M355"]["bgmid"], "MU109")
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)

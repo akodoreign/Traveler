@@ -18,6 +18,7 @@ class RokuganEnvironmentKit {
     waterSeconds = 7.6;
     patronSeats = null;
     soupBowl = null;
+    kiyoBowl = null;
     clothFlags = null;
     poolLighting = null;
     lampNight = 0.0;            //  RokuganDayNight.sk: the lanterns are lit after dark
@@ -170,6 +171,7 @@ class RokuganEnvironmentKit {
             }
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
             if(stage.mapid=="M103" && row[0]=="scorp2_m_soup_bowl" && row[1]==53.5) soupBowl=obj;
+            if(stage.mapid=="M103" && row[0]=="scorp2_m_soup_bowl" && row[1]==57.74) kiyoBowl=obj;
             castShade(obj);
             if(row[0]!="wind_grass" && row[0]!="coast_flowers") seeThrough(obj);
             if(length(row)>6 && row[6]>0.0)

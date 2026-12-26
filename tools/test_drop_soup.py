@@ -124,12 +124,18 @@ def legacy():
 
 
 def pearl():
-    k=["goto 113 31 6450","goto 113 32 4600","talkto 113 34","wait 1640",CHECK]
-    log,rows=run("pearl",["wait 1660",CHECK,*k,"until G065 8600",*k],
+    k=["goto 113 31 6450","goto 113 32 4600","talkto 113 34"]
+    log,rows=run("pearl",["wait 1660",CHECK,*k,"until G065 22000","wait 1770",CHECK,*k,"wait 1640",CHECK],
                  flags=FLAGS+",G013,G054,G1227=4",extra=["pearl"])
     items=re.findall(r"\[HAIRPIN\] (\d+) (\d+)",log)
     assert [r[1] for r in rows]==["001000","001001","001001"]
     assert items==[("1","0"),("0","1"),("0","1")] and log.count("Got Drop Soup.")==1
+    stages=[row.split() for row in re.findall(r"\[RETURN\] (.*)",log)]
+    assert [s[:2] for s in stages]==[["place","1"],["take","1"],["serve","0"],["home","0"]]
+    assert stages[0][2:8]==["57.690","2.925","17.560","57.740","2.899","17.740"]
+    assert float(stages[1][2])<57.69 and float(stages[1][3])>2.925
+    assert all(float(s[6])>3.1 and float(s[7])<17.5 for s in stages[2:])
+    assert log.count("[CUSTOMER] 4 side_kiyo 56.50 17.00 2.77 stand_f")==3
 
 
 class DropSoupTests(unittest.TestCase):
@@ -146,7 +152,13 @@ class DropSoupTests(unittest.TestCase):
         once=deepcopy((maps,gvars))
         soup.apply(maps,gvars)
         self.assertEqual((maps,gvars),once)
-        self.assertEqual(kiyo,events["#4#"]["page"][:-2])
+        rebuilt=deepcopy(events["#4#"]["page"][:-2])
+        moves=rebuilt[1]["cmdblock"]
+        self.assertEqual([c for c in moves if c["cmd"]=="cmd_script"],
+                         [soup.code(f'::Rokugan.pearlBeat("{key}");')
+                          for key in ("approach","place","take","serve","home","end")])
+        rebuilt[1]["cmdblock"]=[c for c in moves if c["cmd"] not in ("cmd_script","cmd_wait")]
+        self.assertEqual(kiyo,rebuilt)
         self.assertEqual(taneo,events["#10#"]["page"][:-1])
         pages=events["#23#"]["page"]+[events["#4#"]["page"][-1]]
         staged=[c for pg in pages for c in pg["cmdblock"]]
@@ -174,6 +186,11 @@ class DropSoupTests(unittest.TestCase):
         self.assertEqual([107,4,33,2],events["#10#"]["pos"])
         objectives=json.loads((ROOT/"tools/_objectives.json").read_bytes())
         self.assertEqual(tuple(objectives[314:316]),soup.OBJECTIVES)
+
+    def test_pearl_asset(self):
+        import kiyo_pearl
+        for name, data in kiyo_pearl.build().items():
+            self.assertEqual((PROJECT/"resource/native_environment"/name).read_bytes(),data)
 
     def test_seated_pose(self):
         from motfile import load
