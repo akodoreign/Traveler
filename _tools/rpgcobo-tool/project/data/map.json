@@ -32312,6 +32312,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2268;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -32366,6 +32371,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -106079,6 +106089,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2331;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -106133,6 +106148,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -181786,6 +181806,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2330;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -181840,6 +181865,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -498594,6 +498624,12 @@
                             "zoom": true
                           },
                           {
+                            "cmd": "cmd_compute",
+                            "lvar": "G458",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
                             "cmd": "cmd_if",
                             "cmdblocks": [
                               [
@@ -499057,12 +499093,6 @@
                                 "rvar": false
                               }
                             ]
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G458",
-                            "op": "=",
-                            "rvar": false
                           }
                         ],
                         []
@@ -787151,6 +787181,11 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2337;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -787205,6 +787240,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1526777,6 +1526817,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 2329;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
@@ -1526831,6 +1526876,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",

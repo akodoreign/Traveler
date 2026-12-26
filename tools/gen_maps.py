@@ -7271,8 +7271,10 @@ def hiruto_courtyard():
     GHOST = [say("Peasant ghost", "Hojiki! Hojiki killed me! The Lion killed me!"),
              if_(IJAKO_MET, [choices((MASK_RITE, [
                  say("Ijako", "Look in the water, Shizue. No face."),
-                 say("Shizue", "A ghost that lies. Then it isn't a peasant.")] +
-                 clue(2, "The ghost that accuses Hojiki casts no reflection: a lie.") + [setf("G458", False)]),
+                 say("Shizue", "A ghost that lies. Then it isn't a peasant."),
+                 # The fourth clue can save in the middle of the escalation.
+                 setf("G458", False)] +
+                 clue(2, "The ghost that accuses Hojiki casts no reflection: a lie.")),
                  ("Leave it.", []))],
                 [narrate("(Only someone who walks with the dead could see what this ghost really is.)")])]
     ev.prop(35, 13, "EP438", reqs=[flag("G458"), flag("G448", False)], d=0)        # the ghost (a pale wisp)
