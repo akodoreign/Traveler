@@ -26,6 +26,7 @@
 ::Rokugan.mkRoad <- function( from){
 	local dist = {}, first = {}, q = [from];
 	dist[from] <- 0;
+	if( from == "M586" && this.memorialActive()) return { dist = dist, first = first };
 	for( local i = 0; i < length( q); i++){
 		local cur = q[i];
 		if( !(cur in this.MK_LINKS)) continue;
@@ -56,6 +57,13 @@
 };
 
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
+	if( cur == "M586" && this.memorialActive()){
+		local pos = ::conf.map.M586.event[this.memorialTask()[0]].pos;
+		return [cur, pos[0] * 0.5, pos[2] * 0.5];
+	}
+	if( cur == "M276" && this.fordActive()){
+		foreach( b in this.MK_BEATS) if( b[0] == cur && this.mkReqs( b[3])) return [cur, b[1], b[2]];
+	}
 	local tid = int( ::rpgvar["G1244"] || 0);
 	if( ::rpgvar["G1801"] && tid >= 11 && tid <= 15){
 		local goal = null;

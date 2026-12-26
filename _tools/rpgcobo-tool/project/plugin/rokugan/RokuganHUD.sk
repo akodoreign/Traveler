@@ -117,7 +117,7 @@ local hudSprite = function(){
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];	//	G1227 is 1-based (0 = none yet)
 	local lv = this.areaLevels( st.map), clv = int( ::rpgvar["G1228"] || 0);
 	//	(user 2026-11-14) a quest tracked in the Journal (RokuganJournal.sk) takes the box while it is open
-	local tr = ("journalTracked" in this) ? this.journalTracked() : null;
+	local tr = this.forcedObjective() || (("journalTracked" in this) ? this.journalTracked() : null);
 	local now = skGetTime(), note = null;
 	while( length( this.hudNotes)){
 		local n = this.hudNotes[0];

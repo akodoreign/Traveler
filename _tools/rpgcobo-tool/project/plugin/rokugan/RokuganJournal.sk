@@ -54,7 +54,36 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	return !pid || (::rpgstat && !!::rpgstat.members.find( @( v) v && v.dataid == pid
 		&& ::Rokugan.TRAVELERS.indexOf( v.dataid) >= 0));
 };
+// The memorial is a private audience inside an otherwise mask-only maze.
+// Progress counts attempts, including failed rolls. Never reset the rolls,
+// the honour cost, the disguise, or the party when recovering a save.
+::Rokugan.memorialActive <- function(){
+	local v = ::rpgvar;
+	return v["G831"] && !v["G837"] && !v["G838"] && !v["G839"] && !v["G869"] &&
+		!v["G845"] && !v["G1363"] && this.journalLead() == "P105";
+};
+::Rokugan.memorialTask <- function(){
+	if( !::rpgvar["G832"]) return [8, "Meet Norie by the incense burner."];
+	if( !::rpgvar["G834"]) return [11, "Listen to the courtiers by the koi pond."];
+	if( !::rpgvar["G835"]) return [12, "Listen to the Mantis envoy at the dinner pavilion."];
+	if( !::rpgvar["G836"]) return [13, "Listen to the pale courtier beside the pavilion."];
+	return [16, "Wait for Norie at the shrine."];
+};
+// The ford is sealed until the fight is over. Hiruto can temporarily
+// replace Shizue, leaving the normal traveler-based marker without a lead.
+::Rokugan.fordActive <- function(){
+	return ::rpgstage && ::rpgstage["mapid"] == "M276" && ::rpgvar["G561"] &&
+		!::rpgvar["G568"] && !::rpgvar["G573"];
+};
+::Rokugan.forcedObjective <- function(){
+	if( this.memorialActive()) return ["Norie's lesson", this.memorialTask()[1]];
+	if( this.fordActive()) return ["Hold the ford", ::rpgvar["G567"] ?
+		"Confront Rokuro on the eastern bank." : "Move east along the shield line to meet the next wave."];
+	return null;
+};
 ::Rokugan.journalMainText <- function(){
+	local focus = this.forcedObjective();
+	if( focus) return focus[1];
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
 	return (oi >= 0 && oi < length( objs)) ? objs[oi] : "No objective yet. Talk to the people around you.";
 };
@@ -98,6 +127,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 
 //	The tracked entry as [title, text], or null for the main story (also when the tracked one is done or gone).
 ::Rokugan.journalTracked <- function(){
+	if( this.memorialActive() || this.fordActive()) return null;
 	local t = int( ::rpgvar[TRACK] || 0);
 	if( t <= 0) return null;
 	if( t >= 1000){
@@ -146,6 +176,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 // Only player-usable exits count here: MK_LINKS also contains one-time story moves.
 ::Rokugan.journalWalkable <- function( from){
 	local dist = { [from] = 0 }, queue = [from];
+	if( from == "M586" && this.memorialActive()) return dist;
 	if( !("MK_EXITS" in this) || !("mkReqs" in this)) return dist;
 	for( local i = 0; i < length( queue); i++){
 		local cur = queue[i];

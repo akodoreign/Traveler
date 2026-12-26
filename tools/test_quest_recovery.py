@@ -1,0 +1,173 @@
+"""Check shipped saves. Add --engine [doors stranded incense roads dawn ford] for live reload-state tests."""
+import json
+from pathlib import Path
+import re
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = ROOT / "_tools/rpgcobo-tool/project"
+
+
+# The serialized scene IDs already exist in released saves. The eight menus
+# all have the same *first* destination, which is never a default choice.
+MENUS = {4: "M151", 6: "M438", 8: "M413", 9: "M297", 11: "M529", 14: "M509",
+         16: "M273", 18: "M379"}
+MOVES = {1: ("M303", "M305"), 2: ("M240", "M242"), 3: ("M228", "M507"),
+         5: ("M367", "M361"), 7: ("M586", "M588"), 10: ("M316", "M315"),
+         12: ("M358", "M354"), 13: ("M274", "M276"), 15: ("M273", "M274"),
+         17: ("M332", "M336")}
+
+
+def blocks(block):
+    yield block
+    for cmd in block:
+        for branch in cmd.get("cmdblocks") or []:
+            yield from blocks(branch)
+
+
+class RecoveryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.maps = json.loads((PROJECT / "data/map.json").read_bytes())
+        cls.scenes = {}
+        for mid, item in cls.maps.items():
+            for ev in ((item or {}).get("event") or {}).values():
+                if "G1398" not in str(ev):
+                    continue
+                for page in ev.get("page") or []:
+                    for block in blocks(page.get("cmdblock") or []):
+                        for i, cmd in enumerate(block):
+                            m = re.fullmatch(r'::rpgvar\["G1398"\] = ([1-9]\d*);', cmd.get("code", ""))
+                            if m:
+                                key = int(m[1])
+                                if key in cls.scenes:
+                                    raise AssertionError(f"Duplicate save marker {key}")
+                                cls.scenes[key] = mid, block[i+1:]
+
+    def test_save_continuations(self):
+        for k, (mid, tail) in self.scenes.items():
+            with self.subTest(k=k):
+                self.assertIn("menu_save", str(tail[0]))
+                self.assertEqual(tail[1]["code"], '::rpgvar["G1398"] = 0;')
+                self.assertTrue(tail[2:])
+                self.assertNotIn("menu_save", str(tail[2:]))
+        for k, (mid, dest) in MOVES.items():
+            source, tail = self.scenes[k]
+            self.assertEqual((source, tail[-1]["dest"]["mapid"]), (mid, dest))
+        self.assertIn("G561", str(self.scenes[13][1][2:]))
+        self.assertIn("G556", str(self.scenes[13][1][2:]))
+        for k in (3, 10):
+            self.assertIn("G1227", str(self.scenes[k][1][2:]))
+
+    def test_every_road_reopens_all_choices(self):
+        for k, mid in MENUS.items():
+            source, tail = self.scenes[k]
+            self.assertEqual(source, mid)
+            self.assertEqual(tail[2]["code"], "Y = true;")
+            self.assertEqual(tail[3]["cmd"], "cmd_loop")
+            options = tail[3]["cmdblocks"][0][-1]["cmdblocks"]
+            self.assertEqual(len(options), 9)
+            self.assertEqual(set(re.findall(r'pathBegin\( "(P\d+)"', str(options))),
+                             {f"P{i}" for i in range(100, 108)})
+            self.assertIn("pathFinale", str(options[-1]))
+
+    def test_shrine_exits_and_attempts(self):
+        ev = self.maps["M586"]["event"]
+        self.assertEqual({e["dest"]["mapid"] for e in ev.values() if e["role"] == "portal"},
+                         {"M583", "M585", "M589"})
+        for i, flag in enumerate(("G834", "G835", "G836"), 11):
+            self.assertIn(flag, str(ev[f"#{i}#"]["page"][0]))
+        reqs = ev["#16#"]["page"][-1]["reqs"]
+        self.assertEqual({r["lvar"] for r in reqs if r["rvar"]}, {"G834", "G835", "G836"})
+
+
+def staged_tea():
+    return "G1970" in str(json.loads((PROJECT / "data/map.json").read_bytes())["M588"]["event"])
+
+
+def engine():
+    import playbot
+    check = "evalf " + str(Path(__file__).resolve().with_suffix(".sk"))
+
+    def run(name, mid, x, z, lead, flags, steps, choice="0"):
+        if len(sys.argv) > 2 and name not in sys.argv[2:]:
+            return None
+        # These are coordinates from the shipped maps, including padded/roamable
+        # castles. Use an explicit start height and let the player settle.
+        with patch.object(playbot, "start_pos", return_value=f"[{x/2},3.0,{z/2},0.0]"):
+            _, late = playbot.launch("recovery_" + name, mid, x, z, steps, lead=lead,
+                                     vars_=flags, lv="6", choice=choice, quiet=True, hidden=True, secs=130)
+        log = (ROOT / "_art/preview/bot" / ("recovery_" + name) / "log.txt").read_text(errors="replace")
+        print(name, re.findall(r"\[RECOVERY\] (.*)", log), flush=True)
+        assert not late and "BOT finished" in log
+        for error in ["NOT reached", "NOT set", "Exception in thread", "compile error", "EventRunner ERROR"]:
+            assert error not in log, (name, error)
+        return log
+
+    def handoff(log):
+        assert "BOT MAP M588" in log
+        assert "var G837 = true" in log and "var G1398 = 0" in log
+        # Older tea scenes immediately play to completion. The staged version
+        # gives control back on the peninsula before the conversation.
+        assert ("var G1970 = true" in log or
+                ("BOT MAP M347" in log and "var G839 = true" in log))
+
+    stats = "vars G833 G834 G835 G836 G837 G838 G839 G1398 G060 G1244"
+    arrival = ["until G1970 23000"] if staged_tea() else ["untilmap M347 29000"]
+    arrival += ["wait 1100", stats, "pos"]
+    if staged_tea():
+        arrival += ["vars G1970"]
+    start = "G831,G832,G834,G833=1,G1227=197,G060=46,G1244=2"
+    steps = ["wait 1300", "hold left 860", "wait 1600", "pos", check,
+             "warp M586 100 9", "wait 1050", "hold down 1420", "wait 1400", "pos",
+             "warp M586 74 73", "wait 950", "hold up 980", "wait 1200", "pos",
+             "warp M586 57 13", "wait 650", "talkto 57 10", "wait 1150", check,
+             "warp M586 62 13", "wait 650", "talkto 62 10"] + arrival
+    log = run("doors", "M586", 6, 36, "P105", start, steps, "0,0,1,0")
+    if log:
+        assert set(re.findall(r"Memorial exit held toward (M\d+)", log)) == {"M585", "M583", "M589"}
+        assert "M586 28.5,5.0 Listen to the Mantis" in log and "M586 31.0,5.0 Listen to the pale" in log
+        assert "var G833 = 1" in log and "var G060 = 44" in log and "var G1244 = 2" in log
+        handoff(log)
+
+    log = run("stranded", "M585", 141, 36, "P105", start + ",G835",
+              ["untilmap M586 12000", "wait 1200", check, stats, "pos"])
+    if log:
+        assert log.count("Restoring Mitsue") == 1 and "M586 31.0,5.0" in log
+        assert all("var " + x in log for x in ("G833 = 1", "G834 = true", "G835 = true",
+                                                "G836 = false", "G060 = 46", "G1244 = 2"))
+    log = run("incense", "M586", 50, 11, "P105", start + ",G835,G836,G837,G1398=7", arrival)
+    if log:
+        assert log.count("Resume scene 7 on M586") == 1 and "var G060 = 46" in log
+        assert "Eavesdrop (" not in log
+        handoff(log)
+
+    log = run("roads", "M151", 58, 43, "P100", "G286,G1177,G1234,G1398=4",
+              ["untilmap M200 22000", "wait 900", "pos", "vars G1398 G300 G1234 G1235"], "0,1,0,0")
+    if log:
+        assert log.count("Whose road next?") == 2 and "road begins: P101" in log
+        assert "BOT MAP M100" not in log and "var G300 = true" in log and "var G1234 = true" in log
+        assert "var G1398 = 0" in log
+
+    lion = "G441,G551,G555,G558,G559,G579,G548,G1244=2"
+    for name, mid, flag in [("dawn", "M274", ",G556=1,G1398=13"), ("ford", "M276", ",G556=3")]:
+        log = run(name, mid, 32, 19, "P103", lion + flag,
+                  ["until G561 9000", "wait 5800", "untilmap M276 12000", "wait 1000",
+                   "vars G561 G562 G548 G556 G559 G1398", check])
+        if log:
+            assert log.count("Dawn. Mist on the water.") == 1 and "var G561 = true" in log
+            assert "var G1398 = 0" in log and "M276 23.0,9.5 Move east" in log
+            if name == "ford":
+                assert log.count("Akodo Hiruto joins the party.") == 1 and "var G548 = false" in log
+                assert "lead P130" in log
+            else:
+                assert "Akodo Hiruto joins" not in log and "lead P103" in log
+
+
+if __name__ == "__main__":
+    if "--engine" in sys.argv:
+        engine()
+    else:
+        unittest.main()
