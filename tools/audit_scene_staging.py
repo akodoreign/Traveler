@@ -31,7 +31,9 @@ CUES = {
             r"leads?|cross(?:es)?|follows?|climbs?|sets? out|goes|escorts?|comes? back|hurries|rush(?:es)?|"
             r"gets? up|stands? up|disappears?|emerges?|strides?|stagger[s]?|flees|drags?|turns? back|"
             r"walked|followed|follow(?:ing|s)|went|climbed|rode|ran|takes? (?:his|her|their) leave|running feet|"
-            r"starts? (?:up|down) the (?:ridge|hill|trail|stairs)|pulls? (?:in|up)|rises? from|lands? flat)\b",
+            r"starts? (?:up|down) the (?:ridge|hill|trail|stairs)|pulls? (?:in|up)|rises? from|lands? flat|"
+            r"fall(?:s|ing)? in behind|trots? (?:behind|ahead)|bolts? (?:out|through)|vault(?:s|ing)?|"
+            r"slid(?:es?|ing) down|roll(?:s|ing)? (?:out|up|down)|huddles? (?:at|by|in|around))\b",
     "meet": r"\b(?:meets?|arrives?|comes? in|comes? by|enters?|waits?|greets?|kneels?|gathers?|assembles?|"
             r"is brought|is taken|is led|walks? in|finds? (?:him|her|them)|is waiting|sits? down|bows?|"
             r"arrived|whispers? to|calling for|calls? on|sends? for|appears?|visits?|joins? (?:him|her|them)|"
@@ -42,7 +44,10 @@ CUES = {
               r"cop(?:y|ies|ying|ied) (?:an?|the|his|her|their|my)|"
               r"raises? (?:a|the|his|her) (?:torch|cup|sword)|drinks (?:the|his|her|a)|"
               r"brushes (?:his|her|their)|buckling (?:his |her )?armou?r|"
-              r"pins? (?:up|another)|offers?|cooks?|pours?|delivered|writes?|tucks? away|reads? (?:the|a))\b",
+              r"pins? (?:up|another)|offers?|cooks?|pours?|delivered|writes?|tucks? away|reads? (?:the|a)|"
+              r"hold(?:s|ing)? out|grab(?:s|bing)? (?:the|his|her|a)|scoop(?:s|ing)? up|"
+              r"set(?:s|ting)? (?:a|an|the|her|his) (?:\w+ ){1,3}(?:up|down)|"
+              r"(?:puts?|putting) (?:a |the )?saddle on|right(?:s|ing)? (?:a|the|her|his) (?:cart|wagon|boat|barrel))\b",
     "request": r"\b(?:meet me|come with|follow me|come back|take (?:this|it|them)|bring (?:this|me|it)|"
                r"wait (?:for|until|here)|speak (?:to|with)|go to|find (?:her|him)|return to|join me|"
                r"(?:will|can|could|would) you (?:please )?look for)\b",
