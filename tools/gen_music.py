@@ -2134,24 +2134,24 @@ def t_orochi(rng):
     MO8 = M("3:3 4:1 | 3:1.5 2:.5 1:2 | 2:2 3:2 | 0:4 | 3:3 4:1 | 5:1.5 6:.5 7:2 | 6:1 5:1 4:1 3:1 | 3:4", 8)
     MW = M("5:3 6:1 | 7:2 6:2 | 5:2 4:1 3:1 | 4:4 | 5:3 6:1 | 7:2 8:2 | 7:1 6:1 5:1 4:1 | 5:4", 8)
 
-    def heads(b, r, g=1.0, inst=biwa, pan=-0.2):
+    def heads(b, r, g=1.0, inst=biwa, pan=-0.29):
         for i in range(12):                                                     # 8 against 12: two bars per cycle
             j = (b * 12 + i) % 8
             tr.add(inst(hnote(r, j), 0.5, rng, vel=1.0), tr.at(b, i / 3), pan,
-                   0.7 * g * (1.1 if j == 0 else 0.85) * float(np.exp(rng.normal(0, 0.05))), None, 0.003, "riff")
+                   0.46 * g * (1.1 if j == 0 else 0.85) * float(np.exp(rng.normal(0, 0.05))), None, 0.003, "riff")
 
     def shuffle_bar(b, r, k, nb, half=False):
         last = k == nb - 1
-        kit_bar(tr, b, "shuffle" if not half else "half", 0.6,
+        kit_bar(tr, b, "shuffle" if not half else "half", 0.66,
                 fill="taiko" if k % 4 == 3 and not last else ("snare" if last else None), crash=k % 4 == 0)
-        bass_bar(tr, b, r if r < 40 else r - 12, "shuffle" if not half else "whole", 0.8, fifth=power(r)[1])
-        gtr_bar(tr, b, r, "shuffle" if not half else "open", 0.42, drive=3.0, chord=power(r))
+        bass_bar(tr, b, r if r < 40 else r - 12, "shuffle" if not half else "whole", 0.74, fifth=power(r)[1])
+        gtr_bar(tr, b, r, "shuffle" if not half else "open", 0.33, drive=3.0, chord=power(r))
         taiko_bar(tr, b, [(0, "odaiko", 0.7), (2, "odaiko", 0.5)], 0.6)
     wl, wr = waves(tr.n, rng, 0.2, period=5.1)
     tr.ambience(wl, wr, 1.0)
     for t in (0.2, 3.1):
-        tr.add(thunder(rng), tr.at(0) + t, rng.uniform(-0.5, 0.5), 0.8, 0.3, 0.0, "amb")
-    blow(tr, M("0:3 -1:1 | 0:4"), "horagai", 1, sc, root, pan=0.3, gain=0.5, send=0.6)
+        tr.add(thunder(rng), tr.at(0) + t, rng.uniform(-0.5, 0.5), 0.69, 0.27, 0.0, "amb")
+    blow(tr, M("0:3 -1:1 | 0:4"), "horagai", 1, sc, root, pan=0.27, gain=0.43, send=0.52)
     for b in range(4):
         taiko_bar(tr, b, [(0, "odaiko", 0.8)] + ([(i / 3, "shime", 0.25 + 0.06 * i) for i in range(12)]
                                                   if b == 3 else []), 0.75)
@@ -2166,8 +2166,8 @@ def t_orochi(rng):
                 taiko_bar(tr, b, [(0, "odaiko", 1.0), (1, "odaiko", 0.6), (2, "odaiko", 0.9), (2 + 2 / 3, "odaiko",
                                   0.6), (3, "odaiko", 0.8)], 0.75)
                 if k in (0, 2):
-                    tr.add(thunder(rng), tr.at(b, 0.5), rng.uniform(-0.5, 0.5), 0.9, 0.3, 0.0, "amb")
-                heads(b, E_ - 12 + 12, 0.7, pan=0.2)
+                    tr.add(thunder(rng), tr.at(b, 0.5), rng.uniform(-0.5, 0.5), 0.79, 0.26, 0.0, "amb")
+                heads(b, E_ - 12 + 12, 0.7, pan=0.24)
                 if k == nb - 1:
                     kit_bar(tr, b, "light", 0.5, fill="roll")
                 continue
@@ -2176,26 +2176,29 @@ def t_orochi(rng):
                 heads(b, r, 0.55 if sec != "A2" else 0.8)
             if sec == "B" and k % 2 == 0:
                 f5 = power(r)[1]
-                chord_pad(tr, b, [r + 12, r + 12 + f5, r + 24], 2, "choir", vowel="o", gain=0.5)
+                chord_pad(tr, b, [r + 12, r + 12 + f5, r + 24], 2, "choir", vowel="o", gain=0.46)
                 chord_pad(tr, b, [r + 24, r + 24 + f5], 2, "strings", gain=0.35)
             if sec == "C" and k % 4 == 0:
-                tr.add(thunder(rng), tr.at(b, 1), rng.uniform(-0.5, 0.5), 0.5, 0.3, 0.0, "amb")
+                tr.add(thunder(rng), tr.at(b, 1), rng.uniform(-0.5, 0.5), 0.42, 0.25, 0.0, "amb")
         if sec == "A":
-            blow(tr, MO8, "hichiriki", bar0, sc, root + 12, pan=0.2, gain=1.0)
+            blow(tr, MO8, "hichiriki", bar0, sc, root + 12, pan=0.22, gain=0.63)
         elif sec == "B":
-            play(tr, MW, biwa, bar0, sc, root + 12, pan=-0.15, gain=1.05, vel=1.0)
-            blow(tr, shift(MW, -2), "shakuhachi", bar0, sc, root + 12, pan=0.3, gain=0.5, tag="ctr")
+            play(tr, MW, biwa, bar0, sc, root + 12, pan=-0.22, gain=0.67, vel=1.0)
+            blow(tr, shift(MW, -2), "shakuhachi", bar0, sc, root + 12, pan=0.25, gain=0.37, tag="ctr")
         elif sec == "C":
-            blow(tr, MW, "shinobue", bar0, sc, root + 12, pan=0.2, gain=0.95)
-            play(tr, MO8, lead, bar0 + 4, sc, root + 12, pan=-0.2, gain=0.7, tag="lead2")
-            blow(tr, M("0:3 1:1 | 0:4"), "horagai", bar0 + 10, sc, root, pan=-0.4, gain=0.45, send=0.5)
+            blow(tr, MW, "shinobue", bar0, sc, root + 12, pan=0.23, gain=0.57)
+            play(tr, MO8, lead, bar0 + 4, sc, root + 12, pan=-0.13, gain=0.46, tag="lead2")
+            blow(tr, M("0:3 1:1 | 0:4"), "horagai", bar0 + 10, sc, root, pan=-0.36, gain=0.37, send=0.5)
             for k in range(0, 12, 2):
                 chord_pad(tr, bar0 + k, [prog[k % 8] + 12, prog[k % 8] + 19, prog[k % 8] + 24], 2, "choir",
                           vowel="a", gain=0.4)
         elif sec == "A2":
-            blow(tr, MO8, "hichiriki", bar0, sc, root + 12, pan=0.2, gain=0.9)
-            play(tr, shift(MO8, -2), biwa, bar0, sc, root + 12, pan=-0.25, gain=0.75, tag="lead2")
-    reverb(tr, rt60=2.6, wet=0.9)
+            blow(tr, MO8, "hichiriki", bar0, sc, root + 12, pan=0.21, gain=0.56)
+            play(tr, shift(MO8, -2), biwa, bar0, sc, root + 12, pan=-0.12, gain=0.45, tag="lead2")
+    reverb(tr, rt60=2.33, wet=0.81, bright=3600)
+    # Set the eight-note ostinato to the left of the lead. Keep the storm low and wide.
+    tone_loop(tr, [(32, -3.3), (79, -1.0), (168, 0.6), (408, -0.8), (790, -2.6), (1390, -3.9),
+                   (2440, -4.65), (3630, -3.8), (5840, -2.6), (8770, -1.1), (15600, -1.7)], taper_after=True)
     return tr
 
 
@@ -2210,12 +2213,12 @@ def t_okura(rng):
     prog = [C_, C_, Db, C_, Ab, G_, Db, C_]
     MK = M("5:2 6:2 | 5:1 4:1 3:2 | 4:2 3:1 1:1 | 0:4 | 5:2 6:1 7:1 | 8~:3 7:1 | 6:1 5:1 4:1 3:1 | 5:4", 8)
     RIFF = [(0, 0, 0), (0.5, 0, 0), (0.75, 1, 0), (1, 0, 0), (2, 0, 0), (2.5, 7, 0), (3, 6, 0), (3.5, 1, 0)]
-    blow(tr, M("0:4 | -1:2 0:2"), "horagai", 0, sc, root - 12 + 12, pan=-0.35, gain=0.6, send=0.6)
-    blow(tr, M("0:4 | 1:2 0:2"), "horagai", 2, sc, root + 7 - 12 + 12, pan=0.35, gain=0.5, send=0.6)
-    chord_pad(tr, 0, [36, 43, 48], 4, "choir", vowel="u", gain=0.6, att=2.5)
+    blow(tr, M("0:4 | -1:2 0:2"), "horagai", 0, sc, root - 12 + 12, pan=-0.3, gain=0.47, send=0.52)
+    blow(tr, M("0:4 | 1:2 0:2"), "horagai", 2, sc, root + 7 - 12 + 12, pan=0.3, gain=0.41, send=0.52)
+    chord_pad(tr, 0, [36, 43, 48], 4, "choir", vowel="u", gain=0.54, att=2.5)
     for b in range(4):
         taiko_bar(tr, b, [(0, "odaiko", 1.0), (2, "odaiko", 0.8), (3, "odaiko", 0.6), (3.5, "odaiko", 0.8)], 0.8)
-    tr.add(bell(196, 6.0, rng, beat=1.8), tr.at(0), 0.4, 0.5, 0.4, 0.0, "bell")
+    tr.add(bell(196, 6.0, rng, beat=1.8), tr.at(0), 0.34, 0.39, 0.32, 0.0, "bell")
     kit_bar(tr, 3, "light", 0.55, fill="roll")
     for bar0, sec in ((4, "A"), (12, "B"), (20, "C"), (28, "BRK"), (32, "D"), (40, "OUT")):
         nb = 4 if sec == "BRK" else 8
@@ -2229,44 +2232,47 @@ def t_okura(rng):
                                   (3, "shime", 0.7), (3.25, "shime", 0.7), (3.5, "odaiko", 0.9),
                                   (3.75, "odaiko_rim", 0.6)], 0.8)
                 if k == 0:
-                    tr.add(bell(196, 6.0, rng, beat=1.8), tr.at(b), 0.4, 0.5, 0.4, 0.0, "bell")
+                    tr.add(bell(196, 6.0, rng, beat=1.8), tr.at(b), 0.34, 0.39, 0.32, 0.0, "bell")
                 if last:
                     kit_bar(tr, b, "light", 0.55, fill="roll")
                 continue
             style = {"A": "half", "B": "gallop", "C": "drive", "D": "gallop", "OUT": "double"}[sec]
-            kit_bar(tr, b, style, 0.62, fill="taiko" if k % 4 == 3 and not last else ("snare" if last else None),
+            kit_bar(tr, b, style, 0.67, fill="taiko" if k % 4 == 3 and not last else ("snare" if last else None),
                     crash=k % 4 == 0)
             taiko_bar(tr, b, [(0, "odaiko", 0.8), (2, "odaiko", 0.6)] + ([(1, "odaiko", 0.5), (3, "odaiko", 0.5)]
                                                                          if sec in ("C", "D") else []), 0.7)
             bass_bar(tr, b, r if r < 40 else r - 12, {"A": "whole", "B": "gallop", "D": "gallop"}.get(sec, "8ths"),
-                     0.8)
+                     0.71)
             gtr_bar(tr, b, r + 12 if r < 40 else r, {"A": "open", "B": "gallop", "D": "gallop"}.get(sec, "chug"),
-                    0.46, drive=3.6)
+                    0.34, drive=3.6)
             if sec in ("B", "OUT"):
-                riff(tr, b, r + 12 if r < 40 else r, RIFF, gain=0.6 if sec == "B" else 0.85, pan=-0.3)
+                riff(tr, b, r + 12 if r < 40 else r, RIFF, gain=0.4 if sec == "B" else 0.53, pan=-0.34)
             if sec == "C":                                                       # the chant: choir hits on the beat
                 for beat in (0, 1, 2, 3):
                     tr.add(pad([r + 12, r + 12 + fifth(tr, r)], 0.45 * tr.spb + 0.1, rng, kind="choir", vowel="o", att=0.02,
-                               rel=0.1), tr.at(b, beat), 0.0, 0.8 if beat == 0 else 0.6, 0.3, 0.003, "pad")
+                               rel=0.1), tr.at(b, beat), -0.09, 0.72 if beat == 0 else 0.54, 0.27, 0.003, "pad")
             if sec == "A" and k % 4 == 0:
-                chord_pad(tr, b, [r + 12, r + 19], 4, "choir", vowel="u", gain=0.55)
+                chord_pad(tr, b, [r + 12, r + 19], 4, "choir", vowel="u", gain=0.49)
         if sec == "A":
-            play(tr, MK, biwa, bar0, sc, root + 12, pan=-0.15, gain=1.1, vel=1.0)
-            blow(tr, shift(MK, 0), "hichiriki", bar0 + 4, sc, root + 12, pan=0.25, gain=0.5, tag="lead2")
+            play(tr, MK, biwa, bar0, sc, root + 12, pan=-0.21, gain=0.7, vel=1.0)
+            blow(tr, shift(MK, 0), "hichiriki", bar0 + 4, sc, root + 12, pan=0.26, gain=0.36, tag="lead2")
         elif sec == "B":
             play(tr, M("5z:4 | 6z:2 5z:2 | 4z:4 | 3z:4 | 5z:4 | 7z:2 8z:2 | 7z:2 6z:2 | 5z:4", 8), shamisen, bar0,
-                 sc, root + 12, pan=0.3, gain=0.6)
-            blow(tr, MK, "hichiriki", bar0, sc, root + 12, pan=-0.1, gain=0.9)
+                 sc, root + 12, pan=0.29, gain=0.41)
+            blow(tr, MK, "hichiriki", bar0, sc, root + 12, pan=-0.09, gain=0.58)
         elif sec == "C":
-            play(tr, MK, lead, bar0, sc, root + 12, pan=0.2, gain=0.85)
+            play(tr, MK, lead, bar0, sc, root + 12, pan=0.22, gain=0.58)
         elif sec == "D":
-            play(tr, MK, lead, bar0, sc, root + 12, pan=0.2, gain=0.8)
-            play(tr, shift(MK, -2), biwa, bar0, sc, root + 12, pan=-0.25, gain=0.8, tag="lead2")
+            play(tr, MK, lead, bar0, sc, root + 12, pan=0.21, gain=0.54)
+            play(tr, shift(MK, -2), biwa, bar0, sc, root + 12, pan=-0.26, gain=0.55, tag="lead2")
             for k in range(0, 8, 2):
                 chord_pad(tr, bar0 + k, [prog[k] + 24, prog[k] + 31, prog[k] + 36], 2, "strings", gain=0.4)
         elif sec == "OUT":
-            blow(tr, M("0:4 | -1:2 0:2"), "horagai", bar0 + 4, sc, root, pan=-0.3, gain=0.5, send=0.5)
-    reverb(tr, rt60=2.8, wet=0.9, bright=3200)
+            blow(tr, M("0:4 | -1:2 0:2"), "horagai", bar0 + 4, sc, root, pan=-0.11, gain=0.42, send=0.47)
+    reverb(tr, rt60=2.44, wet=0.8, bright=3060)
+    # Leave space between the low drums and the guitars for the choir on each beat.
+    tone_loop(tr, [(31, -3.3), (67, -1.2), (166, 0.8), (346, -0.68), (735, -2.8), (1260, -3.8),
+                   (2300, -4.55), (3490, -3.26), (5520, -2.2), (9300, 0.0), (15800, -1.3)], taper_after=True)
     return tr
 
 
@@ -3397,8 +3403,8 @@ TRACKS = {
     "final1": ("MU119", "The Bride in White", t_final1, "loop", -19.36),
     "final2": ("MU120", "Body of Damned Time", t_final2, "loop", -19.2),
     "final3": ("MU121", "The Empress of Nothing", t_final3, "loop", -18.99),
-    "orochi": ("MU122", "Eight Heads Beneath the Waves", t_orochi, "loop", -11.0),
-    "okura": ("MU123", "Akuma's Daughter", t_okura, "loop", -11.0),
+    "orochi": ("MU122", "Eight Heads Beneath the Waves", t_orochi, "loop", -19.17),
+    "okura": ("MU123", "Akuma's Daughter", t_okura, "loop", -19.1),
     "travelers": ("MU124", "Eight Roads, One Dawn", t_travelers, "loop", -14.0),
     "ending": ("MU125", "Lanterns on the River", t_ending, "loop", -16.0),
     "kagura": ("MU126", "The Shrine Maidens' Dance", t_kagura, "once", -13.0),

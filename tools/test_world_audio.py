@@ -135,7 +135,9 @@ class WorldAudioTest(unittest.TestCase):
                                                  ("MU118", "miniboss", 115043, 1955739),
                                                  ("MU119", "final1", 588000, 4116000),
                                                  ("MU120", "final2", 246960, 3704400),
-                                                 ("MU121", "final3", 529200, 6350400)):
+                                                 ("MU121", "final3", 529200, 6350400),
+                                                 ("MU122", "orochi", 336000, 3696000),
+                                                 ("MU123", "okura", 407077, 4884923)):
             data = self.music[key]
             self.assertEqual(data["wav"], f"/resource/bgm/rt_{name}.ogg")
             self.assertEqual((data["startpoint"], data["looppoint"], data["endpoint"]), (0, first_repeat, -1))
@@ -241,9 +243,10 @@ class WorldAudioTest(unittest.TestCase):
                 self.assertEqual(entry["info"]["length"], frames)
         self.assertEqual(self.sounds["SE111"]["wav"], "/resource/snd/rt_fall.wav")
 
-    def test_finale_music(self):
+    def test_finale_and_postgame_music(self):
         groups = self.maps["M001"]["encount"]
-        for group, song in ((167, "MU119"), (168, "MU120"), (169, "MU121"), (175, "MU119")):
+        for group, song in ((167, "MU119"), (168, "MU120"), (169, "MU121"), (175, "MU119"),
+                            (172, "MU123"), (173, "MU122")):
             self.assertEqual(groups[group]["bgmid"], song)
 
     def test_coastal_placements(self):
