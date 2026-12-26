@@ -10,6 +10,7 @@ import megu_room
 import shutai_encounters
 import floating_flowers
 import willow_teahouse
+import kanemori_proposal
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -46,6 +47,7 @@ def apply(maps, gvars):
     shutai_encounters.apply(maps, gvars)
     floating_flowers.apply(maps, gvars)
     willow_teahouse.apply(maps, gvars)
+    kanemori_proposal.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -88,6 +90,7 @@ def register(maps, root):
     megu_room.write_room(project)
     floating_flowers.write_rooms(project)
     willow_teahouse.write_room(project)
+    kanemori_proposal.write_hat(project)
 
 
 def install(project=PROJECT):
@@ -101,6 +104,7 @@ def install(project=PROJECT):
     megu_room.write_room(project)
     floating_flowers.write_rooms(project)
     willow_teahouse.write_room(project)
+    kanemori_proposal.write_hat(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

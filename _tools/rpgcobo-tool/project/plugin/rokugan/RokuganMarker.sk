@@ -122,6 +122,13 @@
         if( !v["G1977"]) return ["M497", 12.0, 6.5];
         return v["G1978"] ? ["M497", 4.0, 6.0] : ["M497", 5.5, 7.5];
     }
+    if( cur == "M424" && !storyOnly && !tid && !::rpgvar["G1082"] &&
+        (!::rpgvar["G1960"] || ::rpgvar["G1071"])){
+        if( ::rpgvar["G1982"])
+            return ::rpgvar["G1983"] && !::rpgvar["G1984"] ? ["M424", 67.5, 7.0] : ["M424", 65.0, 7.0];
+        if( ::rpgvar["G1981"]) return ["M424", 59.5, 8.5];
+        if( ::rpgvar["G1980"] && !::rpgvar["G1080"]) return ["M424", 70.0, 12.5];
+    }
     if( cur == "M479"){
         if( !::rpgvar["G1961"]) return ["M479", 11.0, 10.5];
         return ::rpgvar["G1962"] ? ["M479", 4.0, 6.0] : ["M479", 5.5, 7.0];
