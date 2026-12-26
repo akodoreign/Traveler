@@ -1,9 +1,10 @@
-"""Check shipped saves. Add --engine [doors stranded incense roads dawn ford] for live reload-state tests."""
+"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford] for live tests."""
 import json
 from pathlib import Path
 import re
 import sys
 import unittest
+import uuid
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,14 +92,20 @@ def engine():
     import playbot
     check = "evalf " + str(Path(__file__).resolve().with_suffix(".sk"))
 
-    def run(name, mid, x, z, lead, flags, steps, choice="0"):
-        if len(sys.argv) > 2 and name not in sys.argv[2:]:
+    def selected(name):
+        return len(sys.argv) == 2 or name in sys.argv[2:]
+
+    def run(name, mid, x, z, lead, flags, steps, choice="0", extra=None):
+        if not selected(name.split("_")[0]):
             return None
         # These are coordinates from the shipped maps, including padded/roamable
         # castles. Use an explicit start height and let the player settle.
+        listen = name == "library"
         with patch.object(playbot, "start_pos", return_value=f"[{x/2},3.0,{z/2},0.0]"):
             _, late = playbot.launch("recovery_" + name, mid, x, z, steps, lead=lead,
-                                     vars_=flags, lv="6", choice=choice, quiet=True, hidden=True, secs=130)
+                                     vars_=flags, lv="6", choice=choice, quiet=True, hidden=True,
+                                     secs=320 if listen else 130, fast=not listen,
+                                     extra=extra, laptop=name.startswith("resume_"))
         log = (ROOT / "_art/preview/bot" / ("recovery_" + name) / "log.txt").read_text(errors="replace")
         print(name, re.findall(r"\[RECOVERY\] (.*)", log), flush=True)
         assert not late and "BOT finished" in log
@@ -130,12 +137,15 @@ def engine():
         assert set(re.findall(r"Memorial exit held toward (M\d+)", log)) == {"M585", "M583", "M589"}
         assert "M586 28.5,5.0 Listen to the Mantis" in log and "M586 31.0,5.0 Listen to the pale" in log
         assert "var G833 = 1" in log and "var G060 = 44" in log and "var G1244 = 2" in log
+        assert log.count("ambience SE320 /resource/snd/rt_basin.ogg") == 1
+        assert re.search(r"\[CLOCK\] M586 day 0 hour 8\.\d+ bgm MU142", log)
         handoff(log)
 
     log = run("stranded", "M585", 141, 36, "P105", start + ",G835",
               ["untilmap M586 12000", "wait 1200", check, stats, "pos"])
     if log:
         assert log.count("Restoring Mitsue") == 1 and "M586 31.0,5.0" in log
+        assert "bgm MU142" in log and "ambience SE320" in log
         assert all("var " + x in log for x in ("G833 = 1", "G834 = true", "G835 = true",
                                                 "G836 = false", "G060 = 46", "G1244 = 2"))
     log = run("incense", "M586", 50, 11, "P105", start + ",G835,G836,G837,G1398=7", arrival)
@@ -143,6 +153,88 @@ def engine():
         assert log.count("Resume scene 7 on M586") == 1 and "var G060 = 46" in log
         assert "Eavesdrop (" not in log
         handoff(log)
+
+    if selected("resume"):
+        # Use two independent launches and a real serialized snapshot. The
+        # restored goals and rolls must come from the save, not launch flags.
+        temp = Path("tmp") / ("memorial_" + uuid.uuid4().hex + ".bin")
+        src = Path(playbot.TOOL) / temp
+        try:
+            log = run("resume_save", "M586", 57, 13, "P105", start,
+                      ["wait 1250", check, "talkto 57 10", "until G835 12000",
+                       "wait 1800", stats, check], extra=["memorialstate " + temp.as_posix()])
+            assert log.count("[MEMORIAL] saved after second attempt") == 1
+            assert "var G060 = 45" in log and "var G836 = false" in log
+            snapshot = src.read_bytes()
+            assert len(snapshot) > 1024
+        finally:
+            src.unlink(missing_ok=True)
+
+        saves = Path(playbot.TOOL) / "savedata"
+        saves.mkdir(exist_ok=True)
+        slot = next(i for i in range(90, 97) if not (saves / f"save{i:03}.bin").exists())
+        dest = saves / f"save{slot:03}.bin"
+        with dest.open("xb") as file:
+            file.write(snapshot)
+        try:
+            log = run("resume_load", "M903", 17, 11, "", "G000",
+                      ["untilmap M586 25000", "wait 2200", stats, check,
+                       "goto 62 13 10000", "talkto 62 10"] + arrival,
+                      "0,1,0", extra=[f"loadsave {slot}"])
+            assert "LOADSAVE done on M586" in log and "lead P105 track 2" in log
+            assert "M586 31.0,5.0 Listen to the pale" in log
+            assert "bgm MU142" in log and "ambience SE320" in log
+            assert log.count("CHOICE 0: Eavesdrop") == 1
+            assert re.findall(r"BOT var G060 = (\d+)", log) == ["45", "44"]
+            assert re.findall(r"BOT var G836 = (\w+)", log) == ["false", "true"]
+            assert log.count("var G833 = 1") == 2
+            handoff(log)
+        finally:
+            if dest.exists() and dest.read_bytes() == snapshot:
+                dest.unlink()
+
+    if selected("library"):
+        from pack_voices import key
+        line = "Next: Howl. Take the south road from Kyuden Isawa to the coast. (Recommended level 41)"
+        voice = key("", line)
+        table = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
+        assert voice in table
+        # Let the full library scene run, leave through the door and come back.
+        # The reward and voiced direction should each fire just once.
+        state = ["wait 1400", "vars G672 G673 G1227 G1228 NUM_I174", check, "pos"]
+        log = run("library", "M296", 14, 14, "P104",
+                  "G630,G651,G650=6,G652,G653,G654,G655,G658,G660,G662,G664,G665,G669,G671",
+                  ["until G673 213000", "until G1227 28000", *state,
+                   "goto 6 15 13000", "hold down 900", "untilmap M573 17000",
+                   "wait 2200", "pos", "hold up 1050", "untilmap M296 17000", *state],
+                  extra=["hear"])
+        assert log.count("HEAR END " + voice) == 1 and "HEAR CUT " + voice not in log
+        # HEAR logs each command once. MSG can repeat while its box redraws.
+        assert len(re.findall(r'HEAR (?:SAY|SILENT) -?\d+ \d+ \["","Got a Scroll: Dreamwalker\."\]', log)) == 1
+        for item in ("G672 = true", "G673 = true", "G1227 = 83", "G1228 = 41", "NUM_I174 = 1"):
+            assert log.count("BOT var " + item) == 2, item
+
+    # Keiki's scene starts on arrival. Retracing the coast road must not
+    # replay it or recruit Hayato a second time.
+    coast = ("G630,G651,G650=6,G652,G653,G654,G655,G658,G660,G662,"
+             "G664,G665,G666,G667,G668,G669,G671,G673,G1227=83")
+    coast_check = ["wait 1700", check, "vars G673 G683 G1244", "pos"]
+    log = run("coast", "M288", 122, 8, "P104", coast,
+              ["wait 4800", *coast_check, "hold down 1250", "untilmap M297 27000",
+               "until G683 12500", *coast_check, "hold up 1200", "untilmap M288 14000",
+               *coast_check, "goto 122 8 23000", "hold down 1250", "untilmap M297 14000",
+               *coast_check], "1")
+    if log:
+        assert re.findall(r"\[CLOCK\] (M\d+) .*? bgm (MU\d+)", log) == [
+            ("M288", "MU106"), ("M297", "MU107")] * 2
+        assert log.count("var G673 = true") == log.count("lead P104 track 0") == 4
+        assert re.findall(r"BOT var G683 = (\w+)", log) == ["false", "true", "true", "true"]
+        assert log.count("Doji Hayato joins the party.") == log.count("CHAPTER 4 - Howl.") == 1
+        assert re.findall(r"\[RECOVERY\] M\d+ (M\d+)", log) == ["M297", "M298", "M298", "M298"]
+        assert "compass: route S M297 M297 on M288" in log
+        assert log.count("compass: route E M298 M298 on M297") >= 2
+        assert "Howl. Take the south road from Kyuden Isawa to the coast." in log
+        assert log.count("Take the east cliff path from the coast temple town to the red torii.") >= 3
 
     log = run("roads", "M151", 58, 43, "P100", "G286,G1177,G1234,G1398=4",
               ["untilmap M200 22000", "wait 900", "pos", "vars G1398 G300 G1234 G1235"], "0,1,0,0")

@@ -51,5 +51,6 @@ def probe(bank, minimum, extra=()):
 
 
 if __name__ == "__main__":
+    probe("condition", 72)
     probe("kami", 58, ("-rt", "lead P104;party P100,P101,P103"))
     probe("ink", 20)

@@ -20,6 +20,7 @@ local streets = {
 	local song = st.map["bgmid"];
 	if( song == "MU139") return night ? "SE312" : "SE311";
 	if( song == "MU108") return "SE313";
+	if( song == "MU142") return "SE320";
 	if( mid in this.DN_SNOW) return "SE317";
 	if( mid in streets || (mid >= "M631" && mid <= "M652"))
 		return night ? "SE315" : "SE316";

@@ -1314,24 +1314,27 @@ def t_court(rng):
     tr.sc, tr.root = sc, root
     clusters = [[62, 66, 69, 71, 74], [64, 67, 69, 71, 76], [62, 64, 67, 69, 74], [59, 62, 66, 69, 71]]
     for b in range(0, 16, 2):
-        tr.add(sho(keyed(tr, clusters[b // 2 % 4]), 2 * 4 * tr.spb + 1.2, rng), tr.at(b), 0.0, 0.7, 0.4, 0.0, "pad")
+        tr.add(sho(keyed(tr, clusters[b // 2 % 4]), 2 * 4 * tr.spb + 1.2, rng), tr.at(b), 0.0, 0.64, 0.37, 0.0, "pad")
     mel = M("2:4 | 3:2 4:2 | 3:3 2:1 | 1:4 | 2:2 3:2 | 5:3 4:1 | 3:2 2:2 | 3:4 | 4:4 | 5:2 4:2 | 3:3 4:1 | "
             "3:2 2:2 | 1:2 2:2 | 3:2 1:2 | 0:4 | r:4", 16)
-    blow(tr, mel, "hichiriki", 0, sc, root, pan=-0.15, gain=0.8)
+    blow(tr, mel, "hichiriki", 0, sc, root, pan=-0.18, gain=0.65)
     het = [(t + 0.25, max(0.5, ln - 0.25), d + 5, a, o) for t, ln, d, a, o in mel if ln >= 2]
-    blow(tr, het, "shinobue", 0, sc, root, pan=0.3, gain=0.32, tag="ctr")
+    blow(tr, het, "shinobue", 0, sc, root, pan=0.34, gain=0.25, tag="ctr")
     for b in range(16):
         d = [0, 3, 0, 4, 2, 3, 1, 0][b % 8]
         for i, s in enumerate((0, 2, 3)):                                      # a rolled biwa chord
-            tr.add(biwa(deg(sc, root - 24, d + s), 3.0, rng, decay=0.8), tr.at(b) + 0.05 * i, 0.35, 0.28, None,
+            tr.add(biwa(deg(sc, root - 24, d + s), 3.0, rng, decay=0.8), tr.at(b) + 0.05 * i, 0.28, 0.29, None,
                    0.004, "biwa")
         for beat, dd in ((1, 5), (1.5, 3), (2.5, 5), (3, 4)):                  # gakuso: the koto's pair figures
-            tr.add(koto(deg(sc, root, d + dd), 1.8, rng, decay=0.8), tr.at(b, beat), -0.35, 0.28, None, 0.006, "arp")
+            tr.add(koto(deg(sc, root, d + dd), 1.8, rng, decay=0.8), tr.at(b, beat), -0.30, 0.205, None, 0.006, "arp")
         taiko_bar(tr, b, [(3, "kakko", 0.5)] + ([(3.5 + k * 0.08, "kakko", 0.25 + 0.05 * k) for k in range(5)]
-                                                if b % 2 else []), 0.8)
+                                                if b % 2 else []), 0.64)
         if b % 4 == 3:
-            taiko_bar(tr, b, [(0, "odaiko", 0.45), (2, "shime", 0.35)], 0.8)
-    reverb(tr, rt60=3.2, wet=1.0)
+            taiko_bar(tr, b, [(0, "odaiko", 0.45), (2, "shime", 0.35)], 0.73)
+    reverb(tr, rt60=2.95, wet=0.88, bright=2950)
+    # Keep the oboe clear of the koto and soften the bright edge on each rolled chord.
+    tone_loop(tr, [(36, -1.4), (120, 0.7), (300, 0.55), (650, -0.3), (1180, -1.8),
+                   (2300, -3.7), (3700, -2.6), (6000, -0.6), (10200, 0.4), (16600, -1.2)])
     return tr
 
 
@@ -1343,21 +1346,24 @@ def t_shrine(rng):
     tr.sc, tr.root = sc, root
     for b in range(0, 16, 2):
         tr.add(bell(float(hz(deg(sc, root + 12, [0, 3, 2, 4][b // 2 % 4]))), 6.0, rng, ratios=(1.0, 2.71, 5.15),
-                    beat=0.8), tr.at(b), rng.uniform(-0.5, 0.5), 0.75, 0.5, 0.0, "bell")
+                    beat=0.8), tr.at(b), rng.uniform(-0.5, 0.5), 0.45, 0.44, 0.0, "bell")
     mel = M("4:4 | 3:2 2:1 3:1 | 2:4 | r:2 1:2 | 2:3 3:1 | 4:2 3:2 | 2:2 1:2 | 0:4 | 5:3 4:1 | 3:2 4:2 | "
             "5:4 | r:2 4:2 | 3:2 2:2 | 1:2 2:1 1:1 | 0:4 | r:4", 16)
-    blow(tr, mel, "shakuhachi", 0, sc, root, pan=0.15, gain=0.85)
+    blow(tr, mel, "shakuhachi", 0, sc, root, pan=0.18, gain=0.52)
     for b in range(16):
-        tr.add(koto(deg(sc, root + 12, [0, 3, 4, 2][b % 4]), 2.5, rng, decay=0.7), tr.at(b, 1.5), -0.4, 0.3, None,
+        tr.add(koto(deg(sc, root + 12, [0, 3, 4, 2][b % 4]), 2.5, rng, decay=0.7), tr.at(b, 1.5), -0.34, 0.21, None,
                0.01, "arp")
         if b % 4 == 0:
-            tr.add(bass_koto(deg(sc, root - 24, [0, 2, 3, 0][b // 4]), 5.0, rng), tr.at(b), 0.0, 0.5, 0.2, 0.0,
+            tr.add(bass_koto(deg(sc, root - 24, [0, 2, 3, 0][b // 4]), 5.0, rng), tr.at(b), 0.0, 0.66, 0.17, 0.0,
                    "bass")
             tr.add(sho(stack(sc, root, [0, 2, 3, 0][b // 4], (0, 2, 3, 6)), 4 * 4 * tr.spb, rng), tr.at(b), 0.0,
-                   0.22, 0.4, 0.0, "pad")
+                   0.42, 0.36, 0.0, "pad")
     wl, wr = windnoise(tr.n, rng, 300, 2000), windnoise(tr.n, rng, 300, 2000)
-    tr.ambience(wl, wr, 0.04)
-    reverb(tr, rt60=4.0, wet=1.0)
+    tr.ambience(wl, wr, 0.022)
+    reverb(tr, rt60=3.4, wet=0.82, bright=3150)
+    # Leave a breath between lines of flute while the lower strings sustain the room.
+    tone_loop(tr, [(35, -0.8), (180, 0.6), (450, -0.5), (690, -1.8), (1480, -1.7),
+                   (2450, -2.6), (4300, -1.4), (7200, 0.7), (14200, 0.0)])
     return tr
 
 
@@ -3313,8 +3319,8 @@ TRACKS = {
     "cave": ("MU103", "Beneath the Stone", t_cave, "loop", -17.5),
     "battle": ("MU104", "Steel Drawn", t_battle, "loop", -12.0),
     "boss": ("MU105", "The Fortunes Turn Away", t_boss, "loop", -11.5),
-    "court": ("MU106", "Halls of the Gozoku", t_court, "loop", -16.0),
-    "shrine": ("MU107", "Incense and Bells", t_shrine, "loop", -17.0),
+    "court": ("MU106", "Halls of the Gozoku", t_court, "loop", -19.25),
+    "shrine": ("MU107", "Incense and Bells", t_shrine, "loop", -19.8),
     "sea": ("MU108", "Salt Wind", t_sea, "loop", -16.0),
     "night": ("MU109", "Moon Over the Paddies", t_night, "loop", -17.0),
     "past": ("MU110", "Ink Between the Years", t_past, "loop", -17.0),
@@ -3345,7 +3351,8 @@ CUES = {
     "fall": ("MU114", "The Fall", c_fall_intro, c_quiet_body, "MU017", -16.0, -40.0),
 }
 MUSIC = {k: v[0] for k, v in TRACKS.items()}                                   # gen_maps / gen_data: key -> MU id
-MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138", "skiff": "MU139", "snowlight": "MU141"})  # mastered loops supplied in resource/bgm
+MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138", "skiff": "MU139", "snowlight": "MU141",
+              "vermilion": "MU142"})  # mastered loops supplied in resource/bgm
 
 # Battle themes by the group's tag ("Scripted (b_boss_kommei)" -> b_boss_kommei). Anything not listed: groups named
 # boss / duel get the boss theme, everything else the battle theme (battle_music below).

@@ -98,10 +98,18 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(self.music["MU141"]["wav"], "/resource/bgm/rt_snowlight.ogg")
         self.assertEqual(self.maps["M434"]["bgmid"], "MU110")  # castle story music
 
+    def test_shrine_courts(self):
+        courts = {m for m, data in self.maps.items() if data.get("bgmid") == "MU142"}
+        self.assertEqual(courts, {"M542", "M553", "M564", "M575", "M586", "M597", "M608", "M619"})
+        self.assertEqual(self.music["MU142"]["wav"], "/resource/bgm/rt_vermilion.ogg")
+        self.assertEqual(self.sounds["SE320"]["wav"], "/resource/snd/rt_basin.ogg")
+        self.assertEqual(self.maps["M223"]["bgmid"], "MU107")
+
     def test_environment_and_clock(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         effects = set(re.findall(r'"(SE\d+)"', script))
         self.assertTrue({f"SE{i}" for i in range(311, 318)} <= effects)
+        self.assertIn("SE320", effects)
         for key in effects:
             self.assertEqual(self.sounds[key]["src3d"], "3D_OFF", key)
             self.assertEqual(self.sounds[key]["memcache"], 0, key)
@@ -111,6 +119,7 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(dict(pairs)[code], "MU140")
         self.assertEqual(self.music["MU140"]["wav"], "/resource/bgm/rt_moonwake.ogg")
         self.assertEqual(dict(pairs)["MU141"], "MU137")
+        self.assertEqual(dict(pairs)["MU142"], "MU137")
         for day, night in pairs:
             self.assertIn(day, self.music)
             self.assertIn(night, self.music)

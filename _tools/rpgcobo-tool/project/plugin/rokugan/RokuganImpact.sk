@@ -40,6 +40,71 @@ local mark = function( stage, kind, at, inverse, reverse, size, bank=root ){
 	return fx;
 };
 
+// Match the condition as well as its stock cue. Leave custom replacements
+// and unregistered or hidden conditions alone. The HUD owns the later icon.
+local statusRoot = "/resource/efx/rt/status/";
+local status = {
+	K001=["FX010","torso"], K002=["FX005","brow"], K003=["FX012","head"],
+	K004=["FX006","head"], K005=["FX013","head"], K006=["FX009","torso"],
+	K021=["FX011","torso"], K023=["FX008","torso"], K029=["FX008","ground"],
+	K030=["FX005","torso"], K051=["FX011","ground"], K052=["FX013","torso"],
+	K054=["FX006","head"], K055=["FX010","torso"], K061=["FX013","ground"],
+	K162=["FX011","ground"], K163=["FX011","ground"], K165=["FX012","brow"],
+	K166=["FX011","torso"], K167=["FX011","brow"], K168=["FX008","torso"]
+};
+
+// Measure spacing on the subject's camera plane. Fighters can be metres
+// apart in the scene and only a few pixels apart in a staggered formation.
+local statusSpacing = function( stage, target, at, chest, inverse, ground ){
+	local p = Vector3D( chest ).transform( stage.cam.viewmat );
+	local room = 1.65, offset = Vector3D( 0 );
+	foreach( chr in stage.battle.charas ){
+		if( !chr || chr == target.rpgobj || chr.isDead() ) continue;
+		local actor = stage.battle.getChara3D( chr );
+		if( !actor || !actor["nativeBody"] || !actor.visible ) continue;
+		local q = ::Rokugan.bodyPoint( actor ).transform( stage.cam.viewmat );
+		if( q.z >= -.1 ) continue;
+		local dx = p.x-q.x*p.z/q.z, dy = p.y-q.y*p.z/q.z;
+		local dist = Math.sqrt( dx*dx+dy*dy );
+		room = Math.min( room, dist );
+		if( dist > .01 && dist < 1.0 ){
+			local w = (1.0-dist)/dist;
+			offset.add( dx*w, ground ? 0 : dy*w, 0 );
+		}
+	}
+	if( offset.length() > .22 ) offset.normalize().scale( .22 );
+	at.add( offset.transform0( inverse ) );
+	return Math.clamp( .33+.43*room, .56, 1.0 );
+};
+
+::Rokugan.conditionEffect <- function( target, key, id ){
+	local fallback = { id=id };
+	try{
+		local row = status[key], stage = ::rpgstage;
+		if( !row || row[0] != id || !stage || !stage["battle"] || !target ||
+			!target["nativeBody"] || !target["rpgobj"] || target.rpgobj.isDead() ) return fallback;
+		local original = ::conf._resource.efx[id];
+		if( !original || !::getResource( statusRoot .. key .. ".webp" ) ) return fallback;
+		local chest = this.bodyPoint( target ), at = Vector3D( chest ), site = row[1];
+		if( site == "ground" ){
+			at = Vector3D( target.pos ).add( 0, .32, 0 );
+		}else if( site == "head" || site == "brow" ){
+			if( target.nativeBody.findBone( "head" ) ) at = this.bodyPoint( target, "head" );
+			else at.add( 0, .36, 0 );
+			at.add( 0, site == "head" ? .58 : .07, 0 );
+		}
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local scale = statusSpacing( stage, target, at, chest, inverse, site == "ground" );
+		foreground( at, inverse, 1.37 );
+		if( !mark( stage, key, at, inverse, false, scale, statusRoot ) ) return fallback;
+		return { waittime=original["waittime"] };
+	}catch( ex ){
+		printexception( ex );
+		return fallback;
+	}
+};
+
 // Several spells intentionally share one FX id, even across different
 // elements. Match the skill, including shallow Boost / Trickster copies.
 local kami = {

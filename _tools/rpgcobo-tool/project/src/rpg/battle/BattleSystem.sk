@@ -401,7 +401,8 @@ class SkillCommand
 				if( rp3d.manuaction && (cd.showpop | cd.showstat) && e.chr.canPutCondition( condid)){
 					rp3d.manuaction.act( @(){
 						if( cd["efx_start"]){
-							efx( {id=cd.efx_start});
+							efx( ::["Rokugan"] && ::Rokugan["conditionEffect"] ?
+								::Rokugan.conditionEffect( rp3d, condid, cd.efx_start ) : {id=cd.efx_start} );
 							wait( 0x80000002);	//	エフェクト待ち
 						}
 						if( cd.showpop){
