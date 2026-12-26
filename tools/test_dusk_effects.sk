@@ -111,7 +111,17 @@ check( !::rpgstage.scn.findObject( @( obj ) obj instanceof SK3DEffect && obj.efx
 check( length( b.members ) == 4, "four people in the party" );
 // Observe the Silence flags at each notification. Compare the partial
 // state as well as the final targets so out-of-order applications fail.
-local events = { order="", listening=false, marks="" };
+local events = { order="", listening=false, marks="", labels={} };
+::Rokugan._dusk_layout <- ::Rokugan.songLayout;
+::Rokugan.songLayout <- function( actor ){
+	local place = this._dusk_layout( actor );
+	if( !place ) return place;
+	local labels = events.labels, chr = actor.rpgobj;
+	return function( view ){
+		place( view );
+		labels[chr] <- [view.pos.x, view.pos.y];
+	};
+};
 ::Rokugan._dusk_pop <- ::Rokugan.pop;
 ::Rokugan.pop <- function( chr, label, color=0xffd040ff ){
 	if( events.listening && label == "HEARS THE SONG" ){
@@ -142,7 +152,7 @@ local take = function( key, mode ){
 		bits = bits | (1 << i);
 		order = order .. ("%d:" % bits) .. member.dataid .. ";";
 	}
-	events.order = ""; events.marks = "";
+	events.order = ""; events.marks = ""; events.labels = {};
 	local cmd = SkillCommand( foe, sk, actors ), tag = key .. "_" .. mode;
 	cmd.waitFor( foe );
 	local hp = foe.HP, mp = foe.MP, tp = foe.TP;
@@ -160,11 +170,23 @@ local take = function( key, mode ){
 	check( got == mask && order == events.order, tag .. " condition order" );
 	check( events.marks == targets, tag .. " approved visuals" );
 	sleep( 875 );
+	local readable = true, shown = "";
+	foreach( member in actors ){
+		local pos = events.labels[member];
+		if( !pos ) continue;
+		shown = shown .. member.dataid .. ";";
+		if( pos[0] < 110 || pos[0] > 1170 || pos[1] < 144 || pos[1] > 502 ) readable = false;
+		foreach( peer, other in events.labels )
+			if( member != peer && Math.abs( pos[0] - other[0] ) < 216 &&
+				Math.abs( pos[1] - other[1] ) < 44 ) readable = false;
+	}
+	check( shown == targets && readable, tag .. " exactly one clear row per listener" );
 	check( !::rpgstage.scn.findObject( @( obj ) obj instanceof SK3DEffect && obj.efx &&
 		typeof( obj.efx["efx"] ) == SS_STRING && obj.efx.efx.indexOf( "/resource/efx/rt/dusk/" ) == 0 ), tag .. " cleanup" );
 };
 foreach( key in ["S555","S564"] ) foreach( mode in ["all","some","none"] ) take( key, mode );
 ::Rokugan.songMark = ::Rokugan._dusk_song;
+::Rokugan.songLayout = ::Rokugan._dusk_layout;
 ::Rokugan.pop = ::Rokugan._dusk_pop;
 pc.putCondition( "K003" );
 foreach( pair in [["S555", "hum"], ["S564", "chant"]] ){

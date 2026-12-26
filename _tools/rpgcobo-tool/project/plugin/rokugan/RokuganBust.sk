@@ -36,6 +36,10 @@ local BUST_DROP = 12.0;			//	at least this much of the image goes below the bott
 	if( !name || name == "") return null;
 	local t = ::Rokugan.bustnames;
 	if( name in t) return t[name];
+	// The exhibition judge wears the magistrate model (EP583). This is
+	// portrait art only. Keep his own dialogue, voice and future bust.
+	if( name == "Court judge" && ::rpgstage && ::rpgstage["mapid"] == "M499" && "Imperial Magistrate" in t)
+		return t["Imperial Magistrate"];
 	local p = name.indexOf( " (");
 	if( p > 0){
 		local n = name.substring( 0, p);

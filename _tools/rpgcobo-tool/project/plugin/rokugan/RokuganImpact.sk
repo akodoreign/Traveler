@@ -575,6 +575,42 @@ local duskGround = { castle=true, drowned=true, taint=true, winter=true };
 };
 
 
+// A native damage label spans about 210 logical pixels, including its
+// outline. Let the two halves of the formation fan out above their own
+// shoulders. Leave a full letter bounce between neighbors in each column.
+// Slots, not conditions, drive placement. The hearing test alone owns K003.
+::Rokugan.songLayout <- function( actor ){
+	local b = ::rpgstage["battle"];
+	if( !b || !actor || !actor.scn ) return null;
+	local rank = -1, row = [];
+	foreach( member in b.members ){
+		if( !member ) continue;
+		local body = b.getChara3D( member );
+		if( !body ) continue;
+		if( body == actor ) rank = length( row );
+		row.append( body );
+	}
+	local n = length( row );
+	if( rank < 0 || n < 2 ) return null;
+	local split = (n+1) >> 1, right = rank >= split;
+	local first = right ? split : 0, last = right ? n-1 : split-1;
+	local lead = row[0], tail = row[n-1], area = actor.scn.ref.bnd;
+	local dx = (right ? 117 : -117) + (right ? rank-first : rank-last) * 22;
+	local dy = (right ? 23 : 0) - (last-rank) * 50;
+	local pad = 117 + (split-1) * 22 + 120;
+	return function( v ){
+		local r = lead.projectBounds(), top = r.y + r.h * .16 - 23;
+		local left = r.x + (r.w >> 1);
+		r = tail.projectBounds();
+		local center = (left + r.x + (r.w >> 1)) * .5;
+		// Clamp the entire block before placing any row, even when a camera
+		// pans toward the edge. A per-label clamp can stack neighbors again.
+		local x = Math.clamp( center, pad, area.w - pad );
+		local y = Math.clamp( top, 144 + (split-1)*50, area.h - 242 );
+		v.pos( x + dx, y + dy, 0 );
+	};
+};
+
 // Hum and Chant are replaced by Wait in the hearing check. Only its
 // accepted listeners should see the sound close around them. Never start a
 // second condition or schedule a wait for this direct, non-hit callback.

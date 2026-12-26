@@ -149,6 +149,20 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 	//	"skillchange" (cmd) : an open enemy loses an action already queued this turn.
 	function onSkillChange( cmd){
 		local e = cmd.src;
+		// At skillchange the engine has already replaced unaffordable actions with Wait.
+		if( e instanceof ::RPGPlayer && cmd.skill["name"] == "Gaijin Spyglass"){
+			// Retain the telescope animation. The inherited attack would chip katana-weak shields.
+			cmd.skill = clone cmd.skill;
+			cmd.skill["atknum"] <- [0, 0];
+			foreach( foe in ::rpgstage.battle.enemies){
+				if( !foe || foe.isDead()) continue;
+				local st = state( foe);
+				st.known = st.known | weakbits( foe);
+				rememberWeak( foe);
+			}
+			pop( e, "WEAKNESSES REVEALED", 0xffe080ff);
+			return;
+		}
 		if( !(e instanceof ::RPGEnemy)) return;
 		if( state( e).broken && cmd.skill["skilltype"] != "noop"){
 			cmd.skill = ::conf.skill["S000"];
