@@ -3339,7 +3339,7 @@ CUES = {
     "fall": ("MU114", "The Fall", c_fall_intro, c_quiet_body, "MU017", -16.0, -40.0),
 }
 MUSIC = {k: v[0] for k, v in TRACKS.items()}                                   # gen_maps / gen_data: key -> MU id
-MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138", "skiff": "MU139"})  # mastered loops supplied in resource/bgm
+MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138", "skiff": "MU139", "snowlight": "MU141"})  # mastered loops supplied in resource/bgm
 
 # Battle themes by the group's tag ("Scripted (b_boss_kommei)" -> b_boss_kommei). Anything not listed: groups named
 # boss / duel get the boss theme, everything else the battle theme (battle_music below).
