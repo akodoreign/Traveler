@@ -23425,6 +23425,14 @@ FQ_OPEN = "G1040"                                                          # Ron
 FQ_SETTINGS = {}                                                         # castle errands are shared by all roads
 
 
+def _supply_crate_sound(key, commands):
+    settings = FQ_SETTINGS.get(key, {})
+    if settings.get("castle") and settings.get("prop") == "crates":
+        lid = {"cmd": "cmd_snd", "sndid": "SE337", "who": 2, "ch": 0, "vol": 100}
+        if lid not in commands:
+            commands.insert(0, lid)
+
+
 def fetch_events(ev, mid):
     """Givers and the places their things are found (builder coordinates; before pad)."""
     for k, q in enumerate(FETCH_QUESTS):
@@ -23464,6 +23472,7 @@ def fetch_events(ev, mid):
                                       narrate("Picked up %s. Added to Key Items." % itemname), setf(got_),
                                                         narrate("Back to %s." % _the(gname))])],
                              reqs=[flag(taken), flag(got_, False)], trigger=1)
+            _supply_crate_sound(key, ev.ev["#%d#" % pickup]["page"][0]["cmdblock"])
             _dilate_event_trigger(ev, pickup)
 
 
@@ -25055,6 +25064,7 @@ def migrate_fetch_quest_items(mp):
             raise RuntimeError("Persisted pickup event not found for %s" % key)
         page = next(page for page in pickup.get("page", []) if setf(found) in page.get("cmdblock", []))
         commands = page["cmdblock"]
+        _supply_crate_sound(key, commands)
         found_at = commands.index(setf(found))
         give = {"cmd": "cmd_itemop", "itemid": itemid, "op": 0, "num": 1, "LV": 1}
         if give not in commands:
@@ -25377,6 +25387,8 @@ _register_expansion_maps()
 MUSIC_OVERRIDE.update(dict.fromkeys(("M220", "M304", "M630", "M633", "M634", "M750", "M753"), "skiff"))
 MUSIC_OVERRIDE.update(dict.fromkeys(("M254", "M269", "M270", "M283", "M284", "M422", "M431", "M432", "M433", "M473"), "snowlight"))
 MUSIC_OVERRIDE.update(dict.fromkeys(("M542", "M553", "M564", "M575", "M586", "M597", "M608", "M619"), "vermilion"))
+# Third-floor archives and strategy halls only. The sealed stacks keep their own music.
+MUSIC_OVERRIDE.update(dict.fromkeys(("M503", "M508", "M513", "M518", "M523", "M528", "M533", "M626"), "archive"))
 
 
 KUDO_ROOM_LAYOUTS = {

@@ -3429,7 +3429,7 @@ CUES = {
 }
 MUSIC = {k: v[0] for k, v in TRACKS.items()}                                   # gen_maps / gen_data: key -> MU id
 MUSIC.update({"watch": "MU134", "garden": "MU135", "sadane": "MU138", "skiff": "MU139", "snowlight": "MU141",
-              "vermilion": "MU142"})  # mastered loops supplied in resource/bgm
+              "vermilion": "MU142", "archive": "MU143"})  # mastered loops supplied in resource/bgm
 
 # Battle themes by the group's tag ("Scripted (b_boss_kommei)" -> b_boss_kommei). Anything not listed: groups named
 # boss / duel get the boss theme, everything else the battle theme (battle_music below).

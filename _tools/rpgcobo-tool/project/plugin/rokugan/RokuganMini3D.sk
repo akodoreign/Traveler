@@ -384,6 +384,7 @@ local RLEN = 180.0, RLAP = 60.0, HURDLES = [27.0, 51.0, 78.0, 102.0, 129.0, 153.
 class RTRace3D extends ::RTStage3D
 {
 	courseFX = null; msgBack = null;
+	hooves = null; rivalHooves = null;
 	me = 0.0; mv = 0.0; rd = 0.0; rv = 0.0; last = null; stumble = 0.0; taps = 0; stumbles = 0; jumps = 0; perfect = 0;
 	A = null; B = null; course = null; hz = null; count = 0.0; air = 0.0; rair = 0.0; aitap = 0.0; aiside = 0; frames = 0; msgt = 0.0; over = false; tt = 0.0; nextH = 0; nextR = 0; perfectAt = false;
 	llap = null; lmsg = null; keyL = null; keyR = null; keyJ = null; lkeyL = null; lkeyR = null; lkeyJ = null; barme = null; barrv = null; lme = null; lrv = null; tagme = null; tagrv = null; keyon = null; gates = null; cue = false; cleared = 0;
@@ -432,6 +433,7 @@ class RTRace3D extends ::RTStage3D
 		lkeyJ.setText( (haspad ? ctl( "fire") : "Space") .. (cue ? "  NOW!" : "  JUMP"));
 	}
 	function reset(){
+		hooves = ::RTRaceHooves(); rivalHooves = ::RTRaceHooves();
 		courseFX.reset(); msgBack.setVisible( false);
 		me = 0.0; mv = 0.0; rd = 0.0; rv = 0.0; last = null; stumble = 0.0; taps = 0; stumbles = 0; jumps = 0; perfect = 0; air = 0.0; rair = 0.0;
 		aitap = 0.0; aiside = 0; frames = 0; msgt = 0.0; over = false; nextH = 0; nextR = 0; aidown = {};
@@ -548,11 +550,10 @@ class RTRace3D extends ::RTStage3D
 		if( hit.left && hit.right) k = "both"; else if( hit.left) k = "left"; else if( hit.right) k = "right";
 		if( k && stumble <= 0.0 && air <= 0.0){
 			if( k == "both" || k == last){
-				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); sfx( "SE210"); stumbles++; cam.shake = 260.0;
+				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); hooves.stumbleSound(); stumbles++; cam.shake = 260.0;
 				courseFX.mark( "landing", me+0.25, 0.12, 0.8, 1.65, 380);
 			}else{
 				mv = Math.min( 15.0, mv + 2.4); last = k; taps++;
-				if( taps % 2 == 0) sfx( "SE000");
 			}
 		}
 		//	the jump
@@ -582,7 +583,7 @@ class RTRace3D extends ::RTStage3D
 			}else{
 				gates[nextH].setColor( 0xff856aff);
 				mv *= 0.5; stumble = 320.0; last = null;
-				say( air > 0.0 ? (up <= 60.0 ? "Too late!" : "Too early!") : "Through the straw!", 800.0); sfx( "SE210"); cam.shake = 320.0; knock( nextH, 0);
+				say( air > 0.0 ? (up <= 60.0 ? "Too late!" : "Too early!") : "Through the straw!", 800.0); hooves.stumbleSound( true); cam.shake = 320.0; knock( nextH, 0);
 			}
 			nextH++;
 		}
@@ -599,6 +600,8 @@ class RTRace3D extends ::RTStage3D
 		}
 		if( rair > 0.0){ rair -= dt; if( rair <= 0.0) B.gait = ""; }
 		gait( A, mv, air > 0.0); gait( B, rv, rair > 0.0);
+		hooves.step( dt, mv, me, air > 0.0 || stumble > 0.0);
+		rivalHooves.step( dt, rv, rd, rair > 0.0, fabs( rd - me));
 		courseFX.track( 0, dt, me, 0.105, 0.8, mv, air > 0.0);
 		courseFX.track( 1, dt, rd, 0.105, 3.95, rv, rair > 0.0);
 		local lap = int( me / RLAP);

@@ -675,9 +675,44 @@ local HORSE = [		//	[dx, dy, w, h, part] (part: 0 body, 1 rider, 2 rider head, 3
 	[-38, 12, 9, 34, 4], [-24, 12, 9, 34, 5], [24, 12, 9, 34, 6], [36, 12, 9, 34, 7],
 	[-14, -56, 22, 40, 1], [-10, -76, 16, 18, 2], [-13, -82, 22, 8, 3]];
 
+// One short sample per contact group. Keep stride phase through gear changes.
+// The 30 FPS canter and gallop loops span 17 and 13 frame intervals respectively.
+class RTRaceHooves
+{
+	beat = 0; untilBeat = 0.0;
+
+	// A muted one-shot can outlive its whole clip in the effects mixer.
+	function stumbleSound( bale = false){
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) sfx( bale ? "SE343" : "SE342");
+	}
+
+	function step( dt, speed, x, lifted, gap = null){
+		if( lifted || speed < 0.6){ beat = 0; untilBeat = 0.0; return; }
+		if( ::isNoSound() || ::soundmanager.pause || ::RPGMain["pause"]) return;
+		local gallop = speed >= 6.0, rate = speed < 3.0 ? 0.7 : (speed < 9.0 ? 1.0 : 1.25);
+		untilBeat -= dt * 0.03 * rate / (gallop ? 13.0 : 17.0);
+		if( untilBeat > 0.0) return;
+
+		// A three-beat canter opens into two close pairs separated by the flying phase.
+		local first = beat == 0, paired = gallop || beat == 2;
+		local span = gallop ? (first ? 0.33 : 0.67) : (first ? 0.2 : (paired ? 0.39 : 0.41));
+		untilBeat = Math.max( span * 0.75, untilBeat + span);   // never play catch-up after a stall
+		beat = first ? 1 : (paired ? 0 : 2);
+		if( ::soundmanager.sevol <= 0.0 || (gap != null && gap >= 15.0)) return;
+		local stride = Math.sin( x * 0.89), weight = Math.sin( x * 2.41);
+		local id = !paired ? "SE338" : ((first != (stride > 0.68)) ? "SE339" : "SE341");
+		local gain = (0.23 + 0.019 * Math.min( speed, 12.0)) * ((first ? 0.81 : 1.0) + weight * 0.13);
+		if( gap != null) gain *= 0.48 * (1.0 - gap / 15.0);
+		local pitch = 1.15 * stride + 0.41 * weight + (gap != null ? 1.25 : -0.55);
+		try{ ::playSound( id, { gain = gain, pitch = pitch }); }catch( ex){}
+	}
+}
+::RTRaceHooves <- RTRaceHooves;
+
 class RTRace extends RTMini
 {
 	courseFX = null;
+	hooves = null; rivalHooves = null;
 	me = 0.0; mv = 0.0; rv = 0.0; rd = 0.0; last = null; stumble = 0.0; phase = 0.0; rphase = 0.0; taps = 0;
 	hme = null; hrv = null; posts = null; finish = null; finishLbl = null; lapmarks = null;
 	barme = null; barrv = null; llap = null; lmsg = null; keyL = null; keyR = null; lkeyL = null; lkeyR = null; lhint = null;
@@ -748,6 +783,7 @@ class RTRace extends RTMini
 		}
 	}
 	function reset(){
+		hooves = ::RTRaceHooves(); rivalHooves = ::RTRaceHooves();
 		courseFX.reset();
 		me = 0.0; mv = 0.0; rv = 0.0; rd = 0.0; last = null; stumble = 0.0; taps = 0; msgt = 0.0; aitap = 0.0; aiside = 0;
 		stumbles = 0; frames = 0;
@@ -836,11 +872,10 @@ class RTRace extends RTMini
 		else if( hit.right) k = "right";
 		if( k && stumble <= 0.0){
 			if( k == "both" || k == last){
-				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); sfx( "SE210"); stumbles++;
+				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); hooves.stumbleSound(); stumbles++;
 				courseFX.mark( "landing", ME_X, 513, null, 165, 375);
 			}else{
 				mv = Math.min( 15.0, mv + 2.4); last = k; taps++;
-				if( taps % 2 == 0) sfx( "SE000");
 			}
 		}
 		stumble -= dt;
@@ -853,6 +888,8 @@ class RTRace extends RTMini
 		rv += (want - rv) * Math.min( 1.0, 1.1 * s);
 		rd += rv * s;
 		rphase += rv * s * 0.9;
+		hooves.step( dt, mv, me, stumble > 0.0);
+		rivalHooves.step( dt, rv, rd, false, fabs( rd - me));
 		courseFX.step( this, dt, mv*s*PXM);
 		courseFX.track( 0, dt, ME_X, 513, null, mv, false);
 		courseFX.track( 1, dt, sx( rd), 415, null, rv, false);
