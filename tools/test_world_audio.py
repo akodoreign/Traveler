@@ -56,6 +56,53 @@ class WorldAudioTest(unittest.TestCase):
                     self.assertLessEqual(entry["startpoint"], entry["looppoint"])
                     self.assertLess(entry["looppoint"], info["length"])
 
+    def test_race_hoofbeats(self):
+        base = (PLUGIN / "RokuganMini.sk").read_text(encoding="utf-8")
+        footfalls = base.split("class RTRaceHooves", 1)[1].split("::RTRaceHooves <-", 1)[0]
+        for sid, key in (("SE338", "tread"), ("SE339", "stride"), ("SE341", "sprint")):
+            sound = self.sounds[sid]
+            self.assertIn(f'"{sid}"', footfalls)
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_hoof_{key}.wav")
+            self.assertEqual((sound["info"]["ch"], sound["src3d"], sound["muteg"]), (1, "3D_OFF", 0))
+            self.assertLess(sound["info"]["length"], 44100 * .2)
+        self.assertIn("::soundmanager.sevol <= 0.0", footfalls)
+        self.assertIn("::soundmanager.pause", footfalls)
+        self.assertNotIn("::rnd", footfalls)
+        flat = base.split("class RTRace extends RTMini", 1)[1].split("::RTRace <-", 1)[0]
+        self.assertNotIn('"SE000"', flat)
+        self.assertIn("hooves.step( dt, mv, me, stumble > 0.0)", flat)
+        self.assertIn("rivalHooves.step( dt, rv, rd, false, fabs( rd - me))", flat)
+        script = (PLUGIN / "RokuganMini3D.sk").read_text(encoding="utf-8")
+        race = script.split("class RTRace3D", 1)[1].split("::RTRace3D <-", 1)[0]
+        self.assertNotIn('"SE000"', race)
+        self.assertIn("hooves.step( dt, mv, me, air > 0.0 || stumble > 0.0)", race)
+        self.assertIn("rivalHooves.step( dt, rv, rd, rair > 0.0, fabs( rd - me))", race)
+        self.assertLess(race.index('if( state != "run")'), race.index("hooves.step("))
+        self.assertLess(race.index("hooves.step("), race.index("function finish()"))
+        for sid in ("SE001", "SE003", "SE002", "SE332", "SE018", "SE012"):
+            self.assertIn(f'"{sid}"', race)
+
+    def test_muted_race_stumble(self):
+        base = (PLUGIN / "RokuganMini.sk").read_text(encoding="utf-8")
+        stumble = base.split("function stumbleSound( bale = false)", 1)[1].split("}", 1)[0]
+        self.assertIn('if( !::isNoSound() && ::soundmanager.sevol > 0.0) sfx( bale ? "SE343" : "SE342");', stumble)
+        flat = base.split("class RTRace extends RTMini", 1)[1].split("::RTRace <-", 1)[0]
+        script = (PLUGIN / "RokuganMini3D.sk").read_text(encoding="utf-8")
+        race = script.split("class RTRace3D", 1)[1].split("::RTRace3D <-", 1)[0]
+        self.assertEqual(flat.count("hooves.stumbleSound()"), 1)
+        self.assertEqual(race.count("hooves.stumbleSound()"), 1)
+        self.assertEqual(race.count("hooves.stumbleSound( true)"), 1)
+        self.assertIn("hooves.stumbleSound( true); cam.shake = 320.0; knock( nextH, 0)", race)
+        self.assertNotIn('"SE210"', flat + race)
+
+    def test_race_reactions(self):
+        for key, name, penalty in (("SE342", "skid", .35), ("SE343", "straw", .32)):
+            cue = self.sounds[key]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_race_{name}.wav")
+            self.assertEqual((cue["src3d"], cue["info"]["ch"], cue["muteg"]), ("3D_OFF", 1, 0))
+            self.assertLess(cue["info"]["length"] / cue["info"]["freq"], penalty)
+        self.assertEqual(self.sounds["SE210"]["wav"], "/resource/snd/rt_dodge.wav")
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
@@ -462,6 +509,61 @@ class WorldAudioTest(unittest.TestCase):
         for mid in sites:
             self.assertTrue(self.maps[mid]["name"].endswith(" - Watch terrace"))
             self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M600", "M611"} else "MU106")
+
+    def test_archive_halls(self):
+        halls = {m for m, data in self.maps.items() if data.get("bgmid") == "MU143"}
+        self.assertEqual(halls, {"M503", "M508", "M513", "M518", "M523", "M528", "M533", "M626"})
+        song = self.music["MU143"]
+        self.assertEqual(song["wav"], "/resource/bgm/rt_archive.ogg")
+        self.assertEqual((song["startpoint"], song["looppoint"], song["endpoint"]), (0, 0, -1))
+        self.assertEqual(song["info"]["length"], 96 * 44100)
+        for mid in halls:
+            self.assertTrue(self.maps[mid]["name"].endswith("3F - archives and strategy halls"))
+            for stair, back in (("#1#", "#2#"), ("#2#", "#1#")):
+                other = self.maps[self.maps[mid]["event"][stair]["dest"]["mapid"]]
+                self.assertEqual(other["bgmid"], "MU106")
+                self.assertEqual(other["event"][back]["dest"]["mapid"], mid)
+        for mid in ("M231", "M232", "M233", "M263", "M296"):
+            self.assertEqual(self.maps[mid]["bgmid"], "MU107")
+        self.assertEqual(self.maps["M261"]["bgmid"], "MU103")
+
+    def test_stable_yards(self):
+        for sid, key, frames, gain in (("SE335", "hayloft", 2116800, .40),
+                                       ("SE336", "nighthay", 2028600, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local stableYards = {", 1)[1].split("};", 1)[0]
+        yards = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(yards, {"M536", "M547", "M558", "M569", "M580", "M591", "M602", "M613"})
+        self.assertIn('if( mid in stableYards) return night ? "SE336" : "SE335";', env)
+        for mid in yards:
+            self.assertTrue(self.maps[mid]["name"].endswith(" - Stables and stores"))
+            self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M591", "M602"} else "MU106")
+
+    def test_stable_supply_pickup(self):
+        sound = self.sounds["SE337"]
+        self.assertEqual(sound["wav"], "/resource/snd/rt_supply_crate.wav")
+        self.assertEqual((sound["src3d"], sound["gain"], sound["info"]["ch"]), ("NORMAL", .8, 1))
+        cue = {"cmd": "cmd_snd", "sndid": "SE337", "who": 2, "ch": 0, "vol": 100}
+        yards = ("M536", "M547", "M558", "M569", "M580", "M591", "M602", "M613")
+        for mid, site in self.maps.items():
+            events = site.get("event", {})
+            self.assertEqual(json.dumps(events).count('"SE337"'), int(mid in yards), mid)
+            if mid not in yards:
+                continue
+            pickups = [(event, page) for event in events.values() for page in event.get("page", [])
+                       if cue in page["cmdblock"]]
+            self.assertEqual(len(pickups), 1)
+            event, page = pickups[0]
+            block = page["cmdblock"]
+            self.assertEqual((page["trigger"], block[0]), (1, cue))
+            self.assertIn("The marked crate contains", block[1]["text"])
+            self.assertEqual(block[2]["cmd"], "cmd_itemop")
+            found = next(c["lvar"] for c in block if c["cmd"] == "cmd_compute")
+            self.assertIn({"lvar": found, "op": "==", "rvar": False}, event["reqs0"])
 
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):

@@ -54,6 +54,11 @@ local watchTerraces = {
 	M545 = 1, M556 = 1, M567 = 1, M578 = 1,
 	M589 = 1, M600 = 1, M611 = 1, M622 = 1
 };
+// The horses are in the stable yards east of reception.
+local stableYards = {
+	M536 = 1, M547 = 1, M558 = 1, M569 = 1,
+	M580 = 1, M591 = 1, M602 = 1, M613 = 1
+};
 ::Rokugan.ambientCue <- function( st, night){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
@@ -72,6 +77,7 @@ local watchTerraces = {
 	if( mid in this.DN_SNOW) return "SE317";
 	if( mid in gardenPonds) return night ? "SE331" : "SE330";
 	if( mid in watchTerraces) return night ? "SE334" : "SE333";
+	if( mid in stableYards) return night ? "SE336" : "SE335";
 	if( mid in streets || (mid >= "M631" && mid <= "M652"))
 		return night ? "SE315" : "SE316";
 	if( song == "MU102" || song == "MU135" || song == "MU107")
