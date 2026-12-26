@@ -241,8 +241,51 @@ def trace():
     return b.finish()
 
 
+def mounted_trace(i):
+    """The side-view shot rises a bow length from the hand to the board."""
+    im = Image.new("RGBA", (40, 40))
+    d = ImageDraw.Draw(im)
+    t = i / (N-1)
+    tip = 4 + round(17 * (1-min(1, t*1.85))**2)
+    tail = 36 - round(29 * ease(t))
+    opacity = round(255 * (1-ease((t-.28)/.72)))
+    edge, gold, light = (37, 40, 66, opacity), (212, 167, 44, opacity), (255, 245, 212, opacity)
+    for y in range(tip, tail+1):
+        x = 20 + round((20-y)*.14)
+        d.line((x-1, y, x+1, y), edge)
+        d.point((x, y), light if y < tail-4 else gold)
+    x = 20 + round((20-tip)*.14)
+    d.line((x-3, tip+4, x, tip, x+2, tip+4), gold)
+    d.point((x, tip), light)
+    for side in (-1, 1):
+        y = (tip+tail)//2
+        x = 20 + side * (4+int(4*t))
+        d.line((x, y-3, x-1, y+1), gold)
+        d.point((x-2, y+3), light)
+    return im
+
+
+def flat_tiles(motion):
+    """The fallback keeps a small, hard-edged palette like its drawn targets."""
+    im = motion.resize((40*N, 40*N), Image.Resampling.BOX)
+    colours = [0x16161C, 0x252842, 0x3D547F, 0x83A9CF, 0xD8EDFF,
+               0x5A3A22, 0xA47C40, 0xD4A72C, 0xFAE180, 0xFFF5D4,
+               0x721B31, 0xCE342A, 0xF6712E, 0xFEB77C, 0x269991, 0x85ECD6]
+    ink = Image.new("P", (1, 1))
+    ink.putpalette([value >> shift & 255 for value in colours for shift in (16, 8, 0)])
+    pixel = im.convert("RGB").quantize(palette=ink, dither=Image.Dither.NONE).convert("RGB")
+    pixel.putalpha(im.getchannel("A").point(
+        [0 if a < 9 else 56 if a < 35 else 141 if a < 86 else 222 if a < 162 else 255
+         for a in range(256)]))
+    for i in range(N):
+        pixel.paste(mounted_trace(i), (i*40, ROWS.index("release")*40))
+    return pixel
+
+
 if __name__ == "__main__":
-    for name, image in [("course_motion",atlas()), ("course_trace",trace())]:
+    motion = atlas()
+    for name, image in [("course_motion", motion), ("course_trace", trace()),
+                        ("course_tiles", flat_tiles(motion))]:
         path = DEST/(name+".png")
         image.save(path,compress_level=9)
         print(name,image.size,path.stat().st_size)

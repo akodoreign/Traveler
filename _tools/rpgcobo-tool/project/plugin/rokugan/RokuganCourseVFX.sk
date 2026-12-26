@@ -1,6 +1,7 @@
 // Local paint for the Yumi range, Yabusame and the race. Rendered under
 // the sights and controls. No game state changes or random draws.
-// tools/course_effects.py paints twelve rows of twelve 144 px cells.
+// tools/course_effects.py paints twelve rows of twelve 144 px cells
+// and a 40 px version with a small palette for the flat games.
 local limit = @( x, lo, hi) Math.max( lo, Math.min( hi, x));
 local rows = { bull = 0, butt = 1, goblin = 2, lantern = 3, crow = 4, miss = 5,
 	board = 6, hoof = 7, landing = 8, crash = 9, clear = 10, release = 11 };
@@ -8,21 +9,26 @@ local rows = { bull = 0, butt = 1, goblin = 2, lantern = 3, crow = 4, miss = 5,
 class RTCourseVFX
 {
 	cards = null; trails = null; labels = null; stride = null; used = 0;
-	constructor( g){
+	tile = 144; labelMS = 950.0; back = 0xffffff00;
+	constructor( g, flat = false){
 		cards = []; trails = []; labels = []; stride = [0.0, 0.0];
+		local name = flat ? "course_tiles" : "course_motion";
+		if( flat){ tile = 40; labelMS = 900.0; back = 0x19203700; }
 		// miniArt returns a white square for absent art. Require the expected
 		// dimensions before creating views so a partial install stays playable.
-		if( available( "course_motion", 1728)) for( local i = 0; i < 8; i++){
-			local v = g.art( "course_motion", 0, 0, 1, 1);
+		if( available( name, 12*tile)) for( local i = 0; i < 8; i++){
+			local v = g.art( name, 0, 0, 1, 1);
+			if( flat && i == 0) v.sp.tex0.setSamplerState( #SamplerState( SK_CLAMP, SK_CLAMP, SK_POINT, SK_POINT));
 			cards.append( { v = v, age = 0.0, ms = 0.0, row = 0, cell = -1, dir = 1,
 				x = 0.0, y = 0.0, z = null, width = 0.0, alpha = 1.0 });
 		}
-		if( available( "course_trace", 128)) for( local i = 0; i < 2; i++){
+		if( !flat && available( "course_trace", 128)) for( local i = 0; i < 2; i++){
 			local v = g.art( "course_trace", 0, 0, 1, 1);
 			v.sp.setSubBounds( [0, 0, 128, 128]); trails.append( v);
 		}
 		if( g.game != "race") for( local i = 0; i < 4; i++){
-			labels.append( { bg = g.art( "tag", 0, 0, 1, 1), fg = g.label( 0, 0, 1, 1, 28, 0xffffffff, 1),
+			local bg = flat ? g.rect( 0, 0, 1, 1, back) : g.art( "tag", 0, 0, 1, 1);
+			labels.append( { bg = bg, fg = g.label( 0, 0, 1, 1, 28, 0xffffffff, 1),
 				t = 0.0, x = 0.0, y = 0.0, w = 0.0, col = 0xffffffff });
 		}
 		reset();
@@ -80,6 +86,7 @@ class RTCourseVFX
 		local side = p[0] < g.W*.5 ? 1 : -1;
 		m.x = goal ? g.W*.5 : limit( p[0]+side*(m.w*.5+85), m.w*.5+7, g.W-m.w*.5-7);
 		m.y = goal ? 144 : limit( p[1]-18, 175, g.H-171);
+		if( z == null && g.game == "yabusame"){ m.x = x; m.y = y-114; }
 		// Search once on impact. On a miss there may still be a live target
 		// next to the reticle. Keep a margin for the label's upward drift.
 		if( g.game == "yumi"){
@@ -97,21 +104,21 @@ class RTCourseVFX
 				if( clear){ m.y = y; break; }
 			}
 		}
-		m.t = 950.0; m.col = col; m.fg.setText( text); drawLabel( g, m, 0.0);
+		m.t = labelMS; m.col = col; m.fg.setText( text); drawLabel( g, m, 0.0);
 	}
 	function drawLabel( g, m, dt){
 		m.t -= dt;
 		local alpha = int( limit( m.t*1.65, 0.0, 255.0));
-		local x = m.x-m.w*.5, y = m.y-(950.0-m.t)*.027;
+		local x = m.x-m.w*.5, y = m.y-(labelMS-m.t)*.027;
 		if( g.game == "yumi"){
 			local gap = Math.max( Math.abs( m.x-g.cx)-m.w*.5, Math.abs( y-g.cy)-27);
 			alpha = int( alpha*limit( (gap-25.0)/50.0, 0.18, 1.0));
 		}
 		m.bg.setVisible( alpha > 0); m.fg.setVisible( alpha > 0);
-		m.bg.setRect( x, y-27, m.w, 54); m.bg.setColor( 0xffffff00 | alpha);
+		m.bg.setRect( x, y-27, m.w, 54); m.bg.setColor( back | alpha);
 		m.fg.setRect( x, y-21, m.w, 42); m.fg.setColor( (m.col & 0xffffff00) | alpha);
 	}
-	function step( g, dt){
+	function step( g, dt, scroll = 0.0){
 		while( used > 0) trails[--used].setVisible( false);
 		foreach( m in labels) if( m.t > 0.0) drawLabel( g, m, dt);
 		local eye = null;
@@ -119,6 +126,7 @@ class RTCourseVFX
 			if( a.ms <= 0.0) continue;
 			a.age += dt;
 			if( a.age >= a.ms){ a.ms = 0.0; a.v.setVisible( false); continue; }
+			a.x -= scroll;
 			local x = a.x, y = a.y, size = a.width;
 			if( a.z != null){
 				if( !eye) eye = g.basis();
@@ -132,7 +140,7 @@ class RTCourseVFX
 			local cell = int( 12.0*a.age/a.ms);
 			if( cell != a.cell){
 				a.cell = cell;
-				a.v.sp.setSubBounds( [(cell+(a.dir < 0 ? 1 : 0))*144, a.row*144, a.dir*144, 144]);
+				a.v.sp.setSubBounds( [(cell+(a.dir < 0 ? 1 : 0))*tile, a.row*tile, a.dir*tile, tile]);
 			}
 			a.v.setRect( x-size*.5, y-size*.5, size, size);
 			a.v.setColor( 0xffffff00 | int( 255*a.alpha)); a.v.setVisible( true);

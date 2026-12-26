@@ -125,4 +125,57 @@ enter( g);
 g.loose(); g.fly( 50); g.fly( 334); v.step( g, 16);
 check( !length( v.cards) && !length( v.trails) && v.labels[0].fg.visible && g.cross[0].visible, "absent paint retains sight, scoring and native arrow");
 close( g);
+// The flat games have instantaneous hits, a shorter label lifetime and no
+// jump control. Exercise their own input and scoring rules separately.
+local enterFlat = function( ui, paint){
+	ui.aiq = null; ui.showPanel( false); ui.chosen( 0); ui.readInput();
+	check( quiet( paint) && paint.tile == 40 && !length( paint.trails) && length( paint.cards) == 8,
+		ui.game .. " uses the small sheet without a 3D trail");
+};
+g = ::RTYumi( root); v = g.fx; enterFlat( g, v);
+local target = g.pool[0];
+target.on = true; target.kind = "butt"; target.x = 80; target.y = 380;
+g.cx = target.x+9; g.cy = target.y; g.score = 10;
+g.loose();
+check( g.score == 12 && g.arrows == 23 && g.cool == 260 && !target.on, "flat bullseye at nine pixels, instantaneous scoring");
+v.step( g, 75);
+check( v.cards[0].row == 0 && v.cards[0].v.visible && v.labels[0].bg.visible && v.labels[1].bg.visible &&
+	v.labels[0].x-v.labels[0].w*0.5 > g.cx, "flat edge hit and separate goal banner");
+v.step( g, 824);
+check( v.labels[0].t > 0.0, "flat score still active at 899 ms");
+v.step( g, 1); check( quiet( v), "flat score cleared at 900 ms");
+target.on = true; g.cx = target.x+41; g.loose();
+check( target.on && g.score == 12 && v.cards[0].row == 5, "flat miss leaves the live straw target intact");
+g.reset(); check( quiet( v) && g.arrows == 24 && g.score == 0, "flat quiver retry");
+close( g);
+g = ::RTYabusame( root); v = g.courseFX; enterFlat( g, v);
+foreach( i, d in [14,36,37]){
+	g.gHx = g.gTargets[i].x-52.0-d; g.loose(); v.step( g, 55);
+	check( g.gScore == [2,3,3][i] && g.gShots == i+1 && g.gTargets[i].done == (i < 2) &&
+		v.cards[0].row == 11 && v.cards[1].row == [0,6,5][i], "flat board at " .. d .. " pixels");
+	v.step( g, 950);
+}
+g.newRun(); check( quiet( v) && g.gScore == 3, "flat board reset keeps points");
+close( g);
+g = ::RTRace( root); v = g.courseFX; enterFlat( g, v);
+g.state = "run"; g.mv = 11.0; g.rv = 8.0; g.step( 16);
+local oldX = v.cards[0].x;
+g.step( 16);
+check( v.cards[0].v.visible && v.cards[1].v.visible && v.cards[0].x < oldX, "flat spray follows the moving track in both lanes");
+g.hit.right = true; g.last = "right"; g.step( 16);
+check( g.stumbles == 1 && v.cards[2].row == 8, "flat missed stride in its own lane");
+g.reset(); check( quiet( v), "flat race reset");
+close( g);
+try{
+	::Rokugan.miniArt = function( name){
+		if( name == "course_tiles") return ::Rokugan.miniSpriteWhite();
+		return lookup( name);
+	};
+	g = ::RTYabusame( root);
+}catch( ex){ ::Rokugan.miniArt = lookup; throw ex; }
+::Rokugan.miniArt = lookup;
+g.showPanel( false); g.chosen( 0); g.gHx = g.gTargets[0].x-52.0; g.loose(); g.draw();
+check( !length( g.courseFX.cards) && g.gFlash > 0.0 && g.gScore == 2 && g.courseFX.labels[0].fg.visible,
+	"flat missing art retains rider cue, score and labels");
+close( g);
 printf( "[COURSEVFX] PASS %d checks\n[VFX] DONE\n", checks.n);
