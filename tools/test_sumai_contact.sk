@@ -61,6 +61,33 @@ local samplePose=function(actor){
     actor.updateTravelerWidth();
     actor.ringContact.solve(actor);
 };
+// Gonta's high fingers should curl over the rolling shoulder as the
+// outside arm drops. Compare two exact points in the same drive.
+{
+    local field=::RTFieldSumai(root,{name="Gonta",mdl="EP342",chance=35});
+    field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
+    local a=field.leftHand,b=field.rival;
+    ::Rokugan.sumaiAct(a,"sumai_drive",1.,.04);
+    ::Rokugan.sumaiAct(b,"sumai_give",1.,.04);
+    field.pair.lock(field,0.); sleep(180);
+    local finger=function(key){
+        local hand=b.widthRigid;
+        return hand[key.."F3"].mat.getTranslation(Vector3D()).sub(hand[key.."F1"].mat.getTranslation(Vector3D())).normalize();
+    };
+    local raised=0.,turned=0.,parallel=0.;
+    foreach(t in [.4,24./35.]){
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.lock(field,.4*t,1.,16.);
+        field.pair.clockClip(a,"sumai_drive",t);
+        field.pair.clockClip(b,"sumai_give",t);
+        samplePose(a); samplePose(b);
+        if(t<.5)raised=finger("middle").y; else turned=finger("middle").y;
+        parallel=Math.max(parallel,finger("index").dot(finger("little")));
+    }
+    printf("[CONTACT] Gonta finger arc %f %f %f\n",raised,turned,parallel);
+    check(raised-turned>.10 && turned<.07 && parallel<.95 && b.ringContact.grip==1.,"outside fingers follow the shoulder through a drive");
+    field.close();
+}
 foreach(id in ["EP334","EP389"]){
     local field=::RTFieldSumai(root,{name="Probe",mdl=id,chance=35});
     field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
