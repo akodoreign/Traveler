@@ -586,6 +586,13 @@ class DamageFormula
 	}
 	
 	static function _calcedr(){
+		// Awakened jade ignores positive element resistance on Tainted foes.
+		// Resolve here so later battle gates can still nullify the hit.
+		if(skill["rt_kisada"] && dst.data["rt_tainted_foe"]){
+			local weakness = 0;
+			foreach(i,v in dst.EDR) if((skill.elembits & (1<<i)) && v<0) weakness -= v;
+			return Math.min(400,100+weakness) * 0.01 * (4.0/3.0);
+		}
 		return ::defenseRate( dst.EDR, skill["elembits"]|0);
 	}
 

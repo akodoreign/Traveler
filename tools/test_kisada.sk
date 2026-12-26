@@ -1,0 +1,22 @@
+local b=::rpgstage.battle, pc=b.members[0], foe=b.enemies[0];
+foreach(id in ["W117","W164"]){
+    if(pc.getEquipableSlot(id)!=0) throw Exception("Ineligible weapon " .. id);
+    pc.setEquip(0,RPGObject.create(id));
+    if(pc.getAttackSkill().elembits!=2056) throw Exception("Missing jade " .. id);
+}
+local sk=pc.getAttackSkill();
+if(!sk["rt_kisada"] || sk.elembits!=2056) throw Exception("Missing awakened strike");
+local model=RPG3DObject.create3DObject({mdlid=pc.data.mdlid,rt_wearer=pc});
+if(!model.nativeWeapon || model.nativeWeaponKind!="tetsubo" || model.nativeWeaponPath!="W164")
+    throw Exception("Missing tetsubo");
+if(!model.anime2(#{id="atk_slash"})) throw Exception("Missing attack");
+foreach(e in [foe,b.enemies[1],pc]){
+    local d=Damage(SkillCommand(pc,sk,[e]),e);
+    local normal=::defenseRate(e.EDR,2056);
+    local expect = e==pc ? normal : (1.-0.01*(Math.min(0,e.EDR[3])+Math.min(0,e.EDR[11])))*(4.0/3.0);
+    d.calcDamage();
+    d.finishDamage();
+    printf("[WATCH] %S normal %.3f expected %.3f got %.3f damage %d\n",e.dataid,normal,expect,d.edr,d.val);
+    if(d.edr<expect-0.001 || d.edr>expect+0.001) throw Exception("Element modifier");
+}
+printf("[WATCH] complete\n");

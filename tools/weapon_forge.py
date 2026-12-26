@@ -81,6 +81,8 @@ ITEMS = {
     "W120": (C, dict(body="iron", accent="3a4a6c", fit="blacksteel", rows=10, spikes=1, studsize=.75, carved=1, r1=3.8)),
     "W125": (C, dict(body="iron", accent="27406f", fit="iron", rows=9, straps=1, studsize=.95, r1=4.1)),
     "W126": (C, dict(body="iron", accent="8a6a2a", fit="brass", rows=7, spikes=1, studsize=1.15, r0=2.9, r1=4.6, sides=6, carved=1)),
+    "W164": (C, dict(body="iron", accent="244370", fit="brass", rows=10, straps=1,
+                     stud="jade", studsize=1.03, r0=2.85, r1=4.55, sides=8, carved=1)),
     "W129": (C, dict(body="iron", accent="6a1a1a", fit="iron", rows=6, studsize=.7, r1=3.5, ribs=1)),
     # bows
     "W104": (B, dict(wood="d9b070", accent="7a5a34", fit="copper", bands=7, wrap="4a3424")),

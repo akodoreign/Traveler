@@ -23197,6 +23197,8 @@ def register(specs, events):
     resume_pass(mp)
     import checkpoint_objectives
     checkpoint_objectives.apply(mp)
+    import kisada
+    kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five
@@ -24852,6 +24854,7 @@ JOURNAL_SIDE_MARKERS = {
     8: {"map": "M101", "model": "EP1170", "taken": "G1617", "choice": "Go down with Michio and Goro."},
     9: {"map": "M444", "model": "EP1171", "taken": "G1618", "choice": "Ride out with him."},
     10: {"map": "M463", "model": "EP196", "taken": "G1217", "choice": None},
+    16: {"map": "M504", "model": "EP300", "taken": "G1870", "choice": "Take the watch."},
 }
 
 
