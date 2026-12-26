@@ -604,7 +604,7 @@ class RTSumai extends ::RTStage3D
 	function dressed( mdl, wear){
 		local o = null;
 		::Rokugan.ringWear = ::Rokugan.mawashiCut( wear);
-		try{ o = mdl ? person( mdl) : hero(); }catch( ex){ ::Rokugan.ringWear = null; throw ex; }
+		try{ o = mdl ? person( mdl) : hero( "P103"); }catch( ex){ ::Rokugan.ringWear = null; throw ex; }
 		::Rokugan.ringWear = null;
 		return o;
 	}

@@ -1,4 +1,4 @@
-// Run in a disposable M511 field testplay, lead P103.
+// Run in a disposable M511 field testplay, lead P103 or P101 to check the ring actor with a different party leader.
 // Bot command wait,2100|evalf,../../tools/test_sumai_effects.sk
 local root = ::rootview.findChild( "stageui"), checks = { n = 0 };
 local check = function( ok, what){
@@ -24,6 +24,7 @@ local close = function( g){
 	check( !g.err && !::Rokugan.miniNow && !length( g.views), "arena closes cleanly");
 };
 local g = ::RTSumai( root, "sumai_bard"), v = setup( g);
+check( g.me.rpgobj == ::rpgstat.playermap["P103"], "Shizue wrestles regardless of the field leader");
 check( v.ready && length( v.pool) == 10, "bounded arena pool");
 check( g.views.findi( @( obj) obj == v.pool[9].v) < g.views.findi( @( obj) obj == g.gHpM),
 	"health and input plates above burst layer");
