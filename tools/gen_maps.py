@@ -12085,13 +12085,13 @@ MITSUE_MSG = "Mitsue"
 
 
 def eavesdrop(name, chance, info, tried, after=(), fail="...Do you mind? Go and pour tea somewhere else.",
-              lose_honor=True):
+              lose_honor=True, fail_emo=None):
     """Mitsue's path action (rules/skills.md: chance, her Stealth; production S01 tutorial): listen in. One try per
     target (`tried`); a failure is seen, and in town costs Honor. Guaranteed listens do not roll."""
     return ("Eavesdrop (%d%%)" % chance, [
         setf(tried), setf("W") if chance == 100 else script("W = ::Rokugan.roll( %d);" % chance),
         if_([flag("W")], [narrate("Eavesdrop: " + info)] + list(after),
-            [narrate("The talk stops. Eyes turn to the servant who is standing much too close."), say(name, fail)] +
+            [narrate("The talk stops. Eyes turn to the servant who is standing much too close."), sayd(name, fail, fail_emo)] +
             (honor(-1) if lose_honor else []))])
 
 
@@ -12198,8 +12198,8 @@ MEMORIAL_MANTIS = [
     (None, [narrate("A Mantis envoy at the dinner pavilion, explaining to a Yogo why he missed the caravan."),
             choices(eavesdrop("Mantis envoy", 80, "\"Bandits on the River of Gold, worse every month. And "
                               "another band, fighting them. Nobody knows whose.\" (Rumour 2)", "G835",
-                              [setf("G833", 1, "+=")]), ("Leave him.", []))]),
-    ([flag("G835")], [say("Mantis envoy", "More tea. And less of the girl who brings it.")])]
+                              [setf("G833", 1, "+=")], fail_emo="angry"), ("Leave him.", []))]),
+    ([flag("G835")], [sayd("Mantis envoy", "More tea. And less of the girl who brings it.", "determined")])]
 MEMORIAL_PALE = [
     (None, [narrate("A pale Bayushi courtier who hasn't touched her food, talking low to her cousin."),
             choices(eavesdrop("Bayushi courtier", 65, "\"Two nights I dreamed of blood. A heart beating. Both "

@@ -97,7 +97,8 @@ def make_room(base, painting):
         "All I saw were two fallen petals.","I nearly brushed them off. They fell on the silk while I was working."))
     ferry=artist(2,exchange("Mantis envoy","If you wanted to board my ferry, which light would you follow?",
         "The lantern in the prow.","Then mind your step. I tied her up with a very long rope.",
-        "The moon. The lantern on shore is out.","I ran out of oil. I kept enough to light the boat."))
+        "The moon. The lantern on shore is out.","I ran out of oil. I kept enough to light the boat.",
+        emotions=("neutral", "happy", "neutral")))
     for i,(model,body) in enumerate((("EP570",wall),("EP549",plum),("EP622",ferry))):
         point(20+i,16+i*14,26,[page(body)],model)
     nishi=[page([msg("You have a whole length of silk to yourself. What will you do with it?","Akodo Nishi")])]
