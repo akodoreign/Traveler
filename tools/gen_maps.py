@@ -3955,8 +3955,8 @@ S01_CH3 = [
     say("Sachiko", "The sentries let him. He's their daimyo. What could they do?")] + \
     ch3("S01", start_at="(KAIU TAKAKANA arrives") + \
     got("I130", "Jade Pouch", 5) + [
-    say("Kaiu Takakana", "And buy a jade finger from the quartermaster if you have the zeni. Wear it out there. The "
-                         "Taint can't take hold of anyone who wears jade."),
+    say("Kaiu Takakana", "One more thing. If you've got the zeni, buy a Jade Finger from the quartermaster. "
+                         "Wear it, and the Taint can't touch you."),
     narrate("(Taint: Shadowlands ground can Taint you, lowering max HP. A Jade Pouch or a Hiruma waystone cleanses "
             "it. A Jade Finger accessory stops it entirely. The quartermaster by the gate sells both.)"),
                                     {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]
