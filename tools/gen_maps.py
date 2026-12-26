@@ -1835,7 +1835,8 @@ def ferry_out():
     """(the sea maps, near the end) The Tortoise Island ferry: out onto the Mantis isles at the Isle of Silk's pier."""
     if "M492" not in SEA_MAPS:
         mantis_sea()
-    return [narrate("The ferryman pushes off. \"You steer, magistrate-sama. I'll complain.\""),
+    return [{"cmd": "cmd_snd", "sndid": "SE310", "who": 0, "ch": 0, "vol": 100},
+            narrate("The ferryman pushes off. \"You steer, magistrate-sama. I'll complain.\""),
             go("M492", *SEA_MAPS["M492"]["M304"])]
 
 
@@ -25307,6 +25308,8 @@ def _register_expansion_maps():
 
 
 _register_expansion_maps()
+# Keep the fishing ports together after the new wards have their default music.
+MUSIC_OVERRIDE.update(dict.fromkeys(("M220", "M304", "M630", "M633", "M634", "M750", "M753"), "skiff"))
 
 
 KUDO_ROOM_LAYOUTS = {

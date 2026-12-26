@@ -1,0 +1,80 @@
+"""Checks for Traveler music and ambience. Run python tools/test_world_audio.py."""
+import json
+from pathlib import Path
+import re
+import struct
+import unittest
+
+PROJECT = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project"
+PLUGIN = PROJECT / "plugin/rokugan"
+
+
+def vorbis_info(path):
+    """Read actual Vorbis header and final PCM position, without external tools."""
+    data = path.read_bytes()
+    at = 0
+    while at < len(data):
+        assert data[at:at + 4] == b"OggS", path
+        segments = data[at + 26]
+        body = at + 27 + segments
+        if not at:
+            assert data[body:body + 7] == b"\x01vorbis", path
+            channels, rate = struct.unpack_from("<BI", data, body + 11)
+        end = bool(data[at + 5] & 4)
+        frames = struct.unpack_from("<Q", data, at + 6)[0]
+        at = body + sum(data[at + 27:body])
+    assert end and at == len(data), path
+    return channels, rate, frames
+
+
+class WorldAudioTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.music = json.loads((PROJECT / "resource/bgm.json").read_bytes())
+        cls.sounds = json.loads((PROJECT / "resource/snd.json").read_bytes())
+        cls.maps = json.loads((PROJECT / "data/map.json").read_bytes())
+
+    def test_runtime_files(self):
+        # Only check the Traveler cues. Template resource packs can be absent in a source checkout.
+        for code, entry in {**self.music, **self.sounds}.items():
+            if not entry.get("wav", "").startswith(("/resource/bgm/rt_", "/resource/snd/rt_")):
+                continue
+            if not entry["wav"].endswith(".ogg"):
+                continue
+            with self.subTest(code=code):
+                info = entry["info"]
+                self.assertEqual(vorbis_info(PROJECT / entry["wav"].lstrip("/")),
+                                 (info["ch"], info["freq"], info["length"]))
+                if code.startswith("MU"):
+                    self.assertLessEqual(entry["startpoint"], entry["looppoint"])
+                    self.assertLess(entry["looppoint"], info["length"])
+
+    def test_coastal_placements(self):
+        for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
+            self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
+        self.assertEqual(self.maps["M101"]["bgmid"], "MU134")
+        self.assertEqual(self.music["MU134"]["wav"], "/resource/bgm/rt_watch.ogg")
+        self.assertEqual(self.maps["M102"]["bgmid"], "MU108")
+        self.assertEqual(self.music["MU108"]["info"]["length"], 3681391)
+        for m in ("M304", "M343"):
+            events = json.dumps(self.maps[m]["event"])
+            self.assertEqual(events.count('"SE310"'), 1, m)
+            self.assertLess(events.index('"SE310"'), events.index("The ferryman pushes off."))
+
+    def test_environment_and_clock(self):
+        script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        effects = set(re.findall(r'"(SE\d+)"', script))
+        self.assertTrue({"SE311", "SE312", "SE313"} <= effects)
+        for key in effects:
+            self.assertEqual(self.sounds[key]["src3d"], "3D_OFF", key)
+            self.assertEqual(self.sounds[key]["memcache"], 0, key)
+        clock = (PLUGIN / "RokuganDayNight.sk").read_text(encoding="utf-8")
+        pairs = re.findall(r'(MU\d+) = "(MU\d+)"', clock)
+        self.assertIn("MU139", dict(pairs))
+        for day, night in pairs:
+            self.assertIn(day, self.music)
+            self.assertIn(night, self.music)
+
+
+if __name__ == "__main__":
+    unittest.main()
