@@ -70,7 +70,9 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(self.sounds[key]["memcache"], 0, key)
         clock = (PLUGIN / "RokuganDayNight.sk").read_text(encoding="utf-8")
         pairs = re.findall(r'(MU\d+) = "(MU\d+)"', clock)
-        self.assertIn("MU139", dict(pairs))
+        for code in ("MU108", "MU139"):
+            self.assertEqual(dict(pairs)[code], "MU140")
+        self.assertEqual(self.music["MU140"]["wav"], "/resource/bgm/rt_moonwake.ogg")
         for day, night in pairs:
             self.assertIn(day, self.music)
             self.assertIn(night, self.music)
