@@ -128,19 +128,33 @@ local curvePoint = function( origin, target, side, shape, t ){
 	return p.add( Vector3D( side ).scale( sway ) ).add( 0, lift, 0 );
 };
 
-local launch = function( stage, battle, caster, target, dmg, id, row, boost ){
+local launch = function( stage, battle, caster, target, dmg, id, row, boost, spell ){
 	local source = gesturePoint( caster );
 	local dest = pointOn( target );
 	local inverse = Matrix();
 	stage.cam.viewmat.invert34u( inverse );
 	local side = Vector3D( 1, 0, 0 ).transform0( inverse ).scale( 1, 0, 1 ).normalize();
 	if( dmg.miss ) dest.add( Vector3D( side ).scale( .46 ) ).add( 0, .46, 0 );
-	local path = markRoot .. id .. ".ptd";
-	local radius = row.mark * boost;
+	local path = spell ? spell.bolt : markRoot .. id .. ".ptd";
+	local radius = spell ? Math.min( boost, 1.19 ) : row.mark * boost;
 	local moving = makeMark( stage, path, source, radius );
-	local start = skGetTime(), next = 0.0;
-	local duration = row.travel;
+	local start = skGetTime();
+	// JSON travel times are integers. Integer division would hold the mark
+	// at the hand until the last tick and skip the entire flight.
+	local duration = float( row.travel );
 	try{
+		if( spell ){
+			// A single directional bolt with its own wake. Leave no copies
+			// behind and reserve the large burst for the resolved hit.
+			local aim = Vector3D( dest ).sub( source ).transform0( stage.cam.viewmat );
+			moving.rot << inverse.getRotation( Quaternion() );
+			moving.rot.synthesize( Quaternion().setHPB( 0, 0, Math.atan2( -aim.y, -aim.x ) ) );
+			moving.timescale = 495.0 / duration;
+		}else{
+			// The other ability marks all have 1100 ms lifetimes. Bring
+			// their opening motion into view even on a 200 ms throw.
+			moving.timescale = 480.0 / duration;
+		}
 		while( onStage( stage, battle ) ){
 			local elapsed = skGetTime()-start;
 			local t = Math.clamp( elapsed/duration, 0.0, 1.0 );
@@ -148,10 +162,6 @@ local launch = function( stage, battle, caster, target, dmg, id, row, boost ){
 			moving.pos( point );
 			moving.matdirty = true;
 			if( t >= 1.0 ) break;
-			if( elapsed >= next ){
-				makeMark( stage, path, point, radius*(.59-.25*t) );
-				next = elapsed + 64.0;
-			}
 			sleep( 16 );
 		}
 	}catch( ex ){
@@ -159,7 +169,7 @@ local launch = function( stage, battle, caster, target, dmg, id, row, boost ){
 		throw ex;
 	}
 	if( moving.alive ) moving.kill();
-	if( onStage( stage, battle ) && !dmg.miss ){
+	if( !spell && onStage( stage, battle ) && !dmg.miss ){
 		makeMark( stage, path, dest, radius*1.22 );
 		if( boost > 1.0 && ::getResource( markRoot .. "void_echo.ptd" ) )
 			makeMark( stage, markRoot .. "void_echo.ptd", dest, radius*1.65 );
@@ -271,6 +281,8 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local path = markRoot .. asset .. ".ptd";
 	if( !caster || !caster["nativeBody"] || !caster["manuaction"] || !::getResource( path ) )
 		return this._rt_activeAbilityAct( func, ctx );
+	local spell = ::Rokugan.kamiRoute( id );
+	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
 	local boostRank = skill["rt_vcrit"];
 	local isVoid = (isAttack ? (!dmg.miss && dmg.critical) : true) &&
@@ -287,7 +299,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	if( isVoid ) rtAbilityVoid = id;
 	else rtAbilityOrdinary = id;
 	return this._rt_activeAbilityAct( function(){
-		local layer = null;
+		local layer = null, charge = null;
 		try{
 			layer = once ? playMotion( rp3d, id, row, isVoid ) : null;
 			if( layer ){
@@ -297,18 +309,41 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			local beat = layer ? (row.beats[2]+(isVoid && row["void"] ? .07 : .0))*1000 : 0;
 			if( layer && isAttack && !row["travel"] ) beat = ::Rokugan.contactIn( rp3d, beat );
 			local release = skGetTime() + beat;
-			if( layer && onStage( stage, battle ) ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
-			while( skGetTime() < release && onStage( stage, battle ) ) sleep( 16 );
+			if( layer && onStage( stage, battle ) ){
+				if( spell ) charge = makeMark( stage, spell.charge, gesturePoint( rp3d ), strength );
+				else makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
+			}
+			while( skGetTime() < release && onStage( stage, battle ) ){
+				if( charge && charge.alive ){
+					charge.pos( gesturePoint( rp3d ) );
+					charge.matdirty = true;
+				}
+				sleep( 16 );
+			}
+			if( charge && charge.alive ) charge.kill();
 			if( onStage( stage, battle ) ){
 				if( isAttack && target ){
-					if( row["travel"] ) launch( stage, battle, rp3d, target, dmg, asset, row, strength );
-					else strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+					if( row["travel"] ){
+						launch( stage, battle, rp3d, target, dmg, asset, row, strength, spell );
+						if( spell && layer && !dmg.miss && onStage( stage, battle ) ){
+							// Fast lightning arrives before the gesture finishes.
+							// A small charge bridges just that gap, without a second burst.
+							local hold = (row.finish-row.start)*1000.0/30.0 - beat - row.travel;
+							if( hold > 120 ){
+								local spark = makeMark( stage, spell.charge, pointOn( target ).add( 0,.46,0 ), .67 );
+								spark.timescale = 763.0/(hold+40);
+							}
+						}
+					}else strikeMark( stage, asset, row, rp3d, target, dmg, strength );
 				}else if( !isAttack ){
 					local placed = false;
 					foreach( member in (selected || []) ){
 						local recipient = battle.getChara3D( member );
 						if( !recipient ) continue;
-						placeOnTarget( stage, asset, row, recipient, strength );
+						if( spell ){
+							local seed = makeMark( stage, spell.charge, pointOn( recipient ), strength*.78 );
+							seed.timescale = 1.85;
+						}else placeOnTarget( stage, asset, row, recipient, strength );
 						placed = true;
 					}
 					if( !placed ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*strength );
@@ -316,6 +351,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			}
 			printf( "ABILITY PRESENT %S %S %S\n" % (id, row.phase, isVoid ? "void" : "ordinary") );
 		}catch( ex ){
+			if( charge && charge.alive ) charge.kill();
 			printf( "ABILITY PRESENT fallback %S %S\n" % (id, ex) );
 			if( layer ) layer.locked = 0;
 		}

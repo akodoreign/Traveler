@@ -1,0 +1,87 @@
+// -testplay -battle M001 3 -debuglv 20 -rtfast -rtbot evalf,../../tools/test_kami_effects.sk
+// Fresh, temporary test battle. A four-member party led by P104 exercises
+// Haruki's native casting clips. This also works with the default party.
+import DamageResultType;
+
+local check = function( condition, label ){
+	if( !condition ) throw Exception( "VFX TEST FAIL: " .. label );
+	printf( "[VFX] PASS %S\n", label );
+};
+local battle = ::rpgstage["battle"], pc = battle.members[0], foe = battle.enemies[0];
+local ally = battle.members[1] || pc;
+local spells = ["S300","S301","S302","S303","S304","S305","S306",
+	"S319","S322","S335","S363","S379","S389","S391"];
+local actor = battle.getChara3D( pc ), recipient = battle.getChara3D( foe );
+check( actor["nativeBody"] && recipient["nativeBody"], "native models" );
+foreach( key in spells ){
+	local route = ::Rokugan.kamiRoute( key );
+	local profile = ::Rokugan.activeAbilityProfile( ::conf.skill[key] );
+	check( route && (!profile || !profile[1]["travel"] || ::getResource( route.bolt )), key .. " assets" );
+}
+check( !::Rokugan.kamiRoute( "S106" ) && !::Rokugan.kamiRoute( "S173" ), "other ability banks" );
+
+local sample = ::conf.skill.S303, test = Damage( SkillCommand( pc, sample, [foe] ), foe );
+local custom = { waittime=720 }, old = sample.hitact.hitefx;
+test.result = DMG_HIT;
+test.ovctx.hitefx <- custom;
+check( ::Rokugan.impactEffect( recipient, test, custom ) == custom &&
+	::Rokugan.impactEffect( recipient, test, old ) == old, "override wins" );
+test.ovctx = {};
+test.skip = true;
+check( ::Rokugan.impactEffect( recipient, test, old ) == old, "skip" );
+test.skip = false;
+test.skill = clone sample;
+test.skill.atkact = clone sample.atkact;
+check( ::Rokugan.impactEffect( recipient, test, old ) == old, "unrelated callback with same name" );
+
+local observed = { count=0, key="" };
+::Rokugan._test_kami <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( target, dmg, id ){
+	local answer = this._test_kami( target, dmg, id );
+	observed.count++;
+	if( this.kamiRoute( observed.key ) ){
+		check( typeof( answer ) == SS_TABLE && !answer["efx"] &&
+			answer.waittime == ::conf._resource.efx[id].waittime, observed.key .. " original wait" );
+	}
+	return answer;
+};
+
+local cast = function( key, outcome=DMG_HIT ){
+	local sk = clone ::conf.skill[key], healing = sk.skilltype == "heal";
+	local victim = healing ? ally : (sk.skilltype == "buff" ? pc : foe);
+	local cmd = SkillCommand( pc, sk, [victim] ), hit = Damage( cmd, victim );
+	if( healing ) victim.addPoint( "HP", -5 );
+	hit.result = healing ? DMG_HEAL : outcome;
+	hit.miss = outcome == DMG_MISS;
+	hit.shield = outcome == DMG_SHIELD;
+	hit.critical = outcome == DMG_CRITICAL;
+	hit.val = healing ? -5 : (sk.skilltype != "attack" || hit.miss || hit.shield ? 0 : 4);
+	if( hit.critical ) sk.rt_vcrit <- 15;
+	local hp = victim.HP, mp = pc.MP, vp = ::Rokugan.state( pc ).bp;
+	local count = observed.count, id = sk.hitact.hitefx, result = hit.result, value = hit.val;
+	observed.key = key;
+	cmd.waitFor( pc );
+	cmd.act( sk["useact"] )?.wait();
+	cmd.attackAction( hit );
+	cmd.waitFor( pc, victim );
+	cmd.act( sk["endact"] );
+	check( observed.count == count+1 && hp-victim.HP == value && hit.result == result &&
+		pc.MP == mp && ::Rokugan.state( pc ).bp == vp && cmd.skill == sk && hit.skill == sk &&
+		sk.hitact.hitefx == id && !("hitefx" in hit.ovctx), key .. " one hit, HP, MP, VP, skill and outcome" );
+};
+foreach( key in spells ) cast( key );
+foreach( outcome in [DMG_MISS,DMG_SHIELD,DMG_CRITICAL] ) cast( "S303", outcome );
+foreach( key in ["S106","S173","S073"] ) cast( key );
+
+// Let the real skill pipeline calculate and resolve a heal, including events.
+observed.key = "S300";
+local oldCount = observed.count;
+ally.addPoint( "HP", -8 );
+local hp = ally.HP;
+local real = SkillCommand( pc, ::conf.skill.S300, [ally] );
+real.execBody();
+real.waitFor( pc, ally );
+check( observed.count == oldCount+1 && ally.HP > hp, "real heal calculation" );
+::Rokugan.impactEffect = ::Rokugan._test_kami;
+sleep( 775 );
+printf( "[VFX] DONE\n" );
