@@ -8,7 +8,7 @@ FAMILIES = {
 }
 EQTYPES = {0: "none", 1: "tanto", 2: "katana", 3: "yari", 5: "bo", 6: "yumi", 7: "tetsubo"}
 SHAPES = {
-    "W136": "bokken", "W141": "kakita", "W146": "kama", "W159": "claws", "W160": "claws",
+    "W136": "bokken", "W141": "kakita", "W146": "kama", "W159": "claws", "W160": "claws", "W163": "kama",
 }
 COMBAT_BANKS = ("bokken", "fan", "kama", "musket", "nunchaku")
 

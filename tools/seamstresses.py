@@ -362,7 +362,14 @@ def apply(mp, g=None):
         ev = mp[who["map"]]["event"]
         key = next((k for k, e in ev.items() if any(p.get("memo") == memo for p in e.get("page") or [])), None)
         if not key:
-            key = "#%d#" % (max(int(k.strip("#")) for k in ev if k.strip("#").isdigit()) + 1)
+            # Keep the marsh stop on its original save key when the crystal
+            # chest (#117) is already in the generated event list.
+            if who["map"] == "M357" and ev.get("#117#", {}).get("itemid") == "W162":
+                key = "#115#"
+                if key in ev:
+                    raise ValueError("M357 seamstress stop already occupied")
+            else:
+                key = "#%d#" % (max(int(k.strip("#")) for k in ev if k.strip("#").isdigit()) + 1)
         ev[key] = bare(event(g, key, who["mdl"], who["pos"], memo, block, shown))
         if shown:
             ev[key]["rt_glint"] = True                                  # (RokuganSeamstress.sk: it sparkles)

@@ -1306,6 +1306,40 @@ def crab_armor(ar):
         ar[aid]["rt_look"] = look
 
 
+# In Kudo a traveler can afford a ritual edge even on a 60-zeni budget.
+# Keep the physical motion of Mitsue's knife and Rui's sickle, but give
+# regular attacks *only* Crystal. The engine adds all selected EDRs.
+KUDO_ARMS = (
+    ("W162", "S112", "W102", "Crystal Tanto", 14, 30,
+     "A shrine knife with a pale crystal edge. Its normal strike cuts through a Kansen's defenses. (Crystal)"),
+    ("W163", "S113", "W146", "Crystal Kama", 17, 45,
+     "A hook of river crystal set in a plumwood handle. Its normal strike harms spirits. (Crystal)"),
+)
+
+
+def kudo_equipment(records, kind):
+    for wid, sid, original, name, power, price, desc in KUDO_ARMS:
+        if kind == "weapon":
+            weapon = copy.deepcopy(records[original])
+            weapon.update(name=name, skillid=sid, PATK=power, price=price, desc=desc)
+            records[wid] = weapon
+        elif kind == "skill":
+            strike = copy.deepcopy(records["S102"])
+            strike.update(name=name + " Strike", elembits=B["Crystal"], desc=desc)
+            records[sid] = strike
+    if kind == "enemy":
+        for enemy, drop, chance in (("E456", "W162", 12.0), ("E457", "W163", 15.0)):
+            slot = records[enemy]["item0"]
+            assert not slot["issteal"] and slot["itemid"] in (None, drop)
+            slot.update(itemid=drop, rate=chance)
+    if kind == "store":
+        for rid in ("R144", "R148"):
+            goods = records[rid]["items"]
+            for index, (wid, *_) in enumerate(KUDO_ARMS, 1):
+                if not any(g["dataid"] == wid for g in goods):
+                    goods.insert(index, dict(dataid=wid, price=None, reqfail=0, reqs=None))
+
+
 def crab_stores(st):
     def store(rid, name, items):
         # (user 2026-11-14: wake-up items) any shop with field medicine also sells Smelling Salts (25%); one with the
@@ -2441,6 +2475,7 @@ def main():
     save("armor", ar)
     st = load("store")
     crab_stores(st)
+    kudo_equipment(st, "store")
     save("store", st)
 
     # ---- skill.json
@@ -3590,6 +3625,7 @@ def main():
     s["S646"] = copy.deepcopy(s["S588"])
     s["S646"]["rt_uses"] = 3
     s["S646"]["desc"] = "Hiro sweeps the field with his no-dachi. (all enemies; three uses)"
+    kudo_equipment(s, "skill")
     save("skill", s)
 
     # ---- weapon.json  (eqtype: 1 dagger, 2 sword, 3 spear, 5 staff, 6 bow, 7 hammer)
@@ -3726,6 +3762,7 @@ def main():
         if wid in ("W116", "W117", "W123", "W128"):
             x["price"] = int(atk * 10 * 1.25)
         w[wid] = x
+    kudo_equipment(w, "weapon")
     save("weapon", w)
 
     # ---- enemy.json (Crab Ch1 foes)
@@ -5159,12 +5196,18 @@ def main():
         if ani.get("id") == "magic1":                    # back to magic1 on sheets without it
             ani["id"] = "item"
     _costumes.materials(itm)
+    # The magic formula subtracts MDEF after evaluating the item's flat
+    # attack. Keep the blessed water and crystal counters at their listed
+    # power before elemental rates, even against high-level spirits.
+    for iid in ("I199", "I197", "I400"):
+        itm[iid]["atkform"] += "+dst.MDEF"
     save("item", itm)
     import gen_sidecast as _sc                         # side-cast characters fought as enemies face the party
     _foe = {_sc.epid(i): _sc.foe_epid(i) for i in range(len(_sc.CAST))}
     for x in e.values():
         if isinstance(x, dict) and x.get("mdlid") in _foe:
             x["mdlid"] = _foe[x["mdlid"]]
+    kudo_equipment(e, "enemy")  # include drops in the post-chapter rematches
     # Levelling ladders (tools/ladders.py; gen_maps apply_ladders writes the list): the chapter's own foes at a higher
     # level, scaled from the base foe's final stats by the level curve (foe_stats), exp ~ level^2, money ~ level.
     lad_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_ladder_foes.json")

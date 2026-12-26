@@ -457,7 +457,13 @@ def main():
             del ev[k]
         ids = {int(re.sub(r"\D", "", k)) for k in ev}
         n = max(i for i in ids if i < 1000000) + 1
+        # Preserve the old road event between the seamstress (#115) and
+        # the optional crystal chest (#117) in saves from before the chest.
+        if mid == "M357" and ev.get("#117#", {}).get("itemid") == "W162":
+            n = 116
         for g in guards:
+            if n in ids:
+                raise ValueError(f"Road event already in use on {mid} #{n}#")
             g["name"] = "*custom-%d" % n
             ev["#%d#" % n] = g
             n += 1
