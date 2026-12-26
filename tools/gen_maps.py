@@ -284,9 +284,10 @@ class Events:
         return self._add({"role": "portal", "pos": self.pos(x, z, d), "back": False, "remap": True, "wipe": 2,
                           "dest": {"mapid": dest_map, "evid": dest_ev}, "mdl": {"r": [0, 1.0, 0, 1.0, 1.0, 0.5]}})
 
-    def scene(self, x, z, flag, cmds, after=None, touch=False):
+    def scene(self, x, z, flag, cmds, after=None, touch=False, *, mark_on_start=True):
         """Autorun cutscene that plays once (guarded by global flag; optionally only after another flag)."""
-        block = [{"cmd": "cmd_compute", "lvar": flag, "op": "=", "rvar": True}] + cmds
+        # Battles can fail or be interrupted. Let those callers set the flag at victory.
+        block = [setf(flag)] + cmds if mark_on_start else cmds
         page = {"ani": {"id": "stand"}, "trigger": 5 if touch else 6, "memo": "", "moveaction": "stop", "movespd": 4,
                 "pararun": False, "reqs": None, "standani": None,
                 "cmdblock": [{"cmd": "cmd_if", "reqs": [{"lvar": flag, "op": "==", "rvar": False}] +
@@ -23442,6 +23443,16 @@ def _the(g):
 SQ_SPOKEN_REMINDERS = {"sq_nest": "Head west along the Coast Road. Watch the sand for movement."}
 
 
+def hunt_commands(hmap, gids, hunted, hunt, title, giver):
+    """Each win unlocks the next fight. Only a win in the last fight unlocks the reward."""
+    if not gids:
+        raise ValueError("No encounters for " + title)
+    commands = [setf(hunted), narrate("Side quest: %s - done here. Back to %s." % (title, _the(giver)))]
+    for gid in reversed(gids):
+        commands = [battle(hmap, gid), if_([flag("RESULT", 1)], commands)]
+    return [narrate(hunt)] + commands
+
+
 def side_quest_events(m, ev, mid):
     # one giver per spot, with every quest of the chain on it in order (a later page wins when its reqs are met)
     givers = {}
@@ -23478,16 +23489,8 @@ def side_quest_events(m, ev, mid):
         key, road, title, gmap, x, z, spr, gname, opens, hmap, gids, offer, hunt, remind, thanks, zeni, job = q
         taken, hunted, done = SQ_FLAGS[key]
         if mid == hmap:
-            fights = []
-            for gid in gids:
-                fights += [battle(hmap, gid)]
-            # the once-flag is set first (scene); a lost or fled fight clears it so the quarry comes again
-            ev.scene(6 + 2 * (k % 4), 16, hunted, [narrate(hunt)] + fights[:1] + [
-                if_([{"lvar": "RESULT", "op": "==", "rvar": 1}],
-                    fights[1:] + [if_([{"lvar": "RESULT", "op": "==", "rvar": 1}],
-                                      [narrate("Side quest: %s - done here. Back to %s." % (title, _the(gname)))],
-                                      [setf(hunted, False)])],
-                    [setf(hunted, False)])], after=[flag(taken)])
+            ev.scene(6 + 2 * (k % 4), 16, hunted, hunt_commands(hmap, gids, hunted, hunt, title, gname),
+                     after=[flag(taken)], mark_on_start=False)
 
 
 def chapter_end_pass(mp):
