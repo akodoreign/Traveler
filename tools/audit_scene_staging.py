@@ -32,11 +32,11 @@ CUES = {
             r"gets? up|stands? up|disappears?|emerges?|strides?|stagger[s]?|flees|drags?|turns? back|"
             r"walked|followed|follow(?:ing|s)|went|climbed|rode|ran|takes? (?:his|her|their) leave|running feet|"
             r"starts? (?:up|down) the (?:ridge|hill|trail|stairs)|pulls? (?:in|up)|rises? from|lands? flat|"
-            r"fall(?:s|ing)? in behind|trots? (?:behind|ahead)|bolts? (?:out|through)|vault(?:s|ing)?|"
+            r"fall(?:s|ing)? in (?:behind|beside)|stumbles? (?:to|into|out)|trots? (?:behind|ahead)|bolts? (?:out|through)|vault(?:s|ing)?|"
             r"slid(?:es?|ing) down|roll(?:s|ing)? (?:out|up|down)|huddles? (?:at|by|in|around)|"
             r"crawl(?:s|ed|ing)? (?:into|through|out of|under)|turns? to leave|back(?:s|ing)? away|"
             r"(?:roof|ceiling|tunnel) (?:falls?|collapses|comes? down|gives? way))\b",
-    "meet": r"\b(?:meets?|arrives?|comes? in|comes? by|enters?|waits?|greets?|kneels?|gathers?|assembles?|"
+    "meet": r"\b(?:meets?|arrives?|comes? in|comes? by|enters?|waits?|greets?|kneels?|gathers?|assembles?|riders? muster|"
             r"is brought|is taken|is led|walks? in|finds? (?:him|her|them)|is waiting|sits? down|bows?|"
             r"arrived|whispers? to|calling for|calls? on|sends? for|appears?|visits?|joins? (?:him|her|them)|"
             r"mobs? (?:it|him|her|them|the)|crowds? (?:round|around)|surrounds? (?:him|her|them|the))\b",
@@ -46,7 +46,7 @@ CUES = {
               r"takes?|gives?|brings?|brought|fetch(?:es)?|delivers?|passes? (?:him|her|you)|sends?|"
               r"(?:is|was|starts?) packing|packs? up|packs (?:his|her|the)|orders? (?:tea|food)|lays? out|opens?|pays?|places?|puts? down|drops?|draws?|serves?|"
               r"cop(?:y|ies|ying|ied) (?:an?|the|his|her|their|my)|"
-              r"raises? (?:a|the|his|her) (?:torch|cup|sword)|drinks (?:the|his|her|a)|"
+              r"raises? (?:a|the|his|her) (?:torch|cup|sword|hands?)|casts? (?:a spell|Path to Inner Peace)|drinks (?:the|his|her|a)|"
               r"brushes (?:his|her|their)|buckling (?:his |her )?armou?r|"
               r"pins? (?:up|another)|offers?|cooks?|pours?|delivered|writes?|tucks? away|reads? (?:the|a)|"
               r"hold(?:s|ing)? out|grab(?:s|bing)? (?:the|his|her|a)|scoop(?:s|ing)? up|"

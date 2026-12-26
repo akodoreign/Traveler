@@ -1,0 +1,43 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="";
+foreach(k in ["G1886","G1887","G1888","G1889","G590","G1891","G591","G588","G593","G605","G1661","G587"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+r.hojuVisit <- int(r["hojuVisit"]||0)+1;
+printf("[ITEMS] %d %d\n",::rpgstat.countItems("I167",false),::rpgstat.countItems("I168",false));
+printf("[HOJU] %S %S %d %S %.1f %.1f %.3f %d %S %.2f %.2f\n",st.mapid,flags,
+    int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,
+    r.clock.total(),int(v["G1890"]||0),team,p.x,p.z);
+if(st.rtHoju) printf("[POSE] %S %.1f %d\n",st.rtHoju.key,st.rtHoju.ms,length(st.rtHoju.steeds));
+if(st.mapid=="M252" && st.rtHoju){
+    local steeds=0;
+    foreach(i,h in st.rtHoju.steeds) if(h.visible && h.nativeBody.visible){
+        if(Math.cos(h.prevdir-(i ? -1.72 : 1.72))<.9999) throw "Incorrect steed heading on arrival";
+        steeds++;
+    }
+    printf("[HORSES] %d\n",steeds);
+}
+local test=::arguments.indexOf("-rthojutrace");
+if(test>=0 && ::arguments[test+1]=="late" && r.hojuVisit==1){
+    r.clock.setTotal((r.clock.day()+3)*24.+10.);
+    r.clock.check();
+}
+local save=::arguments.indexOf("-rthojusave");
+if(save>=0 && !r["hojuSave"] && v[::arguments[save+1]] && r.hojuVisit==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.hojuSave <- true;
+    printf("[HOJU-SAVE] %S\n",st.mapid);
+}
+
+if(st.mapid=="M253"){
+ foreach(b in [st.player3d,st.getEvent(4).rp3d]){
+    if(!b || !b.nativeBody) continue;
+    foreach(k in ["head","handF","pelvis","footF"]){
+        local m=b.nativeBody,w=m.findBone(k).mat.getTranslation(Vector3D()).transform(m.gmat);
+        printf("[BONE] %S %.3f %.3f %.3f\n",k,w.x,w.y,w.z);
+    }
+ }
+}
