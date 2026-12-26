@@ -548,6 +548,9 @@ class RTSumai extends ::RTStage3D
 		if( !key){ foreach( v in gTalkBg) v.setVisible( false); gTalkN.setText( ""); caption( ""); return; }
 		local l = TALK[key], n = idx >= 0 ? idx : irand( length( l));
 		if( l[n] == lastLine) n = (n + 1) % length( l);
+		// Kenmaro's whole-hall call lasts 4079 ms. A kick-out can answer at 1900 ms.
+		// Prefer his short count, or Oboro's hook call if he just said it.
+		if( key == "pin" && n == 2) n = l[0] == lastLine ? 3 : 0;
 		say( l[n][0], l[n][1]);
 		lastLine = l[n];
 	}
