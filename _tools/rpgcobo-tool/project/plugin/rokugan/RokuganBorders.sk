@@ -8,6 +8,9 @@
 local root = "/resource/native_environment/";
 local ref = ::getResource( root .. "borders.json");
 local rows = ref ? decodeJSON( ref.loadData()) : {};
+// The fitted upstairs rooms share the walls and roof of their source layout.
+if(!rows["M373"] && rows["M352"]) rows.M373 <- rows.M352;
+if(!rows["M478"] && rows["M354"]) rows.M478 <- rows.M354;
 if( ::arguments.indexOf( "-rtnoborders") >= 0) rows = {};
 
 ::Rokugan.borders <- { stage = null, sea = [] };

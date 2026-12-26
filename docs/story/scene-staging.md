@@ -21,7 +21,7 @@ The baseline at `23aa0e14` includes the governor, Phoenix and Journal changes. R
 
 ### Read a branch
 
-`M349/#7#/0` means map, event and zero-based page. In `1.0/0.0/1` follow command 1, answer 0, command 0, block 0, then message 1. Check the gate, look for the matching commands on that branch, then check the next page and map. In this example the player pays Megu before seeing a room upstairs. The other answer and the insufficient-money response must not inherit that trip or charge.
+`M349/#7#/0` means map, event and zero-based page. In `1.0/0.0/1` follow command 1, answer 0, command 0, block 0, then command 1. Check the gate, look for the matching commands on that branch, then check the next page and map. Originally this branch described the room immediately after taking the money. Now G1950 records the payment and the player can visit the room. The other answer and the insufficient-money response must not inherit that trip or charge.
 
 | File | Question it answers |
 | --- | --- |
@@ -42,6 +42,7 @@ The score ranks combinations of cues. It never merges sibling answers. It splits
 * **Phoenix, White Gravel.** M297 goes from dawn to Mieko on the jetty, then to the sea shrine and a noon rider. Gendo enters the inn on M940 in the evening. Keep M653 and its verdict separate. Both new and earlier post-dawn saves can reach the investigation.
 * **Scorpion, the Dreaming Carp.** Added after the baseline. `M354/#5#/1` now starts a six-step sequence. Meet Hana at the table at dawn. Sleep on the west futon after 22:00, examine the open box on the pillow and shut the hinged lid. Receive Norie's letter from the courier at the entrance at dawn, read it beside the box and go to Hana at the door. Test with Rui and without her via `python -E tools/test_dreaming_carp.py --engine`. A return visit at 01:00 retains that night and the open lid.
 * **Crab, coast errands.** IDs 271–274 now appear in the Journal. Mio on `M630/#83#` sends the player to the upper wheel, then the lower shelf on M183, then back to her. Kenta and the Hida gate follow. Preserve the original three completions alongside the current route and level gate. Repeated turn-ins must never pay twice.
+* **Scorpion, Megu's optional clue.** Added after the baseline. Pay 20 zeni at `M349/#7#/0`, climb beside the sign and enter M478. On the upper floor, examine the spatter and follow it to the unfinished lines. G843 changes after the investigation. `python -E tools/test_megu_room.py --engine` exercises declining, a short purse, the stair, leaving midway and a return without another charge. The main quest marker resumes after leaving.
 
 ## Highest-priority playable expansions
 
@@ -49,7 +50,7 @@ These references describe the baseline. Keep the branch and the dialogue togethe
 
 | Road | What to expand | What must survive |
 | --- | --- | --- |
-| Scorpion (1,952) | `M349/#7#/0`. Add the paid upstairs room in Shutai, a stair and a half-finished summoning circle. Let Mitsue examine the blood spatter and trace the lines. | Protect the decline, the insufficient funds reply and the post-investigation visit. A player who leaves after paying must not pay a second time. |
+| Scorpion (1,952) | `M349/#6#/0`. Noburo follows Mitsue from the gate, she steps into a doorway and he walks into her. Show the tail, doorway and surprised encounter. The innkeeper's whispered answer in `M349/#4#/0` calls for a later conversation with his wife. | Preserve independent clue flags, eavesdropping outcomes and the ability to leave for Kudo. |
 | Crab (1,881) | `M120/#2#/2`, overnight answer `1.0/8–19`. Squeak rummages in the pack, takes the case and goes through the window. Natsuko gives chase over roofs, a drainpipe and a laundry line. Make the window, route and recovery playable before the existing night transfer to M105. | Leave the decline answer alone. Keep the real coast transition and the night's progression. |
 | Crane (1,802) | `M210/#18#/1` resolves a city scene and a land-bridge farewell in the same event. Move `0.0/6.0` to the sand at evening, walk Rensei and Natsuko into the middle, exchange the oiled paper and cup and let the tide come in. `6.1` instead needs Goro at low tide. | Use the M212/M236 tide pair and the existing tide scheduler. Leave a safe way off the sand. Preserve the different party and Guest outcomes and award Heaven's Glory once. |
 | Lion (1,749) | `M513/#16#/0` goes from a battle in the South Dojo to the garden at dawn, a noon wedding and a quiet evening in the North Dojo before transferring to M560. Give the player the garden, formal hall and North Dojo in order. | Retain Kafu kneeling or in chains under G508, Nishi's acceptance or refusal and the existing courtyard transition. Check the castle siege night override on M513. The go puzzle alone does not stage the wedding. |
@@ -61,7 +62,6 @@ These references describe the baseline. Keep the branch and the dialogue togethe
 
 ### Smaller, conditional and recurring scenes
 
-* **Paid clue.** `M349/#7#/0` needs an actual stair, a room and blood markings the player can examine. Remember the 20 already spent across a save. Set G843 after inspection. The empty purse and decline answers remain valid. Check Noburo's collision in `M349/#6#/0` and the innkeeper's wife in `M349/#4#/0` independently.
 * **Escorts.** `M102/#12#/1` under G049 before G051 brings a cloaked Seppun Ryozo out of the cave at dawn. Stage the short escort to Squeak and the huddled young nezumi. Keep the charm and the alternate branch. On `M147/#84#/1` the women's shrine and transfer already exist. Review Kage's exit and Natsuko's choice to kneel or leave.
 * **Shared locations.** On `M370/#9#/1` check the messenger running up the stairs separately from each route's completion. A shared map can have different party leaders and different prerequisites.
 * **Partial staging.** The hens in M103 already send the player to M104 and back. Inspect the procession after the return. The small nezumi hunt on M130/M132, inn rest in `macro/X014/0`, the trial, dance and seamstress all have enacted steps. Check those before adding another prompt.

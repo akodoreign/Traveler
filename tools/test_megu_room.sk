@@ -1,0 +1,13 @@
+// Playbot only. Exercise both a refusal and an empty purse, then restore
+// the test player's original cash for the real charge and both return visits.
+local st=::rpgstage, r=::Rokugan, g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[MEGU] %S %d %S %.1f %.1f %d\n", st.mapid,int(::rpgstat.money),
+       g ? g[0] : "none",g ? g[1] : 0.0,g ? g[2] : 0.0,int(::rpgvar["G1227"]||0));
+if(!("meguTestStep" in r)){
+    r.meguTestStep <- 0;
+    r.meguTestCash <- ::rpgstat.money;
+}
+if(r.meguTestStep == 1) ::rpgstat.money = 19;
+if(r.meguTestStep == 2) ::rpgstat.money = r.meguTestCash;
+r.meguTestStep++;
+flushStdOut();

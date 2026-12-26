@@ -283,6 +283,7 @@ def write_room(project):
     row["placements"] = [[p[0].removeprefix("scorp2_v_"), *p[1:]] for p in base["placements"]
                          if p[0].endswith(("andon", "storage_jar"))]
     row["placements"] += [
+        ["scorp2_cellar_hatch", 3.0, 1.008, 6.0, .85, 3.142],
         ["scorp2_m_ojatara_nihime_screen", 6.15, 1.075, 10.9, 1.09, -0.13],
         ["scorp2_m_ojatara_nihime_screen", 11.18, 1.075, 9.85, 1.1, 0.17],
         ["hoshi_tea_table", 8.4, 1.114, 9.05, 1.13, 0.0],

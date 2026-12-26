@@ -95,6 +95,10 @@ local dreamingCarp = function(st, dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
     if(mapid == "M354") dreamingCarp(this, dt);
+    if(mapid == "M349" && !rtStorySet){
+        rtStorySet = rtEnvironmentKit.add("snake_den_harbour_stair",50.62,2.015,12.33,0.73,0.);
+        rtEnvironmentKit.castShade(rtStorySet);
+    }
     if(mapid == "M940"){
         if(!rtStorySet){
             local table = rtEnvironmentKit.add("hoshi_tea_table",5.4,1.08,4.85,0.65,0.0);
