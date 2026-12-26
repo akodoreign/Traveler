@@ -336,6 +336,25 @@ class WorldAudioTest(unittest.TestCase):
         for mid in places:
             self.assertEqual(self.maps[mid]["bgmid"], "MU135" if mid in {"M211", "M281"} else "MU106")
 
+    def test_wrestling_and_reward_cues(self):
+        for i, name, frames, gain, group in (
+            (9, "alert", 33792, 0.6, 4),
+            (14, "lvup", 87111, 0.4, 5),
+            (17, "item", 43072, 0.6, 4),
+            (20, "turn", 50156, 0.55, 0),
+        ):
+            cue = self.sounds[f"SE{i:03d}"]
+            ext = "ogg" if i == 14 else "wav"
+            fmt = "ogg" if i == 14 else "16bit"
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_ui_{name}.{ext}")
+            self.assertEqual(cue["info"], dict(ch=2, format=fmt, freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["muteg"], cue["tags"]), (gain, group, 1))
+            self.assertEqual((cue["memcache"], cue["src3d"]), (2, "3D_OFF"))
+        event = (PROJECT / "src/rpg/RPGEvent.sk").read_text(encoding="utf-8")
+        award = event.split("function expOp(", 1)[1].split("function itemOp(", 1)[0]
+        self.assertLess(award.index('"SE017"'), award.index("sleep( 500)"))
+        self.assertLess(award.index("sleep( 500)"), award.index('"SE014"'))
+
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):
             self.assertEqual(self.maps[m]["bgmid"], "MU139", m)
