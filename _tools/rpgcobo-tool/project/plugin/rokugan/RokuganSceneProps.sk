@@ -745,9 +745,114 @@ local huntNest = function(st,dt){
     }
 };
 
+// The audience and the guest house share the two original interiors.
+// Props and animation are transient. The quest flags also rebuild the
+// dropped bowl and Oharu's condition after a trip outside or a reload.
+::RPGStage.rtTea <- null;
+::Rokugan.teaBeat <- function(beat){
+    local s=::rpgstage.rtTea;
+    if(!s) return;
+    s.beat=beat;
+    s.age=0.;
+    if(beat=="cough") this.sceneAction(3,"t_greet");
+};
+local guestHouse=function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    if(st.mapid=="M305"){
+        if(!st.rtTea){
+            foreach(x in [6.,9.,12.])
+                kit.add("tortoise_prop_net",x,2.,10.3,1.2,0.);
+            foreach(i,id in ["iron","bronze"])
+                kit.add("mini_mask_" .. id,7.5+i*3.,2.92,10.1,.4,0.);
+            st.rtTea={kama=[kit.add("gusai_kama",0.,0.,0.,1.,0.),
+                            kit.add("gusai_kama",0.,0.,0.,1.,0.)]};
+        }
+        foreach(id in [184,185]){
+            local guard=wardActor(st,id), sickle=st.rtTea.kama[id-184];
+            sickle.setVisible(!!guard);
+            if(!guard) continue;
+            if(guard["nativeWeapon"]) guard.nativeWeapon.setVisible(false);
+            local h=wallJoint(guard,"handN");
+            sickle.pos(h.x,h.y,h.z);
+            sickle.rot.setHPB(.2,0.,.6);
+            sickle.matdirty=true;
+        }
+        return;
+    }
+    if(!v["G710"]) return;
+    // Legacy saves made with "Rest and save." before the existing
+    // objective changed. Limit this to the old predecessor and this room.
+    if(v["G711"] && !v["G712"] && v["G1227"]==193) v["G1227"]=86;
+    if(!st.rtTea){
+        local table=kit.add("hoshi_tea_table",8.1,1.02,8.83,.92,0.);
+        kit.castShade(table);
+        kit.add("scorp2_m_hoshi_tea_kettle",7.83,1.42,8.86,.92,0.);
+        st.rtTea={beat="", age=0., hand=null, twice=false,
+            bowl=kit.add("scorp2_m_hoshi_tea_bowl",8.56,1.42,8.76,1.,0.),
+            seal=kit.add("mini_errand_silk_seal",0.,0.,0.,.2,0.)};
+    }
+    local s=st.rtTea, a=wardActor(st,3), g=st.player3d;
+    local active=!v["G711"];
+    s.age+=dt;
+    if(!st.mainevent) s.beat="";
+    s.bowl.setVisible(active && !v["G1915"]);
+    s.seal.setVisible(false);
+    if(!a) return;
+    if(s.beat=="cough" && !s.twice && s.age>515.){
+        s.twice=true;
+        ::Rokugan.sceneAction(3,"t_greet");
+    }
+    if(s.beat!="sip" && s.beat!="cough"){
+        local key=active && !v["G1913"] && s.beat!="drop" ? "t_squat" : "t_doze";
+        local l=a.animlayers.layers[0];
+        if(!l || l.id!=key) wardPose(a,key);
+    }
+    if(!active) return;
+    if(s.beat=="seal" && g && g["nativeBody"]){
+        local from=wallJoint(a,"handF"), to=wallJoint(g,"handN");
+        local t=Math.min(1.,s.age/980.);
+        s.seal.setVisible(!v["G1916"]);
+        s.seal.pos(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t+.28*Math.sin(t*Math.PI),
+                   from.z+(to.z-from.z)*t);
+        s.seal.matdirty=true;
+    }
+    if(!s.bowl.visible) return;
+    local x=8.,y=1.11,z=7.5,b=1.58;
+    if(!v["G1913"]){
+        if(s.beat=="sip" || s.beat=="cough"){
+            local h=wallJoint(a,"handN"), head=wallJoint(a,"head");
+            local t=s.beat=="cough" ? 1. : Math.min(1.,s.age/420.);
+            x=8.56+(h.x-8.56)*t;
+            y=1.42+(Math.min(h.y,head.y-.13)-1.42)*t;
+            z=8.76+(Math.min(h.z,head.z-.18)-8.76)*t;
+            s.hand=[x,y,z];
+            b=.1;
+        }else if(s.beat=="drop" && s.hand){
+            local t=Math.min(1.,s.age/620.);
+            x+=(s.hand[0]-x)*(1.-t);
+            y+=(s.hand[1]-y)*(1.-t*t)+.1*Math.sin(t*Math.PI);
+            z+=(s.hand[2]-z)*(1.-t);
+            b*=t;
+        }else{
+            x=8.56; y=1.42; z=8.76; b=0.;
+        }
+    }else if((s.beat=="sniff" || s.beat=="lower") && g && g["nativeBody"]){
+        local h=wallJoint(g,"head");
+        local t=s.beat=="sniff" ? Math.min(1.,s.age/810.) : 1.-Math.min(1.,s.age/540.);
+        x+=(h.x+.24*Math.sin(g.dir)-x)*t;
+        y+=(h.y-.1-y)*t;
+        z+=(h.z+.24*Math.cos(g.dir)-z)*t;
+        b*=1.-t;
+    }
+    s.bowl.pos(x,y,z);
+    s.bowl.rot.setHPB(0.,0.,b);
+    s.bowl.matdirty=true;
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
+    if(mapid=="M305" || mapid=="M306") guestHouse(this,dt);
     if(mapid=="M100" || mapid=="M101") swordField(this,dt);
     if(mapid == "M101"){
         gateReturn(this,dt);

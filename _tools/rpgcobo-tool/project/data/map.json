@@ -276366,11 +276366,17 @@
         ],
         "pos": [
           19,
-          2,
+          3,
           17,
-          0
+          2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G710",
+            "op": "==",
+            "rvar": true
+          }
+        ],
         "role": "custom",
         "spawndist": 1
       },
@@ -276689,224 +276695,17 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G711",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Night. The guest house. Kitsuki Oharu sips her tea. Coughs. Coughs again. Drops the cup.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "surprise",
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Oharu-sama!",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Gendo shouts for a healer. Kosai \"can't find one\". Gendo's hands are steady as he sniffs the tea.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "think",
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "(Bitter almond... no. Mantis mushroom. She'll live if she doesn't move. If.)",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsuki Oharu",
-                      "text": "Gendo. My seal. Take my seal.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Oharu-sama, I'm a clerk with spectacles.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Kitsuki Oharu",
-                      "text": "They won't respect it in your hands. Use it anyway.",
-                      "uiclose": 2
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I178",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got Oharu's Seal.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G711",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Morning. Tadayasu leans in the doorway.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Tadayasu",
-                      "text": "Terrible luck. The magistrate is sick. The case must wait for a real magistrate.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "The case has one.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Tadayasu",
-                      "text": "A seal on a clerk is a hat on a fish, little Dragon. Go home.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "shrug",
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Kitsuki Gendo",
-                      "text": "Fish wear hats on some islands. I've read about it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 1086;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_condop",
-                            "cmdtgt": 11,
-                            "condbits": 1,
-                            "ignoredead": true,
-                            "op": 2,
-                            "showpop": false
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "HP",
-                            "val": 100
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "MP",
-                            "val": 100
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Rested. HP and MP restored.)",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showui",
-                            "key": "menu_save",
-                            "op": null,
-                            "uiclose": 2
-                          }
-                        ],
-                        []
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Rest and save.",
-                      "text1": "Not yet."
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::rpgvar[\"G1398\"] = 0;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: the dump above the sea, where the body was found. (Out through the town, west.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 86
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G711",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G710",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
+                "cmd": "cmd_compute",
+                "lvar": "G1912",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 298,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -276915,14 +276714,19 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G711",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G710",
+                "lvar": "G1912",
                 "op": "==",
-                "rvar": true
+                "rvar": false
               }
             ],
             "standani": null,
@@ -277790,7 +277594,13 @@
           16,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G711",
+            "op": "==",
+            "rvar": true
+          }
+        ],
         "role": "custom",
         "spawndist": 1
       },
@@ -278669,6 +278479,923 @@
         "reqs0": null,
         "role": "light",
         "spawndist": 5
+      },
+      "#183#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP592",
+        "name": "*custom-183",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1914",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"t_call\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 790
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(183, \"t_greet\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 810
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(183, 3.95, 6.65, 1.25);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1330
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1914",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 300,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1913",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1914",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          14,
+          2,
+          13,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#184#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP592",
+        "name": "*custom-184",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1914",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1915",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1918",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          8,
+          2,
+          13,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-185",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1918",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"t_squat\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 450
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneWalk(184, 6.1, 7.45, 1.22);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1270
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(184, \"t_greet\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.teaBeat(\"sniff\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 990
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Gendo shouts for a healer. Kosai \"can't find one\". Gendo's hands are steady as he sniffs the tea.",
+                "uiclose": 2
+              },
+              {
+                "act": "think",
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "(Bitter almond... no. Mantis mushroom. She'll live if she doesn't move. If.)",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.teaBeat(\"lower\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 650
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1915",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 301,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1914",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1915",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          16,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#186#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP591",
+        "name": "*custom-186",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Tadayasu",
+                "text": "Terrible luck. The magistrate is sick. The case must wait for a real magistrate.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "The case has one.",
+                "uiclose": 2,
+                "zoom": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Tadayasu",
+                "text": "A seal on a clerk is a hat on a fish, little Dragon. Go home.",
+                "uiclose": 2
+              },
+              {
+                "act": "shrug",
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Fish wear hats on some islands. I've read about it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G711",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 86,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1398\"] = 1086;",
+                "desc": "SCRIPT"
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_condop",
+                      "cmdtgt": 11,
+                      "condbits": 1,
+                      "ignoredead": true,
+                      "op": 2,
+                      "showpop": false
+                    },
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_hpmp",
+                      "cmdtgt": 11,
+                      "hp1": true,
+                      "op": 1,
+                      "pid": "HP",
+                      "val": 100
+                    },
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_hpmp",
+                      "cmdtgt": 11,
+                      "hp1": true,
+                      "op": 1,
+                      "pid": "MP",
+                      "val": 100
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Rested. HP and MP restored.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showui",
+                      "key": "menu_save",
+                      "op": null,
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Rest and save.",
+                "text1": "Not yet."
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1398\"] = 0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: the dump above the sea, where the body was found. (Out through the town, west.)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 86
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1917",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          15,
+          2,
+          12,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#187#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-187",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.clock.isNight();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until night.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(22.0); W = true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.teaBeat(\"sip\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(3, \"t_drink\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2730
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.teaBeat(\"cough\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1090
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.teaBeat(\"drop\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 780
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Night. The guest house. Kitsuki Oharu sips her tea. Coughs. Coughs again. Drops the cup.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
+                    },
+                    {
+                      "act": "surprise",
+                      "cmd": "cmd_showmsg",
+                      "emo": "surprised",
+                      "key": "message_talk",
+                      "name": "Kitsuki Gendo",
+                      "text": "Oharu-sama!",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1913",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 299,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1912",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1913",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kitsuki Oharu",
+                "text": "Gendo. My seal. Take my seal.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"t_squat\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 490
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Kitsuki Gendo",
+                "text": "Oharu-sama, I'm a clerk with spectacles.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Kitsuki Oharu",
+                "text": "They won't respect it in your hands. Use it anyway.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.teaBeat(\"seal\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1250
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "NUM_I178",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "I178",
+                      "num": 1,
+                      "op": 0
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1916",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Got Oharu's Seal.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sceneAction(0, \"stand\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 302,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1915",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1916",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.clock.hour() >= 6.0 && ::Rokugan.clock.hour() < 12.0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Keep watch until morning.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(8.3); W = true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1917",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 303,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 340
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(186, \"t_greet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Morning. Tadayasu leans in the doorway.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G711",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1916",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1917",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          19,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
@@ -838723,7 +839450,7 @@
           20,
           2,
           18,
-          0
+          2
         ],
         "reqs0": null,
         "role": "custom",
@@ -839033,7 +839760,7 @@
           24,
           2,
           18,
-          0
+          2
         ],
         "reqs0": null,
         "role": "custom",
@@ -839342,8 +840069,8 @@
         "pos": [
           16,
           2,
-          15,
-          0
+          17,
+          2
         ],
         "reqs0": [
           {
@@ -839674,12 +840401,6 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G710",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -839708,11 +840429,25 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(4, \"t_call\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Tadayasu",
                       "text": "Kosai. Show the magistrate whatever she likes. And the boy.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(183, \"t_greet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 950
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -839722,46 +840457,35 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(183, 3.25, 5.95, 1.9);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 540
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(5, 4.12, 6.42, 2.25);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2320
+                    },
+                    {
                       "cmd": "cmd_compute",
                       "lvar": "G710",
                       "op": "=",
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M306",
-                        "pos": [
-                          7.5,
-                          null,
-                          7.0,
-                          0.0
-                        ]
-                      },
-                      "remap": true,
-                      "wipe": 1
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 297,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -840537,6 +841261,107 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#183#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP592",
+        "name": "*custom-183",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G709",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G710",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          13,
+          2,
+          16,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#184#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP418",
+        "name": "*custom-184",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          26,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP418",
+        "name": "*custom-185",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          29,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {
