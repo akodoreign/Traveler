@@ -74,7 +74,7 @@ class RTInk extends ::RTMini
 	function draw( lit = -1){
 		foreach( i, t in gTiles) t.setColor( i == lit ? 0xe8d8a8ff : 0x2a2e3aff);
 		foreach( i, l in gTileLbl) l.setColor( i == lit ? 0x1a1a20ff : 0xd9d2c0ff);		//	(dark ink on a lit tile)
-		gTop.setText( "Design %d / %d     Slips %d" % [gDesign + 1, length( LENS), 3 - gLives]);
+		gTop.setText( "Design %d / %d     Slips %d" % [Math.min( gDesign + 1, length( LENS)), length( LENS), 3 - gLives]);
 	}
 	function step( dt){
 		paperFX.step( this, dt);
@@ -118,7 +118,7 @@ class RTInk extends ::RTMini
 	}
 	function finish( won){
 		paperFX.inkEnd( this, won);
-		log( "ink: round %d over, %S (design %d, %d slips)" % [round + 1, won ? "won" : "lost", gDesign + 1, 3 - gLives]);
+		log( "ink: round %d over, %S (design %d, %d slips)" % [round + 1, won ? "won" : "lost", Math.min( gDesign + 1, length( LENS)), 3 - gLives]);
 		draw();
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
 		if( won) showPanel( true, "The ink takes.", ["\"Six designs. Your hand didn't argue with mine once.\"",
@@ -352,7 +352,7 @@ class RTRings extends ::RTMini
 	}
 	function finish( won){
 		paperFX.reset();
-		log( "rings: round %d over, %S (trial %d, %d moves)" % [round + 1, won ? "won" : "lost", gTrial + 1, gMoves]);
+		log( "rings: round %d over, %S (trial %d, %d moves)" % [round + 1, won ? "won" : "lost", Math.min( gTrial + 1, length( PRESS)), gMoves]);
 		state = won ? "won" : "lost"; sfx( won ? "SE018" : "SE012");
 		if( won) showPanel( true, "The rings are still.", ["\"Earth holds Water, Water calms Fire, Fire lifts Air...\"",
 			"\"...and the Void holds all of them. You felt it.\"", "", ""], ["Done"]);
