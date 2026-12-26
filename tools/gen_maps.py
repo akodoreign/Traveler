@@ -2376,19 +2376,19 @@ GORO_SS2 = [
         narrate("The tower top. Kenzo meets the troll head-on, and Father's perfect sword rings off its skull and "
                 "shatters."),
         say("Hiruma Kenzo", "Father's sword...!"),
-        say("Hiruma Natsuko", "Goro. Now."),
+        say("Hiruma Natsuko", "Goro, now!"),
         dict(battle("M001", 25), losefunc=1),
         leave("P123"),
         if_([WON], [
             narrate("Goro finishes the troll with the bent sword. It goes over the parapet and doesn't get up."),
-            say("Hiruma Kenzo", "...How did that thing survive?"),
+            say("Hiruma Kenzo", "My sword broke. How is yours still in one piece?"),
             say("Hiruma Goro", "It's bent. Bent things know how to take a hit."),
-            say("Hiruma Goro", "(quietly, to Natsuko) There. Just now. Did you feel it? Somebody old, and proud."),
-            say("Hiruma Natsuko", "I felt the Wall stop shaking. Same thing, on the Wall."),
+            say("Hiruma Goro", "(quietly, to Natsuko) Did you feel that? Just like before. I think my ancestor's proud of me."),
+            say("Hiruma Natsuko", "I felt the Wall stop shaking. I'm proud of you too."),
             say("Hiruma Goro", "Courage isn't having the best sword. It's using the one you've got."),
             setf("G292"),                                                   # (STORY_SKILLS: G292 -> S172)
             narrate("Hiruma Goro's Troll-Breaker is now swung with the bent katana: 3 uses, and it ignores armour.")],
-            [say("Hiruma Goro", "(hauling Natsuko up) It's still up there. So are we. Again, Hiruma?")])]),
+            [say("Hiruma Goro", "(hauling Natsuko up) It's still up there. Give me another shot at it, Hiruma.")])]),
             ("Not now.", [say("Hiruma Goro", "Go on, then. I'll stay down here. I'm good at that.")]))]
 
 
