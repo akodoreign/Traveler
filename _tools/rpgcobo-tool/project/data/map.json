@@ -375286,75 +375286,45 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1263",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "Spearmen in Lion colours block the shrine road. Not one of them is wearing his unit's mark.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M250",
                       "gid": 1,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M250"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: Deserters on the Shrine Road - done here. Back to the Lion sergeant.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1263",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1263",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1263",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Side quest: Deserters on the Shrine Road - done here. Back to the Lion sergeant.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -375441,83 +375411,67 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1266",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "Two bands of deserters, one behind the other.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M250",
                       "gid": 1,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M250"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 1,
-                            "keeprset": false,
-                            "losefunc": 0,
-                            "mapid": "M250"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: The Sergeant's Drill - done here. Back to the Lion sergeant.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1266",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1266",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_battle1",
+                            "mapid": "M250",
+                            "gid": 1,
+                            "losefunc": 0,
+                            "bgmid": null,
+                            "keeprset": false
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1266",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "Side quest: The Sergeant's Drill - done here. Back to the Lion sergeant.",
+                                  "name": "",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -474670,75 +474624,45 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1257",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "A border patrol on the coast road, one of them reading a poem aloud and laughing.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M216",
                       "gid": 1,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M216"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: Lost Letters - done here. Back to the Daidoji courtier.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1257",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1257",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1257",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Side quest: Lost Letters - done here. Back to the Daidoji courtier.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -474825,83 +474749,67 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1260",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "Tide crabs, two broods of them, clattering over the low bridge.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M216",
                       "gid": 2,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M216"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 2,
-                            "keeprset": false,
-                            "losefunc": 0,
-                            "mapid": "M216"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: The Tide-Crab Bridge - done here. Back to the Daidoji courtier.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1260",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1260",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_battle1",
+                            "mapid": "M216",
+                            "gid": 2,
+                            "losefunc": 0,
+                            "bgmid": null,
+                            "keeprset": false
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1260",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "Side quest: The Tide-Crab Bridge - done here. Back to the Daidoji courtier.",
+                                  "name": "",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -1092716,83 +1092624,67 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1275",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "A bushi in borrowed gold steps into the road and draws: \"Akodo! Face me!\" His friends close in behind him.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M266",
                       "gid": 4,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M266"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 1,
-                            "keeprset": false,
-                            "losefunc": 0,
-                            "mapid": "M266"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: The Champion's Challenge - done here. Back to the Lion sergeant.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1275",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1275",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_battle1",
+                            "mapid": "M266",
+                            "gid": 1,
+                            "losefunc": 0,
+                            "bgmid": null,
+                            "keeprset": false
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1275",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "Side quest: The Champion's Challenge - done here. Back to the Lion sergeant.",
+                                  "name": "",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -1174478,75 +1174370,45 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1251",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "Goblins burst out of the rocks by the road, waving salt sacks like trophies.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M102",
                       "gid": 1,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M102"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: Salt and Goblins - done here. Back to the Hida yojimbo.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1251",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1251",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1251",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Side quest: Salt and Goblins - done here. Back to the Hida yojimbo.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -1174633,83 +1174495,67 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1254",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "The sand heaves. Tide crabs, a whole brood - and a second one behind it.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M102",
                       "gid": 2,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M102"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 2,
-                            "keeprset": false,
-                            "losefunc": 0,
-                            "mapid": "M102"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: The Tide-Crab Nest - done here. Back to the Hida yojimbo.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1254",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1254",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_battle1",
+                            "mapid": "M102",
+                            "gid": 2,
+                            "losefunc": 0,
+                            "bgmid": null,
+                            "keeprset": false
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1254",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "Side quest: The Tide-Crab Nest - done here. Back to the Hida yojimbo.",
+                                  "name": "",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -1496363,75 +1496209,45 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1269",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "Painted men step out of the snow on the pass, ink running on their arms.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M283",
                       "gid": 1,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M283"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: Painted Men on the Pass - done here. Back to the bo-staff monk.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1269",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1269",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1269",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Side quest: Painted Men on the Pass - done here. Back to the bo-staff monk.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
                       ]
                     }
                   ]
@@ -1496518,83 +1496334,67 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1272",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
                       "text": "Wolves, a whole pack, and another pack on the ridge behind.",
+                      "name": "",
                       "uiclose": 2
                     },
                     {
-                      "bgmid": null,
                       "cmd": "cmd_battle1",
+                      "mapid": "M283",
                       "gid": 2,
-                      "keeprset": false,
                       "losefunc": 0,
-                      "mapid": "M283"
+                      "bgmid": null,
+                      "keeprset": false
                     },
                     {
                       "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 2,
-                            "keeprset": false,
-                            "losefunc": 0,
-                            "mapid": "M283"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Side quest: Wolves of the Snowbound Pass - done here. Back to the bo-staff monk.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G1272",
-                                  "op": "=",
-                                  "rvar": false
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "RESULT",
-                                "op": "==",
-                                "rvar": 1
-                              }
-                            ]
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G1272",
-                            "op": "=",
-                            "rvar": false
-                          }
-                        ]
-                      ],
                       "reqs": [
                         {
                           "lvar": "RESULT",
                           "op": "==",
                           "rvar": 1
                         }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_battle1",
+                            "mapid": "M283",
+                            "gid": 2,
+                            "losefunc": 0,
+                            "bgmid": null,
+                            "keeprset": false
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "RESULT",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1272",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "Side quest: Wolves of the Snowbound Pass - done here. Back to the bo-staff monk.",
+                                  "name": "",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          }
+                        ]
                       ]
                     }
                   ]
