@@ -97,6 +97,21 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if( cur == "M478"){
+        if( ::rpgvar["G843"]) return ["M478", 3.5, 6.0];
+        return ::rpgvar["G1952"] ? ["M478", 10.5, 9.5] : ["M478", 6.5, 8.0];
+    }
+    if( cur == "M349" && ::rpgvar["G1950"] && !::rpgvar["G843"]) return ["M349", 50.5, 12.5];
+    if( cur == "M349"){
+        if( ::rpgvar["G1954"] && !::rpgvar["G844"]) return ["M349", 29.0, 12.0];
+        if( ::rpgvar["G1953"] && !::rpgvar["G842"] && !::rpgvar["G845"]) return ["M349", 32.5, 12.5];
+    }
+    if( pid == "P105" && ::rpgvar["G859"] && !::rpgvar["G861"] && !::rpgvar["G877"] && ("M354" in road.dist)){
+        if( !::rpgvar["G1941"]) return ["M354", 8.5, 9.0];
+        if( !::rpgvar["G1943"]) return ["M354", 11.5, 10.5];
+        if( !::rpgvar["G1945"] || ::rpgvar["G1946"]) return ["M354", 4.5, 6.5];
+        return ["M354", 8.5, 9.0];
+    }
     if( pid == "P105" && ::rpgvar["G845"] && ::rpgvar["G876"] && !::rpgvar["G853"] && ("M352" in road.dist)){
         if( ::rpgvar["G1902"] && !::rpgvar["G849"]) return ["M373", 3.0, 6.0];
         if( ::rpgvar["G1901"] && !::rpgvar["G849"])

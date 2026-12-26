@@ -5,10 +5,14 @@ from pathlib import Path
 
 import kudo_staging as kudo
 import phoenix_rendezvous as phoenix
+import dreaming_carp
+import megu_room
+import shutai_encounters
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
 STEPS = kudo.OBJECTIVES + phoenix.OBJECTIVES + ("Leave the governor's rooms by the southwest stair.", phoenix.ESCORT)
+STEPS += dreaming_carp.OBJECTIVES
 
 
 def put(path, body):
@@ -33,6 +37,9 @@ def write_objectives(project):
 def apply(maps, gvars):
     kudo.apply(maps, gvars)
     phoenix.apply(maps, gvars)
+    dreaming_carp.apply(maps, gvars)
+    megu_room.apply(maps, gvars)
+    shutai_encounters.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -71,6 +78,8 @@ def register(maps, root):
     put(flags, json.dumps(gvars, ensure_ascii=False, indent=2).encode())
     write_objectives(project)
     kudo.write_room(project)
+    dreaming_carp.write_box(project)
+    megu_room.write_room(project)
 
 
 def install(project=PROJECT):
@@ -80,6 +89,8 @@ def install(project=PROJECT):
     apply(*values)
     write_objectives(project)
     kudo.write_room(project)
+    dreaming_carp.write_box(project)
+    megu_room.write_room(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

@@ -1,4 +1,5 @@
 runsk( dirname( callee().getSourceName()) .. "/RokuganWater.sk");
+runsk( dirname( callee().getSourceName()) .. "/RokuganGateData.sk");
 local environmentRoot = "/resource/native_environment/";
 local environmentResource = ::getResource(environmentRoot .. "index.json");
 local environmentMaps = environmentResource ? decodeJSON(environmentResource.loadData()) : {};
@@ -115,7 +116,20 @@ class RokuganEnvironmentKit {
         foreach(key in [def["terrain"], def["water"]]){
             if(!key) continue;
             local part = add(key,0.0,0.0,0.0,1.0,0.0);
-            if(key==def["water"]) water = part; else seeThrough(part);
+            if(key==def["water"]) water = part;
+            else {
+                seeThrough(part);
+                // The old post group has its own material. Keep the crossbeam,
+                // hide only those posts, and leave the terrain and doors intact.
+                local gate = ::Rokugan.MARKET_GATES[stage.mapid];
+                if(gate && gate[0]==key && ::getResource(environmentRoot .. gate[2] .. ".pm")){
+                    local carved = seeThrough(add(gate[2],0.,0.,0.,1.,0.));
+                    castShade(carved);
+                    part.mesh.face[gate[1]].m.visiblemask=0;
+                    part.updateSortOffset();
+                    printf("[RT] market gates %S %S\n",stage.mapid,gate[2]);
+                }
+            }
             if(key!=def["water"] && (key in ::Rokugan.GROUND_RIMS)) add(key .. "_rim",0.0,0.0,0.0,1.0,0.0);	//  grass creeps over the path ... (tools/ground_edges.py)
         }
         if(water){
