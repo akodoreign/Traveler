@@ -1,4 +1,4 @@
-"""Run unittest or --engine win, retreat, load, defeat in separate invocations."""
+"""Run unittest or --engine win, retreat, load, defeat, embers in separate invocations."""
 from copy import deepcopy
 from pathlib import Path
 import json
@@ -175,6 +175,26 @@ def defeat():
     assert_retry(rows, ["M101","M498","M498","M101","M498","M101"])
 
 
+def embers():
+    # Victory and burning the silk are separate checkpoints. Exercise leaving
+    # the cleared room without lighting the fire, then coming back for it.
+    steps = ["wait 1100", CHECK, *GATE, *APPROACH,
+             "goto 55 20 6500", "talkto 58 20", "wait 1300", CHECK,
+             *RETREAT, *GATE, *APPROACH,
+             "goto 55 20 6500", "talkto 58 20", "until G1969 10500",
+             "until G1213 12500", "untilmap M101 14000", "wait 1300", CHECK]
+    log, rows = run("embers", 39, 40, steps, "0,1,0,0,0", FLAGS+INVESTIGATED+",G1968")
+    assert [row[0] for row in rows] == ["M101","M498","M498","M498","M101","M498","M498","M101"]
+    for row in rows[:-1]:
+        assert row[1][4:7] == "100" and row[5] == "0", row
+        if row[0] == "M498":
+            assert row[2] == "-P100-P124-P123" and row[6:] == ["M498", "29.0", "10.0", "2"]
+        else:
+            assert row[2] == "-P100" and row[6:] == ["M101", "19.5", "22.0", "0"]
+    assert rows[-1][1:6] == ["11101111", "-P100", "215", "8", "3"]
+    assert log.count("One thing unmade.") == 1
+
+
 def load():
     import playbot
     payload=(ROOT/"_art/preview/bot/hunt_retreat/state.bin").read_bytes()
@@ -197,6 +217,6 @@ def load():
 
 if __name__=="__main__":
     if "--engine" in sys.argv:
-        {c.__name__: c for c in (win, retreat, load, defeat)}[sys.argv[-1]]()
+        {c.__name__: c for c in (win, retreat, load, defeat, embers)}[sys.argv[-1]]()
     else:
         unittest.main()
