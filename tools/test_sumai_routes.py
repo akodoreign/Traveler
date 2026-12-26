@@ -4,6 +4,7 @@ import re
 import sys
 
 import playbot
+import test_gallery
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,14 +13,17 @@ def run(hard):
     name = "sumai_steward" if hard else "sumai_hostess"
     x, z = (46, 36) if hard else (52, 34)
     script = Path(__file__).resolve().with_suffix(".sk")
-    steps = ["wait 2100", "evalf " + str(script), f"talkto {x} {z}", "until G499 690000"]
+    # Normal admission now requires the north gate, the exhibition and a
+    # second conversation with the hostess. Hard still uses the steward.
+    entry = [f"talkto {x} {z}"] if hard else test_gallery.normal_entry()
+    steps = ["wait 2100", "evalf " + str(script), *entry, "until G499 690000"]
     if not hard:
         steps += ["until G491 45000"]
     steps += ["wait 1500", "vars G491 G499 G1231", "shot after"]
     _, late = playbot.launch(name, "M511", x, z - 3, steps,
         vars_="G491" if hard else "G489", lead="P103", lv="30",
-        choice="0" if hard else "0,0,1", fast=False, quiet=True, hidden=True,
-        extra=["mini win", "minishot " + name, "hear"], secs=780)
+        choice="0" if hard else test_gallery.NORMAL_CHOICES, fast=False, quiet=True, hidden=True,
+        extra=["mini win", "minishot " + name, "hear"], secs=780 if hard else 1100)
     log = (ROOT / "_art/preview/bot" / name / "log.txt").read_text(errors="replace")
     assert not late
     verify(log, hard)

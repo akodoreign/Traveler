@@ -98,10 +98,19 @@ def engine(case):
         flags += ",G013,G014,G021"
         if case == "cohort":
             party = "P100,P125"
+    elif case in ("gallery_hire", "gallery_party"):
+        from test_gallery import GATE, RETURN
+        mid, x, z = "M511", 70, 60
+        flags = "G489,G1875,G1876,G1227=354" + old
+        if case == "gallery_party":
+            party = "P103,P125"
+            flags += ",G257"
+        steps += [s.replace("@name", name) for s in GATE] + ["wait 3100", CHECK] + RETURN[:-1]
     else:
         raise ValueError(case)
     steps += ["wait 1800", CHECK, "shot " + name + "_after", "pos"]
-    _, late = playbot.launch(name, mid, x, z, steps, vars_=flags, party=party, lead="P100", lv="24",
+    lead = "P103" if mid == "M511" else "P100"
+    _, late = playbot.launch(name, mid, x, z, steps, vars_=flags, party=party, lead=lead, lv="24",
                              extra=extra, choice="0,0", quiet=True, hidden=True,
                              fast=case not in ("paid", "usual"), secs=130)
     log = (ROOT / "_art/preview/bot" / name / "log.txt").read_text(errors="replace")
@@ -109,7 +118,10 @@ def engine(case):
     print(case, rows)
     assert not late and "BOT finished" in log
     assert not any(s in log for s in ("Exception in thread", "NOT set", "NOT reached", "BOT STUCK", " threw "))
-    assert len(rows) == (3 if case == "reentry" else 2)
+    if case.startswith("gallery_"):
+        assert [m for m, _ in rows] == ["M511", "M499", "M511"], rows
+    else:
+        assert len(rows) == (3 if case == "reentry" else 2)
     # Waiting prop, trailing hire, home post, party member, visible party followers,
     # contract ID, calls left, party flag, chapter-3 join flag.
     hired = "0 1 0 0 0 7 2 0 0"
@@ -121,6 +133,8 @@ def engine(case):
         "usual": ["1 0 0 0 0 0 0 0 0", "0 0 0 1 1 0 0 1 1"],
         "squeak": [hired, "0 1 0 0 1 7 2 0 0"],
         "reentry": [both, both, both],
+        "gallery_hire": [hired] * 3,
+        "gallery_party": [both] * 3,
         "release": [both, "0 1 0 0 0 7 2 0 1"],
         "swap": [both, "0 0 0 1 1 1 3 1 1"],
         "home": [post, post],

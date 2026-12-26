@@ -168,6 +168,10 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if(pid=="P103" && ::rpgvar["G489"] && "M511" in road.dist){
+        local gallery=this.galleryGoal(cur);
+        if(gallery && gallery[0] in road.dist) return gallery;
+    }
     if(pid=="P102" && ::rpgvar["G772"]){
         local v=::rpgvar;
         // G750 can unlock the house early. Keep the existing dinner lead
@@ -347,6 +351,7 @@
 	foreach( b in this.MK_BEATS){
 		if( (length( b) > 4 && b[4] == "opener") != (pass == 1)) continue;
 		local mp = b[0];
+		if( mp=="M499") continue; // galleryGoal owns the optional repeat visits
 		if( pid && (mp in this.MK_PATH) && this.MK_PATH[mp] != pid
 			&& (!(mp in this.MK_SHARED_PATH) || this.MK_SHARED_PATH[mp].indexOf( pid) < 0)) continue;
 		if( !(mp in this.MK_PATH) && !::rpgvar["G1363"]) continue;		//	the finale's maps: only in the finale

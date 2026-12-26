@@ -38,18 +38,28 @@ def check():
     maps = json.loads((ENV.parent.parent / 'data/map.json').read_bytes())
     grids = np.load(Path(__file__).parent / 'borders/blocks.npz')
     verts, starts = pieces()
+    blades = np.maximum.reduceat(verts[:, 1], starts) > .28
+    assert blades.sum() == 13
     count = 0
-    for j in range(465, 470):
-        mid = f'M{j}'
+    ridges = {'M173': 3, 'M458': 10, 'M460': 9}
+    counts = {f'M{j}': 4 for j in range(465, 470)}
+    counts.update(ridges)
+    for mid, expected in counts.items():
         mesh = np.concatenate(list(triangles(env[mid]['terrain'])))
         rows = env[mid]['placements']
         ids = [i for i, row in enumerate(rows) if row[0] == NAME]
-        assert len(ids) == 4, (mid, ids)
+        assert len(ids) == expected, (mid, ids)
         for i in ids:
             _, x, y, z, size, yaw = rows[i]
             assert .25 <= size <= 1.15, (mid, i, size)
             grid = grids[mid]
-            assert not grid[3, int(z*2), int(x*2)], (mid, i, 'on route')
+            ix, iz = int(x*2), int(z*2)
+            if mid in ridges:
+                # Some cliffs on the Fallen and Hiruma roads can be climbed.
+                # Keep each crystal on high rock, clear of the road below.
+                assert grid[0, iz, ix] >= 7 and grid[2, iz, ix] == 2, (mid, i, 'off ridge')
+            else:
+                assert not grid[3, iz, ix], (mid, i, 'on route')
             for key, e in maps[mid]['event'].items():
                 if e.get('pos'):
                     ex, _, ez, *_ = e['pos']
@@ -63,6 +73,9 @@ def check():
                 assert per_piece.max() < 0, (mid, i, 'floating', per_piece.max())
                 assert per_piece.min() >= -.35*size, (mid, i, 'buried', per_piece.min())
                 assert gap.max() > 1.4*size, (mid, i, 'hidden peak')
+                if mid in ridges:
+                    tips = np.maximum.reduceat(gap, starts)[blades]
+                    assert tips.min() > .08*size, (mid, i, 'hidden blade', tips.min())
             count += 1
     print(count, 'crystal clusters and', count*len(starts), 'individually grounded pieces in both orientations')
 

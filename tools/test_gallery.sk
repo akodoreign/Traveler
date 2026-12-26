@@ -1,0 +1,60 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="";
+foreach(k in ["G1875","G1876","G1877","G1878","G1879","G1880","G1881","G1882","G1883","G1884","G1885","G491","G493"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+r.galleryVisit <- int(r["galleryVisit"]||0)+1;
+printf("[GALLERY] %S %S %d %S %.1f %.1f %d %d %d %d %S %.1f %.1f\n",st.mapid,flags,
+    int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,
+    int(v["G492"]||0),::rpgstat.countItems("I157",false),::rpgstat.countItems("W137",false),
+    int(v["G494"]||0),team,p.x,p.z);
+if(st.mapid=="M511" && st.rtGallery){
+    local gate=st.rtGallery;
+    printf("[LATCH] %d %d %d %.3f\n",int(!!gate.locked),int(st.bw.bmp.get(70,64)),length(gate.cells),gate.swing);
+}
+local poets=0;
+foreach(e in st.events) if(e && e["data"] && e.data["mdlid"]=="EP549" && e["rp3d"] && e.rp3d.visible) poets++;
+printf("[HIRE] %S %d %d %d\n",st.mapid,int(v["G293"]||0),int(v["G294"]||0),poets);
+local save=::arguments.indexOf("-rtgallerysave");
+if(save>=0 && !r["gallerySave"] && v[::arguments[save+1]] && r.galleryVisit==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.gallerySave <- true;
+    printf("[GALLERY-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtgallerytrace");
+if(trace>=0 && !st["rtPreviewingGallery"]){
+    local id=::arguments[trace+1];
+    if(!r["galleryStages"]) r.galleryStages <- [];
+    if(r.galleryStages.indexOf(st)>=0) return;
+    r.galleryStages.append(st);
+    newthread().start(@(){
+        local shots={},prefix="tmp/rt_shot/bot_gallery_" .. id .. "_";
+        local which=0;
+        for(local i=0;i<3600;i++){
+            sleep(34);
+            if(st!=::rpgstage) return;
+            if(st.mapid=="M511" && st.rtGallery){
+                local t=st.rtGallery.swing;
+                if(t>0.33 && t<.91 && !shots["swing"]){
+                    shots.swing <- true; r.rtshot(prefix .. "swing.raw");
+                }else if(t>=1. && shots["swing"] && !shots["admit"]){
+                    shots.admit <- true; r.rtshot(prefix .. "admit.raw");
+                }
+            }
+            local c=r.galleryCard;
+            if(c && !shots[c]){
+                shots[c] <- true;
+                which++;
+                if(which<=6){ sleep(115); r.rtshot(prefix .. "print" .. which .. ".raw"); }
+            }
+            if(st.rtGallery && st.rtGallery.ms>1500. && st.rtGallery.ms<2050. && !shots["brush"]){
+                shots.brush <- true; r.rtshot(prefix .. "brush.raw");
+                local pen=st.rtGallery.brush,pt=pen.pos;
+                printf("[BRUSH] %S %.2f %.2f %.2f %d\n",st.mapid,pt.x,pt.y,pt.z,st.rtGallery.next);
+            }
+        }
+    });
+}

@@ -1,0 +1,246 @@
+// Central Garden. Static screens use the same nine prints as the inspection
+// view. All progress is in event flags. Nothing lives in the temporary UI.
+::Rokugan.galleryStep <- function(){
+    local v=::rpgvar;
+    if(v["G491"]) return 359;
+    if(v["G1883"]) return 358;
+    if(!v["G1876"]) return 353;
+    if(!v["G492"]) return 354;
+    if(!v["G1877"] || !v["G1878"] || !v["G1879"]) return 355;
+    if(!v["G1880"] || !v["G1881"] || !v["G1882"]) return 356;
+    return 357;
+};
+::Rokugan.galleryProgress <- function(){
+    if(!::rpgvar["G491"]) ::rpgvar["G1227"]=this.galleryStep();
+};
+::Rokugan.galleryGoal <- function(cur){
+    local v=::rpgvar;
+    if(v["G491"] && cur=="M499") return [cur,16.,5.5];
+    if(v["G491"]) return !v["G493"] ? ["M512",14.,12.] : null;
+    if(!v["G1875"] || v["G1883"]) return ["M511",26.,17.];
+    if(cur!="M499") return ["M511",35.,32.5];
+    if(!v["G492"]) return [cur,26.5,14.];
+    // Keep a painting and its artist together whichever one is visited first.
+    foreach(i,n in ["G1880","G1881","G1882"]){
+        if(!v[["G1877","G1878","G1879"][i]]) return [cur,5.5+7.*i,14.];
+        if(!v[n]) return [cur,8.+7.*i,13.];
+    }
+    return [cur,16.,9.5];
+};
+
+::Rokugan.galleryCard <- null;
+::Rokugan.closeGalleryPrint <- function(){
+    if(this.galleryCard && this.galleryCard.parent) this.galleryCard.removeFromParent();
+    this.galleryCard=null;
+};
+::Rokugan.galleryPrint <- function(key){
+    local st=::rpgstage, layer=::rootview.findChild("picture");
+    if(!layer || !st.mainevent) return;
+    this.closeGalleryPrint();
+    local board=SKView();
+    board.enabled=false;
+    board.setRect(0,0,1280,720);
+    local tile=function(path,x,y,w,h,c){
+        local sprite=Sprite(::getTexture(path,16)); sprite.blend=SK_PMAMIX;
+        local stamp=SKImageView(sprite);
+        stamp.setRect(x,y,w,h);
+        stamp.setColor(c);
+        board.addChild(stamp);
+    };
+    local white="/resource/native_environment/tex/cm_white.png";
+    tile(white,0,0,1280,720,0x0c1119d5);
+    tile(white,220,6,840,540,0xd4a45bff);
+    tile(white,223,9,834,534,0x163336ff);
+    tile(white,235,21,810,510,0xf3daa8ff);
+    tile("/resource/native_environment/tex/court_" .. key .. ".png",240,26,800,500,0xffffffff);
+    layer.addChild(board);
+    this.galleryCard=board;
+    st.mainevent._setstopfunc("galleryCard",@() ::Rokugan.closeGalleryPrint());
+};
+::Rokugan.galleryWide <- function(){
+    local st=::rpgstage;
+    if(!st.mainevent) return;
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=16.2,dpos=[16.-p.x,.4,11.3-p.z],fade=720,easing=2});
+    st.mainevent._setstopfunc("galleryArrival",@() st.resetCamerawork({fade=500,easing=2}));
+};
+::Rokugan.galleryAdmit <- function(){
+    local st=::rpgstage;
+    if(!st.mainevent || st.mapid!="M511") return;
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=6.4,dpos=[35.-p.x,.29,32.22-p.z],fade=650,easing=2});
+    st.mainevent._setstopfunc("galleryGate",@() st.resetCamerawork({fade=480,easing=2}));
+};
+// The door is built into the north wall. Never clear pre-existing barriers,
+// dais or stair collision. Restore only the open floor covered by the rope.
+::Rokugan.galleryLatch <- function(st,s,locked){
+    if(s.locked==locked) return;
+    local bw=st.bw,bmp=bw.bmp || Bitmap(bw.w,bw.d);
+    if(locked){
+        for(local z=63;z<67;z++) for(local x=67;x<73;x++){
+            if(bmp.get(x,z)) continue;
+            s.cells.append([x,z]); bmp.set(x,z,1);
+        }
+    }else{
+        foreach(cell in s.cells) bmp.set(cell[0],cell[1],0);
+        s.cells=[];
+    }
+    s.locked=locked;
+    bw.bmp=bmp;
+    st.bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+    st.bwcol.ref.setBarriorMap(bmp);
+    // An old save may have been made on the floor occupied by the new gate.
+    local p=st.player3d;
+    if(locked && p && Math.abs(p.pos.x-35.)<1.82 && p.pos.z>31.22){
+        local q=this.nearestFloor(p,35.,30.25,p.pos.y);
+        if(q){ p.pos(q.x,q.y,q.z); p.matdirty=true; }
+    }
+};
+::RPGStage.rtGallery <- null;
+local pose=function(a,bank,frame){
+    if(!a || !a["nativeBody"] || !bank) return;
+    local id="rt_brush";
+    if(!a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=0,en=59,spd=.001,loop=true,replay=false};
+    }
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id) layer=a.anime2({id=id});
+    if(!layer) return;
+    layer.partsmap=bank.partsmap;
+    layer.animating=false;
+    layer.frametime=frame;
+    layer.weight=1.;
+    a.animlayers.layers[1]=null;
+    local m=a.nativeBody;
+    a.animlayers.integrateBonePoses(m.bones,m.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=m.animating=true;
+    if(a.nativeOutfit) a.nativeOutfit.animating=true;
+    if(a.nativeFace) a.nativeFace.animating=true;
+};
+local member=function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,m in ::rpgstat.members.filter(@(m) m)) if(m.dataid==id){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+::Rokugan.galleryBrush <- function(){
+    local st=::rpgstage,s=st.rtGallery;
+    if(!st.mainevent || !s) return;
+    local p=st.player3d;
+    local a=member(st,"P103") || p;
+    s.painter=a; s.ms=0.; s.placed <- false;
+    st.mainevent.setManualAction(p);
+    local x=26.42,z=13.63;
+    if(a!=p){
+        a.pos(x,p.pos.y,z); a.matdirty=true;
+        x=25.21; z=12.96;
+    }
+    local dx=x-p.pos.x,dz=z-p.pos.z,dist=Math.sqrt(dx*dx+dz*dz);
+    if(dist>.028){
+        local h=Math.atan2(dx,dz);
+        p.dir=h; p.matdirty=true;
+        p.anime2({id="walk"});
+        st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=dist/.59,dirbase=0,
+            movetype="obj",rot=[h/Math.DTOR,0.,0.],easing=0,wait=false});
+    }
+    if(a["nativeWeapon"]){
+        local w=a.nativeWeapon;
+        w.setVisible(false);
+        st.mainevent._setstopfunc("galleryWeapon",@() w.setVisible(a.visible));
+    }
+    st.setCamerawork({type=1,target=0,viewport=5.65,dpos=[26.5-(a==p ? x : p.pos.x),.15,14.16-z],fade=590,easing=2});
+    st.mainevent._setstopfunc("galleryBrush",@() st.resetCamerawork({fade=490,easing=2}));
+};
+::RPGStage.rtPreGallery <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtPreGallery(dt);
+    if((mapid!="M499" && mapid!="M511" && mapid!="M512") || !rtEnvironmentKit) return;
+    local kit=rtEnvironmentKit,v=::rpgvar;
+    if(!rtGallery){
+        rtGallery={works=[],brush=null,ms=9999.,art=null};
+        if(mapid=="M499"){
+            foreach(k in ["blank","blade","lion","garden","stones"])
+                rtGallery.works.append(kit.add("court_" .. k,26.5,1.,14.63,1.,0.));
+            rtGallery.brush=kit.add("court_brush",0.,0.,0.,1.,0.);
+            rtGallery.painter <- null;
+            rtGallery.bank <- ::getMotionData(::getResource("/resource/native_environment/court_brush.mot"));
+            rtGallery.dabs <- [];
+            rtGallery.next <- 10;
+            if(!v["G492"] && !v["G491"]) for(local i=0;i<44;i++){
+                local d=kit.add("court_dab",0.,0.,0.,1.,0.);
+                d.setVisible(false);
+                rtGallery.dabs.append(d);
+            }
+        }else if(mapid=="M511"){
+            rtGallery.art=kit.add("court_entry",35.,5.4,33.26,1.,0.);
+            rtGallery.locked <- null;
+            rtGallery.cells <- [];
+            rtGallery.swing <- (v["G1875"] || v["G491"]) ? 1. : 0.;
+            foreach(i,key in ["court_left","court_right"]){
+                local x=i==0 ? 33.60 : 36.40;
+                kit.add("court_post",x,5.4,31.73,1.,0.);
+                rtGallery.works.append(kit.add(key,x,5.4,31.73,1.,0.));
+            }
+        }else{
+            foreach(k in ["duty","gap"]) rtGallery.works.append(kit.add("court_" .. k,12.,5.2,13.91,.51,0.));
+            rtGallery.art=kit.add("court_honor",41.,5.2,13.91,.51,0.);
+        }
+    }
+    local s=rtGallery;
+    if(mapid=="M511"){
+        local open=!!(v["G1875"] || v["G491"]);
+        local t=s.swing;
+        if(s.locked!=null && (open ? t>=1. : t<=0.)) return;
+        t+=(open ? 1. : -1.)*dt/950.;
+        s.swing=t<0. ? 0. : t>1. ? 1. : t;
+        local a=1.57*s.swing*s.swing*(3.-2.*s.swing);
+        foreach(i,leaf in s.works){
+            leaf.rot.setHPB(i==0 ? -a : a,0.,0.);
+            leaf.matdirty=true;
+        }
+        ::Rokugan.galleryLatch(this,s,!open || s.swing<1.);
+        return;
+    }
+    local answer=mapid=="M512" ? (v["G493"] ? 1 : 0) : int(v["G492"]||0);
+    foreach(i,w in s.works) w.setVisible(i==answer);
+    if(mapid!="M499") return;
+    s.ms+=dt;
+    local a=s.painter,b=a ? a["nativeBody"] : null;
+    local active=s.ms>=618. && s.ms<2590. && !!mainevent && !!b;
+    s.brush.setVisible(active);
+    if(active){
+        // Party follow still updates during an event. Keep Shizue at the silk
+        // even when Formation places a companion first.
+        if(a!=player3d){
+            if(!s.placed){
+                player3d.dir=1.05;
+                player3d.matdirty=true;
+                player3d.anime2({id="stand"});
+                s.placed=true;
+            }
+            a.pos(26.42,player3d.pos.y,13.63);
+        }
+        a.dir=0.; a.matdirty=true;
+        local t=(s.ms-618.)/33.45;
+        pose(a,s.bank,t);
+        local at=b.findBone("handF").mat.getTranslation(Vector3D()).transform(b.gmat);
+        local gap=Math.clamp(14.483-at.z,.24,.66);
+        s.brush.pos(at.x,at.y,at.z);
+        s.brush.scale(gap);
+        s.brush.matdirty=true;
+        if(t>=10. && t<54. && s.next<=t && s.next<54){
+            local d=s.dabs[s.next-10];
+            d.pos(at.x,at.y+gap*.58,14.477);
+            d.setVisible(true); d.matdirty=true;
+            s.next++;
+        }
+    }else if(s.painter && (!mainevent || s.ms>=2590.)){
+        if(a && a.animlayers.layers[0] && a.animlayers.layers[0].id=="rt_brush") a.anime2({id="stand"});
+        foreach(d in s.dabs) d.setVisible(false);
+        s.painter=null;
+    }
+};

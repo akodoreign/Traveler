@@ -118,7 +118,10 @@ def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", sec
     t0 = time.time()
     while time.time() - t0 < secs:
         time.sleep(1.0)
-        text = open(log, errors="replace").read()
+        # Poll before reading so an exit cannot race a final buffered line.
+        returncode = proc.poll()
+        with open(log, errors="replace") as lf:
+            text = lf.read()
         if "compile error in /plugin" in text:                            # (a broken plugin: the bot never loads)
             print([ln for ln in text.splitlines() if "compile error" in ln][:3])
             break
@@ -128,8 +131,13 @@ def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", sec
         if "[RT] BOT finished" in text:
             time.sleep(1.5)
             break
+        if returncode is not None:
+            raise RuntimeError(f"{name}: game exited with code {returncode} before BOT finished. See {log}")
     timed_out = time.time() - t0 >= secs
-    subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"], capture_output=True)
+    # Use our own process handle. A PID may have been recycled after an exit.
+    if proc.poll() is None:
+        proc.kill()
+    proc.wait(timeout=15)
     convert_shots(name, out)
     kept = []
     for ln in open(log, errors="replace").read().splitlines():

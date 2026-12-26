@@ -1,0 +1,17 @@
+// Authoring only. The gallery is separated from the two snowy banks by a low rail.
+local bw=BlockWorld(64,64,40),box=IRect3D();
+box.set(0,0,0,64,2,40);
+bw.fillBlock(box,291);
+local bmp=Bitmap(64,40);
+for(local z=0;z<40;z++) for(local x=0;x<64;x++){
+    local pass=x>=5 && x<59 && z>=17 && z<29;
+    if(x>=20 && x<44 && z>=10 && z<17) pass=true;
+    if(!pass) bmp.set(x,z,1);
+}
+bw.bmp=bmp;
+local data=ObjectOutput.encode(bw); data.pos=0;
+local dst=::arguments.indexOf("-rtgalleryfloor");
+if(dst>=0){
+    FileRef(::arguments[dst+1]).save(data);
+    printf("[GALLERY] built 64x40\n");
+}
