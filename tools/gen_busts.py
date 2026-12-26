@@ -217,6 +217,9 @@ CHARS["npc_charcoal_burner"] = dict(names=["Charcoal-burner"], variants=[], npc=
 # both memory cards were made from her current in-game appearance.
 CHARS["npc_doji_poet"] = dict(names=["Doji Poet"], variants=[], npc=True,
                               packaged=True, seed=None, prompt="", face=None, flip=False)
+# Kaiu Mami in the garden and the courtyard, painted from EP571.
+CHARS["npc_kaiu_mami"] = dict(names=["Kaiu Mami"], variants=[], npc=True,
+                              packaged=True, seed=None, prompt="", face=None, flip=False)
 if "npc_matsu_hanae" in CHARS:
     CHARS["npc_matsu_hanae"]["cut_bg_islands"] = True   # white background kept between rope and staff (enclosed)
 if "npc_isawa_mieko" in CHARS:

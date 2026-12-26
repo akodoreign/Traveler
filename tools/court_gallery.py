@@ -47,8 +47,13 @@ def seen(n):
     return [*view(WORKS[n]),setv(f"G{1877+n}"),UPDATE]
 
 
-def exchange(who, question, a, reply, b, other):
-    return [msg(question,who),choice(a,[msg(reply,who)],b,[msg(other,who)])]
+def exchange(who, question, a, reply, b, other, *, emotions=None):
+    lines = [msg(text, who) for text in (question, reply, other)]
+    if emotions:
+        for line, emotion in zip(lines, emotions, strict=True):
+            line["emo"] = emotion
+    ask, first, second = lines
+    return [ask, choice(a, [first], b, [second])]
 
 
 def artist(n, body, original=()):
@@ -105,7 +110,8 @@ def make_room(base, painting):
     point(23,57,25,nishi,"EP566")
     mami=exchange("Kaiu Mami","Yutaka gave those little birds a better view of the battle than any of us had. What would you move?",
         "The nest. It's too close to the fire.","He'll say the branch is green. I'll tell him you agree with me.",
-        "The battle. The birds were there first.","Ha! I'll have that entered in the siege manual.")
+        "The battle. The birds were there first.","Ha! I'll have that entered in the siege manual.",
+        emotions=("neutral", "happy", "surprised"))
     visitor=exchange("Soshi courtier","Which would you hang in your room?",
         "The plum. I like the tracks in the snow.","I'd be up all night waiting to see what followed them.",
         "The ferry. Nobody is asking the boatman to hurry.","You noticed the rope, then. He's tied up for the night.")
