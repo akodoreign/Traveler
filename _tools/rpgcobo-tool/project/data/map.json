@@ -57456,11 +57456,11 @@
         "mdl": {
           "r": [
             0,
-            0.5,
+            1.0,
             0,
-            0.5,
-            0.5,
-            0.5
+            1.1,
+            1.5,
+            1.12
           ]
         },
         "mdlid": "CE000",
@@ -57489,17 +57489,43 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G012",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Hoshi-no-Ichi. A Yasuki market town where salt, fish and gossip change hands every hour.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(185,9.94,16.,.76);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 830
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(185,12.53,16.,1.3);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1430
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(187,13.23,15.77,.88); ::Rokugan.sceneWalk(188,10.36,15.96,.83);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1060
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(187, \"t_call\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -57533,6 +57559,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(187, \"t_greet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "emo": "sad",
@@ -57547,6 +57578,30 @@
                       "name": "Hiruma Natsuko",
                       "text": "...Rest. Right.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(187,14.98,15.52,.83); ::Rokugan.sceneWalk(188,9.1,16.39,.78);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 900
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk(185,12.5,13.,1.38);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1460
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G012",
+                      "op": "=",
+                      "rvar": true
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -57595,13 +57650,13 @@
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 5
           }
         ],
         "pos": [
-          32,
+          23,
           4,
-          30,
+          29,
           2
         ],
         "role": "custom",
@@ -57868,9 +57923,9 @@
           }
         ],
         "pos": [
-          31,
+          23,
           4,
-          33,
+          26,
           1
         ],
         "reqs0": [
@@ -57893,9 +57948,9 @@
         "name": "*villager-22",
         "pop": null,
         "pos": [
-          45,
+          25,
           4,
-          33,
+          26,
           2
         ],
         "reqs0": [
@@ -62676,6 +62731,154 @@
         "role": "portal",
         "spawndist": 5,
         "wipe": 2
+      },
+      "#185#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.4,
+        "lead": null,
+        "mdlid": "EP341",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "",
+        "name": "*villager-185",
+        "pop": null,
+        "pos": [
+          7,
+          4,
+          30,
+          1
+        ],
+        "reqs0": [
+          {
+            "lvar": "G011",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G012",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#186#": {
+        "col": 0,
+        "flags": 1,
+        "gap": 1.3,
+        "lead": 185,
+        "mdlid": "EP350",
+        "moveaction": "rt_follow",
+        "movespd": 4,
+        "msg": "",
+        "name": "*villager-186",
+        "pop": null,
+        "pos": [
+          7,
+          4,
+          30,
+          1
+        ],
+        "reqs0": [
+          {
+            "lvar": "G011",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G012",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "villager",
+        "spawndist": 5,
+        "standani": null
+      },
+      "#187#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP340",
+        "name": "*custom-187",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G011",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          30,
+          4,
+          31,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#188#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP338",
+        "name": "*custom-188",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G011",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G012",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          18,
+          4,
+          33,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {

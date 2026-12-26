@@ -73,6 +73,7 @@ def apply(maps, gvars):
     last_hunt.apply(maps, gvars)
     wall_return.apply(maps, gvars)
     hoshi_cart.hitch(maps["M101"]["event"])
+    hoshi_cart.market(maps)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
