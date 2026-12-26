@@ -19,6 +19,7 @@ class RokuganEnvironmentKit {
     patronSeats = null;
     soupBowl = null;
     kiyoBowl = null;
+    cask = null;
     clothFlags = null;
     poolLighting = null;
     lampNight = 0.0;            //  RokuganDayNight.sk: the lanterns are lit after dark
@@ -157,6 +158,17 @@ class RokuganEnvironmentKit {
             waves = ::Rokugan.makeWaves(stage.mapid,water,waterTextures,waterSeconds);
         }
         foreach(row in def.placements){
+            // The barrel beside the lantern opens in the cellar discovery.
+            if(stage.mapid=="M153" && row[0]=="cakon_staved_barrel" && row[1]==41.25){
+                local x=row[1], y=row[2], z=row[3], f=row[4], h=y+.82*f;
+                local lid=add("hida_lid",x,h,z,f,row[5]);
+                local seal=add("hida_seal",x,h,z,f,-.48);
+                seal.setVisible(!::rpgvar["G275"]);
+                castShade(lid);
+                add("hida_brine",x,y,z,f,row[5]);
+                cask={lid=lid,seal=seal,x=x,y=h,z=z,yaw=row[5]};
+                row=["hida_pickles",x,y,z,f,row[5]];
+            }
             // The two diners need a clear bench, away from the stall post.
             // Keep the counter service in place and track the actual bowl.
             if(stage.mapid=="M103"){

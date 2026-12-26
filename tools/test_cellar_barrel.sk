@@ -1,0 +1,23 @@
+local r=::Rokugan;
+newthread().start(@(){
+    local seen={}, times={seal=540.,near=1100.,lift=1160.,lower=1540.,back=1050.};
+    for(local i=0;i<1200;i++){
+        sleep(25);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M153") return;
+        local s=st.rtCellar;
+        if(!s || !s.active) continue;
+        local k=s.beat;
+        if(k=="break") k="seal";
+        if(seen[k] || !times[k] || s.age<times[k]) continue;
+        seen[k] <- true;
+        local a=s.cask,p=st.player3d, l=a.lid.pos;
+        printf("[CASK] %S %d %.3f %.3f %.3f %.3f %.3f %.3f\n",k,a.seal.visible?1:0,l.x,l.y,l.z,p.pos.x,p.pos.y,p.pos.z);
+        local b=p.nativeBody;
+        local joint=function(name){return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat);};
+        local v=joint("handN"),w=joint("handF"),f=joint("footN"),u=joint("pelvis");
+        printf("[LID] %S %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n",
+               k,v.x,v.y,v.z,w.x,w.y,w.z,f.y,u.y,b.scale.x,b.scale.y,b.scale.z,p.dir);
+        r.rtshot("tmp/rt_shot/bot_cellar223_" .. k .. ".raw");
+    }
+});
