@@ -419,9 +419,21 @@ class WorldAudioTest(unittest.TestCase):
         step = ring.split("function soundStep(", 1)[1].split("function quiet(", 1)[0]
         for block, timer in ((shout, "shoutT = 1500.0"), (step, "bedT -= dt")):
             self.assertLess(block.index(timer), block.index("::soundmanager.sevol <= 0.0"))
-            self.assertLess(block.index("::soundmanager.sevol <= 0.0"), block.index("::playSound("))
+            self.assertLess(block.index("::soundmanager.sevol <= 0.0"), block.index("playCrowd("))
         self.assertLess(step.index("::soundmanager.sevol <= 0.0"), step.index("bedT = 15500.0"))
-        self.assertIn("gain *= 0.6", shout)
+        self.assertNotIn("gain *= 0.6", shout)
+
+    def test_sumai_commentary_mix(self):
+        ring = (PLUGIN / "RokuganSumai.sk").read_text(encoding="utf-8")
+        audio = ring.split("function playCrowd(", 1)[1].split("function quiet(", 1)[0]
+        self.assertIn("talkSp && talkSp.isPlaying()", audio)
+        self.assertIn("base = gain", audio)
+        self.assertIn("sp.setVolume(", audio)
+        self.assertIn("stopCrowd()", audio)
+        self.assertNotIn("voiceSay", audio)
+        self.assertNotIn("setBGMVolume", audio)
+        close = ring.split("function close(){", 1)[1].split("super.close()", 1)[0]
+        self.assertIn("stopCrowd()", close)
 
     def test_sumai_crowd_recordings(self):
         names = ("murmur", "busy", "cheer1", "cheer2", "roar", "ooh", "laugh", "name")
