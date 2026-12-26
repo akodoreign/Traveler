@@ -42729,955 +42729,150 @@
             "ani": {
               "id": "stand"
             },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
             "cmdblock": [
               {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G045",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A great heap of eggs. Candles. Young nezumi kneel around a thin man in a guard's undershirt, painting an egg with enormous care: Seppun Ryozo.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "Another one, Squeak? Did you bring me the fresh ones?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "Brought scout.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "A Crab! Wonderful! Come, come - you'll understand. Your people fight darkness!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "My people fight goblins. What are you doing, Ryozo?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "You know my name! Then you know I was a guardsman of the Emperor himself.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "And I learned the secret the shugenja hide. Magic without blood.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "The life inside the shell is the offering. No blood. No sin. A clean sorcery!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "They laughed at me in the capital. They threw me out.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Does it work?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "Of course it works!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "What happened when you tried it?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Seppun Ryozo",
-                      "text": "...The eggs must be fresher.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G055",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "backenable": false,
-                            "cmd": "cmd_choices",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "neutral",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Seppun Ryozo",
-                                  "text": "Aunt Satomi? She... she's here? She came?",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G046",
-                                  "op": "=",
-                                  "rvar": true
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "angry",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "These nezumi will die for you. Is that clean?",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Seppun Ryozo",
-                                  "text": "I... I only wanted to give them something. Something that would protect them.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G047",
-                                  "op": "=",
-                                  "rvar": true
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "angry",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "You've been stealing from starving people.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Seppun Ryozo",
-                                  "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
-                            "pos": {
-                              "left": 430,
-                              "right": 430,
-                              "y": 380
-                            },
-                            "text0": "Your aunt is in town.",
-                            "text1": "They'll die for you.",
-                            "text2": "You rob the hungry."
-                          }
-                        ],
-                        [
-                          {
-                            "backenable": false,
-                            "cmd": "cmd_choices",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "angry",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "These nezumi will die for you. Is that clean?",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Seppun Ryozo",
-                                  "text": "I... I only wanted to give them something. Something that would protect them.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G047",
-                                  "op": "=",
-                                  "rvar": true
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "angry",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "You've been stealing from starving people.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Seppun Ryozo",
-                                  "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
-                            "pos": {
-                              "left": 430,
-                              "right": 430,
-                              "y": 380
-                            },
-                            "text0": "They'll die for you.",
-                            "text1": "You rob the hungry."
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G017",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "G048 = G046 && G047;",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G055",
-                            "op": "+=",
-                            "rvar": 1
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "backenable": false,
-                                  "cmd": "cmd_choices",
-                                  "cmdblocks": [
-                                    [
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "neutral",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Seppun Ryozo",
-                                        "text": "Aunt Satomi? She... she's here? She came?",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G046",
-                                        "op": "=",
-                                        "rvar": true
-                                      }
-                                    ],
-                                    [
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "angry",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "These nezumi will die for you. Is that clean?",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Seppun Ryozo",
-                                        "text": "I... I only wanted to give them something. Something that would protect them.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G047",
-                                        "op": "=",
-                                        "rvar": true
-                                      }
-                                    ],
-                                    [
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "angry",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "You've been stealing from starving people.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Seppun Ryozo",
-                                        "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
-                                        "uiclose": 2
-                                      }
-                                    ]
-                                  ],
-                                  "pos": {
-                                    "left": 430,
-                                    "right": 430,
-                                    "y": 380
-                                  },
-                                  "text0": "Your aunt is in town.",
-                                  "text1": "They'll die for you.",
-                                  "text2": "You rob the hungry."
-                                }
-                              ],
-                              [
-                                {
-                                  "backenable": false,
-                                  "cmd": "cmd_choices",
-                                  "cmdblocks": [
-                                    [
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "angry",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "These nezumi will die for you. Is that clean?",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Seppun Ryozo",
-                                        "text": "I... I only wanted to give them something. Something that would protect them.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_compute",
-                                        "lvar": "G047",
-                                        "op": "=",
-                                        "rvar": true
-                                      }
-                                    ],
-                                    [
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "emo": "angry",
-                                        "key": "message_talk",
-                                        "name": "Hiruma Natsuko",
-                                        "text": "You've been stealing from starving people.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "Seppun Ryozo",
-                                        "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
-                                        "uiclose": 2
-                                      }
-                                    ]
-                                  ],
-                                  "pos": {
-                                    "left": 430,
-                                    "right": 430,
-                                    "y": 380
-                                  },
-                                  "text0": "They'll die for you.",
-                                  "text1": "You rob the hungry."
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "G017",
-                                "op": "==",
-                                "rvar": true
-                              }
-                            ]
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "G048 = G046 && G047;",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G055",
-                                  "op": "+=",
-                                  "rvar": 1
-                                },
-                                {
-                                  "cmd": "cmd_if",
-                                  "cmdblocks": [
-                                    [
-                                      {
-                                        "backenable": false,
-                                        "cmd": "cmd_choices",
-                                        "cmdblocks": [
-                                          [
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "emo": "neutral",
-                                              "key": "message_talk",
-                                              "name": "Hiruma Natsuko",
-                                              "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "Seppun Ryozo",
-                                              "text": "Aunt Satomi? She... she's here? She came?",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_compute",
-                                              "lvar": "G046",
-                                              "op": "=",
-                                              "rvar": true
-                                            }
-                                          ],
-                                          [
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "emo": "angry",
-                                              "key": "message_talk",
-                                              "name": "Hiruma Natsuko",
-                                              "text": "These nezumi will die for you. Is that clean?",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "",
-                                              "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "Seppun Ryozo",
-                                              "text": "I... I only wanted to give them something. Something that would protect them.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_compute",
-                                              "lvar": "G047",
-                                              "op": "=",
-                                              "rvar": true
-                                            }
-                                          ],
-                                          [
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "emo": "angry",
-                                              "key": "message_talk",
-                                              "name": "Hiruma Natsuko",
-                                              "text": "You've been stealing from starving people.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "Seppun Ryozo",
-                                              "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
-                                              "uiclose": 2
-                                            }
-                                          ]
-                                        ],
-                                        "pos": {
-                                          "left": 430,
-                                          "right": 430,
-                                          "y": 380
-                                        },
-                                        "text0": "Your aunt is in town.",
-                                        "text1": "They'll die for you.",
-                                        "text2": "You rob the hungry."
-                                      }
-                                    ],
-                                    [
-                                      {
-                                        "backenable": false,
-                                        "cmd": "cmd_choices",
-                                        "cmdblocks": [
-                                          [
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "emo": "angry",
-                                              "key": "message_talk",
-                                              "name": "Hiruma Natsuko",
-                                              "text": "These nezumi will die for you. Is that clean?",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "",
-                                              "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "Seppun Ryozo",
-                                              "text": "I... I only wanted to give them something. Something that would protect them.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_compute",
-                                              "lvar": "G047",
-                                              "op": "=",
-                                              "rvar": true
-                                            }
-                                          ],
-                                          [
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "emo": "angry",
-                                              "key": "message_talk",
-                                              "name": "Hiruma Natsuko",
-                                              "text": "You've been stealing from starving people.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "Seppun Ryozo",
-                                              "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
-                                              "uiclose": 2
-                                            }
-                                          ]
-                                        ],
-                                        "pos": {
-                                          "left": 430,
-                                          "right": 430,
-                                          "y": 380
-                                        },
-                                        "text0": "They'll die for you.",
-                                        "text1": "You rob the hungry."
-                                      }
-                                    ]
-                                  ],
-                                  "reqs": [
-                                    {
-                                      "lvar": "G017",
-                                      "op": "==",
-                                      "rvar": true
-                                    }
-                                  ]
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "G048 = G046 && G047;",
-                                  "desc": "SCRIPT"
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "G048",
-                                "op": "==",
-                                "rvar": false
-                              }
-                            ]
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G048",
-                          "op": "==",
-                          "rvar": false
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ryozo",
-                            "text": "...It never worked. Not once. I knew.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ryozo",
-                            "text": "I just couldn't stop painting. If I stopped, I'd have to go home a failure.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "My whole family's failed to go home for fifteen generations, Ryozo.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "You get up and try again. That's all there is.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ryozo",
-                            "text": "...Will you take me to her?",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "Yes.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G048",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The candles gutter. An old nezumi in bone charms steps out of the shadows: the Tribe Shaman.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Nezumi Shaman",
-                      "text": "Shiny-man ours. Eggs ours. Young ones OURS.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Nezumi Shaman",
-                      "text": "Crab take nothing. Crab go in the dark-hole forever.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Squeak",
-                            "text": "Shaman wrong! Squeak fight with scout!",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_script",
-                            "code": "local p = ::rpgstat.playermap[\"P132\"]; W = !!::rpgstat.members.find( @( v) v && v == p) && length( ::rpgstat.members.filter( @( v) v)) > 4;",
-                            "desc": "SCRIPT"
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_memberop",
-                                  "op": 0,
-                                  "playerid": "P132",
-                                  "slot": null
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G608",
-                                  "op": "=",
-                                  "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Togashi Yosai waits beside the inns. Ask him along again when no one else travels with you.)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "W",
-                                "op": "==",
-                                "rvar": true
-                              }
-                            ]
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P122",
-                            "slot": -1
-                          },
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 10,
-                            "keeprset": false,
-                            "losefunc": 0,
-                            "mapid": "M001"
-                          },
-                          {
-                            "cmd": "cmd_memberop",
-                            "op": 0,
-                            "playerid": "P122",
-                            "slot": null
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ryozo",
-                            "text": "You'll not take my children! The eggs will protect us!",
-                            "uiclose": 2
-                          },
-                          {
-                            "bgmid": null,
-                            "cmd": "cmd_battle1",
-                            "gid": 11,
-                            "keeprset": false,
-                            "losefunc": 0,
-                            "mapid": "M001"
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G048",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Nezumi Shaman",
-                      "text": "...Young ones... choose scout...?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G049",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Natsuko turns to leave. Seppun Ryozo, bleeding, crawls into a side tunnel, and nobody sees him go.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Darkness. Dripping. Something large and wet shifts.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "???",
-                            "text": "...a name...",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "???",
-                            "text": "...give me... a name...",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ryozo",
-                            "text": "...Seppun... Ryozo... of the Emperor's... guard...",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "???",
-                            "text": "...Ryozo. ...Yes.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Black.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G050",
-                            "op": "=",
-                            "rvar": true
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G048",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Behind them the altar cave groans, and the roof comes down.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M102",
-                        "pos": [
-                          48.0,
-                          null,
-                          12.5,
-                          0.0
-                        ]
-                      },
-                      "remap": true,
-                      "wipe": 1
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G045",
-                    "op": "==",
-                    "rvar": false
-                  }
-                ]
+                "cmd": "cmd_compute",
+                "lvar": "G045",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"look\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1050
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 332,
+                "desc": "Story step"
               }
             ],
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G045",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1841",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"gutter\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 830
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1841",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 220
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"shaman\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1440
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The candles gutter. An old nezumi in bone charms steps out of the shadows: the Tribe Shaman.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Nezumi Shaman",
+                "text": "Shiny-man ours. Eggs ours. Young ones OURS.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Nezumi Shaman",
+                "text": "Crab take nothing. Crab go in the dark-hole forever.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 334,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1840",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1841",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 5
           }
@@ -43689,7 +42884,19 @@
           2
         ],
         "role": "custom",
-        "spawndist": 5
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1841",
+            "op": "==",
+            "rvar": false
+          }
+        ]
       },
       "#11#": {
         "col": 0,
@@ -43951,7 +43158,7 @@
       "#2#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP352",
+        "mdlid": "CE000",
         "name": "*custom-2",
         "page": [
           {
@@ -43959,9 +43166,9 @@
               "id": "stand"
             },
             "cmdblock": [],
-            "memo": "prop",
+            "memo": "",
             "moveaction": "stop",
-            "movespd": 0,
+            "movespd": 4,
             "pararun": false,
             "reqs": null,
             "standani": null,
@@ -43974,6 +43181,8 @@
           33,
           0
         ],
+        "role": "custom",
+        "spawndist": 1,
         "reqs0": [
           {
             "lvar": "G049",
@@ -43981,8 +43190,16 @@
             "rvar": false
           }
         ],
-        "role": "custom",
-        "spawndist": 1
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       },
       "#20#": {
         "col": 0,
@@ -44267,7 +43484,7 @@
       "#3#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP352",
+        "mdlid": "CE000",
         "name": "*custom-3",
         "page": [
           {
@@ -44275,9 +43492,9 @@
               "id": "stand"
             },
             "cmdblock": [],
-            "memo": "prop",
+            "memo": "",
             "moveaction": "stop",
-            "movespd": 0,
+            "movespd": 4,
             "pararun": false,
             "reqs": null,
             "standani": null,
@@ -44290,6 +43507,8 @@
           32,
           0
         ],
+        "role": "custom",
+        "spawndist": 1,
         "reqs0": [
           {
             "lvar": "G049",
@@ -44297,8 +43516,16 @@
             "rvar": false
           }
         ],
-        "role": "custom",
-        "spawndist": 1
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       },
       "#30#": {
         "col": 0,
@@ -44584,27 +43811,970 @@
         "col": 0,
         "flags": 1,
         "mdlid": "EP348",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "...the eggs must be fresher.",
-        "name": "*villager-4",
-        "pop": null,
+        "name": "*custom-4",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G045",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"paint\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1200
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "A great heap of eggs. Candles. Young nezumi kneel around a thin man in a guard's undershirt, painting an egg with enormous care: Seppun Ryozo.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "Another one, Squeak? Did you bring me the fresh ones?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"scout\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 920
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Squeak",
+                "text": "Brought scout.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "A Crab! Wonderful! Come, come - you'll understand. Your people fight darkness!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "My people fight goblins. What are you doing, Ryozo?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "You know my name! Then you know I was a guardsman of the Emperor himself.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "And I learned the secret the shugenja hide. Magic without blood.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "The life inside the shell is the offering. No blood. No sin. A clean sorcery!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "They laughed at me in the capital. They threw me out.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Does it work?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "Of course it works!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "What happened when you tried it?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Ryozo",
+                "text": "...The eggs must be fresher.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"ask\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 500
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G055",
+                "op": "+=",
+                "rvar": 1
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.eggBeat(\"tremble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 735
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Seppun Ryozo",
+                            "text": "Aunt Satomi? She... she's here? She came?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G046",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "angry",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "These nezumi will die for you. Is that clean?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.eggBeat(\"children\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 785
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Seppun Ryozo",
+                            "text": "I... I only wanted to give them something. Something that would protect them.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G047",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "angry",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "You've been stealing from starving people.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Seppun Ryozo",
+                            "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Your aunt is in town.",
+                      "text1": "They'll die for you.",
+                      "text2": "You rob the hungry."
+                    }
+                  ],
+                  [
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "angry",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "These nezumi will die for you. Is that clean?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.eggBeat(\"children\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 785
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Seppun Ryozo",
+                            "text": "I... I only wanted to give them something. Something that would protect them.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G047",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "angry",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "You've been stealing from starving people.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Seppun Ryozo",
+                            "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "They'll die for you.",
+                      "text1": "You rob the hungry."
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G017",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "G048 = G046 && G047;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G055",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "neutral",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.eggBeat(\"tremble\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 735
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Seppun Ryozo",
+                                  "text": "Aunt Satomi? She... she's here? She came?",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G046",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "angry",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "These nezumi will die for you. Is that clean?",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.eggBeat(\"children\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 785
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Seppun Ryozo",
+                                  "text": "I... I only wanted to give them something. Something that would protect them.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G047",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "angry",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "You've been stealing from starving people.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Seppun Ryozo",
+                                  "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Your aunt is in town.",
+                            "text1": "They'll die for you.",
+                            "text2": "You rob the hungry."
+                          }
+                        ],
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "angry",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "These nezumi will die for you. Is that clean?",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.eggBeat(\"children\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 785
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Seppun Ryozo",
+                                  "text": "I... I only wanted to give them something. Something that would protect them.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G047",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "angry",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "You've been stealing from starving people.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Seppun Ryozo",
+                                  "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "They'll die for you.",
+                            "text1": "You rob the hungry."
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G017",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "G048 = G046 && G047;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G055",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "emo": "neutral",
+                                        "key": "message_talk",
+                                        "name": "Hiruma Natsuko",
+                                        "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.eggBeat(\"tremble\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 735
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Seppun Ryozo",
+                                        "text": "Aunt Satomi? She... she's here? She came?",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G046",
+                                        "op": "=",
+                                        "rvar": true
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "emo": "angry",
+                                        "key": "message_talk",
+                                        "name": "Hiruma Natsuko",
+                                        "text": "These nezumi will die for you. Is that clean?",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.eggBeat(\"children\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 785
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Seppun Ryozo",
+                                        "text": "I... I only wanted to give them something. Something that would protect them.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G047",
+                                        "op": "=",
+                                        "rvar": true
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "emo": "angry",
+                                        "key": "message_talk",
+                                        "name": "Hiruma Natsuko",
+                                        "text": "You've been stealing from starving people.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Seppun Ryozo",
+                                        "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
+                                        "uiclose": 2
+                                      }
+                                    ]
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Your aunt is in town.",
+                                  "text1": "They'll die for you.",
+                                  "text2": "You rob the hungry."
+                                }
+                              ],
+                              [
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "emo": "angry",
+                                        "key": "message_talk",
+                                        "name": "Hiruma Natsuko",
+                                        "text": "These nezumi will die for you. Is that clean?",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.eggBeat(\"children\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 785
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "The young nezumi look up at him. He looks at them. For a moment, he sees them.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Seppun Ryozo",
+                                        "text": "I... I only wanted to give them something. Something that would protect them.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G047",
+                                        "op": "=",
+                                        "rvar": true
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "emo": "angry",
+                                        "key": "message_talk",
+                                        "name": "Hiruma Natsuko",
+                                        "text": "You've been stealing from starving people.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Seppun Ryozo",
+                                        "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
+                                        "uiclose": 2
+                                      }
+                                    ]
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "They'll die for you.",
+                                  "text1": "You rob the hungry."
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G017",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "G048 = G046 && G047;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G048",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Ryozo",
+                      "text": "...It never worked. Not once. I knew.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Ryozo",
+                      "text": "I just couldn't stop painting. If I stopped, I'd have to go home a failure.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"kneel\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 675
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "My whole family's failed to go home for fifteen generations, Ryozo.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "You get up and try again. That's all there is.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Ryozo",
+                      "text": "...Will you take me to her?",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Yes.",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1840",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 333,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1840",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1840",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1843",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"help\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1400
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1843",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 336,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1842",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G048",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1843",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
         "pos": [
           58,
           3,
           30,
           2
         ],
+        "role": "custom",
+        "spawndist": 1,
         "reqs0": [
           {
             "lvar": "G049",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1843",
+            "op": "==",
+            "rvar": false
           }
-        ],
-        "role": "villager",
-        "spawndist": 1,
-        "standani": null
+        ]
       },
       "#40#": {
         "col": 0,
@@ -44890,27 +45060,37 @@
         "col": 0,
         "flags": 1,
         "mdlid": "EP354",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "...",
-        "name": "*villager-5",
-        "pop": null,
+        "name": "*custom-5",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
         "pos": [
           54,
           3,
           28,
           2
         ],
+        "role": "custom",
+        "spawndist": 1,
         "reqs0": [
           {
             "lvar": "G049",
             "op": "==",
             "rvar": false
           }
-        ],
-        "role": "villager",
-        "spawndist": 1,
-        "standani": null
+        ]
       },
       "#50#": {
         "col": 0,
@@ -45196,27 +45376,37 @@
         "col": 0,
         "flags": 1,
         "mdlid": "EP354",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "...",
-        "name": "*villager-6",
-        "pop": null,
+        "name": "*custom-6",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
         "pos": [
           62,
           3,
           28,
           2
         ],
+        "role": "custom",
+        "spawndist": 1,
         "reqs0": [
           {
             "lvar": "G049",
             "op": "==",
             "rvar": false
           }
-        ],
-        "role": "villager",
-        "spawndist": 1,
-        "standani": null
+        ]
       },
       "#60#": {
         "col": 0,
@@ -45502,27 +45692,37 @@
         "col": 0,
         "flags": 1,
         "mdlid": "EP354",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "...",
-        "name": "*villager-7",
-        "pop": null,
+        "name": "*custom-7",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
         "pos": [
-          57,
+          55,
           3,
           26,
           2
         ],
+        "role": "custom",
+        "spawndist": 1,
         "reqs0": [
           {
             "lvar": "G049",
             "op": "==",
             "rvar": false
           }
-        ],
-        "role": "villager",
-        "spawndist": 1,
-        "standani": null
+        ]
       },
       "#70#": {
         "col": 0,
@@ -45814,9 +46014,9 @@
         "name": "*villager-8",
         "pop": null,
         "pos": [
-          55,
+          61,
           3,
-          18,
+          24,
           2
         ],
         "reqs0": [
@@ -46077,33 +46277,558 @@
       "#9#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP105",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "Shiny-man ours.",
-        "name": "*villager-9",
-        "pop": null,
+        "mdlid": "EP120",
+        "name": "*custom-9",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 780
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Squeak",
+                      "text": "Shaman wrong! Squeak fight with scout!",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1342",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_memberop",
+                                  "op": 0,
+                                  "playerid": "P122",
+                                  "slot": -1
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1844",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1845",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.eggBeat(\"scatter\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1160
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "bgmid": null,
+                      "cmd": "cmd_battle1",
+                      "gid": 10,
+                      "keeprset": false,
+                      "losefunc": 0,
+                      "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1844",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P122",
+                            "slot": null
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1844",
+                            "op": "=",
+                            "rvar": false
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1845",
+                      "op": "=",
+                      "rvar": false
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"protect\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 810
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Ryozo",
+                      "text": "You'll not take my children! The eggs will protect us!",
+                      "uiclose": 2
+                    },
+                    {
+                      "bgmid": null,
+                      "cmd": "cmd_battle1",
+                      "gid": 11,
+                      "keeprset": false,
+                      "losefunc": 0,
+                      "mapid": "M001"
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"fallen\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1010
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Nezumi Shaman",
+                "text": "...Young ones... choose scout...?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1842",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 335,
+                      "desc": "Story step"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"crawl\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2560
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Natsuko turns to leave. Seppun Ryozo, bleeding, crawls into a side tunnel, and nobody sees him go.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 34413736,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 970
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"drip\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1550
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Darkness. Dripping. Something large and wet shifts.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "???",
+                      "text": "...a name...",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "???",
+                      "text": "...give me... a name...",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Ryozo",
+                      "text": "...Seppun... Ryozo... of the Emperor's... guard...",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "???",
+                      "text": "...Ryozo. ...Yes.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 255,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 510
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"black\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 590
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Black.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G050",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_screenfxoff",
+                      "sfxbits": 7,
+                      "time": 520
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 550
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1843",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 336,
+                      "desc": "Story step"
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1841",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1842",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
         "pos": [
           66,
           3,
           34,
           2
         ],
+        "role": "custom",
+        "spawndist": 1,
         "reqs0": [
-          {
-            "lvar": "G045",
-            "op": "==",
-            "rvar": true
-          },
           {
             "lvar": "G049",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1840",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1842",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#87#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP348",
+        "name": "*custom-87",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
           }
         ],
-        "role": "villager",
+        "pos": [
+          57,
+          3,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G048",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1843",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "gap": 2.45,
+        "lead": null,
+        "moveaction": "rt_follow"
+      },
+      "#86#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-86",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"flee\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1560
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"fall\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1460
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Behind them the altar cave groans, and the roof comes down.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G049",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M102",
+                  "pos": [
+                    48.0,
+                    null,
+                    12.5,
+                    0.0
+                  ]
+                },
+                "remap": true,
+                "wipe": 1
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1843",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          58,
+          3,
+          21,
+          2
+        ],
+        "role": "custom",
         "spawndist": 1,
-        "standani": null
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1843",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            2.8,
+            3.0,
+            1.1
+          ]
+        }
       }
     },
     "exitmap": {

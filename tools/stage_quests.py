@@ -24,6 +24,7 @@ import quarry_motion
 import night_road
 import inn_window
 import hoshi_roofs
+import egg_altar
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -49,6 +50,7 @@ STEPS += drop_soup.OBJECTIVES
 STEPS += quarry_camp.OBJECTIVES
 STEPS += night_road.OBJECTIVES
 STEPS += inn_window.OBJECTIVES
+STEPS += egg_altar.OBJECTIVES
 
 
 def put(path, body):
@@ -91,6 +93,7 @@ def apply(maps, gvars):
     quarry_camp.apply(maps,gvars)
     night_road.apply(maps,gvars)
     inn_window.apply(maps,gvars)
+    egg_altar.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -153,6 +156,7 @@ def register(maps, root):
     quarry_motion.write_props(project)
     night_road.write_props(project)
     hoshi_roofs.write_props(project)
+    egg_altar.write_props(project)
 
 
 def install(project=PROJECT):
@@ -177,6 +181,7 @@ def install(project=PROJECT):
     quarry_motion.write_props(project)
     night_road.write_props(project)
     hoshi_roofs.write_props(project)
+    egg_altar.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

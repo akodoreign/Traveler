@@ -1,0 +1,38 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar, flags="",team="",rats=0;
+foreach(k in ["G045","G046","G047","G048","G049","G050","G051","G052","G053","G1840","G1841","G1842","G1843","G1844"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[TEAM] %S %d %d %d %S %d %d %d\n",st.mapid,int(v["G293"]||0),int(v["G294"]||0),length(r.pfol.objs),team,int(v["G055"]||0),int(v["G060"]||0),int(v["G1227"]||0));
+printf("[EGG] %S %S %d %S %.1f %.1f %d %.3f %.2f %.2f %.2f %d %S\n",st.mapid,flags,int(v["G1227"]||0),
+    goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,r.clock.day(),r.clock.hour(),p.x,p.y,p.z,rats,team);
+printf("[SQUEAK] %d %d %d %d\n",v["G608"]?1:0,v["G1342"]?1:0,v["G1844"]?1:0,v["G1845"]?1:0);
+local save=::arguments.indexOf("-rteggsave");
+if(save>=0 && !r["eggSave"] && v[::arguments[save+1]]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.eggSave <- true;
+    printf("[EGG-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rteggtrace");
+if(trace>=0 && !r["eggWatch"]){
+    r.eggWatch <- true;
+    newthread().start(@(){
+        local shots={},prefix="tmp/rt_shot/bot_egg_" .. ::arguments[trace+1] .. "_";
+        local times={paint=780.,scout=790.,tremble=550.,children=630.,kneel=580.,gutter=500.,shaman=900.,
+                     scatter=488.,stand=619.,protect=670.,fallen=833.,crawl=1710.,drip=815.,black=492.,help=880.,flee=1400.,fall=1090.};
+        for(local i=0;i<4050;i++){
+            sleep(38);
+            local s=::rpgstage;
+            if(!s || !s["rtEgg"]) continue;
+            local k=s.rtEgg.key;
+            if(!times[k] || shots[k] || s.rtEgg.ms<times[k]) continue;
+            shots[k] <- true;
+            local w=s.player3d.pos,h=s.player3d.pos;
+            printf("[BEAT] %S %.2f %.2f %.2f %.2f %.2f %.2f\n",k,w.x,w.y,w.z,h.x,h.y,h.z);
+            r.rtshot(prefix .. k .. ".raw");
+        }
+    });
+}

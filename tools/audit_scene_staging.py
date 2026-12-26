@@ -33,7 +33,9 @@ CUES = {
             r"walked|followed|follow(?:ing|s)|went|climbed|rode|ran|takes? (?:his|her|their) leave|running feet|"
             r"starts? (?:up|down) the (?:ridge|hill|trail|stairs)|pulls? (?:in|up)|rises? from|lands? flat|"
             r"fall(?:s|ing)? in behind|trots? (?:behind|ahead)|bolts? (?:out|through)|vault(?:s|ing)?|"
-            r"slid(?:es?|ing) down|roll(?:s|ing)? (?:out|up|down)|huddles? (?:at|by|in|around))\b",
+            r"slid(?:es?|ing) down|roll(?:s|ing)? (?:out|up|down)|huddles? (?:at|by|in|around)|"
+            r"crawl(?:s|ed|ing)? (?:into|through|out of|under)|turns? to leave|"
+            r"(?:roof|ceiling|tunnel) (?:falls?|collapses|comes? down|gives? way))\b",
     "meet": r"\b(?:meets?|arrives?|comes? in|comes? by|enters?|waits?|greets?|kneels?|gathers?|assembles?|"
             r"is brought|is taken|is led|walks? in|finds? (?:him|her|them)|is waiting|sits? down|bows?|"
             r"arrived|whispers? to|calling for|calls? on|sends? for|appears?|visits?|joins? (?:him|her|them)|"
