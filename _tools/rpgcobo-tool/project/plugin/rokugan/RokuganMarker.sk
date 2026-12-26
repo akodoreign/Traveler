@@ -105,6 +105,17 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if( cur == "M479"){
+        if( !::rpgvar["G1961"]) return ["M479", 11.0, 10.5];
+        return ::rpgvar["G1962"] ? ["M479", 4.0, 6.0] : ["M479", 5.5, 7.0];
+    }
+    if( cur == "M496"){
+        if( ::rpgvar["G1075"]) return ["M496", 4.0, 6.0];
+        if( ::rpgvar["G1963"] || ::rpgvar["G1071"]) return ["M496", 9.5, 8.5];
+        return ::rpgvar["G1088"] ? ["M496", 4.0, 6.0] : ["M496", 6.5, 10.5];
+    }
+    if( pid == "P107" && ::rpgvar["G1068"] && !::rpgvar["G1071"] && ("M424" in road.dist))
+        return ::rpgvar["G1962"] ? ["M424", 17.5, 13.5] : ["M424", 41.5, 12.5];
     if( cur == "M478"){
         if( ::rpgvar["G843"]) return ["M478", 3.5, 6.0];
         return ::rpgvar["G1952"] ? ["M478", 10.5, 9.5] : ["M478", 6.5, 8.0];
