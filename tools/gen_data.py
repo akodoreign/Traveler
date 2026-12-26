@@ -958,13 +958,13 @@ def bestiary_drops(e, it):
     rows["Goblin in a Hat"] = ("I",) + rows.get("Goblin", ("I", "Goblin Knife", "Shiny Trinket"))[1:]
     done = 0
     for eid, x in e.items():
-        if not isinstance(x, dict) or x.get("name") not in rows or eid in ("E106", "E120", "E121", "E190"):
+        if not isinstance(x, dict) or x.get("name") not in rows or eid in ("E106", "E120", "E121", "E122", "E190"):
             continue
         tier, drop, steal = rows[x["name"]]
         x["item0"] = {"issteal": False, "itemid": item_for(drop, tier), "rate": 50.0}
         x["item1"] = {"issteal": True, "itemid": item_for(steal, tier), "rate": 100.0}
         done += 1
-    for eid in ("E120", "E121", "E190"):                   # Gonta's bout, Ryozo, the training dummy: no loot
+    for eid in ("E120", "E121", "E122", "E190"):                   # Sumai, Ryozo, the training dummy: no loot
         if eid in e:
             e[eid]["item0"]["itemid"] = e[eid]["item1"]["itemid"] = None
     return done
@@ -3768,12 +3768,13 @@ def main():
                                   dict(e["E106"]["ai"][0]["cmds"][0], skillid="S130", rate=40)]
     e["E106"]["item0"].update({"itemid": "A105", "rate": 100.0})          # Nezumi Bone Charm
     e["E106"]["item1"].update({"itemid": "I114", "rate": 100.0})          # steal: Painted Egg
-    enemy("E121", "Seppun Ryozo", "EP348", 7, 260, 11, 9, 9, 4, ["Katana", "Water"],
+    # Group 900 mutates E121 for sumai bouts. Keep the altar opponent separate.
+    enemy("E122", "Seppun Ryozo", "EP348", 7, 260, 11, 9, 9, 4, ["Katana", "Water"],
           "An Imperial guardsman painting eggs in the dark. His Egg Rite works because they believe.", exp=60,
           money=0)
-    e["E121"]["ai"][0]["cmds"] = [dict(e["E121"]["ai"][0]["cmds"][0], rate=40),
-                                  dict(e["E121"]["ai"][0]["cmds"][0], skillid="S131", rate=60)]
-    e["E121"]["item0"]["itemid"] = e["E121"]["item1"]["itemid"] = None
+    e["E122"]["ai"][0]["cmds"] = [dict(e["E122"]["ai"][0]["cmds"][0], rate=40),
+                                  dict(e["E122"]["ai"][0]["cmds"][0], skillid="S131", rate=60)]
+    e["E122"]["item0"]["itemid"] = e["E122"]["item1"]["itemid"] = None
     # Gonta of the Hidden Ones: the S04 Sumai bout (b_hidden_ones_sumai). Only bare-handed throws break him.
     enemy("E120", "Gonta", "EP342", 5, 300, 17, 10, 7, 3, ["Unarmed"],
           "A mountain of a ronin. Doesn't talk to Crab dogs. Wrestles them.", exp=40, money=0)
@@ -3816,7 +3817,7 @@ def main():
     for eid, lv, hpx, vs in (("E100", 2, 0.8, "avg"), ("E107", 2, 0.5, "avg"), ("E105", 2, 0.7, "avg"),
                              ("E104", 4, 0.5, "crab"), ("E103", 5, 0.8, "crab"), ("E102", 5, 0.9, "crab"),
                              ("E109", 5, 1.2, "avg"), ("E108", 5, 0.5, "avg"), ("E106", 7, 7.0, "crab"),
-                             ("E121", 7, 3.0, "crab")):
+                             ("E121", 7, 3.0, "crab"), ("E122", 7, 3.0, "crab")):
         x, f = e[eid], foe_stats(lv, hpx, vs=vs)
         HPX[eid] = (hpx, 1.0)
         old = foe_stats(x["LV"], 1.0)
@@ -5114,7 +5115,7 @@ def main():
             m *= 1 + n
             n *= 0.91
         return int(v)
-    BOSS_EXP = {"E527": 8, "E526": 3, "E523": 3, "E518": 8, "E519": 3, "E517": 2, "E513": 8, "E512": 2, "E508": 2, "E506": 6, "E505": 3, "E491": 8, "E490": 2, "E486": 8, "E487": 3, "E488": 3, "E478": 6, "E477": 3, "E471": 8, "E470": 3, "E460": 8, "E455": 3, "E448": 8, "E447": 3, "E440": 8, "E435": 8, "E423": 2, "E414": 8, "E415": 8, "E416": 8, "E417": 8, "E409": 8, "E410": 8, "E408": 3, "E402": 8, "E399": 8, "E395": 3, "E388": 8, "E389": 3, "E375": 8, "E374": 3, "E365": 8, "E363": 2, "E358": 6, "E360": 6, "E349": 3, "E346": 4, "E347": 8, "E327": 4, "E328": 4, "E331": 3, "E330": 8, "E315": 2, "E313": 5, "E106": 5, "E121": 3, "E235": 6, "E236": 3, "E245": 2, "E247": 6, "E248": 1, "E253": 2, "E255": 6, "E256": 3}
+    BOSS_EXP = {"E527": 8, "E526": 3, "E523": 3, "E518": 8, "E519": 3, "E517": 2, "E513": 8, "E512": 2, "E508": 2, "E506": 6, "E505": 3, "E491": 8, "E490": 2, "E486": 8, "E487": 3, "E488": 3, "E478": 6, "E477": 3, "E471": 8, "E470": 3, "E460": 8, "E455": 3, "E448": 8, "E447": 3, "E440": 8, "E435": 8, "E423": 2, "E414": 8, "E415": 8, "E416": 8, "E417": 8, "E409": 8, "E410": 8, "E408": 3, "E402": 8, "E399": 8, "E395": 3, "E388": 8, "E389": 3, "E375": 8, "E374": 3, "E365": 8, "E363": 2, "E358": 6, "E360": 6, "E349": 3, "E346": 4, "E347": 8, "E327": 4, "E328": 4, "E331": 3, "E330": 8, "E315": 2, "E313": 5, "E106": 5, "E121": 3, "E122": 3, "E235": 6, "E236": 3, "E245": 2, "E247": 6, "E248": 1, "E253": 2, "E255": 6, "E256": 3}
     BOSS_EXP.update({"E571": 3, "E575": 6, "E583": 6, "E585": 6, "E586": 8, "E590": 4, "E606": 8, "E607": 12})   # the finale: wave leaders, Nashiko
     for eid, x in e.items():
         if not ("E100" <= eid < "E999") or not isinstance(x, dict) or not x.get("LV") or x.get("rt_watcher"):
@@ -5205,6 +5206,8 @@ def main():
     # share it) holding the revealed weakness bits; plugin RokuganJobs.sk loads / stores it.
     names = {x["name"] for x in e.values() if isinstance(x, dict) and x.get("name")}
     # Keep existing weakness-memory IDs when a reserved slot becomes a playable foe.
+    # Append Ryozo after the reserved foes without renumbering learned weaknesses.
+    reserved_species["Seppun Ryozo"] = None
     names.difference_update(reserved_species)
     names.update(name for name in reserved_species.values() if name)
     names = [*sorted(names), *reserved_species]
@@ -5432,7 +5435,7 @@ def main():
                           (8, "b_cave_beetles", ["E103", "E103", "E103"]),
                           (9, "b_cave_nezumi_b", ["E102", "E102", "E102"]),
                           (10, "b_boss_grasping_paw", ["E102", "E106", "E102"]),
-                          (11, "b_boss_grasping_paw_ryozo", ["E102", "E106", "E121"])):
+                          (11, "b_boss_grasping_paw_ryozo", ["E102", "E106", "E122"])):
         g = copy.deepcopy(groups[0])
         spots = [(-1.5, -0.25), (0.6, -0.2), (-0.4, 1.4)]
         g.update({"name": "Egg Caves (%s)" % nm, "rate": 0, "gid": gid, "mapid": "M813",
@@ -5652,7 +5655,7 @@ def main():
                    124: [("E491", -2.4, 0.3), ("E490", -1.2, -1.5), ("E490", -1.2, 1.9), ("E492", -0.2, -0.5),
                          ("E492", -0.2, 1.0)],                         # Naohida, his guerrillas, the powder kegs
                    10: [("E106", -2.3, 0.7), ("E102", -0.4, -0.7), ("E102", -0.6, 0.8)],
-                   11: [("E106", -2.3, 0.7), ("E102", -0.4, -0.7), ("E121", -0.6, 0.8)],
+                   11: [("E106", -2.3, 0.7), ("E102", -0.4, -0.7), ("E122", -0.6, 0.8)],
                    14: [("E235", -0.5, -0.6), ("E234", -2.4, 0.8)],
                    20: [("E245", -2.3, 0.6), ("E241", -0.4, -0.7)],
                    21: [("E247", -2.2, 0.8), ("E248", -1.2, 1.6), ("E246", -0.3, -0.9), ("E246", -0.5, 0.7)],

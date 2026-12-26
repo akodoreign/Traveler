@@ -27024,6 +27024,10 @@ def rebuild_nezumi_armour(m, ev):
 def rebuild_nezumi_altar(m, ev):
     if (m.w, m.d) != (154, 82) or m.hgt[36,107] != 2:
         raise ValueError("The altar Egg Cave baseline changed; review its expansion")
+    # The expanded room cuts through the old wall. Match the visible south
+    # tunnel between the M132 border and the altar in both directions.
+    m.hgt[15:18, 56:61] = 2
+    m.blk[15:18, 56:61] = CAVE_FLOOR
     old_width = m.w
     m.w += 62
     m.hgt = np.pad(m.hgt, ((0, 0), (0, m.w-old_width)), constant_values=16)

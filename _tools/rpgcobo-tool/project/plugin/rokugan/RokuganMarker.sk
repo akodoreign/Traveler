@@ -166,6 +166,10 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    if(pid=="P100"){
+        local eggs=this.eggGoal(cur,road);
+        if(eggs) return eggs;
+    }
     // On a detour before the rescue, return to Squeak through the day entrance.
     // Keep a tracked side job above this fallback, as on the other roads.
     if(pid=="P100" && cur=="M102" && ::rpgvar["G024"] && !::rpgvar["G049"] && !::rpgvar["G051"])
