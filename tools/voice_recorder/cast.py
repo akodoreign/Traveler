@@ -2,6 +2,7 @@
 import json,re,zlib,collections,os
 os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
 V={
+"mantis_envoy":"A Mantis diplomat and painter in his forties. Smooth, faintly weathered voice with a little dry amusement at court. Clipped and disapproving when he notices the maid listening at dinner.",
 "kaiu_mami":"Veteran Crab siege engineer in her sixties, bright and wry. Lean toward the listener for a confidence, savor the irony of battles in miniature and leave a beat before the punchline.",
 "doji_poet":"A Crane poet and painter in her late twenties. Polite, pointed, precise and quietly playful. Let the dry joke or a small discovery briefly break through her composure.",
 "sumai_steward":"The Lion official at Shiro Akodo. Crisp and courtly with a practical, dry wit. Underplay the jokes, especially the warning to duck.",
@@ -149,7 +150,7 @@ def pick(n):
     if clan: return h(n,["m_young_b","m_adult_a","m_adult_b","m_adult_c"])
     return h(n,["m_common_a","m_common_b","m_young_a","m_adult_b"])
 M={n:pick(n) for n in C}
-M.update({"Kaiu Mami":"kaiu_mami","Doji Poet":"doji_poet","Doji poet":"doji_poet","Sumai steward":"sumai_steward","Ikoma Kenmaro":"m_young_b","Matsu Oboro":"f_old_b","Chihaya the Quick":"f_young_a"})
+M.update({"Mantis envoy":"mantis_envoy","Kaiu Mami":"kaiu_mami","Doji Poet":"doji_poet","Doji poet":"doji_poet","Sumai steward":"sumai_steward","Ikoma Kenmaro":"m_young_b","Matsu Oboro":"f_old_b","Chihaya the Quick":"f_young_a"})
 json.dump({"voices":V,"map":M},open("cast.json","w",encoding="utf8"),ensure_ascii=False,indent=1)
 b=collections.defaultdict(list)
 for n in sorted(C,key=lambda k:-C[k]): b[M[n]].append(n)
