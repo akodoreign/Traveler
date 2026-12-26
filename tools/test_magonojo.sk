@@ -1,0 +1,55 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="";
+foreach(k in ["G1895","G1896","G1897","G597","G571","G1898","G589","G1899","G598","G473","G477"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+r.riverVisit <- int(r["riverVisit"]||0)+1;
+printf("[RIVER] %S %S %d %S %.1f %.1f %S %d %d %.2f %.2f\n",st.mapid,flags,
+    int(v["G1227"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,
+    team,::rpgstat.countItems("I165",false),int(v["G1398"]||0),p.x,p.z);
+if(st.mapid=="M250"){
+    local group="",distance=-1.;
+    foreach(n in [8,9,10,12,94,95,97,98,99]){
+        local e=st.getEvent(n),a=e?e["rp3d"]:null;
+        if(!a || !a.visible) continue;
+        group=group .. "-" .. n;
+        if(n==12){
+            local dx=p.x-a.pos.x,dz=p.z-a.pos.z;
+            distance=Math.sqrt(dx*dx+dz*dz);
+        }
+    }
+    printf("[RIVER-GROUP] %S %.2f\n",group||"none",distance);
+}
+local test=::arguments.indexOf("-rtrivertrace");
+local save=::arguments.indexOf("-rtriversave");
+if(save>=0 && !r["riverSave"] && v[::arguments[save+1]] && r.riverVisit==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.riverSave <- true;
+    printf("[RIVER-SAVE] %S\n",st.mapid);
+}
+if(test>=0 && !r["riverAudit"]){
+    r.riverAudit <- true;
+    local name=::arguments[test+1],captured={};
+    local times={ash=943,reflect=1530,point=640,toss=1790,lift=1435,drop=929,cold=1420,
+                 listen=811,bless=937,bow=790,rise=1875,rest=883};
+    newthread().start(@(){
+        for(local i=0;i<4200;i++){
+            sleep(35);
+            local stage=::rpgstage;
+            if(!stage || !stage.rtRiver || stage["battle"]) continue;
+            local s=stage.rtRiver,k=s.key;
+            if(!k || !times[k] || captured[k] || s.ms<times[k]) continue;
+            captured[k] <- true;
+            local group="";
+            foreach(n in [8,9,10,12,94,95,97,98,99]){
+                local e=stage.getEvent(n),a=e ? e["rp3d"] : null;
+                if(a && a.visible) group=group .. "-" .. n;
+            }
+            printf("[RIVER-ACTION] %S %.1f %S\n",k,s.ms,group);
+            r.rtshot("tmp/rt_shot/bot_river_" .. name .. "_" .. k .. ".raw");
+        }
+    });
+}
