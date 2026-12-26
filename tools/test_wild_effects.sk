@@ -1,0 +1,158 @@
+// Disposable M001 group 3 (road) or 2 (cave), no user saves. Run once per profile.
+// -rt "lead P100;party P104,P103,P107" -rtfast -rtbot evalf,../../tools/test_wild_effects.sk
+import DamageResultType;
+
+local stage = ::rpgstage, b = stage.battle, rt = ::Rokugan, pc = b.members[0], foe = b.enemies[0];
+local target = b.getChara3D( pc ), bank = "/resource/efx/rt/wild/", fetch = ::getResource;
+local check = function( ok, text ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. text );
+	printf( "[VFX] PASS %S\n", text );
+};
+local active = function( kind=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(kind ? o.efx.efx == ("/resource/efx/rt/" .. kind .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local hit = Damage( SkillCommand( foe, ::conf.skill[key], [pc] ), pc );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( hit ) rt.wildRoute( hit, "FX023" );
+local resolved = function( hit ){
+	local hp = pc.HP, val = hit.val, n = length( hit.cmd.events ), prior = length( hit.ovctx );
+	local out = rt.impactEffect( target, hit, "FX023" );
+	return typeof( out ) == SS_TABLE && out.waittime == ::conf._resource.efx.FX023.waittime &&
+		hp == pc.HP && val == hit.val && length( hit.cmd.events ) == n && length( hit.ovctx ) == prior;
+};
+local names = { S162="wolf", S179="peck", S181="tusks", S490="wasp",
+	S514="python",
+	S515="sting",
+	S591="baffle", S624="cocoon", S643="orochi", S659="rider",
+	S665="bat",
+	S666="pincer",
+	S668="earth",
+	S669="roll", S670="tiger", S675="grubs", S683="ravager", S687="shell", S694="red", S981="mandibles" };
+sleep( 2600 );
+check( target && target["nativeBody"] && b.getChara3D( foe )["nativeBody"], "native models" );
+foreach( key, name in names ){
+	local hit = probe( key ), sk = hit.skill;
+	check( route( hit ).art == name, key .. " route" );
+	hit.skill = clone sk;
+	check( route( hit ).art == name, key .. " shallow copy" );
+	foreach( field in ["useact","atkact","hitact"] ){
+		hit.skill[field] = clone sk[field];
+		check( !route( hit ), key .. " no replacement " .. field );
+		hit.skill[field] = sk[field];
+	}
+	hit.skill.name = "another move";
+	check( !route( hit ), key .. " no unrelated name" );
+	hit.skill = sk;
+	hit.ovctx.hitefx <- "FX023";
+	check( !route( hit ), key .. " honor contact override" );
+	hit = probe( key );
+	foreach( ext in [".ptd",".webp"] ){
+		local block = bank .. name .. ext;
+		::getResource = @( file ) file == block ? null : fetch( file );
+		local missing = !route( hit ) && resolved( hit ) && active( "contact/blow" ) && !active( "wild/" .. name );
+		::getResource = fetch;
+		check( missing && route( hit ).art == name, key .. ext .. " generic contact and restore" );
+	}
+	check( resolved( hit ) && active( "wild/" .. name ), key .. " wait, state and particle" );
+	sleep( 115 );
+}
+sleep( 925 );
+check( !active(), "all contact sheets expired" );
+local sample = probe( "S981" );
+foreach( flag in ["skip", "miss", "heal"] ){
+	sample[flag] = true;
+	check( !route( sample ), flag .. " veto" );
+	sample[flag] = false;
+}
+sample.skill = clone sample.skill;
+sample.skill.rt_pitch_resin = 1;
+check( !route( sample ), "other resin style" );
+sample = probe( "S981" );
+sample.dst = foe;
+check( !route( sample ), "self target" );
+sample.dst = pc;
+check( !rt.wildRoute( sample, "FX027" ) && !rt.wildRoute( sample, "FX418" ), "other effects" );
+foreach( key in ["S003","S013","S137","S980","S982"] )
+	check( !route( probe( key ) ), key .. " original route" );
+foreach( test in [[DMG_SHIELD,"contact/guard"],[DMG_MISS,"contact/miss"],[DMG_CRITICAL,"wild/mandibles"]] ){
+	sample.result = test[0];
+	sample.miss = sample.result == DMG_MISS;
+	check( resolved( sample ) && active( test[1] ) && (!!route( sample ) == (sample.result == DMG_CRITICAL)),
+		"result " .. test[1] );
+	if( sample.result == DMG_CRITICAL ) check( active( "contact/critical" ), "critical accent retained" );
+	sleep( 735 );
+}
+local copied = Damage( SkillCommand( pc, clone ::conf.skill["S981"], [foe] ), foe );
+copied.result = DMG_HIT;
+check( route( copied ).art == "mandibles" && rt.impactEffect( b.getChara3D( foe ), copied, "FX023" ).waittime ==
+	::conf._resource.efx.FX023.waittime && active( "wild/mandibles" ), "Many Faces copy reverses sides" );
+sleep( 820 );
+
+// The command tests use genuine foe records and the game's own condition rolls.
+// A miss may not claim a hit. The tattoo is replaced with Wait on turn zero.
+local add = function( key, x, z ){
+	local marker = stage.getLocation( "*enemyloc" ), pt = Vector3D( marker.pos ).add( x, 0, z*1.8 );
+	local enemy = RPGEnemy();
+	enemy.setDataID( key );
+	local actor = b.addBattleEnemy( enemy );
+	actor.setPosition( (pt.x, pt.y, pt.z, marker.dir) );
+	b.syncEnemyListUI();
+	return enemy;
+};
+local beetle = add( "E954", .7, .0 ), akuro = add( "E441", -2.6, -.72 );
+local obs = { key=null, dst=null, order=[], conditions=[], begin=0, hide=false };
+::Rokugan._test_impact <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( actor, hit, id ){
+	local old = this._test_impact( actor, hit, id );
+	if( !obs.key ) return old;
+	local name = names[obs.key], contact = this.wildRoute( hit, id );
+	local expected = hit.result == DMG_HIT || hit.result == DMG_CRITICAL;
+	check( hit.dst == obs.dst && old.waittime == ::conf._resource.efx[id].waittime, obs.key .. " real target and wait" );
+	check( !!contact == (expected && !obs.hide) && (!contact || active( "wild/" .. name )),
+		obs.key .. " result-specific art" );
+	obs.order.append( hit.dst );
+	printf( "[CONTACT] %S result=%d at=%d art=%S\n", obs.key, hit.result, skGetTime()-obs.begin, contact ? name : "-" );
+	return old;
+};
+::Rokugan._test_status <- ::Rokugan.conditionEffect;
+::Rokugan.conditionEffect <- function( actor, key, id ){
+	local out = this._test_status( actor, key, id );
+	if( obs.key && (key == "K162" || key == "K023") ){
+		check( actor.rpgobj == pc && length( obs.order ) && out.waittime == ::conf._resource.efx[id].waittime,
+			key .. " independent condition" );
+		obs.conditions.append( key );
+	}
+	return out;
+};
+pc.setLV( 47 );
+sleep( 730 );
+local act = function( src, key, count, hide=false ){
+	foreach( tag in ["K162","K023"] ) if( pc.hasCondition( tag ) ) pc.removeCondition( tag );
+	pc.HP = pc.MAXHP;
+	local sk = ::conf.skill[key], cmd = SkillCommand( src, sk, b.getCommandTargets( src, pc, sk.cmdtgt, false ) );
+	cmd.waitFor( src, pc );
+	local tp = src.TP, mp = src.MP;
+	obs.key=key; obs.hide=hide; obs.dst=pc; obs.order=[]; obs.conditions=[]; obs.begin=skGetTime();
+	if( hide ) ::getResource = @( path ) path == (bank .. "mandibles.webp") ? null : fetch( path );
+	cmd.exec();
+	cmd.waitFor( src, pc );
+	::getResource = fetch;
+	check( length( obs.order ) == count && (count || cmd.skill == ::conf.skill["S000"]), key .. " command hit count " .. count );
+	check( tp == src.TP && mp == src.MP, key .. " costs" );
+	foreach( tag in obs.conditions ) check( pc.hasCondition( tag ), tag .. " condition actually applied" );
+	obs.key=null;
+	sleep( 740 );
+	check( !active(), key .. " cleanup" );
+};
+act( akuro, "S490", 0 );
+b.turn = 1;
+act( akuro, "S490", 2 );
+act( beetle, "S981", 1 );
+act( beetle, "S981", 1, true );
+::Rokugan.impactEffect = ::Rokugan._test_impact;
+::Rokugan.conditionEffect = ::Rokugan._test_status;
+printf( "[VFX] DONE\n" );
