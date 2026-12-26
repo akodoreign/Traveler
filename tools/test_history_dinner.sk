@@ -1,0 +1,2 @@
+local v=::rpgvar;
+printf("[DINNER] %d %d %d %d\n",int(v["G060"]||0),::rpgstat.countItems("I156",false),v["G495"]?1:0,v["G496"]?1:0);
