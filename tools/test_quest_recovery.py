@@ -208,6 +208,10 @@ def engine():
         assert re.findall(r"BOT var G683 = (\w+)", log) == ["false", "true", "true", "true"]
         assert log.count("Doji Hayato joins the party.") == log.count("CHAPTER 4 - Howl.") == 1
         assert re.findall(r"\[RECOVERY\] M\d+ (M\d+)", log) == ["M297", "M298", "M298", "M298"]
+        assert "compass: route S M297 M297 on M288" in log
+        assert log.count("compass: route E M298 M298 on M297") >= 2
+        assert "Howl. Take the south road from Kyuden Isawa to the coast." in log
+        assert log.count("Take the east cliff path from the coast temple town to the red torii.") >= 3
 
     log = run("roads", "M151", 58, 43, "P100", "G286,G1177,G1234,G1398=4",
               ["untilmap M200 22000", "wait 900", "pos", "vars G1398 G300 G1234 G1235"], "0,1,0,0")

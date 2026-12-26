@@ -9977,7 +9977,7 @@ S07_PHX3 = cp3("S07", stop_at="[SPELL") + got("I174", "a Scroll: Dreamwalker") +
             "door he'd opened at eight, and learned that joining a soul needs a giver."),
     narrate("(Rank 3 waits at level 41.)"),
     leave("P131"), say("Ashimita", "My grandfather says you did well. He's never said that about anyone."),
-    setf("G673"), narrate("Next: Howl. The coast road leaves Kyuden Isawa to the north. (Recommended level 41)")]
+    setf("G673"), narrate("Next: Howl. Take the south road from Kyuden Isawa to the coast. (Recommended level 41)")]
 
 
 def isawa_door(key):
@@ -10044,7 +10044,7 @@ S01_PHX4 = [narrate("CHAPTER 4 - Howl. (Recommended level 41)")] + cp4("S01", st
     say("Hayato", "The Emerald Magistrates owe you a report with your name in it. They'll settle for me instead."),
     say("Hayato", "I'll walk you up the cliffs. Try not to fall off them. I'd have to write that down.")] + \
     join("P133", "Doji Hayato", [], lv=41) + [setf("G683"), SAVE_CHOICE,
-                                              narrate("Objective: the red torii on the cliffs, by the cliff path north.")]
+                                              narrate("Objective: take the east cliff path from the coast temple town to the red torii.")]
 SAILOR = [narrate("Bless (Haruki's path action): guide someone, living or dead, a little way."),
           say("Haruki", "Show me where you're going, sailor. I'll walk with you."),
           narrate("The drowned sailor walks out along the jetty and points down into the water: a box, lashed to a "
