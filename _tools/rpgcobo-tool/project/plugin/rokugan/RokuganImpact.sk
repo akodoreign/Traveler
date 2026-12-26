@@ -495,19 +495,65 @@ local tideArts = {
 local tideGround = {
 	oil=true, ford=true, slide=true, quake=true, curse=true, vault=true, spring=true
 };
+// Fear and Shadowlands calls, guest attacks, and two songs applied directly
+// to listeners. Pitch shots arrive via the existing native resin flight.
+local duskRoot = "/resource/efx/rt/dusk/";
+local duskArts = {
+	S141={ art="powder", hand="gust", still=true },
+	S143={ art="takeo", hand="spark" },
+	S150={ art="taint", scatter=true },
+	S161={ art="rattle", scatter=true },
+	S189={ art="twins", hand="fire" },
+	S421={ art="ancestor", scatter=true },
+	S427={ art="poet", hand="gem", still=true },
+	S449={ art="terror", scatter=true },
+	S469={ art="obsidian", scatter=true },
+	S502={ art="stage", hand="void" },
+	S512={ art="harvest" },
+	S518={ art="mercy", scatter=true },
+	S533={ art="howl" },
+	S536={ art="unlock", scatter=true },
+	S542={ art="peace", hand="gust", still=true },
+	S547={ art="shinjo", hand="gust", still=true },
+	S555={ art="hum", song=true },
+	S558={ art="gutter", scatter=true },
+	S564={ art="chant", song=true },
+	S569={ art="regrets", scatter=true },
+	S585={ art="roar" },
+	S588={ art="butcher", hand="stone", still=true },
+	S605={ art="pulse" },
+	S608={ art="lion" },
+	S611={ art="coil" },
+	S621={ art="thief", scatter=true },
+	S622={ art="web" },
+	S628={ art="winter", scatter=true },
+	S630={ art="blood", scatter=true },
+	S632={ art="court", scatter=true },
+	S639={ art="rage", scatter=true },
+	S641={ art="castle", scatter=true },
+	S644={ art="drowned", scatter=true },
+	S646={ art="hiro" },
+	S980={ art="resin", pitch=1 },
+	S982={ art="pitch", pitch=3 }
+};
+local duskGround = { castle=true, drowned=true, taint=true, winter=true };
 ::Rokugan.volleyRoute <- function( dmg, id ){
+	local dusk = id == "FX418" || id == "FX485";
 	local tide = id == "FX422" || id == "FX452" || id == "FX437";
 	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || ("hitefx" in dmg.ovctx) ||
-		(!tide && id != "FX458" && id != "FX479" && id != "FX463" && id != "FX404") ) return null;
+		(!dusk && !tide && id != "FX458" && id != "FX479" && id != "FX463" && id != "FX404") ) return null;
 	local skill = dmg.skill;
-	if( skill["skilltype"] != "attack" || skill["rt_kata"] || skill["rt_pitch_resin"] ||
+	if( skill["skilltype"] != "attack" || skill["rt_kata"] || (!dusk && skill["rt_pitch_resin"]) ||
 		typeof( skill["hitact"] ) != SS_TABLE || skill.hitact["id"] != "hit_normal" ||
 		skill.hitact["hitefx"] != id ) return null;
-	local arts = tide ? tideArts : volleyArts, bank = tide ? tideRoot : volleyRoot;
+	local arts = dusk ? duskArts : tide ? tideArts : volleyArts;
+	local bank = dusk ? duskRoot : tide ? tideRoot : volleyRoot;
+	local ground = dusk ? duskGround : tide ? tideGround : volleyGround;
 	foreach( key, row in arts ){
 		local ref = ::conf.skill[key];
 		if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
 			ref["hitact"] != skill.hitact || ref["useact"] != skill["useact"])) ) continue;
+		if( dusk && (row["pitch"] != skill["rt_pitch_resin"] || row["song"] != skill["rt_hum"]) ) continue;
 		local name = row.art, hand = row["hand"], quick = row["quick"];
 		// Nine Faces at Once belongs to the whole formation. Share the nine
 		// masks in target order, keeping the ordinary miss or guard cue.
@@ -523,9 +569,36 @@ local tideGround = {
 		local bolt = travel ? elementPath( bank, name .. "_flight" ) : null;
 		if( (hand && !charge) || (travel && !bolt) || !elementPath( bank, name ) ) return null;
 		return { impact=name, bank=bank, charge=charge, bolt=bolt, quick=quick,
-			still=row["still"], scatter=row["scatter"], ground=tide ? tideGround[name] : volleyGround[name] };
+			still=row["still"], scatter=row["scatter"], ground=ground[name] };
 	}
 	return null;
+};
+
+
+// Hum and Chant are replaced by Wait in the hearing check. Only its
+// accepted listeners should see the sound close around them. Never start a
+// second condition or schedule a wait for this direct, non-hit callback.
+::Rokugan.songMark <- function( listener, skill ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !listener || listener.isDead() || !listener.hasCondition( "K003" ) ||
+			!skill || !skill["rt_hum"] ) return false;
+		local name = null;
+		foreach( key in ["S555", "S564"] ){
+			local ref = ::conf.skill[key];
+			if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+				ref["hitact"] != skill["hitact"] || ref["useact"] != skill["useact"])) ) continue;
+			name = duskArts[key].art;
+			break;
+		}
+		local actor = battle.getChara3D( listener );
+		if( !name || !actor || !actor["nativeBody"] || !actor.visible || !elementPath( duskRoot, name ) ) return false;
+		local chest = this.bodyPoint( actor ), at = Vector3D( chest ).add( 0, -.19, 0 ), inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local room = statusSpacing( stage, actor, at, chest, inverse, false );
+		return !!mark( stage, name, foreground( at, inverse, 1.48 ), inverse, false, Math.min( .56, room ), duskRoot );
+	}catch( ex ){ printexception( ex ); }
+	return false;
 };
 
 local spellImpact = function( stage, target, dmg, id, original ){
@@ -548,7 +621,7 @@ local spellImpact = function( stage, target, dmg, id, original ){
 		::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
 	local missed = dmg.miss || dmg.result == DMG_MISS;
 	local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
-	local volley = element && (element["bank"] == volleyRoot || element["bank"] == tideRoot);
+	local volley = element && (element["bank"] == volleyRoot || element["bank"] == tideRoot || element["bank"] == duskRoot);
 	local ground = volley && element["ground"];
 	if( missed ) at.add( 0, .56, 0 );
 	if( !kind ){

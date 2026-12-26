@@ -121,6 +121,28 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(self.maps[mid]["bgmid"], "MU101")
             self.assertFalse(any(cmd in str(self.maps[mid]["event"]) for cmd in ("SE344", "SE345")))
 
+    def test_kitchen_gardens(self):
+        for sid, key, frames, gain in (("SE346", "green_rows", 2160900, .40),
+                                       ("SE347", "dewfall", 2116800, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual(sound["src3d"], "3D_OFF")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local kitchenGardens = {", 1)[1].split("};", 1)[0]
+        gardens = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(gardens, {"M543", "M554", "M565", "M576", "M587", "M620"})
+        self.assertIn('if( mid in kitchenGardens) return night ? "SE347" : "SE346";', env)
+        self.assertLess(env.index('if( mini &&'), env.index('if( mid in kitchenGardens)'))
+        for mid in ("M598", "M609"):
+            self.assertEqual(self.maps[mid]["bgmid"], "MU102")
+            self.assertNotIn(mid, gardens)
+        for mid in gardens:
+            self.assertTrue(self.maps[mid]["name"].endswith(" - Kitchen garden"))
+            self.assertEqual(self.maps[mid]["bgmid"], "MU106")
+            self.assertFalse(any(cmd in str(self.maps[mid]["event"]) for cmd in ("SE346", "SE347")))
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
