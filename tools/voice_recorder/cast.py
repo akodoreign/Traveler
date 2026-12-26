@@ -67,6 +67,7 @@ V={
 "old_ito":"Elderly mountain seamstress with a light, precise, gently lilting voice. A dry sense of humor and a quicker wit than her unhurried manner suggests.",
 "yogo_mai":"A young Scorpion shugenja. Gentle, almost coaxing, sweetly wry, with a small smile in her voice until the duty of making a written record calls for quiet precision.",
 "kaiu_takakana":"An older, weather-beaten commander. A clear firm baritone, clipped dry wit, an occasional audible breath. Lets his voice soften only when he believes no one is listening.",
+"wall_guard":"The young guard on the north road. Clear, measured and direct. A slightly grainy middle register with a light lift on the destination.",
 "kuni_shugenja":"A young female Crab earth shugenja. A clear, level middle register, brisk and firm, with dry amusement when challenged.",
 "m_mystic":"A shugenja priest of about forty. Measured, intense, low chanting quality, light Japanese accent.",
 "f_young_a":"A young woman of about twenty. Bright, friendly, light voice.",
@@ -93,6 +94,7 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Wall guard": return "wall_guard"
     if n == "Yogo Mai": return "yogo_mai"
     if n == "Old Ito": return "old_ito"
     if n == "Charcoal-burner": return "charcoal_burner"
