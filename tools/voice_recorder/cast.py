@@ -58,6 +58,9 @@ V={
 "m_monk":"A monk of about forty-five. Calm, soft, even male voice, light Japanese accent.",
 "m_thug":"A bandit of about thirty-five. Harsh, sneering, rough male voice.",
 "yoritomo_rui": "Young Mantis deputy. Brisk, practical and quick to take charge. Fatigue shows through in private.",
+"hiruma_scout":"Young adult female Crab field scout. Lively, quick and articulate, a frank warmth in greeting and a clipped, quiet delivery on watch.",
+"tamori_rain_caller":"Female Dragon shugenja from the mountain shrine. Relaxed alto, measured, each phrase carefully placed, restrained dry humor.",
+"agasha_fire_shugenja":"Resolute female Dragon shugenja with a firm, lightly roughened voice. Hard attacks, deliberate pauses, a clipped warning.",
 "kuni_shugenja":"A young female Crab earth shugenja. A clear, level middle register, brisk and firm, with dry amusement when challenged.",
 "m_mystic":"A shugenja priest of about forty. Measured, intense, low chanting quality, light Japanese accent.",
 "f_young_a":"A young woman of about twenty. Bright, friendly, light voice.",
@@ -85,6 +88,9 @@ kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox serva
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
     if n == "Yoritomo Rui": return "yoritomo_rui"
+    if n == "Hiruma Scout": return "hiruma_scout"
+    if n == "Tamori Rain-caller": return "tamori_rain_caller"
+    if n == "Agasha Fire-Shugenja": return "agasha_fire_shugenja"
     if n == "Kuni Shugenja": return "kuni_shugenja"
     if n in own: return own[n]
     if n in girl: return "girl"

@@ -105,11 +105,33 @@ local stepBack = function( sp){
 	return sp;
 };
 
+// G293 != n identifies the NPC offering their services. G293 == n identifies
+// the same person following the party. A speaker replying to them keeps their
+// own identity. The qualified name is only used for the audio lookup.
+::Rokugan.hireVoiceName <- function( ev, name){
+	if( !ev || !name || !ev["reqs0"]) return name;
+	local who = plain(name), op = ev["moveaction"] == "rt_follow" ? "==" : "!=";
+	foreach( req in ev.reqs0){
+		if( req.lvar != "G293" || req.op != op || !req.rvar) continue;
+		foreach( sid, sk in ::conf.skill){
+			if( sk && sk["rt_hire"] == req.rvar && sk["rt_hname"] == who)
+				return sprintf( "@hire/%d/%S", req.rvar, who);
+		}
+	}
+	return name;
+};
+
 local voiceShowMessage = function( cmd){
 	if( cmd["key"] != "message_talk" || cmd["op"] || !idx) return this._rt_voice_showMessage( cmd);
 	try{
 		local c = this.replaceTemplate( cmd);
-		::Rokugan.voiceSay( c["name"], c["text"]);
+		local name = c["name"], text = c["text"];
+		if( text && (this instanceof ::RPGStageEventRunner)){
+			local person = ::Rokugan.hireVoiceName( this.data, name);
+			// Original packs use bare names. Switch only when this person's take is installed.
+			if( person != name && idx.lines[::Rokugan.voiceKey( person, text)]) name = person;
+		}
+		::Rokugan.voiceSay( name, text);
 	}catch( ex){ printf( "[RT] voice: %S\n", string( ex)); }
 	local r = this._rt_voice_showMessage( cmd);
 	::Rokugan.voiceStop();
@@ -120,8 +142,8 @@ if( idx) foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEve
 	cls.showMessage <- voiceShowMessage;
 }
 printf( "[RT] voices: %d lines\n", idx ? length( idx.lines) : 0);
-// X012 normally shows anonymous villager text. Only the hired earth
-// shugenja's listening line should use this identity and omit the acting cue.
+// X012 normally shows anonymous villager text. Only redirect individual
+// followers whose own lines have been identified and recorded.
 ::RPGStageEventRunner._rt_hire_ui <- ::RPGStageEventRunner.showUI;
 ::RPGStageEventRunner.showUI <- function( cmd){
 	// showMessage hands the named line back to showUI. Only the original
@@ -131,6 +153,13 @@ printf( "[RT] voices: %d lines\n", idx ? length( idx.lines) : 0);
 		data["msg"] == "(listening to the ground) ...The stones are counting."){
 		return this.showMessage( { key = "message_talk", name = "Kuni Shugenja",
 			text = "The stones are counting.", emo = "neutral", uiclose = 2 });
+	}
+	// EP393 also belongs to the Centipede Scout. Only hire number 8 says this.
+	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
+		data["moveaction"] == "rt_follow" && data["mdlid"] == "EP393" && ::rpgvar["G293"] == 8 &&
+		data["msg"] == "Smoke on the wind. Something big's moving to the east."){
+		return this.showMessage( { key = "message_talk", name = "Hiruma Scout",
+			text = data["msg"], emo = "worried", uiclose = 2 });
 	}
 	return this._rt_hire_ui( cmd);
 };

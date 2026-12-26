@@ -17,8 +17,14 @@ OUT = os.path.normpath(os.path.join(HERE, "..", "_tools", "rpgcobo-tool", "proje
 LIMIT = 48 * 1024 * 1024
 
 
-def key(name, text):
+def key(name, text, hire_id=None):
     name = name.split(" (")[0] if name.find(" (") > 0 else name
+    if hire_id is not None:
+        # G293 identifies a hire at home and in the field. Titles and models repeat.
+        from hirelings import HIRELINGS
+        if type(hire_id) is not int or not any(h["n"] == hire_id and h["name"] == name for h in HIRELINGS):
+            raise ValueError(f"Incorrect hireling identity {hire_id!r} for {name!r}")
+        name = f"@hire/{hire_id}/{name}"
     b = (name + "|" + text).encode("utf-8")
     c = zlib.crc32(len(b).to_bytes(2, "big") + b) & 0xffffffff             # (ByteBuffer.putt writes the length first)
     return str(c - (1 << 32) if c >= 1 << 31 else c)
@@ -31,7 +37,7 @@ def main():
     rows = {}
     for l in open(os.path.join(src, "spoken.jsonl"), encoding="utf-8"):
         l = json.loads(l)
-        rows[key(l["name"], l["text"])] = l                                  # (a line recorded again: the last one counts)
+        rows[key(l["name"], l["text"], l.get("hire_id"))] = l
     lines, pack, buf, where = {}, 0, bytearray(), {}
     old, packs = {}, []
     if "--all" not in sys.argv and os.path.exists(os.path.join(OUT, "index.json")):

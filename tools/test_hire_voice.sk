@@ -1,0 +1,22 @@
+// Same title and line, two hire IDs. Both names are private to the lookup.
+local r = ::Rokugan;
+foreach(n in [55,61]){
+    local who = "Iuchi Water-Shugenja", text = "Coin first, Ide-sama.";
+    foreach(follow in [true,false]){
+        local ctx = { moveaction = follow ? "rt_follow" : "stand",
+            reqs0 = [{ lvar = "G293", op = follow ? "==" : "!=", rvar = n }] };
+        local scoped = r.hireVoiceName(ctx, who);
+        printf("[HVOICE] %d %S %S\n", n, r.voiceKey(scoped,text), r.hireVoiceName(ctx,"Ide Tamotsu"));
+    }
+}
+// Both scouts use EP393, but only Hiruma speaks during X012.
+local st = ::rpgstage, num = ::rpgvar.G293;
+local h = st.events.find(@(v) v.data["mdlid"] == "EP393" && v.data["moveaction"] == "rt_follow" &&
+    v.data.reqs0.find(@(q) q.lvar == "G293" && q.op == "==" && q.rvar == num));
+printf("[HVOICE] scout %d present %d\n", num, h.rp3d ? 1 : 0);
+newthread().start(function(){
+    st.mainevent = h;
+    h.runCommandBlock(::conf.macro.X012.cmdblock, { W = h.data.msg, X = 0, Y = 0, Z = 0 });
+    if(st.mainevent == h) st.mainevent = null;
+    printf("[HVOICE] closed\n");
+});
