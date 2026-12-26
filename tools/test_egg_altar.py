@@ -102,7 +102,10 @@ TEAMS={"yosai":"P123,P132","four":"P123,P124,P132","five":"P123,P124,P125,P132",
 
 
 def party_check(case):
-    return run(case, [*INTRO, *FIGHT], start="M133", x=65, z=32,
+    # Approach from the open tunnel so the whole formation has room to spawn.
+    # Keep the normal talk range, as in the saved-game return above.
+    approach = [f"shot egg_{case}_entry", "goto 58 23 9400", "goto 66 32 12400", f"shot egg_{case}_talk"]
+    return run(case, [*INTRO, *approach, *FIGHT], start="M133", x=58, z=18,
                flags=FLAGS+",G045,G046,G047,G048,G608,G1840,G1841,G055=2,G1227=334",
                party=TEAMS[case],extra=["tank"])
 
