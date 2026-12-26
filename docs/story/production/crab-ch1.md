@@ -355,7 +355,7 @@ NATSUKO: I rested.
 HIDA SACHIKO: You've got a black eye.
 NATSUKO: I rested hard.
 (A RUNNER in Kaiu colours waits at the gate, a sealed letter in his hand.)
-RUNNER: Hiruma Natsuko? The karo of Kyuden Hida, Kaiu Takakana, summons you.
+RUNNER: Hiruma Natsuko? A summons from Kaiu Takakana, the karo of Kyuden Hida.
 HIDA SACHIKO: Kyuden Hida! The Champion's castle! What did you *do*?
 NATSUKO: I went on leave.
 HIDA SACHIKO: (to the sky) Fortunes help us. Never let her rest again.

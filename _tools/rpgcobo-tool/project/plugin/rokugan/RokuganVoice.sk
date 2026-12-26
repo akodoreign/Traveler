@@ -121,13 +121,36 @@ local stepBack = function( sp){
 	return name;
 };
 
+// Keep the box, portrait and acting cue intact. A person can speak on
+// several pages, under several names. Their recording always uses one ID.
+local eventVoices = {};
+try{
+	local routes = ::getResource( root .. "events.json");
+	if( routes) eventVoices = decodeJSON( routes.getContent());
+}catch( ex){ printf( "[RT] voice routes: %S\n", string( ex)); }
+::Rokugan.eventVoiceName <- function( run, name){
+	local hire = this.hireVoiceName( run.data, name);
+	if( !name || hire != name) return hire;
+	local st = run.stage;
+	if( !st || st != ::rpgstage || !run.page || !run.pagelist) return name;
+	local area = eventVoices[st.mapid];
+	if( !area) return name;
+	local pages = area["" .. run.evid];
+	// A queued callback from the previous map can have a perfectly valid
+	// event number on this one. Only the live event may speak for it.
+	if( !pages || st.getEvent( run.evid) != run) return name;
+	local speakers = pages["" .. run.pagelist.indexOf( run.page)];
+	local id = speakers ? speakers[plain( name)] : null;
+	return id ? "@npc/" .. id : name;
+};
+
 local voiceShowMessage = function( cmd){
 	if( cmd["key"] != "message_talk" || cmd["op"] || !idx) return this._rt_voice_showMessage( cmd);
 	try{
 		local c = this.replaceTemplate( cmd);
 		local name = c["name"], text = c["text"];
 		if( text && (this instanceof ::RPGStageEventRunner)){
-			local person = ::Rokugan.hireVoiceName( this.data, name);
+			local person = ::Rokugan.eventVoiceName( this, name);
 			// Original packs use bare names. Switch only when this person's take is installed.
 			if( person != name && idx.lines[::Rokugan.voiceKey( person, text)]) name = person;
 		}
