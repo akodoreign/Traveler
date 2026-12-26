@@ -129,7 +129,9 @@ def stay():
 
 
 BED = ["goto 13 15 7000", "talkto 13 18", "until G1997 11500", "wait 1200", CHECK]
-ELDER = ["goto 14 12 6500", "talkto 14 13", "until G660 12500", "untilmap M290 11000",
+# Approach from the aisle. Walking to the tile directly in front of the elder
+# puts the two models on top of each other in the ward camera.
+ELDER = ["goto 10 14 6500", "talkto 14 13", "until G660 12500", "untilmap M290 11000",
          "wait 1050", CHECK, "shot ward_finish_day", "talkto 14 13", "wait 950", CHECK]
 
 
