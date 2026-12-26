@@ -1,4 +1,4 @@
-"""Two altar actions for EP348 using its stock town armature.
+"""The altar and reunion. Stock town armatures for EP348 and EP331.
 
 The brush follows the right grip. On the way into the cleft a hand and
 the opposite knee advance together, with the free arm taking the weight.
@@ -13,12 +13,13 @@ from motfile import load
 def tracks(parts):
     named = {b["name"]: b for b in parts}
     out = [[] for _ in parts]
-    for frame in range(84):
-        crawl = frame >= 54
+    for frame in range(144):
+        embrace = frame >= 84
+        crawl = 54 <= frame < 84
         phase = tau * ((frame-54)/30 if crawl else frame/54)
         targets, world = {}, {}
         for i,b in enumerate(parts):
-            key = dict(b["keys"][2186 if crawl else 808])
+            key = dict(b["keys"][0 if embrace else 2186 if crawl else 808])
             name = b["name"]
             local = local_matrix(key)
             parent = world.get(b["parent"],np.eye(4))
@@ -43,6 +44,15 @@ def tracks(parts):
                     if crawl:
                         end = np.array([35.+sign*12.*sin(phase),5.+5.*max(0.,sign*cos(phase)),sign*13.])
                         pole = np.array([-1.,-.2,.56*sign])
+                    elif embrace:
+                        # Satomi's hands close over his shoulders first. His
+                        # lower arms reach around her waist under her sleeves.
+                        if frame<114:
+                            end = np.array([31.+sin(phase), 84.+.6*cos(phase), sign*11.])
+                            pole = np.array([-.24, -.84, sign])
+                        else:
+                            end = np.array([28.+sin(phase), 69.+.6*cos(phase), sign*13.])
+                            pole = np.array([-.24, -.91, sign])
                     else:
                         end = (np.array([25.,34.,-3.6]) if sign<0 else
                                np.array([24.+3.*sin(phase),47.+sin(phase*2),4.+cos(phase)]))

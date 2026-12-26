@@ -64059,6 +64059,452 @@
         "role": "custom",
         "spawndist": 1,
         "reqs0": null
+      },
+      "#110#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP348",
+        "name": "*custom-110",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          9,
+          4,
+          30,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G053",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G048",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "gap": 2.45,
+        "lead": null,
+        "moveaction": "rt_follow"
+      },
+      "#111#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP331",
+        "name": "*custom-111",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=18. && h<23.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until evening.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"leave\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 850
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1850",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 342,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G053",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G048",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1849",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1850",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G053",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G048",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1850",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          104,
+          4,
+          30,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G053",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G048",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1849",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "gap": 2.45,
+        "lead": null
+      },
+      "#112#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-112",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=18. && h<23.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until evening.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"west\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2090
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "She leaves the coast that evening. No gift.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G053",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: back to the Wall.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 10
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G053",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G048",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1850",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          10,
+          4,
+          30,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G053",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G048",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1850",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.8,
+            2.0,
+            2.2
+          ]
+        }
       }
     },
     "exitmap": {
@@ -921538,6 +921984,452 @@
             ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"promise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 620
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Satomi",
+                      "text": "The town will be paid for every egg. Every fan. Every hairpin.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Satomi",
+                      "text": "And this will never have happened. You understand.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "I understand you're asking. I don't gossip. Ask anyone on the Wall.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1848",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 339,
+                      "desc": "Story step"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"fold\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 940
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Satomi",
+                      "text": "You found him.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "I found where he was. He ran into the deep tunnels. I couldn't follow.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Satomi",
+                      "text": "...Then I'll tell the family he died bravely. It's what Seppun do.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1848",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 340,
+                      "desc": "Story step"
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G053",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1847",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1848",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 760
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Seppun Satomi",
+                "text": "A Seppun blade. A small thank-you.",
+                "uiclose": 2
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"take\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1010
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "W107",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got the Seppun Tanto.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G052",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "It's beautiful. I'll get goblin on it within the week.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Keep it. Buy Kiyo some hens.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"return\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 990
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G060",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Honor +1)",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Accept.",
+                "text1": "Refuse."
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G053",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: back to the Wall.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 10
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G053",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G048",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1848",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=18. && h<23.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until evening.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"door\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1880
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1849",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 341,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G053",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G048",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1848",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1849",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
@@ -921546,7 +922438,13 @@
           18,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G1849",
+            "op": "==",
+            "rvar": false
+          }
+        ],
         "role": "custom",
         "spawndist": 1
       },
@@ -921865,218 +922763,112 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_wait",
+                "time": 650
+              },
+              {
                 "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G053",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"rush\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hoshi-no-Ichi, the tea house. Seppun Satomi rushes to him and stops herself - then holds him anyway.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Satomi",
-                            "text": "You foolish, foolish boy.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Ryozo",
-                            "text": "I'm sorry, Aunt. The eggs didn't work.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Satomi",
-                            "text": "No. No, they wouldn't.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Satomi",
-                            "text": "The town will be paid for every egg. Every fan. Every hairpin.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Satomi",
-                            "text": "And this will never have happened. You understand.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "I understand you're asking. I don't gossip. Ask anyone on the Wall.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Satomi",
-                            "text": "A Seppun blade. A small thank-you.",
-                            "uiclose": 2
-                          },
-                          {
-                            "backenable": false,
-                            "cmd": "cmd_choices",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "LV": 1,
-                                  "cmd": "cmd_itemop",
-                                  "itemid": "W107",
-                                  "num": 1,
-                                  "op": 0
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Got the Seppun Tanto.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G052",
-                                  "op": "=",
-                                  "rvar": true
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "happy",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "It's beautiful. I'll get goblin on it within the week.",
-                                  "uiclose": 2
-                                }
-                              ],
-                              [
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "happy",
-                                  "key": "message_talk",
-                                  "name": "Hiruma Natsuko",
-                                  "text": "Keep it. Buy Kiyo some hens.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_compute",
-                                  "lvar": "G060",
-                                  "op": "+=",
-                                  "rvar": 1
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Honor +1)",
-                                  "uiclose": 2
-                                }
-                              ]
-                            ],
-                            "pos": {
-                              "left": 430,
-                              "right": 430,
-                              "y": 380
-                            },
-                            "text0": "Accept.",
-                            "text1": "Refuse."
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Hoshi-no-Ichi, the tea house. Seppun Satomi is packing.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Satomi",
-                            "text": "You found him.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "worried",
-                            "key": "message_talk",
-                            "name": "Hiruma Natsuko",
-                            "text": "I found where he was. He ran into the deep tunnels. I couldn't follow.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Seppun Satomi",
-                            "text": "...Then I'll tell the family he died bravely. It's what Seppun do.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "She leaves the coast that evening. No gift.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G048",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
+                      "cmd": "cmd_wait",
+                      "time": 730
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 500
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"hold\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 920
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Objective: back to the Wall.",
+                      "text": "Hoshi-no-Ichi, the tea house. Seppun Satomi rushes to him and stops herself - then holds him anyway.",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 10
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Satomi",
+                      "text": "You foolish, foolish boy.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Ryozo",
+                      "text": "I'm sorry, Aunt. The eggs didn't work.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Seppun Satomi",
+                      "text": "No. No, they wouldn't.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"seat\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1060
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"pack\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1290
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Hoshi-no-Ichi, the tea house. Seppun Satomi is packing.",
+                      "uiclose": 2
                     }
                   ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G053",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G049",
-                    "op": "==",
-                    "rvar": true
-                  }
                 ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1847",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 338,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -922085,14 +922877,24 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G053",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G049",
+                "lvar": "G1847",
                 "op": "==",
-                "rvar": true
+                "rvar": false
               }
             ],
             "standani": null,
@@ -923563,6 +924365,52 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#81#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP348",
+        "name": "*custom-81",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          17,
+          2,
+          15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G048",
+            "op": "==",
+            "rvar": true
+          }
+        ]
       }
     },
     "exitmap": {
@@ -1174952,11 +1175800,11 @@
         "mdl": {
           "r": [
             0,
-            0.5,
+            1.0,
             0,
-            0.5,
-            0.5,
-            0.5
+            2.0,
+            2.5,
+            2.2
           ]
         },
         "mdlid": "CE000",
@@ -1174981,130 +1175829,87 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_wait",
+                "time": 1580
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.clock.turnTo(6.,true);",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"mouth\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1720
+              },
+              {
                 "cmd": "cmd_if",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G051",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_if",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Dawn. Hiruma Natsuko walks Seppun Ryozo out of the cave mouth, wrapped in her cloak.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G048",
-                          "op": "==",
-                          "rvar": true
-                        }
-                      ]
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Outside the cave: the young nezumi huddle at the entrance. Squeak looks up at Hiruma Natsuko.",
+                      "text": "Dawn. Hiruma Natsuko walks Seppun Ryozo out of the cave mouth, wrapped in her cloak.",
                       "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "Tribe have no cave now. Roof go crack. Shaman gone.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Every Crab instinct I have says walk away.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "...There's a dry cave three ri from my Wall post. Nobody uses it. The goblins hate the smell.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "Smell like what?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Crab.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "Good-good smell!",
-                      "uiclose": 2
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "A104",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got Squeak's Charm.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: Hoshi-no-Ichi. Someone is waiting at the tea house.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 1
                     }
                   ]
                 ],
                 "reqs": [
                   {
-                    "lvar": "G051",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G049",
+                    "lvar": "G048",
                     "op": "==",
                     "rvar": true
                   }
                 ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"huddle\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 800
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Outside the cave: the young nezumi huddle at the entrance. Squeak looks up at Hiruma Natsuko.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1846",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 337,
+                "desc": "Story step"
               }
             ],
             "memo": "",
@@ -1175113,24 +1175918,29 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G051",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G049",
+                "lvar": "G1846",
                 "op": "==",
-                "rvar": true
+                "rvar": false
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 5
           }
         ],
         "pos": [
           96,
           4,
-          23,
+          25,
           2
         ],
         "role": "custom",
@@ -1178007,6 +1178817,445 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#91#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-91",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"listen\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 810
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Squeak",
+                "text": "Tribe have no cave now. Roof go crack. Shaman gone.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "worried",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Every Crab instinct I have says walk away.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "...There's a dry cave three ri from my Wall post. Nobody uses it. The goblins hate the smell.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Squeak",
+                "text": "Smell like what?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "happy",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Crab.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Squeak",
+                "text": "Good-good smell!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.eggBeat(\"give\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1250
+              },
+              {
+                "LV": 1,
+                "cmd": "cmd_itemop",
+                "itemid": "A104",
+                "num": 1,
+                "op": 0
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Got Squeak's Charm.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: Hoshi-no-Ichi. Someone is waiting at the tea house.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 1
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G051",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G049",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G051",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1846",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          94,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1846",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#92#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "name": "*custom-92",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          94,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1342",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#93#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP354",
+        "name": "*custom-93",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          92,
+          4,
+          25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#94#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP354",
+        "name": "*custom-94",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          94,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#95#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP354",
+        "name": "*custom-95",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          96,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#96#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP348",
+        "name": "*custom-96",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          98,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G048",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#97#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP348",
+        "name": "*custom-97",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "rt_follow",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          98,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G049",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G051",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G053",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G048",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "gap": 2.45,
+        "lead": null,
+        "moveaction": "rt_follow"
       }
     },
     "exitmap": {

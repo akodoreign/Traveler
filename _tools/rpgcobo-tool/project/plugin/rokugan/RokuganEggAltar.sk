@@ -1,5 +1,6 @@
 // The dressing belongs to this map instance. Progress lives in saved flags.
 ::RPGStage.rtEgg <- null;
+::RPGStage.rtPendingEgg <- null;
 ::RPGStage.rtPreEgg <- ::RPGStage.updateStageBody;
 ::Rokugan.eggGoal <- function(cur,road){
     local v=::rpgvar;
@@ -8,6 +9,12 @@
         if(v["G1842"] || !v["G1840"]) return ["M133",29.,15.];
         if(v["G1841"]) return ["M133",33.,17.];
         return ["M133",33.5,18.5];
+    }
+    if(v["G049"] && !v["G051"]) return v["G1846"] ? ["M102",47.,11.5] : ["M102",48.,12.5];
+    if(v["G049"] && v["G051"] && !v["G053"]){
+        if(v["G1850"]) return ["M103",5.,15.];
+        if(v["G1849"]) return ["M103",52.,15.];
+        return ["M123",10.5,9.];
     }
     return null;
 };
@@ -30,8 +37,9 @@ local clip=function(a,id){
     if(!a) return;
     local layer=a.animlayers.layers[0];
     if(layer && layer.id==id) return;
-    local custom=id=="rt_brush" || id=="rt_crawl";
-    local c=custom ? (id=="rt_crawl" ? [54,83] : [0,53]) : ::Rokugan.TOWN_CLIPS[id];
+    local custom=id=="rt_brush" || id=="rt_crawl" || id=="rt_hold" || id=="rt_return_hold";
+    local c=id=="rt_hold" ? [84,113] : id=="rt_return_hold" ? [114,143]
+        : id=="rt_crawl" ? [54,83] : id=="rt_brush" ? [0,53] : ::Rokugan.TOWN_CLIPS[id];
     if(c && !a.animemap[id]){
         a.animemap=clone a.animemap;
         a.animemap[id] <- {st=c[0],en=c[1],spd=30.,loop=true,replay=false};
@@ -237,24 +245,254 @@ local altarTick=function(st,s){
         a.rot.setHPB(2.*i,3.*f,.82*i);
     }
 };
+// Only the road and tea house share Ryozo's cloak. It is a scene prop,
+// independent of the player's equipment, fitted to the neckline at each step.
+local outside=function(st,s){
+    local kit=st.rtEnvironmentKit, mid=st.mapid;
+    s.coat <- kit.add("kaiu_scout_cloak",0.,0.,0.,.77,0.);
+    s.coat.setVisible(false);
+    if(mid=="M102"){
+        s.charm <- kit.add("squeak_charm",0.,0.,0.,1.,0.);
+        s.charm.setVisible(false);
+    }
+    if(mid=="M103" || mid=="M123"){
+        s.bundle <- kit.add("satomi_pack",0.,0.,0.,1.,0.);
+        s.bundle.setVisible(false);
+    }
+    if(mid=="M123"){
+        s.blade <- kit.add("satomi_tanto",0.,0.,0.,1.23,0.);
+        s.blade.setVisible(false);
+        s.weapon <- null;
+    }
+};
+local sceneSqueak=function(st){
+    local sq=at(st,92);
+    if(sq) return sq;
+    local f=::Rokugan.pfol;
+    if(f.stage!=st) return null;
+    local mem=::rpgstat.members.filter(@(m) m);
+    foreach(i,m in mem) if(m.dataid=="P122" && i && i<=length(f.objs)) return f.objs[i-1];
+    return null;
+};
+local outsideBeat=function(st,s,key){
+    local p=st.player3d,me=st.mainevent;
+    // Paid escorts are ordinary map events, separate from the party trail.
+    // Leave the centre of the lane clear for Squeak and the reunion.
+    if(::rpgvar["G293"] && (st.mapid!="M103" || key=="west")) foreach(ev in st.events){
+        local d=ev ? ev["data"] : null;
+        if(!d || d["moveaction"]!="rt_follow" || !d["reqs0"]) continue;
+        local hire=d.reqs0.find(@(q) q.lvar=="G293" && q.rvar==::rpgvar["G293"]);
+        local actor=hire ? ev["rp3d"] : null;
+        if(actor && actor.visible){
+            me.setManualAction(actor);
+            if(st.mapid=="M102") stand(actor,50.89,p.pos.y,11.);
+            else if(st.mapid=="M123") stand(actor,13.29,p.pos.y,7.5);
+            else stand(actor,p.pos.x+2.93,p.pos.y,16.12);
+            face(actor,-1.08);
+            clip(actor,"stand");
+        }
+    }
+    if(st.mapid=="M102"){
+        local sq=sceneSqueak(st), r=at(st,96);
+        if(key=="mouth"){
+            approach(st,48.14,11.1,1.28);
+            focus(st,48.,11.91,9.55);
+            if(r){ me.setManualAction(r); clip(r,"walk"); }
+        }else if(key=="huddle"){
+            foreach(i in [93,94,95]) if(at(st,i)) ::Rokugan.sceneWalk(i,46.31+(i-93)*.68,12.22+.17*(i%2),.69);
+        }else if(key=="listen"){
+            approach(st,47.86,11.39,.62);
+            focus(st,47.48,11.62,8.42);
+            if(sq){ me.setManualAction(sq); clip(sq,"guard"); }
+        }else if(key=="give"){
+            clip(sq,"magic");
+            me.setManualAction(p);
+            clip(p,"t_squat");
+        }
+    }else if(st.mapid=="M123"){
+        local sat=at(st,2),r=at(st,81);
+        if(sat){
+            me.setManualAction(sat);
+            if(sat["nativeWeapon"] && sat.nativeWeapon.visible){
+                local fan=sat.nativeWeapon;
+                fan.setVisible(false);
+                me._setstopfunc("rt_satomi",@(){ if(sat.visible) fan.setVisible(true); });
+            }
+        }
+        if(r) me.setManualAction(r);
+        if(key=="rush"){
+            focus(st,8.99,7.64,5.55);
+            ::Rokugan.sceneWalk(2,9.65,7.62,.62);
+        }
+        if(key=="hold") ::Rokugan.sceneWalk(2,9.09,7.38,.46);
+        if(key=="seat"){ clip(r,"stand"); ::Rokugan.sceneWalk(2,10.5,9.,.87); }
+        if(key=="promise" || key=="offer" || key=="pack" || key=="fold")
+            focus(st,10.82,8.4,5.62);
+        if(key=="promise" || key=="offer" || key=="fold")
+            approach(st,11.44,8.55,.52);
+        if(key=="offer"){
+            s.weapon=p["nativeWeapon"] && p.nativeWeapon.visible ? p.nativeWeapon : null;
+            if(s.weapon) s.weapon.setVisible(false);
+            me._setstopfunc("rt_blade",@(){
+                if(s.weapon) s.weapon.setVisible(true);
+                s.weapon=null;
+            });
+        }
+        if(key=="take" || key=="return"){ me.setManualAction(p); clip(p,"t_carry_stand"); }
+        if(key=="door"){
+            focus(st,9.81,6.79,3.17);
+            ::Rokugan.sceneWalk(2,9.44,4.17,1.77);
+        }
+    }else if(st.mapid=="M103"){
+        if(key=="leave"){
+            face(at(st,111),-Math.HPI);
+            clip(at(st,111),"t_carry_stand");
+        }
+        if(key=="west" && at(st,111)){
+            focus(st,4.18,15.23,8.75);
+            ::Rokugan.sceneWalk(111,.47,15.,1.98);
+        }
+    }
+};
+local outsideTick=function(st,s){
+    local v=::rpgvar,k=s.key,t=s.ms,mid=st.mapid,p=st.player3d;
+    local r=mid=="M123" ? at(st,81) : mid=="M103" ? at(st,110) : at(st,v["G051"] ? 97 : 96);
+    if(mid=="M102"){
+        local sq=sceneSqueak(st);
+        if(k=="mouth"){
+            local q=clamps(t/1350.);
+            if(r){
+                face(r,-2.84);
+                stand(r,48.95+.25*q,2.,13.75-2.25*q);
+                if(q==1.) clip(r,"stand");
+            }
+            if(t>1320.){ face(p,-1.07); clip(p,"stand"); }
+        }
+        if(k=="huddle" || k=="listen" || k=="give"){
+            if(sq){
+                face(sq,1.46);
+                if(k=="huddle" && t>420.) clip(sq,"stand");
+            }
+            if(k=="listen" && t>650.){ face(p,-1.46); clip(p,"stand"); }
+            if(k=="huddle" && t>710.) foreach(n in [93,94,95]) clip(at(st,n),"guard");
+        }
+        if(k=="mouth" || k=="huddle" || k=="listen" || k=="give"){
+            flank(st,48.47,10.05);
+            if(v["G1342"] && sq){
+                stand(sq,47.,p.pos.y,11.5);
+                face(sq,1.46);
+            }
+        }
+        s.charm.setVisible(k=="give" && t<1220.);
+        if(k=="give"){
+            local q=clamps((t-261.)/752.),hand=joint(p,"handF");
+            stand(s.charm,47.18+(hand.x-47.18)*q,2.58+(hand.y-2.58)*q+.28*Math.sin(q*Math.PI),11.41+(hand.z-11.41)*q);
+        }
+    }
+    if(mid=="M123"){
+        local sat=at(st,2);
+        if(k=="rush" || k=="hold" || k=="pack" || k=="seat") flank(st,9.45,5.85);
+        if(k=="seat" && t>895.){ face(sat,Math.PI); clip(sat,"stand"); }
+        if(k=="rush" && t>651.){ face(sat,-Math.HPI); clip(sat,"stand"); }
+        if(k=="hold"){
+            if(r) face(r,Math.HPI);
+            if(t>488.){
+                face(sat,-Math.HPI);
+                clip(sat,"rt_hold");
+                clip(r,"rt_return_hold");
+            }
+        }
+        if(k=="" && sat && v["G1847"] && !v["G1849"] && !v["G053"]){
+            stand(sat,10.5,1.,9.);
+            face(sat,Math.PI);
+        }
+        if(k=="promise" || k=="offer" || k=="take" || k=="return" || k=="fold"){
+            if(t>554. || k=="take" || k=="return"){
+                face(p,-1.13);
+                if(k=="offer") clip(p,"t_carry_stand"); else if(k=="promise" || k=="fold") clip(p,"stand");
+            }
+            flank(st,11.39,7.1);
+            face(sat,1.94);
+        }
+        local giving=k=="offer" || k=="take" || k=="return";
+        s.blade.setVisible(!!sat && giving);
+        if(sat && giving){
+            clip(sat,"t_carry_stand");
+            local a=joint(sat,"handN"),b=joint(sat,"handF"),h=joint(p,"handF");
+            local q=k=="take" ? clamps((t-145.)/625.) : 0.;
+            local x=.5*(a.x+b.x)+.075,y=.5*(a.y+b.y),z=.5*(a.z+b.z);
+            local drop=k=="return" ? clamps(t/900.) : 0.;
+            stand(s.blade,x+(h.x-x)*q-.33*drop,y+.042+(h.y-y)*q-.14*drop,z+(h.z-z)*q);
+            s.blade.rot.setHPB(1.09,0.,.07);
+            if((k=="take" || k=="return") && t>912.) s.blade.setVisible(false);
+        }
+        if(sat && !v["G048"] && v["G051"] && !v["G1849"] && !v["G053"]){
+            if(k=="pack" || k=="fold") clip(sat,"t_sew");
+            s.bundle.setVisible(true);
+            if(k=="door"){
+                flank(st,12.18,7.72);
+                local h=joint(sat,"handF");
+                stand(s.bundle,h.x,h.y-.41,h.z);
+            }
+            else stand(s.bundle,10.5,1.,8.57);
+        }else s.bundle.setVisible(false);
+    }
+    if(mid=="M103"){
+        local sat=at(st,111);
+        if(sat && sat["nativeWeapon"]) sat.nativeWeapon.setVisible(false);
+        s.bundle.setVisible(!!sat && v["G1849"] && !v["G053"]);
+        if(sat && s.bundle.visible){
+            local h=joint(sat,"handF");
+            stand(s.bundle,h.x,h.y-.41,h.z);
+        }
+    }
+    s.coat.setVisible(!!r && v["G048"] && v["G049"] && !v["G053"]);
+    if(r && s.coat.visible){
+        local head=joint(r,"head");
+        stand(s.coat,head.x,head.y+.014,head.z);
+        s.coat.rot.setHPB(r.dir,0.,0.);
+    }
+};
+
+
 ::Rokugan.eggBeat <- function(key){
     local st=::rpgstage,s=st.rtEgg;
+    if(!s && st.mainevent && st.mapid!="M133"){
+        st.rtPendingEgg=key;
+        return;
+    }
     if(!s || !st.mainevent) return;
     s.key=key;
     s.ms=0.;
-    if(st.mapid=="M133") altarBeat(st,s,key);
+    if(st.mapid=="M133") altarBeat(st,s,key); else outsideBeat(st,s,key);
 };
 ::RPGStage.updateStageBody <- function(dt){
     this.rtPreEgg(dt);
-    if(mapid!="M133" || !rtEnvironmentKit || !player3d) return;
+    if(mapid!="M133"){
+        if(mapid!="M102" && mapid!="M123" && mapid!="M103") return;
+        // A saved custom actor can survive the map's spawn check. Once
+        // Satomi has left, hide her idle page on return, including old
+        // completed G050 saves which predate the evening walk.
+        if(mapid=="M123" && (::rpgvar["G1849"] || (::rpgvar["G053"] && !::rpgvar["G048"]))){
+            local sat=at(this,2);
+            if(sat) sat.setVisible(false);
+        }
+        if(!rtEgg && (!::rpgvar["G049"] || ::rpgvar["G053"])) return;
+    }
+    if(!rtEnvironmentKit || !player3d) return;
     if(!rtEgg){
         rtEgg={key="",ms=0.,time=0.};
-        dress(this,rtEgg);
+        if(mapid=="M133") dress(this,rtEgg); else outside(this,rtEgg);
+        if(rtPendingEgg){
+            ::Rokugan.eggBeat(rtPendingEgg);
+            rtPendingEgg=null;
+            dt=0.; // Arrival loading time is not part of the animation.
+        }
     }
     if(!mainevent) rtEgg.key="";
     rtEgg.ms+=dt;
     rtEgg.time+=dt;
-    altarTick(this,rtEgg);
+    if(mapid=="M133") altarTick(this,rtEgg); else outsideTick(this,rtEgg);
 };
 
 // A full party keeps every slot, hire and stored guest. This field ally
