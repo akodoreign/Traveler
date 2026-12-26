@@ -1675,6 +1675,12 @@ local returningToCourt = { stage = null };
 ::Rokugan.resumeTick <- function( st){
 	local k = int( ::rpgvar["G1398"] || 0);
 	if( st["battle"] || !st["player3d"] || st != ::rpgstage || st["paused"]) return;
+	// Before v210 the inn saved The Eve's chapter heading after reading
+	// Norie's letter but before receiving the pilgrim outfit. Play only
+	// the missing morning. The running macro owns it until it sets 129.
+	if( k == 0 && st.mapid == "M379" && !st.mainevent && !length( st.manumacros) &&
+		::rpgvar["G1227"] == 201 && ::rpgvar["G936"] && ::rpgvar["G1666"] &&
+		::rpgvar["G1667"] && ::rpgvar["G944"] && !::rpgvar["G945"] && this.journalPartyHas( "P105")) k = 1129;
 	if( k <= 0){
 		// Through v208 the dawn checkpoint recorded the handoff and five pouches,
 		// but the tunnel gate opened only after leaving the save menu.
