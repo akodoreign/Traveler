@@ -378,6 +378,20 @@ local nightThemes = {
 	MU102 = "MU137", MU107 = "MU137", MU135 = "MU137", MU141 = "MU137",
 	MU108 = "MU140", MU139 = "MU140"
 };
+// Resolve ordinary map music before the transition starts fading out.
+// Two roads sharing a night track can keep the same stream across the gate.
+// Leave explicit cues (including carry-over) and unrelated saved music alone.
+local nextMapSong = ::RPGMain._nextbgmid;
+::RPGMain._nextbgmid <- function( cmd){
+    local current = nextMapSong( cmd);
+    if( "bgmid" in cmd || has( "-rtnodaynight")) return current;
+    local mid = cmd.dest.mapid, day = ::conf.map[mid]["bgmid"];
+    if( !day || !(day in nightThemes) || ::Rokugan.dnKind( mid) != "live") return current;
+    local night = nightThemes[day];
+    if( current != day && current != night) return current;
+    local wanted = ::Rokugan.clock.isNight() ? night : day;
+    return ::conf._resource.bgm[wanted] ? wanted : current;
+};
 ::Rokugan.outdoorMusic <- function( st, night){
 	local day = st.map["bgmid"];
 	if( !day || !(day in nightThemes)) return;
