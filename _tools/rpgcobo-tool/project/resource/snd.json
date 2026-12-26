@@ -233,46 +233,46 @@
 	"SE100":{
 		"detune":0.3,
 		"gain":1.0,
-		"info":{"ch":1,"format":"adpcm","freq":44100,"length":12658},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":24772},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"act_door_open"},
 		"src3d":"NORMAL",
 		"tags":6,
-		"wav":"/resource/snd/act_door_open.wav"
+		"wav":"/resource/snd/rt_door_open.wav"
 	},
 	"SE101":{
 		"detune":0.2,
 		"gain":1.0,
-		"info":{"ch":1,"format":"adpcm","freq":44100,"length":24515},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":28962},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"act_door_close"},
 		"src3d":"NORMAL",
 		"tags":6,
-		"wav":"/resource/snd/act_door_close.wav"
+		"wav":"/resource/snd/rt_door_close.wav"
 	},
 	"SE102":{
 		"detune":0.2,
 		"gain":1.0,
-		"info":{"ch":2,"format":"adpcm","freq":44100,"length":34566},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":60857},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"act_chest_open"},
 		"src3d":"NORMAL",
 		"tags":6,
-		"wav":"/resource/snd/act_chest_open.wav"
+		"wav":"/resource/snd/rt_chest_open.wav"
 	},
 	"SE103":{
 		"detune":0.1,
 		"gain":1.1,
-		"info":{"ch":1,"format":"adpcm","freq":44100,"length":13877},
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":14452},
 		"memcache":2,
 		"muteg":0,
 		"name":{"ja":"act_door_locked"},
 		"src3d":"NORMAL",
 		"tags":6,
-		"wav":"/resource/snd/act_door_locked.wav"
+		"wav":"/resource/snd/rt_door_locked.wav"
 	},
 	"SE104":{
 		"detune":0.0,
@@ -1197,6 +1197,28 @@
 		"src3d":"3D_OFF",
 		"tags":2,
 		"wav":"/resource/snd/rt_snowwind.ogg"
+	},
+	"SE318":{
+		"detune":0.0,
+		"gain":0.69,
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":13234},
+		"memcache":4,
+		"muteg":0,
+		"name":{"en":"Turn a journal page","ja":"Turn a journal page"},
+		"src3d":"3D_OFF",
+		"tags":1,
+		"wav":"/resource/snd/rt_turn_page.wav"
+	},
+	"SE319":{
+		"detune":0.0,
+		"gain":0.93,
+		"info":{"ch":1,"format":"16bit","freq":44100,"length":17169},
+		"memcache":4,
+		"muteg":2,
+		"name":{"en":"Seal a journal entry","ja":"Seal a journal entry"},
+		"src3d":"3D_OFF",
+		"tags":1,
+		"wav":"/resource/snd/rt_quest_seal.wav"
 	},
 	"_env":{
 		"irwavs":["/resource/IR/IR_room.wav","/resource/IR/IR_stadium.wav","/resource/IR/IR_hall.wav","/resource/IR/IR_cave.wav"],

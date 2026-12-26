@@ -59,6 +59,8 @@ def main():
         alias = next((k for a, k in ALIAS.items() if a in low), None)
         if name in road:
             out[name] = road[name]
+        elif name == "Old Ito":
+            out[name] = "npc_old_woman"
         elif alias:
             out[name] = alias
         elif any(w in low for w in NOT_PEOPLE):

@@ -300,7 +300,8 @@ def layer(name, path, frames, ms, width, *, additive=False, billboard=False):
 """
 
 
-def flipbook(folder, name, painter, ms, width, frames=FRAMES, size=SIZE, sheen=False, billboard=False):
+def flipbook(folder, name, painter, ms, width, frames=FRAMES, size=SIZE, sheen=False, billboard=False,
+             generator='ink_effects'):
     image = Image.new("RGBA", (frames*size, size))
     for k in range(frames):
         frame = painter(name, (k+.5)/frames, size)
@@ -313,7 +314,7 @@ def flipbook(folder, name, painter, ms, width, frames=FRAMES, size=SIZE, sheen=F
     groups = layer(name, path, frames, ms, width, billboard=billboard)
     if sheen:
         groups += layer("light", path, frames, ms, width, additive=True, billboard=billboard)
-    data = f"""// Baked stroke, tools/ink_effects.py
+    data = f"""// Baked stroke, tools/{generator}.py
 parentcoord <- false
 currentgroup <- 0
 prof <- {{}}

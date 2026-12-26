@@ -943,6 +943,9 @@ class RPGEventRunner
 	
 	//	効果音の再生
 	function playSound( cmd){
+		// cmd_snd is a one-shot. At zero gain a native wave source can keep
+		// running past its last sample, so skip starting it while Effects is muted.
+		if( ::isNoSound() || ::soundmanager.sevol <= 0.0) return;
 		local p = getWho3D( cmd["who"]);
 		if( p){
 			p.playSound( cmd.sndid);

@@ -21,14 +21,14 @@ local weaponMask = 1 | 2 | 4 | 8 | 16 | 32 | 4096;
 
 // Move along the viewing ray to clear the torso without shifting the
 // projected point of contact or cutting the stroke at the floor.
-local foreground = function( at, inverse ){
+local foreground = function( at, inverse, distance=1.05 ){
 	local eye = inverse.getTranslation( Vector3D() ).sub( at );
-	if( eye.length() > 1.5 ) at.add( eye.normalize().scale( 1.05 ) );
+	if( eye.length() > distance + .45 ) at.add( eye.normalize().scale( distance ) );
 	return at;
 };
 
-local mark = function( stage, kind, at, inverse, reverse, size ){
-	local path = root .. kind .. ".ptd";
+local mark = function( stage, kind, at, inverse, reverse, size, bank=root ){
+	local path = bank .. kind .. ".ptd";
 	if( !::getResource( path ) ) return false;
 	local fx = SK3DEffect( path );
 	fx.efx = { efx=path };
@@ -38,6 +38,55 @@ local mark = function( stage, kind, at, inverse, reverse, size ){
 	stage.scn.addObject( fx );
 	fx.startParticle();
 	return fx;
+};
+
+// Several spells intentionally share one FX id, even across different
+// elements. Match the skill, including shallow Boost / Trickster copies.
+local kami = {
+	S300=["lotus","bloom"], S301=["current","tide"], S302=["moon","void"],
+	S303=["storm","spark"], S304=["wind","gust"], S305=["rampart","stone"],
+	S306=["ward","void"], S319=["whirlpool","tide"], S322=["inferno","fire"],
+	S335=["breath","fire"], S363=["jade","gem"], S379=["spires","stone"],
+	S389=["rift","void"], S391=["starfall","void"]
+};
+local spellRoot = "/resource/efx/rt/spell/";
+// Open the flower and armor at the waist, and lift the moon above the brow.
+local lift = { lotus=-.34, rampart=-.33, moon=.98, ward=.02 };
+::Rokugan.kamiRoute <- function( key ){
+	local row = kami[key];
+	if( !row ) return null;
+	local path = spellRoot .. row[1];
+	if( !::getResource( spellRoot .. row[0] .. ".ptd" ) || !::getResource( path .. ".ptd" ) ) return null;
+	return { impact=row[0], charge=path .. ".ptd", bolt=path .. "_bolt.ptd" };
+};
+
+local spellImpact = function( stage, target, dmg, id, original ){
+	local skill = dmg.skill;
+	if( dmg.result == DMG_SKIP || ("hitefx" in dmg.ovctx) ) return id;
+	foreach( key, row in kami ){
+		local ref = ::conf.skill[key];
+		if( !ref || id != ref.hitact.hitefx || (skill != ref && (ref.name != skill.name ||
+			ref["useact"] != skill["useact"] || ref["atkact"] != skill["atkact"])) ) continue;
+		local at = ::Rokugan.bodyPoint( target ), inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local actor = stage.battle.getChara3D( dmg.src );
+		local reverse = actor && actor != target && Vector3D( at ).sub(
+			::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
+		local missed = dmg.miss || dmg.result == DMG_MISS;
+		local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
+		if( missed ) at.add( 0, .56, 0 );
+		if( !kind ){
+			at.add( 0, lift[row[0]] || .24, 0 );
+			if( row[0] == "ward" ) at.add( Vector3D( 1,0,0 ).transform0( inverse ).scale(
+				dmg.dst instanceof ::RPGPlayer ? -.61 : .61 ) );
+		}
+		local size = kind || dmg.critical ? 1.0 : .94;
+		foreground( at, inverse, kind ? 1.05 : 1.82 );
+		if( !mark( stage, kind || row[0], at, inverse, reverse, size,
+			kind ? root : spellRoot ) ) return id;
+		return { waittime=original["waittime"] };
+	}
+	return id;
 };
 
 // One travelling catchlight. Follow the blade end in its moving bone's
@@ -110,20 +159,23 @@ local mark = function( stage, kind, at, inverse, reverse, size ){
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
-	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || dmg.skill["skilltype"] != "attack" ) return id;
+	if( !dmg || dmg.skip ) return id;
+	local attack = !dmg.heal && dmg.src != dmg.dst && dmg.skill["skilltype"] == "attack";
 	local stage = ::rpgstage, battle = stage["battle"];
 	if( !battle || !target["nativeBody"] ) return id;
 	try{
 		local st = this.states[dmg.dst];
-		if( st && st["shieldSplinters"] && st.broken && !dmg.miss ){
+		if( attack && st && st["shieldSplinters"] && st.broken && !dmg.miss ){
 			st.shieldSplinters = false;
 			local camera = Matrix();
 			stage.cam.viewmat.invert34u( camera );
 			mark( stage, "shatter", foreground( this.bodyPoint( target ), camera ), camera, false, 1.0 );
 		}
-		if( typeof( id ) != SS_STRING || !physical[id] ) return id;
+		if( typeof( id ) != SS_STRING ) return id;
 		local original = ::conf._resource.efx[id];
 		if( !original ) return id;
+		if( !physical[id] ) return id.indexOf( "FX4" ) == 0 ? spellImpact( stage, target, dmg, id, original ) : id;
+		if( !attack ) return id;
 		local actor = battle.getChara3D( dmg.src );
 		if( !actor ) return id;
 		local bits = dmg.skill["elembits"] | 0;

@@ -5,7 +5,23 @@ record a patient actually helped. A detour or a save never marks them done.
 """
 from copy import deepcopy
 
-from kudo_staging import choice, code, event, flag, msg, page, setv, wait
+from kudo_staging import choice, code, event, flag, msg as _msg, page, setv, wait
+
+# Give both paths to recovery the same acting cues, including older saves
+# where the charcoal-burner recovers on the road instead of in the ward.
+BURNER_EMOTIONS = {
+    "Leave me. Treat the young ones.": "worried",
+    "I told you to take a child. I can walk.": "determined",
+    "Stubborn of you. Thank you.": "happy",
+}
+
+
+def msg(text, name=""):
+    line = _msg(text, name)
+    if name == "Charcoal-burner" and text in BURNER_EMOTIONS:
+        line["emo"] = BURNER_EMOTIONS[text]
+    return line
+
 
 PATIENTS = (
     # Road, source, appearance, name, original flag, repeat line, handoff, ward position
@@ -119,6 +135,11 @@ def apply(maps, gvars):
                 opening = pg["cmdblock"][0]
                 if opening.get("name") == "Kitsune Hana":
                     opening["name"] = who
+        if who == "Charcoal-burner":
+            for pg in source["page"]:
+                opening = pg["cmdblock"][0]
+                if opening.get("name") == who:
+                    opening["emo"] = BURNER_EMOTIONS[opening["text"]]
         if source["mdlid"] != mdl or source["page"][-1]["cmdblock"] != [msg(repeat, who)]:
             raise ValueError(f"Check the patient at {mid} #{eid}")
         bless(source, i)

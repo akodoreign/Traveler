@@ -14,6 +14,7 @@ import kanemori_proposal
 import hire_departure
 import temple_hospital
 import fever_watch
+import last_hunt
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -22,6 +23,7 @@ STEPS += dreaming_carp.OBJECTIVES
 STEPS += floating_flowers.OBJECTIVES
 STEPS += willow_teahouse.OBJECTIVES
 STEPS += fever_watch.OBJECTIVES
+STEPS += last_hunt.OBJECTIVES
 
 
 def put(path, body):
@@ -55,6 +57,7 @@ def apply(maps, gvars):
     hire_departure.apply(maps)
     temple_hospital.apply(maps, gvars)
     fever_watch.apply(maps, gvars)
+    last_hunt.apply(maps, gvars)
 
 
 def retain_coast(mid, fresh, previous):
@@ -98,6 +101,7 @@ def register(maps, root):
     floating_flowers.write_rooms(project)
     willow_teahouse.write_room(project)
     kanemori_proposal.write_hat(project)
+    last_hunt.write_room(project)
 
 
 def install(project=PROJECT):
@@ -112,6 +116,7 @@ def install(project=PROJECT):
     floating_flowers.write_rooms(project)
     willow_teahouse.write_room(project)
     kanemori_proposal.write_hat(project)
+    last_hunt.write_room(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

@@ -87,6 +87,13 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
 	return (oi >= 0 && oi < length( objs)) ? objs[oi] : "No objective yet. Talk to the people around you.";
 };
+::Rokugan.journalSideText <- function(q){
+    local v=::rpgvar;
+    if(q.id!=8 || !v["G1985"]) return q.text;
+    local room=::rpgstage && ::rpgstage.mapid=="M498";
+    local step=room ? (v["G1968"] ? 290 : 289) : v["G1987"] ? 288 : v["G1986"] ? 287 : 286;
+    return this.OBJECTIVES[step-1];
+};
 ::Rokugan.journalSideOpen <- function( q, party = false){
 	if( q.id == 10 && ::rpgvar["G1801"]) return false;
 	if( party ? !this.journalPartyHas( q.who) : (q.who && q.who != this.journalLead())) return false;
@@ -134,7 +141,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 		foreach( e in this.journalLadders()) if( e.id == t) return [e.title, e.text];
 		return null;
 	}
-	foreach( q in this.JOURNAL_SIDE) if( q.id == t && this.journalSideOpen( q, true)) return [q.title, q.text];
+	foreach( q in this.JOURNAL_SIDE) if( q.id == t && this.journalSideOpen( q, true)) return [q.title, this.journalSideText(q)];
 	foreach( q in (this["JOURNAL_QUESTS"] || [])){
 		if( q.id != t) continue;
 		local e = this.journalQuest( q, true);
@@ -157,7 +164,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 		if( q.id == 10 && ::rpgvar["G1801"]) continue;
 		if( q.who && q.who != lead) continue;
 		if( has( q.done)) done.append( { id = -1, title = q.title, text = "Done." });
-		else if( allOf( q.open)) side.append( { id = q.id, title = q.title, text = q.text });
+		else if( allOf( q.open)) side.append( { id = q.id, title = q.title, text = this.journalSideText(q) });
 	}
 	foreach( q in (this["JOURNAL_QUESTS"] || [])){
 		local e = this.journalQuest( q);
@@ -231,7 +238,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	foreach( q in this.JOURNAL_SIDE){
 		if( !this.journalSideOpen( q, true) || !("MK_QUEST" in this) || !(q.id in this.MK_QUEST)) continue;
 		if( this.journalLocationOpen( this.MK_QUEST[q.id][0], reachable))
-			available.append( { id = q.id, title = q.title, text = q.text });
+			available.append( { id = q.id, title = q.title, text = this.journalSideText(q) });
 	}
 	foreach( q in (this["JOURNAL_QUESTS"] || [])){
 		local e = this.journalQuest( q, true);
@@ -290,7 +297,10 @@ local journalUI = function( prms){
 		focus = "i0"
 	});
 	local remake = function(){ view.setValue( "itemlist", makelist( ~tabptr)); };
-	local settab = function( t){ ::playSound( "SE000"); tabptr << t; remake(); view.setValue( "desclbl", ""); view.focusTo( "i0"); };
+	local settab = function( t){
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE318");
+		tabptr << t; remake(); view.setValue( "desclbl", ""); view.focusTo( "i0");
+	};
 	for( ;;){
 		local r = RPGMain.uiLoop( {
 			"action" : @( e){
@@ -302,7 +312,7 @@ local journalUI = function( prms){
 				local it = e.item ? e.item["item"] : null;
 				if( !it || it.id < 0){ ::playSound( "SE002"); return; }
 				::rpgvar[TRACK] = it.id;							//	0 = back to the main story
-				::playSound( "SE003");
+				if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE319");
 				printf( "[RT] journal: tracking %d (%S)\n", it.id, it.title);
 				return "tracked";
 			}

@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import struct
 import unittest
+import wave
 
 PROJECT = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project"
 PLUGIN = PROJECT / "plugin/rokugan"
@@ -39,15 +40,45 @@ class WorldAudioTest(unittest.TestCase):
         for code, entry in {**self.music, **self.sounds}.items():
             if not entry.get("wav", "").startswith(("/resource/bgm/rt_", "/resource/snd/rt_")):
                 continue
-            if not entry["wav"].endswith(".ogg"):
-                continue
             with self.subTest(code=code):
+                path = PROJECT / entry["wav"].lstrip("/")
                 info = entry["info"]
-                self.assertEqual(vorbis_info(PROJECT / entry["wav"].lstrip("/")),
-                                 (info["ch"], info["freq"], info["length"]))
+                if path.suffix == ".wav":
+                    with wave.open(str(path)) as pcm:
+                        self.assertEqual(info["format"], f"{8 * pcm.getsampwidth()}bit")
+                        actual = pcm.getnchannels(), pcm.getframerate(), pcm.getnframes()
+                        self.assertEqual(len(pcm.readframes(actual[2])), actual[0] * pcm.getsampwidth() * actual[2])
+                else:
+                    self.assertEqual(path.suffix, ".ogg")
+                    actual = vorbis_info(path)
+                self.assertEqual(actual, (info["ch"], info["freq"], info["length"]))
                 if code.startswith("MU"):
                     self.assertLessEqual(entry["startpoint"], entry["looppoint"])
                     self.assertLess(entry["looppoint"], info["length"])
+
+    def test_timber_and_paper(self):
+        journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
+        for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
+                             ("door_open", "door_close", "chest_open", "door_locked", "turn_page", "quest_seal")):
+            entry = self.sounds[key]
+            self.assertEqual(entry["wav"], f"/resource/snd/rt_{name}.wav")
+            self.assertEqual(entry["info"]["ch"], 1)
+            if key in ("SE318", "SE319"):
+                self.assertIn(f'playSound( "{key}")', journal)
+                self.assertEqual(entry["src3d"], "3D_OFF")
+            else:
+                self.assertEqual(entry["src3d"], "NORMAL")
+
+    def test_home_door_pairs(self):
+        script = (PLUGIN / "RokuganTownHouses.sk").read_text(encoding="utf-8")
+        pairs = re.findall(r'\["(M\d+)", "(M\d+)",', script)
+        self.assertTrue(pairs)
+        for home, town in pairs:
+            back = self.maps[home]["event"]["#1#"]
+            door = self.maps[town]["event"][f"#{back['dest']['evid']}#"]
+            self.assertEqual((door["role"], back["role"]), ("portal", "portal"))
+            self.assertEqual(door["dest"], {"mapid": home, "evid": 1})
+            self.assertEqual(back["dest"]["mapid"], town)
 
     def test_coastal_placements(self):
         for m in ("M220", "M304", "M630", "M633", "M634", "M750", "M753"):

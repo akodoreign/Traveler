@@ -57,6 +57,7 @@
 };
 
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
+    if( cur == "M498") return ::rpgvar["G1968"] ? ["M498",29.0,10.0] : ["M498",28.0,10.0];
 	if( cur == "M586" && this.memorialActive()){
 		local pos = ::conf.map.M586.event[this.memorialTask()[0]].pos;
 		return [cur, pos[0] * 0.5, pos[2] * 0.5];
@@ -65,6 +66,12 @@
 		foreach( b in this.MK_BEATS) if( b[0] == cur && this.mkReqs( b[3])) return [cur, b[1], b[2]];
 	}
 	local tid = int( ::rpgvar["G1244"] || 0);
+    if(!storyOnly && tid==8 && !::rpgvar["G1213"]){
+        if(::rpgvar["G1987"]) return ["M101",19.5,22.0];
+        if(::rpgvar["G1986"]) return ["M101",15.5,12.0];
+        if(::rpgvar["G1985"]) return ["M101",17.0,12.0];
+        return ["M101",18.0,12.0];
+    }
 	if( ::rpgvar["G1801"] && tid >= 11 && tid <= 15){
 		local goal = null;
 		switch( tid){

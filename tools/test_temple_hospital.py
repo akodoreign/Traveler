@@ -46,6 +46,20 @@ class TempleHospital(unittest.TestCase):
         for key in hospital.FLAGS:
             self.assertIs(self.flags[key]["defval"], False)
 
+    def test_burner_cues_and_cast(self):
+        road, ward = (self.maps[m]["event"] for m in ("M289", "M290"))
+        old = road["#7#"]["page"]
+        for ev in (road["#7#"], ward["#201#"], ward["#211#"]):
+            self.assertEqual(ev["mdlid"], "EP462")
+        self.assertEqual([pg["cmdblock"][0]["emo"] for pg in old], ["worried", "worried", "happy"])
+        exchange = road["#205#"]["page"][0]["cmdblock"]
+        self.assertEqual(exchange[0]["emo"], "determined")
+        self.assertEqual(exchange[1], hospital.msg("Good. Walk with me.", "Isawa Haruki"))
+        self.assertEqual(ward["#211#"]["page"][0]["cmdblock"], old[-1]["cmdblock"])
+        cast = json.loads((ROOT/"tools/_speaker_voices.json").read_bytes())
+        self.assertEqual(cast["Charcoal-burner"], "charcoal_burner")
+        self.assertNotEqual(cast["Charcoal-burner"], cast["Old Ito"])
+
     def test_all_ten_bless_variants_and_legacy(self):
         ward = self.maps["M290"]["event"]
         for i, (mid, eid, mdl, who, done, repeat, _, _) in enumerate(hospital.PATIENTS):
