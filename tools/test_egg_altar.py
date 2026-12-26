@@ -1,5 +1,5 @@
 """Egg Caves. Native --engine order: rescue, win, help_out, fall_help_out,
-escape, lose, fall_lose, yosai, four, five, joined. Both fights end in victory. "lose" tests the
+escape, lose, fall_lose, yosai, four, five, joined, rite, sumai. Both fights end in victory. "lose" tests the
 lost persuasion branch with Ryozo among the opponents.
 """
 from copy import deepcopy
@@ -108,14 +108,38 @@ def party_check(case):
 
 
 
+def rite():
+    run("rite", [*INTRO,*FIGHT,"until G1843 19000","wait 1260",CHECK], start="M133",x=66,z=32,
+        flags=FLAGS+",G045,G047,G1840,G1841,G055=3,G1227=334",party="",extra=["tank","eggchoose"])
+
+
+def sumai():
+    import playbot
+    name="egg_sumai"
+    _,late=playbot._launch(name,"M101",52,19,["wait 1640",CHECK,"talkto 52 16","untilmap M812 16800",
+                "untilmap M101 105000","wait 2240",CHECK,"wait 640"],vars_="G010", lead="P100",party="P123",
+                lv="24",choice="1",extra=["tank"],quiet=True,hidden=True,secs=165)
+    log=(OUT/name/"log.txt").read_text(errors="replace")
+    assert not late and "BOT finished" in log and "NOT reached" not in log
+    assert "sumai party restored: 2" in log and "battle shot 1 M812: Ashigaru Archer" in log
+    assert "Seppun Ryozo" not in log and log.count("-P100-P123")>=2
+
+
 def verify(case, rows, log):
     teams = [ln.split() for ln in re.findall(r"\[TEAM\] (.*)",log)]
     assert teams and len(teams)==len(rows)
     for t in teams:
         assert t[1:3] == ["7","3"]
-        if case not in TEAMS:
+        if case=="rite":
+            assert t[4]=="-P100"
+        elif case not in TEAMS:
             assert t[4]=="-P100-P123-P124"
     first,last=rows[0],rows[-1]
+    if case in ("lose","rite"):
+        assert "battle shot 1 M813: Nezumi Shaman, Nezumi Warrior, Seppun Ryozo" in log
+        assert "Wrestler" not in log
+    if case in ("win",*TEAMS):
+        assert "battle shot 1 M813: Nezumi Shaman, Nezumi Warrior, Nezumi Warrior" in log
     if case in ("rescue","escape"):
         assert [row[2] for row in rows]==["7","333","334"]
         assert [row[4:6] for row in rows]==[["29.0","15.0"],["33.5","18.5"],["33.0","17.0"]]
@@ -133,6 +157,9 @@ def verify(case, rows, log):
         else:
             assert last[1:3]==["10100100011110","336"]
             assert "MSG ???:" in log and "[BEAT] crawl" in log
+    elif case=="rite":
+        assert "src=Seppun Ryozo skill=Egg Rite" in log
+        assert last[1:3]==["10100100011110","336"]
     elif case=="help_out":
         assert last[1:3]==["11110000011110","336"]
     elif case.startswith("fall_"):
@@ -181,6 +208,28 @@ class AltarTest(unittest.TestCase):
         self.assertEqual([c["gid"] for c in commands(e["#9#"]) if c["cmd"]=="cmd_battle1"],[10,11])
         self.assertEqual(sum(c.get("lvar")=="G055" and c["op"]=="+=" for c in commands(e["#4#"])),3)
         self.assertEqual(sum(c["cmd"]=="cmd_choices" for c in commands(e["#4#"])),6)
+
+    def test_ryozo_and_wrestler(self):
+        data=PROJECT/"data"
+        enemies=json.loads((data/"enemy.json").read_bytes())
+        gvars=json.loads((data/"gvar.json").read_bytes())
+        groups={g["gid"]:[e["id"] for e in g["enemies"]]
+                for g in json.loads((data/"map.json").read_bytes())["M001"]["encount"]}
+        self.assertEqual(groups[900],["E121"])
+        self.assertEqual(groups[6],["E120"])
+        self.assertEqual(groups[11],["E106","E102","E122"])
+        self.assertEqual(groups[10],["E106","E102","E102"])
+        for id_,name,portrait,flag in (("E121","Wrestler","EP742","G2251"),
+                                        ("E122","Seppun Ryozo","EP748","G2282")):
+            foe=enemies[id_]
+            self.assertEqual((foe["name"],foe["mdlid"],foe["rt_species"]),(name,portrait,flag))
+            self.assertIn(name,gvars[flag]["name"])
+        r=enemies["E122"]
+        self.assertEqual([(c["skillid"],c["rate"]) for c in r["ai"][0]["cmds"]],[(None,40),("S131",60)])
+        for key in ("exp","money","jxp"):
+            self.assertEqual(r[key],enemies["E121"][key])
+        self.assertFalse(any(r[f"item{n}"]["itemid"] for n in range(4)))
+
 
     def test_install(self):
         m=json.loads((PROJECT/"data/map.json").read_bytes())["M133"]

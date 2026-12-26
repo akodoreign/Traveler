@@ -7,6 +7,14 @@ printf("[TEAM] %S %d %d %d %S %d %d %d\n",st.mapid,int(v["G293"]||0),int(v["G294
 printf("[EGG] %S %S %d %S %.1f %.1f %d %.3f %.2f %.2f %.2f %d %S\n",st.mapid,flags,int(v["G1227"]||0),
     goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,r.clock.day(),r.clock.hour(),p.x,p.y,p.z,rats,team);
 printf("[SQUEAK] %d %d %d %d\n",v["G608"]?1:0,v["G1342"]?1:0,v["G1844"]?1:0,v["G1845"]?1:0);
+if(::arguments.indexOf("-rteggchoose")>=0 && !r["eggChoice"]){
+    // In this test process only, force the already-authored healing option.
+    // "lose" runs the normal weighted opponent without any changes.
+    local ai=::rpgdata["E122"].ai[0];
+    ai.cmds=[ai.cmds[1]];
+    ai.cmds[0].rate=100;
+    r.eggChoice <- true;
+}
 local save=::arguments.indexOf("-rteggsave");
 if(save>=0 && !r["eggSave"] && v[::arguments[save+1]]){
     ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
@@ -26,6 +34,11 @@ if(trace>=0 && !r["eggWatch"]){
         for(local i=0;i<4050;i++){
             sleep(38);
             local s=::rpgstage;
+            if(s && s.mapid=="M813" && !shots["battle"]){
+                shots.battle <- true;
+                sleep(1290);
+                r.rtshot(prefix .. "battle.raw");
+            }
             if(!s || !s["rtEgg"]) continue;
             local k=s.rtEgg.key;
             if(!times[k] || shots[k] || s.rtEgg.ms<times[k]) continue;
