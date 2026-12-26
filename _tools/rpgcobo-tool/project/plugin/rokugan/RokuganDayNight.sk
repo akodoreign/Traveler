@@ -623,6 +623,14 @@ local LOWS = [6.0, 18.0], HALF = 1.5;
 			printf( "[RT] tide: %S at %.2f\n", to == "M212" ? "low" : "high", ::Rokugan.clock.hour());
 		}
 	}
+	// Only the paired town and home portals cross a sliding door.
+	local homes = ::Rokugan["TOWN_HOMES"], st = ::rpgstage;
+	if( homes && st && !st["battle"] && !cmd["isload"] && d && d["evid"] && d["mapid"]
+		&& !::isNoSound() && ::soundmanager.sevol > 0.0){
+		local here = st.mapid, there = d.mapid;
+		if( there in homes && homes[there].town == here) ::playSound( "SE100");
+		else if( here in homes && homes[here].town == there) ::playSound( "SE101");
+	}
 	return this._rt_dn_moveMap( cmd);
 };
 

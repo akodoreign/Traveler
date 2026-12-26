@@ -297,7 +297,10 @@ local journalUI = function( prms){
 		focus = "i0"
 	});
 	local remake = function(){ view.setValue( "itemlist", makelist( ~tabptr)); };
-	local settab = function( t){ ::playSound( "SE000"); tabptr << t; remake(); view.setValue( "desclbl", ""); view.focusTo( "i0"); };
+	local settab = function( t){
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE318");
+		tabptr << t; remake(); view.setValue( "desclbl", ""); view.focusTo( "i0");
+	};
 	for( ;;){
 		local r = RPGMain.uiLoop( {
 			"action" : @( e){
@@ -309,7 +312,7 @@ local journalUI = function( prms){
 				local it = e.item ? e.item["item"] : null;
 				if( !it || it.id < 0){ ::playSound( "SE002"); return; }
 				::rpgvar[TRACK] = it.id;							//	0 = back to the main story
-				::playSound( "SE003");
+				if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE319");
 				printf( "[RT] journal: tracking %d (%S)\n", it.id, it.title);
 				return "tracked";
 			}
