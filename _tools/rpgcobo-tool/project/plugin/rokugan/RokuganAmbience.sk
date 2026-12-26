@@ -49,6 +49,12 @@ local gardenPonds = {
 	M211 = 1, M281 = 1, M548 = 1, M549 = 1, M550 = 1, M555 = 1,
 	M570 = 1, M571 = 1, M572 = 1, M577 = 1, M588 = 1
 };
+// Four planting beds beside the path. Keep Kitsuki and Iuchi
+// on their continuous road recordings through the north gardens.
+local kitchenGardens = {
+	M543 = 1, M554 = 1, M565 = 1,
+	M576 = 1, M587 = 1, M620 = 1
+};
 // The barracks are open yards west of reception. The match at
 // Kyuden Hida still takes over the sound while the ring is active.
 local guardYards = {
@@ -82,6 +88,7 @@ local stableYards = {
 	if( song == "MU142") return "SE320";
 	if( mid in this.DN_SNOW) return "SE317";
 	if( mid in gardenPonds) return night ? "SE331" : "SE330";
+	if( mid in kitchenGardens) return night ? "SE347" : "SE346";
 	if( mid in guardYards) return night ? "SE345" : "SE344";
 	if( mid in watchTerraces) return night ? "SE334" : "SE333";
 	if( mid in stableYards) return night ? "SE336" : "SE335";

@@ -1,0 +1,181 @@
+// Disposable battle. -testplay -battle M001 3 -debuglv 20 -rtfast
+// -rtbot evalf,../../tools/test_dusk_effects.sk -rt "lead P104;party P100,P101,P103"
+import DamageResultType;
+// As in the tide and volley suites, start after the first rendered turn.
+for( local tries = 0; !::rpgstage.battle.cmdchr && tries < 300; tries++ ) sleep( 50 );
+if( !::rpgstage.battle.cmdchr ) throw Exception( "VFX TEST FAIL command prompt timeout" );
+local b = ::rpgstage.battle, pc = b.members[0], foe = b.enemies[0];
+local actor = b.getChara3D( pc ), dst = b.getChara3D( foe );
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+local names = ["S141","S143","S150","S161","S189","S421","S427","S449","S469","S502",
+	"S512","S518","S533","S536","S542","S547","S555","S558","S564","S569","S585",
+	"S588","S605","S608","S611","S621","S622","S628","S630","S632",
+	"S639","S641","S644","S646","S980","S982"];
+local probe = function( key ){
+	local sk = ::conf.skill[key];
+	local a = sk.enemyuse ? foe : pc, other = sk.enemyuse ? pc : foe;
+	local hit = Damage( SkillCommand( a, sk, [other] ), other );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( hit ) ::Rokugan.volleyRoute( hit, hit.skill.hitact.hitefx );
+check( actor["nativeBody"] && dst["nativeBody"], "two native models" );
+local seen = {};
+foreach( key in names ){
+	local hit = probe( key ), skill = hit.skill, art = route( hit ), old = skill.hitact.hitefx;
+	check( art && !seen[art.impact] && !!art.bolt == !!(key=="S143" || key=="S189" || key=="S502") &&
+		!!art.charge == !!(art.bolt || art.still), key .. " route" );
+	seen[art.impact] <- true;
+	hit.skill = clone skill;
+	check( route( hit ).impact == art.impact, key .. " shallow copy" );
+	foreach( field in ["useact", "atkact", "hitact"] ){
+		hit.skill[field] = clone skill[field];
+		check( !route( hit ), key .. " other " .. field );
+		hit.skill[field] = skill[field];
+	}
+	hit.skill.rt_vcrit <- 15;
+	check( route( hit ).impact == art.impact, key .. " Void copy" );
+	local hp = hit.dst.HP, events = length( hit.cmd.events );
+	local result = ::Rokugan.impactEffect( b.getChara3D( hit.dst ), hit, old );
+	check( typeof( result ) == SS_TABLE && result.waittime == ::conf._resource.efx[old].waittime &&
+		hit.dst.HP == hp && length( hit.cmd.events ) == events, key .. " unchanged wait and events" );
+	sleep( 164 );
+}
+check( length( seen ) == 36, "36 separate contacts" );
+foreach( key in ["S389","S391","S189"] ){
+	local hit = probe( key );
+	if( key == "S189" ) hit.ovctx.hitefx <- "FX418";
+	check( !route( hit ), key .. " other callback or override" );
+}
+local sample = probe( "S189" );
+sample.skill = clone sample.skill;
+sample.skill.name = "Renamed";
+check( !route( sample ), "renamed" );
+sample = probe( "S189" );
+sample.skip = true;
+check( !route( sample ), "skipped action" );
+sample.skip = false;
+sample.heal = true;
+check( !route( sample ), "healing substitution" );
+sample.heal = false;
+check( !::Rokugan.volleyRoute( sample, "FX485" ), "other effect" );
+
+sample.skill = clone sample.skill;
+sample.skill.rt_pitch_resin <- true;
+check( !route( sample ), "pitch resin" );
+sample = probe( "S189" );
+local first = probe( "S588" ), second = probe( "S646" );
+check( first.skill.name == second.skill.name && route( first ).impact == "butcher" &&
+	route( second ).impact == "hiro", "two Hiro signatures" );
+foreach( key in ["S980", "S982"] ){
+	local resin = probe( key );
+	resin.skill = clone resin.skill;
+	resin.skill.rt_pitch_resin = 2;
+	check( !route( resin ), key .. " other resin style" );
+}
+local fetch = ::getResource;
+foreach( test in [["S189","dusk/twins"], ["S189","dusk/twins_flight"], ["S189","spell/fire"],
+	["S141","spell/gust"], ["S502","dusk/stage_flight"], ["S143","dusk/takeo_flight"],
+	["S161","dusk/rattle"], ["S646","dusk/hiro"], ["S980","dusk/resin"], ["S982","dusk/pitch"]] )
+	foreach( ext in [".ptd", ".webp"] ){
+		local blocked = "/resource/efx/rt/" .. test[1] .. ext;
+		local hit = probe( test[0] ), old = hit.skill.hitact.hitefx;
+		::getResource = @( path ) path == blocked ? null : fetch( path );
+		local fallback = route( hit );
+		local result = ::Rokugan.impactEffect( b.getChara3D( hit.dst ), hit, old );
+		::getResource = fetch;
+		check( !fallback && result == old && route( hit ), test[1] .. ext .. " fallback and restore" );
+	}
+
+local trace = { last=null };
+foreach( test in [[DMG_HIT,"dusk/twins"], [DMG_MISS,"contact/miss"], [DMG_SHIELD,"contact/guard"]] ){
+	sample.result = test[0];
+	trace.last = null;
+	::getResource = function( path ){
+		if( typeof( path ) == SS_STRING && path.indexOf( "/resource/efx/rt/" ) == 0 &&
+			path.indexOf( ".ptd" ) > 0 ) trace.last = path;
+		return fetch( path );
+	};
+	local result = ::Rokugan.impactEffect( dst, sample, "FX418" );
+	::getResource = fetch;
+	check( trace.last == "/resource/efx/rt/" .. test[1] .. ".ptd" &&
+		result.waittime == ::conf._resource.efx.FX418.waittime, test[1] .. " retained wait" );
+	sleep( 785 );
+}
+check( !::rpgstage.scn.findObject( @( obj ) obj instanceof SK3DEffect && obj.efx &&
+	typeof( obj.efx["efx"] ) == SS_STRING && obj.efx.efx.indexOf( "/resource/efx/rt/dusk/" ) == 0 ), "cleanup" );
+// Verify the real hearing gate, recipient order and no-listener path.
+check( length( b.members ) == 4, "four people in the party" );
+// Observe the Silence flags at each notification. Compare the partial
+// state as well as the final targets so out-of-order applications fail.
+local events = { order="", listening=false, marks="" };
+::Rokugan._dusk_pop <- ::Rokugan.pop;
+::Rokugan.pop <- function( chr, label, color=0xffd040ff ){
+	if( events.listening && label == "HEARS THE SONG" ){
+		local bits = 0;
+		foreach( i, member in b.members )
+			if( member && member.hasCondition( "K003" ) ) bits = bits | (1 << i);
+		events.order = events.order .. ("%d:" % bits) .. chr.dataid .. ";";
+	}
+	return this._dusk_pop( chr, label, color );
+};
+::Rokugan._dusk_song <- ::Rokugan.songMark;
+::Rokugan.songMark <- function( chr, skill ){
+	local marked = this._dusk_song( chr, skill );
+	if( marked ) events.marks = events.marks .. chr.dataid .. ";";
+	return marked;
+};
+local take = function( key, mode ){
+	local sk = ::conf.skill[key], actors = b.members.slice( 0, 4 );
+	local mask = mode == "all" ? 15 : mode == "some" ? 5 : 0;
+	::rpgvar["G999"] = mode != "all";
+	foreach( i, member in actors ){
+		foreach( id in ["K003", "K058"] ) if( member.hasCondition( id ) ) member.removeCondition( id );
+		::Rokugan.state( member ).unplugged <- mode == "some" && i != 1;
+	}
+	if( mode == "some" ) actors[3].putCondition( "K058" );
+	local order = "", bits = 0;
+	foreach( i, member in actors ) if( mask & (1 << i) ){
+		bits = bits | (1 << i);
+		order = order .. ("%d:" % bits) .. member.dataid .. ";";
+	}
+	events.order = ""; events.marks = "";
+	local cmd = SkillCommand( foe, sk, actors ), tag = key .. "_" .. mode;
+	cmd.waitFor( foe );
+	local hp = foe.HP, mp = foe.MP, tp = foe.TP;
+	events.listening = true;
+	cmd.exec();
+	foreach( member in actors ) cmd.waitFor( foe, member );
+	events.listening = false;
+	local got = 0, targets = "";
+	foreach( i, member in actors ) if( member.hasCondition( "K003" ) ){
+		got = got | (1 << i);
+		targets = targets .. member.dataid .. ";";
+	}
+	printf( "[HEARD] %S mask=%d listeners=%S order=%S marks=%S\n", tag, got, targets, events.order, events.marks );
+	check( cmd.skill == ::conf.skill["S000"] && foe.HP == hp && foe.MP == mp && foe.TP == tp, tag .. " command cost" );
+	check( got == mask && order == events.order, tag .. " condition order" );
+	check( events.marks == targets, tag .. " approved visuals" );
+	sleep( 875 );
+	check( !::rpgstage.scn.findObject( @( obj ) obj instanceof SK3DEffect && obj.efx &&
+		typeof( obj.efx["efx"] ) == SS_STRING && obj.efx.efx.indexOf( "/resource/efx/rt/dusk/" ) == 0 ), tag .. " cleanup" );
+};
+foreach( key in ["S555","S564"] ) foreach( mode in ["all","some","none"] ) take( key, mode );
+::Rokugan.songMark = ::Rokugan._dusk_song;
+::Rokugan.pop = ::Rokugan._dusk_pop;
+pc.putCondition( "K003" );
+foreach( pair in [["S555", "hum"], ["S564", "chant"]] ){
+	foreach( ext in [".ptd", ".webp"] ){
+		local missing = "/resource/efx/rt/dusk/" .. pair[1] .. ext;
+		::getResource = @( path ) path == missing ? null : fetch( path );
+		local result = ::Rokugan.songMark( pc, ::conf.skill[pair[0]] );
+		::getResource = fetch;
+		check( !result && pc.hasCondition( "K003" ), pair[1] .. ext .. " silent fallback" );
+	}
+}
+pc.removeCondition( "K003" );
+check( !::Rokugan.songMark( pc, ::conf.skill.S555 ), "no false Silence cue" );
+printf( "[VFX] DONE\n" );

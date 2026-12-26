@@ -2133,6 +2133,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 			if( !p || p.isDead() || this.covered( p) || this.unhearing( p)) continue;
 			p.putCondition( "K003");
 			this.pop( p, "HEARS THE SONG", 0xc0c0ffff);
+			if( this["songMark"] ) this.songMark( p, sk );
 			heard++;
 		}
 		this.pop( pc, heard ? "(hums)" : "(its mouth moves; you hear nothing)", 0xa0a0a0ff);
