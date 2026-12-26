@@ -980380,6 +980380,7 @@
               {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
+                "emo": "neutral",
                 "name": "Innkeeper",
                 "text": "You're the one wrestling half the town. People talk, you know.",
                 "uiclose": 2
@@ -980407,8 +980408,9 @@
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
+                            "emo": "happy",
                             "name": "Innkeeper",
-                            "text": "I'll stand a round for the ones you threw, and say you're sorry. Are you?",
+                            "text": "That'll buy them a round. I'll tell them you're sorry. You are sorry, aren't you?",
                             "uiclose": 2
                           },
                           {
@@ -980431,6 +980433,7 @@
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
+                            "emo": "neutral",
                             "name": "Innkeeper",
                             "text": "A round for half the town costs more than you've got, Crab.",
                             "uiclose": 2
@@ -980493,8 +980496,9 @@
               {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
+                "emo": "happy",
                 "name": "Innkeeper",
-                "text": "Back again? Your room's waiting - no charge for the Wall's own. Quiet tonight, at least.",
+                "text": "I've got a room for you. No charge for the Wall's own. Should be quiet tonight.",
                 "uiclose": 2
               },
               {
@@ -981545,15 +981549,17 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Togashi Yosai",
-                      "text": "Thank you for coming. I brought you together because Rokugan needs steady hands in more than one place.",
-                      "uiclose": 2
+                      "text": "You came. All eight of you. Thank you.",
+                      "uiclose": 2,
+                      "emo": "happy"
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Togashi Yosai",
-                      "text": "Trouble is spreading. Help where you can, before greater events overtake us all.",
-                      "uiclose": 2
+                      "text": "There's trouble in five places at once. I can manage one. On a good day.",
+                      "uiclose": 2,
+                      "emo": "worried"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -981566,28 +981572,31 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Togashi Yosai",
-                      "text": "The Shrine of Osano-Wo on the Plains of Thunder, Shiro Hiruma beyond the Wall, and the dark water where the Orochi waits. There are people in need closer to home as well: Hiro in the eta village, and a question at the High House of Light.",
-                      "uiclose": 2
+                      "text": "There's the Shrine of Osano-Wo on the Plains of Thunder. Shiro Hiruma's beyond the Wall. And the Orochi waits off the Crane coast.",
+                      "uiclose": 2,
+                      "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Togashi Yosai",
+                      "text": "Then there's Hiro in the eta village. And I have a question of my own for the Kami at the High House of Light.",
+                      "uiclose": 2,
+                      "emo": "neutral"
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Togashi Yosai",
                       "text": "Take the roads in the order you choose. Rest when you need to. Come back for each other.",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "emo": "neutral"
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "The eight travel together now: two parties of four. Swap them at an inn or a save shrine.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "${::Rokugan.fSummary()}",
+                      "text": "${::Rokugan.fSummary( true)}",
                       "uiclose": 2
                     }
                   ]

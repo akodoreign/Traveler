@@ -3651,7 +3651,7 @@ def night_road_start():
 
 
 # (user 2026-11-24: "set his price to always be 0") inns are free: the night's scene, no coin taken
-S05_INN = [say("Innkeeper", "Back again? Your room's waiting - no charge for the Wall's own. Quiet tonight, at least."),
+S05_INN = [sayd("Innkeeper", "I've got a room for you. No charge for the Wall's own. Should be quiet tonight.", "happy"),
            choices(("Stay the night.", [setf("G022")] + DARK +
                     REST + S05_NIGHT + [
                         narrate("Objective: follow the nezumi."),
@@ -3669,12 +3669,12 @@ def hoshi_inn():
         npcs=[(6, 5, EP_SERVICE["innkeeper"], "talk", [
             (None, [setf("W", 10), {"cmd": "cmd_macro", "macroid": "X014", "retvar": None}]),
             ([{"lvar": "G061", "op": "<=", "rvar": 0}], [
-                say("Innkeeper", "You're the one wrestling half the town. People talk, you know."),
+                sayd("Innkeeper", "You're the one wrestling half the town. People talk, you know.", "neutral"),
                 choices(("Make amends (100 zeni).", [if_([{"lvar": "MONEY", "op": ">=", "rvar": 100}], [
                     {"cmd": "cmd_moneyop", "op": 1, "amount": 100}, setf("G061", 3),
-                    say("Innkeeper", "I'll stand a round for the ones you threw, and say you're sorry. Are you?"),
+                    sayd("Innkeeper", "That'll buy them a round. I'll tell them you're sorry. You are sorry, aren't you?", "happy"),
                     say("Natsuko", "...Mostly."), narrate("(Hoshi-no-Ichi will hear you out again.)")],
-                    [say("Innkeeper", "A round for half the town costs more than you've got, Crab.")])]),
+                    [sayd("Innkeeper", "A round for half the town costs more than you've got, Crab.", "neutral")])]),
                     ("A room for the night.", [setf("W", 10), {"cmd": "cmd_macro", "macroid": "X014",
                                                                 "retvar": None}]),
                     ("Leave.", []))]),
@@ -18770,15 +18770,13 @@ REST_ALL = REST + [script("foreach( p in ::Rokugan.fReserve()){ p.removeConditio
 # ---- The eight travelers gather before taking to the roads together.
 JOURNEY_GATHER = [
     script("::Rokugan.fJoinAll();"),
-    say("Yosai", "Thank you for coming. I brought you together because Rokugan needs steady hands in more than one place."),
-    say("Yosai", "Trouble is spreading. Help where you can, before greater events overtake us all."),
+    sayd("Yosai", "You came. All eight of you. Thank you.", "happy"),
+    sayd("Yosai", "There's trouble in five places at once. I can manage one. On a good day.", "worried"),
     say("Natsuko", "Then we travel together. Tell us where to begin."),
-    say("Yosai", "The Shrine of Osano-Wo on the Plains of Thunder, Shiro Hiruma beyond the Wall, and the dark water "
-                 "where the Orochi waits. There are people in need closer to home as well: Hiro in the eta village, "
-                 "and a question at the High House of Light."),
-    say("Yosai", "Take the roads in the order you choose. Rest when you need to. Come back for each other."),
-    narrate("The eight travel together now: two parties of four. Swap them at an inn or a save shrine."),
-    narrate("${::Rokugan.fSummary()}"),
+    sayd("Yosai", "There's the Shrine of Osano-Wo on the Plains of Thunder. Shiro Hiruma's beyond the Wall. And the Orochi waits off the Crane coast.", "determined"),
+    sayd("Yosai", "Then there's Hiro in the eta village. And I have a question of my own for the Kami at the High House of Light.", "neutral"),
+    sayd("Yosai", "Take the roads in the order you choose. Rest when you need to. Come back for each other.", "neutral"),
+    narrate("${::Rokugan.fSummary( true)}"),
 ]
 HIRO_OFFER = [
     say("Hiro", "Sayo. The tiger is loud tonight. I don't want to hurt anyone. I only want to bury people kindly."),
