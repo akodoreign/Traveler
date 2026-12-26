@@ -158,6 +158,7 @@ def verify(case, rows, log):
             assert last[1:3]==["10100100011110","336"]
             assert "MSG ???:" in log and "[BEAT] crawl" in log
     elif case=="rite":
+        assert "[EGG-RITE] E122 starts wounded" in log
         assert "src=Seppun Ryozo skill=Egg Rite" in log
         assert last[1:3]==["10100100011110","336"]
     elif case=="help_out":

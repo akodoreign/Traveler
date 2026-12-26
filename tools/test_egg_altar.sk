@@ -13,6 +13,16 @@ if(::arguments.indexOf("-rteggchoose")>=0 && !r["eggChoice"]){
     local ai=::rpgdata["E122"].ai[0];
     ai.cmds=[ai.cmds[1]];
     ai.cmds[0].rate=100;
+    // Enemy healers correctly skip even a forced heal while every ally
+    // has >=80% HP. Supply a wounded target before the first AI selection.
+    ::TurnBattleRunner.rtHealthyEgg <- ::TurnBattleRunner.setupCharas;
+    ::TurnBattleRunner.setupCharas <- function(){
+        this.rtHealthyEgg();
+        foreach(pc in this.charas) if(pc && pc.dataid=="E122"){
+            pc.HP=int(pc.MAXHP*.7);
+            printf("[EGG-RITE] E122 starts wounded %d/%d\n",pc.HP,pc.MAXHP);
+        }
+    };
     r.eggChoice <- true;
 }
 local save=::arguments.indexOf("-rteggsave");
