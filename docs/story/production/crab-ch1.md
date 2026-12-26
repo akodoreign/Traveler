@@ -101,7 +101,7 @@ MERCHANT: (wailing) Radish!
 NATSUKO: (aside) …Rest. Right.
 (Inside the noodle stall: a big Crab bushi, red-faced, glares at his bowl.)
 ANGRY CRAB BUSHI: Egg-drop soup!
-KIYO: Y-yes, my lord!
+KIYO: Yes, my lord!
 ANGRY CRAB BUSHI: Where. Is. The. EGG.
 KIYO: There isn't an egg in the whole town, my lord! I swear it!
 ANGRY CRAB BUSHI: Then what am I drinking?!
