@@ -57,6 +57,13 @@
 };
 
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
+    if(cur=="M105"){
+        if(::rpgvar["G024"]) return [cur,48.,16.];
+        if(::rpgvar["G1830"]) return [cur,49.,13.];
+        if(::rpgvar["G027"]) return [cur,48.5,12.5];
+        if(::rpgvar["G026"]) return [cur,52.,12.5];
+        return [cur,::rpgvar["G025"] ? 65. : 75.,11.];
+    }
     if( cur == "M498") return ::rpgvar["G1968"] ? ["M498",29.0,10.0] : ["M498",28.0,10.0];
 	if( cur == "M586" && this.memorialActive()){
 		local pos = ::conf.map.M586.event[this.memorialTask()[0]].pos;
@@ -118,6 +125,10 @@
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
 	local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
+    // On a detour before the rescue, return to Squeak through the day entrance.
+    // Keep a tracked side job above this fallback, as on the other roads.
+    if(pid=="P100" && cur=="M102" && ::rpgvar["G024"] && !::rpgvar["G049"] && !::rpgvar["G051"])
+        return [cur,48.,16.];
 	// Once the fifth clue names Hojiki, an optional sixth clue in the
 	// guest wing must not redirect the main compass away from the barracks.
 	if( ::rpgvar["G1227"] == 37 && ::rpgvar["G444"] && ::rpgvar["G463"] &&

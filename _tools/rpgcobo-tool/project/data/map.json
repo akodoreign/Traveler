@@ -1249405,17 +1249405,78 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G025",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Small clawed prints. Fresh. Heading for the cliffs.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G024",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1830",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G026",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G027",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1342",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.roadBeat(\"trail\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1760
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 324,
+                            "desc": "Story step"
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G025",
+                      "op": "=",
+                      "rvar": true
                     }
                   ]
                 ],
@@ -1249752,17 +1249813,78 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G026",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A stolen hairpin, dropped - on purpose?",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G024",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1830",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G027",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1342",
+                                "op": "==",
+                                "rvar": false
+                              },
+                              {
+                                "lvar": "G025",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.roadBeat(\"cliff\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2180
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 325,
+                            "desc": "Story step"
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G026",
+                      "op": "=",
+                      "rvar": true
                     }
                   ]
                 ],
@@ -1250099,17 +1250221,44 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G027",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Rotten eggs. Lots of them.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G024",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1830",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 326,
+                            "desc": "Story step"
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G027",
+                      "op": "=",
+                      "rvar": true
                     }
                   ]
                 ],
@@ -1250437,12 +1250586,32 @@
         ],
         "reqs0": [
           {
-            "lvar": "G025",
+            "lvar": "G024",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1830",
             "op": "==",
             "rvar": false
           },
           {
             "lvar": "G1342",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G025",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G026",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G027",
             "op": "==",
             "rvar": false
           }
@@ -1250748,6 +1250917,21 @@
         ],
         "reqs0": [
           {
+            "lvar": "G024",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1830",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1342",
+            "op": "==",
+            "rvar": false
+          },
+          {
             "lvar": "G025",
             "op": "==",
             "rvar": true
@@ -1250758,7 +1250942,7 @@
             "rvar": false
           },
           {
-            "lvar": "G1342",
+            "lvar": "G027",
             "op": "==",
             "rvar": false
           }
@@ -1251064,14 +1251248,24 @@
         ],
         "reqs0": [
           {
-            "lvar": "G026",
+            "lvar": "G024",
             "op": "==",
-            "rvar": true
+            "rvar": false
+          },
+          {
+            "lvar": "G1830",
+            "op": "==",
+            "rvar": false
           },
           {
             "lvar": "G1342",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G026",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "villager",
@@ -1251384,10 +1251578,22 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G024",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.roadBeat(\"down\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1110
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.roadBeat(\"show\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 725
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1251395,6 +1251601,15 @@
                       "name": "",
                       "text": "At the cave mouth the nezumi sets the map case down carefully and squeaks, pointing inside.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.roadBeat(\"speak\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 455
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1251463,47 +1251678,28 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Who's the big man?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "Big-man-shiny-armor. He feed us. He love us. He very wrong.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "...All right. Show me.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: follow Squeak into the Egg Caves.",
-                      "uiclose": 2
+                      "cmd": "cmd_compute",
+                      "lvar": "G1830",
+                      "op": "=",
+                      "rvar": true
                     },
                     {
                       "cmd": "cmd_compute",
-                      "desc": "RT objective",
                       "lvar": "G1227",
                       "op": "=",
-                      "rvar": 7
+                      "rvar": 327,
+                      "desc": "Story step"
                     }
                   ]
                 ],
                 "reqs": [
                   {
                     "lvar": "G024",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1830",
                     "op": "==",
                     "rvar": false
                   },
@@ -1251908,6 +1252104,248 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#83#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "moveaction": "stop",
+        "movespd": 4,
+        "msg": "Scout come! Come-come!",
+        "name": "*villager-83",
+        "pop": null,
+        "pos": [
+          97,
+          4,
+          27,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G024",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1830",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1342",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G026",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G027",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "role": "villager",
+        "spawndist": 1,
+        "standani": null
+      },
+      "#84#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "name": "*custom-84",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          96,
+          4,
+          27,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1830",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G024",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1342",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#82#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-82",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.roadBeat(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 935
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.roadBeat(\"lift\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 910
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.roadBeat(\"check\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 890
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "neutral",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "Who's the big man?",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.roadBeat(\"lower\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 630
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Squeak",
+                "text": "Big-man-shiny-armor. He feed us. He love us. He very wrong.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 470
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "...All right. Show me.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.roadBeat(\"lead\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1310
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: follow Squeak into the Egg Caves.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 7
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G024",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1830",
+                "op": "=",
+                "rvar": false
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          98,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1830",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G024",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
