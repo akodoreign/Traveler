@@ -1712,6 +1712,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( sk["name"] == "Many Faces: Steal" && ::rpgvar["G866"] && !::rpgvar["G867"]){
 		::rpgvar["G867"] = true;
 		this.pop( e, "IRON BOX STOLEN", 0xffe080ff);
+		if( this["theftMark"] ) this.theftMark( dmg, "box" );
 		log( "Mitsue steals the Iron Box");
 	}
 };
@@ -1946,6 +1947,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 			if( ::rpgvar["G897"] || this.roll( 50)){
 				local g = this.given( f.who.name);
 				this.pop( e, "FACE TAKEN BACK", 0xffe080ff);
+				if( this["theftMark"] ) this.theftMark( dmg, "face", f.who );
 				this.bark( "sfback" + f.stage, this.member( "Mitsue"), g == "Mitsue" ? "Mine. I always give mine back."
 					: "That isn't yours. I'll give it back to its owner.");
 				f.who = null; f.bits = 0; f.pending = false;
@@ -1953,6 +1955,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 				log( "Mitsue takes the face back");
 			}else{
 				this.pop( e, "(it holds on to the face)", 0xc0c0c0ff);
+				if( this["theftMark"] ) this.theftMark( dmg, "cling" );
 			}
 		}
 		if( f.who){

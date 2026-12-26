@@ -339,6 +339,7 @@ class RokuganNativePicture extends RPG3DPicture
 	nativeDefeatFamily = null;
 	nativeDefeatMotion = null;
 	nativeRiseLayer = null;
+	nativeInquiry = null;
 	fidgetSource = null;
 	fidgetChoices = null;
 	fidgetMotion = null;
@@ -1578,7 +1579,8 @@ class RokuganNativePicture extends RPG3DPicture
 	function popupDamage( str, col=0xffffffff, type=0){
 		if( !nativeBody) return super.popupDamage( str, col, type);
 		local v = createPopDamageView( str, col, type), self = this;
-		local place = str == "HEARS THE SONG" && ::Rokugan["songLayout"] ? ::Rokugan.songLayout( self ) :
+		local place = ::Rokugan["traceLayout"] ? ::Rokugan.traceLayout( self, str ) : null;
+		if( !place ) place = str == "HEARS THE SONG" && ::Rokugan["songLayout"] ? ::Rokugan.songLayout( self ) :
 			::Rokugan["oathLayout"] ? ::Rokugan.oathLayout( self, str ) : null;
 		v.addUpdateFunc( function(){
 			if( place ) place( v );
