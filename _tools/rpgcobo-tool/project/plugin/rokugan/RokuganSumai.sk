@@ -110,9 +110,7 @@ class RTSumaiContact {
     function hiruma(a){
         return a.nativeKey=="trav_natsuko" && a.nativeTailoring=="mawashi_hiruma";
     }
-    // Only the outdoor pair has Natsuko's wide cotton belt. Restrict the
-    // hand finish to those two disposable models. All other casts and the
-    // registered movement bank retain their original controls.
+    // Rotate the selected bones about a common pivot, preserving authored roll.
     function fitTurn(a,group,center,dir,aim,blend,rigid=true){
         if(dir.dot(dir)<.0001 || blend<=0.)return;
         dir.normalize();aim.normalize();
@@ -173,14 +171,31 @@ class RTSumaiContact {
     }
     waiting = false;
     sweep = 0.;
+    // Swing the whole arm at the shoulder. Forearm and knuckles follow
+    // the same arc, preserving the elbow bend, hand shape and link lengths.
+    function armArc(a,side,axis,aim,amount){
+        local b=a.widthRigid,upper=b["upper"..side],pivot=upper.mat.getTranslation(Vector3D());
+        fitTurn(a,[upper,b["fore"..side]],pivot,axis,aim,amount,false);
+        fitTurn(a,palms[side],pivot,axis,aim,amount);
+    }
     function clearArm(a){
+        foreach(layer in a.animlayers.layers){
+            if(!layer || !layer["id"] || layer.weight<=0.)continue;
+            if(layer.id=="sumai_crouch" && hiruma(a)){
+                // Let the fingers hang just ahead of the padded thighs.
+                foreach(side in ["N","F"])
+                    armArc(a,side,Vector3D(0.,-1.,0.),Vector3D(.205,-1.,0.),layer.weight);
+            }
+            if(layer.id=="sumai_dodge" && a.nativeKey=="trav_shizue" && plant>0.){
+                // When the belt opens, draw the high arm back with her
+                // turning shoulder. Return to the grip as she steps in.
+                armArc(a,"F",Vector3D(0.,0.,1.),Vector3D(-.72,0.,.7),layer.weight*smooth(1.-grip));
+            }
+        }
         if(sweep<=0.)return;
         // As the belt lets go, take the outside arm over the thrower's
         // head before opening it out for the landing.
-        local b=a.widthRigid, pivot=b.upperF.mat.getTranslation(Vector3D());
-        local axis=Vector3D(0.,0.,1.), aim=Vector3D(0.,.85,.53);
-        fitTurn(a,[b.upperF,b.foreF],pivot,axis,aim,sweep,false);
-        fitTurn(a,palms.F,pivot,axis,aim,sweep);
+        armArc(a,"F",Vector3D(0.,0.,1.),Vector3D(0.,.85,.53),sweep);
     }
     function heightAdvantage(a){
         return smooth((a.nativeBody.scale.y/other.nativeBody.scale.y-1.06)/.09);
@@ -245,11 +260,15 @@ class RTSumaiContact {
             // upper arm. Convert through both actors' distinct XYZ scales.
             local peer=other.widthRigid, os=other.nativeBody.scale;
             local goal=peer[front ? "pelvis" : "upperN"].mat.getTranslation(Vector3D());
-            goal.x=(spacing-(goal.x+(front ? 8.2 : 1.5))*os.x)/scale.x;
+            local courtPalm=!front && a.nativeKey=="trav_shizue";
+            // Shizue puts the heel of her hand on the near deltoid.
+            // Keep it clear of the collar as she folds under a shove.
+            local depth=courtPalm ? (other.nativeTailoring=="mawashi_cords_m" ? 5.05 : 4.25) : 1.5;
+            goal.x=(spacing-(goal.x+(front ? 8.2 : depth))*os.x)/scale.x;
             goal.y=(goal.y+(front ? 2.2 : .5))*os.y/scale.y;
             // On the high side take the inside edge of the deltoid. A
             // broader opponent's outer shoulder can be beyond arm span.
-            goal.z=(front ? -10.3*other.travelerWidth-goal.z : -goal.z*.74)*os.z/scale.z;
+            goal.z=(front ? -10.3*other.travelerWidth-goal.z : -goal.z*(courtPalm ? .96 : .74))*os.z/scale.z;
             local outside=0.;
             local handWeight=dress ? smooth(grip) : 0.;
             if(dress){
@@ -343,6 +362,10 @@ class RTSumaiContact {
             if(dress){
                 fitWrist(a,side,handWeight);
                 fitDigits(a,side,front,handWeight);
+            }else if(courtPalm){
+                // Let the elbow fold under the anchored knuckle when a
+                // shove drives Shizue low. Keep her formal grip targets.
+                fitWrist(a,side,smooth(grip));
             }
         }
     }
@@ -417,7 +440,11 @@ class RTSumaiPair {
         clockClip(up,"sumai_pivot",t);
         clockClip(down,"sumai_roll",t);
         local side=Math.sin(PI*f);
-        g.at(down,x+dir*gap+(to-x-dir*gap)*f,floorY,-.12*f+.34*side);
+        // Round the short thrower's shoulder with the belt after release.
+        // Keep the grounded load and the landing at their original marks.
+        local arc=down.ringContact.hiruma(down) ? down.ringContact.heightAdvantage(down)*
+            smooth((t-.213)/.081)*(1.-smooth((t-.33)/.175)) : 0.;
+        g.at(down,x+dir*gap+(to-x-dir*gap)*f-dir*.14*arc,floorY,-.12*f+.34*side+.078*arc);
         g.face(up,dir*Math.cos(1.67*side),-Math.sin(1.67*side));
         if(down.ringContact.hiruma(down))
             down.ringContact.sweep=down.ringContact.heightAdvantage(down)*smooth((t-.135)/.09)*(1.-smooth((t-.25)/.105));
