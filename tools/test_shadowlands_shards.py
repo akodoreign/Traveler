@@ -44,6 +44,7 @@ def check():
     ridges = {'M173': 3, 'M458': 10, 'M460': 9}
     counts = {f'M{j}': 4 for j in range(465, 470)}
     counts.update(ridges)
+    counts.update({'M172': 5, 'M176': 6, 'M459': 4})
     for mid, expected in counts.items():
         mesh = np.concatenate(list(triangles(env[mid]['terrain'])))
         rows = env[mid]['placements']
@@ -51,7 +52,8 @@ def check():
         assert len(ids) == expected, (mid, ids)
         for i in ids:
             _, x, y, z, size, yaw = rows[i]
-            assert .25 <= size <= 1.15, (mid, i, size)
+            # The plain has two larger formations on wide outcrops.
+            assert .25 <= size <= (1.27 if mid == 'M176' else 1.15), (mid, i, size)
             grid = grids[mid]
             ix, iz = int(x*2), int(z*2)
             if mid in ridges:
@@ -73,9 +75,8 @@ def check():
                 assert per_piece.max() < 0, (mid, i, 'floating', per_piece.max())
                 assert per_piece.min() >= -.35*size, (mid, i, 'buried', per_piece.min())
                 assert gap.max() > 1.4*size, (mid, i, 'hidden peak')
-                if mid in ridges:
-                    tips = np.maximum.reduceat(gap, starts)[blades]
-                    assert tips.min() > .08*size, (mid, i, 'hidden blade', tips.min())
+                tips = np.maximum.reduceat(gap, starts)[blades]
+                assert tips.min() > .08*size, (mid, i, 'hidden blade', tips.min())
             count += 1
     print(count, 'crystal clusters and', count*len(starts), 'individually grounded pieces in both orientations')
 
