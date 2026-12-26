@@ -20222,10 +20222,14 @@ RSET.update({"M456": "rt_otosan_festival_night"})
 # (those replay Natsuko's chapter in a save that never walked it): a road-marker at the Shrine of Osano-Wo (after the
 # clear, G1207) -> M457 the Kaiu Wall's Shinomen gate (the T5 smith, a waystone) -> M458-M460 the deep road, Lv 61-68
 # -> Hiruma Castle (P2, not built). Taint tiles as in Crab Ch3; the battle backdrop is the Shadowlands' (M817).
-PG_ROAD = [narrate("A Crab rider at the shrine gate, mud to the knees: the Kaiu Wall has opened its Shinomen gate. "
-                   "The Hida are sending scouts into the deep Shadowlands, past anywhere on the maps."),
-           narrate("(The post-game: the deep Shadowlands, Lv 61+. Recommended level 61.)"),
-           choices(("Ride south to the Wall. (Three days)", DARK + [go("M457", 6, 15)]), ("Not now.", []))]
+def shrine_rider(*, postgame):
+    # The regional journey can open this ride before the ending.
+    notice = ("(The post-game: the deep Shadowlands, Lv 61+. Recommended level 61.)" if postgame else
+              "(The deep Shadowlands. Recommended level 61.)")
+    return [narrate("A Crab rider at the shrine gate, mud to the knees: the Kaiu Wall has opened its Shinomen gate. "
+                    "The Hida are sending scouts into the deep Shadowlands, past anywhere on the maps."),
+            narrate(notice),
+            choices(("Ride south to the Wall. (Three days)", DARK + [go("M457", 6, 15)]), ("Not now.", []))]
 
 
 def wall_shinomen_gate():
@@ -20778,7 +20782,7 @@ def deep_road_3():
 def shrine_pg_marker(builder):
     def b(*a, **k):
         m, ev = builder(*a, **k)
-        ev.talk(75, 13, SC["townguard"], [(None, PG_ROAD)], reqs=[flag("G1207")])
+        ev.talk(75, 13, SC["townguard"], [(None, shrine_rider(postgame=True))], reqs=[flag("G1207")])
         return m, ev
     return b
 
@@ -28647,7 +28651,7 @@ def make(i):
                 ([flag("G1803")], [say("Hiro", "The water is clean. So am I.")]),
             ], reqs=[flag("G1801"), flag("G1802")])
         elif i == "M445":
-            ev.talk(101, 17, SC["townguard"], [(None, PG_ROAD)],
+            ev.talk(101, 17, SC["townguard"], [(None, shrine_rider(postgame=False))],
                     reqs=[flag("G1801"), flag("G1207", False)])
             ev.talk(107, 17, SC["sailor"], [(None, OROCHI_SHIP)],
                     reqs=[flag("G1801"), flag("G1207", False)])
