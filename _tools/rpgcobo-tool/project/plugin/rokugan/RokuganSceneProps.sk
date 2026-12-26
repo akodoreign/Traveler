@@ -1155,11 +1155,10 @@ local roadEnd = function(st, gate){
 // The optional customers at the stall keep their normal conversation pages.
 // Only these two actors use the seated motion, and only on this map.
 ::RPGStage.rtSoup <- null;
-local soupPose=function(a,bank,frame){
-    local id="rt_soup_stall";
+local scenePose=function(a,bank,frame,id="rt_soup_stall",last=185){
     if(!a.animemap[id]){
         a.animemap=clone a.animemap;
-        a.animemap[id] <- {st=0,en=185,spd=.001,loop=true,replay=false};
+        a.animemap[id] <- {st=0,en=last,spd=.001,loop=true,replay=false};
     }
     local layer=a.animlayers.layers[0];
     if(!layer || layer.id!=id) layer=a.anime2({id=id});
@@ -1343,7 +1342,7 @@ local noodleStall=function(st,dt){
     local key=s.beat;
     local seated=key!="" && key!="approach" && key!="return";
     if(seated && p && p["nativeBody"]){
-        soupPose(p,s.bank,185.);
+        scenePose(p,s.bank,185.);
         if(!s.weapon && p["nativeWeapon"] && p.nativeWeapon.visible){
             s.weapon=p.nativeWeapon;
             s.weapon.setVisible(false);
@@ -1368,7 +1367,7 @@ local noodleStall=function(st,dt){
     if(key=="drink") f=Math.min(116.,s.age*.03);
     else if(key=="laugh") f=Math.min(149.,116.+s.age*.03);
     else if(key=="pay") f=Math.min(184.,149.+s.age*.03);
-    soupPose(a,s.bank,f);
+    scenePose(a,s.bank,f);
     if(a["nativeWeapon"] && a.nativeWeapon.visible) a.nativeWeapon.setVisible(false);
     if(b){
         local u=Math.clamp((f-24.)/29.,0.,1.) * Math.clamp((100.-f)/29.,0.,1.);
@@ -1380,10 +1379,89 @@ local noodleStall=function(st,dt){
     }
 };
 
+// A removable wooden top and a wax strip on the real cask by the cellar lamp.
+::RPGStage.rtCellar <- null;
+local restoreCask=function(st){
+    local s=st.rtCellar;
+    if(!s || !s.active) return;
+    s.active=false;
+    local a=s.cask;
+    a.seal.setVisible(false);
+    a.lid.pos(a.x,a.y,a.z);
+    a.lid.rot.setHPB(a.yaw,0.,0.);
+    a.lid.matdirty=true;
+    if(s.weapon) s.weapon.setVisible(true);
+    st.resetCamerawork({fade=480,easing=2});
+};
+local cellarWalk=function(st,p,x,z,duration,face){
+    local dx=x-p.pos.x, dz=z-p.pos.z;
+    local speed=Math.sqrt(dx*dx+dz*dz)/duration;
+    if(speed<.04) return;
+    p.dir=Math.atan2(dx,dz);
+    p.matdirty=true;
+    p.anime2({id="walk"});
+    st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[face/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+::Rokugan.cellarBeat <- function(beat){
+    local st=::rpgstage, p=st.player3d, kit=st.rtEnvironmentKit;
+    if(!kit || !kit.cask || !st.mainevent || !p || !p["nativeBody"]) return;
+    local a=kit.cask;
+    if(beat=="near"){
+        local w=p["nativeWeapon"];
+        st.rtCellar={active=true,cask=a,weapon=w && w.visible ? w : null,
+                     bank=::getMotionData(::getResource("/resource/native_environment/hida_reach.mot")),
+                     x=p.pos.x,z=p.pos.z,dir=p.dir,age=0.,beat=""};
+        if(st.rtCellar.weapon) w.setVisible(false);
+        st.mainevent._setstopfunc("rt_cellar",@() restoreCask(st));
+        st.mainevent.setManualAction(p);
+        local s0=p.pos.x,z0=p.pos.z;
+        cellarWalk(st,p,a.x-.513,a.z+.17,1.,1.89);
+        st.setCamerawork({type=1,target=0,dzoom=11.94,dpos=[a.x-.18-s0,.38,a.z+.06-z0],fade=1050,easing=2});
+    }
+    local s=st.rtCellar;
+    if(!s || !s.active) return;
+    s.beat=beat;
+    s.age=0.;
+    if(beat=="break"){
+        p.dir=1.89; p.matdirty=true;
+        scenePose(p,s.bank,0.,"rt_cellar_lift",56);
+    }else if(beat=="back"){
+        cellarWalk(st,p,s.x,s.z,1.,s.dir);
+        st.resetCamerawork({fade=940,easing=2});
+    }else if(beat=="end"){
+        p.anime2({id="stand"});
+        restoreCask(st);
+    }
+};
+local cellarLid=function(st,dt){
+    local s=st.rtCellar;
+    if(!s || !s.active) return;
+    if(!st.mainevent){restoreCask(st);return;}
+    local a=s.cask, k=s.beat;
+    s.age+=dt;
+    if(k=="near" && s.age>=1030. && st.player3d.animlayers.layers[0] && st.player3d.animlayers.layers[0].id=="walk")
+        st.player3d.anime2({id="stand"});
+    if(k=="break"){
+        scenePose(st.player3d,s.bank,Math.min(20.,s.age/29.),"rt_cellar_lift",56);
+        if(s.age>=532.) a.seal.setVisible(false);
+    }
+    if(k!="lift" && k!="lower") return;
+    local t=k=="lift" ? s.age/1180. : 1.-s.age/1580.;
+    t=Math.clamp(t,0.,1.);
+    scenePose(st.player3d,s.bank,20.+36.*t,"rt_cellar_lift",56);
+    t=t*t*(3.-2.*t);
+    local drift=t*t;
+    a.lid.pos(a.x-.18*t,a.y+.40*t+.077*Math.sin(t*Math.PI),a.z+.06*t);
+    a.lid.rot.setHPB(a.yaw+.14*drift,.24*drift,.055*drift);
+    a.lid.matdirty=true;
+};
+
 ::RPGStage.updateStageBody <- function(dt){
     this.rtStoryPropsUpdate(dt);
     if(!rtEnvironmentKit) return;
     if(!rtStorySet && mapid in roadEnds) roadEnd(this, roadEnds[mapid]);
+    if(mapid=="M153") cellarLid(this,dt);
     if(mapid=="M103") noodleStall(this,dt);
     if(mapid=="M305" || mapid=="M306") guestHouse(this,dt);
     if(mapid=="M304") silkPier(this,dt);

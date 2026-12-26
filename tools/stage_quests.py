@@ -18,6 +18,7 @@ import last_hunt
 import hoshi_cart
 import drop_soup
 import drop_soup_motion
+import cellar_barrel
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -78,6 +79,7 @@ def apply(maps, gvars):
     hoshi_cart.hitch(maps["M101"]["event"])
     hoshi_cart.market(maps)
     drop_soup.apply(maps,gvars)
+    cellar_barrel.stage(maps)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -135,6 +137,7 @@ def register(maps, root):
     poisoned_tea.write_kama(project)
     muika_dump.write_props(project)
     drop_soup_motion.write_props(project)
+    cellar_barrel.write_props(project)
 
 
 def install(project=PROJECT):
@@ -155,6 +158,7 @@ def install(project=PROJECT):
     poisoned_tea.write_kama(project)
     muika_dump.write_props(project)
     drop_soup_motion.write_props(project)
+    cellar_barrel.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

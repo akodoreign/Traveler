@@ -1,0 +1,139 @@
+// Bot wait,2100|evalf,../../tools/test_stage_effects.sk in a disposable testplay.
+// M501 at [26,5.50,12.5,0] with any leader. M555 at [37,2.50,29.5,0] with P101.
+local kabuki = ::rpgstage.mapid == "M555", field = ::rpgstage.player3d, x = field.pos.x, z = field.pos.z;
+local root = ::rootview.findChild( "stageui"), checks = { n = 0 }, visible = field.visible;
+local check = function( ok, what){
+	if( !ok) throw Exception( "VFX TEST FAIL " .. what);
+	printf( "[VFX] PASS %S\n", what); checks.n++;
+};
+local openStage = function( hard){
+	local active = kabuki ? ::Rokugan.kabukiStage( x, z, Math.PI) : ::Rokugan.danceStage( x, z, Math.PI);
+	check( active, "stage loaded");
+	local g = kabuki ? ::RTKabuki( root, hard ? "kabuki_hard_3" : "kabuki_easy_1")
+		: ::RTDance( root, hard ? "dance_hard" : "dance_easy");
+	// Remove the live callback and isolate the cue clock from rendering stalls.
+	g.done = true; g.aiq = null; g.showPanel( false); g.readInput(); g.state = "play";
+	if( kabuki) g.stageScore = true; else g.scoreActive = true;
+	sleep( 790);
+	g.stageFX.step( g, 1);
+	return g;
+};
+local closeStage = function( g){
+	g.close();
+	if( kabuki) ::Rokugan.kabukiStageEnd( x, z, Math.PI);
+	check( !g.err && !::Rokugan.miniNow && !length( g.views) && field.visible == visible, "stage and controls restored");
+};
+local count = function( v, row = -1){
+	local n = 0;
+	foreach( a in v.pool) if( a.ms && (row < 0 || row == a.row)) n++;
+	return n;
+};
+local quiet = function( v){
+	foreach( a in v.pads) if( a.ms || a.v.visible) return false;
+	foreach( a in v.pool) if( a.ms || a.v.visible) return false;
+	return true;
+};
+local g = openStage( true), v = g.stageFX;
+local lead = kabuki ? field : ::Rokugan.danceActor();
+check( lead.nativeKey == (kabuki ? "trav_rensei" : "trav_natsuko") && (kabuki || !field.visible), "single lead");
+check( v.ready && length( v.pool) == 8 && length( v.pads) == 4, "bounded stage and four independent buttons");
+check( g.views.findi( @( o) o == v.pads[3].v) < g.views.findi( @( o) o == g.threads[0]), "guides above art");
+local p = lead.nativeBody.findBone( "pelvis").mat.getTranslation( Vector3D()).transform( lead.nativeBody.gmat);
+local q = ::Rokugan.screenAt( p.x, p.y, p.z);
+check( v.center && q && Math.abs( v.center[0] * ::rootview.bnd.w/g.W-q[0]) < 0.05
+	&& Math.abs( v.center[1] * ::rootview.bnd.h/g.H-q[1]) < 0.05 && v.planted( g)[1] > v.center[1], "hip and feet in screen pixels");
+foreach( row, name in ["perfect", "good", "miss", "sleeve", "lotus", "lift", "garden", "wake",
+	"turn", "stamp", "mie", "draw", "court", "mirror", "moon", "title"]){
+	v.mark( name, [530, 320, 80], 1.5, 400, 1.0, 1.0, row%2 ? -1 : 1);
+	local a = v.pool[0];
+	for( local i = 0; i < 10; i++){
+		v.step( g, i ? 40 : 1);
+		if( !a.v.visible || a.row != row || a.frame != i) throw Exception( "VFX TEST FAIL cell " .. name .. " " .. i);
+	}
+	v.step( g, 39);
+	check( quiet( v), "ten frames, mirror and cleanup for " .. name);
+}
+local views = length( g.views);
+for( local i = 0; i < 100; i++) v.mark( "sleeve", v.center, 1.5, 400, 1.0, 1.0, 1, true, 17.25);
+v.step( g, 17);
+check( count( v) == 8 && !v.pool[0].v.visible, "pool saturation and fractional delay");
+v.step( g, 0.5);
+check( v.pool[7].v.visible && length( g.views) == views, "delayed marks appear in place");
+v.step( g, 1400);
+check( quiet( v), "long frame clears");
+v.mark( "wake", [g.laneX[0]-8, 300, 80], 2.0, 500);
+v.mark( "wake", [610, g.H-182, 80], 2.0, 500);
+v.step( g, 16);
+check( !v.pool[0].v.visible && v.pool[1].v.visible != kabuki, "lane and subtitle exclusion");
+v.clear();
+check( g.perfWin == (kabuki ? 55 : 50) && g.goodWin == (kabuki ? 115 : 110), "Hard windows");
+local n = g.notes[0], k = n.lane;
+g.songMs = n.t - g.goodWin - 1; g.press( k);
+check( !n.done && quiet( v), "outside the window");
+g.songMs++; g.press( k); v.step( g, 45);
+check( n.done && g.nGood == 1 && g.feel.needle.visible && v.pads[k].v.visible && v.pads[k].row == 1, "early Good");
+v.step( g, 900); n = g.notes[1]; k = n.lane;
+g.songMs = n.t + g.perfWin; g.press( k); v.step( g, 48);
+check( n.done && g.nPerf == 1 && g.combo == 2 && g.flash[k] == 160 && v.pads[k].row == 0, "late Perfect");
+local twin = (k+1)%4;
+v.hit( g, { lane = twin }, true); v.step( g, 12);
+check( v.pads[k].v.visible && v.pads[twin].v.visible && count( v) == 1, "two button marks and a single stage response");
+v.step( g, 900);
+foreach( lane, row in (kabuki ? [8,9,10,11] : [3,4,5,3])){
+	g.songMs += 500; v.hit( g, { lane = lane }, true);
+	check( count( v, row) == 1 && (kabuki || lane != 0 || v.pool[0].dir == -1), "direction " .. lane);
+	v.step( g, 900);
+}
+foreach( i, threshold in [10,25,50,75]){
+	if( kabuki) g.act = i+1;
+	g.combo = threshold-1; n = g.notes[i+2]; g.songMs = n.t; g.judge( n, 0); v.step( g, 65);
+	local special = !kabuki || threshold <= 50;
+	check( g.combo == threshold && (special ? count( v, kabuki ? 12+i : 6) == 1 : count( v) == 1), "chain " .. threshold);
+	if( kabuki && special) check( g.callPlate.visible && g.callPlate.pos.x+g.callPlate.bnd.x > 400
+		&& g.callPlate.pos.x+g.callPlate.bnd.x+g.callPlate.bnd.w < 788,
+		"audience call clears judges and timing guide");
+	v.step( g, 1200);
+}
+if( !kabuki){
+	local petal = g.petals[0];
+	check( length( g.petals) == 110 && !length( g.rings), "existing petal limit and no duplicate ring");
+	check( Math.abs( petal.x+petal.dx-v.center[0]) < 0.05 && Math.abs( petal.y+petal.dy-v.center[1]) < 0.05, "planted burst");
+	g.looks( 16); check( petal.k >= 0 && petal.k < 8, "spinning petal");
+}
+n = g.notes[6]; g.miss( n); v.step( g, 35);
+check( g.nMiss == 1 && !g.combo && !g.feel.needle.visible && v.pads[n.lane].row == 2 && (!kabuki || !g.callPlate.visible), "miss and feedback reset");
+g.state = "quit"; v.step( g, 18);
+check( quiet( v) && !v.center, "pause clears all marks");
+g.state = "play";
+for( local i = 0; i < 2400; i++){
+	g.songMs += 16;
+	v.step( g, 16);
+	if( i%4 == 0){ g.combo++; v.hit( g, { lane = (i/4)%4 }, i%3 == 0); }
+}
+check( length( g.views) == views && length( v.pool) == 8 && length( v.pads) == 4, "38.4 seconds of dense inputs stay bounded");
+g.state = "ending"; v.finale( g, false);
+check( quiet( v), "no applause on a loss");
+v.finale( g, true); v.step( g, 95);
+check( count( v, kabuki ? 15 : 6) == 1 && count( v) == (kabuki ? 2 : 4), "curtain and supporting foot");
+v.step( g, 1400); check( quiet( v), "curtain expires");
+closeStage( g);
+local lookup = ::Rokugan.miniArt;
+foreach( substitute in ["white", "tag"]){
+	try{
+		::Rokugan.miniArt = function( name){
+			if( name == "stage_motion") return substitute == "white" ? ::Rokugan.miniSpriteWhite() : lookup( substitute);
+			return lookup( name);
+		};
+		g = openStage( false);
+	}catch( ex){ ::Rokugan.miniArt = lookup; throw ex; }
+	::Rokugan.miniArt = lookup;
+	v = g.stageFX;
+	check( !v.ready && !length( v.pool) && !length( v.pads), "no blank marks on fallback " .. substitute);
+	check( g.perfWin == (kabuki ? 85 : 80) && g.goodWin == (kabuki ? 155 : 150), "Easy windows");
+	n = g.notes[0]; g.songMs = n.t; g.press( n.lane); v.step( g, 16);
+	if( !kabuki) g.looks( 16);
+	check( g.nPerf == 1 && g.flash[n.lane] >= 140 && g.feel.needle.visible && quiet( v)
+		&& (kabuki || (length( g.rings) && length( g.petals))), "original hit feedback retained");
+	closeStage( g);
+}
+printf( "[STAGEFX] PASS %d checks\n[VFX] DONE\n", checks.n);
