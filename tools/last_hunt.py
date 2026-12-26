@@ -83,11 +83,12 @@ def chamber(commands):
     # Source adds G1617 before the first guest in postprocessing.
     if commands[0] == setv("G1617"):
         commands = commands[1:]
-    joins, intro, alarm = commands[:10], commands[10], commands[11:13]
-    fight, release, result = commands[13], commands[14:16], commands[16]
-    if (fight.get("gid") != 170 or len(commands) != 17 or
+    # Each arrival checks capacity after the previous guest's turn.
+    joins, intro, alarm = commands[:-7], commands[-7], commands[-6:-4]
+    fight, release, result = commands[-4], commands[-3:-1], commands[-1]
+    if (fight.get("gid") != 170 or len(joins) != 4 or
             [c["playerid"] for c in release] != ["P123", "P124"] or
-            [c["playerid"] for c in joins if c["cmd"]=="cmd_memberop"] != ["P124", "P123"]):
+            [c["cmdblocks"][0][0]["playerid"] for c in joins if c["cmd"] == "cmd_if"] != ["P124", "P123"]):
         raise ValueError("Review the Last Hunt party and encounter")
     win, loss = result["cmdblocks"]
     if win[2].get("text") != '"One thing unmade."' or win[-2].get("num") != 3:

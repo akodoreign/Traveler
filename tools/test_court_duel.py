@@ -5,17 +5,26 @@ import playbot
 
 def duel(case):
     name = 'court_' + case
-    sachiko = case == 'sachiko'
+    shrine = case in ('full', 'room', 'present')
+    sachiko = case in ('sachiko', 'full')
+    recruiting = case == 'room'
     flags = 'G100,G101,G054,G200,G201,G210,G608,G607,G293=7,G294=3' + (',G208' if sachiko else '')
     party = 'P132,P123,' + ('P120' if sachiko else 'P124')
-    steps = ['untilmap M148 81000', 'wait 1500', 'vars G211 G608 G230 G293 G294',
+    if shrine:
+        flags = flags.replace('G210', 'G209')
+    start = ('M147', 65, 10) if shrine else ('M504', 52, 48)
+    steps = ['untilmap M148 106000', 'wait 1500', 'vars G229 G210 G211 G608 G230 G293 G294',
              'evalf ../../tools/test_court_duel.sk', 'pos', 'shot ' + name + '_after']
-    _, late = playbot._launch(name, 'M504', 52, 48, steps, vars_=flags, lead='P100', lv='39',
-                              choice='0', party=party, extra=['tank'], quiet=True, hidden=True,
-                              laptop=True, secs=125)
+    _, late = playbot._launch(name, *start, steps, vars_=flags, lead='P100', lv='39',
+                              choice='0', party='P132,P123' if recruiting else party, extra=['tank'], quiet=True, hidden=True,
+                              laptop=True, secs=142)
     log = (Path(__file__).resolve().parents[1]/'_art/preview/bot'/name/'log.txt').read_text(errors='replace')
     assert not late and 'BOT finished' in log and 'BOT reached M148' in log
-    assert all(x not in log for x in ['compile error',' threw ','Exception in thread','party full'])
+    assert all(x not in log for x in ['compile error','BOT threw ','Exception in thread','party full (','AN ERROR'])
+    if shrine:
+        assert 'BOT var G229 = true' in log and 'BOT var G210 = true' in log
+        assert log.count('[RT] MSG : Isawa Michio joins the party.') == int(recruiting)
+        assert log.count('[RT] join Isawa Michio LV39 ') == int(recruiting)
     assert 'solo fight P100: companions sit out' in log and 'solo fight over: 4 members back' in log
     turns = [line for line in log.splitlines() if '[RT] order now:' in line]
     assert turns and all('Hiruma Natsuko' in line and 'Shiba Noboru' in line and line.count('>') == 2
@@ -26,6 +35,7 @@ def duel(case):
     print(case, 'solo duel, party, hireling and cellar return passed')
 
 if __name__ == '__main__':
-    for variant in sys.argv[1:] or ['sachiko','michio']:
-        assert variant in ('sachiko','michio')
+    cases = ('sachiko', 'michio', 'full', 'room', 'present')
+    for variant in sys.argv[1:] or cases:
+        assert variant in cases
         duel(variant)

@@ -46,7 +46,7 @@ def source(block):
     yes, no = choice_cmd["cmdblocks"]
     if yes[0] == setv("G1616"):
         yes.pop(0)
-    if (len(yes) != 11 or yes[8].get("gid") != 25 or yes[9].get("playerid") != "P123"
+    if (len(yes) != 8 or yes[5].get("gid") != 25 or yes[6].get("playerid") != "P123"
             or choice_cmd.get("text0") != "Go up with Goro."):
         raise ValueError("Review Goro's tower branch")
     return choice_cmd, yes, no
@@ -84,11 +84,7 @@ def yard(road, posts, loss):
 def tower(wall, yes):
     # Keep the exact joined-party checks and Goro's level floor. The temporary
     # slot belongs to this one battle only. Free travel never borrows a guest.
-    check, party, join, ready, joins, strike, broken, now, battle, leave, result = deepcopy(yes)
-    exit_cmd, clear, line, note = party["cmdblocks"][0]
-    party["cmdblocks"][0] = [exit_cmd, clear, setv("G1910"), wait(240),
-        pose(213,"rei"), wait(460), line, walk(213,15.,5.4,1.), wait(1060),
-        setv("G1910",False), note]
+    check, join, strike, broken, now, battle, leave, result = deepcopy(yes)
     won, lost = result["cmdblocks"]
     if won[6] != setv("G292") or len(lost) != 1:
         raise ValueError("Check the Troll-Breaker upgrade")
@@ -99,7 +95,7 @@ def tower(wall, yes):
         [pose(0,"sit"), beat("help"), wait(620), pose(0,"stand"),
          wait(340),setv("G1911"),go("M101",41.5,14.5)],
     ]
-    fight = [check, party, join, ready, joins, pose(210,"fight"), now,
+    fight = [check, join, pose(210,"fight"), now,
              battle, leave, result]
     # An old loss has G1616 but predates G1908. Its blade is already broken.
     add(wall, at_tower(210,38,14,1,"EP381",
@@ -148,7 +144,7 @@ def apply(maps,gvars):
             import gen_maps
             _, yes, _ = source(gen_maps.GORO_SS2)
         won,lost = yes[-1]["cmdblocks"]
-        for c,emotion in zip([yes[7],*won[1:6],lost[0]],(
+        for c,emotion in zip([yes[4],*won[1:6],lost[0]],(
                 "determined","surprised","happy","surprised","neutral","determined","determined")):
             c.setdefault("emo",emotion)
         tower(wall, yes)

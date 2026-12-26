@@ -1694,14 +1694,15 @@ def ch2(sid, **kw):
 
 
 def join(pid, name, lines, lv=18):
-    """A short-term companion joins (at least `lv`, or the party leader's level if higher). Togashi Yosai steps out to
-    wait at the inns while a story companion travels (user: he travels only when no other companion does)."""
-    return lines + YOSAI_STEPS_OUT + [{"cmd": "cmd_memberop", "playerid": pid, "op": 0, "slot": -1},
-                    # (tester 2026-11-12: the one-line "local p = ..., n = ...find( @( v) ...); ... ? :" did not compile -
-                    # "end of statement expected" - so a joining companion was never levelled or healed)
-                    # (user 2026-11-12: "starting with non full hp/mp/tp just joined companions is not cool")
-                    script('::Rokugan.joinReady( "%s", %d);' % (pid, lv)),
-                    narrate("%s joins the party." % name)]
+    """Only prepare and announce a new companion if a normal party slot is available."""
+    # Crossovers may intentionally exceed the ordinary cap. Leave the formation
+    # (including Yosai) alone and keep the quest continuation outside this branch.
+    check = script('W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && '
+                   '::rpgstat.members.indexOf( ::rpgstat.playermap["%s"]) < 0;' % pid)
+    return lines + [check, if_([flag("W")], [
+        {"cmd": "cmd_memberop", "playerid": pid, "op": 0, "slot": -1},
+        script('::Rokugan.joinReady( "%s", %d);' % (pid, lv)),
+        narrate("%s joins the party." % name)])]
 
 
 # where each path first meets him (its Ch1 inn): Crab the garrison barracks, Crane Pleasant Eaves, Lion Hiruto's
