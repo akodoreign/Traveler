@@ -24,7 +24,18 @@ newthread().start(function(){
         check(g.state == "drum" && !g.entranceWait, "disabled voice follows stock clock");
         g.entrance(); g.talkSp = { isPlaying = @() true }; g.cineI = 7;
         g.st = 5700; g.hit.fire = true; g.step(16); g.hit.fire = false;
-        check(g.state == "drum", "skip remains responsive");
+        check(g.state == "cine" && g.entranceWait>0., "skip keeps current voice");
+        g.talkSp=null; g.step(16);
+        check(g.state == "drum", "skip ends as the line finishes");
+        g.entrance(true); g.step(16);
+        check(g.me.animlayers.layers[0].id=="sumai_reach" && g.foe.animlayers.layers[0].id=="sumai_loosen",
+              "distinct rematch stretches");
+        g.talkSp={isPlaying=@() true}; g.st=2650.;
+        for(local n=0;n<90 && g.state=="cine";n++) g.step(60);
+        check(g.state=="drum","stuck voice bounded");
+        g.entrance(true); g.talkSp={isPlaying=function(){ throw "no source"; }};
+        g.st=2650.; g.step(16);
+        check(g.state=="drum","failed voice cannot block charge");
         g.talkSp = null;
         local wall = g.cfg.enter;
         foreach(short in [false,true]){
@@ -33,15 +44,23 @@ newthread().start(function(){
             g.cfg.enter = wall;
             local first = g.talkSp, t = skGetTime();
             wait(t, 3300);
+            local speaking=first.isPlaying();
             g.st = 5700; g.step(16);
-            check(short ? g.talkSp != first : g.talkSp == first, short ? "short name on time" : "Wall call still has the floor");
+            check(speaking ? g.talkSp==first || !first.isPlaying() : g.talkSp!=first,
+                  "rival handoff follows playback");
             while(g.talkSp == first && skGetTime(t) < 6400){ sleep(15); g.st += 16; g.step(16); }
             check(g.talkSp != first && !g.entranceWait, "player introduction takes over");
-            t = skGetTime(); wait(t, 3200);
+            t = skGetTime();
+            local player=g.talkSp;
+            g.st=8120; g.step(16);
+            local firstFrame=g.me.animlayers.layers[0].frametime;
+            wait(t, 3200);
+            check(g.me.animlayers.layers[0].frametime!=firstFrame &&
+                  g.foe.animlayers.layers[0].id=="sumai_loosen","stretches keep moving");
             g.st = 8900; g.step(16);
-            check(g.state == "cine", "player pose held");
+            check(g.state=="cine" || !player.isPlaying(), "no drum during the player's name");
             while(g.state == "cine" && skGetTime(t) < 6400){ sleep(15); g.st += 16; g.step(16); }
-            check(g.state == "drum", "drum after names");
+            check(g.state == "drum" && !player.isPlaying(), "drum after names");
             ::Rokugan.voiceStop();
         }
         g.talk("fin_hug", 0);
@@ -50,6 +69,7 @@ newthread().start(function(){
         local t0 = skGetTime(), sp = g.talkSp;
         wait(t0, 120);
         g.talk("elbow", 0);
+        g.talk("fly"); g.talk("hot"); g.talk("past");
         check(sp == g.talkSp, "busy booth declines an extra call");
         wait(t0, 1650);
         g.pin(); g.step(16);
@@ -70,6 +90,15 @@ newthread().start(function(){
         check(!sp.isPlaying(), "page verdict ends before kick-out");
         g.st = 1900; g.step(16); g.step(16);
         check(g.kicked && g.talkSp != sp, "sweep kick-out is audible");
+        finish();
+        // Simulate a late audio buffer. The count must not be clipped at two.
+        g.reset(); g.talk("pin", 3); sp = g.talkSp;
+        wait(skGetTime(), 650);
+        g.kickOut(); g.step(16);
+        check(g.kicked && g.kickPending && g.talkSp == sp && sp.isPlaying(), "pin audio survives kick-out");
+        finish();
+        g.st = 1320; g.step(16);
+        check(!g.kickPending && g.talkSp && g.talkSp != sp, "kick call follows count");
         finish();
         printf("[TIMING] PASS\n");
     }catch(ex){ printexception(ex); }

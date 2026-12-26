@@ -61,18 +61,24 @@ g.entrance(); g.st = 3329; g.step( 16);
 check( g.state == "cine" && !count( v, 0), "stamp waits for foot");
 g.st = 3330; g.step( 1);
 check( count( v, 0) == 1 && count( v, 1) == 1 && length( g.bits) == 10, "stamp at 3330 with native grit");
+// This test advances the cue clock without advancing the sound device.
+// The booth probe separately exercises both real voice gates.
+::Rokugan.voiceStop(); g.talkSp = null;
 g.st = 6200; g.step( 1);
 check( count( v, 2) == 1 && length( g.bits) == 32, "salt at 6200 with all 22 grains");
+::Rokugan.voiceStop(); g.talkSp = null;
 g.hit.fire = true; g.step( 1); g.hit.fire = false;
 check( g.state == "drum" && quiet( v), "skipping the entrance scrubs pending marks");
 g.st = g.drumAt-1; g.step( 1); check( !count( v, 12), "no early drum signal");
 g.st = g.drumAt; g.step( 1); check( count( v, 12) == 2, "both drums on cue");
 g.st = g.drumAt+156; g.hit.fire = true; g.step( 1); g.hit.fire = false;
-check( g.state == "bout" && g.hype >= 14 && g.busy == 330 && g.nextTell == 1700, "opening charge and hold timing");
-v.step( g, 176); check( count( v, 3, true) && !count( v, 4, true), "rush before grip");
-v.step( g, 1); check( count( v, 4, true) && !count( v, 0, true), "hands meet before floor rebounds");
+check( g.state == "bout" && g.hype >= 14 && g.busy == 540 && g.nextTell == 1700, "opening charge and hold timing");
+g.st = 250; g.step( 50); v.step( g, 165);
+check( count( v, 3, true) && !count( v, 4) && !g.pair.touch, "rush before grip");
+g.st = 431; g.step( 60);
+v.step( g, 1); check( g.pair.touch && count( v, 4, true) && !count( v, 0, true), "hands meet before floor rebounds");
 v.step( g, 58); check( count( v, 0, true), "floor echo");
-v.step( g, 700); check( quiet( v), "opening settles before hold");
+g.st=540; g.step( 60); v.step( g, 700); check( quiet( v) && !g.winding, "opening settles before hold");
 g.busy = 0; g.newTell(); g.tell.k = "up"; g.tell.feint = false;
 check( g.gArrow.visible && g.gRing.visible, "closing tell ring retained");
 g.hit.up = true; g.step( 16); g.hit.up = false;
@@ -131,7 +137,7 @@ foreach( substitute in ["white","tag"]){
 	v = setup( g);
 	check( !v.ready && length( v.pool) == 3, "fallback ring pool " .. substitute);
 	g.drumHit(); check( quiet( v), "no blank sprite on drum");
-	g.clash( 318.0); v.step( g, 32);
+	g.clash( 318.0); g.st=440; g.step( 60); v.step( g, 32);
 	check( count( v, -1, true) == 1 && length( g.bits) == 12 && g.state == "bout",
 		"fallback ring, debris and charge retained");
 	v.step( g, 600); check( quiet( v), "fallback expires");

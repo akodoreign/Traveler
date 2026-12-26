@@ -2,6 +2,7 @@
 import json,re,zlib,collections,os
 os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
 V={
+"sumai_steward":"The Lion official at Shiro Akodo. Crisp and courtly with a practical, dry wit. Underplay the jokes, especially the warning to duck.",
 "narrator":"An elderly Japanese man of about seventy-five telling an old story beside a hearth. Deep, warm, slightly husky voice, very calm, unhurried, infinite patience, gentle Japanese accent in clear English. Soft pauses, quiet kindness, never dramatic.",
 "natsuko":"A woman in her late twenties, a front-line scout. Low, dry, slightly rough voice, gallows humour, clipped and practical, light Japanese accent.",
 "rensei":"A young man of about twenty-two, a well-bred duelist. Clear, soft, polite tenor, precise diction, shy and earnest, easily flustered, light Japanese accent.",
@@ -146,7 +147,7 @@ def pick(n):
     if clan: return h(n,["m_young_b","m_adult_a","m_adult_b","m_adult_c"])
     return h(n,["m_common_a","m_common_b","m_young_a","m_adult_b"])
 M={n:pick(n) for n in C}
-M.update({"Ikoma Kenmaro":"m_young_b","Matsu Oboro":"f_old_b","Chihaya the Quick":"f_young_a"})
+M.update({"Sumai steward":"sumai_steward","Ikoma Kenmaro":"m_young_b","Matsu Oboro":"f_old_b","Chihaya the Quick":"f_young_a"})
 json.dump({"voices":V,"map":M},open("cast.json","w",encoding="utf8"),ensure_ascii=False,indent=1)
 b=collections.defaultdict(list)
 for n in sorted(C,key=lambda k:-C[k]): b[M[n]].append(n)

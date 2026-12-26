@@ -103,6 +103,24 @@ class WorldAudioTest(unittest.TestCase):
             self.assertLess(cue["info"]["length"] / cue["info"]["freq"], penalty)
         self.assertEqual(self.sounds["SE210"]["wav"], "/resource/snd/rt_dodge.wav")
 
+    def test_guard_yards(self):
+        for sid, key, frames, gain in (("SE344", "guard_yard", 2160900, .40),
+                                       ("SE345", "late_watch", 2072700, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local guardYards = {", 1)[1].split("};", 1)[0]
+        yards = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(yards, {"M535", "M546", "M557", "M568", "M579", "M590", "M601", "M612"})
+        self.assertIn('if( mid in guardYards) return night ? "SE345" : "SE344";', env)
+        self.assertLess(env.index('if( mini &&'), env.index('if( mid in guardYards)'))
+        for mid in yards:
+            self.assertTrue(self.maps[mid]["name"].endswith(" - Guard barracks"))
+            self.assertEqual(self.maps[mid]["bgmid"], "MU101")
+            self.assertFalse(any(cmd in str(self.maps[mid]["event"]) for cmd in ("SE344", "SE345")))
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),

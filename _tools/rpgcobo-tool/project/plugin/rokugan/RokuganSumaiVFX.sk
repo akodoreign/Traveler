@@ -38,10 +38,9 @@ class RTSumaiVFX
 			return;
 		}
 		if( cue == "clash"){
-			// The charge travels for a few frames before the hands meet.
-			mark( "rush", x, y, z, 2.80, 252, 0.78, 0.88);
-			mark( "clash", x, y-0.11, z, 1.24+0.68*power, 386, 0.70, 0.88, 177);
-			mark( "clay", x, y-0.73, z, 1.4+power, 484, 0.23, 0.75, 235);
+			// The pair has reached the grip envelope.
+			mark( "clash", x, y-0.11, z, 1.24+0.68*power, 386, 0.70, 0.88);
+			mark( "clay", x, y-0.73, z, 1.4+power, 484, 0.23, 0.75, 58);
 		}else if( cue == "answer"){
 			mark( "answer", x, y-0.06, z, 1.73, 402, 0.82);
 		}else if( cue == "bruise"){

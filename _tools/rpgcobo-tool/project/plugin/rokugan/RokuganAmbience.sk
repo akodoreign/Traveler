@@ -49,6 +49,12 @@ local gardenPonds = {
 	M211 = 1, M281 = 1, M548 = 1, M549 = 1, M550 = 1, M555 = 1,
 	M570 = 1, M571 = 1, M572 = 1, M577 = 1, M588 = 1
 };
+// The barracks are open yards west of reception. The match at
+// Kyuden Hida still takes over the sound while the ring is active.
+local guardYards = {
+	M535 = 1, M546 = 1, M557 = 1, M568 = 1,
+	M579 = 1, M590 = 1, M601 = 1, M612 = 1
+};
 // Air under the eaves belongs only on the exposed watch terraces.
 local watchTerraces = {
 	M545 = 1, M556 = 1, M567 = 1, M578 = 1,
@@ -76,6 +82,7 @@ local stableYards = {
 	if( song == "MU142") return "SE320";
 	if( mid in this.DN_SNOW) return "SE317";
 	if( mid in gardenPonds) return night ? "SE331" : "SE330";
+	if( mid in guardYards) return night ? "SE345" : "SE344";
 	if( mid in watchTerraces) return night ? "SE334" : "SE333";
 	if( mid in stableYards) return night ? "SE336" : "SE335";
 	if( mid in streets || (mid >= "M631" && mid <= "M652"))

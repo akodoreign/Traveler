@@ -1,0 +1,95 @@
+// Exercise the real edge detector. Only the synthetic gamepad created by
+// -rtfakepad is ever written to. No key events are sent to the OS.
+import GamepadButtonCode;
+local root=::rootview.findChild("stageui");
+local check=function(ok,name){
+    if(!ok) throw Exception("Sumai contact " .. name);
+    printf("[CONTACT] PASS %S\n",name);
+};
+local tick=function(g,dt){
+    g.readInput(); g.st+=dt; g.step(dt);
+};
+local press=function(g,key,pad){
+    local mapped=key=="fire" ? "z" : key=="back" ? "x" : key;
+    if(pad){
+        if(!g.fakepad) throw Exception("requires -rtfakepad");
+        ::gpui.gpdevice.gp.buttonmask=1<<(key=="fire" ? BTN_A : key=="back" ? BTN_B : BTN_LEFT);
+    }else ::Rokugan.botkeys[mapped] <- true;
+    tick(g,16);
+    if(pad) ::gpui.gpdevice.gp.buttonmask=0;
+    else delete ::Rokugan.botkeys[mapped];
+    g.readInput();
+};
+foreach(pad in [false,true]){
+    local g=::RTFieldSumai(root,{name="Gonta",mdl="EP342",chance=35});
+    g.done=true; g.showPanel(false); g.aiq=null; g.chosen(0);
+    press(g,"fire",pad);
+    check(g.state=="stretch" && !g.timer.visible && !g.exchanges,"warm-up ignores taps");
+    for(local n=0;n<58 && g.state!="read";n++) tick(g,118.);
+    check(g.state=="read" && g.pair.touch && !g.timer.visible && g.shove,"slow-frame grip before first call");
+    g.st=g.delay+40.; press(g,"fire",pad);
+    check(g.state=="push" && g.won && g.grip==1,"drive");
+    for(local n=0;n<25 && g.state=="push";n++) tick(g,98.);
+    check(g.state=="read" && !g.shove,"second call");
+    sleep(220);
+    local l=g.leftHand.ringContact,r=g.rival.ringContact;
+    printf("[CONTACT] hand %f %f feet %f %f\n",l.error,r.error,l.slip,r.slip);
+    check(l.slip<.005 && r.slip<.005 && l.error<.07 && r.error<.07,"planted grip");
+    g.st=g.delay+100.; press(g,"back",pad);
+    check(g.state=="turn" && g.result==0,"pivot starts without scoring");
+    for(local n=0;n<14 && g.state=="turn" && g.st<820.;n++) tick(g,60.);
+    check(g.state=="turn" && g.result==0,"no early throw score");
+    for(local n=0;n<20 && g.state=="turn";n++) tick(g,125.);
+    check(g.state=="result" && g.result==1,"landing gives one verdict");
+    local a=g.leftHand, b=g.rival;
+    g.close();
+    check(!a.ringContact && !b.ringContact && !::Rokugan.miniNow,"field cleanup");
+}
+local g=::RTSumai(root,"sumai_matsu");
+g.done=true; g.aiq=null; g.showPanel(false); g.reset(); g.ready();
+g.st=g.drumAt+120.; press(g,"fire",true);
+check(g.winding && !g.pair.touch,"charge precedes contact");
+foreach(dt in [113.,164.,94.,76.,188.,140.,105.]) tick(g,dt);
+check(g.state=="bout" && !g.winding && g.pair.touch,"one grip on slow frames");
+g.busy=0.; g.newTell(); g.tell.k="left"; g.tell.feint=false; g.runN=0;
+press(g,"left",false);
+check(!g.tell && g.runN==1,"keyboard answer");
+g.busy=0.; g.newTell(); g.tell.k="down"; g.tell.feint=false;
+local hp=g.hpM; press(g,"left",true);
+check(g.hpM<hp && !g.tell,"pad miss");
+g.busy=0.; g.newTell(); g.tell.k="down"; g.tell.feint=false;
+g.answer(true);
+for(local n=0;n<6;n++) tick(g,43.);
+check(g.me.ringContact.grip==0. && g.foe.ringContact.grip==0.,"sidestep releases the belt");
+for(local n=0;n<12;n++) tick(g,43.);
+check(g.me.ringContact.grip==1. && g.foe.ringContact.grip==1.,"return step regains the belt");
+local p=g.pair;
+for(local n=0;n<600;n++){
+    p.lock(g,.8); p.lock(g,-.8); p.lock(g,0.);
+}
+check(Math.abs(g.xOf(g.me)+p.gap)<.0002 && Math.abs(g.xOf(g.foe)-p.gap)<.0002,"600 changes of direction without drift");
+foreach(dir in [-1.,1.]){
+    g.idle(); p.lock(g,dir); sleep(220);
+    local o=dir<0 ? g.me : g.foe;
+    local heel=Math.abs(g.xOf(o))-o.ringContact.heel;
+    local radius=Math.sqrt(heel*heel+.202*.202);
+    printf("[CONTACT] heel radius %f\n",radius);
+    check(Math.abs(radius-2.30)<.005,"rear heel on straw");
+}
+press(g,"back",true);
+check(g.state=="quit" && g.pon,"bow out");
+g.chosen(1); check(g.result==2,"decline rematch");
+g.close();
+check(!::Rokugan.miniNow && !p.left.ringContact && !p.right.ringContact,"formal cleanup");
+// Steward victories on older saves used the forced-difficulty suffix.
+local state=::Rokugan.mawashiState(), old=state.hard;
+state.hard={sumai_bard_hard=true,sumai_matsu_hard=true};
+check(::Rokugan.mawashiCrownDue("sumai_wall",true) &&
+      !::Rokugan.mawashiCrownDue("sumai_wall",false),"earlier steward wins count only on Hard");
+state.hard={};
+::Rokugan.mawashiWon("sumai_bard_hard",true);
+check(!::Rokugan.mawashiCrownDue("sumai_wall",true),"one win cannot unlock the crown");
+::Rokugan.mawashiWon("sumai_matsu",true);
+check(("sumai_bard" in state.hard) && ::Rokugan.mawashiCrownDue("sumai_wall",true),"mixed steward and story wins count");
+state.hard=old;
+printf("[CONTACT] DONE\n");

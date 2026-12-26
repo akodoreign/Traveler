@@ -100,7 +100,7 @@ RIVALS = [
 STEWARD = dict(name="Sumai steward", mdl="EP569", map="M511", at=(46, 10, 36),
                hello="The clay's still damp, my lady, and the drummers are paid till spring. The Ikoma school puts its Grand Champion's mawashi up for anyone who beats all three on Hard. The bard, the Matsu, and the Crab. Nobody has. We've had to have it cleaned for moths.",
                done="The green belt suits you, Champion. The moths send their regrets. Another bout, for the crowd?",
-               school="The Crab have a wrestling school too, you know. They call it 'Tuesday'. That's why Kaiu-san is here. It isn't a tournament until somebody brings a wall.")
+               school="At the Grip of Earth Dojo, the Crab learn to put a man through a wall. At Stone Tower, they learn to bow first. If Kaiu-san bows, duck.")
 
 MOVES = {                                                                   # the battle arts of the champion's belt
     "S984": dict(move="hug", rate=[1.35, 1.5], tp=4, cond=("K021", .8), text="Both arms round, off the ground, and nobody says anything. (ATK down)"),

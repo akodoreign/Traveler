@@ -76,13 +76,19 @@ local hasBelt = function( id){
 //	The bouts and what they win
 ::Rokugan.mawashiWon <- function( kind, hard){					//	(RokuganMini.sk, after any won bout)
 	local st = this.mawashiState();
-	if( hard) st.hard[kind] <- true;
+	// The steward appends "_hard" to force the difficulty. Store the same
+	// opponent key that a Hard win in Winter Court and the crown panel use.
+	if( hard){
+		if( kind.endsWith( "_hard")) kind = kind.substring( 0, kind.len() - 5);
+		st.hard[kind] <- true;
+	}
 };
 local GRAND = ["sumai_bard", "sumai_matsu", "sumai_wall"];
 ::Rokugan.mawashiCrownDue <- function( kind, hard){				//	(asked on the winner's panel, before mawashiWon)
 	if( !hard || GRAND.indexOf( kind) < 0 || hasBelt( CHAMP)) return false;
 	local st = this.mawashiState();
-	foreach( k in GRAND) if( k != kind && !(k in st.hard)) return false;
+	// Existing saves can contain the steward's original suffixed keys.
+	foreach( k in GRAND) if( k != kind && !(k in st.hard) && !((k .. "_hard") in st.hard)) return false;
 	return true;
 };
 ::Rokugan.mawashiCrown <- function(){
