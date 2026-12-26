@@ -1,0 +1,51 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar, flags="",team="",rats=0;
+foreach(k in ["G022","G1831","G1832","G1833","G1834","G1835","G1836","G1837"])
+    flags=flags .. (v[k] ? "1" : "0");
+if(st.mapid=="M106") foreach(id in [11,12,13,14,15]){
+    local e=st.getEvent(id),a=e ? e["rp3d"] : null;
+    if(a && a.visible) rats++;
+}
+if(::arguments.indexOf("-rtwindowweak")>=0 && !r["windowHurt"]){
+    r.windowHurt <- true;
+    foreach(m in ::rpgstat.members) if(m){ m.HP=1; m.MP=0; }
+}
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid .. "_" .. m.HP .. "_" .. m.MP;
+local hire=st.mapid=="M120" ? st.getEvent(12) : st.mapid=="M105" ? st.getEvent(15) : null;
+local gonta=hire ? hire["rp3d"] : null;
+printf("[TEAM] %S %d %d %d %d\n",st.mapid,int(v["G293"]||0),int(v["G294"]||0),
+       length(r.pfol.objs),gonta && gonta.visible ? 1 : 0);
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+local look=r.clothingFor(::rpgstat.members[0]),gear="";
+foreach(item in ::rpgstat.members[0].equips) if(item) gear=gear .. "-" .. item.dataid;
+printf("[CLOTH] %S %S %d %S\n",st.mapid,look.body||"base",st.player3d["nativeHead"]?1:0,gear);
+printf("[WINDOW] %S %S %d %S %.1f %.1f %d %.3f %.2f %.2f %.2f %d %S\n",st.mapid,flags,int(v["G1227"]||0),
+    goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,r.clock.day(),r.clock.hour(),p.x,p.y,p.z,rats,team);
+local save=::arguments.indexOf("-rtwindowsave");
+if(save>=0 && !r["roofSave"] && v[::arguments[save+1]]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.roofSave <- true;
+    printf("[WINDOW-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtwindowtrace");
+if(trace>=0 && !r["roofWatch"]){
+    r.roofWatch <- true;
+    newthread().start(@(){
+        local shots={},prefix="tmp/rt_shot/bot_window_" .. ::arguments[trace+1] .. "_";
+        local times={rustle=320.,awake=300.,snatch=621.,bolt=660.,jump=756.,roof=950.,cross=575.,
+                     pipe=1420.,slide=1250.,line=907.,turn=324.,slow=715.};
+        for(local i=0;i<4050;i++){
+            sleep(38);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M106" || !s["rtWindow"]) continue;
+            local k=s.rtWindow.key;
+            if(!times[k] || shots[k] || s.rtWindow.ms<times[k]) continue;
+            shots[k] <- true;
+            local w=s.player3d.pos,h=s.rtWindow.tube.pos;
+            printf("[STUNT] %S %.2f %.2f %.2f %.2f %.2f %.2f\n",k,w.x,w.y,w.z,h.x,h.y,h.z);
+            r.rtshot(prefix .. k .. ".raw");
+        }
+    });
+}

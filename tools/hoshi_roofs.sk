@@ -1,0 +1,25 @@
+// Authoring-only floor for the blocked-in Hoshi rooftops. Walls isolate
+// the upper room, the two rooftops and the alley through jumps and saves.
+local bw=BlockWorld(120,64,40), box=IRect3D();
+box.set(0,0,0,120,2,40);
+bw.fillBlock(box,291);
+box.set(43,2,11,69,6,11);
+bw.fillBlock(box,291);
+local bmp=Bitmap(120,40);
+for(local z=0;z<40;z++) for(local x=0;x<120;x++){
+    local pass=false;
+    if(x>=92 && x<109) pass=z>=12 && z<20;
+    else if(x>=67 && x<90) pass=z>=14 && z<18;
+    else if(x>=44 && x<65) pass=z>=14 && z<18;
+    else if(x>=32 && x<42) pass=z>=13 && z<19;
+    else if(x>=12 && x<30) pass=z>=13 && z<19;
+    if(!pass) bmp.set(x,z,1);
+}
+bw.bmp=bmp;
+local data=ObjectOutput.encode(bw);
+data.pos=0;
+local dst=::arguments.indexOf("-rtwindowfloor");
+if(dst>=0){
+    FileRef(::arguments[dst+1]).save(data);
+    printf("[WINDOW] built 120x40\n");
+}

@@ -978443,77 +978443,10 @@
                       "val": 100
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Dark room. Snoring through the wall. A tiny scratching. A small furred shape rummaging in Hiruma Natsuko's pack.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko's eyes open.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "...You picked the wrong pack, friend.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The shape freezes: a young Nezumi with huge ears. It grabs the map case and bolts out the window.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "angry",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "NOT. THE. MAP!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko vaults the window, half-dressed, yari in hand, across rooftops, slides down a drainpipe, crashes through a laundry line. The nezumi is always one roof ahead. At the edge of town it stops, looks back - and waits for her.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "...You're waiting for me.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "It runs again, slower now.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: follow the nezumi.",
-                      "uiclose": 2
-                    },
-                    {
                       "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
+                      "lvar": "G1838",
                       "op": "=",
-                      "rvar": 9
+                      "rvar": true
                     },
                     {
                       "cmd": "cmd_screenfxoff",
@@ -978523,16 +978456,16 @@
                     {
                       "cmd": "cmd_mapmove",
                       "dest": {
-                        "mapid": "M105",
+                        "mapid": "M106",
                         "pos": [
-                          80.0,
+                          52.0,
                           null,
-                          11.0,
+                          8.0,
                           0.0
                         ]
                       },
-                      "remap": true,
-                      "wipe": 1
+                      "wipe": 1,
+                      "remap": true
                     }
                   ],
                   []
@@ -1629804,6 +1629737,932 @@
             3.5
           ]
         }
+      }
+    }
+  },
+  "M106": {
+    "bg": {
+      "tex": "/resource/mapbg/M105.webp",
+      "type": "tex"
+    },
+    "bgmid": "MU109",
+    "camwork": {
+      "fovy": 30,
+      "hpb": [
+        0,
+        38,
+        0
+      ],
+      "viewport": 10.75,
+      "yoffs": 0.5
+    },
+    "canenter_hole": false,
+    "canenter_water": false,
+    "encntrate": 0.0,
+    "encount": [],
+    "exitmap": {
+      "dest": null
+    },
+    "mapshot": {
+      "crop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "mapshotmode": 0,
+    "marker": {},
+    "name": "Hoshi-no-Ichi - The rooftops",
+    "reverbid": "plain",
+    "rsetid": "rt_hd2d_night",
+    "size": [
+      120,
+      64,
+      40
+    ],
+    "vs": 23,
+    "event": {
+      "#1#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-1",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_wait",
+                "time": 1180
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"rustle\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1260
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Dark room. Snoring through the wall. A tiny scratching. A small furred shape rummaging in Hiruma Natsuko's pack.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"awake\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 990
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Natsuko's eyes open.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 328,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1831",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          104,
+          8,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1831",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.24,
+            2.5,
+            2.5
+          ]
+        }
+      },
+      "#2#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-2",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "determined",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "...You picked the wrong pack, friend.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"snatch\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 850
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"bolt\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1760
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The shape freezes: a young Nezumi with huge ears. It grabs the map case and bolts out the window.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "angry",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "NOT. THE. MAP!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 329,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1832",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          96,
+          8,
+          17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1832",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1831",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.24,
+            2.5,
+            1.0
+          ]
+        }
+      },
+      "#3#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-3",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"jump\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1610
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"roof\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1920
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 330,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1833",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          92,
+          8,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1833",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1832",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.24,
+            2.5,
+            1.0
+          ]
+        }
+      },
+      "#4#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-4",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"cross\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1350
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"pipe\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2280
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1834",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          67,
+          8,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1834",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1833",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.24,
+            2.5,
+            1.0
+          ]
+        }
+      },
+      "#5#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-5",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"slide\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2310
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 331,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1835",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          44,
+          8,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1835",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1834",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.24,
+            2.5,
+            1.0
+          ]
+        }
+      },
+      "#6#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-6",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"line\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1660
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Natsuko vaults the window, half-dressed, yari in hand, across rooftops, slides down a drainpipe, crashes through a laundry line. The nezumi is always one roof ahead. At the edge of town it stops, looks back - and waits for her.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1836",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          32,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1836",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1835",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.24,
+            2.5,
+            1.0
+          ]
+        }
+      },
+      "#7#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-7",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"turn\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 590
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "emo": "surprised",
+                "key": "message_talk",
+                "name": "Hiruma Natsuko",
+                "text": "...You're waiting for me.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.windowBeat(\"slow\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1570
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "It runs again, slower now.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Objective: follow the nezumi.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "desc": "RT objective",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 9
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1837",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          18,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1837",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1836",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.24,
+            2.5,
+            2.5
+          ]
+        }
+      },
+      "#8#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-8",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1838",
+                "op": "=",
+                "rvar": false
+              },
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M105",
+                  "pos": [
+                    80.0,
+                    null,
+                    11.0,
+                    0.0
+                  ]
+                },
+                "remap": true,
+                "wipe": 1
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          12,
+          2,
+          16,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1837",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0.0,
+            1.3,
+            2.5,
+            2.5
+          ]
+        }
+      },
+      "#11#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "name": "*custom-11",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          96,
+          8,
+          17,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1832",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#12#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "name": "*custom-12",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          76,
+          8,
+          16,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1833",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1832",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#13#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "name": "*custom-13",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          58,
+          8,
+          16,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1834",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1833",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#14#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "name": "*custom-14",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          34,
+          2,
+          16,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1836",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1834",
+            "op": "==",
+            "rvar": true
+          }
+        ]
+      },
+      "#15#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP351",
+        "name": "*custom-15",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          16,
+          2,
+          16,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1837",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1836",
+            "op": "==",
+            "rvar": true
+          }
+        ]
       }
     }
   }
