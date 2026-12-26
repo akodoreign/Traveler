@@ -1924,7 +1924,7 @@ local hideStageFollowers = function( hold){
 	// Keep the crew aboard the junk when returning from a battle.
 	local smid = st["mapid"];
 	if( smid && (smid in ::Rokugan.SEA_MAPS) && length( mem) > 1) mem = [mem[0]];
-	if( smid == "M653" && length( mem) > 1) mem = [mem[0]];		//	the Council court: everyone stands in their place
+	if( (smid == "M653" || smid == "M106") && length( mem) > 1) mem = [mem[0]]; // Council court and solo rooftop chase
 
 	// The 3D palanquin and its rear bearer occupy the first regular party slots on M201.
 	local escortEvent = smid == "M201" ? st.getEvent( 5) : null;

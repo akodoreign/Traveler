@@ -22,6 +22,8 @@ import cellar_barrel
 import quarry_camp
 import quarry_motion
 import night_road
+import inn_window
+import hoshi_roofs
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -46,6 +48,7 @@ STEPS += kumpei_boathouse.OBJECTIVES
 STEPS += drop_soup.OBJECTIVES
 STEPS += quarry_camp.OBJECTIVES
 STEPS += night_road.OBJECTIVES
+STEPS += inn_window.OBJECTIVES
 
 
 def put(path, body):
@@ -87,6 +90,7 @@ def apply(maps, gvars):
     cellar_barrel.stage(maps)
     quarry_camp.apply(maps,gvars)
     night_road.apply(maps,gvars)
+    inn_window.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -148,6 +152,7 @@ def register(maps, root):
     cellar_barrel.write_props(project)
     quarry_motion.write_props(project)
     night_road.write_props(project)
+    hoshi_roofs.write_props(project)
 
 
 def install(project=PROJECT):
@@ -171,6 +176,7 @@ def install(project=PROJECT):
     cellar_barrel.write_props(project)
     quarry_motion.write_props(project)
     night_road.write_props(project)
+    hoshi_roofs.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

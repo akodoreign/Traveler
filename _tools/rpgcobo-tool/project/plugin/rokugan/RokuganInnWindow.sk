@@ -1,0 +1,173 @@
+// S05 is an interruption, at the same fixed hour as the coast road.
+// Normal inn stays still call innMorning from the regular inn macro.
+::Rokugan.DN_FIXED.M106 <- 22.5;
+// The interrupted sleeper grabs her spear and leaves the armor behind.
+// Alter the model description only. Equipment, inventory and stats stay intact.
+::Rokugan.clothesBeforeWindow <- ::Rokugan.clothingFor;
+::Rokugan.clothingFor <- function(pc){
+    local wear=this.clothesBeforeWindow(pc);
+    if(wear && pc.dataid=="P100" && ::rpgvar["G1838"]){
+        wear.body="A100";
+        wear.head=wear.mask=wear.headAccessory=wear.cape=null;
+        wear.costume=wear.costumeItem=null;
+        wear.shinobiHead=false;
+    }
+    return wear;
+};
+::RPGStage.rtBeforeWindow <- ::RPGStage.updateStageBody;
+::RPGStage.rtWindow <- null;
+local actor=function(st){
+    local v=::rpgvar;
+    local id=v["G1836"] ? 15 : v["G1834"] ? 14 : v["G1833"] ? 13 : v["G1832"] ? 12 : 11;
+    local e=st.getEvent(id),a=e ? e["rp3d"] : null;
+    return a && a.visible ? a : null;
+};
+local face=function(a,d){
+    if(!a) return;
+    a.dir=d;
+    a.matdirty=true;
+};
+local put=function(a,x,y,z){
+    a.pos(x,y,z);
+    a.matdirty=true;
+};
+local curve=function(v){ return Math.clamp(v,0.,1.); };
+local prepare=function(st){
+    local kit=st.rtEnvironmentKit;
+    if(!st.rtWindow && kit){
+        st.rtWindow={key="",ms=0.,moves=[],tube=kit.add("kaiu_map_tube",47.91,4.51,8.81,1.,0.),cloth=[],
+            weapon=null,motion=::getMotionData(::getResource("/resource/native_environment/quarry_sumai.mot"))};
+        for(local i=0;i<3;i++)
+            st.rtWindow.cloth.append(kit.add("window_cloth_" .. i,15.5,2.61,7.+i,1.,0.));
+    }
+    return st.rtWindow;
+};
+// Reuse the recovery half of Natsuko's existing ground-to-standing clip.
+local wake=function(s,p,frame){
+    if(!p || !p["nativeBody"] || !s.motion) return;
+    local id="rt_futon";
+    if(!p.animemap[id]){
+        p.animemap=clone p.animemap;
+        p.animemap[id] <- {st=0,en=507,spd=.001,loop=true,replay=false};
+    }
+    local layer=p.animlayers.layers[0];
+    if(!layer || layer.id!=id) layer=p.anime2({id=id});
+    if(!layer) return;
+    layer.partsmap=s.motion.partsmap;
+    layer.animating=false;
+    layer.frametime=frame;
+    layer.weight=1.;
+    p.animlayers.layers[1]=null;
+    local b=p.nativeBody;
+    p.animlayers.integrateBonePoses(b.bones,b.gmat,true);
+    p.updateTravelerWidth();
+    p.animating=b.animating=true;
+    if(p.nativeOutfit) p.nativeOutfit.animating=true;
+    if(p.nativeFace) p.nativeFace.animating=true;
+};
+local camera=function(st,x,y,zoom){
+    st.setCamerawork({type=1,target=0,dzoom=zoom,dpos=[x,y,.1],fade=530,easing=2});
+    st.mainevent._setstopfunc("rt_window_cam",@() st.resetCamerawork({fade=520,easing=2}));
+};
+local route=function(s,a,path,action){
+    if(!a) return;
+    ::rpgstage.mainevent.setManualAction(a);
+    a.anime2({id=action});
+    face(a,-Math.HPI);
+    local points=[[0.,a.pos.x,a.pos.y,a.pos.z,0.]];
+    foreach(pt in path) points.append(pt);
+    s.moves.append([a,points,false]);
+};
+::Rokugan.windowBeat <- function(key){
+    local st=::rpgstage,s=prepare(st),p=st.player3d,a=actor(st);
+    if(!s || !st.mainevent) return;
+    s.key=key;
+    s.ms=0.;
+    s.moves=[];
+    if(key=="rustle"){
+        st.mainevent.setManualAction(p);
+        camera(st,-1.45,.04,3.8);
+        s.weapon=p["nativeWeapon"] && p.nativeWeapon.visible ? p.nativeWeapon : null;
+        if(s.weapon) s.weapon.setVisible(false);
+        st.mainevent._setstopfunc("rt_window_wake",@(){
+            if(s.weapon) s.weapon.setVisible(true);
+            p.anime2({id="stand"});
+        });
+        if(a) a.anime2({id="guard"});
+        face(a,0.);
+        face(p,-Math.HPI);
+    }
+    if(key=="snatch"){
+        camera(st,-4.57,.15,-2.);
+        face(a,1.46);
+        if(a) a.anime2({id="magic"});
+    }
+    if(key=="jump" || key=="cross") camera(st,-5.58,.08,-4.7);
+    if(key=="slide") camera(st,-.63,-.3,1.25);
+    if(key=="line") camera(st,-2.43,0.,-.7);
+    if(key=="bolt") route(s,a,[[395.,46.4,4.,8.,.03],[970.,44.36,4.,8.,.94],[1660.,38.,4.,8.,.08]],"run");
+    if(key=="jump") route(s,p,[[375.,46.4,4.4,8.,0.],[1150.,44.27,4.4,8.,1.19],[1520.,43.5,4.4,8.,0.]],"jump");
+    if(key=="roof") route(s,a,[[805.,33.56,4.,8.,0.],[1320.,32.11,4.,8.,.56],[1850.,29.,4.,8.,0.]],"run");
+    if(key=="cross") route(s,p,[[277.,33.73,4.4,8.,0.],[1030.,31.58,4.4,8.,.93],[1270.,31.,4.4,8.,0.]],"jump");
+    if(key=="pipe") route(s,a,[[1200.,21.9,4.,8.,0.],[1610.,20.74,1.,8.,.56],[2170.,17.,1.,8.,0.]],"run");
+    if(key=="slide") route(s,p,[[530.,21.6,4.4,8.,.33],[860.,21.06,4.35,8.,.11],
+                         [1740.,21.06,1.4,8.,0.],[2190.,20.28,1.4,8.,.05]],"jump");
+    if(key=="line"){
+        route(s,a,[[521.,14.07,1.,8.,.13],[1510.,8.,1.,8.,0.]],"run");
+        route(s,p,[[518.,16.1,1.4,8.,0.],[1320.,14.,1.4,8.,0.]],"run");
+    }
+    if(key=="turn") face(a,Math.HPI);
+    if(key=="slow") route(s,a,[[1460.,4.,1.,8.,.04]],"walk");
+};
+local tick=function(st,dt){
+    local p=st.player3d,a=actor(st),v=::rpgvar,s=prepare(st);
+    if(!st.mainevent){
+        s.key="";
+        s.moves=[];
+    }
+    s.ms+=dt;
+    local t=s.ms;
+    if(s.key=="rustle" || s.key=="awake"){
+        local u=s.key=="rustle" ? 0. : curve(t/899.);
+        face(p,Math.HPI);
+        put(p,52.+.28*(1.-u),4.40+.235*(1.-u),8.);
+        wake(s,p,358.+30.*u);
+    }
+    foreach(step in s.moves){
+        local who=step[0],path=step[1];
+        if(s.key=="slide" && t>588. && t<1720.) face(who,Math.HPI);
+        if(s.key=="slide" && t>=1720.) face(who,-Math.HPI);
+        if(t>=path[length(path)-1][0] && !step[2]){
+            who.anime2({id="stand"});
+            step[2]=true;
+        }
+        for(local i=1;i<length(path);i++){
+            local f=path[i-1],b=path[i];
+            if(i<length(path)-1 && t>b[0]) continue;
+            local m=curve((t-f[0])/(b[0]-f[0]));
+            put(who,f[1]+(b[1]-f[1])*m,f[2]+(b[2]-f[2])*m+4.*b[4]*m*(1.-m),f[3]+(b[3]-f[3])*m);
+            break;
+        }
+    }
+    local h=s.tube;
+    local caught=v["G1832"] || s.key=="bolt" || s.key=="snatch";
+    h.setVisible(!v["G1837"] && (!caught || !!a));
+    if(caught && a){
+        local m=s.key=="snatch" ? curve(t/765.) : 1.;
+        put(h,47.91+(a.pos.x+.3*Math.sin(a.dir)-47.91)*m,
+            4.51+(a.pos.y+.58-4.51)*m,8.81+(a.pos.z+.3*Math.cos(a.dir)-8.81)*m);
+    }
+    h.rot.setHPB(caught && a ? a.dir : 0.,0.,Math.HPI);
+    h.matdirty=true;
+    foreach(i,c in s.cloth){
+        local m=v["G1836"] ? 1. : s.key=="line" ? curve((t-619.-i*44.)/683.) : 0.;
+        local u=i==1 ? 1. : .18;
+        put(c,15.5-m*u*1.23,2.61-m*m*u*1.56,7.+i);
+        c.rot.setHPB(0.,0.,-u*(m*1.57+Math.sin(m*Math.PI)*.21));
+        c.matdirty=true;
+    }
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeWindow(dt);
+    if(mapid=="M106" && rtEnvironmentKit) tick(this,dt);
+};
