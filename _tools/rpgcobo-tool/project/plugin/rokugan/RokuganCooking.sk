@@ -86,6 +86,7 @@ local STEPS = {
 
 class RTCooking extends ::RTTable3D
 {
+	kitchenFX = null;
 	which = null; K = null; sayo = null; inn_ = null; O = null; steps = null; si = 0; kind = ""; S = null;
 	combo = 0; best = 0; acts = 0; total = 0; slips = 0; perfects = 0; aiT = 0.0; sxTo = 0.0; sxNow = 0.0;
 	bannerBg = null; pawSlip = false; say_ = null; sayT = 0.0; face_ = null; gag = null; slapped = 0; soot = 0.0;
@@ -113,6 +114,7 @@ class RTCooking extends ::RTTable3D
 			O.sk <- []; for( local i = 0; i < 5; i++) O.sk.append( [node( "skewer_raw"), node( "skewer_done"), node( "skewer_burnt")]);
 			steams = []; for( local i = 0; i < 10; i++) steams.append( { o = node( "steam"), t = 0.0, x = 0.0, y = 0.0, z = 0.0, s = 1.0 });
 			heap = [];
+			kitchenFX = ::RTKitchenVFX( this);
 			bars( "Sayo's Kitchen", ["STEP", "COMBO", "PORTIONS", "SLIPS"], [["fire", "start"]]);
 			say_ = [art( "tag", W / 2 - 470, 96, 940, 62), label( W / 2 - 440, 112, 880, 32, 21, WHITE, 1)]; foreach( v in say_) v.setVisible( false);
 			makeGauge(); makeBeat(); makeBarv();
@@ -124,13 +126,25 @@ class RTCooking extends ::RTTable3D
 		}catch( ex){ close(); throw ex; }
 	}
 	function bannerOn( on){ banner.setVisible( on); bannerBg.setVisible( on); }
+	// The close cameras magnify the stock stage debris. Scale each newly
+	// allocated piece just once, preserving the pool, trajectories and RNG.
+	function burst( name, x, y, z, n = 8, v = 2.4, up = 2.6){
+		local first = length( bits);
+		super.burst( name, x, y, z, n, v, up);
+		if( !kitchenFX.ready) return;
+		local size = name == "mini_bit_gold" ? 0.19 : name == "mini_bit_paper" ? 0.29 : 0.47;
+		for( local i = first; i < length( bits); i++){
+			local o = bits[i].o;
+			o.scale << Vector3D( size, size, size); o.matdirty = true;
+		}
+	}
 	//	(words on bright wood: a dark twin under each)
 	function pop( x, y, z, s, col = 0xffe08aff, size = 30){
 		foreach( p in pops) if( p.size == size && p.t > 0.0){ p.t = 0.0; p.v.setVisible( false); }		//	(the newest word only)
 		foreach( q in [[3, 3, 0x1a1020ff], [-2, 2, 0x1a1020ff], [0, 0, col]]) popAt( x, y, z, s, q[2], size, q[0], q[1]);
 	}
 	function popAt( x, y, z, s, col, size, ox, oy){
-		local q = project( x, y, z), l = null;
+		local q = kitchenFX.score( this, project( x, y, z), size), l = null;
 		foreach( p in pops) if( p.t <= 0.0 && p.size == size && p.ox == ox){ l = p; break; }
 		if( !l){
 			if( length( pops) >= 30) return;
@@ -217,13 +231,17 @@ class RTCooking extends ::RTTable3D
 		local k = Math.min( 1.0, gag.t / gag.T), o = O.flyer, hx = 2.05, hy = 1.52, hz = 1.38;
 		o.setVisible( true);
 		if( k < 1.0){ o.rot.setHPB( gag.t * 0.02, gag.t * 0.013, 0.0); at( o, gag.x + (hx - gag.x) * k, gag.y + (hy - gag.y) * k + 0.7 * Math.sin( PI * k), gag.z + (hz - gag.z) * k); return; }
-		if( !gag.hit){ gag.hit = true; sfx( "SE004"); cam.shake = 260.0; pop( hx, hy + 0.35, hz, "SLAP!", 0xffa8e0ff, 40); act( inn_, "surprise"); burst( "mini_bit_paper", hx, hy, hz, 8, 1.0, 1.8); }
+		if( !gag.hit){
+			kitchenFX.mark( "slap", W-164.0, 249.0, null, 211, 492, 0.70);
+			gag.hit = true; sfx( "SE004"); cam.shake = 260.0; pop( hx, hy + 0.35, hz, "SLAP!", 0xffa8e0ff, 40); act( inn_, "surprise"); burst( "mini_bit_paper", hx, hy, hz, 8, 1.0, 1.8);
+		}
 		local r = gag.t - gag.T;
 		o.rot.setHPB( 0.0, 1.35, 0.1 * Math.sin( r * 0.03)); at( o, hx - 0.05, hy - 0.25 * Math.max( 0.0, r - 700.0) / 600.0, hz - 0.06);
 		if( r > gag.hold){ o.setVisible( false); gag = null; }
 	}
 	//	---- the set between steps
 	function idleSet(){
+		kitchenFX.reset();
 		foreach( n in ["knife", "ladle", "grill", "mortar", "mallet", "dough", "dough_rough", "jar", "cup", "stream", "soup_miso", "soup_broth", "soup_red"]) show( n, false);
 		foreach( l in [O.flames, O.marks]) foreach( o in l) o.setVisible( false);
 		foreach( q in O.bub) q.o.setVisible( false);
@@ -284,6 +302,9 @@ class RTCooking extends ::RTTable3D
 	function look( x, d = 2.75, p = 30.0){ view( x * 0.86, 0.62, 0.12, d, p); sxTo = x * 0.80; }
 	//	---- one move, judged: 2 perfect, 1 good, 0 a slip
 	function judge( q, x, y, z){
+		if( kitchenFX.ready) foreach( p in pops) if( (p.size == 32 || p.size == 26) && p.t > 0.0){
+			p.t = 0.0; p.v.setVisible( false);
+		}
 		acts++;
 		if( q > 0){
 			combo++; best = Math.max( best, combo); if( q == 2) perfects++;
@@ -297,6 +318,7 @@ class RTCooking extends ::RTTable3D
 			pop( x, y, z, w[::rnd.nexti() % length( w)], RED, 32);
 		}
 		headline();
+		kitchenFX.judge( this, q, x);
 		if( slips >= K.slips[hd()]) spoil();
 	}
 	function aiQ(){ local m = aiMode(); return m == "win" ? 0.0 : m == "fair" ? (::rnd.nexti() % 6 == 0 ? 1.6 : frand( -1.0, 1.0)) : null; }	//	(null: hands in the lap)
@@ -364,6 +386,7 @@ class RTCooking extends ::RTTable3D
 		if( !("run" in S)){ S.run <- 0.0; pop( BX + 0.3, TY + 0.5, 0.0, ["Freedom!", "Tell my family!", "You'll never take me!", "So long!"][::rnd.nexti() % 4], 0xc8f0ffff, 28); sfx( "SE002"); }
 		S.run += dt;
 		local r = S.run / 1000.0, x = 1.15 * r * r * 1.5 + 0.2 * r, y = TY + 0.05 + 0.16 * fabs( Math.sin( r * 13.0));
+		kitchenFX.chase( BX + x, y + 0.07, -0.05, 0.44, S.run == dt);
 		S.whole.rot.setHPB( 0.0, 0.0, 0.35 * Math.sin( r * 26.0)); at( S.whole, BX + 0.46 - 0.46 * S.k + x, y, -0.05);
 		faceOn( "scared", BX + 0.275 + x, y + 0.10, -0.105, 1.25, 0.35 * Math.sin( r * 26.0));
 	}
@@ -375,9 +398,14 @@ class RTCooking extends ::RTTable3D
 		}
 	}
 	function boil( h, dt){
-		foreach( q in O.bub){
+		local b = kitchenFX.ready ? basis() : null;
+		foreach( i, q in O.bub){
 			q.t += dt * (0.0006 + 0.0028 * h);
 			if( q.t > 1.0){ q.t = 0.0; q.a = frand( 0.0, 6.28); }
+			if( kitchenFX.ready){
+				kitchenFX.bubble( this, b, i, Math.cos( q.a)*0.17, TY+0.278+0.03*q.t, Math.sin( q.a)*0.17, q.t, h>0.25);
+				continue;
+			}
 			q.o.setVisible( h > 0.25); local s = 0.6 + 1.3 * q.t; q.o.scale << Vector3D( s, s, s);
 			at( q.o, Math.cos( q.a) * 0.17, TY + 0.255 + 0.03 * q.t, Math.sin( q.a) * 0.17);
 		}
@@ -595,6 +623,7 @@ class RTCooking extends ::RTTable3D
 		view( 0.0, 0.72, 0.25, 2.7, 24.0); sxTo = 0.0;
 		banner.setText( K.dish[hd()]); bannerOn( true); lmsg.setText( ""); 
 		burst( "mini_bit_gold", 0.0, 0.75, 0.0, 22, 1.6, 3.0); sfx( "SE018");
+		kitchenFX.serve();
 		base_( "sit_table"); gesture( "cheer_sit", 0.9);
 	}
 	function spoil(){
@@ -603,6 +632,7 @@ class RTCooking extends ::RTTable3D
 		state = "mess"; st = 0.0; sfx( "SE012"); idleSet(); clearFood(); gag = null; O.flyer.setVisible( false); bannerOn( false); lmsg.setText( "");
 		foreach( n in ["board", "hearth", "pot", "soup_water"]) show( n, false);
 		show( "mess"); burst( "mini_cook_soot", 0.0, TY + 0.4, 0.0, 26, 1.8, 3.2); cam.shake = 500.0;
+		kitchenFX.mark( "boil", 0.0, TY + 0.2, 0.0, 0.93, 840, 0.72);
 		view( 0.25, 0.68, 0.25, 2.9, 22.0); sxTo = -0.55; if( kind == "pound") poundOff(); clip0 = "sit_table"; gesture( "panic", 0.8); act( inn_, "surprise");
 	}
 	function messStep( dt){									//	the ruined dish opens its eyes, looks round, and leaves
@@ -610,6 +640,7 @@ class RTCooking extends ::RTTable3D
 		if( s > 1.9){ local r = s - 1.9; x = 0.25 * r + 1.1 * r * r; y = TY + 0.13 * fabs( Math.sin( r * 11.0)); w = 0.25 * Math.sin( r * 22.0); }
 		else if( s > 0.7) y = TY + 0.03 * fabs( Math.sin( (s - 0.7) * 9.0));
 		O.mess.rot.setHPB( 0.0, 0.0, w); at( O.mess, x, y, 0.0);
+		if( s > 1.9) kitchenFX.chase( x-0.32, y+0.12, 0.0, 0.6, s-dt/1000.0 <= 1.9);
 		faceOn( s < 0.8 ? "" : s < 1.4 ? "calm" : s < 1.9 ? "cross" : "scared", x, y + 0.12, -0.17, 2.1, w);
 		puff( x, y + 0.25, 0.0, dt, 150.0);
 		if( s > 1.9 && s - dt / 1000.0 <= 1.9){ pop( 0.0, 1.15, 0.0, "I'm leaving.", 0xc8f0ffff, 32); sfx( "SE002"); }
@@ -619,6 +650,7 @@ class RTCooking extends ::RTTable3D
 	function lostPanel(){
 		local v = fold( RUIN[::rnd.nexti() % length( RUIN)]);
 		state = "lost"; faceOn( ""); show( "mess", false);
+		kitchenFX.reset();
 		showPanel( true, "The dish has left the kitchen.", [v[0], length( v) > 1 ? v[1] : "", "You got to step " .. (si + 1) .. " of " .. length( steps) .. ".", "Try again?"], ["Yes", "No"]);
 		shot( "lost");
 	}
@@ -628,8 +660,10 @@ class RTCooking extends ::RTTable3D
 		foreach( q in steams){
 			if( q.t <= 0.0){ q.o.setVisible( false); continue; }
 			q.t -= dt; local k = 1.0 - q.t / 1400.0, s = 0.5 + 1.1 * k; if( k > 0.8) s *= (1.0 - k) * 5.0;
+			if( kitchenFX.ready){ q.o.setVisible( false); continue; }
 			q.o.setVisible( q.t > 0.0); q.o.scale << Vector3D( s, s, s); at( q.o, q.x + 0.03 * Math.sin( k * 6.0 + q.x * 40.0), q.y + 0.42 * k, q.z);
 		}
+		kitchenFX.step( this, dt);
 		if( state == "ready"){
 			if( st < 1050.0) return;
 			state = "play"; st = 0.0; bannerOn( false); if( kind == "chop") foodFace( 0.0); return;
@@ -659,6 +693,7 @@ class RTCooking extends ::RTTable3D
 		::Rokugan.cookLast <- { which = which, dish = hd(), hard = hard, portions = n, best = best, total = total, slips = slips };
 		log( "cooking %S%S won: %d portions, best combo %d of %d, %d perfect, %d slips" % [which, hard ? " (Hard)" : vi ? " (2nd dish)" : "", n, best, total, perfects, slips]);
 		state = "won";
+		kitchenFX.reset();
 		local v = fold( VERDICT[n - 1][::rnd.nexti() % 3]);
 		showPanel( true, K.dish[hd()], ["%d portion%S to take along." % [n, n == 1 ? "" : "s"], "Longest combo " .. best .. " of " .. total .. ".   Perfect " .. perfects .. ".   Slips " .. slips .. ".", v[0], length( v) > 1 ? v[1] : ""], ["Pack it up"]);
 		shot( "won");
