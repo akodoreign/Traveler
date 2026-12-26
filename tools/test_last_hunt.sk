@@ -1,0 +1,23 @@
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), j=r.journalTracked(), ids="";
+foreach(m in ::rpgstat.members) if(m) ids=ids .. "-" .. m.dataid;
+if(st.mapid=="M498" && ::arguments.indexOf("-rthuntweak")>=0){
+    foreach(m in ::rpgstat.members) if(m) m.HP=1;
+}
+local save=::arguments.indexOf("-rthuntstate");
+if(save>=0 && !r["huntSaved"] && st.mapid=="M498" && v["G1988"] && !v["G1968"]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    r.huntSaved <- true;
+    printf("[NEST] saved hunt\n");
+}
+local lit=0;
+if(st.mapid=="M498" && st.rtHunt) foreach(n,a in st.rtHunt.lamps) if(a && a.visible) lit++;
+printf("[HUNT] %S %d%d%d%d%d%d%d%d %S %d %d %d %S %.1f %.1f %d\n",
+    st.mapid,v["G1985"]?1:0,v["G1986"]?1:0,v["G1987"]?1:0,v["G1988"]?1:0,v["G1968"]?1:0,
+    v["G1969"]?1:0,v["G1213"]?1:0,v["G1617"]?1:0,ids,int(v["G1227"]||0),int(v["G1244"]||0),
+    int(v["NUM_I130"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,lit);
+if(j) printf("[HUNT-J] %S\n",j[1]);
+flushStdOut();

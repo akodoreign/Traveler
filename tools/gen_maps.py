@@ -24843,8 +24843,10 @@ def migrate_journal_quest_acceptance(mp):
             continue
         events = (mp.get(spec["map"]) or {}).get("event") or {}
         found = False
-        for event in events.values():
-            if not isinstance(event, dict) or event.get("mdlid") != spec["model"]:
+        for eid, event in events.items():
+            # Michio still owns the marker. His hunt is accepted at Mai's map.
+            at_map = sid == 8 and eid == "#192#" and "G1986" in str(event)
+            if not isinstance(event, dict) or (event.get("mdlid") != spec["model"] and not at_map):
                 continue
             for commands in _choice_commands(event, spec["choice"]):
                 found = True
