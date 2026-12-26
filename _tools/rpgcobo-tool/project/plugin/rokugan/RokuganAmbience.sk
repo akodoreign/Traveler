@@ -5,7 +5,7 @@ import SoundID;
 // these one-shots only. Loops and calls with playback options pass through.
 if( !::isNoSound()){
 	local menuShots = { SE000=1, SE001=1, SE002=1, SE003=1, SE004=1, SE005=1, ui_move=1,
-		SE011=1, SE012=1, SE013=1, SE018=1 };
+		SE009=1, SE011=1, SE012=1, SE013=1, SE014=1, SE017=1, SE018=1, SE020=1 };
 	local play = ::playSound;
 	::playSound <- function( sid, params=null){
 		local sm = ::soundmanager;
