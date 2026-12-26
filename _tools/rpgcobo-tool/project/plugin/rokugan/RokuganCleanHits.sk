@@ -243,6 +243,10 @@ local photo = function( run, clip, rest){
 	local rest = Math.clamp( strike.ms - gone, 0.0, 900.0), to = aim( run, run.dst, strike);
 	run.strike = strike;
 	photo( run, layer.id, rest);
+	if( rest > 65 && actor["nativeWeapon"] && ::Rokugan["traceEdge"] ){
+		local row = tips[actor["nativeWeaponPath"]];
+		if( row ) ::Rokugan.traceEdge( run, row, rest );
+	}
 	if( to && to.way > .03 && rest > 60.0){
 		local serial = run.serial;
 		run.stage.subthread( @() glide( run, to, rest, 0.0, serial));

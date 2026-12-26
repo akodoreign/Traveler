@@ -383,8 +383,8 @@ class ManualMoveAction
 		local s = 1.0/w * 0.5;
 		pp.scale( s, -s, s).add( 0.5);
 		//	
-		::rpgstage.screenfx.screenEffectOn( {"color":-1,"num":1,"pow":3,"sfxid":"raster1","time":0, uv=(pp.x,pp.y)});
-		::rpgstage.screenfx.screenEffectOff( {"sfxbits":2,"time":300});
+		::rpgstage.screenfx.screenEffectOn( {"color":-1,"num":1,"pow":0.52,"sfxid":"raster1","time":0, uv=(pp.x,pp.y)});
+		::rpgstage.screenfx.screenEffectOff( {"sfxbits":2,"time":125});
 	}
 }
 

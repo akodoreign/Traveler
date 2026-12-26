@@ -1,0 +1,152 @@
+// The strike itself. Resolve at hit_normal playback, after movement, while
+// CleanHits still has the attacking bones. All marks die on their own clock.
+import DamageResultType;
+
+local root = "/resource/efx/rt/contact/";
+local physical = {
+	FX023="blow", FX024="hammer", FX027="blade", FX028="blade", FX029="blade",
+	FX033="blow", FX034="blow", FX036="spear", FX037="spear"
+};
+local weapon = { [1]="blade", [2]="spear", [4]="knife", [8]="hammer", [16]="arrow", [32]="staff", [4096]="blow" };
+local weaponMask = 1 | 2 | 4 | 8 | 16 | 32 | 4096;
+
+::Rokugan.impactKind <- function( id, bits, result ){
+	if( !physical[id] ) return null;
+	if( result == DMG_MISS ) return "miss";
+	if( result == DMG_SHIELD ) return "guard";
+	if( result != DMG_HIT && result != DMG_CRITICAL ) return null;
+	if( id == "FX036" || id == "FX037" ) return physical[id];
+	return weapon[bits & weaponMask] || physical[id];
+};
+
+// Move along the viewing ray to clear the torso without shifting the
+// projected point of contact or cutting the stroke at the floor.
+local foreground = function( at, inverse ){
+	local eye = inverse.getTranslation( Vector3D() ).sub( at );
+	if( eye.length() > 1.5 ) at.add( eye.normalize().scale( 1.05 ) );
+	return at;
+};
+
+local mark = function( stage, kind, at, inverse, reverse, size ){
+	local path = root .. kind .. ".ptd";
+	if( !::getResource( path ) ) return false;
+	local fx = SK3DEffect( path );
+	fx.efx = { efx=path };
+	fx.pos( at );
+	fx.rot << inverse.getRotation( Quaternion() );
+	fx.scale( reverse ? -size : size, size, size );
+	stage.scn.addObject( fx );
+	fx.startParticle();
+	return fx;
+};
+
+// One travelling catchlight. Follow the blade end in its moving bone's
+// coordinates, then let it decay while the much faster edge carries through.
+::Rokugan.traceEdge <- function( run, row, rest ){
+	local serial = run.serial, stage = run.stage, body = run.body;
+	if( run["litSwing"] == serial ) return;
+	run.litSwing <- serial;
+	stage.subthread( function(){
+		try{
+			local end = skGetTime() + rest;
+			if( rest > 145 ) sleep( rest - 145 );
+			local alive = @() ::rpgstage == stage && stage["battle"] == run.battle &&
+				run.serial == serial && run.busy && run.actor.nativeBody == body;
+			if( !alive() || skGetTime() >= end ) return;
+			local bone = body.findBone( row.bone );
+			if( !bone ) return;
+			local tip = row.a[1] > row.b[1] ? row.a : row.b;
+			local point = Vector3D( tip[0], tip[1], tip[2] ).transform( bone.invbindpose );
+			local world = @() Vector3D( point ).transform( bone.mat ).transform( body.gmat );
+			local inverse = Matrix();
+			stage.cam.viewmat.invert34u( inverse );
+			local catchlight = mark( stage, "glint", world(), inverse, false, 1.0 );
+			while( catchlight && catchlight.alive && alive() && skGetTime() < end ){
+				catchlight.pos( world() );
+				catchlight.matdirty = true;
+				sleep( 12 );
+			}
+		}catch( ex ){ printexception( ex ); }
+	});
+};
+
+// Yumi's ordinary attack has a 100 ms release interval and no projectile.
+// Occupy that existing interval. Abilities which already travel keep theirs.
+::Rokugan.arrowFlight <- function( actor, dmg, delay ){
+	if( !dmg || dmg.skip || !(dmg.skill["elembits"] & 16) || delay < 45 ||
+		actor["nativeWeaponKind"] != "yumi" || dmg.src == dmg.dst ) return;
+	local stage = ::rpgstage, battle = stage["battle"];
+	if( !battle ) return;
+	try{
+		local target = battle.getChara3D( dmg.dst ), body = actor["nativeBody"];
+		local hand = body ? body.findBone( "handF" ) : null;
+		if( !target || !hand ) return;
+		local start = hand.mat.getTranslation( Vector3D() ).transform( body.gmat );
+		local finish = this.bodyPoint( target );
+		if( dmg.miss ) finish.add( 0, .61, 0 );
+		local delta = Vector3D( finish ).sub( start );
+		if( delta.length() < 1.3 ) return;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local arrow = mark( stage, "flight", start, inverse, false, 1.0 );
+		if( !arrow ) return;
+		local aim = Vector3D( delta ).transform0( stage.cam.viewmat );
+		arrow.rot.synthesize( Quaternion().setHPB( 0, 0, Math.atan2( -aim.y, -aim.x ) ) );
+		arrow.timescale = 155.0 / delay;
+		local begin = skGetTime();
+		stage.subthread( function(){
+			while( ::rpgstage == stage && stage["battle"] == battle && arrow.alive ){
+				local t = (skGetTime()-begin) / float( delay );
+				if( t >= 1.0 ) break;
+				arrow.pos( Vector3D( start ).add( Vector3D( delta ).scale( t ) ).add( 0, .38*t*(1.0-t), 0 ) );
+				arrow.matdirty = true;
+				sleep( 8 );
+			}
+			if( arrow.alive ) arrow.kill();
+		});
+	}catch( ex ){ printexception( ex ); }
+};
+
+// Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
+// an override table or the shared resource. A missing file uses the old FX.
+::Rokugan.impactEffect <- function( target, dmg, id ){
+	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || dmg.skill["skilltype"] != "attack" ) return id;
+	local stage = ::rpgstage, battle = stage["battle"];
+	if( !battle || !target["nativeBody"] ) return id;
+	try{
+		local st = this.states[dmg.dst];
+		if( st && st["shieldSplinters"] && st.broken && !dmg.miss ){
+			st.shieldSplinters = false;
+			local camera = Matrix();
+			stage.cam.viewmat.invert34u( camera );
+			mark( stage, "shatter", foreground( this.bodyPoint( target ), camera ), camera, false, 1.0 );
+		}
+		if( typeof( id ) != SS_STRING || !physical[id] ) return id;
+		local original = ::conf._resource.efx[id];
+		if( !original ) return id;
+		local actor = battle.getChara3D( dmg.src );
+		if( !actor ) return id;
+		local bits = dmg.skill["elembits"] | 0;
+		local kind = this.impactKind( id, bits, dmg.result );
+		if( !kind ) return id;
+		local at = this.strikePoint( actor, target );
+		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
+		local reverse = incoming.x > .0;
+		local critical = dmg.result == DMG_CRITICAL;
+		if( kind == "miss" ) at.add( 0, .56, 0 );
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		foreground( at, inverse );
+		if( !mark( stage, kind, at, inverse, reverse, critical ? 1.13 : 1.0 ) ) return id;
+		if( critical ) mark( stage, "critical", at, inverse, reverse, 1.0 );
+		if( (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
+		return { waittime=original["waittime"] };
+	}catch( ex ){
+		printexception( ex );
+		return id;
+	}
+};
+
+// Keep the native hit script's critical, sound, waits and reaction intact.
+::skillscriptmap.hit_normal <- ::skillscriptmap.hit_normal.replace(
+	"efx( hitefx);", "efx( ::Rokugan.impactEffect( rp3d, this[\"dmg\"], hitefx ));" );
