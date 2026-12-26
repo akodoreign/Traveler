@@ -248,6 +248,34 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU101" if mid in ("M594", "M605") else "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE361", "SE362")))
 
+    def test_entrance_receptions(self):
+        for sid, key, frames, gain in (("SE363", "gate_stone", 2425500, .40),
+                                       ("SE364", "gate_lamps", 2293200, .42)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual(sound["src3d"], "3D_OFF")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = env.split("local entranceReceptions = {", 1)[1].split("};", 1)[0]
+        entrances = set(re.findall(r"M[0-9]{3}", route))
+        self.assertEqual(entrances, {"M500", "M505", "M510", "M515", "M520", "M525", "M530", "M623"})
+        start = env.index('if( mid in entranceReceptions)')
+        self.assertLess(env.index('if( mini &&'), start)
+        self.assertLess(env.index('if( kind != "live")'), start)
+        rule = env[start:].split('}', 1)[0]
+        self.assertIn('if( mid == "M500" && ::rpgvar && ::rpgvar["G1644"]) return null;', rule)
+        self.assertIn('return night ? "SE364" : "SE363";', rule)
+        ponds = env.split("local gardenPonds = {", 1)[1].split("};", 1)[0]
+        pond_maps = set(re.findall(r"M[0-9]{3}", ponds))
+        self.assertTrue({"M549", "M550", "M571", "M572"} <= pond_maps)
+        self.assertTrue(entrances.isdisjoint(pond_maps))
+        for mid in entrances:
+            scene = self.maps[mid]
+            self.assertTrue(scene["name"].endswith(" - Entrance reception"))
+            self.assertEqual(scene["bgmid"], "MU101" if mid in ("M525", "M530") else "MU106")
+            self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE363", "SE364")))
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
