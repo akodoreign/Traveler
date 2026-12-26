@@ -170,20 +170,19 @@ PEOPLE = [
     {"key": "ito", "name": "Old Ito", "bust": "npc_old_woman", "mdl": "EP462", "map": "M963", "pos": [24, 2, 13, 2],
      "place": "The Dragon mountain town, the shop", "roles": ["pilgrim"],
      "hello": [("", "Her eyes are white with age. She threads the needle on the first try."),
-               (S, "Come in out of the cold. Let me have a corner of your sleeve. ...Ah. You've come a long way, and not in "
-                   "one set of clothes.")],
-     "alone": [(S, "One of you walks like several people. Is she with you? No. I'd have heard.")],
+               (S, "Come in out of the cold. Let me feel your sleeve. Ah... you've come a long way, and not in one "
+                   "set of clothes.")],
+     "alone": [(S, "Where's that girl who walks like half a dozen people? I'd know her step anywhere.")],
      "none": [(S, "It isn't here, child. I'd smell the road on it.")],
-     "offer": {"pilgrim": [(S, "A pilgrim's habit. Good, plain wool. It's been worn by someone who wasn't praying."),
+     "offer": {"pilgrim": [(S, "A pilgrim's habit. Good, plain wool. Whoever wore it wasn't doing much praying."),
                            (M, "...I'm told it's the walking that counts."),
-                           (S, "(laughing) So the monks say, and they've got boots. The mountain takes the ones who dress "
-                               "for the view. Two winter pelts for the lining, off the wolves on the mountain road."),
-                           (S, "And a stone from the ash-shrines, down in Tamori's Furnace. I'll sew it in over the "
-                               "heart. They stay warm for years."),
-                           (S, "And salt, to cure the pelts. Sea salt. The leeches in the west marsh are full of it, all "
-                               "that way south. I asked for the sea once and nobody would carry me. I'd like to smell "
-                               "it.")]},
-     "wait": {"pilgrim": [(S, "Not yet? No hurry. The mountain's not going anywhere, and I'm not either.")]},
+                           (S, "(laughing) So the monks say, and they've got boots. For the lining, I'll need two "
+                               "winter pelts from the wolves on the mountain road."),
+                           (S, "Bring me a warm ash-stone from the shrines in Tamori's Furnace. I'll sew it over "
+                               "your heart."),
+                           (S, "Two measures of sea salt for the pelts. The leeches in the west marsh are full of "
+                               "it. I once asked to be carried to the sea. I'd like to smell it.")]},
+     "wait": {"pilgrim": [(S, "No hurry. The mountain isn't going anywhere. Neither am I.")]},
      "ready": {"pilgrim": [("", "She opens the salt first, and holds it under her nose for a long while."),
                            (S, "So that's what it is. ...Thank you.")]},
      "made": {"pilgrim": [("", "She works by touch, and doesn't miss once. She keeps one pinch of the salt for herself."),
