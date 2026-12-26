@@ -55,6 +55,12 @@ local archiveCourts = {
 	M540 = 1, M551 = 1, M562 = 1, M573 = 1,
 	M584 = 1, M595 = 1, M606 = 1, M617 = 1
 };
+// Practice carries across the dry training yards. The two courts
+// at Doji and Isawa keep their pond ambience.
+local trainingYards = {
+	M537 = 1, M559 = 1, M581 = 1,
+	M592 = 1, M603 = 1, M614 = 1
+};
 // Four planting beds beside the path. Keep Kitsuki and Iuchi
 // on their continuous road recordings through the north gardens.
 local kitchenGardens = {
@@ -95,6 +101,7 @@ local stableYards = {
 	if( mid in this.DN_SNOW) return "SE317";
 	if( mid in gardenPonds) return night ? "SE331" : "SE330";
 	if( mid in archiveCourts) return night ? "SE356" : "SE355";
+	if( mid in trainingYards) return night ? "SE358" : "SE357";
 	if( mid in kitchenGardens) return night ? "SE347" : "SE346";
 	if( mid in guardYards) return night ? "SE345" : "SE344";
 	if( mid in watchTerraces) return night ? "SE334" : "SE333";
