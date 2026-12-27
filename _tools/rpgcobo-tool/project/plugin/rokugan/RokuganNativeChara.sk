@@ -3093,9 +3093,9 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 		foreach( part in [nativeBody, nativeOutfit, nativeCape]) bindTravelerWidth( part);
 		foreach( part in [nativeFace, nativeHead, nativeHeadband, nativeMask, nativeWeapon]) bindTravelerWidth( part, true);
-        // The monk's exposed throat continues down to the chest. Match the torso
+        // These exposed throats continue down to the chest. Match the torso
         // axes for chest and spine while keeping the head and neck rigid.
-        if(nativeKey=="side_yosai")bindTravelerWidth(nativeFace,false);
+        if(nativeKey=="side_yosai" || nativeKey=="trav_tamotsu")bindTravelerWidth(nativeFace,false);
 		if( nativeDecals) foreach( part in nativeDecals) bindTravelerWidth( part);
 		if( nativeOrnaments) foreach( part in nativeOrnaments) bindTravelerWidth( part);
 		bindGuards();
