@@ -141,6 +141,32 @@ local curvePoint = function( origin, target, side, shape, t ){
 	return p.add( Vector3D( side ).scale( sway ) ).add( 0, lift, 0 );
 };
 
+// The sapper drops a studded roller from the hand. Sample just beyond
+// its rim to climb short steps before the axle reaches the lip.
+local rollerPoint = function( bw, source, dest, caster, target, radius, t ){
+	local delta = Vector3D( dest ).sub( source );
+	local p = Vector3D( source ).add( Vector3D( delta ).scale( t ) );
+	local floor = caster.pos.y + (target.pos.y - caster.pos.y)*t;
+	local high = floor;
+	delta.y = 0;
+	if( delta.length() > .01 && bw ){
+		delta.normalize().scale( .37*radius );
+		for( local i = -2; i <= 2; i++ ){
+			local x = int( 2*(p.x + i*delta.x) ), z = int( 2*(p.z + i*delta.z) );
+			if( x < 0 || z < 0 || x >= bw.w || z >= bw.d ) continue;
+			local h = bw.getFloorY( x, z )*.5;
+			if( Math.abs( i ) == 2 ) h = (floor+h)*.5;
+			high = Math.max( high, h );
+		}
+	}
+	local drop = Math.min( 1.0, t/.28 );
+	local rebound = Math.max( 0.0, (t-.28)/.72 );
+	local axle = high + .416*radius;
+	p.y = axle + Math.max( .0, source.y-axle )*(1.0-drop*drop)
+		+ .13*(1.0-rebound)*Math.abs( Math.sin( rebound*2*Math.PI ) );
+	return p;
+};
+
 local launch = function( stage, battle, caster, target, dmg, id, row, boost, spell ){
 	local source = gesturePoint( caster, spell );
 	local dest = pointOn( target );
@@ -150,6 +176,7 @@ local launch = function( stage, battle, caster, target, dmg, id, row, boost, spe
 	if( dmg.miss ) dest.add( Vector3D( side ).scale( .46 ) ).add( 0, .46, 0 );
 	local path = spell ? spell.bolt : markRoot .. id .. ".ptd";
 	local radius = spell ? Math.min( boost, 1.19 ) : row.mark * boost;
+	local roller = id == "S186" && spell && spell["heavy"] && spell.callTarget == target && spell.impact == "drum";
 	local moving = makeMark( stage, path, source, radius );
 	local start = skGetTime();
 	// JSON travel times are integers. Integer division would hold the mark
@@ -160,6 +187,7 @@ local launch = function( stage, battle, caster, target, dmg, id, row, boost, spe
 			// A single directional bolt with its own wake. Leave no copies
 			// behind and reserve the large burst for the resolved hit.
 			local aim = Vector3D( dest ).sub( source ).transform0( stage.cam.viewmat );
+			if( roller ) aim.y = .0;
 			moving.rot << inverse.getRotation( Quaternion() );
 			moving.rot.synthesize( Quaternion().setHPB( 0, 0, Math.atan2( -aim.y, -aim.x ) ) );
 			moving.timescale = 495.0 / duration;
@@ -171,7 +199,8 @@ local launch = function( stage, battle, caster, target, dmg, id, row, boost, spe
 		while( onStage( stage, battle ) ){
 			local elapsed = skGetTime()-start;
 			local t = Math.clamp( elapsed/duration, 0.0, 1.0 );
-			local point = curvePoint( source, dest, side, row.shape, t );
+			local point = roller ? rollerPoint( stage.bw, source, dest, caster, target, radius, t ) :
+				curvePoint( source, dest, side, row.shape, t );
 			moving.pos( point );
 			moving.matdirty = true;
 			if( t >= 1.0 ) break;
