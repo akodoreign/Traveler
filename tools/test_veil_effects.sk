@@ -1,0 +1,120 @@
+// Companion to test_reach_effects.sk. No save, M001 3, -debuglv 20 -rtfast
+// -rt "lead P100;party P104,P105,P107" -rtbot evalf,../../tools/test_veil_effects.sk
+import DamageResultType;
+// Haruki has no rank evasion that could reroll the prepared result between cases.
+local stage = ::rpgstage, b = stage.battle, r = ::Rokugan, pc = r.member( "Haruki" ), foe = b.enemies[0];
+local mi = r.member( "Mitsue" ), bank = "/resource/efx/rt/reach/", fetch = ::getResource;
+local seen = { wax=0, contacts=0, flights=0, source=null, target=null, art=null, order="", mode="" };
+local names = { S534="coal", S556="pluck", S557="ironpick", S570="salt", S626="veil", S629="starless", S640="crest", S681="guise", S682="reckoning" };
+local check = function( ok, label ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. label );
+	printf( "[VFX] PASS %S\n", label );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == (bank .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local reset = function( mode, who, to, art ){
+	seen.mode=mode;
+	seen.wax=0;
+	seen.contacts=0;
+	seen.flights=0;
+	seen.source=who;
+	seen.target=to;
+	seen.art=art;
+	seen.order="";
+};
+sleep( 2300 );
+check( mi && foe && pc && b.getChara3D( foe )["nativeBody"], "native target and copy talent" );
+r._veilPop <- r.pop;
+r.pop <- function( actor, label, color=0xffd040ff ){
+	if( label == "WAX PULLED OUT" ){
+		check( actor == seen.target && !this.covered( actor ), "wax popup follows state on selected actor" );
+		seen.wax++;
+		seen.order = seen.order .. "P";
+	}
+	return this._veilPop( actor, label, color );
+};
+r._veilRelease <- r.reachFlight;
+r.reachFlight <- function( actor, dmg, delay ){
+	local fired = this._veilRelease( actor, dmg, delay );
+	if( seen.mode != "" && dmg && dmg.src == seen.source ){
+		seen.order = seen.order .. "R";
+		if( fired ) seen.flights++;
+		if( seen.mode != "copy" ) check( delay == 100, seen.mode .. " release interval" );
+	}
+	return fired;
+};
+r._veilContact <- r.impactEffect;
+r.impactEffect <- function( actor, dmg, id ){
+	local out = this._veilContact( actor, dmg, id );
+	if( seen.mode != "" && dmg && dmg.src == seen.source ){
+		seen.contacts++;
+		seen.order = seen.order .. "H";
+		check( id == "FX023" && actor.rpgobj == seen.target && dmg.dst == seen.target &&
+			out.waittime == 200, seen.mode .. " target and wait" );
+		local clean = dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL;
+		check( !!active( seen.art ) == (clean && seen.mode != "missing"), seen.mode .. " outcome" );
+	}
+	return out;
+};
+
+// Isolate the native attack callback from the visual routines. A protected
+// listener, an already exposed listener and an uncovered party are distinct.
+local wax = function( mode ){
+	local enabled = mode != "off", exposed = mode == "again", miss = mode == "miss";
+	::rpgvar["G999"] = enabled;
+	foreach( x in b.members ) r.state( x ).unplugged <- exposed && x == pc;
+	reset( mode, foe, pc, "pluck" );
+	local sk = ::conf.skill.S556, cmd = SkillCommand( foe, sk, [pc] ), hit = Damage( cmd, pc );
+	hit.result = miss ? DMG_MISS : DMG_HIT;
+	hit.miss = miss;
+	hit.val = miss ? 0 : 3;
+	local hp = pc.HP, vp = r.state( pc ).bp, before = r.covered( pc );
+	if( mode == "missing" ) ::getResource = @( f ) f == (bank .. "fingers.webp") ? null : fetch( f );
+	r.onAttack( hit );
+	local message = enabled && !exposed && !miss;
+	check( hit.miss == miss && seen.wax == (message ? 1 : 0) && r.covered( pc ) == (before && miss), mode .. " wax result" );
+	cmd.attackAction( hit );
+	cmd.waitFor( foe, pc );
+	::getResource = fetch;
+	sleep( 580 );
+	check( seen.order == (message ? "PRH" : "RH") && seen.contacts == 1 &&
+		seen.flights == (miss || mode == "missing" ? 0 : 1), mode .. " original popup and action order" );
+	check( !active() && pc.HP == hp-hit.val && r.state( pc ).bp == vp && hit.skill == sk &&
+		sk.rt_pullwax && r.covered( pc ) == (before && miss), mode .. " health and state" );
+	foreach( x in b.members ) if( x != pc ) check( r.covered( x ) == enabled, mode .. " others unchanged" );
+};
+foreach( mode in ["first","again","off","miss","missing"] ) wax( mode );
+seen.mode = "";
+
+// The copy retains the enemy's exact action objects. Only the native enemy
+// can send a travelling curse. Exercise the real talent for all nine.
+::rpgvar["G999"] = true;
+foreach( x in b.members ) r.state( x ).unplugged <- false;
+foreach( key, name in names ){
+	foe.HP = foe.MAXHP;
+	mi.MP = mi.MAXMP;
+	mi.TP = mi.MAXTP;
+	local sk = ::conf.skill[key];
+	r.state( foe ).lastsk <- sk;
+	local copy = SkillCommand( mi, ::conf.skill.S505, [foe] );
+	r.onTalent( copy );
+	local hit = Damage( copy, foe );
+	hit.result = DMG_HIT;
+	local row = r.reachRoute( hit, "FX023" );
+	check( copy.skill != sk && copy.skill.hitact == sk.hitact && copy.skill.atkact == sk.atkact &&
+		copy.skill["rt_pullwax"] == sk["rt_pullwax"] && row && row.art == name &&
+		!r.reachFlight( b.getChara3D( mi ), hit, 100 ), key .. " copy keeps contact only" );
+	reset( "copy", mi, foe, name );
+	copy.exec();
+	copy.waitFor( mi, foe );
+	sleep( 717 );
+	check( seen.contacts == 1 && !seen.flights && !active() && !seen.wax &&
+		r.covered( pc ) && r.covered( mi ), key .. " one copied impact, no player wax or flight" );
+	seen.mode = "";
+}
+r.pop = r._veilPop;
+r.reachFlight = r._veilRelease;
+r.impactEffect = r._veilContact;
+printf( "[VFX] DONE\n" );

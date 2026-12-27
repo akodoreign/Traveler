@@ -47,7 +47,16 @@ local names = {
 	S571=["clearbo", null],
 	S619=["torch", null],
 	S673=["locks", "tress"],
-	S674=["famished", "wisp"]
+	S674=["famished", "wisp"],
+	S534=["coal", "flung"],
+	S556=["pluck", "fingers"],
+	S557=["ironpick", "mattock"],
+	S570=["salt", "tear"],
+	S626=["veil", "fan"],
+	S629=["starless", "grasp"],
+	S640=["crest", "letter"],
+	S681=["guise", null],
+	S682=["reckoning", "debt"]
 };
 sleep( 2800 );
 check( src && dst && src["nativeBody"] && dst["nativeBody"], "native models" );
@@ -64,6 +73,11 @@ foreach( key, pair in names ){
 	dmg.skill.elembits = sk.elembits == 16 ? 0 : 16;
 	check( !art( dmg ) && !fly( dmg ), key .. " different weapon" );
 	dmg.skill.elembits = sk.elembits;
+	if( key == "S556" ){
+		dmg.skill.rt_pullwax = false;
+		check( !art( dmg ) && !fly( dmg ), "no wax signal on a replaced callback" );
+		dmg.skill.rt_pullwax = true;
+	}
 	dmg.skill.name = "Unrelated";
 	check( !art( dmg ) && !fly( dmg ), key .. " no borrowed callbacks" );
 	dmg.skill = sk;
@@ -86,7 +100,8 @@ foreach( key, pair in names ){
 	if( shot ){
 		local bolt = active( "reach/" .. shot );
 		check( started && bolt && !active( "contact/flight" ), key .. " flight" );
-		local goal = key == "S647" ? r.bodyPoint( dst, "head" ) : r.bodyPoint( dst );
+		local eyes = key == "S647" || key == "S534" || key == "S626";
+		local goal = eyes ? r.bodyPoint( dst, "head" ) : r.bodyPoint( dst );
 		local distance = Vector3D( bolt.pos ).sub( goal ).length();
 		local closest = distance;
 		while( skGetTime()-start < 212 && bolt.alive ){

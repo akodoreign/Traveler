@@ -7,10 +7,12 @@ from PIL import Image, ImageStat
 
 import reach_effects as weapons
 import snare_effects as snares
+import veil_effects as curses
 from reach_effects import DEST
 
-CUES = {**weapons.CUES, **snares.CUES}
-FLIGHTS = {**weapons.FLIGHTS, **snares.FLIGHTS}
+BANKS = (weapons, snares, curses)
+CUES = {key for group in BANKS for key in group.CUES}
+FLIGHTS = {key for group in BANKS for key in group.FLIGHTS}
 
 PROJECT = DEST.parents[3]
 PLUGIN = PROJECT / "plugin/rokugan"
@@ -22,16 +24,23 @@ class ReachEffects(unittest.TestCase):
         impact = (PLUGIN / "RokuganImpact.sk").read_text(encoding="utf8")
         routes = impact.split("local reachArts = {", 1)[1].split("};", 1)[0]
         mapping = dict(re.findall(r'(S\d{3})=\{ art="(\w+)"', routes))
-        self.assertEqual(len(mapping), 20)
-        self.assertEqual(set(mapping.values()), set(CUES))
+        self.assertEqual(len(mapping), 29)
+        self.assertEqual(set(mapping.values()), CUES)
+        self.assertEqual(len(CUES), sum(len(bank.CUES) for bank in BANKS))
+        self.assertEqual(len(CUES), len(mapping))
         bits = dict(re.findall(r'(S\d{3})=\{ .*?bits=(\d+)', routes))
         cast = dict(re.findall(r'(S\d{3})=\{ .*?cast="(\w+)"', routes))
         self.assertEqual(cast, {"S491": "shot", "S592": "shaft", "S612": "pin", "S647": "grit",
-                                "S673": "tress", "S674": "wisp"})
-        self.assertEqual(set(cast.values()), set(FLIGHTS))
+                                "S673": "tress", "S674": "wisp", "S534": "flung", "S556": "fingers",
+                                "S557": "mattock", "S570": "tear", "S626": "fan", "S629": "grasp",
+                                "S640": "letter", "S682": "debt"})
+        self.assertEqual(set(cast.values()), FLIGHTS)
+        self.assertEqual(len(FLIGHTS), sum(len(bank.FLIGHTS) for bank in BANKS))
+        self.assertTrue(CUES.isdisjoint(FLIGHTS))
         conditions = {"S612": "K001", "S647": "K002", "S657": "K003", "S661": "K051",
                       "S409": "K052", "S419": "K054", "S486": "K051", "S524": "K051",
-                      "S535": "K026", "S673": "K003", "S674": "K021"}
+                      "S535": "K026", "S673": "K003", "S674": "K021",
+                      "S534": "K002", "S626": "K004", "S681": "K004", "S682": "K021"}
         clean = (PLUGIN / "RokuganCleanHits.sk").read_text(encoding="utf8")
         ranged = set(re.findall(r"S\d{3}", clean.split("local farSkills", 1)[1].split("local farNames", 1)[0]))
         self.assertEqual(set(mapping) & ranged, set(cast))
@@ -39,6 +48,7 @@ class ReachEffects(unittest.TestCase):
             sk = skills[key]
             self.assertTrue(sk["enemyuse"])
             self.assertEqual(sk["skilltype"], "attack")
+            self.assertEqual(bool(sk.get("rt_pullwax")), key == "S556")
             self.assertEqual(sk["cmdtgt"], 1)
             self.assertEqual(sk["atknum"], [1, 1])
             self.assertEqual(int(bits[key]), sk["elembits"])
@@ -66,7 +76,7 @@ class ReachEffects(unittest.TestCase):
         self.assertNotIn("sleep(", source)
 
     def test_budgets(self):
-        for group in (weapons, snares):
+        for group in BANKS:
             self.check_budget(group)
 
     def check_budget(self, group):
@@ -94,7 +104,7 @@ class ReachEffects(unittest.TestCase):
         self.assertLess(disk, 800*1024)
 
     def test_clipping_fade_and_motion(self):
-        for group in (weapons, snares):
+        for group in BANKS:
             self.check_motion(group)
 
     def check_motion(self, group):
