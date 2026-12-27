@@ -459,7 +459,7 @@ local widthTranslation = Vector3D();
 
 // Scoped to the fitted Traveler builds. Nothing activates unless the
 // actor has an exact matching face stream, including the headwear variant.
-local travelerBuild = {side_yosai=1.14,trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
+local travelerBuild = {side_gonta=1.20,side_yosai=1.14,trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
 local actorSerial = 0;
 local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
 local lineCues = {};
@@ -871,7 +871,7 @@ class RokuganNativePicture extends RPG3DPicture
 				local fitted = ARMS .. "fitted/" .. key .. "/" .. wear.weaponId;
 				if( ::getResource( fitted .. ".pm") && ::getResource( fitted .. ".mdl")) weapon = fitted;
                 if(key=="trav_mitsue" && wear.weaponId=="W102" && wear.costume=="shinobi" &&
-                   wear.costumeItem=="A180" && wear.body!="A209" && key in travelerBuild && travelerBuild[key]==1.045){
+                   (wear.costumeItem=="A180" || wear.costumeItem=="A184") && wear.body!="A209" && key in travelerBuild && travelerBuild[key]==1.045){
                     local obi=ARMS .. "fitted/trav_mitsue/obi/W102";
                     if(::getResource(obi .. ".pm") && ::getResource(obi .. ".mdl")){
                         weapon=obi;
@@ -906,6 +906,8 @@ class RokuganNativePicture extends RPG3DPicture
 		local ring = person ? ::Rokugan["ringWear"] : null;			//	a wrestler's belt for this one model (RokuganMawashi.sk)
 		if( ring){
 			defaultOutfit = ring( person.base); clan = "lion";
+            if(key=="side_gonta")
+                defaultOutfit={ mesh="mawashi_gonta", dyed=false, coverCore=true, showThroat=true };
 			if( wear){ wear.body = null; wear.costume = null; wear.cape = null; wear.starterBody = false; }
 		}
 		if( wear){
@@ -3306,7 +3308,12 @@ class RokuganNativePicture extends RPG3DPicture
 			// The top replaces the wrap, including its join at the inner arm.
 			// An opt-in Hiruma kit includes its own exposed skin over the original rig.
 			// Leave earlier single-material outfits and all other wrestlers unchanged.
-			if( nativeSkin == "trav_natsuko" && record.mesh == "mawashi_hiruma" &&
+			if( nativeSkin == "side_gonta" && record.mesh == "mawashi_gonta" &&
+                length( nativeOutfit.mesh.face) == 2 && nativeOutfit.mesh.face[1].m.name == "Gonta_athlete"){
+                foreach( surface in nativeBody.mesh.face) surface.m.visiblemask = 0;
+                return;
+            }
+            if( nativeSkin == "trav_natsuko" && record.mesh == "mawashi_hiruma" &&
 				length( nativeOutfit.mesh.face) == 2 && nativeOutfit.mesh.face[1].m.name == "Hiruma_athlete"){
 				foreach( surface in nativeBody.mesh.face) surface.m.visiblemask = 0;
 				return;
