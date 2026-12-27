@@ -1309,6 +1309,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		if( rp){ rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015; }
 		log( "%S wakes and stops fighting" % e.name);
 	}
+	if( this["replyCue"] ) this.replyCue( dmg, e.escaped ? "unbind" : "discern" );
 };
 
 //	Dragon Ch2 b_boss_ushimo (production dragon-ch2 S05; enemy field rt_ushimo). Phase 1, the duel: Ushimo Focuses
@@ -1438,12 +1439,14 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( !sk || !sk["rt_bow"] || !(e instanceof ::RPGEnemy) || e.escaped || e.isDead()) return;
 	if( !e.data["rt_kappa"]){
 		this.pop( e, "(doesn't bow back)", 0xc0c0c0ff);
+		if( this["replyCue"] ) this.replyCue( dmg, "refuse" );
 		return;
 	}
 	if( this.state( e).broken) return;
 	this.pop( e, "BOWS BACK", 0x9fd8ffff);
 	this.bark( "bow", e, "(it bows back, very deeply; the water spills out of its head-dish)");
 	this.breakEnemy( e);
+	if( this["replyCue"] ) this.replyCue( dmg, "spill" );
 };
 
 //	Dragon Ch3 b_boss_parley (production dragon-ch3 S06): Togashi Akuro can't be beaten (enemy field rt_untouchable:
