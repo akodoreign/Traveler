@@ -325878,12 +325878,139 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "emo": "neutral",
-                "key": "message_talk",
-                "name": "Hiruma Natsuko",
-                "text": "A strong enough earth spell would bring that down. I don't have one.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "ch": 0,
+                                  "cmd": "cmd_snd",
+                                  "sndid": "SE111",
+                                  "vol": 85,
+                                  "who": 0
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 360
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I104",
+                                  "num": 2,
+                                  "op": 0
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "W102",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G056",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 850
+                                },
+                                {
+                                  "ch": 0,
+                                  "cmd": "cmd_snd",
+                                  "sndid": "SE102",
+                                  "vol": 90,
+                                  "who": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Found Jade Dust x2 and a Kozuka in the chest.)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Have Haruki cast Tremor.",
+                            "text1": "Leave the wall alone."
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Bring Isawa Haruki here to cast Tremor.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1324",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "A strong enough earth spell would bring that down. I don't have one.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(An earth spell could break through here.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1320",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G632",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
               }
             ],
             "memo": "",
@@ -325891,6 +326018,33 @@
             "movespd": 4,
             "pararun": false,
             "reqs": null,
+            "standani": null,
+            "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The chest in the broken wall is empty.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G056",
+                "op": "==",
+                "rvar": true
+              }
+            ],
             "standani": null,
             "trigger": 1
           }
@@ -326077,11 +326231,30 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "Bugs! Big-big bugs! Scout hit hard-hard!",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgvar[\"G1342\"] || (::rpgvar[\"G024\"] && !::rpgvar[\"G049\"]);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Squeak",
+                            "text": "Bugs! Big-big bugs! Scout hit hard-hard!",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
                     },
                     {
                       "bgmid": null,
@@ -328519,19 +328692,52 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "These marks... they look like a child drew a nightmare.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "worried",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "These marks... they look like a child drew a nightmare.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1320",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "Big-man paint. Every night. Paint-paint-paint.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgvar[\"G1342\"] || (::rpgvar[\"G024\"] && !::rpgvar[\"G049\"]);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Squeak",
+                            "text": "Big-man paint. Every night. Paint-paint-paint.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
                     }
                   ]
                 ],
@@ -480891,12 +481097,46 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Nezumi Warrior",
-                      "text": "Crab go back! Big-man busy!",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Nezumi Warrior",
+                            "text": "Crab go back! Big-man busy!",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1840",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1842",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G048",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G049",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G050",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ]
                     },
                     {
                       "bgmid": null,
@@ -645563,35 +645803,68 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Nezumi Warrior",
-                      "text": "Squeak-traitor! Bring Crab! Crab eat rats!",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgvar[\"G1342\"] || (::rpgvar[\"G024\"] && !::rpgvar[\"G049\"]);",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "I don't eat rats. Not since that one winter.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Squeak",
-                      "text": "...",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Joke. It was a joke.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Nezumi Warrior",
+                            "text": "Squeak-traitor! Bring Crab! Crab eat rats!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "happy",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "I don't eat rats. Not since that one winter.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Squeak",
+                                  "text": "...",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "happy",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "Joke. It was a joke.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G1320",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ]
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
                     },
                     {
                       "bgmid": null,
@@ -646911,26 +647184,59 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Squeak",
-                "text": "Big-man say: shiny things help magic.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "W = ::rpgvar[\"G1342\"] || (::rpgvar[\"G024\"] && !::rpgvar[\"G049\"]);",
+                "desc": "SCRIPT"
               },
               {
-                "cmd": "cmd_showmsg",
-                "emo": "neutral",
-                "key": "message_talk",
-                "name": "Hiruma Natsuko",
-                "text": "Does it?",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Squeak",
-                "text": "No. But pretty.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Squeak",
+                      "text": "Big-man say: shiny things help magic.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "Does it?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Squeak",
+                            "text": "No. But pretty.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G1320",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
               },
               {
                 "cmd": "cmd_compute",

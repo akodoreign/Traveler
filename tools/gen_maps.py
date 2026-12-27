@@ -1517,6 +1517,36 @@ S06_C3 = script_scene("crab-ch1", S06, start_at="(Cave 3:", stop_at="NATSUKO: (q
 S06_C3_SATOMI = [say("Natsuko", "Satomi's nephew."), say("Natsuko", "Ryozo. You're Seppun Ryozo.")]
 
 
+def with_squeak(lines):
+    # EP351 trails the scout until the roof falls. P122 replaces that
+    # follower whenever he's in the party, including on a later road.
+    return [script('W = ::rpgvar["G1342"] || (::rpgvar["G024"] && !::rpgvar["G049"]);'),
+            if_([flag("W")], lines)]
+
+
+def tremor_wall():
+    # G632 is the field spell learned in the treaty archive. Party flags
+    # cover both rows. G056 alone owns this chest, including on old saves.
+    open_chest = [
+        {"cmd": "cmd_snd", "sndid": "SE111", "who": 0, "ch": 0, "vol": 85},
+        {"cmd": "cmd_wait", "time": 360},
+        {"cmd": "cmd_itemop", "itemid": "I104", "num": 2, "op": 0, "LV": 1},
+        {"cmd": "cmd_itemop", "itemid": "W102", "num": 1, "op": 0, "LV": 1},
+        setf("G056"),
+        {"cmd": "cmd_wait", "time": 850},
+        {"cmd": "cmd_snd", "sndid": "SE102", "who": 0, "ch": 0, "vol": 90},
+        narrate("(Found Jade Dust x2 and a Kozuka in the chest.)")]
+    known = if_([flag("G1324")], [
+        choices(("Have Haruki cast Tremor.", open_chest), ("Leave the wall alone.", []))],
+        [narrate("(Bring Isawa Haruki here to cast Tremor.)")])
+    unknown = if_([flag("G1320")], [
+        sayd("Natsuko", "A strong enough earth spell would bring that down. I don't have one.", "neutral")],
+        [narrate("(An earth spell could break through here.)")])
+    return [(None, [narrate("The rock here is cracked through. Something is hollow behind it."),
+                    if_([flag("G632")], [known], [unknown])]),
+            ([flag("G056")], [narrate("The chest in the broken wall is empty.")])]
+
+
 def egg_cave_1():
     m = cave_map("M130", "Egg Caves - the nests", 70, 44,
                  rooms=[(35, 4, 6, 4), (35, 17, 13, 7), (12, 19, 6, 5), (42, 33, 10, 6)],
@@ -1531,15 +1561,18 @@ def egg_cave_1():
     squeak_follows(ev, 35, 3)
     nests, recognition = S06_C1
     ev.scene(35, 7, "G057", [nests, if_([flag("G013")], [recognition])], touch=True)
+    shiny, *banter = S06_C1_ITEMS
     ev.talk(37, 16, "CE000", [(None, [narrate("Stolen things laid out in careful circles: mirrors, fans, a carved "
                                               "fish, a hairpin.")] + got("I110", "the Kite Mirror") +
-                               got("I111", "the Wooden Fish") + got("I112", "the Pearl Hairpin") + S06_C1_ITEMS +
+                               got("I111", "the Wooden Fish") + got("I112", "the Pearl Hairpin") +
+                               with_squeak([shiny, if_([flag("G1320")], banter)]) +
                                [setf("G040")]),
                               ([flag("G040")], [narrate("Empty circles in the dust.")])], trigger=1)
     ev.prop(37, 16, EP["painted"], reqs=[flag("G040", False)])
     ev.chest(12, 21, "I100", 2)
     ev.chest(47, 17, "I113", 1)
-    cave_fight(ev, 39, 26, "G041", 7, S06_C1_FIGHT,
+    accusation, *joke = S06_C1_FIGHT
+    cave_fight(ev, 39, 26, "G041", 7, with_squeak([accusation, if_([flag("G1320")], joke)]),
                [(40, 30, EP["nezumi"]), (44, 31, EP["nezumi"]), (38, 32, EP["nezumi"])])
     return m, ev
 
@@ -1557,13 +1590,12 @@ def egg_cave_2():
     squeak_follows(ev, 35, 3)
     for x, z in ((24, 15), (28, 21), (36, 14), (38, 21), (22, 19)):
         ev.prop(x, z, EP["painted"])
-    ev.scene(33, 9, "G058", S06_C2, touch=True)
-    ev.talk(17, 22, "CE000", [(None, [narrate("The rock here is cracked through. Something is hollow behind it."),
-                                      say("Natsuko", "A strong enough earth spell would bring that down. I don't "
-                                                     "have one.")])], trigger=1)
+    baskets, marks, painted = S06_C2
+    ev.scene(33, 9, "G058", [baskets, if_([flag("G1320")], [marks]), *with_squeak([painted])], touch=True)
+    ev.talk(17, 22, "CE000", tremor_wall(), trigger=1)
     ev.chest(58, 18, "I103", 2)
     ev.chest(62, 17, "N000", 150)
-    cave_fight(ev, 33, 27, "G042", 8, [say("Squeak", "Bugs! Big-big bugs! Scout hit hard-hard!")],
+    cave_fight(ev, 33, 27, "G042", 8, with_squeak([say("Squeak", "Bugs! Big-big bugs! Scout hit hard-hard!")]),
                [(33, 31, EP["beetle"]), (37, 32, EP["beetle"]), (30, 33, EP["beetle"])])
     return m, ev
 
@@ -1585,7 +1617,10 @@ def egg_cave_3():
                               ([flag("G043")], [narrate("Seppun colours, polished every day.")])], trigger=1)
     ev.chest(56, 25, "A103", 1)                                            # Ryozo's kit: the lacquer box
     ev.chest(59, 23, "N000", 300)
-    cave_fight(ev, 35, 26, "G044", 9, [sayd("Nezumi Warrior", "Crab go back! Big-man busy!", "determined")],
+    # A player may pass this patrol and double back after meeting Ryozo.
+    painting = [flag(g, False) for g in ("G1840", "G1842", "G048", "G049", "G050")]
+    warning = sayd("Nezumi Warrior", "Crab go back! Big-man busy!", "determined")
+    cave_fight(ev, 35, 26, "G044", 9, [if_(painting, [warning])],
                [(34, 29, EP["nezumi"]), (38, 30, EP["nezumi"]), (31, 30, EP["nezumi"])])
     save_shrine(m, ev, 42, 34)
     return m, ev
