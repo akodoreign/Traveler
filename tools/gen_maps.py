@@ -9505,10 +9505,12 @@ def treaty_city():
     ev.talk(52, 25, "CE000", [(None, [narrate("The scholars' house floor.")]),
                               ([flag("G619"), flag("G620", False)], FLOOR),
                               ([flag("G620")], [narrate("The loose board, put back.")])], trigger=1)
-    ev.talk(64, 24, "CE000", [(None, [narrate("The guest houses.")]),
+    # Koharu stands clear of the public inn door until Gendo needs her as a witness.
+    ev.talk(61, 24, SC["mitsue_maid"], [(None, [narrate("The guest houses.")]),
                               ([flag("G617"), flag("G618", False)], MURDER),
                               ([flag("G621"), flag("G622", False)], MIDNIGHT),
-                              ([flag("G624"), flag("G627", False)], NIGHTFALL)], trigger=1)
+                              ([flag("G624"), flag("G627", False)], NIGHTFALL)],
+            reqs=[flag("G617"), flag("G627", False), flag("G1730", False)])
     ev.inn(68, 24, EP_SERVICE["innkeeper"], 80)
     ev.prop(40, 16, SC["keiki"], d=2)
     ev.talk(40, 17, "CE000", [(None, [say("Keiki", "A week of ritual, Haruki-san. Grief spoken properly.")]),
@@ -9555,7 +9557,7 @@ def treaty_city():
 # ---- M286 the snow garden at midnight (S04)
 S04_PHX2 = [dict(c, name="Mieko (???)") if c.get("name") == "Isawa Mieko" and ("Void" in c.get("text", "") or
                                                                        "toy" in c.get("text", "")) else c
-            for c in cp2("S04", stop_at="> CHOICE")] + [setf("G622"), choices(
+            for c in cp2("S04", stop_at="> CHOICE")] + [setf("G622"), setf("G639"), choices(
     ("Tell Keiki.", [setf("G623"), say("Keiki", "Then I'll watch her. Quietly. You did right, Haruki-san.")]),
     ("Say nothing.", [narrate("Haruki carries it alone. It's his fault she's two people. It's his job to fix it.")])),
     narrate("Morning. Objective: the traitor's torii, up the mountain path. The envoys are angry about it.")] + DARK + \
@@ -9571,7 +9573,9 @@ def snow_garden():
     ev = Events(m)
     ev.portal(2, 12, "M285", 1, d=1)                                        # event 1: the town
     ev.prop(20, 10, SC["mieko"], reqs=[flag("G622", False)], d=2)
-    ev.scene(20, 13, "G639", S04_PHX2, after=[flag("G621")])
+    # The road and the guest house both check G622. Older saves with only
+    # the scene-start marker G639 still need to be able to finish the night.
+    ev.scene(20, 13, "G622", S04_PHX2, after=[flag("G621")], mark_on_start=False)
     return m, ev
 
 
@@ -9977,7 +9981,8 @@ def mieko_estate():
         ev.talk(x, z, "CE000", [(None, [narrate("(A memory, like a reflection in old water.)"), narrate(txt),
                                         setf(f)])], trigger=1)
     ev.prop(29, 15, SC["mieko"], reqs=[flag("G669", False)], d=2)
-    ev.scene(29, 13, "G669", MIEKO_MID, touch=True, after=[flag("G665")])
+    # MIEKO_MID opens the cellar after battle and the optional scroll choice.
+    ev.scene(29, 13, "G669", MIEKO_MID, touch=True, after=[flag("G665")], mark_on_start=False)
     ev.talk(40, 17, "CE000", [(None, [narrate("Mieko's childhood room, through a broken screen. A go stone on the "
                                               "floor.")] + got("I176", "a Child's Go Stone") + [setf("G679")]),
                               ([flag("G679")], [narrate("An empty child's room.")])], trigger=1)

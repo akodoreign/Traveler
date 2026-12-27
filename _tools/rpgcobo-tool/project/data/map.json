@@ -614547,17 +614547,7 @@
       "#12#": {
         "col": 0,
         "flags": 1,
-        "mdl": {
-          "r": [
-            0,
-            1.0,
-            0,
-            1.0,
-            1.0,
-            1.0
-          ]
-        },
-        "mdlid": "CE000",
+        "mdlid": "EP619",
         "name": "*custom-12",
         "page": [
           {
@@ -614579,7 +614569,7 @@
             "pararun": false,
             "reqs": null,
             "standani": null,
-            "trigger": 1
+            "trigger": 2
           },
           {
             "ani": {
@@ -614665,7 +614655,7 @@
               }
             ],
             "standani": null,
-            "trigger": 1
+            "trigger": 2
           },
           {
             "ani": {
@@ -614733,7 +614723,7 @@
               }
             ],
             "standani": null,
-            "trigger": 1
+            "trigger": 2
           },
           {
             "ani": {
@@ -614878,16 +614868,32 @@
               }
             ],
             "standani": null,
-            "trigger": 1
+            "trigger": 2
           }
         ],
         "pos": [
-          90,
+          87,
           4,
           28,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G617",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G627",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          }
+        ],
         "role": "custom",
         "spawndist": 1
       },
@@ -616204,8 +616210,16 @@
         "standani": null
       },
       "#27#": {
-        "col": 0,
-        "flags": 1,
+        "role": "custom",
+        "pos": [
+          86,
+          4,
+          48,
+          0
+        ],
+        "back": false,
+        "remap": true,
+        "wipe": 2,
         "mdl": {
           "r": [
             0,
@@ -616213,157 +616227,36 @@
             0,
             1.0,
             1.0,
-            1.0
+            0.5
           ]
         },
-        "mdlid": "CE000",
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
         "name": "*portal-27",
+        "reqs0": [
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdlid": "CE000",
         "page": [
           {
             "ani": {
               "id": "stand"
             },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The memorial halls' records shelf.",
-                "name": "",
-                "uiclose": 2
-              }
-            ],
-            "memo": "",
+            "trigger": 0,
+            "memo": "landing",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
             "reqs": null,
             "standani": null,
-            "trigger": 1
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "trigger": 1,
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G1730",
-                "op": "==",
-                "rvar": true
-              },
-              {
-                "lvar": "G1732",
-                "op": "==",
-                "rvar": false
-              },
-              {
-                "lvar": "G1720",
-                "op": "==",
-                "rvar": false
-              }
-            ],
-            "standani": null,
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Asako Keiki's records of Hoju's memorial, in neat boxes.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The ceremony roster. 'Second ceremony master, Isawa Mieko: to seat the envoys and keep the guest-room list.'",
-                "name": "Isawa Haruki",
-                "uiclose": 2,
-                "emo": "neutral"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Dated a month before the lanterns. So the guest-room list was her duty, not her plan. Keep it.",
-                "name": "Kitsuki Gendo",
-                "uiclose": 2,
-                "emo": "determined"
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G1720",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_script",
-                "desc": "SCRIPT",
-                "code": "::Rokugan.trialFound( \"E09\");"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "(Added to the court record.)",
-                "name": "",
-                "uiclose": 2
-              }
-            ]
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "trigger": 1,
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G1730",
-                "op": "==",
-                "rvar": true
-              },
-              {
-                "lvar": "G1732",
-                "op": "==",
-                "rvar": false
-              },
-              {
-                "lvar": "G1720",
-                "op": "==",
-                "rvar": true
-              }
-            ],
-            "standani": null,
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The memorial halls' records shelf. Gendo's notes on it are already in the record.",
-                "name": "",
-                "uiclose": 2
-              }
-            ]
+            "cmdblock": []
           }
-        ],
-        "pos": [
-          38,
-          4,
-          29,
-          2
-        ],
-        "reqs0": [
-          {
-            "lvar": "G1730",
-            "op": "==",
-            "rvar": true
-          }
-        ],
-        "role": "custom",
-        "spawndist": 1
+        ]
       },
       "#28#": {
         "col": 0,
@@ -631678,99 +631571,261 @@
         "standani": null
       },
       "#7#": {
-        "col": 0,
-        "flags": 1,
-        "mdl": {
-          "r": [
-            0,
-            1.0,
-            0,
-            1.0,
-            1.0,
-            1.0
-          ]
-        },
-        "mdlid": "CE000",
-        "name": "*custom-7",
-        "page": [
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Mieko's childhood room, through a broken screen. A go stone on the floor.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_itemop",
-                "itemid": "I176",
-                "op": 0,
-                "num": 1,
-                "LV": 1
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Got a Child's Go Stone.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G679",
-                "op": "=",
-                "rvar": true
-              }
-            ],
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": null,
-            "standani": null,
-            "trigger": 1
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "trigger": 1,
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G679",
-                "op": "==",
-                "rvar": true
-              }
-            ],
-            "standani": null,
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "An empty child's room.",
-                "name": "",
-                "uiclose": 2
-              }
-            ]
-          }
-        ],
+        "role": "custom",
         "pos": [
           55,
           4,
           17,
           2
         ],
-        "role": "custom",
-        "spawndist": 1,
-        "reqs0": null
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            2.5,
+            3.0,
+            2.5
+          ]
+        },
+        "mdlid": "CE000",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 5,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G669",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G665",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "At the house's heart, sitting where the screen was broken, humming: Isawa Mieko's dark half. Black-glass eyes.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Little Void. You came back to where you broke me.",
+                      "name": "Mieko (dark)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Mieko-",
+                      "name": "Isawa Haruki",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "You broke more than me, you know. Can you hear it? Under the floor? It's been so grateful.",
+                      "name": "Mieko (dark)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "She will run once she's hurt; she only came to look.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_battle1",
+                      "mapid": "M001",
+                      "gid": 84,
+                      "losefunc": 0,
+                      "bgmid": null,
+                      "keeprset": false
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G629",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G670",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "You wrote this. Your other half. A warning - about you.",
+                                  "name": "Isawa Haruki",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "...I don't remember writing this.",
+                                  "name": "Mieko (dark)",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "She remembers you. She was afraid for you.",
+                                  "name": "Isawa Haruki",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "Mieko hesitates, one moment too long. Then she vanishes into the trees.",
+                                  "name": "",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "text": "She's gone before he can decide.",
+                                  "name": "",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Show her the scroll.",
+                            "text1": "Don't."
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "It's waking up, little Void! Say hello for me!",
+                      "name": "Mieko (dark)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G669",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "cmdblocks": [
+                        [
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_condop",
+                            "cmdtgt": 11,
+                            "condbits": 1,
+                            "ignoredead": true,
+                            "op": 2,
+                            "showpop": false
+                          },
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_hpmp",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "HP",
+                            "val": 100
+                          },
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_hpmp",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "MP",
+                            "val": 100
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "(Rested. HP and MP restored.)",
+                            "name": "",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Rest and save.",
+                      "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Objective: the cellar under the house.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 82,
+                      "desc": "RT objective"
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "col": 0,
+        "flags": 1,
+        "spawndist": 5,
+        "name": "*custom-7"
       },
       "#70#": {
         "col": 0,
@@ -632076,9 +632131,29 @@
               {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
+                "text": "Mieko's childhood room, through a broken screen. A go stone on the floor.",
                 "name": "",
-                "text": "The go board on the veranda.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_itemop",
+                "itemid": "I176",
+                "op": 0,
+                "num": 1,
+                "LV": 1
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Got a Child's Go Stone.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G679",
+                "op": "=",
+                "rvar": true
               }
             ],
             "memo": "",
@@ -632093,77 +632168,6 @@
             "ani": {
               "id": "stand"
             },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The child's go board, the game still abandoned mid-move. One black stone lies apart from the rest.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The captured stone. The one we fought over.",
-                "name": "Isawa Haruki",
-                "uiclose": 2,
-                "emo": "sad"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Take it. It isn't evidence of anything the court wants to hear. It may be evidence of something it needs to.",
-                "name": "Kitsuki Gendo",
-                "uiclose": 2,
-                "emo": "sad"
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G1723",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_script",
-                "desc": "SCRIPT",
-                "code": "::Rokugan.trialFound( \"E13\");"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "(Added to the court record.)",
-                "name": "",
-                "uiclose": 2
-              }
-            ],
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G1730",
-                "op": "==",
-                "rvar": true
-              },
-              {
-                "lvar": "G1732",
-                "op": "==",
-                "rvar": false
-              },
-              {
-                "lvar": "G1723",
-                "op": "==",
-                "rvar": false
-              }
-            ],
-            "standani": null,
-            "trigger": 1
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
             "trigger": 1,
             "memo": "",
             "moveaction": "stop",
@@ -632171,17 +632175,7 @@
             "pararun": false,
             "reqs": [
               {
-                "lvar": "G1730",
-                "op": "==",
-                "rvar": true
-              },
-              {
-                "lvar": "G1732",
-                "op": "==",
-                "rvar": false
-              },
-              {
-                "lvar": "G1723",
+                "lvar": "G679",
                 "op": "==",
                 "rvar": true
               }
@@ -632191,7 +632185,7 @@
               {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
-                "text": "The go board on the veranda. Gendo's notes on it are already in the record.",
+                "text": "An empty child's room.",
                 "name": "",
                 "uiclose": 2
               }
@@ -632204,15 +632198,9 @@
           21,
           2
         ],
-        "reqs0": [
-          {
-            "lvar": "G1730",
-            "op": "==",
-            "rvar": true
-          }
-        ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "reqs0": null
       },
       "#80#": {
         "col": 0,
@@ -1310780,143 +1310768,55 @@
         "standani": null
       },
       "#3#": {
-        "col": 0,
-        "flags": 1,
+        "role": "custom",
+        "pos": [
+          46,
+          4,
+          17,
+          2
+        ],
         "mdl": {
           "r": [
             0,
-            1.0,
+            0.5,
             0,
-            1.0,
-            1.0,
-            1.0
+            0.5,
+            0.5,
+            0.5
           ]
         },
         "mdlid": "CE000",
-        "name": "*custom-3",
         "page": [
           {
             "ani": {
               "id": "stand"
             },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The stone lantern by the envoys' bench.",
-                "name": "",
-                "uiclose": 2
-              }
-            ],
+            "trigger": 0,
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
             "reqs": null,
             "standani": null,
-            "trigger": 1
+            "cmdblock": []
           },
           {
             "ani": {
               "id": "stand"
             },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "A stone lantern with a paper sleeve, beside the bench where the envoys sat.",
-                "name": "",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Frost. On the INSIDE of the paper. The flame went out from within.",
-                "name": "Kitsuki Gendo",
-                "uiclose": 2,
-                "emo": "determined"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The Void does that. It doesn't blow a flame out. It takes the warm away from under it.",
-                "name": "Isawa Haruki",
-                "uiclose": 2,
-                "emo": "sad"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Then she was here, and she was not herself, before anyone went to bed. Thank you, lantern.",
-                "name": "Kitsuki Gendo",
-                "uiclose": 2,
-                "emo": "neutral"
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G1715",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_script",
-                "desc": "SCRIPT",
-                "code": "::Rokugan.trialFound( \"E05\");"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "(Added to the court record.)",
-                "name": "",
-                "uiclose": 2
-              }
-            ],
+            "trigger": 6,
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
             "reqs": [
               {
-                "lvar": "G1730",
-                "op": "==",
-                "rvar": true
-              },
-              {
-                "lvar": "G1732",
+                "lvar": "G622",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G1715",
-                "op": "==",
-                "rvar": false
-              }
-            ],
-            "standani": null,
-            "trigger": 1
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "trigger": 1,
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G1730",
-                "op": "==",
-                "rvar": true
-              },
-              {
-                "lvar": "G1732",
-                "op": "==",
-                "rvar": false
-              },
-              {
-                "lvar": "G1715",
+                "lvar": "G621",
                 "op": "==",
                 "rvar": true
               }
@@ -1310924,30 +1310824,179 @@
             "standani": null,
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The stone lantern by the envoys' bench. Gendo's notes on it are already in the record.",
-                "name": "",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G621",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Midnight. Isawa Haruki can't sleep. Through the window: Isawa Mieko in the snow garden, barefoot, humming, unbothered by the cold.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "He goes out. She turns. Her eyes are black glass.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Hello, little Void.",
+                      "name": "Mieko (???)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "...Mieko?",
+                      "name": "Isawa Haruki",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "You broke my toy. I've been looking for you.",
+                      "name": "Mieko (???)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "A blink - and she's herself again, shivering, confused, looking at her bare feet.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Haruki-san? Why - why am I outside? Did I sleepwalk? How embarrassing.",
+                      "name": "Isawa Mieko",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G622",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G639",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G623",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Then I'll watch her. Quietly. You did right, Haruki-san.",
+                            "name": "Asako Keiki",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Haruki carries it alone. It's his fault she's two people. It's his job to fix it.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Tell Keiki.",
+                      "text1": "Say nothing."
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Morning. Objective: the traitor's torii, up the mountain path. The envoys are angry about it.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 76,
+                      "desc": "RT objective"
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 657231871,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 255,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1600
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1800
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M285",
+                        "pos": [
+                          45.0,
+                          null,
+                          12.5,
+                          0.0
+                        ]
+                      },
+                      "wipe": 1,
+                      "remap": true
+                    }
+                  ]
+                ]
               }
             ]
           }
         ],
-        "pos": [
-          38,
-          4,
-          17,
-          2
-        ],
-        "role": "custom",
+        "col": 0,
+        "flags": 1,
         "spawndist": 1,
-        "reqs0": [
-          {
-            "lvar": "G1730",
-            "op": "==",
-            "rvar": true
-          }
-        ]
+        "name": "*custom-3"
       },
       "#30#": {
         "col": 0,
