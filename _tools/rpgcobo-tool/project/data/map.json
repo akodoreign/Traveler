@@ -102856,240 +102856,144 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The dance. Who will Shizue partner?",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.sealHour(0,false);",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "emo": "neutral",
-                            "name": "Kaiu Yutaka",
-                            "text": "I dance like a wall.",
-                            "uiclose": 2
-                          },
-                          {
-                            "act": "laugh",
-                            "cmd": "cmd_showmsg",
-                            "emo": "happy",
-                            "key": "message_talk",
-                            "name": "Akodo Shizue",
-                            "text": "Then I'll dance like a siege.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Daidoji Atsuko",
-                            "text": "A Lion asking a Crane spy to dance. They'll talk.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "happy",
-                            "key": "message_talk",
-                            "name": "Akodo Shizue",
-                            "text": "Let them.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Moto Benjiro",
-                            "text": "No one ever asks me.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "He dances surprisingly well.",
-                            "uiclose": 2
-                          }
-                        ]
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
                       ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Kaiu Yutaka.",
-                      "text1": "Daidoji Atsuko.",
-                      "text2": "Moto Benjiro."
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "A131",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got the Jade-inlaid War Fans.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Akodo Nishi dances with her betrothed, Ikoma Hidemasa, a kind man who counts the steps under his breath. She smiles the whole way through. The smile breaks only once - when she passes Kafu.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The next morning. Akodo Toturi strides into the hall, his karo behind him, dragging Daidoji Atsuko.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Toturi",
-                      "text": "My seal. My mon. Taken from my own chamber.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A mon is a family crest. Whoever holds a lord's seal and crest can speak as if he were that lord.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Karo",
-                      "text": "The Crane was seen in the corridor, my lord.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Toturi",
-                      "text": "Akodo Shizue. You have a week. Clear her or confirm her.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "That night Shizue lays them out in her room: a scarf, a flower, Duty, the banner, the sword, letters, the seal.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Akodo Shizue",
-                      "text": "A scarf from a friend. A flower from the garden. Duty. The banner. His sword. The seal.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "think",
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Akodo Shizue",
-                      "text": "...They're all Kafu's. Everything Kafu loves, in order. Someone is taking his life apart one piece at a time.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G504",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: Daidoji Atsuko, in the cells.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 50
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G503",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
                       "cmdblocks": [
                         [
                           {
-                            "charaid": "P000",
-                            "cmd": "cmd_condop",
-                            "cmdtgt": 11,
-                            "condbits": 1,
-                            "ignoredead": true,
-                            "op": 2,
-                            "showpop": false
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "HP",
-                            "val": 100
-                          },
-                          {
-                            "charaid": "P000",
-                            "cmd": "cmd_hpmp",
-                            "cmdtgt": 11,
-                            "hp1": true,
-                            "op": 1,
-                            "pid": "MP",
-                            "val": 100
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Rested. HP and MP restored.)",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showui",
-                            "key": "menu_save",
-                            "op": null,
-                            "uiclose": 2
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait for the evening dance at 6 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = ::Rokugan.sealHour(0,true);",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
                           }
                         ],
                         []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
                       ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Rest and save.",
-                      "text1": "Not yet."
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The dance. Who will Shizue partner?",
+                            "uiclose": 2
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1790",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1789",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 376,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1790",
+                                  "op": "=",
+                                  "rvar": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1789",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 376,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1790",
+                                  "op": "=",
+                                  "rvar": 3
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1789",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 376,
+                                  "desc": "Story step"
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Kaiu Yutaka.",
+                            "text1": "Daidoji Atsuko.",
+                            "text2": "Moto Benjiro."
+                          }
+                        ],
+                        []
+                      ]
                     }
                   ],
                   []
@@ -103101,6 +103005,10 @@
                 },
                 "text0": "Begin.",
                 "text1": "Not yet."
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 305
               }
             ],
             "memo": "",
@@ -103117,6 +103025,11 @@
                 "lvar": "G503",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 0
               }
             ],
             "standani": null,
@@ -103144,6 +103057,264 @@
                 "lvar": "G503",
                 "op": "==",
                 "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Join your partner by the west edge of the dance carpet on 1F this evening.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Watch Nishi and Hidemasa from the east edge of the 1F carpet this evening.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Meet Toturi and his guards at the south end of the great hall on 1F.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(1,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the morning court at 8 am.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(1,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 4
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 379,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Meet Toturi and his guards at the south end of the great hall on 1F.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 305
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "At night, open the case by the low desk in the northeast guest room on 2F.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": ">=",
+                "rvar": 5
               }
             ],
             "standani": null,
@@ -103240,6 +103411,16 @@
             "lvar": "G499",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1789",
+            "op": "!=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1789",
+            "op": "!=",
+            "rvar": 4
           }
         ],
         "role": "villager",
@@ -103266,6 +103447,16 @@
             "lvar": "G499",
             "op": "==",
             "rvar": true
+          },
+          {
+            "lvar": "G1789",
+            "op": "!=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1789",
+            "op": "!=",
+            "rvar": 4
           }
         ],
         "role": "villager",
@@ -106894,6 +107085,1202 @@
             "rvar": 5
           }
         ]
+      },
+      "#104#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP570",
+        "name": "*custom-104",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1789",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(0,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the evening dance at 6 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(0,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"join1\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 970
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "emo": "neutral",
+                      "name": "Kaiu Yutaka",
+                      "text": "I dance like a wall.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "laugh",
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Then I'll dance like a siege.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 4470
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1450
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "A131",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 377,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got the Jade-inlaid War Fans.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1790",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          44,
+          10,
+          42,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#105#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP315",
+        "name": "*custom-105",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1789",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(0,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the evening dance at 6 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(0,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"join2\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 970
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Daidoji Atsuko",
+                      "text": "A Lion asking a Crane spy to dance. They'll talk.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "Let them.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 4470
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1450
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "A131",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 377,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got the Jade-inlaid War Fans.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1790",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          44,
+          10,
+          45,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#106#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP314",
+        "name": "*custom-106",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1789",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(0,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the evening dance at 6 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(0,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"join3\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 970
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Moto Benjiro",
+                      "text": "No one ever asks me.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 4470
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "He dances surprisingly well.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1450
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "A131",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 377,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got the Jade-inlaid War Fans.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1790",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          44,
+          10,
+          48,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#107#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP566",
+        "name": "*custom-107",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1789",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(0,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the evening dance at 6 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(0,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"couple\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1100
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"pass\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3660
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Akodo Nishi dances with her betrothed, Ikoma Hidemasa, a kind man who counts the steps under his breath. She smiles the whole way through. The smile breaks only once - when she passes Kafu.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"leave\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1780
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1791\"]=(::Rokugan.clock.day()+1)*24+8;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 3
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 378,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          54,
+          10,
+          43,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#108#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP573",
+        "name": "*custom-108",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1789",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          56,
+          10,
+          43,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#109#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP568",
+        "name": "*custom-109",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1789",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          55,
+          10,
+          48,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#110#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP578",
+        "name": "*custom-110",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          55,
+          10,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#111#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP315",
+        "name": "*custom-111",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          57,
+          10,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#112#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP313",
+        "name": "*custom-112",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(1,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the morning court at 8 am.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(1,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"stride\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1760
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The next morning. Akodo Toturi strides into the hall, his karo behind him, dragging Daidoji Atsuko.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"hearing\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 470
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Toturi",
+                      "text": "My seal. My mon. Taken from my own chamber.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A mon is a family crest. Whoever holds a lord's seal and crest can speak as if he were that lord.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Karo",
+                      "text": "The Crane was seen in the corridor, my lord.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Toturi",
+                      "text": "Akodo Shizue. You have a week. Clear her or confirm her.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"escort\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2150
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 5
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 380,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          52,
+          10,
+          21,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
       }
     },
     "exitmap": {
@@ -658157,6 +659544,11 @@
             "lvar": "G504",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1789",
+            "op": "<",
+            "rvar": 4
           }
         ],
         "role": "villager",
@@ -789978,6 +791370,786 @@
             "rvar": false
           }
         ]
+      },
+      "#102#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-102",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(2,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait here until nightfall at 7 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(2,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"open\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 870
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "That night Shizue lays them out in her room: a scarf, a flower, Duty, the banner, the sword, letters, the seal.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 6
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 381,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 275,
+                        "right": 275,
+                        "y": 380
+                      },
+                      "text0": "The scarf and the flower.",
+                      "text1": "Duty and the banner.",
+                      "text2": "The sword, the letters and the seal.",
+                      "text3": "Leave the case.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sealBeat(\"lay0\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1792",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1792",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1793",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1794",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 382,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sealBeat(\"lay1\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1793",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1792",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1793",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1794",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 382,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sealBeat(\"lay2\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1794",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1792",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1793",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1794",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 382,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 5
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(2,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait here until nightfall at 7 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(2,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 275,
+                        "right": 275,
+                        "y": 380
+                      },
+                      "text0": "The scarf and the flower.",
+                      "text1": "Duty and the banner.",
+                      "text2": "The sword, the letters and the seal.",
+                      "text3": "Leave the case.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sealBeat(\"lay0\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1792",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1792",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1793",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1794",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 382,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sealBeat(\"lay1\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1793",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1792",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1793",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1794",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 382,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sealBeat(\"lay2\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1794",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1792",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1793",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1794",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 382,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 6
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.sealHour(2,false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait here until nightfall at 7 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.sealHour(2,true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"study\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 570
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "A scarf from a friend. A flower from the garden. Duty. The banner. His sword. The seal.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "think",
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Akodo Shizue",
+                      "text": "...They're all Kafu's. Everything Kafu loves, in order. Someone is taking his life apart one piece at a time.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sealBeat(\"close\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 420
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G504",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: Daidoji Atsuko, in the cells.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 50
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1789",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G503",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_condop",
+                            "cmdtgt": 11,
+                            "condbits": 1,
+                            "ignoredead": true,
+                            "op": 2,
+                            "showpop": false
+                          },
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_hpmp",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "HP",
+                            "val": 100
+                          },
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_hpmp",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "MP",
+                            "val": 100
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Rested. HP and MP restored.)",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Rest and save.",
+                      "text1": "Not yet."
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G501",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G503",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1789",
+                "op": "==",
+                "rvar": 6
+              },
+              {
+                "lvar": "G1792",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1793",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1794",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          73,
+          10,
+          45,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
