@@ -198,6 +198,8 @@ class RTStage3D extends ::RTMini
 	}
 
 	//	little pieces that fly apart
+	// Games with a modeled surface can let debris bounce and settle on it.
+	function bitSurface( name, x, z){ return null; }
 	function burst( name, x, y, z, n = 8, v = 2.4, up = 2.6){
 		for( local i = 0; i < n; i++){
 			local b = null;
@@ -229,8 +231,20 @@ class RTStage3D extends ::RTMini
 		local s = dt / 1000.0;
 		foreach( b in bits){
 			if( !b.on) continue;
-			b.t -= dt; b.vy -= 7.5 * s; b.x += b.vx * s; b.y = Math.max( 0.13, b.y + b.vy * s); b.z += b.vz * s;
+			local previousY = b.y;
+			b.t -= dt; b.vy -= 7.5 * s; b.x += b.vx * s; b.y += b.vy * s; b.z += b.vz * s;
 			if( b.t <= 0.0){ b.on = false; b.o.setVisible( false); continue; }
+			local ground = bitSurface( b.name, b.x, b.z);
+			if( ground == null) b.y = Math.max( 0.13, b.y);
+			else if( b.y <= ground && b.vy < 0.0){
+				// Keep the particle in its slot until the original timer expires.
+				b.y = ground;
+				if( previousY > ground && b.vy < -1.15){
+					b.vy *= -0.18; b.vx *= 0.34; b.vz *= 0.34; b.r *= 0.23;
+				}else{
+					b.vy = 0.0; b.vx = 0.0; b.vz = 0.0; b.r = 0.0;
+				}
+			}
 			b.o.rot.setHPB( b.r * b.t * 0.002, b.r * b.t * 0.001, b.r * b.t * 0.003);
 			at( b.o, b.x, b.y, b.z);
 		}

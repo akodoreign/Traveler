@@ -107,6 +107,9 @@ class RTFieldSumai extends ::RTStage3D {
         placePair(.93);
         move(leftHand,"sumai_ready"); move(rival,"sumai_ready");
     }
+    function bitSurface(name,x,z){
+        return name=="sumai_grit" ? pair.floorY+.005 : null;
+    }
     function placePair(gap){
         local y=TOP+(stg.mapid=="M535" ? .01 : 0.);
         at(leftHand,edge-gap,y,0.); face(leftHand,1.,0.);
@@ -190,7 +193,7 @@ class RTFieldSumai extends ::RTStage3D {
         }else if(state=="close"){
             if(pair.approach(this,st/600.,.93)){
                 ::playSound("SE200"); cam.shake=100.;
-                burst("sumai_clod",0.,pair.floorY+.04,0.,6,1.15,1.62);
+                burst("sumai_grit",0.,pair.floorY+.04,0.,6,1.15,1.62);
             }
             if(st>=600.) readRival();
         }else if(state=="read"){
@@ -215,7 +218,7 @@ class RTFieldSumai extends ::RTStage3D {
             edge=oldEdge+(won ? .92 : -.92)*t*t*(3.-2.*t);
             pair.lock(this,edge/2.3,1.,dt);
             if(st>=185. && st-dt<185.){
-                burst("sumai_clod",pair.x,pair.floorY+.04,0.,6,1.15,1.62);
+                burst("sumai_grit",pair.x,pair.floorY+.04,0.,6,1.15,1.62);
                 cam.shake=95.; ::playSound("SE200");
             }
             if(edge>=2.3 || edge<=-2.3){
@@ -223,7 +226,7 @@ class RTFieldSumai extends ::RTStage3D {
                 leftHand.ringContact.grip=rival.ringContact.grip=0.;
                 move(won ? rival : leftHand,"sumai_stagger",1.1,.16);
                 move(won ? leftHand : rival,"sumai_ready",1.,.2);
-                burst("sumai_clod",won ? 2.28 : -2.28,pair.floorY+.04,0.,8,1.2,1.6);
+                burst("sumai_grit",won ? 2.28 : -2.28,pair.floorY+.04,0.,8,1.2,1.6);
             }else if(st>=700.) readRival();
         }else if(state=="outside"){
             if(st>=90.) pair.release();
@@ -234,7 +237,7 @@ class RTFieldSumai extends ::RTStage3D {
             pair.turn(this,dir,st/1200.,to);
             if(st>=510. && st-dt<510.) shot("turn");
             if(st>=864. && st-dt<864.){
-                burst("sumai_clod",to,pair.floorY+.04,-.12,14,2.5,2.6);
+                burst("sumai_grit",to,pair.floorY+.04,-.12,14,2.5,2.6);
                 cam.shake=245.; ::playSound("SE200");
             }
             if(st>=1190. && st-dt<1190.){

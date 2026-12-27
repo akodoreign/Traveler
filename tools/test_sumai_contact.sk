@@ -110,6 +110,26 @@ local samplePose=function(actor){
         printf("[CONTACT] pivot direction %d elbow lane %f curl %f\n",dir,room,curl);
         check(room>12. && curl>.6 && curl<.90 && up.ringContact.grip==0.,"released elbow clears ribs and fingers relax");
     }
+    // Follow the same reversal through the fall. At 533 ms the wrist
+    // is still straight, but the fingers should already be relaxing.
+    local poseAt=function(frame){
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.turn(field,-1,frame/36.,1.36);
+        samplePose(a); samplePose(b);
+    };
+    poseAt(16.);
+    local angle=axis(a,"foreF","handF").dot(axis(a,"handF","middleF1"));
+    local pinky=axis(a,"handF","middleF1").dot(axis(a,"littleF1","littleF3"));
+    check(angle>.95 && pinky>.6 && pinky<.92,"released fingers relax without folding the wrist");
+    local height=function(name){return a.widthRigid[name].mat.getTranslation(Vector3D()).y;};
+    poseAt(26.);
+    local shoulder=height("upperF"),chin=height("head")-height("neck");
+    printf("[CONTACT] breakfall shoulder %f chin %f\n",shoulder,chin);
+    check(shoulder>4. && shoulder<6. && height("upperN")>shoulder+10. && chin>2.,
+          "outer shoulder leads with chin tucked at impact");
+    poseAt(36.);
+    check(height("upperF")<8. && height("head")>height("neck")+1.5,
+          "weight stays on the shoulder through recovery");
     field.close();
 }
 foreach(id in ["EP334","EP389"]){

@@ -2,6 +2,27 @@
 local k=::Rokugan;
 local root=::rootview.findChild("stageui");
 local g=::RTStage3D(root,"fit");
+// The same clay must settle on both the low outdoor circle and the court mound.
+local checkClay=function(stage,level){
+    local prior=length(stage.bits);
+    stage.burst("sumai_grit",0.,level+.04,0.,1,0.,0.);
+    local bit=stage.bits[prior];
+    bit.vy=1.35; bit.vx=.4; bit.t=850.;
+    local bounce=false;
+    for(local i=0;i<39;i++){
+        local before=bit.vy;
+        stage.stageStep(16.);
+        if(bit.y<level+.0049) throw "clay went through the ring";
+        if(before<0. && bit.vy>0.) bounce=true;
+    }
+    if(!bounce || !bit.on || Math.abs(bit.y-level-.005)>.0001 ||
+        bit.vy!=0. || bit.vx!=0. || bit.vz!=0. || bit.r!=0.) throw "clay still airborne";
+    stage.stageStep(180.);
+    if(!bit.on || bit.vy!=0.) throw "settled clay bounced after a slow frame";
+    stage.stageStep(60.);
+    if(bit.on) throw "clay failed to retire";
+    printf("[FIT] clay settled %.3f\n",level);
+};
 local p=::rpgstat.playermap["P100"];
 local gear=[];
 foreach(o in p.equips) gear.append(o);
@@ -41,6 +62,7 @@ try{
         sleep(test[4]);
         k.rtshot("tmp/rt_shot/bot_fit244_"+test[0]+".raw");
     }
+    checkClay(a,a.pair.floorY);
     a.close();
     foreach(i,o in p.equips) if(o!=gear[i]) throw "changed field gear";
     local after=g.hero("P100");
@@ -57,6 +79,10 @@ try{
     if(grand.me.nativeHead || grand.foe.nativeHead || grand.me.nativeKey!="trav_shizue" ||
         grand.me.nativeTailoring=="mawashi_hiruma" || k.ringWear) throw "Grand Sumai gear";
     printf("[FIT] Grand Sumai %s, no helmets\n",grand.me.nativeTailoring);
+    checkClay(grand,.55);
+    if(Math.abs(grand.bitSurface("sumai_grit",3.2,0.)-.28)>.001 ||
+        Math.abs(grand.bitSurface("sumai_grit",0.,-3.6)-.005)>.001 ||
+        grand.bitSurface("sumai_salt",0.,0.)!=null) throw "mound edge or salt changed";
     grand.close();
     local back=g.hero("P103");
     if(!back.nativeHead || back.facePath!=field.facePath || lion.equips[2]!=helm) throw "Lion gear leak";
