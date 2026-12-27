@@ -18,7 +18,7 @@ def run(hard):
     entry = [f"talkto {x} {z}"] if hard else test_gallery.normal_entry()
     steps = ["wait 2100", "evalf " + str(script), *entry, "until G499 690000"]
     if not hard:
-        steps += ["until G491 45000"]
+        steps += test_gallery.receive_prize()
     steps += ["wait 1500", "vars G491 G499 G1231", "shot after"]
     _, late = playbot.launch(name, "M511", x, z - 3, steps,
         vars_="G491" if hard else "G489", lead="P103", lv="30",

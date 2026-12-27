@@ -38,9 +38,12 @@ class Audit(unittest.TestCase):
         self.assertIn("object", cues("Prize: a miniature jade-bladed tanto."))
         self.assertIn("object", cues("A sword is awarded for spirit."))
         self.assertNotIn("object", cues("Where is the prize money?"))
-        losses = [r for r in self.rows["review"] if r["ref"] == "M511/#11#/1"
-                  and "still awarded" in r["cues"]]
+        prizes = [r for r in self.rows["review"] if r["ref"] == "M511/#102#/0"]
+        losses = [r for r in prizes if "still awarded" in r["cues"]]
         self.assertEqual(3, len({r["branch"] for r in losses}))
+        self.assertEqual(1, sum("a miniature jade-bladed tanto" in r["cues"] for r in prizes))
+        self.assertEqual(1, sum(r["ref"] == "M511/#103#/0" and "karo writes" in r["cues"]
+                                for r in self.rows["review"]))
 
     def test_branch_isolation_and_money_condition(self):
         labels = [r for r in self.rows["choices"] if r["ref"] == "M349/#7#/0"]

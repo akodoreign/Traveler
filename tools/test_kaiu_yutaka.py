@@ -40,6 +40,8 @@ class TestYutaka(unittest.TestCase):
         cls.world = json.loads((PROJECT / "data/map.json").read_bytes())
         cls.index = json.loads((VO / "index.json").read_bytes())["lines"]
         cls.hall = cls.world["M511"]["event"]["#11#"]["page"]
+        cls.take = cls.world["M511"]["event"]["#102#"]["page"][0]["cmdblock"]
+        cls.watch = cls.world["M511"]["event"]["#103#"]["page"][0]["cmdblock"]
         cls.gallery = cls.world["M499"]["event"]["#20#"]
         cls.yard = cls.world["M560"]["event"]["#8#"]
 
@@ -54,15 +56,15 @@ class TestYutaka(unittest.TestCase):
                 if ev.get("mdlid") == "EP570":
                     found.add((mid, eid))
                 if lines(ev):
-                    self.assertIn((mid, eid), (("M499", "#20#"), ("M511", "#11#")))
-        self.assertEqual(found, {("M499", "#20#"), ("M560", "#8#")})
+                    self.assertIn((mid, eid), (("M499", "#20#"), ("M511", "#11#"), ("M511", "#102#")))
+        self.assertEqual(found, {("M499", "#20#"), ("M560", "#8#"), ("M511", "#102#")})
         self.assertTrue((PROJECT / "resource/bust" / BUST / "neutral.png").is_file())
         data = (PROJECT / "plugin/rokugan/RokuganBustData.sk").read_text("utf-8")
         self.assertIn('["Kaiu Yutaka"] = "npc_kaiu_yutaka",', data)
         sumai = (PROJECT / "plugin/rokugan/RokuganSumai.sk").read_text("utf-8")
         self.assertRegex(sumai, 'sumai_wall = .*"EP850".*face = "npc_kaiu_yutaka".*name = "Kaiu Yutaka"')
         moods = json.loads((ROOT / "tools/bust_emotions.json").read_bytes())
-        for row in lines([self.gallery, self.hall]):
+        for row in lines([self.gallery, self.hall, self.take]):
             self.assertEqual(row["emo"], moods[NAME + "\t" + row["text"]])
 
     def test_mami_neighbor(self):
@@ -100,8 +102,9 @@ class TestYutaka(unittest.TestCase):
         invitation = self.hall[1]["cmdblock"][0]["cmdblocks"][0][1]
         self.assertEqual(invitation["cmdblocks"][1], [])
         bracket = invitation["cmdblocks"][0]
-        self.assertEqual(lines(bracket), lines(gen_maps.BRACKET))
-        self.assertEqual(keys(bracket), [WIN, LOSS, LOSS, LOSS])
+        self.assertEqual(lines(bracket), [])
+        self.assertEqual(lines(self.take)[::-1], lines(gen_maps.BRACKET))
+        self.assertEqual(keys(self.take), [LOSS, LOSS, LOSS, WIN])
         for route, results in OUTCOMES.items():
             with self.subTest(route=route):
                 played, heard, items, flags = [], [], [], {}
@@ -111,7 +114,7 @@ class TestYutaka(unittest.TestCase):
                         op = cmd["cmd"]
                         if op == "cmd_compute":
                             flags[cmd["lvar"]] = cmd["rvar"]
-                        elif op == "cmd_script":
+                        elif op == "cmd_script" and "sumai_" in cmd["code"]:
                             rival = re.search('sumai_([a-z]+)', cmd["code"]).group(1)
                             flags["G1231"] = results[len(played)]
                             played.append(rival)
@@ -127,6 +130,10 @@ class TestYutaka(unittest.TestCase):
                             heard.append(cmd["text"])
 
                 run(bracket)
+                self.assertEqual((heard, items, flags["G1227"]), ([], [], 374))
+                run(self.take)
+                self.assertEqual((flags["G1788"], flags["G1227"]), (5, 375))
+                run(self.watch)
                 self.assertEqual(tuple(played), BOUTS[:len(results)])
                 self.assertEqual(heard, ["You moved me. Nobody moves me." if route == "win" else PRIZE])
                 self.assertEqual(items, [("W137", 1)])
@@ -168,7 +175,8 @@ def engine(case, verify=False):
         x, z = 52, 31
         flags += ",G1875,G1876,G1877,G1878,G1879,G1880,G1881,G1882,G1883,G492=1"
         answer = "0,1"
-        steps = ["wait 2500", check, "talkto 52 34", "until G491 100000", "wait 2400", check]
+        from test_gallery import receive_prize
+        steps = ["wait 2500", check, "talkto 52 34", *receive_prize(), "wait 2400", check]
         expect = [WIN if case == "win" else LOSS]
     elif case == "dance":
         x, z = 52, 31

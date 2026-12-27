@@ -1,0 +1,58 @@
+local st=::rpgstage,v=::rpgvar,r=::Rokugan,pl=st.player3d;
+r.daisVisit <- int(r["daisVisit"]||0)+1;
+local k=r.daisVisit;
+local point=function(id,actor){
+    if(actor && actor.visible){
+        local p=actor.pos;
+        printf("[DAIS-POINT] %d %d %.3f %.3f %.3f\n",k,id,p.x,p.y,p.z);
+    }
+};
+point(0,pl);
+foreach(i,a in r.pfol.objs) point(-i-1,a);
+foreach(i,e in st.events) if(e && e["data"] && e["rp3d"]){
+    local n=e.evid;
+    if([8,11,12,13,14,15,102,103].indexOf(n)>=0 || e.data["moveaction"]=="rt_follow")
+        point(n,e.rp3d);
+}
+local count=0;
+for(local z=53;z<57;z++) for(local x=42;x<62;x++)
+    if((st.bw.blockat(x,10,z)&0xffff)==803) count++;
+printf("[DAIS] %d %d %d %d %d %d %.3f %.3f\n",k,int(!!v["G491"]),int(!!v["G499"]),
+    int(v["G1788"]||0),int(v["G1227"]||0),count,
+    r.floorAt(pl,22.5,27.42,6.55,-2.45)||0.,r.floorAt(pl,22.5,25.,6.55,-2.45)||0.);
+local opt=::arguments.indexOf("-rtdaisprobe");
+if(k!=1 || opt<0) return;
+local name=::arguments[opt+1];
+if(name=="legacy"){
+    local snap=st.getSnapshot();
+    foreach(i in [8,12,103]){
+        local a=snap.estatmap[i];
+        if(!a) throw "Missing stationary actor";
+        local b=st.getEvent(i).rp3d.pos;
+        a.spawnpos=(b.x,5.,b.z,Math.PI);
+    }
+    ::rpgstat.stagemap[st.mapid] <- snap;
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[opt+2]).save(ObjectOutput.encode(::rpgstat));
+    // An old save from atop the dais has the previous floor height too.
+    snap.player.pos=(24.,5.4,27.25,Math.HPI);
+    FileRef(::arguments[opt+2] .. ".top").save(ObjectOutput.encode(::rpgstat));
+}
+newthread().start(@(){
+    local shots={};
+    while(st==::rpgstage){
+        sleep(32);
+        local s=st.rtJade;
+        if(!s) continue;
+        foreach(row in [["listen",1460],["write",2450]]){
+            if(s.key!=row[0] || s.ms<row[1] || shots[s.key]) continue;
+            shots[s.key] <- true;
+            printf("[DAIS-WATCH] %S\n",s.key);
+            local c=st.player3d.pos,b=r.pfol.objs[0].pos;
+            printf("[DAIS-STANCE] %.3f %.3f %.3f %.3f %.3f %.3f\n",c.x,c.y,c.z,b.x,b.y,b.z);
+            foreach(n in [8,12,13,103]) point(n,r.roadMotion.actor(st,n));
+            r.rtshot("tmp/rt_shot/bot_dais_" .. name .. "_" .. s.key .. ".raw");
+        }
+    }
+});
