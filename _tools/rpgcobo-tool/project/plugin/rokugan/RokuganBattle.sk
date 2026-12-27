@@ -1363,6 +1363,7 @@ local addVignette = function( stage){
 local delay = ::Rokugan.contactIn( rp3d, atkdelay);
 if( ::Rokugan["baneFlight"] ) ::Rokugan.baneFlight( rp3d, this["dmg"], delay );
 if( ::Rokugan["boulderFlight"] ) ::Rokugan.boulderFlight( rp3d, this["dmg"], delay );
+if( ::Rokugan["reachFlight"] ) ::Rokugan.reachFlight( rp3d, this["dmg"], delay );
 if( ::Rokugan["arrowFlight"] ) ::Rokugan.arrowFlight( rp3d, this["dmg"], delay );
 wait( delay );
 efx( atkefx);
