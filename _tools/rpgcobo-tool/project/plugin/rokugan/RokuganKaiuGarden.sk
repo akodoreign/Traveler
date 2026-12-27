@@ -1,0 +1,150 @@
+// Shiro Akodo, west of the standards. Both artists keep their original
+// villager events, including the registered X012 voices and portraits.
+local m=::Rokugan.roadMotion;
+local artists=[[8,"EP570",33.,12.],[9,"EP571",35.,13.]];
+::RPGStageEventRunner.rtBeforeGardenSave <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    if(stage.mapid=="M560" && !es["act"] && es["spawnpos"]){
+        foreach(row in artists){
+            if(evid!=row[0] || data["mdlid"]!=row[1]) continue;
+            local p=es.spawnpos;
+            if(Math.abs(p[0]-row[2])<.02 && Math.abs(p[2]-row[3])<.02 && Math.abs(p[1]-2.)<.02){
+                es=clone es;
+                es.spawnpos=null;
+            }
+        }
+    }
+    this.rtBeforeGardenSave(es);
+};
+
+::RPGStage.rtKaiuGarden <- null;
+local load=function(st){
+    local q={id=0,ms=0.,props=[],flames=[],visitors=[],
+        bank=::getMotionData(::getResource("/resource/native_environment/kaiu_garden.mot"))};
+    local add=function(key){
+        local g=st.rtEnvironmentKit.add("kaiu_" .. key,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        q.props.append(g);
+        return g;
+    };
+    q.scroll <- add("sketch");
+    q.blue <- add("blue");
+    q.red <- add("red");
+    q.hilt <- add("wand"); q.rival <- add("wand");
+    for(local i=0;i<5;i++) q.flames.append(add("flame"));
+    return q;
+};
+local stop=function(st,q){
+    if(!q.id) return;
+    m.release(st.player3d);
+    m.release(q.target);
+    foreach(g in q.props) g.setVisible(false);
+    q.id=0; q.target=null; q.visitors=[];
+    if(st==::rpgstage) st.resetCamerawork({fade=450,easing=2});
+};
+local gather=function(st,q){
+    local f=::Rokugan.pfol;
+    if(f.stage==st) foreach(a in f.objs) if(a && a.visible) q.visitors.append(a);
+    if(::rpgvar["G293"]) foreach(e in st.events){
+        local d=e ? e["data"] : null;
+        if(!d || d["moveaction"]!="rt_follow" || !d["reqs0"]) continue;
+        if(!d.reqs0.find(@(r) r.lvar=="G293" && r.rvar==::rpgvar["G293"])) continue;
+        local b=e["rp3d"];
+        if(!b || !b.visible) continue;
+        st.mainevent.setManualAction(b);
+        q.visitors.append(b);
+    }
+};
+local begin=function(st,n){
+    local a=m.actor(st,n),hero=st.player3d;
+    if(!a || !hero || !st.rtEnvironmentKit || !st.mainevent) return null;
+    if(!st.rtKaiuGarden) st.rtKaiuGarden=load(st);
+    local q=st.rtKaiuGarden;
+    if(q.id) return null;
+    q.id=n; q.target <- a; q.ms=-570.;
+    gather(st,q);
+    st.mainevent.setManualAction(a);
+    st.mainevent.setManualAction(hero);
+    st.mainevent._setstopfunc("rt_kaiu_garden",@() stop(st,q));
+    local p=a.pos,w=a["nativeWeapon"];
+    if(w && w.visible){
+        w.setVisible(false);
+        st.mainevent._setstopfunc("rt_kaiu_weapon",@() w.setVisible(a.visible));
+    }
+    // Step to the nearer side, so a visitor from the path won't pass
+    // through the artist. Make space behind the paper for both hands.
+    q.side <- hero.pos.x<p.x-.36 ? -1. : 1.;
+    if(hero.pos.z>p.z+.28){
+        q.ms-=345.;
+        m.walk(st,0,p.x+q.side*.96,p.z+.06,315.);
+        sleep(345);
+    }
+    m.walk(st,0,p.x+q.side*.97,p.z-.96,540.);
+    st.setCamerawork({type=1,target=n,viewport=n==8 ? 2.54 : 2.46,
+        dpos=[-.39,.06,-.11],fade=480,easing=2});
+    return q;
+};
+local unroll=function(q){
+    local a=q.target;
+    m.pose(a,q.bank,210.+Math.clamp((q.ms+430.)*.022,0.,59.));
+    local p=m.joint(a,"handF"),r=m.joint(a,"handN");
+    q.scroll.scale(Math.max(.07,Math.abs(p.x-r.x)/.91),1.,1.);
+    m.prop(q.scroll,(p.x+r.x)*.5,(p.y+r.y)*.5,(p.z+r.z)*.5-.052,0.,0.);
+};
+local raid=function(q){
+    local a=q.target,t=q.ms;
+    m.pose(a,q.bank,Math.clamp(t*.024,0.,209.));
+    local l=m.joint(a,"handF"),r=m.joint(a,"handN");
+    local fold=m.unit((t+375.)/940.);
+    local strike=m.unit((t-5770.)/470.)-m.unit((t-6300.)/520.);
+    local charred=m.unit((t-6790.)/940.);
+    q.blue.scale(.49+.51*fold,.24+.76*fold,.2+.8*fold);
+    // The bamboo sticks move with the hands even as one crane crumples.
+    local x=l.x-.026-.055*strike,z=r.z-.044;
+    m.prop(q.hilt,x,l.y+.084,l.z-.043,0.,0.);
+    m.prop(q.rival,r.x+.018,r.y+.085,z,0.,0.);
+    m.prop(q.blue,x,l.y+.084,l.z-.043,-.39,.37*strike);
+    q.red.scale(.44+.56*fold,.33+.67*fold-.94*charred,.25+.75*fold);
+    m.prop(q.red,r.x+.018,r.y+.085,z,.37,-.2*strike);
+    for(local i=0;i<length(q.flames);i++){
+        local fire=q.flames[i],u=t-6360.-i*66.;
+        if(u<0. || u>=1730.){ fire.setVisible(false); continue; }
+        local v=m.unit(u/245.)*m.unit((1730.-u)/530.);
+        fire.scale(v,v*(1.04+.25*Math.sin(u*.033+i*3.)),v);
+        m.prop(fire,r.x+.018+(i-2.)*.053,r.y+.117,z-.064+.043*(i%2),.41*i,.17*Math.sin(u*.023));
+    }
+};
+::RPGStage.rtBeforeKaiu <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeKaiu(dt);
+    local q=rtKaiuGarden;
+    if(!q || !q.id) return;
+    if(!mainevent || !player3d || !q.target.visible){ stop(this,q); return; }
+    q.ms+=dt;
+    local a=q.target,p=a.pos;
+    if(q.ms>=0.){ m.release(player3d); m.turn(player3d,p.x,p.z); }
+    foreach(i,b in q.visitors){
+        local sign=i%2==0 ? q.side : -q.side;
+        m.place(b,p.x+sign*(1.65+.61*int(i/2)),player3d.pos.y,p.z-1.67,-.76*sign);
+    }
+    m.face(a,Math.PI);
+    if(q.id==8) unroll(q);
+    else raid(q);
+};
+::RPGStageEventRunner.rtBeforeKaiuLine <- ::RPGStageEventRunner.showUI;
+::RPGStageEventRunner.showUI <- function(cmd){
+    if(!stage || stage.mapid!="M560" || (evid!=8 && evid!=9) ||
+        cmd["key"]!="message_talk" || cmd["name"]!="" || cmd["op"] ||
+        data["role"]!="villager" || data["mdlid"]!=artists[evid-8][1])
+        return this.rtBeforeKaiuLine(cmd);
+    local q=begin(stage,evid);
+    if(q) sleep(570);
+    local result=this.rtBeforeKaiuLine(cmd);
+    // A fast reader can dismiss the caption before the punch line.
+    // Still show the charge and flame without replaying the voice.
+    if(q && q.id==9 && q.ms<7080.){
+        q.ms=Math.max(q.ms,5720.);
+        sleep(int(7080.-q.ms));
+    }
+    return result;
+};

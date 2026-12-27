@@ -8220,8 +8220,9 @@ def lion_stables(m, ev):
 
 def lion_garden(m, ev):
     """The courtyard garden: Kaiu Yutaka and Kaiu Mami at their paper and paint; Akodo Kafu, before and after."""
-    ev.npc(40, 20, SC["yutaka"], "I paint the Wall. With birds in it.")
-    ev.npc(44, 22, SC["mami"], "Watch - this paper crane is the Kaiu Wall. This one is your castle. Now it's on fire.")
+    # The artists work beside the targets, clear of the foreground standards and the south path.
+    ev.npc(28, 22, SC["yutaka"], "I paint the Wall. With birds in it.")
+    ev.npc(34, 19, SC["mami"], "Watch - this paper crane is the Kaiu Wall. This one is your castle. Now it's on fire.")
     ev.talk(52, 24, SC["kafu"], [(None, [say("Kafu", "Court is a battlefield with better tea.")])],
             reqs=[flag("G498", False)])
     ev.talk(52, 24, SC["kafu_nosword"], [(None, [say("Kafu", "My sword? Rewrapping. The hilt was worn.")])],

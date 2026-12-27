@@ -117,7 +117,7 @@ def engine(case, verify=False):
         expected = [WALL[0], WALL[int(answer)+1]]
     elif case in ("crane", "neighbor"):
         mid = "M560"
-        x, z = (70, 24) if case == "crane" else (66, 22)
+        x, z = (60, 21) if case == "crane" else (54, 24)
         steps = ["wait 3000", f"talkto {x} {z+2}", "wait 2300", check, "shot " + name + "_speaker",
                  "wait 9260", check, "pos"]
         expected = [CRANE] if case == "crane" else []

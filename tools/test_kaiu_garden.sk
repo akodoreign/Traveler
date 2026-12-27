@@ -1,0 +1,63 @@
+local st=::rpgstage,m=::Rokugan.roadMotion,r=::Rokugan,v=::rpgvar;
+local mode=::arguments.indexOf("-rtgardenproof");
+if(mode<0 || st.mapid!="M560") return;
+local name=::arguments[mode+1];
+local list=[];
+foreach(n in [5,6,8,9,10,11]){
+    local e=st.getEvent(n),a=m.actor(st,n);
+    if(a) list .. (n .. ":" .. a.pos.x .. "," .. a.pos.y .. "," .. a.pos.z);
+}
+local x=st.player3d.pos;
+printf("[KAIU] %.2f %.2f %.2f %S %d %d %d %d %d %d\n",x.x,x.y,x.z,encodeJSON(list),
+    int(v.G293||0),int(v.G294||0),int(v.G498||0),int(v.G509||0),int(v.G510||0),int(v.G1227||0));
+local people=0;
+foreach(e in st.events) if(e && e["data"] && e.data["moveaction"]=="rt_follow" && e["rp3d"] && e.rp3d.visible) people++;
+local team="";
+foreach(b in ::rpgstat.members) if(b) team=team .. "-" .. b.dataid;
+printf("[KAIU-TEAM] %S %d\n",team,people);
+local s=st.rtKaiuGarden,count=0;
+if(s) foreach(g in s.props) if(g.visible) count++;
+printf("[KAIU-IDLE] %d %d\n",s?s.id:0,count);
+if(r["gardenProof"]==st) return;
+local save=::arguments.indexOf("-rtgardenlegacy");
+if(save>=0){
+    local snap=st.getSnapshot();
+    foreach(row in [[8,33.,12.],[9,35.,13.]]){
+        local e=snap.estatmap[row[0]];
+        if(!e) throw "Missing artist at save";
+        e.spawnpos=(row[1],2.,row[2],Math.PI);
+    }
+    ::rpgstat.stagemap[st.mapid] <- snap;
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    printf("[KAIU-LEGACY] artist pair saved\n");
+}
+r.gardenProof <- st;
+newthread().start(@(){
+    local seen={},visit=0;
+    local last=0;
+    while(st==::rpgstage){
+        sleep(22);
+        local q=st.rtKaiuGarden;
+        if(!q || !q.id){last=0; continue;}
+        if(q.id!=last){
+            last=q.id; visit++; seen={};
+        }
+        local beats=q.id==8 ? [["wall",1340]] :
+            [["raise",1480],["castle",4410],["charge",6170],["fire",6940],["ash",7620]];
+        foreach(b in beats){
+            if(q.ms<b[1] || seen[b[0]]) continue;
+            seen[b[0]] <- true;
+            local a=q.target.pos,h=st.player3d.pos;
+            local fire=0;
+            foreach(g in q.flames) if(g.visible) fire++;
+            printf("[KAIU-SHOT] %d %d %S %d %.3f %.3f %.3f %.3f %.3f %.3f %d %d %d %d %d\n",
+                visit,q.id,b[0],int(q.ms),a.x,a.y,a.z,h.x,h.y,h.z,int(q.blue.visible),int(q.red.visible),
+                int(q.scroll.visible),fire,length(q.visitors));
+            foreach(i,o in q.visitors)
+                printf("[KAIU-GROUP] %d %.3f %.3f %.3f\n",i,o.pos.x,o.pos.y,o.pos.z);
+            r.rtshot("tmp/rt_shot/bot_" .. name .. "_" .. b[0] .. ".raw");
+        }
+    }
+});
