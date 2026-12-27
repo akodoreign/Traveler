@@ -857125,11 +857125,29 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"play\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 985
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The forest estate, twelve years ago. Daylight that's too bright. The go board. Two children's voices.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"tug\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 680
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -857139,11 +857157,29 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"capture\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 850
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Child-Haruki",
                       "text": "I captured it fairly!",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"rift\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1380
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -857153,6 +857189,15 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"garden\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1330
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -857160,10 +857205,44 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"ash\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1620
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"bridge\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 880
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "And where the crack began, a frozen boy.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"gate\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 720
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The tall lantern by the garden gate leads back to the last shrine. You can return with your dream keys.",
                       "uiclose": 2
                     }
                   ]
@@ -857209,7 +857288,8 @@
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "dream_estate"
       },
       "#10#": {
         "col": 0,
@@ -857524,7 +857604,8 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "dream_estate"
       },
       "#20#": {
         "col": 0,
@@ -857828,6 +857909,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.estateBeat(\"bloom\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Gentle Mieko",
@@ -857849,6 +857939,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.estateBeat(\"bloom\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Gentle Mieko",
@@ -857861,6 +857960,15 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"warning\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1370
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "neutral",
                       "key": "message_talk",
@@ -857869,11 +857977,29 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"read\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1410
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Gentle Mieko",
                       "text": "...I wrote this? I don't - I was afraid of her. Of me.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"keep\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1190
                     },
                     {
                       "cmd": "cmd_compute",
@@ -857931,6 +858057,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.estateBeat(\"bloom\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Gentle Mieko",
@@ -857943,6 +858078,15 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"warning\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1370
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "neutral",
                       "key": "message_talk",
@@ -857951,11 +858095,29 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"read\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1410
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Gentle Mieko",
                       "text": "...I wrote this? I don't - I was afraid of her. Of me.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"keep\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1190
                     },
                     {
                       "cmd": "cmd_compute",
@@ -858013,6 +858175,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.estateBeat(\"bloom\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Gentle Mieko",
@@ -858043,7 +858214,8 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "dream_estate"
       },
       "#30#": {
         "col": 0,
@@ -858328,7 +858500,7 @@
       "#4#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP162",
+        "mdlid": "EP582",
         "name": "*custom-4",
         "page": [
           {
@@ -858347,13 +858519,14 @@
         ],
         "pos": [
           74,
-          4,
-          18,
-          2
+          4.42,
+          21,
+          3
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "dream_estate"
       },
       "#40#": {
         "col": 0,
@@ -858657,6 +858830,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.estateBeat(\"ashes\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Dark Mieko",
@@ -858678,6 +858860,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.estateBeat(\"ashes\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Dark Mieko",
@@ -858690,11 +858881,29 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"note\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1370
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Haruki holds out the folded note. A child's brushwork: \"I'm sorry Mieko I didn't mean to please wake up.\"",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"read\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1410
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -858709,6 +858918,15 @@
                       "name": "Dark Mieko",
                       "text": "...You were eight.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.estateBeat(\"keep\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1190
                     },
                     {
                       "cmd": "cmd_compute",
@@ -858766,6 +858984,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.estateBeat(\"ashes\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1210
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Dark Mieko",
@@ -858791,12 +859018,13 @@
         "pos": [
           74,
           4,
-          19,
+          21,
           2
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "dream_estate"
       },
       "#50#": {
         "col": 0,
@@ -860028,6 +860256,141 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#80#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-80",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Return to the shrine. Keep my keys.",
+                "text1": "Stay in the dream.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M300",
+                        "pos": [
+                          6.0,
+                          null,
+                          6.5,
+                          0.0
+                        ]
+                      },
+                      "wipe": 1,
+                      "remap": true
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G690",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G689",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G702",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Last shrine"
+          }
+        ],
+        "pos": [
+          44,
+          4,
+          23.1,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G690",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G689",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G695",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G694",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G702",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.52,
+            1.0,
+            0.52
+          ]
+        },
+        "memo": "dream_estate"
       }
     },
     "exitmap": {

@@ -7,7 +7,7 @@ ECHO, SEEN = "G1866", "G1867"
 OBJECTIVES = (
     "Take the east door of the last shrine. Follow the cliff east to Mieko at the red torii.",
     "Speak to Mieko beside the fallen book at the red torii. Return through the last shrine's east door.",
-    "In Mieko's dream, visit either half of the estate or kneel by the boy on the bridge to wake.",
+    "In Mieko's dream, visit either half of the estate or kneel by the boy on the bridge to wake. The gate lantern leads back to the shrine. Check Mieko there to return.",
 )
 OPEN = [flag("G694"), flag("G696",False)]
 APPEAR = [flag("G705",False),flag("G1857",0)]
