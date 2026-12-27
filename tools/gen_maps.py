@@ -1511,6 +1511,7 @@ S06 = "S06"
 S06_C1 = script_scene("crab-ch1", S06, start_at="(Cave 1:", stop_at="(Interaction:")
 S06_C1_ITEMS = script_scene("crab-ch1", S06, start_at="SQUEAK: Big-man say: shiny", stop_at="[BATTLE b_cave_nezumi_a]")
 S06_C1_FIGHT = script_scene("crab-ch1", S06, start_at="NEZUMI WARRIOR:", stop_at="(Cave 2:")
+S06_C1_FIGHT[0]["emo"] = "determined"
 S06_C2 = script_scene("crab-ch1", S06, start_at="(Cave 2:", stop_at="[BATTLE b_cave_beetles]")
 S06_C3 = script_scene("crab-ch1", S06, start_at="(Cave 3:", stop_at="NATSUKO: (quietly) Satomi's nephew.")
 S06_C3_SATOMI = [say("Natsuko", "Satomi's nephew."), say("Natsuko", "Ryozo. You're Seppun Ryozo.")]
@@ -1584,7 +1585,7 @@ def egg_cave_3():
                               ([flag("G043")], [narrate("Seppun colours, polished every day.")])], trigger=1)
     ev.chest(56, 25, "A103", 1)                                            # Ryozo's kit: the lacquer box
     ev.chest(59, 23, "N000", 300)
-    cave_fight(ev, 35, 26, "G044", 9, [say("Nezumi warrior", "Crab go back! Big-man busy!")],
+    cave_fight(ev, 35, 26, "G044", 9, [sayd("Nezumi Warrior", "Crab go back! Big-man busy!", "determined")],
                [(34, 29, EP["nezumi"]), (38, 30, EP["nezumi"]), (31, 30, EP["nezumi"])])
     save_shrine(m, ev, 42, 34)
     return m, ev
