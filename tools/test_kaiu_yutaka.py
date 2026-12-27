@@ -159,8 +159,8 @@ def engine(case, verify=False):
     check = "evalf " + str(Path(__file__).resolve().with_suffix(".sk"))
     flags, answer, mid = "G489", "0", "M511"
     if case == "yard":
-        mid, x, z = "M560", 66, 22
-        steps = ["wait 2700", "talkto 66 24", "wait 1700", check, "shot " + name + "_speaker", "wait 5400"]
+        mid, x, z = "M560", 54, 24
+        steps = ["wait 2700", "talkto 54 26", "wait 1700", check, "shot " + name + "_speaker", "wait 5400"]
         expect = [YARD]
     elif case in ("fire", "bird"):
         x, z = 70, 60
