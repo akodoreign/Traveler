@@ -141,7 +141,7 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 		tintBroken( e, true);
 		e.putCondition( SUKI_COND);
 		log( "SUKI! %S is open" % e.name);
-		::playSound( "SE209");
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE209");
 		pop( e, "SUKI!", 0xffd040ff);
 		if( "onBroken" in ::Rokugan) ::Rokugan.onBroken( e);		//	RokuganHazard: charmed foes are freed
 	}

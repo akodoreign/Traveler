@@ -155,7 +155,7 @@ class RTCutIn extends SKImageView
 	n.setText( pc.name .. "  -  Void critical");
 	band.addChild( n);
 	band.parts.append( [n, "lbl", 0xc9a45cff]);
-	::playSound( "SE209");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE209");
 	return band;
 };
 
