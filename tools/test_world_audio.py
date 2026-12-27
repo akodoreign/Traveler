@@ -191,6 +191,28 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE357", "SE358")))
 
+    def test_kaiu_garden_foley(self):
+        code = (PLUGIN / "RokuganKaiuGarden.sk").read_text(encoding="utf-8")
+        for sid, stem, prop, at, gain in (("SE379", "unroll", "scroll", -378, .78),
+                                          ("SE380", "cranes", "blue", -323, .75),
+                                          ("SE381", "bamboo", "hilt", 6240, .73),
+                                          ("SE382", "spark", "rival", 6360, .74)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_kaiu_{stem}.wav")
+            self.assertEqual((cue["info"]["ch"], cue["src3d"], cue["gain"], cue["muteg"]),
+                             (1, "NORMAL", gain, 0))
+            call = f'paperSound(q,q.{prop},"{sid}")'
+            self.assertEqual(code.count(call), 1)
+            line = next(line for line in code.splitlines() if call in line).replace(" ", "")
+            self.assertIn(f"before<{at}.&&t>={at}.", line)
+        self.assertIn("::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.", code)
+        self.assertIn("foreach(shot in q.sounds) shot.stop();", code)
+        self.assertIn("q.ms=Math.max(q.ms,5720.);", code)
+        self.assertIn("sleep(int(7080.-q.ms));", code)
+        self.assertIn("u=t-6360.-i*66.", code)
+        fire = self.sounds["SE382"]["info"]
+        self.assertLess(6360 + fire["length"] * 1000 / fire["freq"], 7080)
+
     def test_pine_gardens(self):
         for sid, key, frames, gain in (("SE359", "pines", 2513700, .40),
                                        ("SE360", "stone_lanterns", 2160900, .42)):

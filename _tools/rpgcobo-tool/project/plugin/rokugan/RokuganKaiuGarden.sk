@@ -27,6 +27,7 @@ local load=function(st){
         q.props.append(g);
         return g;
     };
+    q.sounds <- [];
     q.scroll <- add("sketch");
     q.blue <- add("blue");
     q.red <- add("red");
@@ -38,6 +39,8 @@ local stop=function(st,q){
     if(!q.id) return;
     m.release(st.player3d);
     m.release(q.target);
+    foreach(shot in q.sounds) shot.stop();
+    q.sounds.clear();
     foreach(g in q.props) g.setVisible(false);
     q.id=0; q.target=null; q.visitors=[];
     if(st==::rpgstage) st.resetCamerawork({fade=450,easing=2});
@@ -84,6 +87,11 @@ local begin=function(st,n){
         dpos=[-.39,.06,-.11],fade=480,easing=2});
     return q;
 };
+local paperSound=function(q,prop,sid){
+    if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    local shot=prop.playSound(sid);
+    if(shot) q.sounds.append(shot);
+};
 local unroll=function(q){
     local a=q.target;
     m.pose(a,q.bank,210.+Math.clamp((q.ms+430.)*.022,0.,59.));
@@ -120,6 +128,7 @@ local raid=function(q){
     local q=rtKaiuGarden;
     if(!q || !q.id) return;
     if(!mainevent || !player3d || !q.target.visible){ stop(this,q); return; }
+    local before=q.ms;
     q.ms+=dt;
     local a=q.target,p=a.pos;
     if(q.ms>=0.){ m.release(player3d); m.turn(player3d,p.x,p.z); }
@@ -130,6 +139,17 @@ local raid=function(q){
     m.face(a,Math.PI);
     if(q.id==8) unroll(q);
     else raid(q);
+    // Follow the props, including the quick-reader jump to 5720 ms. A
+    // late frame that skips the strike should only hear the new flame.
+    local t=q.ms;
+    if(q.id==8){
+        if(before< -378. && t>= -378. && t<0.) paperSound(q,q.scroll,"SE379");
+    }else{
+        if(before< -323. && t>= -323. && t<0.) paperSound(q,q.blue,"SE380");
+        // The rods meet on frame 151, 52 ms into the bamboo recording.
+        if(before<6240. && t>=6240. && t<6360.) paperSound(q,q.hilt,"SE381");
+        if(before<6360. && t>=6360. && t<6790.) paperSound(q,q.rival,"SE382");
+    }
 };
 ::RPGStageEventRunner.rtBeforeKaiuLine <- ::RPGStageEventRunner.showUI;
 ::RPGStageEventRunner.showUI <- function(cmd){
