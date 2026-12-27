@@ -1437,12 +1437,25 @@ local reachArts = {
 	S571={ art="clearbo", anchor="strike", bits=128 },
 	S619={ art="torch", anchor="strike", bits=64 },
 	S673={ art="locks", anchor="neck", bits=0, cast="tress" },
-	S674={ art="famished", anchor="chest", bits=0, cast="wisp" }
+	S674={ art="famished", anchor="chest", bits=0, cast="wisp" },
+
+	// Only the shadow's mask approaches in melee. The wax gesture
+	// leaves the outcome and its message to the existing battle hook.
+	S534={ art="coal", anchor="head", bits=0, cast="flung" },
+	S556={ art="pluck", anchor="neck", bits=0, cast="fingers", wax=true },
+	S557={ art="ironpick", anchor="chest", bits=0, cast="mattock" },
+	S570={ art="salt", anchor="chest", bits=128, cast="tear" },
+	S626={ art="veil", anchor="head", bits=0, cast="fan" },
+	S629={ art="starless", anchor="chest", bits=0, cast="grasp" },
+	S640={ art="crest", anchor="chest", bits=0, cast="letter" },
+	S681={ art="guise", anchor="neck", bits=0 },
+	S682={ art="reckoning", anchor="chest", bits=0, cast="debt" }
 };
 local reachIndex = { source=null, byHit={} };
 ::Rokugan.reachRoute <- function( dmg, id, actor=null ){
 	local row = hostileArt( dmg, id, reachRoot, reachArts, reachIndex, true );
 	if( !row || (dmg.skill["elembits"] | 0) != row.bits ) return null;
+	if( !!row["wax"] != !!dmg.skill["rt_pullwax"] ) return null;
 	// Musket volleys share the bow bit. Leave an actual yumi and its
 	// travelling arrow entirely on the ordinary bow path.
 	if( row.bits == 16 && actor && actor["nativeWeaponKind"] == "yumi" ) return null;
