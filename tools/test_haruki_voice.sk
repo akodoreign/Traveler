@@ -1,0 +1,5 @@
+// Read-only checks before and after the conversation in testplay.
+local v = ::rpgvar;
+printf("[HARUKI] %S %d %d %d\n", ::rpgstage.mapid,
+    v["G1720"] ? 1 : 0, v["G664"] ? 1 : 0, int(v["G1227"] || 0));
+flushStdOut();
