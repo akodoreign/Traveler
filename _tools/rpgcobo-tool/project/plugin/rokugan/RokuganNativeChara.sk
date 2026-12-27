@@ -459,7 +459,7 @@ local widthTranslation = Vector3D();
 
 // Scoped to the fitted Traveler builds. Nothing activates unless the
 // actor has an exact matching face stream, including the headwear variant.
-local travelerBuild = {trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
+local travelerBuild = {side_yosai=1.14,trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
 local actorSerial = 0;
 local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
 local lineCues = {};
@@ -1013,6 +1013,8 @@ class RokuganNativePicture extends RPG3DPicture
 			}
 		}
 		foreach( role in personal){
+            // The exposed arms and shoulders belong to the sleeveless A111 outfit.
+            if(key=="side_yosai" && role=="ink" && nativeTailoring!="side_yosai_A111_4k")continue;
 			if( role == "ink" || (role == "sash" && nativeOutfit && !nativeTailoring) ||
 				(role == "flower_comb" && ClientConfig.showHeadwear()))
 				nativeOrnaments .. addNativePart( ornamentRoot .. key .. "_" .. role);
@@ -3085,10 +3087,15 @@ class RokuganNativePicture extends RPG3DPicture
 		foreach( source in nativeBody.bones){
 			local name = source.name, rigid = widthBone( source, false);
 			widthRigid[name] <- rigid;
-			widthDeform[name] <- name in widthStretchJoints ? widthBone( source, true) : rigid;
+			// The monk's bare feet use local Z for sole depth. Keep the wide stance and native ankle axes.
+            local bareFoot = nativeKey=="side_yosai" && (name=="footN" || name=="footF");
+            widthDeform[name] <- (!bareFoot && (name in widthStretchJoints)) ? widthBone( source, true) : rigid;
 		}
 		foreach( part in [nativeBody, nativeOutfit, nativeCape]) bindTravelerWidth( part);
 		foreach( part in [nativeFace, nativeHead, nativeHeadband, nativeMask, nativeWeapon]) bindTravelerWidth( part, true);
+        // The monk's exposed throat continues down to the chest. Match the torso
+        // axes for chest and spine while keeping the head and neck rigid.
+        if(nativeKey=="side_yosai")bindTravelerWidth(nativeFace,false);
 		if( nativeDecals) foreach( part in nativeDecals) bindTravelerWidth( part);
 		if( nativeOrnaments) foreach( part in nativeOrnaments) bindTravelerWidth( part);
 		bindGuards();
@@ -3987,7 +3994,7 @@ local nativeFoe = RokuganNativeFoe;
 	local wear = this.clothingFor( player);
 	actor.setNative( pc, key, spec, wear);
 	// A209 uses the proportions that the dance ribbon was authored to follow.
-	if( player && actor.nativeBodyTemplate && (!wear || wear.body != "A209"))
+	if( (player || (key=="side_yosai" && key in travelerBuild)) && actor.nativeBodyTemplate && (!wear || wear.body != "A209"))
 		actor.setTravelerWidth( key in travelerBuild ? travelerBuild[key] :
             actor.nativeBodyTemplate.indexOf( "female") >= 0 ? 1.17 : 1.20);
     if(key in travelerBuild && actor.nativeFace && actor.facePath){
