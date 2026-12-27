@@ -757,6 +757,65 @@ local drainEnds = { [" MP  -1 VP"]=true, [" MP  -0 VP"]=true, [" MP  0 VP"]=true
 	};
 };
 
+// Keep spoken lines above the heads, clear of the hit numbers. The stock
+// label wraps by word, so the original text and letter motion stay intact.
+::Rokugan.barkLayout <- function( actor, text, view ){
+	if( typeof( text ) != SS_STRING ) return null;
+	local prose = text == "STOP THAT!";
+	if( !prose ){
+		if( length( text ) < 20 || text.indexOf( " " ) < 0 || text.indexOf( "NEXT: " ) == 0 ) return null;
+		local end = text[length( text )-1];
+		if( end != '.' && end != '!' && end != '?' && end != ')' && end != '-' ) return null;
+	}
+	foreach( ch in text ){
+		if( (ch >= 'a' && ch <= 'z') || ch == '.' ){ prose = true; break; }
+	}
+	if( !prose || !actor || !actor.scn || !view || !::rpgstage["battle"] ) return null;
+	local label = view.findChild( "dmglbl" );
+	if( !label || !label["textbox"] ) return null;
+	local parent = actor.scn.ref, area = parent.bnd, box = label.textbox;
+	local width = box.bnd.w, line = box.bnd.h;
+	if( width <= 0 || line <= 0 ) return null;
+	// Reserve extra leading for the 24 px rise of the first letters of line two.
+	local multi = width > area.w*.54, w = Math.min( area.w-68, int( multi ? width*.5+82 : width+20 ) );
+	local fa = clone label.fontattr;
+	fa.linespace = 16;
+	label.setFontAttribute( fa );
+	box.setAttribute( fa );
+	box.wrapmode = 2;
+	local cx = label.pos.x+label.bnd.w*.5, cy = label.pos.y+label.bnd.h*.5;
+	label.setRect( cx-w*.5, cy-48, w, 96 );
+	if( box.bnd.h > line*2+fa.linespace ){
+		w = area.w-68;
+		label.setRect( cx-w*.5, cy-48, w, 96 );
+	}
+	// Two short lines can share a row. Count the occupied height on either
+	// side, including any views created this tick. Each one releases its
+	// space when the native animation removes it.
+	local left = area.h*.225, right = left, mid = area.w*.5;
+	foreach( sibling in parent.children || [] ){
+		if( !sibling.children ) continue;
+		foreach( child in sibling.children ){
+			if( child.name != "dmglbl" || !child["textbox"] || child.textbox.wrapmode != 2 ) continue;
+			local bottom = sibling.pos.y + child.textbox.bnd.h*.5 + 28;
+			if( sibling.pos.x-child.bnd.w*.5 < mid ) left = Math.max( left, bottom );
+			if( sibling.pos.x+child.bnd.w*.5 > mid ) right = Math.max( right, bottom );
+		}
+	}
+	local r = actor.projectBounds(), center = r.x + (r.w >> 1);
+	local pad = w*.5+22, lo = pad, hi = area.w-pad, top = Math.max( left, right );
+	if( pad*2 <= mid ){
+		if( left < right || (left == right && center+pad <= mid) ){ hi = mid-pad; top = left; }
+		else if( right < left || center-pad >= mid ){ lo = mid+pad; top = right; }
+	}
+	local y = top+box.bnd.h*.5;
+	view.pos( Math.clamp( center, lo, hi ), y, 0 );
+	return function( v ){
+		local now = actor.projectBounds();
+		v.pos( Math.clamp( now.x + (now.w >> 1), lo, hi ), y, 0 );
+	};
+};
+
 // The four commands against the true form resolve before the ordinary
 // use animation. The original speech, later contacts and turn rules stand.
 local oathRoot = "/resource/efx/rt/oath/";
