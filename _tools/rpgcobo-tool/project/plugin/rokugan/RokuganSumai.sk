@@ -436,16 +436,63 @@ class RTSumaiContact {
         if(rear)shift.y+=.85*Math.sin(PI*load);
         shift.scale(a.gripReach(hip,knee,ankle,shift));
         a.gripChain(side,hip,knee,ankle,shift,Vector3D(1.,.52,rear?.61:-.49),load*.81,true);
+        setSole(a,side,foot,ankle,shift,Vector3D(1.,0.,rear?.26+.23*back:-.29),load);
+    }
+    function setSole(a,side,foot,ankle,shift,aim,load){
         local up=Vector3D(0.,0.,1.).transform0(foot.mat);
         fitTurn(a,[foot],ankle,up,Vector3D(0.,1.,0.),load,false);
         local toe=Vector3D(0.,1.,0.).transform0(foot.mat);
         toe.y=0.;
-        fitTurn(a,[foot],ankle,toe,Vector3D(1.,0.,rear?.26+.23*back:-.29),load,false);
+        fitTurn(a,[foot],ankle,toe,aim,load,false);
         ankle.add(shift);
         foot.mat.setTranslation(ankle);
         a.widthDeform["foot"..side].mat.setTranslation(ankle);
     }
+    // Follow the rendered facing. The actor
+    // eases into the turn and can still be rotating after the release.
+    turnDir=0.; turnTime=0.;
+    function pivotStep(a){
+        local t=turnTime;
+        local forward=Vector3D(1.,0.,0.).transform0(a.nativeBody.mat).transform0(a.gmat);
+        local yaw=Math.atan2(-forward.z*turnDir,forward.x*turnDir);
+        local scale=a.nativeBody.scale,b=a.widthRigid;
+        // Gather the rear foot, carry the weight on it while the lead
+        // steps around and back, then take the easing step out.
+        local gather=smooth((t-.12)/.19), out=smooth((t-.714)/.242);
+        local lead=smooth((t-.314)/.168), land=smooth((t-.515)/.193);
+        local around=lead*(1.-land);
+        local cross=smooth((t-.018)/.115)*(1.-smooth((t-.27)/.115));
+        local phase=step-Math.floor(step);
+        foreach(side in ["N","F"]){
+            local front=side=="N", foot=b["foot"..side];
+            local turn=turnDir*(front ? 1.44*around : .97*gather*(1.-out))-yaw;
+            // Start at the last driving step. Move each foot only once
+            // it has unloaded, including a throw begun mid-stride.
+            local swing=Math.clamp(phase*2.-(front ? 0. : 1.),0.,1.);
+            local remain=1.-(front ? lead : gather);
+            local reach=turnDir>0 ? .112 : .16;
+            local x=front ? .115-.09*land : -.152+reach*gather+(.177-reach)*out;
+            x+=(smooth(swing)-phase)*stride*remain;
+            local z=front ? -.202-.009*land : .202+.009*out-.065*Math.sin(PI*gather);
+            local h=front ? .076*Math.sin(PI*around) : .081*Math.sin(PI*gather)+.055*Math.sin(PI*out);
+            h+=.054*lift*Math.sin(PI*swing)*(1.-smooth(t/.12));
+            local u=Math.cos(turn), v=Math.sin(turn);
+            local target=Vector3D((x*u+z*v)/scale.x,5.81*a.travelerWidth+.055+h/scale.y,(z*u-x*v)/scale.z);
+            local hip=b["thigh"..side].mat.getTranslation(Vector3D());
+            local knee=b["shin"..side].mat.getTranslation(Vector3D());
+            local ankle=foot.mat.getTranslation(Vector3D());
+            local shift=target.sub(ankle);
+            shift.scale(a.gripReach(hip,knee,ankle,shift));
+            // Open the lead knee outside the opponent's back leg,
+            // threading the gathering knee to the inside.
+            local outward=front ? -.54-.89*cross : .64-1.16*cross;
+            a.gripChain(side,hip,knee,ankle,shift,Vector3D(1.,.12,outward),.8,true);
+            local angle=turn+(front ? .28 : -.41);
+            setSole(a,side,foot,ankle,shift,Vector3D(Math.cos(angle),0.,-Math.sin(angle)),1.);
+        }
+    }
     function clearArm(a){
+        if(turnDir!=0. && turnTime<=1.)pivotStep(a);
         local fall=0.,settle=0.,release=0.,catchWeight=0.,tuck=0.;
         foreach(layer in a.animlayers.layers){
             if(!layer || !layer["id"] || layer.weight<=0.)continue;
@@ -529,13 +576,13 @@ class RTSumaiContact {
         foreach(side in ["N","F"]){
             local front=side=="N", sign=front ? -1. : 1.;
             if(front ? !low : !highArm)continue;
-            if(plant>0.){
+            if(plant>0. && turnDir==0.){
                 // Advance one foot at a time. Between its swings, the ankle's
                 // world X is constant, including on a reversal or a dropped frame.
                 local u=step-Math.floor(step), t=Math.clamp(u*2.-(front ? 0. : 1.),0.,1.);
                 local dx=(smooth(t)-u)*stride;
                 local target=Vector3D(((front ? .115 : -.152)+dx)/scale.x,
-                    6.+.054*lift*Math.sin(PI*t)/scale.y,sign*.202/scale.z);
+                    5.81*a.travelerWidth+.055+.054*lift*Math.sin(PI*t)/scale.y,sign*.202/scale.z);
                 local hip=bones["thigh"..side].mat.getTranslation(Vector3D());
                 local knee=bones["shin"..side].mat.getTranslation(Vector3D());
                 local foot=bones["foot"..side].mat.getTranslation(Vector3D());
@@ -682,7 +729,7 @@ class RTSumaiPair {
         left.ringContact=right.ringContact=null;
     }
     function release(){
-        foreach(a in [left,right]) a.ringContact.grip=a.ringContact.plant=a.ringContact.sweep=0.;
+        foreach(a in [left,right]) a.ringContact.grip=a.ringContact.plant=a.ringContact.turnDir=a.ringContact.sweep=0.;
         touch=false;
     }
     function track(g,mid,half,dist,span,weight=1.,hands=1.){
@@ -691,7 +738,7 @@ class RTSumaiPair {
             local dir=a==left ? 1. : -1., k=a.ringContact;
             g.at(a,mid-dir*half,floorY,0.);
             g.face(a,dir,0.);
-            k.sweep=0.;
+            k.turnDir=k.sweep=0.;
             k.plant=weight;
             k.step=dist/span;
             k.stride=dir*span;
@@ -745,6 +792,9 @@ class RTSumaiPair {
         local f=smooth((t-.22)/.50), down=dir>0 ? right : left, up=dir>0 ? left : right;
         // Hold through the knee load. The outside shoulder goes around the
         // hip before the back reaches the clay. Keep the inside foot under it.
+        up.ringContact.turnDir=dir;
+        up.ringContact.turnTime=t;
+        down.ringContact.turnDir=0.;
         clockClip(up,"sumai_pivot",t);
         clockClip(down,"sumai_roll",t);
         local side=Math.sin(PI*f);
