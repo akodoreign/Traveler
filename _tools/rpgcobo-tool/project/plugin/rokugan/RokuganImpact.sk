@@ -1519,10 +1519,22 @@ local pikeArts = {
 	S553={ art="picket", bits=2, shape="picket", travel=320, asset="S528" },
 	S568={ art="sergeant", bits=2, shape="sergeantThrust", travel=335 }
 };
+// The gesture and its small echo use the existing support clock. Only
+// the landed hit plays the full swing, including the low sweeps.
+local staffArts = {
+	S401={ art="kiku", bits=32, shape="battleJoy" },
+	S459={ art="oak", bits=32, shape="staffSweep" },
+	S464={ art="porter", bits=32, shape="porterSweep" },
+	S466={ art="temple", bits=32, shape="templeStaff" },
+	S475={ art="gate", bits=32, shape="gatePost" },
+	S479={ art="novice", bits=32, shape="noviceStaff" },
+	S503={ art="broom", bits=32, shape="sweptClean" },
+	S560={ art="wake", bits=32, shape="wakeStaff" }
+};
 ::Damage.rtCallArt <- null;
 ::Rokugan.callRoute <- function( cmd, dmg, profile, caster, target ){
 	if( !profile || !cmd ) return null;
-	local key = profile[0], row = callArts[key] || edgeArts[key] || pikeArts[key];
+	local key = profile[0], row = callArts[key] || edgeArts[key] || pikeArts[key] || staffArts[key];
 	if( !row || !dmg || dmg.cmd != cmd || dmg.skip || dmg.heal || dmg.miss ||
 		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
 		!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
@@ -1546,7 +1558,7 @@ local pikeArts = {
 	local jade = key == "S174" && sk["rt_jade_raise"] && sk.name == "Earth Becomes Jade";
 	if( (sk.name != ref.name && !jade) || sk["elembits"] != (jade ? (row.bits | 2048) : row.bits) ) return null;
 	if( row["shape"] && (motion["shape"] != row.shape || sk["atknum"] != ref["atknum"]) ) return null;
-	if( pikeArts[key] && motion["asset"] != row["asset"] ) return null;
+	if( (pikeArts[key] || staffArts[key]) && motion["asset"] != row["asset"] ) return null;
 	local name = jade ? "raised" : row.art, hand = elementPath( callRoot, name .. "_hand" );
 	local bolt = row["travel"] ? elementPath( callRoot, name .. "_flight" ) : null;
 	if( !hand || !elementPath( callRoot, name ) || (row["travel"] && !bolt) ) return null;
@@ -1558,7 +1570,8 @@ local pikeArts = {
 		foreach( next in follow ) if( !elementPath( callRoot, next ) ) return null;
 		if( step > 0 ) name = follow[step-1];
 	}
-	return { impact=name, charge=hand, bolt=bolt, skill=sk, callTarget=target, step=step, chain=!!follow };
+	return { impact=name, charge=hand, bolt=bolt, skill=sk, callTarget=target,
+		step=step, chain=!!follow, staff=!!staffArts[key] };
 };
 
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
@@ -1667,9 +1680,9 @@ local pikeArts = {
 		// Clear the overhanging fists and shoulders of the giant Oni
 		// without shifting the point of impact on the screen.
 		local lift = press && (kind == "tumble" || kind == "ram");
-		// The low return cut and the bottom of Hikaru's spiral can enter
+		// Low staff sweeps, the return cut and Hikaru's spiral can enter
 		// the ground on small targets. Keep their projected size steady.
-		if( call && call.chain ){
+		if( call && (call.chain || call.staff) ){
 			lift = true;
 			size *= .91;
 		}

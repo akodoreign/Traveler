@@ -1,0 +1,188 @@
+// Disposable M001 3. -debuglv 20 -rtfast -rtbot evalf,../../tools/test_staff_effects.sk
+// -rt "lead P100;party P101,P104,P105;var G1362=66112,G293=31,G294=3"
+// Repeat with G293=34 and -rt-laptop to test the temple monk.
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local src = b.getChara3D( pc ), dst = b.getChara3D( foe ), bank = "/resource/efx/rt/caller/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local sk = clone ::conf.skill[key];
+	local hit = Damage( SkillCommand( pc, sk, [foe] ), foe );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( d, profile ) r.callRoute( d.cmd, d, profile, src, dst );
+local names = {
+	S401="kiku", S459="oak", S464="porter", S466="temple",
+	S475="gate", S479="novice", S503="broom", S560="wake"
+};
+local selected = ::rpgvar["G293"] == 31 ? "S459" : "S466";
+sleep( 2450 );
+check( r.hire3d && r.hire3d.scn == stage.scn && r.hire3d != src && r.hireCharges() == 3 &&
+	r.callables( pc ).find( @( v ) v.sk == ::conf.skill[selected] ), "staff hire in Support" );
+check( r.guest3d[6] && r.guest3d[6].scn == stage.scn && r.guest3d[6] != r.hire3d &&
+	r.usesLeft( pc, ::conf.skill.S401 ) == 3, "Kiku in the back row" );
+foreach( key, name in names ){
+	local d = probe( key ), sk = d.skill, ref = ::conf.skill[key], profile = r.activeAbilityProfile( ref );
+	local base = route( d, profile );
+	check( profile[0] == key && base && base.impact == name && base.staff && !base.chain && !base.step &&
+		base.charge == bank .. name .. "_hand.ptd" && !base.bolt &&
+		base.callTarget == dst && base.skill == sk && !d.rtCallArt, key .. " gesture and staff impact" );
+	check( route( d, r.activeAbilityProfile( sk ) ) && !route( d, null ), key .. " shallow copy and inactive" );
+	foreach( field in ["shape","travel","asset"] ){
+		local changed = clone profile[1];
+		changed[field] <- field == "travel" ? 200 : "different";
+		check( !route( d, [key,changed,ref] ), key .. " changed " .. field );
+	}
+	local owner = sk["rt_guest"] ? "rt_gnum" : "rt_hire";
+	sk[owner] = ref[owner]+1;
+	check( !route( d, profile ), key .. " different helper" );
+	sk[owner] = ref[owner];
+	check( !r.callRoute( d.cmd, d, profile, dst, src ) &&
+		!r.callRoute( d.cmd, d, profile, src, { nativeBody=null } ), key .. " wrong target and actor" );
+	foreach( part in [name,name .. "_hand"] ) foreach( ext in [".ptd",".webp"] ){
+		local missing = bank .. part .. ext;
+		::getResource = @( f ) f == missing ? null : fetch( f );
+		local hidden = route( d, profile );
+		::getResource = fetch;
+		check( !hidden && route( d, profile ).impact == name, key .. " fallback " .. part .. ext );
+	}
+	foreach( field in ["skip","heal","miss"] ){
+		d[field] = true;
+		check( !route( d, profile ), key .. " veto " .. field );
+		d[field] = false;
+	}
+	foreach( field in ["useact","atkact","hitact"] ){
+		sk[field] = clone ref[field];
+		check( !route( d, profile ), key .. " changed " .. field );
+		sk[field] = ref[field];
+	}
+	sk.elembits = 16;
+	check( !route( d, profile ), key .. " arrow" );
+	sk.elembits = ref.elembits;
+	sk.atknum = [1,5];
+	check( !route( d, profile ), key .. " altered repeat count" );
+	sk.atknum = ref.atknum;
+	foreach( code in [DMG_MISS, DMG_SHIELD, DMG_CRITICAL] ){
+		d.result = code;
+		check( !!route( d, profile ) == (code == DMG_CRITICAL), "%S result %d" % (key, code) );
+	}
+	d.result = DMG_HIT;
+	d.ovctx.hitefx <- "FX023";
+	check( !route( d, profile ) && d.cmd.rtEdgeStep == 0, key .. " contact override" );
+}
+foreach( key in ["S003","S013","S177","S193","S443","S587","S603","S613","S618","S645"] ){
+	local d = probe( key );
+	check( !route( d, r.activeAbilityProfile( d.skill ) ), key .. " ordinary or separate route" );
+}
+
+foreach( key in ["S174","S430","S528","S553"] ){
+	local d = probe( key ), other = route( d, r.activeAbilityProfile( d.skill ) );
+	check( other && !other.staff, key .. " independent Support route" );
+}
+
+// Prepare the guest and hire separately. Spending a Kiku call must not
+// remove a hire charge, or vice versa. Let the engine handle exhaustion.
+local seen = { key=null, mode=null, count=0, draws=0, remaining=0, exhausted=false };
+r._testStaffProfile <- r.activeAbilityProfile;
+r.activeAbilityProfile <- function( skill ){
+	if( seen.mode == "disabled" && skill == ::conf.skill[seen.key] ) return null;
+	return this._testStaffProfile( skill );
+};
+r._testStaffRelease <- r.arrowFlight;
+r.arrowFlight <- function( source, dmg, delay ){
+	local out = this._testStaffRelease( source, dmg, delay );
+	if( seen.key && dmg && dmg.src == pc ){
+		seen.draws++;
+		local art = "caller/" .. names[seen.key];
+		check( source == src && dmg.dst == foe && (seen.mode == "disabled" || delay == 100) &&
+			!active( "contact/flight" ) && !active( art ) && !active( "contact/staff" ),
+			seen.key .. " original release without early contact" );
+		check( !!active( art .. "_hand" ) == (seen.mode == "active") &&
+			!!active( "ability/" .. seen.key ) == (seen.mode == "missing"), seen.key .. " hand cue" );
+	}
+	return out;
+};
+r._testStaffImpact <- r.impactEffect;
+r.impactEffect <- function( target, dmg, id ){
+	local out = this._testStaffImpact( target, dmg, id );
+	if( seen.exhausted && dmg.src == pc ){
+		seen.remaining -= dmg.val;
+		check( !dmg.rtCallArt && !active(), "no staff effect on the ordinary attack" );
+	}
+	if( seen.key && dmg.src == pc ){
+		seen.count++;
+		seen.remaining -= dmg.val;
+		check( target == dst && dmg.dst == foe && id == "FX023" && out.waittime == 200 &&
+			seen.draws == seen.count && !dmg.cmd.rtEdgeStep && dmg.val > 0, seen.key .. " recipient and wait" );
+		if( seen.mode == "active" ){
+			local name = names[seen.key];
+			check( dmg.rtCallArt && dmg.rtCallArt.staff && dmg.rtCallArt.impact == name &&
+				active( "caller/" .. name ) && !active( "contact/staff" ) && !active( "ability/" .. seen.key ),
+				seen.key .. " one impact" );
+		}else check( !dmg.rtCallArt && !active() && active( "contact/staff" ), seen.key .. " stock staff" );
+	}
+	return out;
+};
+local remaining = @( key ) key == "S401" ? r.usesLeft( pc, ::conf.skill.S401 ) : r.hireCharges();
+local act = function( key, mode ){
+	local ref = ::conf.skill[key], slot = r.callables( pc ).find( @( v ) v.sk == ref );
+	check( slot && slot.left > 0, key .. " actual Support entry" );
+	local state = r.state( pc ), charges = slot.left, weapon = pc.getWeapon(), start = pc.MP;
+	local other = key == "S401" ? selected : "S401", untouched = remaining( other );
+	state.bp = 3;
+	state.boostsel = 0;
+	seen.key = key;
+	seen.mode = mode;
+	seen.count = 0;
+	seen.draws = 0;
+	seen.remaining = foe.HP;
+	if( mode == "missing" ) ::getResource = @( f ) f == (bank .. names[key] .. "_hand.webp") ? null : fetch( f );
+	local cmd = SkillCommand( pc, slot.sk, b.getCommandTargets( pc, foe, ref.cmdtgt, false ) );
+	check( cmd.rtEdgeStep == 0 && length( cmd.dsts ) == 1 && cmd.dsts[0] == foe, key .. " new command" );
+	cmd.waitFor( pc, foe );
+	cmd.exec();
+	cmd.waitFor( pc, foe );
+	::getResource = fetch;
+	seen.key = null;
+	seen.mode = null;
+	local left = remaining( key );
+	check( seen.count == 1 && cmd.skill == ref && foe.HP == seen.remaining &&
+		cmd.skill.hitact == ref.hitact && cmd.skill.elembits == ref.elembits, key .. " damage per hit" );
+	check( charges-left == 1 && untouched == remaining( other ) && state.bp == 3 && pc.MP == start && pc.getWeapon() == weapon,
+		key .. " one charge from the correct helper" );
+	sleep( 835 );
+	check( !active() && !active( "contact/flight" ), key .. " cleanup" );
+	printf( "[STAFF] %S %S count=%d charges=%d>%d\n", key, mode, seen.count, charges, left );
+};
+foreach( mode in ["active","missing","disabled"] ){
+	act( "S401", mode );
+	act( selected, mode );
+}
+// A fourth queued guest call becomes the user's weapon attack. An
+// exhausted hire instead waits. These are intentionally different.
+local ordinary = pc.getAttackSkill(), extra = SkillCommand( pc, ::conf.skill.S401, [foe] );
+seen.exhausted = true;
+seen.remaining = foe.HP;
+extra.exec();
+extra.waitFor( pc, foe );
+seen.exhausted = false;
+check( extra.skill.name == ordinary.name && extra.skill.hitact == ordinary.hitact &&
+	foe.HP == seen.remaining && !active() && !remaining( "S401" ), "fourth Kiku call uses weapon" );
+local spent = SkillCommand( pc, ::conf.skill[selected], [foe] ), hp = foe.HP;
+spent.exec();
+spent.waitFor( pc, foe );
+check( spent.skill == ::conf.skill.S000 && foe.HP == hp && !active() && !remaining( selected ),
+	"fourth hire call waits" );
+r.arrowFlight = r._testStaffRelease;
+r.activeAbilityProfile = r._testStaffProfile;
+r.impactEffect = r._testStaffImpact;
+printf( "[VFX] DONE\n" );
