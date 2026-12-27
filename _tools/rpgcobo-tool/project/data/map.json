@@ -102442,79 +102442,23 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Tonight: the history dinner.",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1795",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Beneath Akodo ancestor portraits, the Hall of Honors settles into silence.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hostess",
-                      "text": "Tonight, histories. To know a man's ancestors is to know the man.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Guests rise in turn. Then Akodo Kafu.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Kafu",
-                      "text": "I'll tell of an Akodo who loved a Matsu woman, long ago.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Kafu",
-                      "text": "His lord commanded him to betray her, for the clan's sake. He obeyed.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Kafu",
-                      "text": "The story says he never wept, because duty does not weep.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Kafu",
-                      "text": "The story is wrong. He wept every night for thirty years.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Kafu",
-                      "text": "He simply did it where no one could see.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Akodo Nishi sets her cup down very carefully.",
-                      "uiclose": 2
+                      "text": "Tonight: the history dinner.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
                     },
                     {
                       "backenable": false,
@@ -102522,83 +102466,146 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Toturi glances up.)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Akodo Nishi smiles.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G060",
-                            "op": "+=",
-                            "rvar": 1
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.clock.hour() >= 19.;",
+                            "desc": "SCRIPT"
                           },
                           {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Wait until 7 pm.",
+                                  "text1": "Come back later.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.waitForSceneHour(19.); W = true;",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1795",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 383,
+                                  "desc": "Story step"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.historyBeat(\"portraits\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1050
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Beneath Akodo ancestor portraits, the Hall of Honors settles into silence.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Hostess",
+                                  "text": "Tonight, histories. To know a man's ancestors is to know the man.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 305
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Begin.",
+                      "text1": "Not yet."
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1795",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "A hush. Honest. (Honor +1)",
+                            "text": "Hear Kafu's history by the north end of the carpet on 1F tonight.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Tell your history to Nishi beside Kafu in the hall on 1F tonight.",
                             "uiclose": 2
                           }
                         ]
-                      ],
-                      "pos": {
-                        "left": 418,
-                        "right": 418,
-                        "y": 380
-                      },
-                      "text0": "\"Matsu Joruri at Sorrow's Path.\"",
-                      "text1": "\"My uncle's quietest victory.\"",
-                      "text2": "\"The day my cousin started a war.\""
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I156",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got a Jade Flesh-cutter Arrow.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G496",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G495",
-                      "op": "=",
-                      "rvar": true
+                      ]
                     }
-                  ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Begin.",
-                "text1": "Not yet."
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -103836,6 +103843,13 @@
                       "name": "Akodo Toturi",
                       "text": "Not without proof.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 51,
+                      "desc": "Story step"
                     }
                   ]
                 ],
@@ -108276,6 +108290,635 @@
           52,
           10,
           21,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#113#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP567",
+        "name": "*custom-113",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1795",
+                "op": ">",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.clock.hour() >= 19.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until 7 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(19.); W = true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyBeat(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3370
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Guests rise in turn. Then Akodo Kafu.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyBeat(\"kafu\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 840
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Kafu",
+                      "text": "I'll tell of an Akodo who loved a Matsu woman, long ago.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Kafu",
+                      "text": "His lord commanded him to betray her, for the clan's sake. He obeyed.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Kafu",
+                      "text": "The story says he never wept, because duty does not weep.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyBeat(\"quiet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 720
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Kafu",
+                      "text": "The story is wrong. He wept every night for thirty years.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Akodo Kafu",
+                      "text": "He simply did it where no one could see.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyBeat(\"cup\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2250
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Akodo Nishi sets her cup down very carefully.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyBeat(\"kneel\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1370
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1795",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 384,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 305
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1795",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          48,
+          10,
+          46,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#114#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP566",
+        "name": "*custom-114",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1795",
+                "op": ">",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.clock.hour() >= 19.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until 7 pm.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(19.); W = true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyBeat(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 960
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.historyBeat(\"tell\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1240
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.historyBeat(\"glance\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1210
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Toturi glances up.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.historyBeat(\"tell\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1240
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.historyBeat(\"smile\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1210
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Akodo Nishi smiles.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.historyBeat(\"tell\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1240
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.historyBeat(\"hush\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1210
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G060",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "A hush. Honest. (Honor +1)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 418,
+                        "right": 418,
+                        "y": 380
+                      },
+                      "text0": "\"Matsu Joruri at Sorrow's Path.\"",
+                      "text1": "\"My uncle's quietest victory.\"",
+                      "text2": "\"The day my cousin started a war.\""
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.historyBeat(\"arrow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2350
+                    },
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "I156",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got a Jade Flesh-cutter Arrow.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 385,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G496",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G495",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1795",
+                      "op": "=",
+                      "rvar": 0
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 305
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1795",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          52,
+          10,
+          46,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#115#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP570",
+        "name": "*custom-115",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1795",
+                "op": ">",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          43,
+          10,
+          46,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#116#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP571",
+        "name": "*custom-116",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G493",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1795",
+                "op": ">",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          56,
+          10,
+          46,
           2
         ],
         "role": "custom",
@@ -791494,6 +792137,16 @@
                 "lvar": "G493",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -791562,6 +792215,16 @@
                 "lvar": "G493",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,

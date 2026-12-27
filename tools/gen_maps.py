@@ -22383,6 +22383,9 @@ def marker_pass(mp):
     # These are the three arrangements of one case. Its location is
     # already explicit below and its temporary time check (W) is local.
     have_flags.update(("G1792", "G1793", "G1794"))
+    # A counter opener would expose the local W variable on the compass.
+    if "G1795" in str(mp.get("M511",{}).get("event",{}).get("#11#")):
+        have_flags.add("G495")
     work = []
     for gk, alts in sorted(gates.items()):
         for conds in alts or []:
@@ -22588,6 +22591,10 @@ def marker_pass(mp):
                             (LION["barracks"], "G506", "G504"), (LION["stables"], "G507", "G506"),
                             ("M255", "G500", "G498")):
         if mid in mp:
+            if done == "G495" and find(mid, '"G1795"'):
+                import history_dinner
+                beats.extend(history_dinner.markers())
+                continue
             if done == "G503" and find(mid, '"G1789"'):
                 import seal_dance
                 beats.extend(seal_dance.markers())

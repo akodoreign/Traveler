@@ -190,7 +190,17 @@ def hall(maps):
 
 def upstairs(maps):
     e=maps["M512"]["event"]
-    if "galleryPrint" in str(e["#12#"]): return
+    # A page with its own conditions ignores the event's default ones.
+    # The witnesses have gone home by the end of the history dinner.
+    if "galleryPrint" in str(e["#12#"]):
+        for n in (100,101):
+            actor=e[f"#{n}#"]
+            reply=actor["page"][1]["reqs"]
+            if reply==[flag("G493")]:
+                reply.extend(deepcopy(actor["reqs0"]))
+            if reply!=[flag("G493"), *actor["reqs0"]]:
+                raise ValueError("Review Central Dojo witness replies")
+        return
     if any(f"#{n}#" in e for n in (100,101)):
         raise ValueError("Occupied Central Dojo witness")
     duty=e["#12#"]["page"]
@@ -205,7 +215,7 @@ def upstairs(maps):
     for n,x,z,mdl,text in [(100,32,23,"EP1120","There isn't so much as a splinter under that empty hook."),
                             (101,24,20,"EP621","Has anyone thought to count the others?")]:
         visible=[flag("G491"),flag("G495",False)]
-        e[f"#{n}#"]=event(n,[x,10,z,2],[page([],None,0),page([msg(text)],[flag("G493")])],mdl)
+        e[f"#{n}#"]=event(n,[x,10,z,2],[page([],None,0),page([msg(text)],[flag("G493"), *visible])],mdl)
         e[f"#{n}#"]["reqs0"]=visible
 
 

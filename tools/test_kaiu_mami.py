@@ -76,7 +76,9 @@ class KaiuMami(unittest.TestCase):
                 for line in commands(event):
                     if line.get("cmd") == "cmd_showmsg" and line.get("name") == TITLE:
                         self.assertEqual((mid, eid), ("M499", "#24#"))
-        self.assertEqual(sorted(found), [("M499", "#24#"), ("M560", "#9#")])
+        self.assertEqual(sorted(found), [("M499", "#24#"), ("M511", "#116#"), ("M560", "#9#")])
+        dinner=self.maps["M511"]["event"]["#116#"]["page"]
+        self.assertEqual([(r["trigger"],r["cmdblock"]) for r in dinner],[(0,[])])
         cast = json.loads((ROOT / "tools/voice_recorder/cast.json").read_bytes())
         self.assertIn(ACTOR, cast["voices"])
         for table in [cast["map"], json.loads((ROOT / "tools/_speaker_voices.json").read_bytes())]:
