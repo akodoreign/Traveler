@@ -31,6 +31,7 @@ local make=function(st){
         q.fans <- [add("fan"),add("fan")];
     }else{
         q.reach <- ::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"));
+        q.caseShots <- [];
         q.chest <- add("case"); q.lid <- add("lid");
         q.sets <- [add("gifts"),add("trophies"),add("thefts")];
     }
@@ -40,6 +41,10 @@ local make=function(st){
 local finish=function(st,q){
     if(q.key=="") return;
     foreach(a in q.cast) m.release(a);
+    if(q["caseShots"]){
+        foreach(shot in q.caseShots) shot.stop();
+        q.caseShots.clear();
+    }
     foreach(g in q.props) g.setVisible(false);
     q.key=""; q.hero=null; q.party=[]; q.cast=[];
     st.resetCamerawork({fade=460,easing=2});
@@ -99,6 +104,7 @@ local usher=function(st,q,x,z){
     q.key=key; q.ms=0.;
     if(start) choose(st,q);
     if(st.mapid=="M512"){
+        q.caseReady <- true;
         q.kind=4;
         if(start){
             if(hero.pos.z<22.52 && Math.abs(hero.pos.x-36.5)<.96){
@@ -223,6 +229,16 @@ local hearing=function(st,q){
     m.turn(b,24.16,13.71); m.turn(a,24.16,13.71);
     m.pose(a,q.dance,185.+9.*m.unit(q.ms/1460.));
 };
+// The case stays put while the models move. Anchor the three contacts to
+// their places on the tray, including the first time a set becomes visible.
+local caseSets=["SE384","SE385","SE386"];
+local caseSound=function(q,sid,x){
+    if(!q.caseReady) return;
+    q.caseReady=false;
+    if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    local shot=q.chest.playSound(sid,Vector3D(x,.278,0.));
+    if(shot) q.caseShots.append(shot);
+};
 local study=function(st,q){
     local v=::rpgvar,t=q.ms,k=q.key;
     if(k!=""){
@@ -242,6 +258,8 @@ local study=function(st,q){
     m.prop(q.chest,36.5,5.078,22.89,0.,0.);
     m.prop(q.lid,36.5-1.54*opened,5.353-.263*opened+.16*Math.sin(Math.PI*opened),
         22.89,-opened*.025,0.);
+    if(k=="open" && t>=380. && t<500.) caseSound(q,"SE383",-1.54);
+    if(k=="close" && t>=1. && t<121.) caseSound(q,"SE387",0.);
     foreach(i,a in q.sets){
         local setting=k==("lay" .. i);
         local u=setting ? m.unit((t-726.)/267.) : 1.;
@@ -252,6 +270,8 @@ local study=function(st,q){
         local x=36.5+(i-1)*.46;
         m.prop(a,p ? Math.lerp(p.x,x,u) : x,p ? Math.lerp(p.y,5.356,u) : 5.356,
             p ? Math.lerp(p.z,22.89,u) : 22.89,0.,0.);
+        // The hands start moving at 726 ms. The recorded contacts land at 993.
+        if(setting && t>=728. && t<848.) caseSound(q,caseSets[i],(i-1)*.46);
     }
 };
 ::RPGStage.rtBeforeSeal <- ::RPGStage.updateStageBody;

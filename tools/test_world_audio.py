@@ -213,6 +213,68 @@ class WorldAudioTest(unittest.TestCase):
         fire = self.sounds["SE382"]["info"]
         self.assertLess(6360 + fire["length"] * 1000 / fire["freq"], 7080)
 
+    def test_winter_case_sounds(self):
+        code = (PLUGIN / "RokuganWinterSeal.sk").read_text(encoding="utf-8")
+        study = code.split("local study=function(st,q){", 1)[1].split("::RPGStage.rtBeforeSeal", 1)[0]
+        self.assertIn('if(mapid=="M512") study(this,q);', code)
+        self.assertIn('caseSets=["SE384","SE385","SE386"]', code)
+        self.assertIn('if(k=="open" && t>=380. && t<500.) caseSound(q,"SE383",-1.54);', study)
+        self.assertIn('if(k=="close" && t>=1. && t<121.) caseSound(q,"SE387",0.);', study)
+        self.assertIn("if(setting && t>=728. && t<848.) caseSound(q,caseSets[i],(i-1)*.46);", study)
+        self.assertIn("if(!q.caseReady) return;", code)
+        self.assertLess(code.index("q.caseReady=false;"), code.index("::isNoSound()"))
+        self.assertIn("::soundmanager.pause || ::soundmanager.sevol<=0.", code)
+        self.assertIn("foreach(shot in q.caseShots) shot.stop();", code)
+        for sid, name, start, landing in (("SE383", "lift", 380, 860), ("SE384", "gifts", 728, 993),
+                                           ("SE385", "duty", 728, 993), ("SE386", "thefts", 728, 993),
+                                           ("SE387", "shut", 1, 410)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_winter_{name}.wav")
+            self.assertEqual((cue["info"]["ch"], cue["src3d"], cue["muteg"]), (1, "NORMAL", 0))
+            with wave.open(str(PROJECT / cue["wav"][1:])) as f:
+                pcm = struct.unpack(f"<{f.getnframes()}h", f.readframes(f.getnframes()))
+                peak = max(range(len(pcm)), key=lambda i: abs(pcm[i]))
+                self.assertAlmostEqual(start + peak * 1000 / f.getframerate(), landing, delta=7)
+                if start == 728:
+                    self.assertLess(start + len(pcm) * 1000 / f.getframerate(), 1180)
+                self.assertEqual((pcm[0], pcm[-1]), (0, 0))
+
+    def test_magonojo_sounds(self):
+        code = (PLUGIN / "RokuganMagonojo.sk").read_text(encoding="utf-8")
+        self.assertIn('landingSounds=["SE388","SE389","SE392"]', code)
+        self.assertIn("if(u>=1. && u<1.14) riverSound(s,landingSounds[n],Vector3D(dx,.946,dz));", code)
+        self.assertIn('if(k=="lift" && t>=940. && t<1060.) riverSound(s,"SE390",q.lid.pos);', code)
+        self.assertIn('if(keep && t>=460. && t<580.) riverSound(s,"SE391",q.lid.pos);', code)
+        self.assertIn('if(t>=942. && t<1062.) riverSound(s,"SE393",q.lock.pos);', code)
+        self.assertIn('if(k=="bow" && elder && !v["G1899"] && t>=829. && t<949.) riverSound(s,"SE394",q.ring.pos);', code)
+        self.assertEqual(code.count("riverSound(s,"), 5)
+        self.assertIn("if(!f || sid in f.hits) return;", code)
+        self.assertLess(code.index("f.hits[sid] <- null;"), code.index("::isNoSound()"))
+        self.assertIn("::soundmanager.pause || ::soundmanager.sevol<=0.", code)
+        self.assertIn("if(s.foley==f) clearRiverSounds(s);", code)
+        self.assertIn("rtRiver.foley.owner!=mainevent || battle", code)
+        self.assertIn("foreach(id,shot in f.hits) if(shot) shot.stop();", code)
+        self.assertIn("if(st.rtRiverPending==key) st.rtRiverPending=null;", code)
+        samples = {}
+        for sid, name, start, peak_ms, wait in (("SE388", "crate_left", 2103, 2135, 3380),
+                                               ("SE389", "crate_right", 2544, 2575, 3380),
+                                               ("SE390", "raise", 940, 992, 1530),
+                                               ("SE391", "wrap", 460, 721, 1180),
+                                               ("SE392", "skip", 1169, 1204, 1720),
+                                               ("SE393", "chain", 942, 1072, 2420),
+                                               ("SE394", "bow", 829, 1101, 1660 + 580)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_river_{name}.wav")
+            self.assertEqual((cue["info"]["ch"], cue["src3d"], cue["muteg"]), (1, "NORMAL", 0))
+            with wave.open(str(PROJECT / cue["wav"][1:])) as f:
+                pcm = struct.unpack(f"<{f.getnframes()}h", f.readframes(f.getnframes()))
+                peak = max(range(len(pcm)), key=lambda i: abs(pcm[i]))
+                self.assertAlmostEqual(start + peak * 1000 / f.getframerate(), peak_ms, delta=6)
+                self.assertLess(start + 120 + len(pcm) * 1000 / f.getframerate(), wait)
+                self.assertEqual((pcm[0], pcm[-1]), (0, 0))
+                samples[sid] = pcm[:8192]
+        self.assertNotEqual(samples["SE388"], samples["SE389"])
+
     def test_pine_gardens(self):
         for sid, key, frames, gain in (("SE359", "pines", 2513700, .40),
                                        ("SE360", "stone_lanterns", 2160900, .42)):
