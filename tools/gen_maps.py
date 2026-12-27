@@ -9724,6 +9724,18 @@ S04_PHX3 = cp3("S04", stop_at="[SAVE]") + [
     setf("G664"), SAVE_CHOICE, narrate("Objective: the Isawa Mori, east past the fever villages.")]
 
 
+def survivor_welcome():
+    """One refugee at the tents. After the blessing her free offer takes over."""
+    who = "Village Survivor"
+    offer = ("Bless her: walk her to the shrine.", [
+        narrate("Bless (Haruki's path action): he walks her to the shrine of the five rings, "
+                "and she prays for the first time in days."),
+        sayd(who, "I'll go back with you. I know the road. Call on me.", "determined"),
+        setf("G663")])
+    return [sayd(who, "My village is burning up and they say it's dirt. Will you come? Will anyone?", "worried"),
+            choices(offer, ("Not now.", []))]
+
+
 def kyuden_isawa():
     m = MapSpec("M288", "Kyuden Isawa", 110, 44, base=GRASS, y=3)
     m.rect(0, 14, 110, 5, ROAD, 3)
@@ -9761,15 +9773,8 @@ def kyuden_isawa():
     ev.npc(80, 17, SC["clerk"], "(A Council clerk.) Master Rujo will hear petitions after the eclipse rites. Which will "
                                 "be never.")
     ev.npc(66, 17, SC["servant"], "(An old Master's servant.) My master sent his family north. I'm not supposed to say.")
-    ev.talk(70, 17, SC["widow"], [(None, [say("Refugee", "My village is burning up and they say it's dirt. Will you "
-                                                         "come? Will anyone?"),
-                                          choices(("Bless her: walk her to the shrine.", [
-                                              narrate("Bless (Haruki's path action): he walks her to the shrine of "
-                                                      "the five rings, and she prays for the first time in days."),
-                                              say("Refugee", "I'll go back with you. I know the road. Call on me."),
-                                              setf("G663")]), ("Not now.", []))]),
-                                  ([flag("G663")], [say("Refugee", "My village is the first on the road. Goemon's "
-                                                                   "wife is very ill.")])], reqs=[flag("G651")])
+    ev.talk(70, 17, SC["widow"], [(None, survivor_welcome())],
+            reqs=[flag("G651"), flag("G663", False), {"lvar": "G293", "op": "!=", "rvar": 35}])
     ev.npc(30, 17, SC["keiki"], "(An Asako monk with a cart of tea.) Rejuvenating tea for the healers. One cup each; "
                                 "there isn't enough.")
     ev.npc(86, 17, SC["matsuduel"], "(A Lion envoy.) The Lion say the Phoenix brewed this fever. Prove them wrong, "
@@ -23793,9 +23798,22 @@ def hire_join(h):
                                                                                    h["home"]))]
 
 
+def survivor_offer(h):
+    # Keep Join and Leave at their existing indices. There is no payment or refusal.
+    joined = hire_join(h)
+    joined[-2]["emo"] = "determined"
+    clue = sayd(h["name"], "My village is the first on the road. Goemon's wife is very ill.", "sad")
+    return [sayd(h["name"], h["hello"], "happy"),
+            choices(("Walk together. (Free, 3 uses)", joined), ("Leave.", []), ("Which village is yours?", [clue]))]
+
+
 def hire_npc(ev, x, z, h):
     """The hire spot: shown whenever this hireling isn't the one following Natsuko."""
     name, lead = h["name"], h.get("leader", "Natsuko")
+    if h["n"] == 35:
+        ev.talk(x, z, SC[h["key"]], [(None, survivor_offer(h))],
+                reqs=[{"lvar": "G293", "op": "!=", "rvar": 35}] + [flag(f, v) for f, v in h["reqs"]])
+        return
     pay = [if_([{"lvar": "MONEY", "op": ">=", "rvar": h["price"]}],
                [{"cmd": "cmd_moneyop", "op": 1, "amount": h["price"]}] + hire_join(h),
                [say(name, h.get("pay_line") or ("Coin first, %s-sama." % FULL_NAMES[lead].split()[0] if lead in FULL_NAMES
