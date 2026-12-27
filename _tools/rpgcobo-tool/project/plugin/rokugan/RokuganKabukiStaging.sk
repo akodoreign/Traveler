@@ -38,7 +38,8 @@ local setSupportY = function( node){
 local plantVisual = function( actor, authoredLocal, floor){
 	local body = actor.nativeBody;
 	local p = Vector3D( authoredLocal);
-	p.y += floor - actor.pos.y;
+	// The stage score already supplies the floor in world coordinates.
+	p.y += floor - actor.pos.y + (actor["fieldSupport"] ?? 0.0);
 	body.pos( p);
 	body.matdirty = true;
 };
@@ -365,6 +366,7 @@ local stage = ::Rokugan.kabukiStage.bindenv( ::Rokugan);
 	local colliderY = state.origin.y;
 	state.origin.y = floor;
 	state.leadShapeY = colliderY;
+	principal.seatFieldRig();
 	state.leadVisualBase = Vector3D( principal.nativeBody.pos);
 	plantVisual( principal, state.leadVisualBase, floor);
 	printf( "[RT] kabuki deck anchor %.3f, incoming shape Y %.3f\n", floor, colliderY);

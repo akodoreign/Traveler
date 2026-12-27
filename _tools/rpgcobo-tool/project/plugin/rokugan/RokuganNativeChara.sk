@@ -300,6 +300,7 @@ local performFace = function( actor, state ){
           actor.nativeKey,act,state.talk?1:0,target,fresh?1:0,skGetTime(tick),actor.travelerWidth);
 };
 
+local fieldSphereRadius = 0.4;
 class RokuganNativePicture extends RPG3DPicture
 {
 	faceTake = null;
@@ -722,7 +723,7 @@ class RokuganNativePicture extends RPG3DPicture
 		setPivot( null);
 		// The sprite pivot used to lift its interaction sphere off the floor.
 		bnd.set( 0, 0.9, 0, 0.45, 0.9, 0.45);
-		b3body = b3Body( 0.0, b3Shape.createSphere( 0.4), mat, G_CHARA, G_EVENT);
+		b3body = b3Body( 0.0, b3Shape.createSphere( fieldSphereRadius), mat, G_CHARA, G_EVENT);
 		b3body.ref = this;
 		b3body.setOffsetTransform( Matrix.fromTranslate( 0, 0.85, 0));
 		mesh.face[0].m.visiblemask = 0;
@@ -1556,7 +1557,18 @@ class RokuganNativePicture extends RPG3DPicture
 		setBattleFidgetProps( 0.0);
 	}
 
+	// A field leader follows the center of the engine's support sphere.
+	// Offset the rig once. Keep the sweep, interaction bounds and jump height intact.
+	fieldSupport = 0.0;
+	function seatFieldRig(){
+		if( fieldSupport != 0.0 || !nativeBody || pivot || event || !::rpgstage ||
+			::rpgstage["player3d"] != this || ::rpgstage["battle"] ) return;
+		fieldSupport = fieldSphereRadius;
+		nativeBody.pos.y -= fieldSupport;
+		nativeBody.matdirty = true;
+	}
 	function update( dt, pmatdirty=true){
+		if( fieldSupport == 0.0 && !event && ::rpgstage && ::rpgstage["player3d"] == this ) seatFieldRig();
 		if( nativeRiseLayer && !nativeRiseLayer.animating){
 			nativeRiseLayer = null;
 			if( rpgobj && !rpgobj.isDead()) anime2( #{id="stand"});

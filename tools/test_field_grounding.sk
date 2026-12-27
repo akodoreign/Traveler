@@ -1,0 +1,54 @@
+// Read-only diagnostic. Call with evalf after standing on the surface.
+// World units. -777 means the engine found no valid hit, never a floor.
+// ray is the first stage-only vertical hit. obj admits floor props as well.
+// sweep is the actor's groundTest result. cast is a stage-only replica.
+// model is nativeBody.gmat zero, not the location of a toe or heel.
+// span is a 0.2 m cross. Use the offsets on stairs and slopes.
+local st=::rpgstage;
+local ray=function(a,b,mask,owner){
+    foreach(br in st.scn.b3world.rayTest(0,a,b,-1,mask)){
+        if(br.bodyb==owner.b3body || br.normal.y<.15)continue;
+        return [br.pointb.y,br.normal.y];
+    }
+    return [-777.,0.];
+};
+local measure=function(actor,name,spread){
+    if(!actor || !actor["nativeBody"] || !actor["scn"])return;
+    local p=Vector3D(actor.pos),w=actor.nativeBody.gmat;
+    local base=Vector3D(0.,0.,0.).transform(w),sc=Vector3D(0.,1.,0.).transform0(w).length();
+    local a=Vector3D(p).add(.0,.476,.0),b=Vector3D(p).add(.0,-1.65,.0);
+    local stage=ray(a,b,0x800,actor),props=ray(a,b,0xa00,actor);
+    local r=actor.groundTest(a,-2.13),sweep=r?r[0]:-777.;
+    local src=Vector3D(a).add(.0,actor.offsy+.1,.0),dv=Vector3D(0.,-2.13,.0);
+    local cast=-777.,hit=-777.,ny=0.,radius=-777.;
+    foreach(br in st.scn.b3world.convexSweepTest(0,actor.b3body.getShape(),src,dv,0x100,0x800)){
+        if(br.normal.y>.68 && (!br.surfnormal || br.surfnormal.y>.68)){
+           hit=br.pointb.y;ny=br.normal.y;
+           cast=src.y+dv.y*br.fraction-actor.offsy;
+           radius=cast+actor.offsy-hit;
+           break;
+        }
+    }
+    printf("[RT TERRAIN] %S key=%S x=%.6f z=%.6f actor=%.6f model=%.6f scale=%.7f offsy=%.6f sweep=%.6f cast=%.6f hit=%.6f ny=%.6f supportY=%.6f ray=%.6f rayNy=%.6f obj=%.6f objNy=%.6f\n",
+           name,actor.nativeKey,p.x,p.z,p.y,base.y,sc,actor.offsy,sweep,cast,hit,ny,radius,stage[0],stage[1],props[0],props[1]);
+    if(actor["widthDeform"]){
+      foreach(n in ["footN","footF"]){
+        local bone=actor.widthDeform[n];
+        if(!bone)continue;
+        local ankle=bone.mat.getTranslation(Vector3D()).transform(w),top=Vector3D(ankle).add(.0,.45,.0),end=Vector3D(ankle).add(.0,-1.85,.0);
+        local h=ray(top,end,0xa00,actor);
+        printf("[RT ANKLE] %S %S x=%.6f y=%.6f z=%.6f surface=%.6f ny=%.5f\n",name,n,ankle.x,ankle.y,ankle.z,h[0],h[1]);
+      }
+    }
+    if(spread)foreach(i,d in [[-.2,0.],[.2,0.],[0.,-.2],[0.,.2],[-.4,0.],[.4,0.],[0.,-.4],[0.,.4]]){
+       local u=Vector3D(a).add(d[0],.0,d[1]),v=Vector3D(b).add(d[0],.0,d[1]);
+       local q=ray(u,v,0x800,actor),t=ray(u,v,0xa00,actor);
+       printf("[RT SPAN] %S dx=%.3f dz=%.3f ray=%.6f ny=%.6f obj=%.6f\n",name,d[0],d[1],q[0],q[1],t[0]);
+    }
+};
+measure(st.player3d,"lead",true);
+foreach(i,e in st.events){
+   if(!e.rp3d || !e.rp3d["nativeBody"] || !e.data)continue;
+   try{measure(e.rp3d,"event"..i.."_"..(e.data["mdlid"]||"-"),false);}catch(ex){printexception(ex);}
+}
+printf("[RT TERRAIN] done\n");

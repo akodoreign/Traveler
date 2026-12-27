@@ -38,6 +38,13 @@ local lead = kabuki ? field : ::Rokugan.danceActor();
 check( lead.nativeKey == (kabuki ? "trav_rensei" : "trav_natsuko") && (kabuki || !field.visible), "single lead");
 check( v.ready && length( v.pool) == 8 && length( v.pads) == 4, "bounded stage and four independent buttons");
 check( g.views.findi( @( o) o == v.pads[3].v) < g.views.findi( @( o) o == g.threads[0]), "guides above art");
+if(kabuki){
+ local a=Vector3D(lead.pos).add(.0,.4,.0),b=Vector3D(lead.pos).add(.0,-2.,.0);
+ local hits=::rpgstage.scn.b3world.rayTest(1,a,b,-1,0x800);
+ local model=Vector3D(0.,0.,0.).transform(lead.nativeBody.gmat).y;
+ printf("[DECK] actor=%.4f model=%.4f terrain=%.4f\n",lead.pos.y,model,hits.len()?hits.pointb.y:-777.);
+ check(hits.len() && Math.abs(model-hits.pointb.y)<.03,"grounded on deck");
+}
 local p = lead.nativeBody.findBone( "pelvis").mat.getTranslation( Vector3D()).transform( lead.nativeBody.gmat);
 local q = ::Rokugan.screenAt( p.x, p.y, p.z);
 check( v.center && q && Math.abs( v.center[0] * ::rootview.bnd.w/g.W-q[0]) < 0.05
