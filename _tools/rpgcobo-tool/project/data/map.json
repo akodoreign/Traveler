@@ -989223,8 +989223,9 @@
             "cmdblock": [
               {
                 "cmd": "cmd_showmsg",
+                "emo": "worried",
                 "key": "message_talk",
-                "name": "Refugee",
+                "name": "Village Survivor",
                 "text": "My village is burning up and they say it's dirt. Will you come? Will anyone?",
                 "uiclose": 2
               },
@@ -989242,8 +989243,9 @@
                     },
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "determined",
                       "key": "message_talk",
-                      "name": "Refugee",
+                      "name": "Village Survivor",
                       "text": "I'll go back with you. I know the road. Call on me.",
                       "uiclose": 2
                     },
@@ -989272,33 +989274,6 @@
             "reqs": null,
             "standani": null,
             "trigger": 2
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Refugee",
-                "text": "My village is the first on the road. Goemon's wife is very ill.",
-                "uiclose": 2
-              }
-            ],
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
-              {
-                "lvar": "G663",
-                "op": "==",
-                "rvar": true
-              }
-            ],
-            "standani": null,
-            "trigger": 2
           }
         ],
         "pos": [
@@ -989312,6 +989287,16 @@
             "lvar": "G651",
             "op": "==",
             "rvar": true
+          },
+          {
+            "lvar": "G663",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G293",
+            "op": "!=",
+            "rvar": 35
           }
         ],
         "role": "custom",
@@ -989791,9 +989776,10 @@
             "cmdblock": [
               {
                 "cmd": "cmd_showmsg",
+                "emo": "happy",
                 "key": "message_talk",
                 "name": "Village Survivor",
-                "text": "You walked me out of the fever, Isawa-sama. Let me walk with you a while.",
+                "text": "You walked with me to the shrine. Let me walk with you a while.",
                 "uiclose": 2
               },
               {
@@ -989806,96 +989792,80 @@
                       "cmdblocks": [
                         [
                           {
-                            "amount": 0,
-                            "cmd": "cmd_moneyop",
-                            "op": 1
-                          },
-                          {
-                            "cmd": "cmd_if",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.hireFarewell(false);",
-                                  "desc": "SCRIPT"
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Your current hireling heads home.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_script",
-                                  "code": "::Rokugan.hireFarewell(true);",
-                                  "desc": "SCRIPT"
-                                }
-                              ]
-                            ],
-                            "reqs": [
-                              {
-                                "lvar": "G293",
-                                "op": ">=",
-                                "rvar": 1
-                              }
-                            ]
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G293",
-                            "op": "=",
-                            "rvar": 35
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G294",
-                            "op": "=",
-                            "rvar": 3
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Village Survivor",
-                            "text": "Three prayers. They worked once.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hireFarewell(false);",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "Village Survivor follows Haruki. (In battle: Support. 3 uses, then home to the refugee tents.)",
+                            "text": "Your current hireling heads home.",
                             "uiclose": 2
-                          }
-                        ],
-                        [
+                          },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Village Survivor",
-                            "text": "Coin first, Isawa-sama.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hireFarewell(true);",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
                       "reqs": [
                         {
-                          "lvar": "MONEY",
+                          "lvar": "G293",
                           "op": ">=",
-                          "rvar": 0
+                          "rvar": 1
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G293",
+                      "op": "=",
+                      "rvar": 35
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G294",
+                      "op": "=",
+                      "rvar": 3
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "determined",
+                      "key": "message_talk",
+                      "name": "Village Survivor",
+                      "text": "Three prayers. They worked once.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Village Survivor follows Haruki. (In battle: Support. 3 uses, then home to the refugee tents.)",
+                      "uiclose": 2
                     }
                   ],
-                  []
+                  [],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "sad",
+                      "key": "message_talk",
+                      "name": "Village Survivor",
+                      "text": "My village is the first on the road. Goemon's wife is very ill.",
+                      "uiclose": 2
+                    }
+                  ]
                 ],
                 "pos": {
                   "left": 430,
                   "right": 430,
                   "y": 380
                 },
-                "text0": "Hire (0 zeni, 3 uses).",
-                "text1": "Leave."
+                "text0": "Walk together. (Free, 3 uses)",
+                "text1": "Leave.",
+                "text2": "Which village is yours?"
               }
             ],
             "memo": "",

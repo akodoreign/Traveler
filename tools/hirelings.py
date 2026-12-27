@@ -287,7 +287,7 @@ HIRELINGS = [
          gone="My arms are done. Back to the shrine."),
     dict(n=35, lv=33, key="widow", name="Village Survivor", sid="S467", charges=3, price=0, sumai=0,
          leader="Haruki", reqs=[("G663", True)], spots=[("M288", 70, 17)], home="the refugee tents",
-         hello="You walked me out of the fever, Isawa-sama. Let me walk with you a while.",
+         hello="You walked with me to the shrine. Let me walk with you a while.",
          joined="Three prayers. They worked once.",
          bark="(praying under her breath for her village)",
          gone="That's all my prayers. Back to the tents."),

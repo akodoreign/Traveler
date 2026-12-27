@@ -190,7 +190,11 @@ local followerLines = {
 	[8] = { model = "EP393", name = "Hiruma Scout", emo = "worried",
 		text = "Smoke on the wind. Something big's moving to the east." },
 	[12] = { model = "EP473", name = "Ronin Yojimbo", emo = "worried",
-		cue = "(watching the trees) ...Something's in there.", text = "Something's in there." }
+		cue = "(watching the trees) ...Something's in there.", text = "Something's in there." },
+	// She can still point out the way if the player recruited her before asking about the village.
+	[35] = { model = "EP575", name = "Village Survivor", emo = "sad", area = "M288",
+		cue = "(praying under her breath for her village)",
+		text = "My village is the first on the road. Goemon's wife is very ill." }
 };
 // Named replies on otherwise anonymous villager events. The model and
 // original words must still match, even if a later map rebuild reuses the ID.
@@ -219,6 +223,7 @@ local villagerLines = {
 		data["moveaction"] == "rt_follow" && data["reqs0"] ){
 		local n = ::rpgvar["G293"] || 0, line = followerLines[n];
 		if( line && data["mdlid"] == line.model && data["msg"] == (line["cue"] || line.text) &&
+			(!line["area"] || (stage && stage == ::rpgstage && stage.mapid == line.area)) &&
 			data.reqs0.find( @( q) q.lvar == "G293" && q.op == "==" && q.rvar == n ) ){
 			return this.showMessage( { key = "message_talk", name = line.name,
 				text = line.text, emo = line.emo, uiclose = 2 });
