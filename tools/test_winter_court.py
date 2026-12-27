@@ -21,6 +21,7 @@ class WinterCourt(unittest.TestCase):
     def setUpClass(cls):
         data = json.loads((Path(court.PROJ) / "data/map.json").read_bytes())
         cls.halls = {m: data[m] for m in court.GONE}
+        cls.siege = {m: data[m] for m in ("M500", "M501", "M502", "M503", "M535", "M536", "M538", "M539", "M541")}
         cls.garden = cls.halls["M538"]["event"]
 
     def test_rebuild(self):
@@ -48,6 +49,52 @@ class WinterCourt(unittest.TestCase):
                                  [p["reqs"] for p in built["page"]])
         for key in ("#12#", "#105#"):
             self.assertEqual(self.garden[key], fresh["M538"]["event"][key])
+
+    def test_siege_boundary(self):
+        for mid, n in (("M541", 15), ("M501", 29), ("M502", 13), ("M503", 12)):
+            event = self.siege[mid]["event"][f"#{n}#"]
+            after = dict(G273=True, G287=True, G288=True, G289=True)
+            self.assertIsNone(selected(event, **after))
+            self.assertEqual(selected(event, G1644=True), 0)
+            self.assertEqual(selected(event, G1644=True, **after), 1)
+        door = self.siege["M541"]["event"]
+        self.assertEqual(door["#9#"]["pos"][:3], door["#15#"]["pos"][:3])
+        self.assertEqual(door["#9#"]["dest"]["mapid"], "M148")
+        self.assertIn(dict(lvar="G1644", op="==", rvar=False), door["#9#"]["reqs0"])
+        for i in range(10, 16):
+            stone = self.siege["M500"]["event"][f"#{i}#"]
+            self.assertIsNone(selected(stone, G248=True))
+            self.assertIsNone(selected(stone, A=True))
+            for page, state in enumerate(({}, dict(G248=True), dict(G248=True, A=True))):
+                self.assertEqual(selected(stone, G1644=True, **state), page)
+
+    def test_siege_visitors(self):
+        for n, (mid, number) in enumerate((("M536", 9), ("M541", 14), ("M539", 15), ("M538", 14)), 1):
+            guest = self.siege[mid]["event"][f"#{number}#"]
+            flags = {f"G{232+n}": True}
+            self.assertEqual(selected(guest, **flags), 0)
+            self.assertIsNone(selected(guest, G232=n))
+            self.assertEqual(selected(guest, G232=n, **flags), 1)
+            self.assertIsNone(selected(guest, G232=n, G1644=True, **flags))
+        for joined in (False, True):
+            for n in (10, 87):
+                actor = self.siege["M535"]["event"][f"#{n}#"]
+                self.assertIsNone(selected(actor, G208=True, G1340=joined, G1644=True))
+                self.assertEqual(selected(actor, G208=True, G1340=joined), 1 if joined == (n == 87) else None)
+
+    def test_siege_rebuild(self):
+        import gen_maps
+        fresh = {mid: {"event": gen_maps.make(mid)[1].ev} for mid in self.siege}
+        court.guard_siege(fresh)
+        once = deepcopy(fresh)
+        court.guard_siege(fresh)
+        self.assertEqual(once, fresh)
+        for mid, numbers in (("M541", [14, 15]), ("M500", range(9, 16)), ("M501", [29]),
+                             ("M502", [13]), ("M503", [12]), ("M536", [9]), ("M538", [14]), ("M539", [15])):
+            for n in numbers:
+                key = f"#{n}#"
+                self.assertEqual([p.get("reqs") for p in fresh[mid]["event"][key]["page"]],
+                                 [p.get("reqs") for p in self.siege[mid]["event"][key]["page"]], (mid, n))
 
     def test_cast(self):
         for m, ids in court.GONE.items():
