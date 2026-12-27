@@ -154,13 +154,39 @@ local steps=function(st,q){
     m.prop(q.rice,hand.x,hand.y+.051,hand.z,a.dir,0.);
     m.prop(q.sash,waist.x,waist.y,waist.z,a.dir,0.);
 };
+// Center the entrance over the Council crossing. Keep the gap and the
+// retry landing clear. Someone loading inside a new post may walk out first.
+local feet=[[19.70,23.36,.239,1.46,.239],[19.70,26.64,.239,1.46,.239],
+            [20.34,23.535,.115,.71,.446]];
+local entry=function(st,q){
+    local kit=st.rtEnvironmentKit;
+    if(!q["gate"]){
+        local gate=kit.add("isawa_court_entry",19.70,2.,25.,1.,-Math.PI*.5);
+        kit.seeThrough(gate);
+        kit.castShade(gate);
+        q.gate <- gate;
+        q.posts <- {};
+    }
+    if(length(q.posts)==length(feet) || st.mainevent) return;
+    local p=st.player3d.pos;
+    foreach(i,f in feet){
+        if(q.posts[i] || (Math.abs(p.x-f[0])<f[2]+.39 && Math.abs(p.z-f[1])<f[4]+.39)) continue;
+        local body=b3Body(0.,b3Shape.createBox(f[2],f[3],f[4]),
+            Matrix.fromTranslate(f[0],2.+f[3],f[1]),0x800,0x100);
+        st.b3world.addBody(body);
+        q.posts[i] <- body;
+    }
+};
 ::RPGStage.rtBeforePetition <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
     this.rtBeforePetition(dt);
     if((mapid!="M519" && mapid!="M574") || !player3d || !rtEnvironmentKit) return;
     local q=rtPetition || build(this);
     if(q.key!="") q.ms+=dt;
-    if(mapid=="M574") steps(this,q);
+    if(mapid=="M574"){
+        entry(this,q);
+        steps(this,q);
+    }
     else{
         if(q.key!="" && mainevent) chamber(this,q);
         masks(this,q);
