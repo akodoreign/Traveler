@@ -524,6 +524,16 @@ class RTSumaiContact {
             }
             local swing=lead ? 1.38*smooth((t-.168)/.130)*(1.-smooth((t-.305)/.165))
                              : .99*smooth((t-.176)/.107)*(1.-smooth((t-.283)/.17));
+            // The Scout turns under the belt. Let the trailing shin pass
+            // the outside wrist before the lead leg clears the shoulder.
+            if(other.nativeKey=="side_h_scout" && hiruma(a)){
+                if(lead)swing-=.26*smooth((t-.244)/.059)*(1.-smooth((t-.336)/.09));
+                else{
+                    local delay=smooth((t-.21)/.045)*(1.-smooth((t-.28)/.10));
+                    swing-=.12*delay;
+                    legPitch(a,[shin,foot],knee,-.17*delay);
+                }
+            }
             legPitch(a,[thigh,shin,foot],hip,swing);
             if(lead){
                 // Open the knee as the hip passes the released wrist.
@@ -591,19 +601,38 @@ class RTSumaiContact {
         // Peel the low forearm away from the belt as the hold slackens.
         // Let the fingertips follow the elbow around the outer seam.
         local field=hiruma(other);
-        local open=field ? .448*smooth((t-.126)/.079)*(1.-smooth((t-.219)/.056))
+        local scout=field && a.nativeKey=="side_h_scout";
+        local open=field ? (scout ? .60 : .448)*smooth((t-.126)/.079)*(1.-smooth((t-.219)/.056))
                          : .397*smooth((t-.115)/.066)*(1.-smooth((t-.218)/.046));
         if(open>0.)armArc(a,"N",Vector3D(0.,1.,0.),Vector3D(0.,Math.cos(open),Math.sin(open)),1.);
-        // Roll the shoulder up as Shizue passes the hip. Turn the chest,
-        // head and both arms together without moving the planted leg.
-        if(other.nativeKey!="trav_shizue")return;
+        if(!scout && other.nativeKey!="trav_shizue")return;
         local load=.265*smooth((t-.262)/.065)*(1.-smooth((t-.372)/.113));
+        local axis=Vector3D(1.,0.,.6);
+        if(scout){
+            local bones=a.widthRigid;
+            local peel=.40*smooth((t-.163)/.044)*(1.-smooth((t-.233)/.056));
+            if(peel>0.)fitTurn(a,[bones.thumbN1,bones.thumbN2],bones.thumbN1.mat.getTranslation(Vector3D()),
+                Vector3D(0.,1.,0.),Vector3D(0.,Math.cos(peel),-Math.sin(peel)),1.);
+            local rise=smooth((t-.243)/.051)*(1.-smooth((t-.341)/.099));
+            if(rise<=0.)return;
+            // Trace the outside of the belt, rolling the elbow out so
+            // the forearm passes beside the cheek during the lift.
+            local lift=1.03*rise;
+            armArc(a,"N",Vector3D(1.,0.,0.),Vector3D(Math.cos(lift),Math.sin(lift),0.),1.);
+            load=.349*rise;
+            axis=Vector3D(-.262,0.,-.23);
+        }
+        // Turn the chest, head and both arms together over the planted hip.
         if(load<=0.)return;
         local b=a.widthRigid, hip=b.pelvis.mat.getTranslation(Vector3D());
         local trunk=[b.spine,b.chest,b.collarN,b.collarF,b.upperN,b.upperF,b.foreN,b.foreF];
-        local up=Vector3D(0.,1.,0.), tilt=jointRoll(Vector3D(1.,0.,.6),up,load);
+        local up=Vector3D(0.,1.,0.), tilt=jointRoll(axis,up,load);
         fitTurn(a,trunk,hip,up,tilt,1.,false);
         foreach(group in [[b.neck,b.head,b.tail],palms.N,palms.F])fitTurn(a,group,hip,up,tilt,1.);
+        if(scout){
+            local out=.61*smooth((t-.249)/.051)*(1.-smooth((t-.348)/.087));
+            if(out>0.)armArc(a,"N",Vector3D(0.,1.,0.),Vector3D(0.,Math.cos(out),-Math.sin(out)),1.);
+        }
     }
     function clearArm(a){
         if(other.ringContact && other.ringContact.turnDir<0.)receiveTurn(a,other.ringContact.turnTime);
@@ -658,7 +687,7 @@ class RTSumaiContact {
             armArc(a,"N",Vector3D(0.,-1.,0.),Vector3D(Math.sin(roll),-Math.cos(roll),-.025*Math.sin(roll)),1.);
         }
         if(turnDir<0. && hiruma(other))clearLift(a,turnTime);
-        if(turnDir<0. && closeTurn(a))releaseWrap(a,turnTime);
+        if(turnDir<0. && (closeTurn(a) || (a.nativeKey=="side_h_scout" && hiruma(other))))releaseWrap(a,turnTime);
         if(tuck>0.)breakfall(a,fall,settle,catchWeight,tuck);
         if(release>0.)relaxHands(a,release);
         if(knot)settleBelt(a);
@@ -933,12 +962,14 @@ class RTSumaiPair {
         // Keep the grounded load and the landing at their original marks.
         local arc=down.ringContact.hiruma(down) ? down.ringContact.heightAdvantage(down)*
             smooth((t-.213)/.081)*(1.-smooth((t-.33)/.175)) : 0.;
-        // The two tightest turns need a little more room for the belt
+        // The tightest turns need a little more room for the belt
         // once airborne. Keep the original plant and landing.
         local reach=0.;
         if(dir<0.){
             if(up.nativeKey=="side_h_fisherman" && down.ringContact.hiruma(down))
                 reach=.079*smooth((t-.242)/.048)*(1.-smooth((t-.341)/.128));
+            else if(up.nativeKey=="side_h_scout" && down.ringContact.hiruma(down))
+                reach=.086*smooth((t-.231)/.074)*(1.-smooth((t-.322)/.149));
             else if(up.nativeKey=="side_hisae" && down.nativeKey=="trav_shizue")
                 reach=.070*smooth((t-.261)/.046)*(1.-smooth((t-.365)/.096));
         }
