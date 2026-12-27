@@ -222,9 +222,10 @@ local samplePose=function(actor){
         "original garment streams restored");
     field.close();
 }
-// Sample the Archer's counter at the plant and at grip release.
-{
-    local field=::RTFieldSumai(root,{name="Archer",mdl="EP387",chance=35});
+// Sample both close stances at the plant and the Archer's grip release.
+foreach(id in ["EP387","EP392"]){
+    local name=id=="EP387" ? "Archer" : "Veteran";
+    local field=::RTFieldSumai(root,{name=name,mdl=id,chance=35});
     field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
     local a=field.leftHand,b=field.rival;
     ::Rokugan.sumaiAct(a,"sumai_roll",1.,.04);
@@ -246,10 +247,10 @@ local samplePose=function(actor){
         if(ms!=17. && ms!=318.)continue;
         if(ms==17.){
             local ankle=joint("footN"), knee=joint("shinN");
-            printf("[CONTACT] Archer knee %f ankle %f %f %f\n",knee.z,ankle.x,ankle.y,ankle.z);
+            printf("[CONTACT] %S knee %f ankle %f %f %f\n",name,knee.z,ankle.x,ankle.y,ankle.z);
             check(knee.z< -19.6 && ankle.sub(Vector3D(9.867,5.865,-17.332)).length()<.05,
-                "Archer opens the knee without moving the planted ankle");
-        }else{
+                name.." opens the knee without moving the planted ankle");
+        }else if(id=="EP387"){
             local thumb=joint("thumbN2").sub(joint("thumbN1"));
             printf("[CONTACT] Archer thumb %f %f %f\n",thumb.x,thumb.y,thumb.z);
             check(!b.ringContact.grip && thumb.x>.25 && thumb.y< -.3 && thumb.z>1.5,
@@ -444,6 +445,26 @@ foreach(dir in [-1.,1.]){
     printf("[CONTACT] heel radius %f\n",radius);
     check(Math.abs(radius-2.30)<.005,"rear heel on straw");
 }
+// The low arm must travel around Shizue's belt as she rolls off the hip.
+::Rokugan.sumaiAct(g.me,"sumai_roll",1.,.04);
+::Rokugan.sumaiAct(g.foe,"sumai_pivot",1.,.04);
+p.lock(g,0.);
+for(local n=0;n<10;n++)sleep(24);
+foreach(ms in [0.,235.,270.,300.,317.,333.]){
+    g.stageStep(16.); g.me.updateMotion(16.); g.foe.updateMotion(16.);
+    p.turn(g,-1,ms/1200.,1.36);
+    g.stageStep(16.);
+    foreach(up in [g.me,g.foe]){
+        up.rot.setHPB(up.dir+Math.PI,0.,0.);
+        up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
+    }
+    samplePose(g.me); samplePose(g.foe);
+}
+local hand=g.foe.widthRigid.middleN1.mat.getTranslation(Vector3D());
+hand.sub(g.foe.widthRigid.upperN.mat.getTranslation(Vector3D()));
+printf("[CONTACT] Matsu release %f %f %f\n",hand.x,hand.y,hand.z);
+check(!g.foe.ringContact.grip && hand.x>26. && hand.z>0. && hand.z<5.,
+    "Matsu carries the low hand outside the belt on release");
 press(g,"back",true);
 check(g.state=="quit" && g.pon,"bow out");
 g.chosen(1); check(g.result==2,"decline rematch");

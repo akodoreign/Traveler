@@ -548,7 +548,7 @@ class RTSumaiContact {
     function clearLift(a,t){
         local b=a.widthRigid, archer=a.nativeKey=="side_h_archer";
         // Open the loaded knee a little earlier while the pivot foot stays put.
-        if(archer && t<.113){
+        if((archer || a.nativeKey=="side_h_veteran") && t<.113){
             local hip=b.thighN.mat.getTranslation(Vector3D());
             local axis=b.footN.mat.getTranslation(Vector3D()).sub(hip);
             local out=b.shinN.mat.getTranslation(Vector3D()).sub(hip);
@@ -571,6 +571,15 @@ class RTSumaiContact {
             local lift=Math.sin(peel);
             fitTurn(a,[b.thumbN1,b.thumbN2],basePoint,Vector3D(0.,0.,1.),Vector3D(.8*lift,-.6*lift,Math.cos(peel)),1.);
         }
+    }
+    // As Shizue rolls, circle the low hand around the outside of her
+    // wrap and knee. The elbow and wrist follow the same shoulder arc.
+    function releaseMatsu(a,t){
+        local angle=.625*smooth((t-.205)/.056)*(1.-smooth((t-.287)/.059));
+        if(angle<=0.)return;
+        local dir=Vector3D(0.,0.,1.);
+        local aim=jointRoll(Vector3D(.65,1.,.45),dir,angle);
+        armArc(a,"N",dir,aim,1.);
     }
     function clearArm(a){
         if(other.ringContact && other.ringContact.turnDir<0.)receiveTurn(a,other.ringContact.turnTime);
@@ -618,6 +627,8 @@ class RTSumaiContact {
             armArc(a,"N",Vector3D(0.,-1.,0.),Vector3D(Math.sin(roll),-Math.cos(roll),-.025*Math.sin(roll)),1.);
         }
         if(turnDir<0. && hiruma(other))clearLift(a,turnTime);
+        if(turnDir<0. && a.nativeKey=="side_hisae" && other.nativeKey=="trav_shizue")
+            releaseMatsu(a,turnTime);
         if(tuck>0.)breakfall(a,fall,settle,catchWeight,tuck);
         if(release>0.)relaxHands(a,release);
         if(knot)settleBelt(a);
