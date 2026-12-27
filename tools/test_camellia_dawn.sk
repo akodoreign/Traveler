@@ -1,0 +1,84 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local advance=::arguments.indexOf("-rtcamelliaadvance");
+if(advance>=0 && !r["camelliaVisits"]){
+    r.clock.setTotal(float(::arguments[advance+1]));
+    r.clock.check(); r.dn.snap=true;
+}
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local cast="";
+foreach(n in (st.mapid=="M297" ? [136,137,142] : [])){
+    local a=r.roadMotion.actor(st,n);
+    cast=cast .. (a ? "1" : "0");
+}
+printf("[DAWN] %S %d %d %d %d %d %d %d %S %.2f %.2f %.2f %.2f %.2f %d -%S\n",
+       st.mapid,int(v["G1857"]||0),int(!!v["G701"]),int(!!v["G1924"]),int(!!v["G698"]),
+       int(v["G697"]||0),::rpgstat.countItems("I177",false),int(v["G1227"]||0),
+       goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,
+       p.x,p.z,r.clock.total(),int(v["G293"]||0),cast);
+if(st.searchdst && st.searchdst["event"] && st.searchdst.event["data"])
+    printf("[DAWN-CHECK] %S\n",st.searchdst.event.data.name);
+printf("[DAWN-SAILOR] %d %d %d %d\n",int(!!v["G699"]),int(!!v["G700"]),
+       ::rpgstat.countItems("A139",false),int(st.mapid=="M297" && !!r.roadMotion.actor(st,14)));
+if(st.mapid=="M297" && !!r.roadMotion.actor(st,18)){
+    local at=r.roadMotion.actor(st,18).pos;
+    printf("[DAWN-RACK] %.2f %.2f %.2f\n",at.x,at.y,at.z);
+}
+if(st.mapid=="M297")
+    printf("[DAWN-ALTAR] %d %d %d %d %d %d\n",int(!!r.roadMotion.actor(st,140)),
+        int(!!r.roadMotion.actor(st,18)),int(!!r.roadMotion.actor(st,55)),
+        int(v["G293"]||0),int(v["G294"]||0),int(::rpgstat.money));
+printf("[DAWN-JOURNAL] %S\n",r.journalMainText());
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[DAWN-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtcamelliasave");
+r.camelliaVisits <- int(r["camelliaVisits"]||0)+1;
+if(save>=0 && r.camelliaVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[DAWN-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtcamelliatrace");
+if(trace<0 || r["camelliaTracing"]) return;
+r.camelliaTracing <- true;
+local prefix="tmp/rt_shot/bot_camellia_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(1){
+        sleep(27);
+        local here=::rpgstage;
+        if(!here || !here["rtCamellia"]) continue;
+        local q=here.rtCamellia;
+        foreach(a in [["blanket",965],["give",1130],["petal",920],["turn",690],
+              ["look",1170],["wolves",1080],["wolves",1620],["wolves",3920],["wolves",6610],["wolves",8400],
+              ["report",1210],["east",1860],["north",1110],["end",371]]){
+            local id=a[0] .. a[1];
+            if(q.key!=a[0] || q.ms<a[1] || shots[id]) continue;
+            shots[id] <- true;
+            local count=0;
+            foreach(w in q.wolves) if(w[0].visible) count++;
+            local n=q.lord;
+            printf("[DAWN-BEAT] %S %d %d %d %d %d %d %d %.2f %.2f %.2f %.2f\n",id,int(q.ms),
+               int(q.hero==here.player3d),count,int(!!q.fired),int(!!(q.book && q.book.visible)),
+               int(!!(q.blanket && q.blanket.visible)),int(!!(q.scroll && q.scroll.visible)),
+               n?n.pos.x:0.,n?n.pos.z:0.,q.hero?q.hero.pos.x:0.,q.hero?q.hero.pos.z:0.);
+            if(q.key=="wolves" && q.ms>1190.)
+                printf("[DAWN-CALL] %S %d\n",id,int(!!q.shot));
+            if(q.key=="petal" && q.book.visible){
+                printf("[DAWN-READ] %.2f %.2f %.2f %.2f %.2f %.2f\n",
+                    q.lord.pos.x,q.lord.pos.y,q.lord.pos.z,q.hero.pos.x,q.hero.pos.y,q.hero.pos.z);
+                local center=q.book.pos;
+                foreach(k in ["handF","handN"]){
+                    local hand=r.roadMotion.joint(q.hero,k);
+                    printf("[DAWN-HAND] %S %.3f %.3f %.3f\n",k,hand.x-center.x,hand.y-center.y,hand.z-center.z);
+                }
+            }
+            r.rtshot(prefix .. id .. ".raw");
+        }
+    }
+});

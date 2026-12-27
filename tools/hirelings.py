@@ -294,7 +294,7 @@ HIRELINGS = [
     # Phoenix Ch4 (the coast temple town, bestiary F "Phoenix sea-cliffs" 40-46): a sea-shrine priestess (heal) and a
     # Shiba staff-guard (the dark Mieko and her shadows are weak to Bo)
     dict(n=36, lv=43, key="priest", name="Sea-shrine Priestess", sid="S474", charges=3, price=1400, sumai=0,
-         leader="Haruki", reqs=[("G683", True)], spots=[("M297", 70, 17)], home="the sea shrine",
+         leader="Haruki", reqs=[("G683", True)], spots=[("M297", 72, 20)], home="the sea shrine",
          hello="The storm has a voice tonight, Isawa-sama. I'll pray louder than it.",
          joined="Three prayers. The sea is listening.",
          bark="(praying into the wind)",

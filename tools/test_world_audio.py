@@ -309,6 +309,21 @@ class WorldAudioTest(unittest.TestCase):
                 self.assertLess(start + 120 + len(pcm) * 1000 / f.getframerate(), wait)
                 self.assertEqual((pcm[0], pcm[-1]), (0, 0))
 
+    def test_torii_call(self):
+        cue = self.sounds["SE401"]
+        self.assertEqual(cue["wav"], "/resource/snd/rt_torii_wolves.wav")
+        self.assertEqual((cue["src3d"], cue["muteg"], cue["detune"]), ("NORMAL", 0, 0))
+        self.assertEqual(cue["info"], {"ch": 1, "format": "16bit", "freq": 44100, "length": 147735})
+        with wave.open(str(PROJECT / cue["wav"][1:])) as f:
+            pcm = struct.unpack(f"<{f.getnframes()}h", f.readframes(f.getnframes()))
+            # Start with the two raised heads, allow one late frame, and clear the merge at 4.4 s.
+            self.assertLess(1.020 + len(pcm) / f.getframerate(), 4.4)
+            self.assertEqual((pcm[0], pcm[-1]), (0, 0))
+            self.assertGreater(max(map(abs, pcm[:3528])), 130)
+            self.assertLess(max(map(abs, pcm[-4410:])), 16)
+            self.assertLess(max(abs(a - b) for a, b in zip(pcm, pcm[1:])), 1500)
+            self.assertLess(max(map(abs, pcm)), 11500)
+
     def test_pine_gardens(self):
         for sid, key, frames, gain in (("SE359", "pines", 2513700, .40),
                                        ("SE360", "stone_lanterns", 2160900, .42)):

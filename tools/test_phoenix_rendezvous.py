@@ -30,7 +30,7 @@ class PhoenixTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         raw = json.loads((DATA / "map.json").read_bytes())
-        cls.maps = {k: raw[k] for k in ("M297", "M940", "M653")}
+        cls.maps = {k: raw[k] for k in ("M297", "M940", "M653", "M302")}
         cls.vars = json.loads((DATA / "gvar.json").read_bytes())
         pr.apply(cls.maps, cls.vars)
         cls.town = cls.maps["M297"]["event"]
@@ -94,7 +94,9 @@ class PhoenixTest(unittest.TestCase):
         accept = False
 
         def active(conditions):
-            return all(state.get(r["lvar"], False) == r["rvar"] for r in conditions or [])
+            import operator
+            checks={"==":operator.eq,">=":operator.ge,"<=":operator.le}
+            return all(checks[r["op"]](state.get(r["lvar"], False),r["rvar"]) for r in conditions or [])
 
         def run(block):
             nonlocal hour
@@ -109,7 +111,9 @@ class PhoenixTest(unittest.TestCase):
                     state[cmd["lvar"]] = cmd["rvar"]
                 elif k == "cmd_script":
                     code = cmd["code"]
-                    if "clock.hour" in code:
+                    if '::rpgvar["G1858"]' in code:
+                        state["G1858"]=5 <= hour < 7 if "h>=5." in code else 6 <= hour < 7.5 or 18 <= hour < 19.5
+                    elif "clock.hour" in code:
                         key, start, end = re.search(r'"(G\d+)".*>= ([\d.]+).*< ([\d.]+)', code).groups()
                         state[key] = float(start) <= hour < float(end)
                     elif "waitForSceneHour" in code:
@@ -133,8 +137,22 @@ class PhoenixTest(unittest.TestCase):
                     continue
                 fire(event)
 
+        fire(self.town["#143#"])
+        if not legacy:
+            self.assertEqual(state["G1227"],397)
         fire(self.town["#17#"])
         resume()
+        if not legacy:
+            self.assertEqual(state["G1227"],394)
+            fire(self.town["#141#"])
+            fire(self.maps["M302"]["event"]["#78#"])
+            resume()
+            self.assertEqual(state["G1227"],395)
+            fire(self.town["#142#"])
+            resume()
+            self.assertEqual(state["G1227"],396)
+            fire(self.town["#136#"])
+            resume()
         self.assertEqual(state["G1227"], 255)
         fire(self.town["#138#"])
         fire(self.inn["#5#"])
@@ -189,7 +207,10 @@ printf( "[PHX] %S %d %d %d %S %S %S %S\\n", st.mapid, int( ::rpgvar["G1227"] || 
     c.day(), int( c.hour()), g ? g[0] : "none", "" .. !!::rpgvar["G1730"],
     "" .. !!::rpgvar["G1731"], "" .. !!::rpgvar["G698"]);''', encoding="utf8")
         check = "evalf " + str(report)
-        steps = ["until G1924 35000", "untilmap M297", check,
+        from test_camellia_dawn import READ, WATCH, REPORT, WALK
+        dawn = [s.replace("@name",name) for s in READ+WATCH+REPORT+WALK if not s.startswith("evalf ")]
+        steps = [*dawn,
+                 "until G1924 35000", "untilmap M297", check,
                  "warp M297 106 6", "wait 700", "shot phoenix_rendezvous_jetty", "talkto 106 8",
                  "until G1920 22000", "untilmap M297", check,
                  "warp M297 94 19", "wait 700", "talkto 94 22",
@@ -199,7 +220,7 @@ printf( "[PHX] %S %d %d %d %S %S %S %S\\n", st.mapid, int( ::rpgvar["G1227"] || 
                  "warp M940 14 11", "wait 700", "talkto 12 11", "wait 1100", "shot phoenix_rendezvous_gendo",
                  "until G1730 22000", "untilmap M940", check, "vars G1734 G1922 G1923", "wait 600"]
         _, late = playbot.launch(name, "M297", 80, 16, steps, vars_="G673,G683,G696", lead="P104", lv="44",
-                                 hidden=True, quiet=True, choice="0,0", secs=160, extra=["clock 5.5"])
+                                 hidden=True, quiet=True, choice="0,0", secs=355, extra=["clock 5.5"])
     log = (ROOT / "_art" / "preview" / "bot" / name / "log.txt").read_text(errors="replace")
     checks = re.findall(r"\[PHX\] (M\d+) (\d+) (\d+) (\d+) (\w+) (\w+) (\w+) (\w+)", log)
     print(checks)
