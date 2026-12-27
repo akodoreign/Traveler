@@ -12205,9 +12205,9 @@ MEMORIAL_PALE = [
             choices(eavesdrop("Bayushi courtier", 65, "\"Two nights I dreamed of blood. A heart beating. Both "
                               "nights the caravan stayed here.\" Her cousin goes still: \"...So did I. The same "
                               "two nights.\" (Rumour 3)", "G836", [setf("G833", 1, "+=")],
-                              fail="(she sets down her chopsticks) Some of us are in mourning, girl."),
+                              fail="(she sets down her chopsticks) Some of us are in mourning, girl.", fail_emo="sad"),
                     ("Leave her.", []))]),
-    ([flag("G836")], [say("Bayushi courtier", "I'm not hungry. I haven't been hungry since the caravan.")])]
+    ([flag("G836")], [sayd("Bayushi courtier", "I'm not hungry. I haven't been hungry since the caravan.", "worried")])]
 
 
 def memorial_garden():
