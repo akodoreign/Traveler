@@ -3,6 +3,7 @@
 ::Rokugan.galleryStep <- function(){
     local v=::rpgvar;
     if(v["G491"]) return 359;
+    if(v["G1788"]) return v["G1788"]==5 ? 375 : 374;
     if(v["G1883"]) return 358;
     if(!v["G1876"]) return 353;
     if(!v["G492"]) return 354;
@@ -17,6 +18,10 @@
     local v=::rpgvar;
     if(v["G491"] && cur=="M499") return [cur,16.,5.5];
     if(v["G491"]) return !v["G493"] ? ["M512",14.,12.] : null;
+    if(v["G1788"]){
+        if(cur=="M499") return [cur,16.,5.5];
+        return v["G1788"]==5 ? ["M511",25.,27.] : ["M511",24.,22.];
+    }
     if(!v["G1875"] || v["G1883"]) return ["M511",26.,17.];
     if(cur!="M499") return ["M511",35.,32.5];
     if(!v["G492"]) return [cur,26.5,14.];

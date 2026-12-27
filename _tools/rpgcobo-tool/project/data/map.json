@@ -102252,36 +102252,18 @@
                                               "rvar": 1
                                             },
                                             {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "",
-                                              "text": "Prize: a miniature jade-bladed tanto.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "emo": "surprised",
-                                              "name": "Kaiu Yutaka",
-                                              "text": "You moved me. Nobody moves me.",
-                                              "uiclose": 2
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1788",
+                                              "op": "=",
+                                              "rvar": 4
                                             }
                                           ],
                                           [
                                             {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "name": "",
-                                              "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
-                                              "uiclose": 2
-                                            },
-                                            {
-                                              "cmd": "cmd_showmsg",
-                                              "key": "message_talk",
-                                              "emo": "happy",
-                                              "name": "Kaiu Yutaka",
-                                              "text": "For spirit, Shizue-san. You earned it.",
-                                              "uiclose": 2
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1788",
+                                              "op": "=",
+                                              "rvar": 3
                                             }
                                           ]
                                         ],
@@ -102296,19 +102278,10 @@
                                     ],
                                     [
                                       {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "name": "",
-                                        "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
-                                        "uiclose": 2
-                                      },
-                                      {
-                                        "cmd": "cmd_showmsg",
-                                        "key": "message_talk",
-                                        "emo": "happy",
-                                        "name": "Kaiu Yutaka",
-                                        "text": "For spirit, Shizue-san. You earned it.",
-                                        "uiclose": 2
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1788",
+                                        "op": "=",
+                                        "rvar": 2
                                       }
                                     ]
                                   ],
@@ -102323,19 +102296,10 @@
                               ],
                               [
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "emo": "happy",
-                                  "name": "Kaiu Yutaka",
-                                  "text": "For spirit, Shizue-san. You earned it.",
-                                  "uiclose": 2
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1788",
+                                  "op": "=",
+                                  "rvar": 1
                                 }
                               ]
                             ],
@@ -102348,94 +102312,11 @@
                             ]
                           },
                           {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "W137",
-                            "num": 1,
-                            "op": 0
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got the Jade Tanto.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Up in the high seats, Akodo Toturi says two words to his karo. The karo writes something down.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G491",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
                             "cmd": "cmd_compute",
                             "lvar": "G1227",
                             "op": "=",
-                            "rvar": 359,
+                            "rvar": 374,
                             "desc": "Story step"
-                          },
-                          {
-                            "backenable": false,
-                            "cmd": "cmd_choices",
-                            "cmdblocks": [
-                              [
-                                {
-                                  "charaid": "P000",
-                                  "cmd": "cmd_condop",
-                                  "cmdtgt": 11,
-                                  "condbits": 1,
-                                  "ignoredead": true,
-                                  "op": 2,
-                                  "showpop": false
-                                },
-                                {
-                                  "charaid": "P000",
-                                  "cmd": "cmd_hpmp",
-                                  "cmdtgt": 11,
-                                  "hp1": true,
-                                  "op": 1,
-                                  "pid": "HP",
-                                  "val": 100
-                                },
-                                {
-                                  "charaid": "P000",
-                                  "cmd": "cmd_hpmp",
-                                  "cmdtgt": 11,
-                                  "hp1": true,
-                                  "op": 1,
-                                  "pid": "MP",
-                                  "val": 100
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "(Rested. HP and MP restored.)",
-                                  "uiclose": 2
-                                },
-                                {
-                                  "cmd": "cmd_showui",
-                                  "key": "menu_save",
-                                  "op": null,
-                                  "uiclose": 2
-                                }
-                              ],
-                              []
-                            ],
-                            "pos": {
-                              "left": 430,
-                              "right": 430,
-                              "y": 380
-                            },
-                            "text0": "Rest and save.",
-                            "text1": "Not yet."
                           }
                         ],
                         []
@@ -102545,6 +102426,11 @@
                 "lvar": "G491",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G1788",
+                "op": "==",
+                "rvar": 0
               }
             ],
             "standani": null,
@@ -103262,6 +103148,66 @@
             ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1788",
+                    "op": "==",
+                    "rvar": 5
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Watch Toturi and his karo from the foot of the dais in the north.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Collect the Jade Tanto from Kaiu Yutaka on the carpet north of the hostess.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G489",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1788",
+                "op": ">",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
@@ -103285,7 +103231,7 @@
         "pop": null,
         "pos": [
           52,
-          10,
+          11,
           54,
           2
         ],
@@ -103311,7 +103257,7 @@
         "pop": null,
         "pos": [
           52,
-          10,
+          11,
           54,
           2
         ],
@@ -105685,7 +105631,7 @@
         "pop": null,
         "pos": [
           56,
-          10,
+          11,
           54,
           2
         ],
@@ -106527,6 +106473,427 @@
             1.0
           ]
         }
+      },
+      "#102#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP570",
+        "name": "*custom-102",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeBeat(\"present\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 840
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1788",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "emo": "happy",
+                      "name": "Kaiu Yutaka",
+                      "text": "For spirit, Shizue-san. You earned it.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1788",
+                    "op": "==",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "emo": "happy",
+                      "name": "Kaiu Yutaka",
+                      "text": "For spirit, Shizue-san. You earned it.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1788",
+                    "op": "==",
+                    "rvar": 3
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Prize: still awarded, \"for spirit\": the jade tanto.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "emo": "happy",
+                      "name": "Kaiu Yutaka",
+                      "text": "For spirit, Shizue-san. You earned it.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1788",
+                    "op": "==",
+                    "rvar": 4
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Prize: a miniature jade-bladed tanto.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "emo": "surprised",
+                      "name": "Kaiu Yutaka",
+                      "text": "You moved me. Nobody moves me.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeBeat(\"receive\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1920
+              },
+              {
+                "LV": 1,
+                "cmd": "cmd_itemop",
+                "itemid": "W137",
+                "num": 1,
+                "op": 0
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1788",
+                "op": "=",
+                "rvar": 5
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 375,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Got the Jade Tanto.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1883",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G489",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1788",
+                "op": ">",
+                "rvar": 0
+              },
+              {
+                "lvar": "G1788",
+                "op": "<",
+                "rvar": 5
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          48,
+          10,
+          44,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G489",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1788",
+            "op": ">",
+            "rvar": 0
+          },
+          {
+            "lvar": "G1788",
+            "op": "<",
+            "rvar": 5
+          }
+        ]
+      },
+      "#103#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP578",
+        "name": "*custom-103",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeBeat(\"listen\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2250
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Up in the high seats, Akodo Toturi says two words to his karo. The karo writes something down.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeBeat(\"write\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 3070
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1788",
+                "op": "=",
+                "rvar": 0
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G491",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 359,
+                "desc": "Story step"
+              },
+              {
+                "backenable": false,
+                "cmd": "cmd_choices",
+                "cmdblocks": [
+                  [
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_condop",
+                      "cmdtgt": 11,
+                      "condbits": 1,
+                      "ignoredead": true,
+                      "op": 2,
+                      "showpop": false
+                    },
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_hpmp",
+                      "cmdtgt": 11,
+                      "hp1": true,
+                      "op": 1,
+                      "pid": "HP",
+                      "val": 100
+                    },
+                    {
+                      "charaid": "P000",
+                      "cmd": "cmd_hpmp",
+                      "cmdtgt": 11,
+                      "hp1": true,
+                      "op": 1,
+                      "pid": "MP",
+                      "val": 100
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Rested. HP and MP restored.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showui",
+                      "key": "menu_save",
+                      "op": null,
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ],
+                "pos": {
+                  "left": 430,
+                  "right": 430,
+                  "y": 380
+                },
+                "text0": "Rest and save.",
+                "text1": "Not yet."
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1883",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G489",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G491",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1788",
+                "op": ">",
+                "rvar": 0
+              },
+              {
+                "lvar": "G1788",
+                "op": "==",
+                "rvar": 5
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          50,
+          11,
+          54,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G489",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G491",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1788",
+            "op": ">",
+            "rvar": 0
+          },
+          {
+            "lvar": "G1788",
+            "op": "==",
+            "rvar": 5
+          }
+        ]
       }
     },
     "exitmap": {

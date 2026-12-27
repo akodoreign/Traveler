@@ -42,7 +42,16 @@ JUDGE = ["goto 32 21.6 10100","face 32 19",*INTERACT,"until G1883 20800","wait 1
 WALL = [*inspect(0),*talk(0)]
 GUESTS = ["goto 14 21.3 11000","face 13 19",*INTERACT,"until G1884 15300","wait 860",CHECK,
           "goto 39 21.48 13000","face 39 19",*INTERACT,"until G1885 14100","wait 920",CHECK]
-SUMAI = ["goto 54.5 35.5 9200","face 52 34",*INTERACT,"until G491 708000","wait 4300",CHECK]
+
+
+def receive_prize():
+    # The game returns control twice, first by the hostess and then
+    # facing Yutaka. Wait for the actor event before walking to the dais.
+    from test_jade_tanto import TAKE,NOTE
+    return ["until G1788 708000","untilmap M511 38000","wait 1450",*TAKE,*NOTE]
+
+
+SUMAI = ["goto 54.5 35.5 9200","face 52 34",*INTERACT,*receive_prize(),"wait 2590",CHECK]
 
 
 # For the full Grand Sumai harness: start as P103 at 52,31 with only
@@ -339,7 +348,7 @@ class GalleryTests(unittest.TestCase):
         self.assertEqual(maps,self.world)
         self.assertEqual(gv,self.gvars)
         self.assertEqual(stage_quests.STEPS[103:110],story.OBJECTIVES)
-        for mid,ids in (("M511",[11,100,101]),("M512",[11,12,14,100,101])):
+        for mid,ids in (("M511",[11,100,101,102,103]),("M512",[11,12,14,100,101])):
             _,ev=gen_maps.make(mid)
             stage_quests.retain_coast(mid,ev.ev,self.world[mid])
             for n in ids:
@@ -398,11 +407,16 @@ class GalleryTests(unittest.TestCase):
         self.assertNotIn("sumai_",str(opening))
         self.assertNotIn("G492",str(opening))
         bracket=invitation["cmdblocks"][0][1]["cmdblocks"][0]
-        awards=[q["itemid"] for q in commands(bracket) if q["cmd"]=="cmd_itemop"]
+        self.assertNotIn("W137",str(bracket))
+        take=self.hall["#102#"]["page"][0]["cmdblock"]
+        watch=self.hall["#103#"]["page"][0]["cmdblock"]
+        awards=[q["itemid"] for q in commands(take) if q["cmd"]=="cmd_itemop"]
         self.assertEqual(awards,["W137"])
         for k in ["bard","matsu","wall"]: self.assertIn(f"sumai_{k}",str(bracket))
-        self.assertEqual(bracket[-3:-1],[story.setv("G491"),story.obj(359)])
-        self.assertEqual(bracket[-1]["text0"],"Rest and save.")
+        self.assertEqual(bracket[-1],story.obj(374))
+        self.assertIn(story.obj(375),take)
+        self.assertEqual(watch[-3:-1],[story.setv("G491"),story.obj(359)])
+        self.assertEqual(watch[-1]["text0"],"Rest and save.")
         self.assertIn("G491",str(self.dojo["#11#"]))
         self.assertNotIn(story.setv("G493"),list(commands(self.gallery)))
         theft=self.dojo["#11#"]["page"][0]["cmdblock"][0]

@@ -2070,7 +2070,9 @@ def castle_floor(mid, name, w, d, layout, up=None, down=None, wall=PLASTER, extr
         elif kind == "screen":
             fill(m, x, 2, z, it[3], 3, 1, SHOJI)
         elif kind == "dais":
-            fill(m, x, 2, z, it[3], 1, it[4], TATAMI)
+            # Shiro Akodo's visible tatami is half a metre above the hall.
+            # Carpet alone has no collision. Give it a solid deck underneath.
+            fill(m, x, 2, z, it[3], 1, it[4], PLANK if m.mid == "M511" else TATAMI)
         elif furnish(m, kind, x, z, it[3] if len(it) > 3 else 0, 1):
             pass
         else:
@@ -22580,6 +22582,14 @@ def marker_pass(mp):
             spot = find(mid, '"lvar": "%s", "op": "=", "rvar": true' % done)
             if spot is None:
                 raise RuntimeError("Missing the Lion Ch2 talk that sets %s on %s" % (done, mid))
+            if done == "G491" and find(mid, '"G1788"'):
+                # After the gallery the hostess opens the bracket. Follow
+                # its persisted result to the carpet and then the high seats.
+                hall = [[done, "==", False], [need, "==", True]]
+                beats.append(find(mid, 'sumai_bard') + [hall + [["G1788", "==", 0]]])
+                beats.append(find(mid, '"itemid": "W137"') + [hall + [["G1788", ">", 0], ["G1788", "<", 5]]])
+                beats.append(spot + [hall + [["G1788", "==", 5]]])
+                continue
             beats.append(spot + [[[done, "==", False], [need, "==", True]]])
     # (2026-11-23, Scorpion Ch1 in the roamable Kyuden Bayushi) the memorial's three marked conversations are talks:
     # point at each until heard (S01 G832 started, the incense not yet out G837)
@@ -24428,6 +24438,14 @@ def clan_castle_floor(castle, level):
         if m.mid in CASTLE_STORY:                                          # the chapter's story, staged here
             CASTLE_STORY[m.mid](m, ev)
         siege_hook(castle, m, ev)                                          # (Crab Ch4: Kyuden Hida's siege night)
+        if m.mid == "M511":
+            # Nobumasa and both versions of Toturi stand on the raised deck.
+            # Its fill is above m.hgt, so ev.pos() gave them the hall floor.
+            _, x, z, w, d = layout[0]
+            for n in (8, 12, 13):
+                pos = ev.ev["#%d#" % n]["pos"]
+                if x <= pos[0] < x + w and z <= pos[2] < z + d:
+                    pos[1] = 11
 
     return castle_floor(ids[level + 1], "%s - %s" % (castle["name"], labels[level]), 94, 61,
                         layout, up=up, down=down, wall=castle["indoor_wall"], extra=extra)

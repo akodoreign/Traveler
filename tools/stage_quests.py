@@ -41,6 +41,8 @@ import lion_road
 import lion_road_art
 import kamatori
 import kamatori_art
+import jade_tanto
+import jade_ceremony
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -74,6 +76,7 @@ STEPS += court_gallery.OBJECTIVES
 STEPS += hoju_study.OBJECTIVES
 STEPS += hoju_history.OBJECTIVES
 STEPS += magonojo.OBJECTIVES
+STEPS += jade_tanto.OBJECTIVES
 
 
 def put(path, body):
@@ -123,6 +126,7 @@ def apply(maps, gvars):
     pleasant_eaves.apply(maps,gvars)
     ushimo_house.apply(maps,gvars)
     court_gallery.apply(maps,gvars)
+    jade_tanto.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -159,6 +163,8 @@ def retain_coast(mid, fresh, previous):
         hoju_study.retain(mid,fresh,previous)
     if mid in ("M511","M512"):
         court_gallery.retain(mid,fresh,previous)
+    if mid=="M511":
+        jade_tanto.retain(fresh,previous)
     if mid == "M327":
         ushimo_house.retain(fresh,previous)
     if mid == "M202":
@@ -217,6 +223,7 @@ def register(maps, root):
     magonojo_art.write_props(project)
     lion_road_art.write_props(project)
     kamatori_art.write_props(project)
+    jade_ceremony.write_props(project)
 
 
 def install(project=PROJECT):
@@ -251,6 +258,7 @@ def install(project=PROJECT):
     magonojo_art.write_props(project)
     lion_road_art.write_props(project)
     kamatori_art.write_props(project)
+    jade_ceremony.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

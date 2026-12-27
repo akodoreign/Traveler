@@ -1,0 +1,157 @@
+// M511 only. Nothing here grants items, gates a story branch, or touches
+// the wrestling game. Event pages own both checkpoints and the save menu.
+// Historic saves persist a stationary figure's absolute height. Keep the
+// old facing, and leave scripted movement and off-platform saves alone.
+::RPGStageEventRunner.rtBeforeAkodoDais <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    if(stage.mapid=="M511" && !es["act"] && es["spawnpos"]){
+        foreach(row in [[8,"EP646",28.],[12,"EP313",26.],[13,"EP313",26.],[103,"EP578",25.]]){
+            if(evid!=row[0] || data["mdlid"]!=row[1]) continue;
+            local p=es.spawnpos;
+            if(Math.abs(p[0]-row[2])<.02 && Math.abs(p[1]-5.)<.02 && Math.abs(p[2]-27.)<.02){
+                es=clone es;
+                es.spawnpos=(p[0],5.5,p[2],p[3]);
+            }
+        }
+    }
+    this.rtBeforeAkodoDais(es);
+};
+::RPGStage.rtJade <- null;
+::RPGStage.rtBeforeJade <- ::RPGStage.updateStageBody;
+local m=::Rokugan.roadMotion;
+local bundle=function(st){
+    local env=st.rtEnvironmentKit,q={key="",ms=0.,ink=[],people=[],
+        bank=::getMotionData(::getResource("/resource/native_environment/jade_ceremony.mot"))};
+    local add=function(n){
+        local g=env.add("jade_" .. n,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        return g;
+    };
+    q.tray <- add("presentation");
+    q.pen <- add("pen");
+    q.book <- add("ledger");
+    for(local i=0;i<8;i++) q.ink.append(add("stroke"));
+    return q;
+};
+local court=function(st,q){
+    local f=::Rokugan.pfol;
+    q.people=[st.player3d];
+    if(f.stage==st) foreach(b in f.objs) if(b) q.people.append(b);
+    q.shizue <- st.player3d;
+    foreach(i,b in ::rpgstat.members.filter(@(p) p))
+        if(b.dataid=="P103" && i<length(q.people)) q.shizue=q.people[i];
+};
+local clean=function(st,q){
+    foreach(a in [q.shizue,m.actor(st,12),m.actor(st,13),m.actor(st,102),m.actor(st,103)])
+        m.release(a);
+    foreach(g in [q.tray,q.pen,q.book]) g.setVisible(false);
+    foreach(g in q.ink) g.setVisible(false);
+    q.key="";
+};
+local hide=function(st,a,id){
+    local w=a ? a["nativeWeapon"] : null;
+    if(!w || !w.visible) return;
+    w.setVisible(false);
+    st.mainevent._setstopfunc("rt_jade_weapon" .. id,@() w.setVisible(a.visible));
+};
+::Rokugan.jadeBeat <- function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M511" || !st.mainevent || !st.rtEnvironmentKit) return;
+    if(!st.rtJade) st.rtJade=bundle(st);
+    local q=st.rtJade;
+    q.key=key; q.ms=0.;
+    if(key!="present" && key!="listen") return;
+    court(st,q);
+    local hero=st.player3d,p=hero.pos;
+    local award=key=="present";
+    local x=award ? 24.43 : 25.47,z=award ? 21.55 : 26.86;
+    st.mainevent.setManualAction(hero);
+    if(award){
+        hide(st,q.shizue,0);
+        hide(st,m.actor(st,102),102);
+        m.walk(st,0,hero==q.shizue ? 24.82 : 25.83,21.42,670.);
+    }else{
+        hide(st,m.actor(st,103),103);
+        if(p.y>5.44){
+            // A visitor can also speak from the deck. Let the engine
+            // carry the player down its edge to the observation point.
+            local dx=24.21-p.x,dz=25.34-p.z;
+            st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=Math.sqrt(dx*dx+dz*dz)/.67,
+                dirbase=0,movetype="walk",playani=true,wait=false});
+        }else m.walk(st,0,24.21,25.34,670.);
+    }
+    st.setCamerawork({type=1,target=0,viewport=award ? 4.2 : 3.95,
+        dpos=[x-p.x,.06,z-p.z],fade=620,easing=2});
+    st.mainevent._setstopfunc("rt_jade_end",@(){
+        clean(st,q);
+        st.resetCamerawork({fade=490,easing=2});
+    });
+};
+local party=function(st,q,award){
+    local j=0;
+    foreach(i,a in q.people){
+        if(!i) continue;
+        local x,z;
+        if(a==q.shizue && award){ x=24.82; z=21.42; }
+        else{
+            // Leave room for the observer at x24.21 on the dais approach.
+            x=(award ? 24.32 : 25.02)+(j%2==0 ? -1. : 1.)*((award ? 1.48 : 1.91)+.81*int(j/2));
+            z=award ? 20.39 : 24.85;
+            j++;
+        }
+        m.place(a,x,award ? st.player3d.pos.y : 5.4,z,Math.atan2((award ? 24. : 25.5)-x,1.59));
+    }
+};
+local award=function(st,q){
+    local a=m.actor(st,102),b=q.shizue;
+    if(!a || !b["nativeBody"]) return;
+    local giving=q.key=="receive";
+    local t=giving ? q.ms : 0.;
+    local u=m.unit(t/875.),carry=m.unit((t-805.)/370.);
+    local h=1.57+.61;
+    m.face(a,h);
+    if(giving || q.ms>=695.){
+        if(b!=st.player3d){ m.release(st.player3d); m.turn(st.player3d,24.,22.); }
+        m.face(b,h-Math.PI);
+        m.pose(b,q.bank,40.+30.*(u-m.unit((t-1180.)/655.)));
+    }
+    m.pose(a,q.bank,30.*(u-m.unit((t-1120.)/606.)));
+    local l=m.midhands(a),r=m.midhands(b);
+    m.prop(q.tray,Math.lerp(l.x,r.x,carry),Math.lerp(l.y,r.y,carry)+.042,
+        Math.lerp(l.z,r.z,carry),h,.02);
+};
+local witness=function(st,q){
+    local lord=m.actor(st,12) || m.actor(st,13),a=m.actor(st,103);
+    if(!lord || !a) return;
+    if(q.ms>=685. || q.key=="write"){
+        m.release(st.player3d);
+        m.turn(st.player3d,25.5,27.);
+    }
+    local writing=q.key=="write";
+    local t=writing ? q.ms : 0.;
+    local lean=writing ? 1.-m.unit(t/710.) : m.unit((q.ms-365.)/795.);
+    m.face(lord,Math.PI+1.48*lean);
+    m.face(a,Math.PI-1.37*lean);
+    m.pose(lord,q.bank,80.+34.*lean);
+    m.pose(a,q.bank,writing ? 160.+Math.min(107.,t/26.) : 120.+34.*lean);
+    if(!writing || t<616.) return;
+    local hand=m.joint(a,"handF"),tip=m.joint(a,"handN");
+    local y=hand.y+.046,x=hand.x-.128,z=hand.z-.015;
+    m.prop(q.book,x,y,z,0.,0.);
+    // Leave each mark at the brush tip as its hand comes down.
+    local lift=Math.sin(Math.PI*(t-754.)/208.);
+    m.prop(q.pen,tip.x,y+.17+.022*lift*lift,tip.z,0.,0.);
+    for(local i=0;i<8;i++) if(t>762.+i*208. && !q.ink[i].visible)
+        m.prop(q.ink[i],tip.x-.015,y+.019,tip.z+.009,.28*Math.sin(i*4.),0.);
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeJade(dt);
+    local q=rtJade;
+    if(!q || q.key=="") return;
+    if(!mainevent || mapid!="M511" || !player3d){ clean(this,q); return; }
+    q.ms+=dt;
+    local prize=q.key=="present" || q.key=="receive";
+    party(this,q,prize);
+    if(prize) award(this,q);
+    else witness(this,q);
+};
