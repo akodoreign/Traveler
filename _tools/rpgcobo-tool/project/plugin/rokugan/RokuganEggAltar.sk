@@ -274,6 +274,27 @@ local sceneSqueak=function(st){
     foreach(i,m in mem) if(m.dataid=="P122" && i && i<=length(f.objs)) return f.objs[i-1];
     return null;
 };
+// Satomi handles the sheathed blade or the tied bundle. Only the visible
+// prop on this visit may sound, once, in its own beat's contact window.
+local teaCues={offer=["SE395",54.],take=["SE396",354.],pack=["SE398",594.],
+    fold=["SE399",398.],door=["SE400",27.]};
+teaCues["return"] <- ["SE397",462.];
+local stopTeaSound=function(s){
+    local f=s["tea"];
+    if(!f) return;
+    if(f.shot) f.shot.stop();
+    s.tea=null;
+};
+local teaSound=function(st,s,prop){
+    local f=s["tea"];
+    if(!f || !f.cue || !prop.visible) return;
+    local t=s.ms-f.cue[1];
+    if(t<0. || t>=120.) return;
+    local sid=f.cue[0];
+    f.cue=null;
+    if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    f.shot=st.scn.sk3dsound.play3DSound(sid,Matrix().identity().translate(prop.pos));
+};
 local outsideBeat=function(st,s,key){
     local p=st.player3d,me=st.mainevent;
     // Paid escorts are ordinary map events, separate from the party trail.
@@ -310,6 +331,14 @@ local outsideBeat=function(st,s,key){
             clip(p,"t_squat");
         }
     }else if(st.mapid=="M123"){
+        stopTeaSound(s);
+        if(key in teaCues){
+            local f={owner=me,cue=teaCues[key],shot=null};
+            s.tea <- f;
+            me._setstopfunc("rt_tea_foley",function(){
+                if(s.tea==f) stopTeaSound(s);
+            });
+        }
         local sat=at(st,2),r=at(st,81);
         if(sat){
             me.setManualAction(sat);
@@ -425,6 +454,7 @@ local outsideTick=function(st,s){
             stand(s.blade,x+(h.x-x)*q-.33*drop,y+.042+(h.y-y)*q-.14*drop,z+(h.z-z)*q);
             s.blade.rot.setHPB(1.09,0.,.07);
             if((k=="take" || k=="return") && t>912.) s.blade.setVisible(false);
+            teaSound(st,s,s.blade);
         }
         if(sat && !v["G048"] && v["G051"] && !v["G1849"] && !v["G053"]){
             if(k=="pack" || k=="fold") clip(sat,"t_sew");
@@ -435,6 +465,7 @@ local outsideTick=function(st,s){
                 stand(s.bundle,h.x,h.y-.41,h.z);
             }
             else stand(s.bundle,10.5,1.,8.57);
+            teaSound(st,s,s.bundle);
         }else s.bundle.setVisible(false);
     }
     if(mid=="M103"){
@@ -458,6 +489,9 @@ local outsideTick=function(st,s){
 ::Rokugan.eggBeat <- function(key){
     local st=::rpgstage,s=st.rtEgg;
     if(!s && st.mainevent && st.mapid!="M133"){
+        if(st.mapid=="M123") st.mainevent._setstopfunc("rt_tea_pending",function(){
+            if(st.rtPendingEgg==key) st.rtPendingEgg=null;
+        });
         st.rtPendingEgg=key;
         return;
     }
@@ -468,6 +502,8 @@ local outsideTick=function(st,s){
 };
 ::RPGStage.updateStageBody <- function(dt){
     this.rtPreEgg(dt);
+    if(rtEgg && rtEgg["tea"] && (rtEgg.tea.owner!=mainevent || battle ||
+            mapid!="M123" || !player3d || !rtEnvironmentKit)) stopTeaSound(rtEgg);
     if(mapid!="M133"){
         if(mapid!="M102" && mapid!="M123" && mapid!="M103") return;
         // A saved custom actor can survive the map's spawn check. Once
