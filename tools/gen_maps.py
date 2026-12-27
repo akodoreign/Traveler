@@ -23219,6 +23219,9 @@ def register(specs, events):
     route_pass()
     # Staging can add a save followed by a transfer (the governor's stair).
     # Include those new pages in both continuation passes on a fresh build.
+    # Keep the garden pickup and guests' visit conditions on rebuilt maps.
+    import castle_after
+    castle_after.guard_visits(mp)
     stage_quests.register(mp, PROJ)
     resume_pass(mp)
     import checkpoint_objectives
