@@ -275,6 +275,40 @@ class WorldAudioTest(unittest.TestCase):
                 samples[sid] = pcm[:8192]
         self.assertNotEqual(samples["SE388"], samples["SE389"])
 
+    def test_satomi_tea_house(self):
+        code = (PLUGIN / "RokuganEggAltar.sk").read_text(encoding="utf-8")
+        tea = code.split("local outsideTick=", 1)[1].split('if(mid=="M103")', 1)[0]
+        self.assertIn('if(!f || !f.cue || !prop.visible) return;', code)
+        self.assertIn("if(t<0. || t>=120.) return;", code)
+        self.assertLess(code.index("f.cue=null;"), code.index("::isNoSound()"))
+        self.assertIn("::soundmanager.pause || ::soundmanager.sevol<=0.", code)
+        self.assertIn('if(s.tea==f) stopTeaSound(s);', code)
+        self.assertIn("if(f.shot) f.shot.stop();", code)
+        self.assertIn("rtEgg.tea.owner!=mainevent || battle", code)
+        self.assertIn('if(st.rtPendingEgg==key) st.rtPendingEgg=null;', code)
+        self.assertEqual(code.count("teaSound(st,s,"), 2)
+        self.assertLess(tea.index('s.blade.setVisible(false);'), tea.index('teaSound(st,s,s.blade);'))
+        self.assertLess(tea.index('else stand(s.bundle,10.5,1.,8.57);'), tea.index('teaSound(st,s,s.bundle);'))
+        for sid, name, beat, start, peak_ms, wait in (
+            ("SE395", "offer", "offer", 54, 552, 760),
+            ("SE396", "accept", "take", 354, 773, 1010),
+            ("SE397", "decline", "return", 462, 716, 990),
+            ("SE398", "pack", "pack", 594, 985, 1290),
+            ("SE399", "fold", "fold", 398, 686, 940),
+            ("SE400", "leave", "door", 27, 150, 1880),
+        ):
+            key = 'teaCues["return"] <- ' if beat == "return" else f"{beat}="
+            self.assertIn(key + f'["{sid}",{start}.]', code)
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_tea_{name}.wav")
+            self.assertEqual((cue["info"]["ch"], cue["src3d"], cue["muteg"]), (1, "NORMAL", 0))
+            with wave.open(str(PROJECT / cue["wav"][1:])) as f:
+                pcm = struct.unpack(f"<{f.getnframes()}h", f.readframes(f.getnframes()))
+                peak = max(range(len(pcm)), key=lambda i: abs(pcm[i]))
+                self.assertAlmostEqual(start + peak * 1000 / f.getframerate(), peak_ms, delta=6)
+                self.assertLess(start + 120 + len(pcm) * 1000 / f.getframerate(), wait)
+                self.assertEqual((pcm[0], pcm[-1]), (0, 0))
+
     def test_pine_gardens(self):
         for sid, key, frames, gain in (("SE359", "pines", 2513700, .40),
                                        ("SE360", "stone_lanterns", 2160900, .42)):
