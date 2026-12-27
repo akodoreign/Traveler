@@ -1,5 +1,5 @@
 return {
-modeldata = "m437_oracle.mdl"
+modeldata = "m437_pilgrim_path.mdl"
 bnd = [42.0, 3.5244998931884766, 13.0, 42.0, 2.5244998931884766, 13.0]
 material = [
   {
