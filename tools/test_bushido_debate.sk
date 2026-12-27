@@ -1,0 +1,66 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local state=function(n){
+    local e=st.getEvent(n);
+    if(!e) return 0;
+    if(e.data["page"]) return e.selectPage()?1:0;
+    return ::reqchk(e.data["reqs0"],e)?1:0;
+};
+printf("[DEBATE] %S %d %d %d %d %d %d %d %S %.1f %.1f %.1f %.1f %.5f %d %d\n",st.mapid,
+    int(v["G1796"]||0),int(v["G060"]||0),::rpgstat.countItems("A130",false),int(!!v["G499"]),int(!!v["G498"]),
+    int(!!v["G500"]),int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,p.x,p.z,
+    r.clock.total(),int(v["G293"]||0),int(v["G1797"]||0));
+if(st.mapid=="M511") printf("[DEBATE-HALL] %d %d %d %d %d\n",state(117),state(118),
+    state(119),state(12),state(13));
+if(st.mapid=="M560"){
+    local m=r.roadMotion,armed=m.actor(st,10),bare=m.actor(st,11),b=m.actor(st,6);
+    printf("[DEBATE-YARD] %d %d %d %d %d %d %.2f %.2f\n",state(10),state(11),int(!!armed),int(!!bare),
+      int(!!(armed && armed["nativeWeapon"] && armed.nativeWeapon.visible)),
+      int(!!(bare && bare["nativeWeapon"] && bare.nativeWeapon.visible)),b?b.pos.x:0.,b?b.pos.z:0.);
+}
+printf("[DEBATE-JOURNAL] %S\n",r.journalMainText());
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[DEBATE-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtdebatesave");
+r.debateVisits <- int(r["debateVisits"]||0)+1;
+if(save>=0 && r.debateVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[DEBATE-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtdebatetrace");
+if(trace>=0 && ::arguments[trace+1]=="boundary" && r.debateVisits==1){
+    r.clock.setTotal(56.);
+    r.clock.check();
+}
+if(trace<0 || r["debateTracing"]==st) return;
+r.debateTracing <- st;
+local prefix="tmp/rt_shot/bot_debate_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(st==::rpgstage){
+        sleep(27);
+        local q=st.rtDebate;
+        if(!q || !q.key) continue;
+        foreach(a in [["assemble",1550,"places"],["claim",1400,"matsu"],["uncle",845,"uncle"],["question",895,"path"],
+            ["weak",920,"weak"],["answer",815,"answer"],["ask",732,"ask"],["name",723,"name"],
+            ["book",454,"offer"],["book",1210,"prize"],["book",2460,"leadership"],["wait",615,"wait"],
+            ["belt",933,"steel"],["attendant",1595,"courtier"],["empty",1330,"belt"],["depart",1100,"leave"]]){
+            if(q.key!=a[0] || q.ms<a[1] || shots[a[2]]) continue;
+            shots[a[2]] <- true;
+            printf("[DEBATE-BEAT] %S %d %d\n",a[2],int(q.ms),int(q.hero==st.player3d));
+            if(q.key=="book"){
+                local m=r.roadMotion,l=m.midhands(q.karo),w=m.midhands(q.hero),p=q.book.pos;
+                printf("[DEBATE-BOOK] %S %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n",a[2],p.x,p.y,p.z,
+                    l.x,l.y,l.z,w.x,w.y,w.z);
+            }
+            r.rtshot(prefix .. a[2] .. ".raw");
+        }
+    }
+});

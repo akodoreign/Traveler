@@ -79,6 +79,8 @@ local frame=function(st,x,z,h,view){
     local p=st.player3d.pos;
     st.setCamerawork({type=1,target=0,viewport=view,dpos=[x-p.x,h,z-p.z],fade=570,easing=2});
 };
+// The next court event uses the same leader, companion and escort placement contract.
+::Rokugan.hallActors <- {join=join,cast=cast,frame=frame};
 ::Rokugan.historyBeat <- function(key){
     local st=::rpgstage;
     if(!st || !st.mainevent || !st.rtEnvironmentKit || st.mapid!="M511") return;

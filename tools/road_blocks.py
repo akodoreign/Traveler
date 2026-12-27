@@ -414,6 +414,18 @@ def build(mid, m, rows, index, world):
                 "ani": {"id": "stand"}, "cmdblock": [{"cmd": "cmd_showmsg", "key": "message_talk", "name": name, "text": line, "uiclose": 2}],
                 "memo": "", "moveaction": "stop", "movespd": 4, "pararun": False, "reqs": None, "standani": None, "trigger": 2}],
                 "pos": [x, g.lvl(x, z) + 1, z, face], "reqs0": [{"lvar": key[1], "op": "==", "rvar": False}], "role": "custom", "spawndist": 1})
+        # Keep the seeded camp intact but pitch the ridge clear of the
+        # swordsmith's doorway. Move the solid footprint with the tent.
+        if key == ("M255", "G537"):
+            tent = next(t for t in models if t[:4] == ["rb_camp_tent_b", 40.25, 2., 7.25])
+            footprint = cells[cells.index([78, 12, 5, 5])]
+            solid.remove((80, 14, 2.1))
+            if free(78, 13, 2.1) is None:
+                raise ValueError("Shiro Akodo swordsmith tent site obstructed")
+            tent[1], tent[3] = 39.25, 6.75
+            footprint[:2] = [76, 11]
+            closed = {(x + i, z + j) for x, z, w0, h0 in cells for i in range(w0) for j in range(h0)}
+            assert not closed.intersection(used)
         # nobody and nothing else on the map may be shut away by it
         keep = [(o["pos"][0], o["pos"][2], k) for k, o in ev.items() if o.get("memo") != "barricade" and "pos" in o and o is not e
                 and not (o.get("role") == "villager" and o["pos"][0] == 28 and o["pos"][2] == 6)   # (28, 6: hidden stand-ins)
