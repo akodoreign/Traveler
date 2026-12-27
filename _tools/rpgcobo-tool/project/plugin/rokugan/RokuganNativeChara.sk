@@ -1595,6 +1595,7 @@ class RokuganNativePicture extends RPG3DPicture
 		if( !place && ::Rokugan["resourceLayout"] ) place = ::Rokugan.resourceLayout( self, str, v );
 		if( !place ) place = str == "HEARS THE SONG" && ::Rokugan["songLayout"] ? ::Rokugan.songLayout( self ) :
 			::Rokugan["oathLayout"] ? ::Rokugan.oathLayout( self, str ) : null;
+		if( !place && ::Rokugan["barkLayout"] ) place = ::Rokugan.barkLayout( self, str, v );
 		v.addUpdateFunc( function(){
 			if( place ) place( v );
 			else{
