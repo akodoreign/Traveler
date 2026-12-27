@@ -64,6 +64,26 @@ class LastHunt(unittest.TestCase):
         data=(PROJECT/"plugin/rokugan/RokuganQuestData.sk").read_text(encoding="utf8")
         self.assertIn("M101 = "+line,data)
 
+    def test_briefing_is_only_visible_with_the_team(self):
+        from itertools import product
+        from copy import deepcopy
+        maps = {m: deepcopy(self.maps[m]) for m in ("M101", "M170", "M498")}
+        maps["M101"]["event"] = deepcopy(self.raw)
+        hunt.apply(maps, {})
+        for source in (self.maps, maps):
+            person, = [e for e in source["M101"]["event"].values() if e.get("mdlid") == "EP1170"]
+            self.assertEqual(person["reqs0"], hunt.READY)
+            for states in product((False, True), repeat=len(hunt.READY)):
+                flags = {q["lvar"]: b for q, b in zip(hunt.READY, states)}
+                ready = all(flags[q["lvar"]] == q["rvar"] for q in hunt.READY)
+                for stage, expected in enumerate((3, 1, 2, 0)):
+                    flags.update(G1985=stage >= 1, G1986=stage >= 2, G1987=stage >= 3)
+                    # Native RPGEvent checks from the last page down.
+                    active = [i for i, p in enumerate(person["page"])
+                              if all(q["op"] == "==" and flags[q["lvar"]] == q["rvar"]
+                                     for q in p["reqs"])]
+                    self.assertEqual(active, [expected] if ready else [], (flags, source is self.maps))
+
     def test_preserves_every_spoken_line_and_mai(self):
         from collections import Counter
         def lines(obj):
