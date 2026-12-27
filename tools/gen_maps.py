@@ -1152,7 +1152,9 @@ def road_coast(mid="M102", night=False):
                 reqs=ESCORT)
     ev.egg_cave_entry = ev.talk(CAVE[0] + 2, CAVE[1] - 2, "CE000", [
         (None, [narrate("A cave mouth in the cliff. It stinks of rotten eggs."),
-                say("Natsuko", "Not my business. I'm on leave.")]),
+                if_([flag("G013", False), flag("G1821", False), flag("G1822", False)],
+                    [sayd("Natsuko", "Not my business. I'm on leave.", "neutral")],
+                    [sayd("Natsuko", "Rotten eggs. And not a single fresh one in town.", "neutral")])]),
         ([flag("G024")], cave_enter())], trigger=1)
     ev.scene(CAVE[0] + 2, CAVE[1] - 6, "G051", [if_([flag("G048")], S09_DAWN)] + S09_NEZUMI +
              got("A104", "Squeak's Charm") + [narrate("Objective: Hoshi-no-Ichi. Someone is waiting at the tea "
@@ -1280,10 +1282,17 @@ def hoshi_town():
            "load.", reqs=[flag("G012")])
     ev.scene(86, 27, "G013", S03B, after="G012", touch=True)          # walking past the noodle stall
     DOOR_EV[("M103", "quarry")] = ev.portal(29, 68, "M104", 1, d=0)
-    ev.talk(29, 63, "CE000", [(None, [if_([{"lvar": "G019", "op": "<", "rvar": 3}], [
-        say("Natsuko", "The old quarry trail. Kiyo said the Hidden Ones camp up there."),
-        say("Natsuko", "...Better ask around town first. Walking into a camp blind is how scouts become stories."),
-        step_back(0, -2.5)])])], trigger=5)
+    # Hearing the argument is not the same as asking Kiyo about the Hidden Ones.
+    # Earlier saves can already be past the quarry without the three rumour flags.
+    warn = [{"lvar": "G019", "op": "<", "rvar": 3}, flag("G014", False), flag("G024", False), flag("G054", False)]
+    lead = if_([flag("G013")], [
+        sayd("Natsuko", "The old quarry trail. Kiyo said the Hidden Ones camp up there.", "neutral"),
+        sayd("Natsuko", "...Better ask around town first. Walking into a camp blind is how scouts become stories.",
+             "neutral")],
+        [if_([flag("G1821", False), flag("G1822", False)],
+             [sayd("Natsuko", "I came here for a hot meal. The quarry can wait.", "neutral")],
+             [sayd("Natsuko", "I'd better see what's going on at that noodle stall.", "neutral")])])
+    ev.talk(29, 63, "CE000", [(None, [if_(warn, [lead, step_back(0, -2.5)])])], trigger=5)
     return m, ev
 
 
@@ -1519,7 +1528,8 @@ def egg_cave_1():
                                        "wipe": 1, "remap": True}])], trigger=5)   # event 1: out to the Coast Road
     ev.portal(42, 42, "M131", 1, d=0)                                      # event 2: on to cave 2
     squeak_follows(ev, 35, 3)
-    ev.scene(35, 7, "G057", S06_C1, touch=True)
+    nests, recognition = S06_C1
+    ev.scene(35, 7, "G057", [nests, if_([flag("G013")], [recognition])], touch=True)
     ev.talk(37, 16, "CE000", [(None, [narrate("Stolen things laid out in careful circles: mirrors, fans, a carved "
                                               "fish, a hairpin.")] + got("I110", "the Kite Mirror") +
                                got("I111", "the Wooden Fish") + got("I112", "the Pearl Hairpin") + S06_C1_ITEMS +

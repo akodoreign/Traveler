@@ -59051,7 +59051,7 @@
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
-                "text": "Long pause. He drinks. He starts to laugh, a big helpless laugh.",
+                "text": "He drinks. He starts to laugh, a big helpless laugh.",
                 "uiclose": 2
               },
               {
@@ -59269,20 +59269,73 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "The old quarry trail. Kiyo said the Hidden Ones camp up there.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "...Better ask around town first. Walking into a camp blind is how scouts become stories.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "The old quarry trail. Kiyo said the Hidden Ones camp up there.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "...Better ask around town first. Walking into a camp blind is how scouts become stories.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "neutral",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "I came here for a hot meal. The quarry can wait.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "emo": "neutral",
+                                  "key": "message_talk",
+                                  "name": "Hiruma Natsuko",
+                                  "text": "I'd better see what's going on at that noodle stall.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G1821",
+                                "op": "==",
+                                "rvar": false
+                              },
+                              {
+                                "lvar": "G1822",
+                                "op": "==",
+                                "rvar": false
+                              }
+                            ]
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G013",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
                     },
                     {
                       "cmd": "cmd_move",
@@ -59304,6 +59357,21 @@
                     "lvar": "G019",
                     "op": "<",
                     "rvar": 3
+                  },
+                  {
+                    "lvar": "G014",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G024",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G054",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -646430,12 +646498,26 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Mirrors. Fans. Kiyo's town has been decorating a cave.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "Mirrors. Fans. Just like Kiyo said. So this is where they went.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "reqs": [
+                        {
+                          "lvar": "G013",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ]
                     }
                   ]
                 ],
@@ -1194827,12 +1194909,46 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "emo": "neutral",
-                "key": "message_talk",
-                "name": "Hiruma Natsuko",
-                "text": "Not my business. I'm on leave.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Not my business. I'm on leave.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Rotten eggs. And not a single fresh one in town.",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G013",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1821",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1822",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ]
               }
             ],
             "memo": "",
