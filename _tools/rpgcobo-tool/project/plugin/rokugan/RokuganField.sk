@@ -1676,6 +1676,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	}
 	return false;
 };
+local leavingRace = { stage = null };
 local returningToCourt = { stage = null };
 ::Rokugan.resumeTick <- function( st){
 	local k = int( ::rpgvar["G1398"] || 0);
@@ -1687,6 +1688,16 @@ local returningToCourt = { stage = null };
 		::rpgvar["G1227"] == 201 && ::rpgvar["G936"] && ::rpgvar["G1666"] &&
 		::rpgvar["G1667"] && ::rpgvar["G944"] && !::rpgvar["G945"] && this.journalPartyHas( "P105")) k = 1129;
 	if( k <= 0){
+		// The old hearth page could restart the race after the ascension.
+		// Those saves have already used the one-way exit from the stair.
+		if( st.mapid == "M441" || st.mapid == "M442"){
+			if( ::rpgvar["G1154"] && !st.mainevent && !length( st.manumacros) && st != leavingRace.stage){
+				leavingRace.stage = st;
+				printf( "[RT] Restoring the shrine town after the race from %S\n", st.mapid);
+				::RPGMain.moveMap( { dest = { mapid = "M438", pos = (17.0, null, 9.5, 0.0) }, wipe = 1, remap = true });
+				return;
+			}
+		}else leavingRace.stage = null;
 		// Through v208 the dawn checkpoint recorded the handoff and five pouches,
 		// but the tunnel gate opened only after leaving the save menu.
 		if( st.mapid == "M101" && !st.mainevent && ::rpgvar["G1664"] &&
