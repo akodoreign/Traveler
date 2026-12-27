@@ -387,6 +387,36 @@ class WorldAudioTest(unittest.TestCase):
                         t = round((634 + 147 * i) * 44.1)
                         self.assertGreater(max(map(abs, pcm[t - 441:t + 441])), 6500)
 
+    def test_rumble_rockfall(self):
+        code = (PLUGIN / "RokuganRumble.sk").read_text(encoding="utf-8")
+        self.assertIn("local RUMBLE_MAPS = { M813 = true };", code)
+        self.assertNotIn("SE201", code)
+        warning = code.split("if( r.val >= 75 && !r.warned){", 1)[1].split("//", 1)[0]
+        collapse = code.split("::Rokugan.onPostCommand <-", 1)[1]
+        self.assertIn("if( !r.on || r.val < 100) return;", collapse)
+        self.assertLess(warning.index("r.warned = true;"), warning.index("SE407"))
+        self.assertLess(collapse.index("r.warned = false;"), collapse.index("SE408"))
+        self.assertLess(collapse.index("SE408"), collapse.index("this.breakEnemy"))
+        for sid, block, stem, peak_ms in (
+            ("SE407", warning, "crack", 26), ("SE408", collapse, "slip", 208)
+        ):
+            self.assertEqual(code.count(sid), 1)
+            self.assertIn(f'if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "{sid}");', block)
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_rumble_{stem}.wav")
+            self.assertEqual((cue["muteg"], cue["detune"], cue["tags"]), (0, 0, 8))
+            with wave.open(str(PROJECT / cue["wav"][1:])) as f:
+                self.assertEqual((f.getframerate(), f.getnchannels(), f.getsampwidth()), (44100, 1, 2))
+                pcm = struct.unpack(f"<{f.getnframes()}h", f.readframes(f.getnframes()))
+                self.assertEqual((pcm[0], pcm[-1]), (0, 0))
+                self.assertAlmostEqual(max(range(len(pcm)), key=lambda i: abs(pcm[i])) / 44.1, peak_ms, delta=3)
+                if sid == "SE407":
+                    # The second crack answers the first after about 90 ms.
+                    self.assertGreater(max(map(abs, pcm[4550:5550])), 6500)
+                else:
+                    # Leave space for the shaman's existing break at 89 ms.
+                    self.assertLess(max(map(abs, pcm[3308:5513])), 1350)
+
     def test_pine_gardens(self):
         for sid, key, frames, gain in (("SE359", "pines", 2513700, .40),
                                        ("SE360", "stone_lanterns", 2160900, .42)):
@@ -539,6 +569,16 @@ class WorldAudioTest(unittest.TestCase):
             if file != "RokuganCastleGames.sk":
                 self.assertIn('"SE325"', script, file)
 
+    def test_muted_resolve_break(self):
+        battle = (PLUGIN / "RokuganBattle.sk").read_text(encoding="utf-8")
+        broken = battle.split("function breakEnemy( e){", 1)[1].split("function onSkillChange", 1)[0]
+        shot = 'if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE209");'
+        self.assertEqual(broken.count("::playSound("), 1)
+        self.assertLess(broken.index("e.putCondition( SUKI_COND);"), broken.index(shot))
+        self.assertLess(broken.index(shot), broken.index('pop( e, "SUKI!"'))
+        self.assertLess(broken.index(shot), broken.index("::Rokugan.onBroken( e);"))
+        self.assertNotIn("return", broken)
+
     def test_sparring(self):
         skills = json.loads((PROJECT / "data/skill.json").read_bytes())
         for code, name, gain in (("SE201", "staff_hit", 0.9), ("SE204", "blade", 1.1),
@@ -557,6 +597,15 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(entry["wav"], f"/resource/snd/rt_{name}.wav")
             self.assertEqual((entry["src3d"], entry["gain"], entry["muteg"]), ("NORMAL", gain, 0))
             self.assertEqual(entry["detune"], 0.1 if i == 202 else 0.0)
+
+    def test_muted_void_cut_in(self):
+        source = (PLUGIN / "RokuganVoidCrit.sk").read_text(encoding="utf-8")
+        banner = source.split("::Rokugan.cutIn <-", 1)[1].split("::Rokugan.voidShout <-", 1)[0]
+        shot = 'if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE209");'
+        self.assertEqual(banner.count("::playSound("), 1)
+        self.assertLess(banner.index("band.addChild( n);"), banner.index(shot))
+        self.assertLess(banner.index(shot), banner.index("return band;"))
+        self.assertNotIn("sevol", banner.split(shot, 1)[0])
 
     def test_magic(self):
         skills = json.loads((PROJECT / "data/skill.json").read_bytes())

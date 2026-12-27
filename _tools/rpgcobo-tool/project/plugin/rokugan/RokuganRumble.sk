@@ -69,7 +69,7 @@ local log( s){ printf( "[RT] %S\n", s); }
 	this.drawRumble();
 	if( r.val >= 75 && !r.warned){
 		r.warned = true;
-		::playSound( "SE201");
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE407");
 		foreach( m in r.battle.members){
 			if( m && !m.isDead() && this.given( m.name) == "Squeak"){ this.pop( m, "Roof go crack-crack!", 0xffc080ff); break; }
 		}
@@ -102,7 +102,7 @@ local log( s){ printf( "[RT] %S\n", s); }
 	r.warned = false;
 	this.drawRumble();
 	log( "CAVE-IN!");
-	::playSound( "SE201");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE408");
 	local b = r.battle;
 	foreach( list in [b.members, b.enemies]){
 		foreach( c in list){
