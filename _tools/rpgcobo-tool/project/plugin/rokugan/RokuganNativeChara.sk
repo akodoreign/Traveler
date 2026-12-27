@@ -1610,6 +1610,58 @@ class RokuganNativePicture extends RPG3DPicture
 	}
 
 	ringContact = null;  // Set only on the two disposable Sumai doubles.
+    // A one-handed carry and a two-handed attack hold the same pole at different
+    // distances from its origin. Interpolating that origin and the wrist independently
+    // can leave the fingers several units away for the duration of the crossfade.
+    // Classify only the stock pole poses here. Stows, fidgets, victory props, wrestling,
+    // single clips and all non-pole weapons are outside this adjustment.
+    function polePoseClass(id){
+        if(!id)return 0;
+        if(id=="aim" || id=="aimw" || id=="aimp" || id=="aimb" || id=="jump" ||
+           id=="guard" || id=="shield" || id=="damage" || id=="avoid" ||
+           id=="slash1" || id=="stick1" || id=="punch1" || id=="bow1" ||
+           id=="atk" || id.startsWith("atk_") || id=="critical" || id=="void_critical")return 2;
+        if(id=="fight" || id=="idle" || id=="sick" || id=="squat" ||
+           id.startsWith("stand") || id.startsWith("walk") || id.startsWith("run") ||
+           id.startsWith("dash") || id.startsWith("talk") || id.startsWith("nod") ||
+           id.startsWith("rei") || id.startsWith("crossarms") || id.startsWith("shrug") ||
+           id.startsWith("point") || id.startsWith("facepalm") || id.startsWith("scratch") ||
+           id=="think" || id=="laugh" || id=="surprise" || id=="spell" ||
+           id=="magic1" || id=="blast1" || id=="chant" || id=="item" ||
+           id.startsWith("cast_"))return 1;
+        return 0;
+    }
+    function seatBlendedPole(){
+        if(!nativeBodyTemplate || !nativeWeapon || !nativeWeapon.visible ||
+           (nativeWeaponKind!="bo" && nativeWeaponKind!="yari" &&
+            nativeWeaponKind!="naginata" && nativeWeaponKind!="shakujo"))return;
+        local a=animlayers.layers[0], b=animlayers.layers[1];
+        if(!a || !b || b.weight<=.0001 || a.weight<=.0001 ||
+           polePoseClass(a["id"])*polePoseClass(b["id"])!=2)return;
+        local part=nativeWeapon.mesh.bones[0], joint=widthRigid?widthRigid.handN:nativeBody.findBone("handN");
+        if(!joint || !part || part.name!="weapon")return;
+        local rod=part.mat,hand=joint.mat;
+        local axis=Vector3D(0,1,0).transform0(rod);
+        if(axis.length()<.9)return;
+        axis.normalize();
+        // Only the joint positions are widened. The visible shaft is rigid.
+        // Scale the grip once in model space, then project onto the rendered axis.
+        local origin=rod.getTranslation(Vector3D()), w=travelerWidth;
+        local grip=Vector3D(-1.41,2.81,-.70).transform0(hand).scale(w,1.,w);
+        local raw=Vector3D(origin).sub(hand.getTranslation(Vector3D())).sub(grip);
+        local delta=Vector3D(raw).sub(Vector3D(axis).scale(axis.dot(raw)));
+        // Ease the small width-dependent difference to the single-clip attachment
+        // over the first and last quarter. Keep the larger interpolation error removed.
+        local mix=Math.clamp(Math.min(1.-b.weight,b.weight)*4.,.0,1.);
+        if(mix<1. && w!=1.){
+            local flat=Vector3D(raw).scale(1./w,1.,1./w);
+            flat.sub(Vector3D(axis).scale(axis.dot(flat))).scale(w,1.,w);
+            mix=mix*mix*(3.-2.*mix);
+            delta.scale(mix).add(flat.scale(1.-mix));
+        }
+        rod.setTranslation(origin.sub(delta));
+    }
+
 	function updateMotion( dt, matchanged=false){
 		super.updateMotion( dt, matchanged);
 		if( !nativeBody) return;
@@ -1618,6 +1670,7 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 		animlayers.integrateBonePoses( nativeBody.bones, nativeBody.gmat, true);
 		updateTravelerWidth();
+		seatBlendedPole();
 		if( ringContact) ringContact.solve( this);
 	}
 
