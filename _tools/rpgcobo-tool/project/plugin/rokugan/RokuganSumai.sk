@@ -572,17 +572,48 @@ class RTSumaiContact {
             fitTurn(a,[b.thumbN1,b.thumbN2],basePoint,Vector3D(0.,0.,1.),Vector3D(.8*lift,-.6*lift,Math.cos(peel)),1.);
         }
     }
-    // As Shizue rolls, circle the low hand around the outside of her
+    function wideTurn(a){
+        return a.nativeKey=="side_ikomabard" || a.nativeKey=="side_yutaka";
+    }
+    function closeTurn(a){
+        if(hiruma(other))return a.nativeKey=="side_h_fisherman";
+        return other.nativeKey=="trav_shizue" && (a.nativeKey=="side_hisae" || wideTurn(a));
+    }
+    // As the receiver rolls, circle the low hand around the outside of her
     // wrap and knee. The elbow and wrist follow the same shoulder arc.
-    function releaseMatsu(a,t){
-        local angle=.625*smooth((t-.205)/.056)*(1.-smooth((t-.287)/.059));
-        if(angle<=0.)return;
-        local dir=Vector3D(0.,0.,1.);
-        local aim=jointRoll(Vector3D(.65,1.,.45),dir,angle);
-        armArc(a,"N",dir,aim,1.);
+    function releaseWrap(a,t){
+        local angle=(hiruma(other) ? .26 : .625)*smooth((t-.205)/.056)*(1.-smooth((t-.287)/.059));
+        if(angle>0.){
+            local dir=Vector3D(0.,0.,1.);
+            local aim=jointRoll(Vector3D(.65,1.,.45),dir,angle);
+            armArc(a,"N",dir,aim,1.);
+        }
+        // Peel the low forearm away from the belt as the hold slackens.
+        // Let the fingertips follow the elbow around the outer seam.
+        local field=hiruma(other);
+        local open=field ? .448*smooth((t-.126)/.079)*(1.-smooth((t-.219)/.056))
+                         : .397*smooth((t-.115)/.066)*(1.-smooth((t-.218)/.046));
+        if(open>0.)armArc(a,"N",Vector3D(0.,1.,0.),Vector3D(0.,Math.cos(open),Math.sin(open)),1.);
+        // Roll the shoulder up as Shizue passes the hip. Turn the chest,
+        // head and both arms together without moving the planted leg.
+        if(other.nativeKey!="trav_shizue")return;
+        local load=.265*smooth((t-.262)/.065)*(1.-smooth((t-.372)/.113));
+        if(load<=0.)return;
+        local b=a.widthRigid, hip=b.pelvis.mat.getTranslation(Vector3D());
+        local trunk=[b.spine,b.chest,b.collarN,b.collarF,b.upperN,b.upperF,b.foreN,b.foreF];
+        local up=Vector3D(0.,1.,0.), tilt=jointRoll(Vector3D(1.,0.,.6),up,load);
+        fitTurn(a,trunk,hip,up,tilt,1.,false);
+        foreach(group in [[b.neck,b.head,b.tail],palms.N,palms.F])fitTurn(a,group,hip,up,tilt,1.);
     }
     function clearArm(a){
         if(other.ringContact && other.ringContact.turnDir<0.)receiveTurn(a,other.ringContact.turnTime);
+        // As Shizue passes the taller opponent's shoulder, bring the
+        // trailing arm around it before opening out for the breakfall.
+        if(a.nativeKey=="trav_shizue" && other.ringContact && other.ringContact.turnDir<0. && wideTurn(other)){
+            local t=other.ringContact.turnTime;
+            local lift=.74*smooth((t-.252)/.071)*(1.-smooth((t-.38)/.09));
+            if(lift>0.)armArc(a,"N",Vector3D(1.,0.,0.),Vector3D(Math.cos(lift),Math.sin(lift),0.),1.);
+        }
         if(turnDir!=0. && turnTime<=1.)pivotStep(a);
         local fall=0.,settle=0.,release=0.,catchWeight=0.,tuck=0.;
         foreach(layer in a.animlayers.layers){
@@ -627,8 +658,7 @@ class RTSumaiContact {
             armArc(a,"N",Vector3D(0.,-1.,0.),Vector3D(Math.sin(roll),-Math.cos(roll),-.025*Math.sin(roll)),1.);
         }
         if(turnDir<0. && hiruma(other))clearLift(a,turnTime);
-        if(turnDir<0. && a.nativeKey=="side_hisae" && other.nativeKey=="trav_shizue")
-            releaseMatsu(a,turnTime);
+        if(turnDir<0. && closeTurn(a))releaseWrap(a,turnTime);
         if(tuck>0.)breakfall(a,fall,settle,catchWeight,tuck);
         if(release>0.)relaxHands(a,release);
         if(knot)settleBelt(a);
@@ -903,7 +933,25 @@ class RTSumaiPair {
         // Keep the grounded load and the landing at their original marks.
         local arc=down.ringContact.hiruma(down) ? down.ringContact.heightAdvantage(down)*
             smooth((t-.213)/.081)*(1.-smooth((t-.33)/.175)) : 0.;
-        g.at(down,x+dir*gap+(to-x-dir*gap)*f-dir*.14*arc,floorY,-.12*f+.34*side+.078*arc);
+        // The two tightest turns need a little more room for the belt
+        // once airborne. Keep the original plant and landing.
+        local reach=0.;
+        if(dir<0.){
+            if(up.nativeKey=="side_h_fisherman" && down.ringContact.hiruma(down))
+                reach=.079*smooth((t-.242)/.048)*(1.-smooth((t-.341)/.128));
+            else if(up.nativeKey=="side_hisae" && down.nativeKey=="trav_shizue")
+                reach=.070*smooth((t-.261)/.046)*(1.-smooth((t-.365)/.096));
+        }
+        // Turn the weight around the loaded hip while both feet are up.
+        local carry=0.;
+        if(dir<0. && up.ringContact.closeTurn(up)){
+            // Let Matsu's thigh clear first. The Fisherman turns sooner.
+            local u=t+(down.ringContact.hiruma(down) ? .012 : up.nativeKey=="side_hisae" ? -.016 : 0.);
+            carry=smooth((u-.296)/.078)*(1.-smooth((u-.36)/.126));
+            if(up.ringContact.wideTurn(up))reach+=.054*carry;
+        }
+        g.at(down,x+dir*gap+(to-x-dir*gap)*f-dir*.14*arc+reach,
+            floorY,-.12*f+.34*side+.078*arc+.145*carry);
         g.face(up,dir*Math.cos(1.67*side),-Math.sin(1.67*side));
         if(down.ringContact.hiruma(down))
             down.ringContact.sweep=down.ringContact.heightAdvantage(down)*smooth((t-.135)/.09)*(1.-smooth((t-.25)/.105));
@@ -1021,12 +1069,14 @@ class RTSumai extends ::RTStage3D
 	busy = 0.0; busyThen = null; flexing = false; finSeq = null; finI = 0; finT = 0.0; finMax = 4200.0; seatT = 0.0; cine = null; cineI = 0; bigT = 0.0; drumAt = 0.0; talkT = 0.0; talkSp = null; midT = 0.0; edgeT = 0.0;
 	rallyT = 0.0; rallyMax = 1.0; rallyX = 0.0; rallyW = 1.0; rallyN = null; rallyKey = null; poseT = 0.0; spinT = 0.0; hpM = 400.0; hpF = 400.0; mxM = 400.0; mxF = 400.0; ghM = 400.0; ghF = 400.0; halfway = false; lastLegs = false; myLegs = false; falls = 0; gHpM = null; gHpF = null; gGhM = null; gGhF = null;	//	health
 	kickPending = false;
+	callClock = 0.0; callsAt = null;
 	lastLine = null; rejoining = false; elapsed = 0.0; aiT = 0.0; bouncing = 0.0; saved = false; kicked = false; ropeN = 0; ropeT = 0.0; ropeGoal = 9; skippable = false; showT = 0.0;
 	belt = null; reveal = null; gBar = null; gBarM = null; gBarF = null; gNameL = null; gNameR = null; gHype = null; gHypeL = null; gTellBg = null; gArrow = null; gRing = null; gTellW = null; gTellD = null; gTime = null;
 	gBig = null; gBig2 = null; gBigBg = null; gTalkBg = null; gTalkN = null; gTalk = null; gTalk2 = null; gTalk3 = null; gHint = null; gHintBg = null; gSeq = null; gCall = null;
 
 	constructor( r, which){
 		super( r, which);
+		callsAt = {};
 		hard = !!which.endsWith( "_hard");
 		kind = hard ? which.substring( 0, which.len() - 5) : which; cfg = BOUTS[kind];
 		crowd = []; coming = []; flying = []; feet = [null, null, null]; crowdAudio = []; paper = []; glides = []; drummers = [];
@@ -1410,6 +1460,19 @@ class RTSumai extends ::RTStage3D
 		// Kenmaro's whole-hall call lasts 4079 ms. A kick-out can answer at 1900 ms.
 		// Prefer his short count, or Oboro's hook call if he just said it.
 		if( key == "pin" && n == 2) n = l[0] == lastLine ? 3 : 0;
+		// Vary repeated play-by-play within a bout. If all fitting calls just
+		// played, let the crowd carry this exchange. Scripted beats, the count,
+		// kick-outs and the result keep their own timing.
+		if( idx < 0 && (key == "past" || key == "foot1" || key == "foot2" || key == "foot3" ||
+			key == "elbow" || key == "good" || key == "bad" || key == "mid" || key == "school" ||
+			key == "start" || key == "push" || key == "edge" || key == "back" || key == "backme")){
+			local first = n;
+			while( l[n][1] in callsAt && callClock - callsAt[l[n][1]] < 30000.0){
+				n = (n + 1) % length( l);
+				if( n == first) return;
+			}
+			callsAt[l[n][1]] <- callClock;
+		}
 		say( l[n][0], l[n][1]);
 		lastLine = l[n];
 	}
@@ -2051,6 +2114,7 @@ class RTSumai extends ::RTStage3D
         // from swallowing a stretch or the entire approach.
         if((state=="cine" || winding || rejoining) && dt>90.) st-=dt-90.;
         dt = Math.min( dt, 60.0);
+		callClock += dt;
 		ai( dt);
 		stageStep( dt);
 		glideStep( dt);
