@@ -37,26 +37,28 @@ class TestHaruki(unittest.TestCase):
         found = {(mid, eid, i): hits for mid, area in self.world.items()
                  for eid, e in area.get("event", {}).items() for i, p in enumerate(e.get("page", []))
                  if (hits := lines(p)) and TAKES.keys() & hits.keys()}
-        self.assertEqual(found, {("M285", "#27#", 1): ROSTER, ("M285", "#199#", 1): ROSTER,
+        self.assertEqual(found, {("M285", "#199#", 1): ROSTER,
                                  ("M288", "#7#", 1): POOL})
         for table in (json.loads((ROOT / "tools/_speaker_voices.json").read_bytes()),
                       json.loads((ROOT / "tools/voice_recorder/cast.json").read_bytes())["map"]):
             self.assertEqual(table[NAME], "haruki")
 
     def test_evidence_once(self):
-        for eid in ("#27#", "#199#"):
-            event = self.world["M285"]["event"][eid]
-            self.assertEqual(event["pos"][:3], [38, 4, 29])
-            _, taking, after = event["page"]
-            self.assertEqual([(r["lvar"], r["op"], r["rvar"]) for r in taking["reqs"]],
-                             [("G1730", "==", True), ("G1732", "==", False), ("G1720", "==", False)])
-            block = taking["cmdblock"]
-            self.assertEqual(lines(block[1]), ROSTER)
-            self.assertEqual((block[2]["name"], block[3]["lvar"], block[3]["rvar"]),
-                             ("Kitsuki Gendo", "G1720", True))
-            self.assertIn('trialFound( "E09")', block[4]["code"])
-            self.assertIn({"lvar": "G1720", "op": "==", "rvar": True}, after["reqs"])
-            self.assertFalse(lines(after))
+        # The Isawa road lands at #27. Only the records shelf may award E09.
+        events = self.world["M285"]["event"]
+        self.assertEqual(events["#27#"]["page"][0]["memo"], "landing")
+        event = events["#199#"]
+        self.assertEqual(event["pos"][:3], [38, 4, 29])
+        _, taking, after = event["page"]
+        self.assertEqual([(r["lvar"], r["op"], r["rvar"]) for r in taking["reqs"]],
+                         [("G1730", "==", True), ("G1732", "==", False), ("G1720", "==", False)])
+        block = taking["cmdblock"]
+        self.assertEqual(lines(block[1]), ROSTER)
+        self.assertEqual((block[2]["name"], block[3]["lvar"], block[3]["rvar"]),
+                         ("Kitsuki Gendo", "G1720", True))
+        self.assertIn('trialFound( "E09")', block[4]["code"])
+        self.assertIn({"lvar": "G1720", "op": "==", "rvar": True}, after["reqs"])
+        self.assertFalse(lines(after))
 
     def test_confession(self):
         event = self.world["M288"]["event"]["#7#"]
