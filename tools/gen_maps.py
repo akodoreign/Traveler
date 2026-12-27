@@ -8816,8 +8816,11 @@ def lion_camp_night():
             reqs=[flag("G581"), flag("G561", False), flag("G1674", False), flag("G585", False)])
     ev.talk(36, 12, SC["lionsergeant"], [                                   # R-05 Matsu Tadanobu (his letters)
         (None, [say("Matsu Tadanobu", "This is a general's tent, Akodo. Bring me a reason or a messenger.")]),
-        ([flag("G555"), flag("G1676", False), flag("G1677", False)], R05_TADANOBU),
-        ([flag("G1677")], [say("Matsu Tadanobu", "My men will hold. Don't come here again.")])],
+        # Explicit pages replace reqs0. The meeting at the ford alone does
+        # not supply the letters. Keep a completed choice in older saves.
+        ([flag("G391"), flag("G561", False), flag("G555"), flag("G1676", False), flag("G1677", False)], R05_TADANOBU),
+        ([flag("G1677"), flag("G561", False), flag("G1676", False)],
+         [say("Matsu Tadanobu", "My men will hold. Don't come here again.")])],
         reqs=[flag("G391"), flag("G561", False), flag("G1676", False)])
     return m, ev
 

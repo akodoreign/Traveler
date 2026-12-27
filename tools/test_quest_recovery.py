@@ -1,4 +1,4 @@
-"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford pilgrim cliffs stair alternate ghost barracks] for live tests."""
+"""Check shipped saves. Add --engine [doors stranded incense resume library coast roads dawn ford letters pilgrim cliffs stair alternate ghost barracks] for live tests."""
 import json
 from pathlib import Path
 import re
@@ -46,6 +46,23 @@ class RecoveryTest(unittest.TestCase):
                                 if key in cls.scenes:
                                     raise AssertionError(f"Duplicate save marker {key}")
                                 cls.scenes[key] = mid, block[i+1:]
+
+    def test_tadanobu_requires_the_letters_before_dawn(self):
+        event=self.maps["M274"]["event"]["#28#"]
+        def active(*flags):
+            for i,page in reversed(list(enumerate(event["page"]))):
+                reqs=page.get("reqs") or event.get(f"reqs{i}") or []
+                self.assertTrue(reqs and all(q["op"]=="==" for q in reqs))
+                if all((q["lvar"] in flags)==q["rvar"] for q in reqs):
+                    return i
+        self.assertIsNone(active("G555"))
+        self.assertEqual(active("G391"),0)
+        self.assertEqual(active("G391","G555"),1)
+        for carry in ([],["G391"]):
+            self.assertEqual(active(*carry,"G555","G1677"),2)
+            self.assertIsNone(active(*carry,"G555","G1676"))
+            for outcome in ([],["G1676"],["G1677"]):
+                self.assertIsNone(active(*carry,"G555","G561",*outcome))
 
     def test_save_continuations(self):
         for k, (mid, tail) in self.scenes.items():
@@ -381,6 +398,30 @@ def engine():
         assert log.count("Resume scene 19 on M373 after save") == 1
         assert "var G1398 = 0" in log and "var G849 = true" in log and "var G1227 = 109" in log
         assert "HP and MP restored" not in log and "The corridor." not in log
+
+    # Match the clue scene, then approach the same tent twice. Evidence is
+    # optional on this path, and a second interaction cannot award more honor.
+    start = "G441,G551,G555,G548,G1244=2,G060=3"
+    knock = ["face 62 16", "wait 400", "hold z 100"]
+    state = ["wait 2100", "vars G391 G1676 G1677 G060"]
+    for mode, result, answer in [("none", None, "0"), ("send", "G1676", "0"), ("hold", "G1677", "1")]:
+        flags = start + (",G391" if result else "")
+        ready = ["until " + result + " 33000"] if result else []
+        log = run("letters_" + mode, "M274", 62, 13.6, "P103", flags,
+                  ["wait 2600", *knock, *ready, *state, "warp M275 6 18",
+                   "untilmap M275 23000", "wait 900", "warp M274 62 13.6",
+                   "untilmap M274 23000", "wait 2200", *knock, *state], answer)
+        if log:
+            assert "BOT MAP M275" in log and log.count("BOT MAP M274") >= 2
+            assert log.count("You've come to tell me those letters are forged.") == int(bool(result))
+            # He gives the same assurance at the end of the bargain and on return.
+            first, revisit = log.split("BOT MAP M275", 1)
+            for visit in (first, revisit):
+                assert visit.count("My men will hold. Don't come here again.") == int(mode == "hold"), mode
+            for key in ("G391", "G1676", "G1677"):
+                value = key == result or (key == "G391" and bool(result))
+                assert log.count(f"BOT var {key} = {str(value).lower()}") == 2, (mode, key)
+            assert log.count("BOT var G060 = " + ("4" if mode == "send" else "3")) == 2, mode
 
     lion = "G441,G551,G555,G558,G559,G579,G548,G1244=2"
     for name, mid, flag in [("dawn", "M274", ",G556=1,G1398=13"), ("ford", "M276", ",G556=3")]:
