@@ -36,7 +36,18 @@ local names = {
 	S647=["sand", "grit"],
 	S657=["silk", null],
 	S660=["fork", null],
-	S661=["gaff", null]
+	S661=["gaff", null],
+	S661=["gaff", null],
+	S409=["eel", null],
+	S419=["tongue", null],
+	S471=["shadowbo", null],
+	S486=["undertow", null],
+	S524=["drown", null],
+	S535=["lash", null],
+	S571=["clearbo", null],
+	S619=["torch", null],
+	S673=["locks", "tress"],
+	S674=["famished", "wisp"]
 };
 sleep( 2800 );
 check( src && dst && src["nativeBody"] && dst["nativeBody"], "native models" );
@@ -94,7 +105,7 @@ foreach( key, pair in names ){
 sleep( 748 );
 check( !active(), "all art cleared" );
 
-foreach( key in ["S003","S013","S403","S303","S671","S981","S415","S130"] )
+foreach( key in ["S003","S013","S301","S403","S303","S671","S981","S415","S130"] )
 	check( !art( probe( key ) ) && !fly( probe( key ) ), key .. " other route" );
 local hit = probe( "S592" );
 foreach( field in ["skip", "heal", "miss"] ){
