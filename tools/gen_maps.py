@@ -10401,6 +10401,12 @@ AFTER_TRIAL = [
          "rei")] + cross_leave("P102", note="(Kitsuki Gendo walks back toward Dragon lands.)") + [
     setf("G698"), narrate("The Phoenix path is complete."),
     narrate("Objective: the road-marker in the coast temple town - the end of Haruki's road.")]
+def court_retry(message):
+    # The hearing's fallback parks the opening until the player checks either sign.
+    return if_([flag("G1730"), flag("G1733"), flag("G1732", False)],
+               [narrate(message), setf("G1733", False)])
+
+
 COURT_SCENE = [
     setf("G1732"),
     narrate("The Council court of Kyuden Isawa. White gravel, raked into lines no one may step on, under a pale "
@@ -10412,8 +10418,8 @@ COURT_SCENE = [
     sayd("Haruki", "...Five lanterns. One, two, three, four, five.", "worried", "think")] + \
     mini_game("trial", TRIAL_WON, TRIAL_LOST, TRIAL_FALLBACK) + [
         if_([{"lvar": MINI_RES, "op": "!=", "rvar": 0}], AFTER_TRIAL, [
-            narrate("The court could not convene. Please try entering again."),
-            setf("G1732", False), setf("G1733", False), go("M574", 16, 44),
+            narrate("The trial could not start. Your investigation remains open. Examine the court sign before trying again."),
+            setf("G1732", False), go("M574", 16, 44),
         ])]
 
 
@@ -10445,7 +10451,8 @@ def isawa_council_court():
     ev.ev["#%d#" % gendo].update({"spawndist": 5, "memo": "court-actor"})
     ev.scene(gx, gz + 3, "G1733", [go("M653", *COURT["defense"])] + COURT_SCENE, after=[flag("G1730")])
     ev.talk(gx + 3, gz + 1, "CE000", [(None, [narrate("The Council court. White gravel, raked; nobody walks on it "
-                                                      "without being called.")])], trigger=1)
+                                                      "without being called."),
+        court_retry("The court will hear the case again.")])], trigger=1)
     return m, ev
 
 
@@ -10453,7 +10460,10 @@ def isawa_keep_approach(m, ev):
     """M574 (Kyuden Isawa's keep approach): the gate west to the Council court, once the trial is called."""
     n = DOOR_EV[("M574", "court")] = ev.portal(14, 46, "M653", 1, d=3)
     ev.ev["#%d#" % n]["reqs0"] = [flag("G1731")]
-    ev.talk(16, 44, "CE000", [(None, [narrate("A plain cedar gate in the west wall: the Council court.")])], trigger=1)
+    ev.talk(16, 44, "CE000", [(None, [
+        narrate("A plain cedar gate in the west wall: the Council court."),
+        court_retry("The court is ready to hear the case again. Enter the gate when you want to retry."),
+    ])], trigger=1)
 
 
 CASTLE_STORY["M574"] = isawa_keep_approach
