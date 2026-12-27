@@ -22,8 +22,52 @@ def req(v):
 def gate(e, v):
     """The event, and each of its pages, only while the chapter's end is v."""
     e["reqs0"] = [r for r in e.get("reqs0") or [] if r["lvar"] != END] + [req(v)]
-    for p in e.get("page") or []:
-        p["reqs"] = [r for r in p.get("reqs") or [] if r["lvar"] != END] + [req(v)]
+    require_presence(e)
+
+
+def require_presence(event):
+    # selectPage uses the page conditions *instead* of the event fallback.
+    # Keep the common spawn conditions on repeat visits and alternate replies.
+    for page in event.get("page") or []:
+        common = event.get("reqs0") or []
+        own = [r for r in page.get("reqs") or [] if r not in common and r["lvar"] != END]
+        page["reqs"] = copy.deepcopy(common) + own
+
+
+def ribbon(garden):
+    # Keiyomi once stayed in the garden after the shrine scene. Anyone who
+    # watched but missed her second conversation can still take her ribbon
+    # to O-Shito. Keep G231 reserved for the personal gift while she is alive.
+    dancer, messenger = garden["#10#"], garden["#12#"]
+    if dancer["mdlid"] != "EP372" or messenger["mdlid"] != "EP377":
+        raise ValueError("Review the Winter Court garden cast")
+    require_presence(messenger)
+    key = "#105#"
+    if key in garden and garden[key].get("memo") != "dance-ribbon":
+        raise ValueError("Review the garden pickup event")
+    award, receipt, gift = dancer["page"][2]["cmdblock"][-3:]
+    if award.get("itemid") != "I123" or award.get("op") != 0 or gift.get("lvar") != "G231":
+        raise ValueError("Review Keiyomi's ribbon")
+    # Use the existing pickup star and the same inventory receipt. The item
+    # count hides the pickup until its hand-in. G228 remembers the return.
+    conditions = [("G204", True), ("G210", True), ("G1644", False),
+                  ("G228", False), ("G231", False), ("NUM_I123", 0)]
+    gates = [dict(lvar=k, op="==", rvar=v) for k, v in conditions]
+    page = copy.deepcopy(dancer["page"][0])
+    page.update(reqs=copy.deepcopy(gates), trigger=1, cmdblock=copy.deepcopy([award, receipt]))
+    # The pickup star has a central pivot. Match the 0.18 world-unit lift
+    # used by RokuganQuestItems so the snow does not cover half the star.
+    spot = dancer["pos"][:]
+    spot[1] += 0.36
+    garden[key] = dict(role="custom", name="*custom-105", memo="dance-ribbon", mdlid="EP2653",
+                       pos=spot, reqs0=gates, col=0, flags=1, spawndist=1, page=[page])
+
+
+def guard_visits(mp):
+    for m, keys in GONE.items():
+        for k in keys:
+            gate(mp[m]["event"][k], False)
+    ribbon(mp["M538"]["event"])
 
 
 def new_key(ev):
@@ -50,11 +94,8 @@ def apply(mp):
     back.update(memo="castle-after", name="*portal-" + k.strip("#"), reqs0=[req(True)],
                 dest={"mapid": "M151", "pos": [door["pos"][0] / 2.0, None, door["pos"][2] / 2.0 - 3.0, 2.0]})
     keep[k] = back
-    n = 0
-    for m, keys in GONE.items():
-        for k in keys:
-            gate(mp[m]["event"][k], False)
-            n += 1
+    guard_visits(mp)
+    n = sum(map(len, GONE.values()))
     print("castle after chapter 4: 2 doors, %d guests gone home" % n)
     return int(next(k for k, e in town.items() if e.get("memo") == "castle-after").strip("#"))
 
