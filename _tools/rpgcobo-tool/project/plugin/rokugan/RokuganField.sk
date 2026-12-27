@@ -1681,6 +1681,11 @@ local returningToCourt = { stage = null };
 ::Rokugan.resumeTick <- function( st){
 	local k = int( ::rpgvar["G1398"] || 0);
 	if( st["battle"] || !st["player3d"] || st != ::rpgstage || st["paused"]) return;
+	// Older Mieko saves can leave the journal pointing to the forest.
+	// Reuse the cellar directions only while the old goal is still active.
+	if( k == 0 && st.mapid == "M294" && !st.mainevent && !length( st.manumacros) &&
+		::rpgvar["G665"] && ::rpgvar["G669"] && !::rpgvar["G671"] &&
+		(::rpgvar["G1227"] == 80 || ::rpgvar["G1227"] == 81) && this.journalPartyHas( "P104")) k = 1082;
 	// Before v210 the inn saved The Eve's chapter heading after reading
 	// Norie's letter but before receiving the pilgrim outfit. Play only
 	// the missing morning. The running macro owns it until it sets 129.

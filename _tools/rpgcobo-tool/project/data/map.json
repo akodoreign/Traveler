@@ -633256,6 +633256,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 1082;",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_choices",
                       "backenable": false,
                       "cmdblocks": [
@@ -633310,6 +633315,11 @@
                       },
                       "text0": "Rest and save.",
                       "text1": "Not yet."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgvar[\"G1398\"] = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1163658,11 +1163668,17 @@
             "lvar": "G671",
             "op": "==",
             "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
           }
         ],
         "role": "portal",
         "spawndist": 5,
-        "wipe": 2
+        "wipe": 2,
+        "memo": "kuzushi_seal"
       },
       "#80#": {
         "col": 0,
@@ -1164042,7 +1164058,7 @@
             0,
             1.0,
             0,
-            1.0,
+            0.42,
             1.0,
             1.0
           ]
@@ -1164093,6 +1164109,11 @@
                 "lvar": "G671",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
               }
             ],
             "standani": null,
@@ -1164215,7 +1164236,8 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "kuzushi_seal"
       },
       "#90#": {
         "back": false,
@@ -1164246,6 +1164268,297 @@
         "role": "portal",
         "spawndist": 5,
         "wipe": 2
+      },
+      "#94#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-94",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W=::Rokugan.feverWeekReady();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kuzushiBeat(\"release\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1590
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1751",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1750",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 404,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Enter the library through the unbound door in the west of the Archive Court.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait here until the fever ends.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.kuzushiBeat(\"wait\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 910
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.finishFeverWeek();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 640
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.kuzushiBeat(\"release\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1590
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1751",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1750",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 404,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Enter the library through the unbound door in the west of the Archive Court.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Library bindings"
+          }
+        ],
+        "pos": [
+          47,
+          4,
+          44,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 2
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.43,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "kuzushi_seal"
+      },
+      "#93#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-93",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 404,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1227",
+                "op": "==",
+                "rvar": 82
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          47,
+          4,
+          42,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1227",
+            "op": "==",
+            "rvar": 82
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "kuzushi_seal"
       }
     },
     "exitmap": {
@@ -1532012,16 +1532325,6 @@
       "#3#": {
         "col": 0,
         "flags": 1,
-        "mdl": {
-          "r": [
-            0,
-            1.0,
-            0,
-            2.5,
-            3.0,
-            2.5
-          ]
-        },
         "mdlid": "CE000",
         "name": "*custom-3",
         "page": [
@@ -1532035,10 +1532338,13 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G671",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kuzushiBeat(\"breath\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1360
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1532087,6 +1532393,15 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kuzushiBeat(\"roar\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 820
+                    },
+                    {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
@@ -1532126,6 +1532441,15 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kuzushiBeat(\"wound\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 870
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Oni no Kuzushi",
@@ -1532141,11 +1532465,13 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The oni collapses inward, tumbling down into nothing. The cellar seal glows, then goes dark and whole.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kuzushiBeat(\"collapse\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3060
                     },
                     {
                       "cmd": "cmd_compute",
@@ -1532154,47 +1532480,24 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1751",
+                      "op": "=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 402,
+                      "desc": "Story step"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "The fever ends in a week.",
+                      "text": "Mend the broken jade in the east chamber of the Mieko cellar.",
                       "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M573",
-                        "pos": [
-                          23.5,
-                          null,
-                          21.0,
-                          0.0
-                        ]
-                      },
-                      "remap": true,
-                      "wipe": 1
                     }
                   ]
                 ],
@@ -1532216,19 +1532519,54 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G669",
+                "op": "==",
+                "rvar": true
+              }
+            ],
             "standani": null,
-            "trigger": 5
+            "trigger": 2,
+            "searchtext": "Kuzushi"
           }
         ],
         "pos": [
-          15,
+          84,
           2,
-          15,
+          20,
           2
         ],
         "role": "custom",
-        "spawndist": 5
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G669",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "kuzushi_seal"
       },
       "#30#": {
         "col": 0,
@@ -1533797,6 +1534135,245 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#80#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-80",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kuzushiBeat(\"kneel\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1260
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kuzushiBeat(\"close\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2950
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The oni collapses inward, tumbling down into nothing. The cellar seal glows, then goes dark and whole.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.startFeverWeek();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1751",
+                "op": "=",
+                "rvar": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The fever ends in a week.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 403,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Wait by the bound library door in Kyuden Isawa's Archive Court or return when the fever lifts.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_screenfxon",
+                "color": 657231871,
+                "num": 1,
+                "sfxid": "color0",
+                "time": 1200
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1200
+              },
+              {
+                "cmd": "cmd_screenfxon",
+                "color": 255,
+                "num": 1,
+                "sfxid": "color0",
+                "time": 1600
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1800
+              },
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M573",
+                  "pos": [
+                    23.5,
+                    null,
+                    21.0,
+                    0.0
+                  ]
+                },
+                "remap": true,
+                "wipe": 1
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Mend the seal"
+          }
+        ],
+        "pos": [
+          84,
+          2,
+          20,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 1
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "kuzushi_seal"
+      },
+      "#81#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-81",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 401,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G669",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1227",
+                "op": "==",
+                "rvar": 82
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          12,
+          2,
+          14,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G669",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1227",
+            "op": "==",
+            "rvar": 82
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "kuzushi_seal"
       }
     },
     "exitmap": {

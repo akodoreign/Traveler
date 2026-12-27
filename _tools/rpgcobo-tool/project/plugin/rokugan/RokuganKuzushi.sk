@@ -1,0 +1,183 @@
+// A single deadline, measured in game seconds from the instant of repair.
+// An old G671 save has no pending work. The archivist never charges a week.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::Rokugan.startFeverWeek <- function(){
+    if(!::rpgvar["G1750"]) ::rpgvar["G1750"]=int(this.clock.total()*3600.+.9999)+604800;
+};
+::Rokugan.feverWeekReady <- function(){
+    return this.clock.total()>=::rpgvar["G1750"]/3600.;
+};
+::Rokugan.finishFeverWeek <- function(){
+    if(::rpgvar["G1751"]!=2 || this.feverWeekReady()) return;
+    this.clock.setTotal(::rpgvar["G1750"]/3600.);
+    this.dn.snap=true;
+    this.clock.check();
+};
+local otherText=::Rokugan.journalMainText;
+::Rokugan.journalMainText <- function(){
+    local text=otherText.bindenv(this)(),v=::rpgvar;
+    if(v["G1751"]!=2 || v["G1227"]!=403 || text!=this.OBJECTIVES[402]) return text;
+    local left=int((v["G1750"]-this.clock.total()*3600.+59.99)/60.);
+    local where="the bound library door in Kyuden Isawa's Archive Court";
+    if(left<=0) return "The fever has passed. Untie the cord at " .. where .. ".";
+    local d=int(left/1440),h=int((left%1440)/60);
+    return "Wait at " .. where .. " or return in " .. (d>0 ? d .. "d " : "") .. h .. "h " .. (left%60) .. "m.";
+};
+
+::RPGStage.rtKuzushi <- null;
+local make=function(st){
+    local q={key="",ms=0.,t=0.,hero=null,lord=null,party=[],cast=[]};
+    st.rtKuzushi=q;
+    local add=function(k){
+        local g=st.rtEnvironmentKit.add("kuzushi_"..k,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        return g;
+    };
+    if(st.mapid=="M573"){
+        q.cord <- add("knot");
+        return q;
+    }
+    q.pose <- ::getMotionData(::getResource("/resource/native_environment/torii_offer.mot"));
+    q.place <- ::getMotionData(::getResource("/resource/native_environment/torii_place.mot"));
+    q.rim <- add("rim"); q.stones <- [];
+    q.halo <- st.rtEnvironmentKit.add("torii_light",42.,1.,10.,1.,0.);
+    q.halo.setVisible(false);
+    for(local j=0;j<5;j++) q.stones.append(add("wedge"));
+    q.oni <- null;
+    if(!::rpgvar["G671"]){
+        local b=::Rokugan.createNativeFoe({mdlid="EP141",name="Oni no Kuzushi",LV=35});
+        if(b){
+            st.scn.addObject(b);
+            b.anime2({id="stand"});
+            q.oni=b;
+            local s=b.nativeBody.scale;
+            q.size <- Vector3D(s.x,s.y,s.z);
+        }
+    }
+    local l=Light();
+    l.ch=1; l.type=2; l.k1=1.54; l.color=0x52ffceff; l.power=0.;
+    l.spotout=-1.; l.spotsharp=1.;
+    l.setMatrix(Matrix().translate(42.,1.81,10.));
+    st.scn.addLight(l);
+    q.light <- l;
+    return q;
+};
+
+local cast=function(st,q){
+    hall.cast(st,q);
+    q.hero=st.player3d;
+    local f=::Rokugan.pfol;
+    if(f.stage==st){
+        local team=::rpgstat.members.filter(@(p) p);
+        foreach(i,a in f.objs) if(a && a.visible && i+1<length(team) && team[i+1].dataid=="P104"){
+            q.hero=a; hall.join(st,q,a);
+        }
+    }
+};
+::Rokugan.kuzushiBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || (st.mapid!="M295" && st.mapid!="M573")) return;
+    local q=st.rtKuzushi || make(st);
+    if(st.mapid=="M573"){
+        if(q.key=="") st.mainevent._setstopfunc("rt_unbind",@(){
+            q.key=""; st.resetCamerawork({fade=330,easing=2});
+        });
+        hall.frame(st,23.5,21.86,.42,3.73);
+    }else{
+        if(!q.hero) cast(st,q);
+        if(k=="breath" || k=="kneel")
+            m.walk(st,0,(k=="breath" ? 40.68 : 40.84)-(q.hero==st.player3d ? 0. : 1.25),10.,658.);
+        if(k=="roar" && q.oni) q.oni.anime2({id="attack"});
+        if(k=="wound" && q.oni) q.oni.anime2({id="hurt"});
+        if(k=="collapse" && q.oni) q.oni.anime2({id="down"});
+        if(k=="roar" || k=="wound" || k=="collapse") hall.frame(st,41.33,10.,.35,4.49);
+        if(k=="close") hall.frame(st,41.55,10.,-.03,3.56);
+    }
+    q.key=k; q.ms=0.;
+};
+local actors=function(st,q){
+    local h=q.hero,k=q.key;
+    if(!h || !h["nativeBody"]) return;
+    if((k=="breath" || k=="kneel") && q.ms<679.) return;
+    local mend=k=="kneel" || k=="close",x=mend ? 40.84 : 40.68;
+    if(h!=st.player3d){
+        m.place(h,x,st.player3d.pos.y,10.,Math.HPI);
+        m.face(st.player3d,Math.HPI);
+        m.release(st.player3d);
+    }
+    local j=0;
+    foreach(b in q.party) if(b!=h){
+        m.place(b,x-1.1-(j%3),st.player3d.pos.y,11.21+.82*int(j/3),Math.HPI);
+        m.release(b);
+        j++;
+    }
+    m.face(h,Math.HPI);
+    if(k=="kneel") m.pose(h,q.pose,155.+21.*m.unit((q.ms-679.)/521.));
+    else if(k=="close") m.pose(h,q.place,26.*(m.unit(q.ms/583.)-m.unit((q.ms-1880.)/890.)));
+    else if(k=="wound" || k=="collapse") m.pose(h,q.pose,6.*m.unit(q.ms/630.));
+    else m.release(h);
+};
+local cellar=function(st,q){
+    local k=q.key,t=q.ms,v=::rpgvar;
+    local close=k=="close",fall=k=="collapse";
+    local u=fall ? m.unit((t-121.)/2320.) : 0.;
+    local b=q.oni;
+    if(b){
+        local on=!v["G671"] && u<.996;
+        b.setVisible(on);
+        if(on){
+            local d=u*u,roll=m.unit((u-.11)/.89);
+            m.place(b,42.19-.19*u,1.13+.63*Math.sin(Math.PI*u)-.15*d,10.,-Math.HPI+u*2.37);
+            b.nativeBody.rot.setHPB(Math.HPI,roll*1.92,-roll*1.83);
+            local s=q.size;
+            b.nativeBody.scale(s.x*(1.-d),s.y*(1.-d),s.z*(1.-d));
+            b.nativeBody.matdirty=true;
+        }
+    }
+    // Do not send the followers back along the approach through Haruki
+    // when control returns. The hired guard still has the straight lane.
+    local f=::Rokugan.pfol;
+    if(fall && t>2480. && !q["lined"] && f.stage==st){
+        q.lined <- true;
+        local p=st.player3d.pos;
+        f.trail=[];
+        for(local i=length(f.objs);i>0;i--){
+            local x=p.x-.88-.96*((i-1)%3),z=p.z+1.15+.95*int((i-1)/3);
+            local y=::Rokugan.floorAt(st.player3d,x,z,p.y+.6,-1.4);
+            if(y!=null) f.trail.append(Vector3D(x,y,z));
+        }
+        f.trail.append(Vector3D(p));
+    }
+    actors(st,q);
+    m.prop(q.rim,42.,1.071,10.,0.,0.);
+    local whole=v["G671"] && v["G1751"]!=1;
+    foreach(i,g in q.stones){
+        local gap=whole ? 0. : close ? 1.-m.unit((t-184.-i*122.)/979.) : 1.;
+        local a=Math.PI*(.2+.4*i),spread=gap*(.155+i*.014+.085*Math.sin(u*Math.PI));
+        local lift=close ? .18*Math.sin(gap*Math.PI) : 0.;
+        m.prop(g,42.+Math.cos(a)*spread,1.079+lift,10.+Math.sin(a)*spread,
+               -Math.PI*.4*i+gap*(i%2 ? .05 : -.065),0.);
+    }
+    local light=close ? m.unit((t-420.)/875.)-m.unit((t-1720.)/981.) : 0.;
+    q.light.power=light*8.6;
+    if(light>.01){
+        m.prop(q.halo,42.,1.38,10.,t*.004,0.);
+        q.halo.scale(1.68*light,1.29*light,1.68*light);
+    }else q.halo.setVisible(false);
+};
+::RPGStage.rtBeforeKuzushi <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeKuzushi(dt);
+    if(!player3d || !rtEnvironmentKit || (mapid!="M295" && mapid!="M573")) return;
+    local q=rtKuzushi || make(this);
+    q.ms+=dt; q.t+=dt;
+    if(mapid=="M295"){
+        cellar(this,q);
+        return;
+    }
+    local v=::rpgvar;
+    local drop=q.key=="release" ? m.unit((q.ms-342.)/911.) : 0.;
+    if(!v["G671"] || v["G1751"]){
+        m.prop(q.cord,23.5,4.29-2.17*drop*drop,21.78,0.,drop*.16);
+    }else q.cord.setVisible(false);
+};

@@ -276,6 +276,14 @@
         if(::rpgvar["G1799"]==1) return ["M519",22.,23.];
         if(::rpgvar["G1799"]==2) return ["M574",38.,16.75];
     }
+    if(pid=="P104" && !::rpgvar["G673"]){
+        local v=::rpgvar;
+        if(((v["G669"] && !v["G671"]) || v["G1751"]==1) && "M295" in road.dist)
+            return ["M295",42.,10.];
+        if(v["G671"] && v["G1751"]==2 && "M573" in road.dist)
+            return ["M573",23.5,22.];
+        if(v["G671"] && !v["G672"] && cur=="M573") return ["M573",23.5,22.5];
+    }
     if(pid=="P104" && !::rpgvar["G694"] && !::rpgvar["G696"]){
         if(cur=="M301" && ::rpgvar["G690"]) return ["M301",28.,8.5];
         if(cur=="M300" && ::rpgvar["G689"]) return ["M300",7.5,7.];

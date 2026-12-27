@@ -22,7 +22,22 @@ OUT = ROOT/"_art/preview/bot"
 CASES = ["before","resume","reenter","tell","quiet","interrupted","ascent","estate","scroll","decline","return","murder","torches","inn",*CLUES]
 
 
+ESTATE_RELOAD={
+    "estate_old":("",80,82,True),
+    "estate_new":(",G1398=1082,G629,G670",80,82,True),
+    "estate_report":("",81,82,True),
+    "estate_done":("",82,82,False),
+    "estate_deeper":("",401,401,False),
+    "estate_won":(",G671",80,80,False),
+}
+CASES.extend(ESTATE_RELOAD)
+
+
 def route(case):
+    if case in ESTATE_RELOAD:
+        suffix,old,_,_=ESTATE_RELOAD[case]
+        flags=FOREST.replace("G1227=80",f"G1227={old}")+",G660,G669"+suffix
+        return ("M294",55,17,flags,"1",["wait 4500","vars G1398 G1227 G669 G670 G671"])
     if case=="before":
         return ("M285",87,25.5,NIGHT+",G639","1",["wait 3500","vars G622 G639 G1227",SAVE])
     if case=="resume":
@@ -95,6 +110,14 @@ def engine(case, check=False):
     print(case,values,flush=True)
     assert "BOT finished" in log and not any(t in log for t in ("NOT set","NOT reached","BOT STUCK",
         " threw ","AN ERROR","Exception in thread","runtime error")),case
+    if case in ESTATE_RELOAD:
+        suffix,_,goal,due=ESTATE_RELOAD[case]
+        assert log.count("Resume scene 1082 on M294 after save")==int(due)
+        assert ("G1398","0") in values and ("G1227",str(goal)) in values
+        assert ("G669","true") in values and ("G670","true" if "G670" in suffix else "false") in values
+        assert "BOT battle shot" not in log and "Show her the scroll." not in log
+        assert "HP and MP restored" not in log and "skip menu_save" not in log
+        return
     if case in ("resume","reenter"):
         assert "LOADSAVE done on " in log
     if case=="before":
@@ -193,6 +216,12 @@ class PhoenixRestoration(unittest.TestCase):
             block=scene["cmdblocks"][0]
             ix=next(i for i,v in enumerate(block) if "Objective: " in v.get("text",""))
             self.assertEqual(block.pop(ix+1),dict(cmd="cmd_compute",lvar="G1227",op="=",rvar=goal,desc="RT objective"))
+            if mid=="M294":
+                from checkpoint_objectives import marker
+                self.assertEqual(block[ix-3], marker(1082))
+                self.assertEqual(block[ix-2]["cmdblocks"][0][-1]["key"], "menu_save")
+                self.assertEqual(block[ix-1], marker(0))
+                del block[ix-1], block[ix-3]
             self.assertEqual(e,self.generated[mid][key])
             if mid=="M294":
                 fight=next(i for i,v in enumerate(block) if v.get("gid")==84)
