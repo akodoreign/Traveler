@@ -1,6 +1,7 @@
 """Run --engine stall, dine, report in order for the two reloads."""
 from collections import Counter
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -139,6 +140,24 @@ def pearl():
 
 
 class DropSoupTests(unittest.TestCase):
+    def test_drink_once(self):
+        from pack_voices import key
+        page = json.loads((PROJECT / "data/map.json").read_bytes())["M103"]["event"]["#23#"]["page"][1]
+        lines = page["cmdblock"]
+        drink = soup.beat("drink", 3870)
+        self.assertEqual(lines.count(drink[0]), 1)
+        start = lines.index(drink[0])
+        self.assertEqual(lines[start-1:start+2], [soup.wait(1180), *drink])
+        cue = lines[start+2]
+        self.assertEqual((cue["name"], cue["text"]), ("", "He drinks. He starts to laugh, a big helpless laugh."))
+        self.assertEqual(lines[start+3:start+5], soup.beat("laugh", 650))
+        folder = PROJECT / "resource/voice_en"
+        lookup = json.loads((folder / "index.json").read_bytes())["lines"]
+        sound = (folder / "voice64.pak").read_bytes()
+        self.assertEqual(lookup[key("", cue["text"])], [64, 0, len(sound)])
+        self.assertEqual(hashlib.sha256(sound).hexdigest(),
+                         "e1e447259cca479a248002bf5abd9bd0a5b0265aa3bbf7884bbf96999916b4df")
+
     def test_rebuild(self):
         import gen_maps
         events=gen_maps.make("M103")[1].ev

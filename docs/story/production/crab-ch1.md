@@ -110,7 +110,7 @@ NATSUKO: Drop soup.
 ANGRY CRAB BUSHI: …What?
 NATSUKO: No egg. Just the drop. Very pure. Very Crab.
 NATSUKO: Drink it and let the girl go.
-(Long pause. He drinks. He starts to laugh, a big helpless laugh.)
+(He drinks. He starts to laugh, a big helpless laugh.)
 ANGRY CRAB BUSHI: Drop soup! Ha! You're from the Wall.
 NATSUKO: Is it that obvious?
 ANGRY CRAB BUSHI: Nobody else would talk to me like that.
@@ -225,7 +225,7 @@ MAP: `egg_caves_1–3` · TRIGGER: enter cave
 "The cave is unstable. **Big attacks** (area skills, Boosted multi-hits) fill the **Rumble** meter.
 When it's full — **cave-in!** Everyone takes damage, enemies too."
 (Cave 1: nests of straw; stolen fans and mirrors laid out in careful circles.)
-NATSUKO: Mirrors. Fans. Kiyo's town has been decorating a cave.
+NATSUKO: Mirrors. Fans. Just like Kiyo said. So this is where they went.
 (Interaction: the stolen-thing circles → [ITEM +Kite Mirror] [ITEM +Wooden Fish] [ITEM +Pearl Hairpin]. Return them in
 Hoshi-no-Ichi after the chapter: the kite child, Gonta's boy [IF hidden_ones_cleared], Kiyo.)
 SQUEAK: Big-man say: shiny things help magic.
