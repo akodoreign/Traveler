@@ -1042,7 +1042,7 @@ class RokuganNativePicture extends RPG3DPicture
         if(seated+bowing>guard){
             // A sheathed sword worn on his hip would run through the
             // ground as he kneels. Rest it beside his right knee. The two
-            // parts share a pelvis-local bind, tilted up by 0.697 radians.
+            // parts share a pelvis-local bind. Set both low points on the floor.
             if(nativeWeapon.visible){
                 local hip=widthRigid.pelvis.mat,origin=hip.getTranslation(Vector3D());
                 local s=Vector3D(1,0,0).transform0(hip).scale(1,0,1);
@@ -1051,11 +1051,11 @@ class RokuganNativePicture extends RPG3DPicture
                     local f=Vector3D(s.z,0,-s.x);
                     local t=Math.min(1.0,seated+bowing)*Math.clamp((49.0-origin.y)/29.0,0.0,1.0);
                     t=t*t*(3.0-2.0*t);
-                    local roll=.697*t,c=Math.cos(roll),d=Math.sin(roll);
+                    local roll=.79842*t,c=Math.cos(roll),d=Math.sin(roll);
                     local x=s,y=Vector3D(f).scale(d),z=Vector3D(f).scale(c);
                     y.y=c;z.y=-d;
                     origin.add(Vector3D(s).scale(-9.5*t)).add(f.scale(8.2*t));
-                    origin.y=Math.lerp(origin.y,2.38,t);
+                    origin.y=Math.lerp(origin.y,4.70,t);
                     foreach(bone in nativeWeapon.mesh.bones){
                         if(bone.name!="sheathed" && bone.name!="pelvis")continue;
                         bone.mat.set(Matrix(x.x,x.y,x.z,0.0,y.x,y.y,y.z,0.0,z.x,z.y,z.z,0.0,origin.x,origin.y,origin.z,1.0));
@@ -1221,6 +1221,11 @@ class RokuganNativePicture extends RPG3DPicture
 	}
 
 	function seatParts( model, crests, seat){
+        if(model && nativeSkin=="trav_rensei_modelled_body"){
+            local g=1.045;
+            local f=seat && seat["fit"] ? seat.fit : [1.,1.,1.,.0,.0,.0];
+            seat={ fit=[f[0]*g,f[1]*g,f[2]*g,f[3]*g,99.+(f[4]-99.)*g,f[5]*g] };
+        }
 		if( !seat || !seat["fit"]) return;
 		local pieces = [{ part = model, fit = seat.fit }];
 		for( local i = crests; i < length( nativeDecals); i++) pieces .. { part = nativeDecals[i], fit = seat.fit };
