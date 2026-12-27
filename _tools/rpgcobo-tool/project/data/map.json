@@ -1527956,8 +1527956,38 @@
         "standani": null
       },
       "#8#": {
-        "col": 0,
-        "flags": 1,
+        "role": "custom",
+        "mdlid": "CE000",
+        "pos": [
+          66,
+          4,
+          30,
+          2
+        ],
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 1,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Kyuden Isawa - Keep approach. North: North garden",
+                "name": "",
+                "uiclose": 2
+              }
+            ]
+          }
+        ],
+        "reqs0": null,
         "mdl": {
           "r": [
             0,
@@ -1527968,40 +1527998,10 @@
             1.0
           ]
         },
-        "mdlid": "CE000",
-        "name": "*custom-8",
-        "page": [
-          {
-            "ani": {
-              "id": "stand"
-            },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "A plain cedar gate in the west wall: the Council court.",
-                "uiclose": 2
-              }
-            ],
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": null,
-            "standani": null,
-            "trigger": 1
-          }
-        ],
-        "pos": [
-          42,
-          4,
-          48,
-          2
-        ],
-        "reqs0": null,
-        "role": "custom",
-        "spawndist": 1
+        "col": 0,
+        "flags": 1,
+        "spawndist": 1,
+        "name": "*custom-8"
       },
       "#80#": {
         "col": 0,
