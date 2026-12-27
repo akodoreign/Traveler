@@ -1,4 +1,15 @@
 local r=::Rokugan,st=::rpgstage,v=::rpgvar, flags="",team="",rats=0;
+// The regular field ring now handles the recruit. In one test process
+// simulate an unavailable ring to keep checking the original solo battle.
+if(::arguments.indexOf("-rteggfallback")>=0 && !r["eggFallback"]){
+    local normal=r.miniGame;
+    r.eggFallback <- true;
+    r.miniGame = function(kind){
+        if(kind!="field_sumai") return normal.call(this,kind);
+        printf("[EGG] field ring unavailable\n");
+        return 0;
+    };
+}
 foreach(k in ["G045","G046","G047","G048","G049","G050","G051","G052","G053","G1840","G1841","G1842","G1843","G1844"])
     flags=flags .. (v[k] ? "1" : "0");
 foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;

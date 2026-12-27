@@ -484,6 +484,10 @@ local rtShowChoices = function( cmd){
 	::Rokugan.msgn <- ("msgn" in ::Rokugan ? ::Rokugan.msgn : 0) + 1;		//	(the test player: did anything answer?)
 	local q = ::Rokugan.rtq;
 	if( q && ::Rokugan.rtqi < length( q)){
+		// Listening tests can reach a choice while a victory line is playing.
+		// Use the same end-of-speech wait as dialogue before the bot answers.
+		if( ::Rokugan.rthear && ("_rt_hear_waitClick" in ::RPGMain) && ::Rokugan.voiceNow)
+			::RPGMain.waitClick();
 		local v = q[::Rokugan.rtqi];
 		::Rokugan.rtqi += 1;
 		local c = this.replaceTemplate( cmd);						//	(the log shows what the player sees)
