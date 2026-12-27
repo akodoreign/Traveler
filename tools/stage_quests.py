@@ -39,6 +39,8 @@ import magonojo
 import magonojo_art
 import lion_road
 import lion_road_art
+import kamatori
+import kamatori_art
 import wall_return
 import bent_sword
 import poisoned_tea
@@ -125,6 +127,7 @@ def apply(maps, gvars):
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
     lion_road.apply(maps,gvars)
+    kamatori.apply(maps,gvars)
     bent_sword.apply(maps, gvars)
     poisoned_tea.apply(maps, gvars)
     silk_pier.apply(maps, gvars)
@@ -147,6 +150,7 @@ def retain_coast(mid, fresh, previous):
         "M630": {82: "M182", 83: "G1773", 84: "G1776"},
     }
     lion_road.retain(mid,fresh,previous)
+    kamatori.retain(mid,fresh,previous)
     if mid=="M250":
         magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:
@@ -212,6 +216,7 @@ def register(maps, root):
     hoju_motion.write_props(project)
     magonojo_art.write_props(project)
     lion_road_art.write_props(project)
+    kamatori_art.write_props(project)
 
 
 def install(project=PROJECT):
@@ -245,6 +250,7 @@ def install(project=PROJECT):
     hoju_motion.write_props(project)
     magonojo_art.write_props(project)
     lion_road_art.write_props(project)
+    kamatori_art.write_props(project)
     for path, value in zip(files, values):
         put(path, json.dumps(value, ensure_ascii=False, indent=2).encode())
 

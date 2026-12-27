@@ -32,6 +32,16 @@ class Audit(unittest.TestCase):
         self.assertEqual({r["file"].split("/")[0] for r in self.rows["authoring"]},
                          {"production", "scripts", "storyboards", "sidestories"})
 
+    def test_prize_handoffs_survive_dialogue_rewrites(self):
+        # The reply to each loss no longer says "take it". The presentation
+        # of the blade still happens in each of the three branches.
+        self.assertIn("object", cues("Prize: a miniature jade-bladed tanto."))
+        self.assertIn("object", cues("A sword is awarded for spirit."))
+        self.assertNotIn("object", cues("Where is the prize money?"))
+        losses = [r for r in self.rows["review"] if r["ref"] == "M511/#11#/1"
+                  and "still awarded" in r["cues"]]
+        self.assertEqual(3, len({r["branch"] for r in losses}))
+
     def test_branch_isolation_and_money_condition(self):
         labels = [r for r in self.rows["choices"] if r["ref"] == "M349/#7#/0"]
         self.assertTrue(any(r["answer"] == 0 and r["commands"] for r in labels))
@@ -47,6 +57,15 @@ class Audit(unittest.TestCase):
         for run in self.rows["review"]:
             self.assertEqual(run["start"].rpartition("/")[0], run["end"].rpartition("/")[0])
             self.assertFalse("Rensei and Natsuko walk out" in run["cues"] and "Goro, rolling" in run["cues"])
+
+    def test_roadside_request_cues(self):
+        for phrase in ("Cold flames drift over the road.", "They come at Haruki sideways."):
+            self.assertIn("walk",cues(phrase))
+        for phrase in ("The lamp is burning.", "The cold fires go out.",
+                       "He holds a leaf up to the light.", "She puts it down.",
+                       "Ume is dividing one spoonful of powder into eleven heaps.",
+                       "She reads twice.", "She copies from memory."):
+            self.assertIn("object" if "fires" not in phrase else "walk",cues(phrase))
 
     def test_roadside_actions(self):
         for text in ("The guards pick through the ashes.", "Throw those boxes in the river.",

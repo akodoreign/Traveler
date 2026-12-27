@@ -148,7 +148,7 @@ _r("P103", "G486", "G489", "around Hiruto's castle town",
 # ---- Isawa Haruki, before the Silent Court
 _r("P104", "G604", "G610", "around Shiro no Kamatori",
    "Three people in Kamatori sleep better tonight. The road east leads on to Zumiki.",
-   _q("Tea grower", ("M252", (62, 4, 30, 2)), "Wolves in the Tea",
+   _q("Tea grower", ("M252", (52, 4, 8, 2)), "Wolves in the Tea",
       "A tea grower holds a single leaf up to the light, sighs, and puts it down with the others.",
       "Wolves are sleeping in my tea rows, Isawa-sama. In them! It will taste of wolf for years. Can the spirits do something? "
       "Something quiet? The plants are nervous.",
@@ -160,7 +160,7 @@ _r("P104", "G604", "G610", "around Shiro no Kamatori",
       "(he sniffs a leaf, then another) Tea! Only tea! And a little... pine? No, leave it. I'll call it Isawa's Quiet, and "
       "charge double.", mdl="EP698", idle="Slow leaves make good tea. So do slow people.",
       after="Isawa's Quiet sold out by noon! People say it makes them listen better."),
-   _q("Granny Ume", ("M252", (72, 4, 33, 2)), "Medicine for a Whole Street",
+   _q("Granny Ume", ("M252", (66, 4, 8, 2)), "Medicine for a Whole Street",
       "Granny Ume is dividing one spoonful of powder into eleven very small, very equal heaps.",
       "Eleven fevers on this street, and my medicine is with some lout on the shrine road who thinks it's sugar. He's in for a "
       "surprise. So are we, if I don't get it back.",
@@ -172,7 +172,7 @@ _r("P104", "G604", "G610", "around Shiro no Kamatori",
       "You left him some? (she looks at Haruki for a long moment) Hm. You'll make a poor soldier. Sit. Eat. You're the twelfth "
       "patient.", mdl="EP390", bust="npc_village_grandmother", idle="Cough for me. No? Then move along, dear.",
       after="Eleven fevers gone, and one bandit who sends flowers. Sit. Eat."),
-   _q("Lamp maker", ("M252", (48, 4, 33, 2)), "The Light That Wouldn't Go Home",
+   _q("Lamp maker", ("M252", (46, 4, 8, 2)), "The Light That Wouldn't Go Home",
       "Every lamp in the lamp maker's stall is burning. It's noon, and none of them has any oil.",
       "They light themselves, Isawa-sama. All day, all night. They're frightened of something on the shrine road, and they come to "
       "me because I'm bright. That's what they said. I'm bright!",
