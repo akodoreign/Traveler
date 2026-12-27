@@ -1,5 +1,5 @@
 return {
-modeldata = "m102_sculpted_coastal_bluffs_limestone_dressed.mdl"
+modeldata = "m102_gravel_verge.mdl"
 bnd = [48.0, 4.1558990478515625, 18.495500564575195, 48.0, 3.1558992862701416, 11.504499435424805]
 material = [
   {
