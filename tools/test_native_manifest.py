@@ -1,4 +1,5 @@
 """Guard the installed release against stale loose assets overriding pack metadata."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import unittest
@@ -9,6 +10,14 @@ PROJECT = "_tools/rpgcobo-tool/project/"
 
 
 class NativeManifestTests(unittest.TestCase):
+    def test_active_index_matches_pack_generation(self):
+        # The updater checks the manifest CRC, but the extractor also verifies
+        # the complete entry table. Give loose overrides their own model names.
+        index = json.loads((ROOT / PROJECT / "rtpacks/active.json").read_bytes())
+        contents = {key: index[key] for key in ("entries", "packs")}
+        raw = json.dumps(contents, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(index["generation"], "v" + sha256(raw).hexdigest()[:24])
+
     def test_shipped_manifest(self):
         files = json.loads((ROOT/"rt_manifest.json").read_bytes())["files"]
         key = PROJECT+"rtpacks/active.json"

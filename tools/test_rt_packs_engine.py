@@ -10,6 +10,7 @@ import time
 import unittest
 from unittest import mock
 import uuid
+import zlib
 
 import rt_packs
 from test_rt_packs import serving
@@ -140,8 +141,15 @@ skExit(0);
         self.assertIn("[PACK TEST] updater scan OK", output, output)
         self.assertNotIn("Exception in thread", output)
 
+    def build_two_packs(self):
+        # Split the fixture even as the brush or texture artwork changes.
+        # The initial build uses zlib level 6. Leave the last file for pack two.
+        size = sum(len(zlib.compress(path.read_bytes(), 6))
+                   for path in self.assets.rglob("*") if path.is_file())
+        return rt_packs.build(self.project, self.root / "output", limit=size - 1)
+
     def test_updater_downloads_target_packs_not_packed_loose_assets(self):
-        source = rt_packs.build(self.project, self.root / "output", limit=13000)
+        source = self.build_two_packs()
         index_bytes = (source / "active.json").read_bytes()
         index = json.loads(index_bytes)
         game = "_tools/rpgcobo-tool/"
@@ -218,7 +226,7 @@ skExit(0);
             (self.source_assets / "tex" / "head_checks_color.png").read_bytes()))
 
     def test_packed_model_texture_takes_precedence_and_bad_update(self):
-        source = rt_packs.build(self.project, self.root / "output", limit=13000)
+        source = self.build_two_packs()
         index = json.loads((source / "active.json").read_bytes())
         self.assertEqual(len(index["packs"]), 2)
         texture = self.assets / "tex" / "head_checks_color.png"
