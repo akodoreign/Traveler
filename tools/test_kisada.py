@@ -72,6 +72,24 @@ class Watch(unittest.TestCase):
         self.assertEqual(groups[0]["rate"],0)
         self.assertEqual([e["id"] for e in groups[0]["enemies"]],["E589","E588","E589"])
 
+    def test_relief(self):
+        road = db("map")["M140"]["event"]
+        def visible(n, flags):
+            event = road[f"#{n}#"]
+            for i, page in reversed(list(enumerate(event["page"]))):
+                rules = page.get("reqs") or event.get(f"reqs{i}") or []
+                self.assertTrue(rules)
+                self.assertTrue(all(r["op"] == "==" for r in rules))
+                if all((r["lvar"] in flags) == r["rvar"] for r in rules):
+                    return i
+            return -1
+        for phase, expected in enumerate([(-1, -1), (0, -1), (1, 0), (1, 1), (2, 2), (-1, -1)]):
+            flags = {"G286", "G1320"} | {f"G{1870+i}" for i in range(phase)}
+            for i, n in enumerate((87, 88)):
+                self.assertEqual(visible(n, flags), expected[i])
+                for key in ("G286", "G1320", "G1870"):
+                    self.assertEqual(visible(n, flags - {key}), -1)
+
     def test_gear(self):
         import kisada
         w,s,e=db("weapon"),db("skill"),db("enemy")

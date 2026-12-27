@@ -118,6 +118,12 @@ def stage(mp, g):
         ("Fall back.", []))]
     for x, z, model in [(131, 22, "EP208"), (146, 22, "EP116"), (150, 23, "EP208")]:
         ev.talk(x, z, model, [(None, fight)], reqs=foes, d=2)
+    # A follow-up reply owns its visibility check. Keep the same story
+    # and party requirements after bandaging the father and relieving his son.
     for key, row in ev.ev.items():
-        assert key not in road or road[key] == row, key
+        original = deepcopy(row)
+        if key in ("#87#", "#88#"):
+            for page in row["page"][1:]:
+                page["reqs"] = row["reqs0"] + page["reqs"]
+        assert key not in road or road[key] in (original, row), key
         road[key] = row
