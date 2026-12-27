@@ -336,6 +336,9 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local call = !form && isAttack && row["bank"] == "support" ?
 		::Rokugan.callRoute( this, dmg, profile, caster, target ) : null;
 	if( call ) form = call;
+	local kiln = !form && isAttack && (id == "S537" || id == "S615") ?
+		::Rokugan.kilnRoute( this, dmg, profile, caster, target ) : null;
+	if( kiln ) form = kiln;
 	local element = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
 		(::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) ||
 		 ::Rokugan.volleyRoute( dmg, skill.hitact["hitefx"] )) : null;
@@ -395,7 +398,8 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			if( onStage( stage, battle ) ){
 				if( isAttack && target ){
 					if( row["travel"] ){
-						launch( stage, battle, rp3d, target, dmg, asset, row, strength, call && !layer && !chained ? null : spell );
+						local plain = (call || kiln) && !layer && !chained;
+						launch( stage, battle, rp3d, target, dmg, asset, row, strength, plain ? null : spell );
 						// The second Daikyu shot has its own flight and hit, even if
 						// the first shot missed. Never start another gesture here.
 						if( id == "S193" && layer ) dmg.cmd.rtDaikyuDrawn = true;
@@ -406,7 +410,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 						local hold = (row.finish-row.start)*1000.0/30.0 - beat - (row["travel"] || 0);
 						if( hold > 120 ){
 							local at = form ? ::Rokugan.techniquePoint( stage, rp3d, target ) : pointOn( target ).add( 0,.46,0 );
-							local spark = makeMark( stage, spell.charge, at, form ? .78 : .67 );
+							local spark = makeMark( stage, spell.charge, at, kiln ? .46 : (form ? .78 : .67) );
 							spark.timescale = 763.0/(hold+40);
 						}
 					}
@@ -428,6 +432,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 					if( !placed ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*strength );
 				}
 			}
+			if( kiln && layer && spell == kiln && onStage( stage, battle ) ) dmg.rtKilnArt = kiln;
 			if( call && (layer || chained) && (!call.archer || spell == call) && onStage( stage, battle ) ){
 				dmg.rtCallArt = call;
 				if( call.chain ) dmg.cmd.rtEdgeStep = call.step+1;

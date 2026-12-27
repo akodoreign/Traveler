@@ -1601,6 +1601,47 @@ local quiverArts = {
 		step=step, chain=!!follow, staff=!!staffArts[key], heavy=!!heavyArts[key], archer=!!quiverArts[key] };
 };
 
+// Palm and Spark travel on the real attack layer. Sayo's mortar already
+// owns the use action, so Hanabi needs only its resolved point of impact.
+local kilnRoot = "/resource/efx/rt/kiln/";
+local kilnArts = {
+	S537={ art="palm", gesture="push", travel=280 },
+	S615={ art="spark", gesture="pinch", travel=240 },
+	S577={ art="hanabi", recipe=true }
+};
+::Damage.rtKilnArt <- null;
+::Rokugan.kilnRoute <- function( cmd, dmg, profile, caster, target ){
+	if( !cmd || !dmg || !profile || dmg.cmd != cmd || dmg.skip || dmg.heal || dmg.miss ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
+		!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
+		dmg.src != cmd.src || dmg.dst.escaped || dmg.dst.isDead() ||
+		!caster || !caster["nativeBody"] || !caster.visible || caster.rpgobj != dmg.src ||
+		!target || !target["nativeBody"] || !target.visible || target.rpgobj != dmg.dst ) return null;
+	local key = profile[0], motion = profile[1], row = kilnArts[key], sk = dmg.skill;
+	if( !row || !motion || !sk || sk != cmd.skill ) return null;
+	local ref = ::conf.skill[key];
+	if( !ref || ref != profile[2] || sk.name != ref.name || sk["skilltype"] != "attack" ||
+		sk["elembits"] != 64 || sk["atknum"] != ref["atknum"] || sk["rt_recipe"] != ref["rt_recipe"] ||
+		sk["rt_usekey"] != ref["rt_usekey"] || sk["rt_uses"] != ref["rt_uses"] ||
+		sk["useact"] != ref["useact"] || sk["atkact"] != ref["atkact"] || sk["hitact"] != ref["hitact"] ||
+		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
+		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != "FX023" ||
+		motion["element"] != "fire" || motion["shape"] != row.art || motion["asset"] ) return null;
+	local hand = null, bolt = null;
+	if( row["recipe"] ){
+		if( dmg.src.dataid != "P107" || !sk["rt_recipe"] || motion["phase"] != "use" ||
+			motion["bank"] != "support" || motion["travel"] ) return null;
+	}else{
+		if( motion["phase"] != "attack" || motion["gesture"] != row.gesture ||
+			motion["travel"] != row.travel ) return null;
+		hand = elementPath( kilnRoot, row.art .. "_hand" );
+		bolt = elementPath( kilnRoot, row.art .. "_flight" );
+		if( !hand || !bolt ) return null;
+	}
+	if( !elementPath( kilnRoot, row.art ) ) return null;
+	return { impact=row.art, charge=hand, bolt=bolt, skill=sk, callTarget=target };
+};
+
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
@@ -1643,7 +1684,16 @@ local quiverArts = {
 		local call = landed && !kata && id == "FX023" ? dmg["rtCallArt"] : null;
 		if( call && (call.skill != dmg.skill || call.callTarget != target || !target.visible ||
 			dmg.dst.escaped || ("hitefx" in dmg.ovctx)) ) call = null;
-		local form = kata || call || (landed ? this.techniqueRoute( dmg, id ) : null);
+		local kiln = null;
+		if( landed && !kata && !call && id == "FX023" ){
+			kiln = dmg["rtKilnArt"];
+			if( !kiln && dmg.skill["rt_recipe"] && ::conf.skill["S577"] &&
+				dmg.skill["hitact"] == ::conf.skill.S577["hitact"] )
+				kiln = this.kilnRoute( dmg.cmd, dmg, this.activeAbilityProfile( dmg.skill ), actor, target );
+			if( kiln && (kiln.skill != dmg.skill || kiln.callTarget != target || !target.visible ||
+				dmg.dst.escaped || ("hitefx" in dmg.ovctx)) ) kiln = null;
+		}
+		local form = kata || call || kiln || (landed ? this.techniqueRoute( dmg, id ) : null);
 		local wild = landed && !form && target.visible ? this.wildRoute( dmg, id ) : null;
 		local bane = landed && !form && !wild && target.visible ? this.baneRoute( dmg, id ) : null;
 		local sabre = landed && !form && !wild && !bane && target.visible ? this.sabreRoute( dmg, id ) : null;
@@ -1651,7 +1701,7 @@ local quiverArts = {
 		local reach = landed && !form && !wild && !bane && !sabre && !press && target.visible ? this.reachRoute( dmg, id, actor ) : null;
 		local backhand = false;
 		local at = this.strikePoint( actor, target );
-		local bank = call ? callRoot : (kata ? kataRoot : (form ? formRoot : root));
+		local bank = kiln ? kilnRoot : (call ? callRoot : (kata ? kataRoot : (form ? formRoot : root)));
 		if( form ){
 			kind = form.impact;
 			if( kind == "toss" || kind == "roots" || (call && kind == "drum") ) at = Vector3D( target.pos ).add( 0,.38,0 );
@@ -1696,7 +1746,7 @@ local quiverArts = {
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		local size = critical ? 1.13 : 1.0;
-		if( wild || bane || sabre || press || reach || call ){
+		if( wild || bane || sabre || press || reach || call || kiln ){
 			// Stay on the real point of contact. A ranged snare can drift a
 			// little away from a bystander, without moving the biting actor.
 			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
@@ -1707,9 +1757,9 @@ local quiverArts = {
 		// Clear the overhanging fists and shoulders of the giant Oni
 		// without shifting the point of impact on the screen.
 		local lift = press && (kind == "tumble" || kind == "ram");
-		// Low staff sweeps, the return cut and Hikaru's spiral can enter
-		// the ground on small targets. Keep their projected size steady.
-		if( call && (call.chain || call.staff || call.heavy || call.archer) ){
+		// The lowest firework stars and returning strokes can enter the
+		// ground on small targets. Keep their projected size steady.
+		if( kiln || (call && (call.chain || call.staff || call.heavy || call.archer)) ){
 			lift = true;
 			size *= .91;
 		}
