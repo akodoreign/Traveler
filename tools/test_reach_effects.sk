@@ -1,0 +1,271 @@
+// Native probe, disposable M001 2 or 3. -debuglv 20 -rtfast
+// -rt "lead P100;party P104,P105,P107" -rtbot evalf,../../tools/test_reach_effects.sk
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local dst = b.getChara3D( pc ), src = b.getChara3D( foe ), bank = "/resource/efx/rt/reach/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local hit = Damage( SkillCommand( foe, ::conf.skill[key], [pc] ), pc );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local art = @( dmg ) r.reachRoute( dmg, "FX023" );
+local fly = @( dmg ) r.reachFlight( src, dmg, 100 );
+local visual = function( hit, target, name ){
+	local before = [hit.dst.HP, hit.dst.MP, hit.src.HP, hit.val, length( hit.cmd.events ), length( hit.ovctx )];
+	local fx = r.impactEffect( target, hit, "FX023" );
+	return typeof( fx ) == SS_TABLE && fx.waittime == ::conf._resource.efx.FX023.waittime &&
+		hit.dst.HP == before[0] && hit.dst.MP == before[1] && hit.src.HP == before[2] && hit.val == before[3] &&
+		length( hit.cmd.events ) == before[4] && length( hit.ovctx ) == before[5] && active( name );
+};
+local names = {
+	S407=["grapple", null],
+	S491=["lead", "shot"],
+	S592=["bamboo", "shaft"],
+	S598=["line", null],
+	S610=["pearl", null],
+	S612=["needle", "pin"],
+	S647=["sand", "grit"],
+	S657=["silk", null],
+	S660=["fork", null],
+	S661=["gaff", null]
+};
+sleep( 2800 );
+check( src && dst && src["nativeBody"] && dst["nativeBody"], "native models" );
+foreach( key, pair in names ){
+	local dmg = probe( key ), sk = dmg.skill, name = pair[0], shot = pair[1];
+	check( art( dmg ).art == name && (art( dmg )["cast"] || null) == shot, key .. " canonical route" );
+	dmg.skill = clone sk;
+	check( art( dmg ).art == name, key .. " shallow copy" );
+	foreach( field in ["useact", "atkact", "hitact"] ){
+		dmg.skill[field] = clone sk[field];
+		check( !art( dmg ) && !fly( dmg ), key .. " replaced " .. field );
+		dmg.skill[field] = sk[field];
+	}
+	dmg.skill.elembits = sk.elembits == 16 ? 0 : 16;
+	check( !art( dmg ) && !fly( dmg ), key .. " different weapon" );
+	dmg.skill.elembits = sk.elembits;
+	dmg.skill.name = "Unrelated";
+	check( !art( dmg ) && !fly( dmg ), key .. " no borrowed callbacks" );
+	dmg.skill = sk;
+	dmg.ovctx.hitefx <- "FX023";
+	check( !art( dmg ) && !fly( dmg ), key .. " override" );
+	dmg = probe( key );
+	foreach( part in pair ){
+		if( !part ) continue;
+		foreach( ext in [".webp", ".ptd"] ){
+			local missing = bank .. part .. ext;
+			::getResource = @( f ) f == missing ? null : fetch( f );
+			local fallback = "contact/" .. r.impactKind( "FX023", sk.elembits, DMG_HIT );
+			local ordinary = !art( dmg ) && !fly( dmg ) && visual( dmg, dst, fallback ) && !active( "reach/" .. name );
+			::getResource = fetch;
+			check( ordinary && art( dmg ).art == name, key .. " fallback " .. part .. ext );
+		}
+	}
+	sleep( 67 );
+	local start = skGetTime(), started = fly( dmg );
+	if( shot ){
+		local bolt = active( "reach/" .. shot );
+		check( started && bolt && !active( "contact/flight" ), key .. " flight" );
+		local goal = key == "S647" ? r.bodyPoint( dst, "head" ) : r.bodyPoint( dst );
+		local distance = Vector3D( bolt.pos ).sub( goal ).length();
+		local closest = distance;
+		while( skGetTime()-start < 212 && bolt.alive ){
+			sleep( 4 );
+			closest = Math.min( closest, Vector3D( bolt.pos ).sub( goal ).length() );
+		}
+		printf( "[TRAVEL] %S %.2f -> %.2f after %d ms\n", key, distance, closest, skGetTime()-start );
+		check( closest < distance*.85, key .. " forward travel" );
+		check( !bolt.alive && !active( "reach/" .. shot ), key .. " flight expired" );
+	}else{
+		check( !started, key .. " no flight in melee" );
+	}
+	check( visual( dmg, dst, "reach/" .. name ), key .. " native hit, wait and state" );
+	sleep( 94 );
+}
+sleep( 748 );
+check( !active(), "all art cleared" );
+
+foreach( key in ["S003","S013","S403","S303","S671","S981","S415","S130"] )
+	check( !art( probe( key ) ) && !fly( probe( key ) ), key .. " other route" );
+local hit = probe( "S592" );
+foreach( field in ["skip", "heal", "miss"] ){
+	hit[field] = true;
+	check( !fly( hit ) && !art( hit ), field .. " veto" );
+	hit[field] = false;
+}
+check( !r.reachFlight( dst, hit, 100 ) && !r.reachFlight( src, hit, 0 ) &&
+	!r.reachFlight( src, hit, 250 ), "invalid actor or replacement delay" );
+hit.skill = clone hit.skill;
+hit.skill.elembits = 16;
+check( !art( hit ) && !fly( hit ), "preserve arrows" );
+hit = probe( "S592" );
+local visible = dst.visible;
+dst.visible = false;
+check( !fly( hit ) && visual( hit, dst, "contact/spear" ) && !active(), "hidden target" );
+dst.visible = visible;
+visible = src.visible;
+src.visible = false;
+check( !fly( hit ), "hidden source" );
+src.visible = visible;
+check( r.impactEffect( { nativeBody=null }, hit, "FX023" ) == "FX023", "non-native fallback" );
+check( !r.reachRoute( hit, "FX027" ) && !r.reachRoute( hit, "FX418" ), "other effect" );
+foreach( pair in [[DMG_MISS,"contact/miss"],[DMG_SHIELD,"contact/guard"],[DMG_CRITICAL,"reach/bamboo"]] ){
+	hit = probe( "S592" );
+	hit.result = pair[0];
+	hit.miss = hit.result == DMG_MISS;
+	local landed = hit.result == DMG_CRITICAL;
+	check( !!art( hit ) == landed && !!fly( hit ) == landed, pair[1] .. " launch" );
+	sleep( 139 );
+	check( visual( hit, dst, pair[1] ), pair[1] .. " result" );
+	if( landed ) check( active( "contact/critical" ), "critical accent" );
+	sleep( 744 );
+}
+
+// Exercise the actual option. It vetoes the original and schedules one
+// hitAction on the caster. That separate event must not launch a second bolt.
+local returned = probe( "S592" ), mirror = { formbits=1, elembits=0, dmgrate=1., successrate=1., hitact={} };
+local reflected = ::RPGSystem.option["opt_reflect"].action( mirror, "defend", returned, pc );
+check( reflected && returned.skip && !art( returned ) && !fly( returned ) && length( returned.cmd.events ) == 1 &&
+	returned.cmd.events[0].id == "reflect" && returned.cmd.events[0].chr == foe, "native reflection defers to sender" );
+local seen = { reflected=0, copies=0, launches=0, contact=0, mode="", hidden=false, damage=0, good=0 };
+::Rokugan._test_reach_flight <- ::Rokugan.reachFlight;
+::Rokugan.reachFlight <- function( actor, dmg, delay ){
+	local fired = this._test_reach_flight( actor, dmg, delay );
+	if( fired ) seen.launches++;
+	return fired;
+};
+::Rokugan._test_reach_fx <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( actor, dmg, id ){
+	local result = this._test_reach_fx( actor, dmg, id );
+	if( seen.mode == "mirror" ){
+		check( dmg.src == foe && dmg.dst == foe && !art( dmg ) && !active(), "return has no duplicate art" );
+		seen.reflected++;
+	}
+	if( seen.mode == "copied" ){
+		check( dmg.dst == foe && !seen.launches, "copied target and approach" );
+		seen.copies++;
+	}
+	if( seen.mode == "cast" ){
+		local clean = dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL;
+		check( dmg.dst == pc && seen.launches == (clean && !seen.hidden ? 1 : 0), "release count and target" );
+		check( result.waittime == 200 && !!active( "reach/bamboo" ) == (clean && !seen.hidden), "no extra contact" );
+		if( clean && seen.hidden ) check( active( "contact/spear" ), "missing flight restores generic hit" );
+		seen.contact++;
+		if( clean ) seen.good++;
+		seen.damage += dmg.val;
+	}
+	if( seen.mode == "formation" ){
+		check( dmg.skill["rt_spear_throw"] && !seen.launches && !art( dmg ) && !active(),
+			"formation keeps its own spear" );
+		seen.contact++;
+	}
+	return result;
+};
+seen.mode = "mirror";
+returned.cmd.applyEvents();
+returned.cmd.waitFor( foe, pc );
+check( seen.reflected == 1 && !seen.launches && !active(), "one reflection completed" );
+seen.mode = "";
+sleep( 513 );
+
+// Copy the goblin's throw through the talent. It keeps the contact, never the flight.
+local mi = r.member( "Mitsue" );
+check( mi, "Mitsue present" );
+r.state( foe ).lastsk <- ::conf.skill["S592"];
+local copy = SkillCommand( mi, ::conf.skill["S505"], [foe] );
+r.onTalent( copy );
+local mimic = Damage( copy, foe );
+mimic.result = DMG_HIT;
+check( copy.skill != ::conf.skill["S592"] && art( mimic ).art == "bamboo" &&
+	!r.reachFlight( b.getChara3D( mi ), mimic, 100 ) && visual( mimic, src, "reach/bamboo" ), "Many Faces copied contact" );
+sleep( 746 );
+seen.mode = "copied";
+copy.exec();
+copy.waitFor( mi, foe );
+check( seen.copies == 1 && !seen.launches, "copied command single contact" );
+sleep( 741 );
+
+foreach( m in b.members ) m.setLV( 50 );
+local marker = stage.getLocation( "*enemyloc" );
+local add = function( key, x, z ){
+	local enemy = RPGEnemy(), p = Vector3D( marker.pos ).add( x,0,z );
+	enemy.setDataID( key );
+	b.addBattleEnemy( enemy ).setPosition( (p.x,p.y,p.z,marker.dir) );
+	b.syncEnemyListUI();
+	sleep( 470 );
+	return enemy;
+};
+local thrower = add( "E525", .65, -.34 );
+seen.mode = "cast";
+foreach( hide in [false,true] ){
+	seen.hidden = hide;
+	seen.good = 0;
+	for( local trial=0; trial<12 && seen.good == 0; trial++ ){
+		seen.contact = 0;
+		seen.launches = 0;
+		seen.damage = 0;
+		pc.HP = pc.MAXHP;
+		local cmd = SkillCommand( thrower, ::conf.skill.S592, [pc] );
+		cmd.waitFor( thrower, pc );
+		if( hide ) ::getResource = @( f ) f == (bank .. "shaft.webp") ? null : fetch( f );
+		cmd.exec();
+		cmd.waitFor( thrower, pc );
+		::getResource = fetch;
+		sleep( 501 );
+		check( seen.contact == 1 && !active() && pc.HP == Math.max( 0, pc.MAXHP-seen.damage ),
+			"one landing, native damage and cleanup" );
+	}
+	check( seen.good == 1, hide ? "missing throw restores stock" : "live bamboo" );
+}
+
+// Keep the original formation animation, equipment and damage for the
+// custom player clone of S592. It bypasses the normal enemy throw.
+seen.mode = "formation";
+seen.launches = 0;
+seen.contact = 0;
+local equipped = pc.getWeapon(), weapon = dst.nativeWeapon, was = weapon ? weapon.visible : false;
+local temp = r.makeSpearThrow( pc, ::conf.skill.S592, true );
+// Mitsue may have defeated the first enemy in low-level groups.
+check( thrower.HP > 17 && !thrower.isDead(), "separate live target for the player" );
+local formation = SkillCommand( pc, temp, [thrower] ), spear = Damage( formation, thrower );
+spear.val = 17;
+spear.result = DMG_HIT;
+check( !art( spear ) && !r.reachFlight( dst, spear, 100 ), "custom spear veto" );
+local hp = thrower.HP;
+formation.attackAction( spear );
+formation.waitFor( pc, thrower );
+check( seen.contact == 1 && !seen.launches && thrower.HP == hp-17 && pc.getWeapon() == equipped &&
+	(!weapon || weapon.visible == was), "one formation hit, visibility and equipment restored" );
+sleep( 651 );
+
+// Exercise a bow rig on an otherwise canonical Volley. The bow bit alone
+// must never launch the musket projectile as well as the ordinary arrow.
+seen.mode = "";
+local previous = src.nativeWeaponKind;
+src.nativeWeaponKind = "yumi";
+local volley = probe( "S491" );
+check( !r.reachRoute( volley, "FX023", src ) && !fly( volley ), "yumi owns its arrow" );
+check( visual( volley, dst, "contact/arrow" ) && !active(), "yumi keeps bow contact" );
+src.nativeWeaponKind = previous;
+local playerKind = dst.nativeWeaponKind;
+dst.nativeWeaponKind = "yumi";
+local bow = Damage( SkillCommand( pc, ::conf.skill.S491, [thrower] ), thrower );
+bow.result = DMG_HIT;
+r.arrowFlight( dst, bow, 100 );
+check( active( "contact/flight" ) && !r.reachFlight( dst, bow, 100 ) && !active(),
+	"existing arrow travels alone" );
+dst.nativeWeaponKind = playerKind;
+sleep( 510 );
+check( !active( "contact/flight" ) && !active(), "bow flight clears" );
+::Rokugan.impactEffect = ::Rokugan._test_reach_fx;
+::Rokugan.reachFlight = ::Rokugan._test_reach_flight;
+printf( "[VFX] DONE\n" );

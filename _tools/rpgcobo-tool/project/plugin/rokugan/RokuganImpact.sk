@@ -1156,8 +1156,12 @@ local formPath = function( name ){
 		if( delta.length() < 1.3 ) return;
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
-		local arrow = mark( stage, "flight", start, inverse, false, 1.0 );
+		// Gendo's W104 nocked arrow spans .3175 world units. The flight
+		// sprite's solid shaft and tip span 86 / 128 of a 1.86-unit quad.
+		local fitted = actor["nativeKey"] == "trav_gendo" && actor["nativeWeaponPath"] == "W104";
+		local arrow = mark( stage, "flight", start, inverse, false, fitted ? .254 : 1.0 );
 		if( !arrow ) return;
+		if( fitted ) arrow.scale.y = .365;  // Keep the shaft just over one pixel at 960x540.
 		local aim = Vector3D( delta ).transform0( stage.cam.viewmat );
 		arrow.rot.synthesize( Quaternion().setHPB( 0, 0, Math.atan2( -aim.y, -aim.x ) ) );
 		arrow.timescale = 155.0 / delay;
@@ -1266,7 +1270,7 @@ local baneArts = {
 	return null;
 };
 
-local banePoint = function( actor, target, row ){
+local hostilePoint = function( actor, target, row ){
 	if( row.anchor == "strike" ) return ::Rokugan.strikePoint( actor, target );
 	local at = ::Rokugan.bodyPoint( target );
 	if( row.anchor == "chest" ) return at;
@@ -1289,7 +1293,7 @@ local banePoint = function( actor, target, row ){
 		if( !target || !target["nativeBody"] || !target.visible ) return false;
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
-		return this.shortSpellFlight( stage, actor, banePoint( actor, target, row ), inverse,
+		return this.shortSpellFlight( stage, actor, hostilePoint( actor, target, row ), inverse,
 			baneRoot .. row.cast .. ".ptd", delay, @() null );
 	}catch( ex ){ printexception( ex ); }
 	return false;
@@ -1321,12 +1325,12 @@ local sabreArts = {
 	S606={ art="frozen" },
 	S655={ art="coin" }
 };
-local hostileArt = function( dmg, id, bank, arts, index ){
+local hostileArt = function( dmg, id, bank, arts, index, allowBowBit=false ){
 	if( id != "FX023" || !dmg || dmg.skip || dmg.heal || dmg.miss || dmg.src == dmg.dst ||
 		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
 	local sk = dmg.skill;
 	if( !sk || !sk["enemyuse"] || sk["skilltype"] != "attack" || sk["rt_kata"] ||
-		sk["rt_spear_throw"] || sk["rt_pitch_resin"] || ((sk["elembits"] | 0) & 16) ||
+		sk["rt_spear_throw"] || sk["rt_pitch_resin"] || (!allowBowBit && ((sk["elembits"] | 0) & 16)) ||
 		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
 		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != id ) return null;
 	// Build the lookup once per loaded skill table, outside the draw loop.
@@ -1406,6 +1410,50 @@ local pressureIndex = { source=null, byHit={} };
 	return false;
 };
 
+// The native weapon motion already supplies the travel on a swing or lunge.
+// Only the four ranged enemy skills use a flight, never the formation yari.
+local reachRoot = "/resource/efx/rt/reach/";
+local reachArts = {
+	S407={ art="grapple", anchor="strike", bits=0 },
+	S491={ art="lead", anchor="chest", bits=16, cast="shot" },
+	S592={ art="bamboo", anchor="chest", bits=2, cast="shaft" },
+	S598={ art="line", anchor="strike", bits=2 },
+	S610={ art="pearl", anchor="strike", bits=130 },
+	S612={ art="needle", anchor="chest", bits=4, cast="pin" },
+	S647={ art="sand", anchor="head", bits=0, cast="grit" },
+	S657={ art="silk", anchor="strike", bits=0 },
+	S660={ art="fork", anchor="strike", bits=0 },
+	S661={ art="gaff", anchor="strike", bits=0 }
+};
+local reachIndex = { source=null, byHit={} };
+::Rokugan.reachRoute <- function( dmg, id, actor=null ){
+	local row = hostileArt( dmg, id, reachRoot, reachArts, reachIndex, true );
+	if( !row || (dmg.skill["elembits"] | 0) != row.bits ) return null;
+	// Musket volleys share the bow bit. Leave an actual yumi and its
+	// travelling arrow entirely on the ordinary bow path.
+	if( row.bits == 16 && actor && actor["nativeWeaponKind"] == "yumi" ) return null;
+	if( row["cast"] && !elementPath( reachRoot, row.cast ) ) return null;
+	return row;
+};
+
+::Rokugan.reachFlight <- function( actor, dmg, delay ){
+	if( !dmg || !(dmg.src instanceof ::RPGEnemy) || !(dmg.dst instanceof ::RPGPlayer) ||
+		!actor || !actor["nativeBody"] || !actor.visible || !delay || delay != 100 ) return false;
+	try{
+		local row = this.reachRoute( dmg, "FX023", actor );
+		if( !row || !row["cast"] ) return false;
+		local stage = ::rpgstage, battle = stage["battle"];
+		if( !battle || actor != battle.getChara3D( dmg.src ) ) return false;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		return this.shortSpellFlight( stage, actor, hostilePoint( actor, target, row ), inverse,
+			reachRoot .. row.cast .. ".ptd", delay, @() null );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
@@ -1450,6 +1498,7 @@ local pressureIndex = { source=null, byHit={} };
 		local bane = landed && !form && !wild && target.visible ? this.baneRoute( dmg, id ) : null;
 		local sabre = landed && !form && !wild && !bane && target.visible ? this.sabreRoute( dmg, id ) : null;
 		local press = landed && !form && !wild && !bane && !sabre && target.visible ? this.pressureRoute( dmg, id ) : null;
+		local reach = landed && !form && !wild && !bane && !sabre && !press && target.visible ? this.reachRoute( dmg, id, actor ) : null;
 		local backhand = false;
 		local at = this.strikePoint( actor, target );
 		local bank = kata ? kataRoot : (form ? formRoot : root);
@@ -1470,7 +1519,7 @@ local pressureIndex = { source=null, byHit={} };
 		}else if( bane ){
 			kind = bane.art;
 			bank = baneRoot;
-			at = banePoint( actor, target, bane );
+			at = hostilePoint( actor, target, bane );
 		}else if( sabre ){
 			kind = sabre.art;
 			bank = sabreRoot;
@@ -1484,6 +1533,10 @@ local pressureIndex = { source=null, byHit={} };
 				backhand = beat % 2 == 1;
 				if( press["link"] && beat > 0 ) kind = beat == 1 ? press.link : press.finish;
 			}
+		}else if( reach ){
+			kind = reach.art;
+			bank = reachRoot;
+			at = hostilePoint( actor, target, reach );
 		}
 		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
 		local reverse = incoming.x > .0;
@@ -1493,7 +1546,7 @@ local pressureIndex = { source=null, byHit={} };
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		local size = critical ? 1.13 : 1.0;
-		if( wild || bane || sabre || press ){
+		if( wild || bane || sabre || press || reach ){
 			// Stay on the real point of contact. A ranged snare can drift a
 			// little away from a bystander, without moving the biting actor.
 			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
