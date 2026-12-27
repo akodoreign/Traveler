@@ -130,6 +130,22 @@ local samplePose=function(actor){
     poseAt(36.);
     check(height("upperF")<8. && height("head")>height("neck")+1.5,
           "weight stays on the shoulder through recovery");
+    local outfit=a.ringContact.belt, knot=a.ringContact.knot;
+    check(knot && b.ringContact.knot && knot!=b.ringContact.knot &&
+        length(outfit.mesh.bones)==length(outfit.bones)+1,"each double has its own belt control");
+    local rear=function(mat){
+        // Low loop in the Hiruma pelvis bind frame.
+        return Vector3D(-.52,-3.23,-13.05).transform0(mat).y+mat.getTranslation(Vector3D()).y;
+    };
+    local bow=rear(knot.mat);
+    check(bow>=0. && bow<.18 && rear(a.widthDeform.pelvis.mat)< -3.,
+        "rear bow bears weight without lifting the pelvis");
+    poseAt(16.);
+    check(Math.abs(rear(knot.mat)-rear(a.widthDeform.pelvis.mat))<.001,
+        "rear bow recovers away from the floor");
+    field.pair.clear();
+    check(outfit.mesh.vtx==outfit.base && outfit.mesh.bones==outfit.bones,
+        "original garment streams restored");
     field.close();
 }
 foreach(id in ["EP334","EP389"]){
