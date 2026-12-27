@@ -18,6 +18,11 @@ import GamepadButtonCode;
 
 local log( s){ printf( "[RT] %S\n", s); }
 local sfxPlay = function( id){ try{ if( id && id != "") ::playSound( id); }catch( ex){} };
+// These timed effects are one-shots. A muted source can remain active
+// indefinitely. Leave UI cancellations to the shared sound handler.
+local courtSound = function( id){
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) sfxPlay( id);
+};
 local TRIAL = { json = null };
 local trialLoad = function(){
 	if( !TRIAL.json) TRIAL.json = decodeJSON( ::getResource( "/resource/trial/phoenix_trial.json").loadData());
@@ -456,8 +461,7 @@ class RTTrial extends ::RTMini
 		}
 	}
 	function stampLands( red){
-		sfxPlay( red ? trD.sfx.gavel : trD.sfx.objection);
-		if( red) sfxPlay( trD.sfx.wrong);
+		courtSound( red ? trD.sfx.overruled : trD.sfx.objection);
 		trShake = red ? 600.0 : 420.0;
 		rattle( red ? 800.0 : 520.0);
 	}
@@ -657,9 +661,9 @@ class RTTrial extends ::RTMini
 		}
 		else if( fx == "point") punchIn();
 		else if( fx == "shake"){ trShake = 500.0; sfxPlay( trD.sfx.wrong); punchIn(); rattle( 600.0); }
-		else if( fx == "murmur"){ sfxPlay( trD.sfx.murmur); if( sp == "") shotGallery(); }
-		else if( fx == "gavel") sfxPlay( trD.sfx.gavel);
-		else if( fx == "flash"){ trShake = 300.0; sfxPlay( trD.sfx.flash); rattle( 300.0); }
+		else if( fx == "murmur"){ courtSound( trD.sfx.murmur); if( sp == "") shotGallery(); }
+		else if( fx == "gavel") courtSound( trD.sfx.gavel);
+		else if( fx == "flash"){ trShake = 300.0; courtSound( trD.sfx.flash); rattle( 300.0); }
 		log( "trial line: " .. sp .. ": " .. text);
 	}
 	function showStatement(){
@@ -814,7 +818,7 @@ class RTTrial extends ::RTMini
 	function pickPresent( id){ trLook( false, id); }
 	function trLook( cross, id){
 		trPend = [cross, id]; state = "flash";
-		sfxPlay( trD.sfx.present);
+		courtSound( trD.sfx.present);
 		foreach( v in gList) v.setVisible( false);
 		foreach( t in gThumbs) if( t) t.v.setVisible( false);
 		foreach( v in gBoxBg) v.setVisible( false);

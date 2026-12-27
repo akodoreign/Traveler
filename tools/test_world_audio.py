@@ -746,6 +746,32 @@ class WorldAudioTest(unittest.TestCase):
             self.assertTrue(self.maps[mid]["name"].endswith(" - Stables and stores"))
             self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M591", "M602"} else "MU106")
 
+    def test_trial_stamps(self):
+        case = json.loads((PROJECT / "resource/trial/phoenix_trial.json").read_bytes())
+        props = (PLUGIN / "RokuganTrial.sk").read_text(encoding="utf-8")
+        for role, sid, name in (("objection", "SE370", "objection"), ("overruled", "SE371", "overruled"),
+                                ("gavel", "SE372", "gavel"), ("flash", "SE373", "sleeve"),
+                                ("present", "SE374", "exhibit"), ("murmur", "SE375", "gallery")):
+            self.assertEqual(case["sfx"][role], sid)
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_trial_{name}.wav")
+            self.assertEqual((sound["src3d"], sound["tags"], sound["muteg"]), ("3D_OFF", 1, 0))
+            self.assertEqual((sound["info"]["ch"], sound["info"]["freq"]), (2, 44100))
+            if role not in ("objection", "overruled"):
+                self.assertIn(f"courtSound( trD.sfx.{role});", props)
+        self.assertIn("!::isNoSound() && ::soundmanager.sevol > 0.0", props)
+        stamp = props.split("function stampLands( red){", 1)[1].split("function showBig", 1)[0]
+        self.assertIn("courtSound( red ? trD.sfx.overruled : trD.sfx.objection);", stamp)
+        self.assertNotIn("sfxPlay", stamp)
+        self.assertIn("if( !gStampDown){ gStampDown = true; stampLands( red); }", props)
+        slam = float(re.search(r"SLAM = ([0-9.]+)", props).group(1))
+        paper = self.sounds["SE374"]["info"]
+        self.assertLess(1000 * paper["length"] / paper["freq"], slam)
+        for role, sid in (("cursor", "SE001"), ("press", "SE000"), ("wrong", "SE004"),
+                          ("win", "SE018"), ("lose", "SE012")):
+            self.assertEqual(case["sfx"][role], sid)
+            self.assertIn(f"sfxPlay( trD.sfx.{role});", props)
+
     def test_cellar_cask(self):
         props = (PLUGIN / "RokuganSceneProps.sk").read_text(encoding="utf-8")
         self.assertIn('if(mapid=="M153") cellarLid(this,dt);', props)
@@ -804,6 +830,36 @@ class WorldAudioTest(unittest.TestCase):
                 self.assertEqual(again["reqs"], [{"lvar": flag, "op": "==", "rvar": True}])
                 self.assertEqual(len(again["cmdblock"]), 1)
                 self.assertEqual(again["cmdblock"][0]["text"], "Nothing else " + where.replace("a ", "the ", 1) + ".")
+
+    def test_castle_search_sounds(self):
+        cases = {
+            "SE376": ("seal_case", 505, 1400, [540, 551, 562, 573, 584, 595, 606, 617]),
+            "SE377": ("incense_packet", 506, 1403, [542, 553, 564, 575, 586, 597, 608, 619]),
+            "SE378": ("bound_records", 508, 1463, [504, 509, 514, 519, 524, 529, 534, 627]),
+        }
+        for sid, (name, item, base, sites) in cases.items():
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{name}.wav")
+            self.assertEqual((sound["src3d"], sound["info"]["ch"], sound["muteg"]), ("NORMAL", 1, 0))
+            cue = {"cmd": "cmd_snd", "sndid": sid, "who": 2, "ch": 0, "vol": 100}
+            for i, site in enumerate(sites):
+                mid = f"M{site}"
+                events = self.maps[mid]["event"].values()
+                taken, found = f"G{base + 6*i}", f"G{base + 6*i + 1}"
+                expected = [{"lvar": taken, "op": "==", "rvar": True},
+                            {"lvar": found, "op": "==", "rvar": False}]
+                blocks = [page["cmdblock"] for event in events if event.get("reqs0") == expected
+                          for page in event.get("page", []) if page["trigger"] == 1]
+                self.assertEqual(len(blocks), 1, mid)
+                cmds = blocks[0]
+                self.assertEqual(cmds[0], cue, mid)
+                self.assertEqual(cmds[1]["cmd"], "cmd_showmsg")
+                self.assertEqual(cmds[2], {"cmd": "cmd_itemop", "itemid": f"I{item + 4*i}",
+                                           "op": 0, "num": 1, "LV": 1})
+                self.assertEqual(cmds[4], {"cmd": "cmd_compute", "lvar": found, "op": "=", "rvar": True})
+        raw = (PROJECT / "data/map.json").read_bytes()
+        for sid in cases:
+            self.assertEqual(raw.count(f'"{sid}"'.encode()), 8)
 
     def test_stable_supply_pickup(self):
         sound = self.sounds["SE337"]
