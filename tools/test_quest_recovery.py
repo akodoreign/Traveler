@@ -197,7 +197,7 @@ def engine():
         with patch.object(playbot, "start_pos", return_value=f"[{x/2},3.0,{z/2},0.0]"):
             _, late = playbot.launch("recovery_" + name, mid, x, z, steps, lead=lead,
                                      vars_=flags, lv="6", choice=choice, quiet=True, hidden=True,
-                                     secs=480 if listen else 130, fast=not listen,
+                                     secs=480 if listen else 315 if name=="coast" else 130, fast=not listen,
                                      extra=extra, laptop=name.startswith("resume_"))
         log = (ROOT / "_art/preview/bot" / ("recovery_" + name) / "log.txt").read_text(errors="replace")
         print(name, re.findall(r"\[RECOVERY\] (.*)", log), flush=True)
@@ -382,14 +382,17 @@ def engine():
         for item in ("G672 = true", "G673 = true", "G1227 = 83", "G1228 = 41", "NUM_I174 = 1"):
             assert log.count("BOT var " + item) == 2, item
 
-    # Keiki's scene starts on arrival. Retracing the coast road must not
-    # replay it or recruit Hayato a second time.
+    # The chapter starts on arrival. Keiki receives Haruki inside the
+    # temple. Retracing the road must not repeat it or recruit Hayato twice.
+    from test_scriptorium import coast_steps
     coast = ("G630,G651,G650=6,G652,G653,G654,G655,G658,G660,G662,"
              "G664,G665,G666,G667,G668,G669,G671,G673,G1227=83")
     coast_check = ["wait 1700", check, "vars G673 G683 G1244", "pos"]
     log = run("coast", "M288", 122, 8, "P104", coast,
               ["wait 4800", *coast_check, "hold down 1250", "untilmap M297 27000",
-               "until G683 12500", *coast_check, "hold up 1200", "untilmap M288 14000",
+               "wait 1900", *coast_steps(), "until G683 12500", *coast_check,
+               "goto 48 18 11200", "goto 81 18 21000", "goto 81 49 20800",
+               "hold up 1200", "untilmap M288 14000",
                *coast_check, "goto 122 8 23000", "hold down 1250", "untilmap M297 14000",
                *coast_check], "1")
     if log:

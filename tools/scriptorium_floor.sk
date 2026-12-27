@@ -1,0 +1,19 @@
+// Authoring only. Keep the vestibule between the two south rails clear.
+local bw=BlockWorld(40,64,34),box=IRect3D();
+box.set(0,0,0,40,2,34);
+bw.fillBlock(box,291);
+local bmp=Bitmap(40,34);
+for(local z=0;z<34;z++) for(local x=0;x<40;x++){
+    local pass=x>=5 && x<35 && z>=8 && z<26;
+    if(x>=17 && x<23 && z==7) pass=true;
+    if(z>=18 && z<=20 && x>=8 && x<=19) pass=false;
+    if(z>=19 && z<=20 && x>=25 && x<=27) pass=false;
+    if(!pass) bmp.set(x,z,1);
+}
+bw.bmp=bmp;
+local data=ObjectOutput.encode(bw); data.pos=0;
+local dst=::arguments.indexOf("-rtscribefloor");
+if(dst>=0){
+    FileRef(::arguments[dst+1]).save(data);
+    printf("[SCRIPTORIUM] built 40x34\n");
+}
