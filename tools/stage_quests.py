@@ -51,6 +51,7 @@ import camellia_dawn
 import torii_gift
 import dream_estate
 import kuzushi_seal
+import sealed_library
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -94,6 +95,7 @@ STEPS += isawa_petition.OBJECTIVES
 STEPS += camellia_dawn.OBJECTIVES
 STEPS += torii_gift.OBJECTIVES
 STEPS += kuzushi_seal.OBJECTIVES
+STEPS += sealed_library.OBJECTIVES
 
 
 def put(path, body):
@@ -153,6 +155,7 @@ def apply(maps, gvars):
     torii_gift.apply(maps,gvars)
     dream_estate.apply(maps)
     kuzushi_seal.apply(maps,gvars)
+    sealed_library.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -186,6 +189,7 @@ def retain_coast(mid, fresh, previous):
     torii_gift.retain(mid,fresh,previous)
     dream_estate.retain(mid,fresh,previous)
     kuzushi_seal.retain(mid,fresh,previous)
+    sealed_library.retain(mid,fresh,previous)
     if mid=="M250":
         magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:

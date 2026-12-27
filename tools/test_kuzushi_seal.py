@@ -16,6 +16,7 @@ import uuid
 
 import kuzushi_seal as story
 from test_camellia_dawn import commands
+from test_sealed_library import through_library
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT/"_tools/rpgcobo-tool/project"
@@ -64,6 +65,7 @@ def verify(case,rows,log):
     if case=="road": assert rows[0][0]=="M294" and rows[1][16:18]==["3.50","7.00"]
     if case=="bound": assert [row[0] for row in rows][:3]==["M573","M570","M573"]
     expected=[]
+    if library: expected=["Go to the Shrine of the Five Rings.","Return to the sealed library."]
     if case in ("trial","week","bound"):
         expected=["Come back later."]
         assert rows[-1][7]=="2" and "release1060" not in frames
@@ -183,7 +185,7 @@ ENTER=["goto 55 21 11600","hold up 690","untilmap M295 21100",*WAIT,"shot @name_
 WEST=["goto 76 20 10100","goto 64 26 12600","goto 52 26 14500","goto 34 17 19600",
       "goto 22 15 14200","goto 9 15 11300","goto 7 12 6900","untilmap M294 26000",*WAIT,"shot @name_exit"]
 RELEASE=["wait 2270","untilmap M573 22100",*WAIT,"shot @name_open"]
-LIBRARY=["goto 47 44.5 8900","hold up 636","untilmap M296 74600","wait 2130",CHECK,"shot @name_shelves"]
+LIBRARY=["goto 47 44.5 8900","hold up 636",*through_library(),CHECK,"shot @name_shelves"]
 HALL=["goto 47 38 10500","goto 74 38 16400","goto 74 3 16300","hold down 500",
       "untilmap M570 21100",*WAIT,"shot @name_hall","goto 74 77 9200","hold up 536",
       "untilmap M573 24500",*WAIT,"goto 74 38 18300","goto 47 38 16000"]
