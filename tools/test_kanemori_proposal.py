@@ -87,10 +87,13 @@ class Proposal(unittest.TestCase):
         # intermediate saves resume at pilfer or wine without a second remedy.
         def visible(n, flags):
             actor = self.town["event"][f"#{n}#"]
-            for pg in reversed(actor["page"]):
-                reqs = (actor["reqs0"] or []) + (pg["reqs"] or [])
+            for i in reversed(range(len(actor["page"]))):
+                pg = actor["page"][i]
+                reqs = pg.get("reqs") or actor.get(f"reqs{i}") or []
                 if all((r["lvar"] in flags) == r["rvar"] for r in reqs):
                     return pg
+        for flags in (set(), {"G1080"}, {"G1081"}, {"G1082"}):
+            self.assertIsNone(visible(12, flags))
         flags = {"G1067", "G1080"}
         for pg, reward in ((1, "G1081"), (2, "G1082"), (3, None)):
             self.assertEqual(visible(12, flags), self.town["event"]["#12#"]["page"][pg])

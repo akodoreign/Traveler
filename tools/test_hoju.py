@@ -266,6 +266,9 @@ class HojuStudy(unittest.TestCase):
             self.assertIn(story.flag("G590"),reqs)
             self.assertIn(story.flag("G591",False),reqs)
         self.assertIn(story.flag("G1351",False),court["#15#"]["reqs0"])
+        shiba = court["#15#"]
+        effective = shiba["page"][0].get("reqs") or shiba["reqs0"]
+        self.assertCountEqual(effective, shiba["reqs0"])
         self.assertEqual(court["#18#"]["pos"],[109,4,29,2])
         self.assertEqual(court["#160#"]["pos"],[106,4,25,2])
         self.assertNotIn(story.setv("G591"),list(commands(court["#18#"])))
