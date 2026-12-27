@@ -99350,25 +99350,162 @@
             "ani": {
               "id": "stand"
             },
-            "cmdblock": [],
-            "memo": "prop",
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.toriiBeat(\"door\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 730
+              },
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M302",
+                  "pos": [
+                    14.0,
+                    null,
+                    11.0,
+                    0.0
+                  ]
+                },
+                "wipe": 1,
+                "remap": true
+              }
+            ],
+            "memo": "",
             "moveaction": "stop",
-            "movespd": 0,
+            "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
-            "trigger": 0
+            "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1867",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G695",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 399,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Speak to Mieko beside the fallen book at the red torii. Return through the last shrine's east door.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 398,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Take the east door of the last shrine. Follow the cliff east to Mieko at the red torii.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1867",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 6
           }
         ],
         "pos": [
-          23,
+          24,
           2,
-          16,
+          13.5,
           1
         ],
-        "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G694",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.48,
+            1.0,
+            0.7
+          ]
+        },
+        "memo": "torii_gift"
       },
       "#20#": {
         "col": 0,
@@ -99665,7 +99802,23 @@
             "moveaction": "stop",
             "movespd": 0,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 0
           }
@@ -99681,10 +99834,21 @@
             "lvar": "G695",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G694",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "torii_gift"
       },
       "#30#": {
         "col": 0,
@@ -100474,6 +100638,21 @@
                     "lvar": "G689",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G695",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G694",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G696",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -100492,10 +100671,79 @@
                 "lvar": "G689",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M301",
+                  "pos": [
+                    22.0,
+                    null,
+                    9.5,
+                    0.0
+                  ]
+                },
+                "remap": true,
+                "wipe": 1
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G690",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G689",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
@@ -100505,7 +100753,8 @@
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "torii_gift"
       },
       "#50#": {
         "col": 0,
@@ -447885,7 +448134,18 @@
             "moveaction": "stop",
             "movespd": 0,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G705",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1857",
+                "op": "==",
+                "rvar": 0
+              }
+            ],
             "standani": null,
             "trigger": 0
           }
@@ -447893,18 +448153,24 @@
         "pos": [
           56,
           4,
-          16,
-          2
+          25,
+          3
         ],
         "reqs0": [
           {
-            "lvar": "G695",
+            "lvar": "G705",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1857",
+            "op": "==",
+            "rvar": 0
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "torii_gift"
       },
       "#20#": {
         "col": 0,
@@ -448211,7 +448477,28 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G704",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 0
           },
@@ -448225,10 +448512,13 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G704",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"storm\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 910
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -448252,6 +448542,15 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"spike\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1010
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Mieko (dark)",
@@ -448264,6 +448563,15 @@
                       "name": "",
                       "text": "Her Void drains his. Each echo Haruki blessed stands between them once; each dream key loosened her.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"challenge\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 680
                     },
                     {
                       "cmd": "cmd_if",
@@ -448347,9 +448655,38 @@
                     },
                     {
                       "cmd": "cmd_compute",
+                      "lvar": "G704",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
                       "lvar": "G695",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"fall\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1580
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 399,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Speak to Mieko beside the fallen book at the red torii. Return through the last shrine's east door.",
+                      "uiclose": 2
                     }
                   ]
                 ],
@@ -448363,6 +448700,16 @@
                     "lvar": "G694",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G695",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G696",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -448381,20 +448728,53 @@
                 "lvar": "G694",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 2
           }
         ],
         "pos": [
           56,
           4,
-          20,
+          25,
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G704",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G694",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G695",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "memo": "torii_gift"
       },
       "#30#": {
         "col": 0,
@@ -448701,7 +449081,23 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G705",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 0
           },
@@ -448715,10 +449111,13 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G705",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"fallen\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 980
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -448740,6 +449139,15 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"staff\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2790
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -448756,6 +449164,15 @@
                             "zoom": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"kneel\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1090
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "emo": "determined",
                             "key": "message_talk",
@@ -448771,6 +449188,15 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"offer\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 980
+                          },
+                          {
                             "act": "nod",
                             "cmd": "cmd_showmsg",
                             "emo": "determined",
@@ -448779,6 +449205,47 @@
                             "text": "I would. I took some of you. It's fair.",
                             "uiclose": 2,
                             "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1866",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"join\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2180
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 4293970848,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1190
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1250
+                          },
+                          {
+                            "cmd": "cmd_screenfxoff",
+                            "sfxbits": 7,
+                            "time": 1100
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1840
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1866",
+                            "op": "=",
+                            "rvar": false
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -448790,6 +449257,15 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"kneel\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1090
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "emo": "determined",
                             "key": "message_talk",
@@ -448805,6 +449281,15 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"offer\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 980
+                          },
+                          {
                             "act": "nod",
                             "cmd": "cmd_showmsg",
                             "emo": "determined",
@@ -448813,6 +449298,47 @@
                             "text": "I would. I took some of you. It's fair.",
                             "uiclose": 2,
                             "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1866",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"join\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2180
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 4293970848,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1190
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1250
+                          },
+                          {
+                            "cmd": "cmd_screenfxoff",
+                            "sfxbits": 7,
+                            "time": 1100
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1840
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1866",
+                            "op": "=",
+                            "rvar": false
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -448843,6 +449369,15 @@
                       "lvar": "G696",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"hands\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1340
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -448936,6 +449471,15 @@
                       "text1": "\"Someone who remembers you were eight.\""
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"answer\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 720
+                    },
+                    {
                       "cmd": "cmd_screenfxon",
                       "color": 657231871,
                       "num": 1,
@@ -448956,6 +449500,12 @@
                     {
                       "cmd": "cmd_wait",
                       "time": 1800
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G705",
+                      "op": "=",
+                      "rvar": true
                     },
                     {
                       "cmd": "cmd_mapmove",
@@ -448983,6 +449533,11 @@
                     "lvar": "G695",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G696",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -449001,20 +449556,43 @@
                 "lvar": "G695",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 2
           }
         ],
         "pos": [
           56,
           4,
-          19,
+          25,
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G705",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G695",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "memo": "torii_gift"
       },
       "#40#": {
         "col": 0,
@@ -450369,6 +450947,229 @@
           ]
         },
         "memo": "camellia_dawn"
+      },
+      "#79#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP582",
+        "name": "*custom-79",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1866",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          59,
+          4,
+          25,
+          3
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1866",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "memo": "torii_gift"
+      },
+      "#80#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-80",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G704",
+                "op": "=",
+                "rvar": false
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G704",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          29,
+          4,
+          22,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G694",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G695",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G704",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "torii_gift"
+      },
+      "#81#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-81",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G705",
+                "op": "=",
+                "rvar": false
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G695",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G705",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          29,
+          4,
+          22,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G694",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G695",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G705",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "torii_gift"
       }
     },
     "exitmap": {
@@ -858198,7 +858999,7 @@
       "#6#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP204",
+        "mdlid": "EP333",
         "name": "*custom-6",
         "page": [
           {
@@ -858212,7 +859013,7 @@
             "pararun": false,
             "reqs": [
               {
-                "lvar": "G1324",
+                "lvar": "G694",
                 "op": "==",
                 "rvar": false
               }
@@ -858223,19 +859024,20 @@
         ],
         "pos": [
           56,
-          4,
-          16,
-          2
+          4.19,
+          18.2,
+          3
         ],
         "reqs0": [
           {
-            "lvar": "G1324",
+            "lvar": "G694",
             "op": "==",
             "rvar": false
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "torii_gift"
       },
       "#60#": {
         "col": 0,
@@ -858551,6 +859353,15 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"child\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1260
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Child-Haruki",
@@ -858573,6 +859384,15 @@
                       "name": "Isawa Haruki",
                       "text": "You don't have to say it anymore. I'll say it for both of us.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"release\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 830
                     },
                     {
                       "cmd": "cmd_if",
@@ -858637,11 +859457,24 @@
                       "time": 1800
                     },
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1867",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 398,
+                      "desc": "Story step"
+                    },
+                    {
                       "cmd": "cmd_mapmove",
                       "dest": {
                         "mapid": "M302",
                         "pos": [
-                          28.0,
+                          14.0,
                           null,
                           11.0,
                           0.0
@@ -858666,9 +859499,99 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 400,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G690",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1227",
+                "op": "==",
+                "rvar": 84
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 400,
+                "desc": "Story step"
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G690",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1227",
+                "op": "==",
+                "rvar": 85
+              }
+            ],
+            "standani": null,
+            "trigger": 6
           }
         ],
         "pos": [
@@ -858677,9 +859600,16 @@
           17,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G694",
+            "op": "==",
+            "rvar": false
+          }
+        ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "torii_gift"
       },
       "#70#": {
         "col": 0,
