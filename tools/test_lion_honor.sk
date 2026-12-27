@@ -1,0 +1,7 @@
+// Capture state without modifying the active traveler or inventory.
+local v=::rpgvar;
+printf("[LION-HONOR] %S %d %d %d %d %d %d %d %d\n",::rpgstage.mapid,
+       int(v["G060"] || 0), ::rpgstat.money, ::rpgstat.countItems("I125",false),
+       v["G506"] ? 1 : 0, v["G524"] ? 1 : 0, v["G541"] ? 1 : 0,
+       int(v["G505"] || 0), int(v["G1227"] || 0));
+flushStdOut();

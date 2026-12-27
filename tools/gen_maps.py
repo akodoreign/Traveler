@@ -8112,7 +8112,7 @@ ATSUKO_CELL = [say("Atsuko", "I'll tell you exactly one true thing, Lion, becaus
                say("Atsuko", "Both are true. Only one is a crime your Champion can prove."),
                choices(("\"I promise nothing.\"", [setf("G505", 0)]),
                        ("\"I'll clear you of the theft. Only the theft.\"", [setf("G505", 1)]),
-                       ("\"I'll get you free.\"", [setf("G505", 2), narrate("(Honor -1)")])),
+                       ("\"I'll get you free.\"", [setf("G505", 2)] + honor(-1))),
                setf("G506"), narrate("Objective: Moto Benjiro, in the stables."), SAVE_CHOICE]
 
 
@@ -8387,7 +8387,8 @@ def burned_bridge_village():
     ev.talk(63, 11, "CE000", [(None, [narrate("The bandit's toll box, heavy with the refugees' zeni.")]),
                               ([flag("G520"), flag("G524", False)], [
                                   narrate("The bandit's toll box: 1,500 zeni of the refugees' money."),
-                                  choices(("Give it back to the refugees.", [narrate("The widow cries. (Honor +2)"),
+                                  choices(("Give it back to the refugees.", [setf("G060", 2, "+="),
+                                                                            narrate("The widow cries. (Honor +2)"),
                                                                             setf("G524")]),
                                           ("Keep it.", [{"cmd": "cmd_moneyop", "op": 0, "amount": 1500},
                                                         narrate("Got 1,500 zeni."), setf("G524")]))]),
@@ -8522,7 +8523,8 @@ def hermitage():
     ev.talk(42, 13, "CE000", [(None, [narrate("Shogen's woodpile, and behind it a jar of plum wine.")]),
                               ([flag("G541", False), flag("G533")], [
                                   narrate("A jar of plum wine behind the woodpile."),
-                                  choices(("Take it.", [narrate("Shogen notices. He laughs so hard he has to sit "
+                                  choices(("Take it.", [setf("G060", 1, "-="),
+                                                         narrate("Shogen notices. He laughs so hard he has to sit "
                                                                 "down. (Honor -1)")] +
                                            got("I125", "Shogen's Plum Wine") + [setf("G541")]),
                                           ("Leave it.", []))])], trigger=1)

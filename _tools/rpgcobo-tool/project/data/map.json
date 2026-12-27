@@ -600232,6 +600232,12 @@
                       "rvar": 2
                     },
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G060",
+                      "op": "-=",
+                      "rvar": 1
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1208762,6 +1208768,12 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G060",
+                      "op": "+=",
+                      "rvar": 2
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1478431,6 +1478443,12 @@
                 "cmd": "cmd_choices",
                 "cmdblocks": [
                   [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G060",
+                      "op": "-=",
+                      "rvar": 1
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
