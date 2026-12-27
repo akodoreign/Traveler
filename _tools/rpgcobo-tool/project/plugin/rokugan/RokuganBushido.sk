@@ -1,0 +1,226 @@
+// Winter Court. G1796 is the step, G1797 the earliest absolute garden hour.
+// A legacy G499 without a step is already past the award. Never pay it twice.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtDebate <- null;
+::Rokugan.debateWait <- function(){
+    local due=::rpgvar["G1797"];
+    if(this.clock.total()>=due) return;
+    this.clock.setTotal(due);
+    this.dn.snap=true;
+    this.clock.check();
+};
+local checkMorning=function(){
+    local v=::rpgvar;
+    if(!v["G497"] || v["G498"] || !v["G499"]) return;
+    local n=v["G1796"];
+    if(!n || (n==3 && ::Rokugan.clock.total()>=v["G1797"])){
+        v["G1796"]=4;
+        v["G1227"]=389;
+    }
+};
+// Journal reminders count down on the actual save calendar. Let any
+// higher priority tracked objective or scene override keep its own text.
+local otherText=::Rokugan.journalMainText;
+::Rokugan.journalMainText <- function(){
+    local text=otherText.bindenv(this)();
+    local v=::rpgvar;
+    if(v["G1796"]!=3 || v["G1227"]!=388 || text!=this.OBJECTIVES[387]) return text;
+    local days=int(v["G1797"]/24)-this.clock.day();
+    local when=days>1 ? "in two mornings" : days==1 ? "tomorrow" : "today";
+    return "Meet Kafu in the courtyard garden from 8 am " .. when .. ". Wait with him or return later.";
+};
+local make=function(st){
+    local b=st.rtEnvironmentKit.add("akodo_leadership",0.,0.,0.,1.,0.);
+    b.setVisible(false);
+    local load=@(n) ::getMotionData(::getResource("/resource/native_environment/" .. n .. ".mot"));
+    st.rtDebate={key="",ms=0.,book=b,pose=load("akodo_debate"),jade=load("jade_ceremony"),
+        hero=null,party=[],cast=[],lord=null,matsu=null,karo=null,kafu=null,attendant=null};
+    return st.rtDebate;
+};
+local frame=function(st,q,x,z,h,v){
+    hall.frame(st,x,z,h,v);
+};
+local move=function(st,q,x,z){
+    local p=st.player3d.pos;
+    if(p.y>5.44 && st.mapid=="M511"){
+        local dx=x-p.x,dz=z-p.z;
+        st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=Math.sqrt(dx*dx+dz*dz)/.68,
+            dirbase=0,movetype="walk",playani=true,wait=false});
+    }else m.walk(st,0,x,z,680.);
+};
+local open=function(st,q,key){
+    hall.cast(st,q);
+    q.attendant=null;
+    if(st.mapid=="M560"){
+        q.kafu=key=="wait" ? null : m.actor(st,key=="belt" ? 10 : 11);
+        if(key=="attendant") q.attendant=m.actor(st,6);
+    }else{
+        q.lord=m.actor(st,12) || m.actor(st,13);
+        q.karo=m.actor(st,118); q.matsu=m.actor(st,117);
+        q.kafu=m.actor(st,119);
+    }
+    foreach(b in [q.lord,q.karo,q.matsu]) hall.join(st,q,b);
+    if(q.kafu) st.mainevent.setManualAction(q.kafu);
+    st.mainevent._setstopfunc("rt_court_end",@(){
+        q.book.setVisible(false);
+        if(q.karo) m.place(q.karo,25.,5.5,27.,Math.PI);
+        if(q.matsu) m.place(q.matsu,24.,5.,22.,Math.PI);
+        if(q.kafu){
+            m.release(q.kafu);
+            if(st.mapid=="M511") m.place(q.kafu,27.,5.,23.5,Math.PI);
+            else m.face(q.kafu,Math.PI);
+        }
+        if(q.attendant){
+            m.release(q.attendant); m.place(q.attendant,42.,2.,14.,Math.PI);
+        }
+    });
+};
+::Rokugan.debateBeat <- function(key){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || (st.mapid!="M511" && st.mapid!="M560")) return;
+    local q=st.rtDebate || make(st),begins=q.key=="";
+    q.key=key; q.ms=0.;
+    if(begins) open(st,q,key);
+    local lead=q.hero==st.player3d;
+    if(key=="claim") q.weak <- false;
+    if(key=="assemble"){
+        if(q.matsu){
+            m.place(q.matsu,21.97,5.,22.,1.57);
+            m.walk(st,117,24.,22.,1230.);
+        }
+        if(q.kafu){
+            m.place(q.kafu,28.79,5.,23.5,-1.57);
+            m.walk(st,119,27.,23.5,1310.);
+        }
+        frame(st,q,25.,22.32,.62,5.36);
+    }else if(key=="claim"){
+        move(st,q,lead ? 25.51 : 26.65,21.19);
+        frame(st,q,24.82,21.73,.37,3.42);
+    }else if(key=="question" || key=="uncle" || key=="weak"){
+        q.weak=key=="weak";
+        if(q.weak) frame(st,q,24.5,21.79,.39,2.57);
+        else frame(st,q,24.76,21.68,.38,3.08);
+    }else if(key=="answer") frame(st,q,25.,21.56,.46,3.13);
+    else if(key=="seats") frame(st,q,25.5,26.99,.97,3.51);
+    else if(key=="approach"){
+        move(st,q,lead ? 25.24 : 26.31,26.03);
+        frame(st,q,25.24,26.68,.68,3.53);
+    }else if(key=="book") frame(st,q,25.06,26.58,.51,2.46);
+    else if(key=="wait"){
+        if(st.mapid=="M560") frame(st,q,37.,18.,.22,5.14);
+        else frame(st,q,25.2,21.6,.69,5.);
+    }else if(key=="belt"){
+        frame(st,q,39.,14.,.27,3.23);
+    }else if(key=="attendant"){
+        move(st,q,lead ? 38.11 : 37.08,13.03);
+        frame(st,q,39.35,13.85,.22,4.07);
+        // Approach around the south end of the standard beside the path.
+        m.walk(st,6,41.41,12.56,737.);
+    }else if(key=="empty") frame(st,q,39.38,13.85,.4,3.04);
+    else if(key=="depart"){
+        m.walk(st,6,41.41,12.56,895.);
+        frame(st,q,39.17,14.,.22,4.35);
+    }
+};
+local gather=function(st,q,x,z,partyZ,dir){
+    local j=0;
+    foreach(b in q.party){
+        if(b==q.hero) continue;
+        local side=j%2==0 ? -1. : 1.;
+        local dx=side*(1.56+int(j/2)*.86);
+        m.place(b,x+dx,st.mapid=="M511" ? 5.4 : 2.4,partyZ,-side*.43);
+        m.release(b); j++;
+    }
+    if(st.player3d!=q.hero){
+        m.release(st.player3d);
+        m.face(st.player3d,dir*.7);
+        m.place(q.hero,x,st.mapid=="M511" ? 5.4 : 2.4,z,dir);
+    }
+    m.face(q.hero,dir);
+};
+local assembly=function(st,q){
+    if(q.ms<1350.) return;
+    local u=m.unit((q.ms-1350.)/640.);
+    m.release(q.matsu); m.release(q.kafu);
+    m.face(q.matsu,1.57+.61*u);
+    m.face(q.kafu,-1.57-.63*u);
+};
+local speak=function(st,q){
+    local k=q.key,t=q.ms;
+    if(k=="claim" && t<702.) return;
+    gather(st,q,25.51,21.19,19.95,-1.075);
+    local a=q.matsu,b=q.hero;
+    m.turn(a,25.51,21.19); m.turn(q.kafu,24.55,21.43);
+    if(k=="claim"){
+        m.pose(a,q.pose,32.*m.unit((t-698.)/734.)); m.pose(b,q.pose,40.);
+    }else if(k=="seats" || k=="ask" || k=="name"){
+        local ask=k=="ask",w=k=="seats" ? 0. : ask ? m.unit(t/690.) : 1.;
+        m.turn(a,26.,27.); m.turn(b,26.,27.);
+        m.release(a); m.release(b);
+        m.face(q.lord,Math.PI+1.43*w); m.face(q.karo,Math.PI-1.32*w);
+        m.pose(q.lord,q.jade,80.+23.*w);
+        m.pose(q.karo,q.jade,120.+23.*(k=="name" ? 1.-.48*m.unit(t/670.) : w));
+    }else{
+        local u=m.unit(t/865.);
+        local weak=k=="weak";
+        if(k=="uncle") m.turn(b,26.,27.);
+        if(k=="question") m.turn(a,14.,21.);
+        if(q.weak){
+            // Shizue hesitates. The Matsu lifts his chin and a hand to his face.
+            local f=k=="answer" ? 240.+32.*(1.-u) :
+                t<280. ? 32.*(1.-m.unit(t/280.)) : 240.+32.*m.unit((t-280.)/589.);
+            m.pose(a,q.pose,f);
+        }else m.pose(a,q.pose,(k=="answer" ? 0. : 32.*(1.-u)));
+        m.pose(b,q.pose,(weak ? 200. : 40.)+31.*u);
+    }
+};
+local present=function(st,q){
+    if(q.key=="approach" && q.ms<716.) return;
+    gather(st,q,25.24,26.03,24.88,-.24);
+    local a=q.karo,b=q.hero;
+    if(!a || !b || !b["nativeBody"]) return;
+    m.place(a,25.,5.5,26.82,Math.PI-.24); m.turn(q.lord,25.24,26.03);
+    local t=q.key=="book" ? q.ms : 0.,up=m.unit(t/920.),v=m.unit((t-1030.)/415.);
+    m.pose(a,q.pose,120.+32.*(up-m.unit((t-1490.)/797.)));
+    m.pose(b,q.pose,160.+32.*(up-m.unit((t-1780.)/841.)));
+    local g=m.midhands(a),r=m.midhands(b);
+    m.prop(q.book,Math.lerp(g.x,r.x,v),Math.lerp(g.y,r.y,v)+.04,Math.lerp(g.z,r.z,v),-.24,0.);
+};
+local garden=function(st,q){
+    local a=q.kafu,b=q.attendant,k=q.key,t=q.ms;
+    if(!a || k=="wait") return;
+    if(k=="belt"){
+        m.face(a,Math.PI+.94*m.unit(t/785.));
+        return;
+    }
+    if(k=="attendant" && t>=764. && !q["near"]){
+        q.near <- true;
+        m.walk(st,6,40.13,13.45,1035.);
+    }
+    if(k=="depart" && t>=930. && q["near"]){
+        q.near=false;
+        m.walk(st,6,42.,14.,780.);
+    }
+    if(k=="attendant" && t<705.) return;
+    gather(st,q,38.11,13.03,11.81,.75);
+    m.release(q.hero);
+    m.face(a,2.03);
+    if(k=="attendant" && t>=1810. || k=="empty"){
+        m.release(b); m.turn(b,39.,14.);
+    }
+    local f=k=="attendant" ? 0. : k=="empty" ? m.unit(t/1090.) : 1.-m.unit(t/839.);
+    m.pose(a,q.pose,80.+32.*f);
+};
+::RPGStage.rtBeforeDebate <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeDebate(dt);
+    if(!player3d) return;
+    if(!mainevent && ::rpgvar["G497"] && !::rpgvar["G498"]) checkMorning();
+    local q=rtDebate;
+    if(!q || q.key=="" || !mainevent) return;
+    q.ms+=dt;
+    if(mapid=="M560") garden(this,q);
+    else if(q.key=="assemble") assembly(this,q);
+    else if(q.key=="book" || q.key=="approach") present(this,q);
+    else if(q.key!="wait") speak(this,q);
+};

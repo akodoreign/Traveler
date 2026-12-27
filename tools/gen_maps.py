@@ -22386,6 +22386,8 @@ def marker_pass(mp):
     # A counter opener would expose the local W variable on the compass.
     if "G1795" in str(mp.get("M511",{}).get("event",{}).get("#11#")):
         have_flags.add("G495")
+    if "G1796" in str(mp.get("M511",{}).get("event",{}).get("#11#")):
+        have_flags.update(("G498","G499"))
     work = []
     for gk, alts in sorted(gates.items()):
         for conds in alts or []:
@@ -22594,6 +22596,12 @@ def marker_pass(mp):
             if done == "G495" and find(mid, '"G1795"'):
                 import history_dinner
                 beats.extend(history_dinner.markers())
+                continue
+            if done == "G498" and find(mid, '"G1796"'):
+                import bushido_debate
+                # Replace the inferred G498 objective on the swordless page.
+                beats[:] = [b for b in beats if not (b[0]=="M560" and b[3] and b[3][0][0]=="G498")]
+                beats.extend(bushido_debate.markers())
                 continue
             if done == "G503" and find(mid, '"G1789"'):
                 import seal_dance
