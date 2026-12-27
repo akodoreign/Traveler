@@ -1,0 +1,75 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="";
+// Only in this probe, suppress unrelated wandering battles on the longer return trips.
+st.encinc=0.;
+foreach(k in ["G2547","G2548","G2549","G2550","G2551","G2552","G2553","G2554","G2555","G1781","G1782","G1783","G1784","G1785","G1786","G1787","G2514"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+local task=r.journalTracked();
+if(task) printf("[KAMA-TASK] %S\n",task[1]);
+r.kamaVisit <- int(r["kamaVisit"]||0)+1;
+printf("[KAMA] %S %S %S %d %d %.2f %.2f %.2f %.4f %d %S %.1f %.1f %d %d\n",
+       st.mapid,flags,team,::rpgstat.countItems("I001",false),int(::rpgstat.money),p.x,p.y,p.z,r.clock.total(),
+       int(v["G1244"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,int(v["G1784"]||0),
+       ::rpgstat.members.find(@(m) m).LV);
+if(st.mapid=="M252"){
+    foreach(e in st.events) if(e && e instanceof ::Rokugan.TownEvent && e["rp3d"]){
+        local q=e.rp3d.pos;
+        if(q.z<5.5 && q.x>=24. && q.x<=30.) printf("[KAMA-NEAR] %d %.2f %.2f\n",e.evid,q.x,q.z);
+    }
+    local kit=st.rtKamatori;
+    if(kit && kit["solids"]) foreach(x,b in kit.solids) if(b && b.group) printf("[KAMA-BLOCK] %d\n",x);
+    foreach(n in [141,142,143]){
+        local e=st.getEvent(n);
+        if(!e) continue;
+        local a=e["rp3d"];
+        if(a && a.visible) printf("[KAMA-STALL] %d %.2f %.2f\n",n,a.pos.x,a.pos.z);
+    }
+}
+local test=::arguments.indexOf("-rtkamatrace");
+local save=::arguments.indexOf("-rtkamasave");
+if(save>=0 && !r["kamaSave"] && v[::arguments[save+1]] && r.kamaVisit==int(::arguments[save+3])){
+    local snap=st.getSnapshot();
+    // Recreate the exact market snapshot on 9b777ccc using the engine's
+    // serializer. No player or active event is moved by this fixture.
+    if(::arguments[test+1]=="former"){
+        foreach(row in [[141,31.,15.],[142,36.,16.5],[143,24.,16.5]]){
+            local old=snap.estatmap[row[0]];
+            if(!old) throw "No market event snapshot";
+            old.spawnpos=(row[1],2.,row[2],Math.PI);
+            printf("[KAMA-OLD] %d %.1f %.1f\n",row[0],old.spawnpos[0],old.spawnpos[2]);
+        }
+    }
+    ::rpgstat.stagemap[st.mapid] <- snap;
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.kamaSave <- true;
+    printf("[KAMA-SAVE] %S\n",st.mapid);
+}
+if(test>=0 && !r["kamaAudit"]){
+    r.kamaAudit <- true;
+    local name=::arguments[test+1],captured={};
+    local times={sleep=1273,rise=1079,pray=1940,sick=1478,flank=1124,lift=1643,pinch=1880,recover=1377,
+                 cold=1102,rush=928,home=1995,leaf=1674,eleven=3117,lamps=1317,jar=1180,
+                 taste=1717,meal=1844,dark=1159,visit=2843};
+    newthread().start(@(){
+        for(local i=0;i<4200;i++){
+            sleep(35);
+            local stage=::rpgstage;
+            if(!stage || !stage.rtKamatori || stage["battle"]) continue;
+            local s=stage.rtKamatori,k=s.key;
+            if(!k || !times[k] || captured[k] || s.ms<times[k]) continue;
+            captured[k] <- true;
+            local group="";
+            foreach(n in [92,93,95,96,100,101,102,103,104,105,106,107,141,142,143,161]){
+                local e=stage.getEvent(n),a=e ? e["rp3d"] : null;
+                if(a && a.visible) group=group .. "-" .. n;
+            }
+            printf("[KAMA-ACTION] %S %.1f %S\n",k,s.ms,group);
+            if(k=="lift" || k=="pray") foreach(i,b in r.pfol.objs)
+                printf("[KAMA-CREW] %S %d %.3f %.3f\n",k,i,b.pos.x,b.pos.z);
+            r.rtshot("tmp/rt_shot/bot_kama_" .. name .. "_" .. k .. ".raw");
+        }
+    });
+}

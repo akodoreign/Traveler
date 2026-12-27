@@ -87,10 +87,12 @@ def apply(mp, g=None):
     # and additional residents after their original slots. A generic rebuild
     # would delete the graded encounters and move the addresses in old saves.
     staged_lion = "lionBeat" in str(mp["M241"]["event"].get("#140#"))
+    staged_kamatori = "kamatoriBeat" in str(mp["M252"]["event"].get("#141#"))
     shared_hunts = {}
     for mid in mp:                                                          # an earlier run's work comes off first
         ev = mp[mid].get("event") or {}
         for k in [k for k, e in ev.items() if e.get("memo") == "people"]:
+            if staged_kamatori and mid in ("M251","M252") and "kamatoriBeat" in str(ev[k]): continue
             if staged_lion and mid in ("M241", "M250", "M251"):
                 if "lionBeat" in str(ev[k]): continue
                 # Phoenix uses the same road. Keep its three hunt slots below
@@ -98,11 +100,13 @@ def apply(mp, g=None):
                 if mid == "M251": shared_hunts[ev[k]["reqs0"][0]["lvar"]] = k
             del ev[k]
         for e in ev.values():
+            if staged_kamatori and e.get("memo") == "people" and "kamatoriBeat" in str(e): continue
             if staged_lion and e.get("memo") == "people" and "lionBeat" in str(e): continue
             if isinstance(e.get("page"), list) and any(p.get("memo") == "people" for p in e["page"]):
                 e["page"] = [p for p in e["page"] if p.get("memo") != "people"]
     for r, road in enumerate(ROADS):
         for k, q in enumerate(road["quests"]):
+            if staged_kamatori and q["giver"][0] == "M252": continue
             if staged_lion and q["giver"][0] == "M241": continue
             taken, hunted, _ = flags_of(r, k)
             mid, at = q["giver"]

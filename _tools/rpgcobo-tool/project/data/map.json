@@ -492704,6 +492704,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"leaf\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2810
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "A tea grower holds a single leaf up to the light, sighs, and puts it down with the others.",
@@ -492729,10 +492738,9 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1244",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_script",
+                      "code": "if(!::Rokugan.peopleTracked()) ::rpgvar[\"G1244\"]=309;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -492751,6 +492759,10 @@
                 },
                 "text0": "\"I'll go.\"",
                 "text1": "\"Not yet.\""
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 320
               }
             ],
             "memo": "people",
@@ -492810,6 +492822,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"taste\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 3820
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Tea! Only tea! And a little... pine? No, leave it. I'll call it Isawa's Quiet, and charge double.",
@@ -492821,6 +492842,11 @@
                 "lvar": "G2549",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "if(::rpgvar[\"G1244\"]==309) ::rpgvar[\"G1244\"]=0;",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_itemop",
@@ -492861,6 +492887,10 @@
                 "text": "${::Rokugan.lastExpText(0)}",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 350
               }
             ],
             "memo": "people",
@@ -492911,9 +492941,9 @@
           }
         ],
         "pos": [
-          62,
+          52,
           4,
-          30,
+          8,
           2
         ],
         "reqs0": [
@@ -492967,6 +492997,15 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"eleven\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 3540
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Granny Ume is dividing one spoonful of powder into eleven very small, very equal heaps.",
@@ -492992,10 +493031,9 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1244",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_script",
+                      "code": "if(!::Rokugan.peopleTracked()) ::rpgvar[\"G1244\"]=310;",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -493014,6 +493052,10 @@
                 },
                 "text0": "\"I'll go.\"",
                 "text1": "\"Not yet.\""
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 320
               }
             ],
             "memo": "people",
@@ -493078,6 +493120,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"jar\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2010
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "You left him some? (she looks at Haruki for a long moment) Hm. You'll make a poor soldier. Sit. Eat. You're the twelfth patient.",
@@ -493089,6 +493140,11 @@
                 "lvar": "G2552",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "if(::rpgvar[\"G1244\"]==310) ::rpgvar[\"G1244\"]=0;",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_itemop",
@@ -493129,6 +493185,41 @@
                 "text": "${::Rokugan.lastExpText(0)}",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_choices",
+                "backenable": false,
+                "pos": {
+                  "left": 340,
+                  "right": 340,
+                  "y": 380
+                },
+                "text0": "Sit down with Granny Ume.",
+                "text1": "Another time.",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kamatoriBeat(\"meal\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3120
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1787",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 350
               }
             ],
             "memo": "people",
@@ -493161,6 +493252,56 @@
                 "text": "Eleven fevers gone, and one bandit who sends flowers. Sit. Eat.",
                 "name": "Granny Ume",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1787",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Sit down with Granny Ume.",
+                      "text1": "Another time.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.kamatoriBeat(\"meal\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 3120
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1787",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 350
               }
             ],
             "memo": "people",
@@ -493179,9 +493320,9 @@
           }
         ],
         "pos": [
-          72,
+          66,
           4,
-          33,
+          8,
           2
         ],
         "reqs0": [
@@ -493235,53 +493376,125 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "Every lamp in the lamp maker's stall is burning. It's noon, and none of them has any oil.",
-                "name": "",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=11.5 && h<13.0;",
+                "desc": "SCRIPT"
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "They light themselves, Isawa-sama. All day, all night. They're frightened of something on the shrine road, and they come to me because I'm bright. That's what they said. I'm bright!",
-                "name": "Lamp maker",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_choices",
-                "backenable": false,
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G2553",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait until noon.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(12.0); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kamatoriBeat(\"lamps\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1244",
-                      "op": "=",
-                      "rvar": 0
+                      "cmd": "cmd_wait",
+                      "time": 1760
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "The shrine road, half way west: what frightens the lights.",
+                      "text": "Every lamp in the lamp maker's stall is burning. It's noon, and none of them has any oil.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "They light themselves, Isawa-sama. All day, all night. They're frightened of something on the shrine road, and they come to me because I'm bright. That's what they said. I'm bright!",
+                      "name": "Lamp maker",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G2553",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "if(!::Rokugan.peopleTracked()) ::rpgvar[\"G1244\"]=311;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "The shrine road, half way west: what frightens the lights.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "\"I'll go.\"",
+                      "text1": "\"Not yet.\""
                     }
                   ],
                   []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "\"I'll go.\"",
-                "text1": "\"Not yet.\""
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 320
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 320
               }
             ],
             "memo": "people",
@@ -493346,6 +493559,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"dark\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1840
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "They're gone! The lamps are dark! ...I did like the company. One of them left you this.",
@@ -493357,6 +493579,11 @@
                 "lvar": "G2555",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "if(::rpgvar[\"G1244\"]==311) ::rpgvar[\"G1244\"]=0;",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_itemop",
@@ -493404,6 +493631,10 @@
                 "text": "Three people in Kamatori sleep better tonight. The road east leads on to Zumiki.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 350
               }
             ],
             "memo": "people",
@@ -493436,6 +493667,75 @@
                 "text": "One little light still comes by in the evening. I leave a lamp empty for it.",
                 "name": "Lamp maker",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); W=h>=17.0 && h<22.0;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the evening visitor.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(18.0); W=true;",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kamatoriBeat(\"visit\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3670
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 320
               }
             ],
             "memo": "people",
@@ -493454,9 +493754,9 @@
           }
         ],
         "pos": [
-          48,
+          46,
           4,
-          33,
+          8,
           2
         ],
         "reqs0": [
@@ -493716,6 +494016,42 @@
             1.0
           ]
         }
+      },
+      "#161#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-161",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          44,
+          4,
+          8,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2555",
+            "op": "==",
+            "rvar": true
+          }
+        ]
       }
     },
     "exitmap": {
@@ -1177158,11 +1177494,29 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"sleep\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1480
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Two grey wolves lie curled in the tea rows. They open one eye each. Neither of them is pleased.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"rise\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1490
               },
               {
                 "cmd": "cmd_battle1",
@@ -1177184,17 +1177538,21 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1781",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "Haruki asks the earth to forget the smell. The earth, after some thought, agrees.",
                       "name": "",
+                      "text": "(Kneel by the tea bush between the two rows.)",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G2548",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_wait",
+                      "time": 360
                     }
                   ]
                 ]
@@ -1177207,6 +1177565,25 @@
             "reqs": null,
             "standani": null,
             "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1781",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -1177235,12 +1177612,11 @@
             0,
             1.0,
             0,
-            3.5,
-            3.5,
-            3.5
+            2.6,
+            3.0,
+            2.6
           ]
-        },
-        "rt_glint": true
+        }
       },
       "#82#": {
         "col": 0,
@@ -1177254,11 +1177630,29 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"sick\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1840
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The bandit is being sick behind a rock. He thinks this is a trick, and so does his wolf. They come at Haruki sideways.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"flank\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1490
               },
               {
                 "cmd": "cmd_battle1",
@@ -1177280,17 +1177674,21 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1782",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "The medicine jar is nearly full. Haruki leaves a pinch of it by the sick man. He'll need it in an hour.",
                       "name": "",
+                      "text": "(Recover the medicine jar beside the rock to the east.)",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G2551",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_wait",
+                      "time": 360
                     }
                   ]
                 ]
@@ -1177303,6 +1177701,25 @@
             "reqs": null,
             "standani": null,
             "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1782",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -1177331,12 +1177748,11 @@
             0,
             1.0,
             0,
-            3.5,
-            3.5,
-            3.5
+            2.6,
+            3.0,
+            2.6
           ]
-        },
-        "rt_glint": true
+        }
       },
       "#83#": {
         "col": 0,
@@ -1177350,11 +1177766,29 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"cold\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2840
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Two great cold flames drift over the road, eating the small ones. They turn to Haruki. He is the brightest thing for miles.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"rush\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1490
               },
               {
                 "cmd": "cmd_battle1",
@@ -1177376,17 +1177810,21 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1786",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "The cold fires go out like a held breath. All along the road, small lights come out of the grass and find their way home.",
                       "name": "",
+                      "text": "(Gather the small lights at the edge of the grass.)",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G2554",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_wait",
+                      "time": 360
                     }
                   ]
                 ]
@@ -1177399,6 +1177837,25 @@
             "reqs": null,
             "standani": null,
             "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1786",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 0
           }
         ],
         "pos": [
@@ -1177427,12 +1177884,11 @@
             0,
             1.0,
             0,
-            3.5,
-            3.5,
-            3.5
+            2.6,
+            3.0,
+            2.6
           ]
-        },
-        "rt_glint": true
+        }
       },
       "#84#": {
         "col": 0,
@@ -1177804,6 +1178260,974 @@
             "rvar": false
           }
         ]
+      },
+      "#92#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP440",
+        "name": "*custom-92",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          116,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2547",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2548",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1781",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#93#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP440",
+        "name": "*custom-93",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          120,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2547",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2548",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1781",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#94#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-94",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"pray\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2980
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Haruki asks the earth to forget the smell. The earth, after some thought, agrees.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2548",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2547",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2548",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1781",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          118,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#95#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP400",
+        "name": "*custom-95",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2550",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2551",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W=::Rokugan.doseDue(false);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the dose to take effect.",
+                      "text1": "Leave him to rest.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W=::Rokugan.doseDue(true);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.kamatoriBeat(\"recover\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3330
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1785",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 300
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2551",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1784",
+                "op": ">",
+                "rvar": 0
+              },
+              {
+                "lvar": "G1785",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          82,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2550",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1785",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#96#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP440",
+        "name": "*custom-96",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          86,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2550",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2551",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1782",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#97#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-97",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"lift\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2130
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1783",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "(Leave a pinch beside the sick man, just west of the rock.)",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2550",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2551",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1782",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1783",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          86,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#98#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-98",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"pinch\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2530
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgvar[\"G1784\"]=int(::Rokugan.clock.total()*60.+.99999)+60;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "The medicine jar is nearly full. Haruki leaves a pinch of it by the sick man. He'll need it in an hour.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2551",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 480
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2550",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2551",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1782",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1783",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          82,
+          4,
+          25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "#100#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-100",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          48,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1786",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#101#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-101",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          52,
+          4,
+          26,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1786",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#102#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-102",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          47,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#103#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-103",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          48,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#104#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-104",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          49,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#105#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-105",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          50,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#106#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-106",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          51,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#107#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP438",
+        "name": "*custom-107",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          52,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G2553",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G2554",
+            "op": "==",
+            "rvar": false
+          }
+        ]
+      },
+      "#99#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-99",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.kamatoriBeat(\"home\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 4110
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "The cold fires go out like a held breath. All along the road, small lights come out of the grass and find their way home.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G2554",
+                "op": "=",
+                "rvar": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G2553",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G2554",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1786",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          50,
+          4,
+          27,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
       }
     },
     "exitmap": {
