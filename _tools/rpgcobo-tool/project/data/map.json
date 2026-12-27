@@ -995816,7 +995816,7 @@
             0,
             1.0,
             0,
-            1.0,
+            0.4,
             1.0,
             1.0
           ]
@@ -1000068,6 +1000068,366 @@
         "moveaction": "rt_follow",
         "gap": 4.3999999999999995,
         "lead": null
+      },
+      "#204#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP646",
+        "name": "*custom-204",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 5
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"names\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1790
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Some of the sick on the fever road lived. The names of the others are read at the shrine of the five rings.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2190
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1752",
+                      "op": "=",
+                      "rvar": 6
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 409,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Return to Uona's ledger in the sealed library, then see Ashimita at the exit.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Return to the sealed library.",
+                      "text1": "Stay at the shrine.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M296",
+                              "pos": [
+                                3.0,
+                                null,
+                                7.25,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 5
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Hear the names"
+          }
+        ],
+        "pos": [
+          87,
+          4,
+          24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 5
+          }
+        ],
+        "memo": "isawa_stacks"
+      },
+      "#205#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP646",
+        "name": "*custom-205",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 6
+                  },
+                  {
+                    "lvar": "G650",
+                    "op": "<",
+                    "rvar": 7
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Return to the sealed library.",
+                      "text1": "Stay at the shrine.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M296",
+                              "pos": [
+                                3.0,
+                                null,
+                                7.25,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 6
+              },
+              {
+                "lvar": "G650",
+                "op": "<",
+                "rvar": 7
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Return to the library"
+          }
+        ],
+        "pos": [
+          87,
+          4,
+          24,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 6
+          },
+          {
+            "lvar": "G650",
+            "op": "<",
+            "rvar": 7
+          }
+        ],
+        "memo": "isawa_stacks"
       }
     },
     "exitmap": {
@@ -1537395,26 +1537755,83 @@
             "moveaction": "stop",
             "movespd": 0,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": ">=",
+                "rvar": 3
+              },
+              {
+                "lvar": "G1752",
+                "op": "<=",
+                "rvar": 6
+              }
+            ],
             "standani": null,
             "trigger": 0
           }
         ],
         "pos": [
-          18,
+          16,
           2,
           18,
-          0
+          2
         ],
         "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
           {
             "lvar": "G673",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": ">=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1752",
+            "op": "<=",
+            "rvar": 6
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "isawa_stacks"
       },
       "#30#": {
         "col": 0,
@@ -1537732,285 +1538149,121 @@
             "cmdblock": [
               {
                 "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G672",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The fever ends in a week. The Council, grudging, opens the sealed library to \"the acolyte who assisted the magistrate\". Isawa Haruki walks between shelves no one has touched in a century.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "\"On the splitting and joining of souls.\" \"Joining requires one of the halves to want it. And a giver.\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "think",
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "...A giver.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Another scroll: the destruction of the Snake Clan, by a Shuten Doji.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "\"Obsidian against Fear. Jade against Regret. Crystal against Desire.\" \"Obsidian corrupts the hand that holds it.\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "Someone in the Ojatara valleys should read this.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The Master of Air, Isawa Uona, a young woman newly raised to the Council, finds him there.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Uona",
-                      "text": "You're Hoju's boy. The one who counted the circle.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Uona",
-                      "text": "The Council won't thank you. So I will. Quietly.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Uona",
-                      "text": "Dreamwalker. A secret of Air. I think you'll need to walk in someone's dreams soon.",
-                      "uiclose": 2
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I174",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got a Scroll: Dreamwalker.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Doji Hayato's report to the Emerald Magistrates credits \"the Isawa\". Isawa Haruki's name isn't in it. Haruki reads it and smiles.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "Thank you for leaving me out.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Doji Hayato",
-                      "text": "Most people want their names in reports.",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "laugh",
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "I've been in one report already. It took twelve years to read.",
-                      "uiclose": 2
-                    },
-                    {
                       "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G672",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
                       "cmdblocks": [
                         [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G672",
+                            "op": "=",
+                            "rvar": true
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "Most of the sick on the fever road lived.",
+                            "text": "The fever ends in a week. The Council, grudging, opens the sealed library to \"the acolyte who assisted the magistrate\". Isawa Haruki walks between shelves no one has touched in a century.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W=::Rokugan.hasDreamwalker();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1752",
+                            "op": "=",
+                            "rvar": 4
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 407,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Read Hayato's report near the sealed library exit.",
                             "uiclose": 2
                           }
                         ],
                         [
                           {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1752",
+                            "op": "=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 405,
+                            "desc": "Story step"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
-                            "text": "Some of the sick on the fever road lived. The names of the others are read at the shrine of the five rings.",
+                            "text": "Read the blue scroll in the west stacks, then the red one in the east stacks of the sealed library.",
                             "uiclose": 2
                           }
                         ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G650",
-                          "op": ">=",
-                          "rvar": 7
-                        }
                       ]
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Isawa Uona closes the last of the library's ledgers and looks at Haruki over it for a long moment.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Uona",
-                      "text": "Hoju wrote everything down, you know. Even you.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "...Everything?",
-                      "uiclose": 2,
-                      "emo": "worried",
-                      "act": "think",
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "I read his notes for the Council. Some pages I read twice. Some I didn't read at all. A Master is allowed to be a poor reader, now and then.",
-                      "name": "Isawa Uona",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "She puts the ledger back on its shelf, spine in, and goes out without another word.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "\"The Darkfever\" - complete.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "An eclipse, a plague, and a circle drawn from a house where a boy once broke a girl. Haruki closed the door he'd opened at eight, and learned that joining a soul needs a giver.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "(Rank 3 waits at level 41.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P131",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "My grandfather says you did well. He's never said that about anyone.",
-                      "name": "Shiba Ashimita",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G673",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Word on the road: new creatures have moved into the fever road and the Isawa Mori since you passed - tougher than before (Lv 33-40). Good hunting, if you need seasoning before what comes next.",
-                      "name": "",
-                      "uiclose": 2,
-                      "desc": "RT ladder hint"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Next: Howl. Take the south road from Kyuden Isawa to the coast. (Recommended level 41)",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 83,
-                      "desc": "RT objective"
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1228",
-                      "op": "=",
-                      "rvar": 41,
-                      "desc": "RT objective"
                     }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G672",
-                    "op": "==",
-                    "rvar": false
-                  },
-                  {
-                    "lvar": "G671",
-                    "op": "==",
-                    "rvar": true
-                  }
+                  ],
+                  []
                 ]
               }
             ],
@@ -1538020,14 +1538273,24 @@
             "pararun": false,
             "reqs": [
               {
-                "lvar": "G672",
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
                 "op": "==",
                 "rvar": false
               },
               {
-                "lvar": "G671",
+                "lvar": "G1752",
                 "op": "==",
-                "rvar": true
+                "rvar": 0
               }
             ],
             "standani": null,
@@ -1538041,7 +1538304,30 @@
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 0
+          }
+        ],
+        "memo": "isawa_stacks"
       },
       "#40#": {
         "col": 0,
@@ -1538326,7 +1538612,7 @@
       "#5#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP216",
+        "mdlid": "CE000",
         "name": "*custom-5",
         "page": [
           {
@@ -1538351,7 +1538637,18 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "mdl": {
+          "r": [
+            0,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "memo": "isawa_stacks"
       },
       "#50#": {
         "col": 0,
@@ -1538636,7 +1538933,7 @@
       "#6#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP216",
+        "mdlid": "CE000",
         "name": "*custom-6",
         "page": [
           {
@@ -1538661,7 +1538958,18 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "mdl": {
+          "r": [
+            0,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "memo": "isawa_stacks"
       },
       "#60#": {
         "col": 0,
@@ -1538946,7 +1539254,7 @@
       "#7#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP216",
+        "mdlid": "CE000",
         "name": "*custom-7",
         "page": [
           {
@@ -1538971,7 +1539279,18 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "mdl": {
+          "r": [
+            0,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "memo": "isawa_stacks"
       },
       "#70#": {
         "col": 0,
@@ -1539256,7 +1539575,7 @@
       "#8#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP216",
+        "mdlid": "CE000",
         "name": "*custom-8",
         "page": [
           {
@@ -1539281,7 +1539600,18 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "mdl": {
+          "r": [
+            0,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "memo": "isawa_stacks"
       },
       "#80#": {
         "col": 0,
@@ -1539452,6 +1539782,1531 @@
         "reqs0": null,
         "role": "custom",
         "spawndist": 1
+      },
+      "#85#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-85",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"souls\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1480
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "\"On the splitting and joining of souls.\" \"Joining requires one of the halves to want it. And a giver.\"",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"giver\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 880
+                    },
+                    {
+                      "act": "think",
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "...A giver.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"fold\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1000
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1752",
+                      "op": "=",
+                      "rvar": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Blue scroll"
+          }
+        ],
+        "pos": [
+          8,
+          2,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 1
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.68,
+            1.0,
+            0.57
+          ]
+        },
+        "memo": "isawa_stacks"
+      },
+      "#86#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-86",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"snake\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1360
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Another scroll: the destruction of the Snake Clan, by a Shuten Doji.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "\"Obsidian against Fear. Jade against Regret. Crystal against Desire.\" \"Obsidian corrupts the hand that holds it.\"",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "Someone in the Ojatara valleys should read this.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"roll\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 970
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1752",
+                      "op": "=",
+                      "rvar": 3
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 121
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"arrive\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2570
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The Master of Air, Isawa Uona, a young woman newly raised to the Council, finds him there.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 406,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Meet Isawa Uona at the middle shelves of the sealed library.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Red scroll"
+          }
+        ],
+        "pos": [
+          23,
+          2,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 2
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.68,
+            1.0,
+            0.57
+          ]
+        },
+        "memo": "isawa_stacks"
+      },
+      "#87#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-87",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 3
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"master\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 920
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Uona",
+                      "text": "You're Hoju's boy. The one who counted the circle.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Uona",
+                      "text": "The Council won't thank you. So I will. Quietly.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"air\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 980
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Uona",
+                      "text": "Dreamwalker. A secret of Air. I think you'll need to walk in someone's dreams soon.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"accept\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1660
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W=::Rokugan.hasDreamwalker();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "I174",
+                            "num": 1,
+                            "op": 0
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Got a Scroll: Dreamwalker.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1752",
+                      "op": "=",
+                      "rvar": 4
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 407,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Read Hayato's report near the sealed library exit.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Isawa Uona"
+          }
+        ],
+        "pos": [
+          16,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 3
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.68,
+            1.0,
+            0.57
+          ]
+        },
+        "memo": "isawa_stacks"
+      },
+      "#88#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-88",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 4
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"pass\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1830
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Doji Hayato's report to the Emerald Magistrates credits \"the Isawa\". Isawa Haruki's name isn't in it. Haruki reads it and smiles.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"smile\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1170
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "Thank you for leaving me out.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Doji Hayato",
+                      "text": "Most people want their names in reports.",
+                      "uiclose": 2
+                    },
+                    {
+                      "act": "laugh",
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "I've been in one report already. It took twelve years to read.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"return\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1380
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G650",
+                          "op": ">=",
+                          "rvar": 7
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Most of the sick on the fever road lived.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1752",
+                            "op": "=",
+                            "rvar": 6
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 409,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Return to Uona's ledger in the sealed library, then see Ashimita at the exit.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1752",
+                            "op": "=",
+                            "rvar": 5
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 408,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hear the names beside the Shrine of the Five Rings in Kyuden Isawa, west of the torii.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Go to the Shrine of the Five Rings.",
+                            "text1": "I'll walk there.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_mapmove",
+                                  "dest": {
+                                    "mapid": "M288",
+                                    "pos": [
+                                      43.5,
+                                      null,
+                                      9.8,
+                                      0.0
+                                    ]
+                                  },
+                                  "remap": true,
+                                  "wipe": 1
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Hayato's report"
+          }
+        ],
+        "pos": [
+          10,
+          2,
+          13,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 4
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.68,
+            1.0,
+            0.57
+          ]
+        },
+        "memo": "isawa_stacks"
+      },
+      "#91#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-91",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 5
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Hear the names beside the Shrine of the Five Rings in Kyuden Isawa, west of the torii.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Go to the Shrine of the Five Rings.",
+                      "text1": "I'll walk there.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M288",
+                              "pos": [
+                                43.5,
+                                null,
+                                9.8,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 5
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Go to the reading"
+          }
+        ],
+        "pos": [
+          10,
+          2,
+          13,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 5
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.68,
+            1.0,
+            0.57
+          ]
+        },
+        "memo": "isawa_stacks"
+      },
+      "#89#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-89",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 6
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"ledger\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1460
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"close\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1430
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Isawa Uona closes the last of the library's ledgers and looks at Haruki over it for a long moment.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Uona",
+                      "text": "Hoju wrote everything down, you know. Even you.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "...Everything?",
+                      "uiclose": 2,
+                      "emo": "worried",
+                      "act": "think",
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "I read his notes for the Council. Some pages I read twice. Some I didn't read at all. A Master is allowed to be a poor reader, now and then.",
+                      "name": "Isawa Uona",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"shelve\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2130
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "She puts the ledger back on its shelf, spine in, and goes out without another word.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"leave\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2900
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1752",
+                      "op": "=",
+                      "rvar": 7
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 6
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Hoju's ledger"
+          }
+        ],
+        "pos": [
+          16,
+          2,
+          18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 6
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.68,
+            1.0,
+            0.57
+          ]
+        },
+        "memo": "isawa_stacks"
+      },
+      "#90#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-90",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G671",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1751",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G673",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G672",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1752",
+                    "op": "==",
+                    "rvar": 7
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"farewell\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 950
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "\"The Darkfever\" - complete.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "An eclipse, a plague, and a circle drawn from a house where a boy once broke a girl. Haruki closed the door he'd opened at eight, and learned that joining a soul needs a giver.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Rank 3 waits at level 41.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "My grandfather says you did well. He's never said that about anyone.",
+                      "name": "Shiba Ashimita",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stacksBeat(\"depart\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2040
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W=!!::rpgstat.members.find(@(p) p && p.dataid==\"P131\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_memberop",
+                            "op": 0,
+                            "playerid": "P131",
+                            "slot": null
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G673",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1752",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Word on the road: new creatures have moved into the fever road and the Isawa Mori since you passed - tougher than before (Lv 33-40). Good hunting, if you need seasoning before what comes next.",
+                      "name": "",
+                      "uiclose": 2,
+                      "desc": "RT ladder hint"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Next: Howl. Take the south road from Kyuden Isawa to the coast. (Recommended level 41)",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 83,
+                      "desc": "RT objective"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1228",
+                      "op": "=",
+                      "rvar": 41,
+                      "desc": "RT objective"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G671",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1751",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G673",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G672",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1752",
+                "op": "==",
+                "rvar": 7
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Shiba Ashimita"
+          }
+        ],
+        "pos": [
+          10,
+          2,
+          13,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G671",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1751",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G673",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G672",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1752",
+            "op": "==",
+            "rvar": 7
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.68,
+            1.0,
+            0.57
+          ]
+        },
+        "memo": "isawa_stacks"
       }
     },
     "exitmap": {

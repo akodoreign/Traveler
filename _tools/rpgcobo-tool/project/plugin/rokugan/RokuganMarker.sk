@@ -276,6 +276,22 @@
         if(::rpgvar["G1799"]==1) return ["M519",22.,23.];
         if(::rpgvar["G1799"]==2) return ["M574",38.,16.75];
     }
+    if(pid=="P104" && ::rpgvar["G671"] && !::rpgvar["G673"] && !::rpgvar["G1751"]){
+        local n=::rpgvar["G1752"];
+        if(n==5){
+            // The optional escort is still available, but once the player
+            // chooses to walk, lead out to the castle courts, not back inside.
+            if(cur=="M296") return ["M296",3.,6.];
+            if(cur=="M573") return ["M570",37.,1.];
+            if(cur=="M570" || cur=="M568") return ["M515",37.,1.];
+            return ["M288",43.5,12.];
+        }
+        if(cur!="M296" && "M573" in road.dist) return ["M573",23.5,22.5];
+        if(n==1) return ["M296",4.,9.5];
+        if(n==2) return ["M296",11.5,9.5];
+        if(n==3 || n==6) return ["M296",8.,9.];
+        if(n==4 || n==7) return ["M296",5.,6.5];
+    }
     if(pid=="P104" && !::rpgvar["G673"]){
         local v=::rpgvar;
         if(((v["G669"] && !v["G671"]) || v["G1751"]==1) && "M295" in road.dist)

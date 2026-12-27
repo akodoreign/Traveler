@@ -1,0 +1,285 @@
+// Phoenix S07. The clock and the actual door are handled in the archive court.
+// Only the event pages award the scroll, change the party and complete the road.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtStacks <- null;
+::Rokugan.hasDreamwalker <- function(){
+    local log=::rpgstat.discovermap.map["I174"];
+    return ::rpgstat.countItems("I174",false)>0 || !!(log && log.num);
+};
+local textBefore=::Rokugan.journalMainText;
+::Rokugan.journalMainText <- function(){
+    local text=textBefore.bindenv(this)(),n=::rpgvar["G1752"];
+    if(n==2 && text==this.OBJECTIVES[404])
+        return "The red scroll is in the east stacks of the sealed library.";
+    if(n==7 && text==this.OBJECTIVES[408])
+        return "See Shiba Ashimita beside the exit of the sealed library.";
+    return text;
+};
+
+local build=function(st){
+    local q={key="",ms=0.,hero=null,party=[],cast=[],lord=null,
+             friend=null,pending=null,guest=null};
+    local add=function(name){
+        local g=st.rtEnvironmentKit.add(name,0.,0.,0.,1.,0.);
+        g.setVisible(false); return g;
+    };
+    q.pose <- ::getMotionData(::getResource("/resource/native_environment/camellia_offer.mot"));
+    q.letter <- add("stacks_letter");
+    q.bow <- ::getMotionData(::getResource("/resource/native_environment/magonojo.mot"));
+    if(st.mapid=="M288"){
+        q.rack <- add("stacks_names");
+        st.rtStacks=q; return q;
+    }
+    // Leave the door and central aisle clear. The shelf backs meet the wall.
+    local bw=st.bw,bmp=bw.bmp || Bitmap(bw.w,bw.d);
+    for(local i=0;i<5;i++)
+        m.prop(add("stacks_bay" .. i),4.+2.*i,1.,9.94,0.,0.);
+    for(local x=6;x<26;x++) bmp.set(x,20,1);
+    foreach(x in [4.,11.5]){
+        m.prop(add("stacks_stand"),x,1.,9.39,0.,0.);
+        for(local j=int(x*2)-1;j<=int(x*2);j++) bmp.set(j,19,1);
+    }
+    bw.bmp=bmp;
+    st.bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+    st.bwcol.ref.setBarriorMap(bmp);
+    q.blue <- add("stacks_souls"); q.red <- add("stacks_snake");
+    q.air <- add("estate_warning");
+    q.left <- add("stacks_folio"); q.right <- add("stacks_folio");
+    st.rtStacks=q;
+    return q;
+};
+local member=function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,p in ::rpgstat.members.filter(@(p) p)) if(p.dataid==id){
+        if(i==0) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+local helper=function(st,q,id,mdl){
+    local a=member(st,id);
+    if(a) return a;
+    if(!q.guest || q.pending!=id){
+        if(q.guest) q.guest.setVisible(false);
+        q.guest=RPG3DObject.create3DObject({mdlid=mdl});
+        st.scn.addObject(q.guest);
+        q.guest.anime2({id="stand"});
+        q.pending=id;
+    }
+    q.guest.setVisible(true);
+    return q.guest;
+};
+local frame=function(st,x,z,h,d){
+    hall.frame(st,x,z,h,d);
+};
+local meet=function(st,q,x,z,dx,dz){
+    q.hx <- x; q.hz <- z;
+    q.fx <- x+dx; q.fz <- z+dz;
+    if(q.hero==st.player3d) m.walk(st,0,x,z,682.);
+    else if(q.friend==st.player3d) m.walk(st,0,x+dx,z+dz,682.);
+    else m.walk(st,0,x+.89,z-.62,682.);
+};
+local gather=function(st,q){
+    local h=q.hero,f=q.friend;
+    local x=q.hx,z=q.hz,tx=q.fx,tz=q.fz,y=st.mapid=="M296"?1.4:2.4;
+    if(!h) return;
+    if(h!=st.player3d) m.place(h,x,y,z,0.);
+    if(f && f!=st.player3d) m.place(f,tx,y,tz,0.);
+    local j=0;
+    foreach(a in q.party) if(a!=h && a!=f){
+        local center=Math.clamp(x,4.1,10.12);
+        if(st.mapid=="M288") center=42.53;
+        if(q.key=="ledger" || q.key=="close" || q.key=="shelve" || q.key=="leave") center=10.05;
+        local side=q.hz<7.45 ? 1.25 : -1.61;
+        m.place(a,center+(j%3-1)*.98,y,z+side+.89*int(j/3),0.);
+        m.turn(a,x,z); m.release(a); j++;
+    }
+    if(q.ms>=706. || q.key=="ledger"){
+        if(st.player3d!=q.hero || q.key=="ledger" || q.key=="master" || q.key=="farewell" || q.key=="names") m.release(st.player3d);
+        if(f && f!=st.player3d && (q.key=="master" || q.key=="farewell")) m.release(f);
+    }
+    m.turn(h,tx,tz);
+    if(f) m.turn(f,x,z);
+};
+local close=function(st,q){
+    if(q.guest) q.guest.setVisible(false);
+    q.friend=null;
+    q.letter.setVisible(false);
+    if(q["air"]) q.air.setVisible(false);
+};
+::Rokugan.stacksBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtStacks || build(st);
+    if(q.key==""){
+        hall.cast(st,q);
+        q.hero=member(st,"P104") || st.player3d;
+        if(q.hero!=st.player3d) hall.join(st,q,q.hero);
+        local buddy=null;
+        if(k=="farewell") buddy=helper(st,q,"P131","EP318");
+        if(k=="pass") buddy=helper(st,q,"P133","EP585");
+        if(k=="master" || k=="ledger" || k=="arrive") buddy=m.actor(st,3);
+        if(k=="names") buddy=m.actor(st,204);
+        q.friend=buddy;
+        if(buddy && buddy!=st.player3d && buddy!=q.guest) hall.join(st,q,buddy);
+        st.mainevent._setstopfunc("rt_stacks_end",@() close(st,q));
+    }
+    q.key=k; q.ms=0.;
+    if(k=="souls" || k=="snake"){
+        local x=k=="souls"?4.:11.5;
+        local side=k=="souls" ? .67 : -.67;
+        meet(st,q,x+side,8.62,-side,.33);
+        frame(st,x+side*.4,8.94,.36,2.75);
+    }else if(k=="arrive"){
+        q.friend=m.actor(st,3);
+        if(q.friend){
+            hall.join(st,q,q.friend);
+            m.place(q.friend,3.2,1.4,7.,1.25);
+            m.walk(st,3,8.,9.,2230.);
+        }
+        frame(st,7.35,8.04,.28,6.42);
+    }else if(k=="master" || k=="ledger"){
+        meet(st,q,6.91,8.76,1.09,.24);
+        frame(st,7.5,8.97,.4,2.98);
+    }else if(k=="pass" || k=="farewell"){
+        meet(st,q,6.08,6.93,-1.08,-.43);
+        frame(st,5.48,6.91,.38,k=="pass"?2.92:3.71);
+    }else if(k=="names"){
+        meet(st,q,43.27,10.65,.23,1.35);
+        frame(st,43.86,11.61,.42,4.15);
+    }else if(k=="shelve"){
+        frame(st,8.25,9.5,.41,2.69);
+    }else if(k=="leave" || k=="depart"){
+        local a=q.friend;
+        if(a) a.anime2({id="walk"});
+        frame(st,k=="leave" ? 5.95:4.55,7.46,.28,5.26);
+    }
+};
+local read=function(q,k,t){
+    local a=q.hero;
+    local roll=k=="roll" || k=="fold",blue=k=="souls" || k=="giver" || k=="fold";
+    local u=roll ? 1.-m.unit(t/788.) : k=="giver" ? 1. : m.unit((t-577.)/735.);
+    local x=blue?4.:11.5;
+    m.pose(a,q.pose,80.+32.*u);
+    local h=m.midhands(a);
+    m.prop(blue?q.blue:q.red,Math.lerp(x,h.x,u),Math.lerp(1.62,h.y+.046,u),
+           Math.lerp(9.39,h.z,u),a.dir,0.);
+};
+local pass=function(q,k,t){
+    local a=q.friend,b=q.hero;
+    if(!a) return;
+    local offer=k=="master" || k=="air" || k=="accept";
+    local elapsed=offer ? (k=="master"?0.:k=="air"?t:t+928.) :
+                          (k=="pass"?t:1950.);
+    local lower=k=="return" ? m.unit(t/850.) : k=="accept" ? m.unit((t-738.)/825.) : 0.;
+    local lift=m.unit(elapsed/820.),u=m.unit((elapsed-910.)/526.);
+    m.pose(a,q.pose,32.*(lift-m.unit((elapsed-1360.)/487.)));
+    m.pose(b,q.pose,40.+32.*(lift-lower));
+    if(lift<.06 || lower>.83) return;
+    local g=m.midhands(a),h=m.midhands(b);
+    m.prop(offer?q.air:q.letter,Math.lerp(g.x,h.x,u),Math.lerp(g.y,h.y,u)+.041,
+            Math.lerp(g.z,h.z,u),b.dir,0.);
+};
+local folio=function(q,x,y,z,dir,u){
+    m.prop(q.left,x,y,z,dir,Math.PI*(1.-u));
+    m.prop(q.right,x,y+.052*u,z,dir,0.);
+};
+local closed=function(q){
+    folio(q,8.45,1.907,9.93,Math.HPI,1.);
+};
+local record=function(q,k,t){
+    local a=q.friend;
+    if(!a || k=="leave"){ closed(q); return; }
+    local shelf=k=="shelve";
+    local near=shelf ? m.unit(t/814.) : 0.;
+    if(shelf){
+        m.place(a,8.+.027*near,1.4,9.+.295*near,Math.lerp(-Math.HPI-.22,.76,near));
+        m.turn(q.hero,8.027,9.295);
+    }
+    local offer=shelf ? 1.-m.unit((t-1435.)/560.) : k=="ledger" ? m.unit((t-340.)/781.) : 1.;
+    m.pose(a,q.pose,(shelf ? 0. : 80.)+32.*offer);
+    local h=m.midhands(a),u=m.unit((t-845.)/669.)*near;
+    folio(q,Math.lerp(h.x,8.45,u),Math.lerp(h.y+.016,1.907,u),
+            Math.lerp(h.z,9.93,u),Math.lerp(a.dir,Math.HPI,u),k=="ledger"?0.:shelf?1.:m.unit((t-140.)/945.));
+};
+local depart=function(q,k,t){
+    local a=q.friend;
+    if(!a) return;
+    local west=k=="leave",u=m.unit(t/(west?2780.:1820.));
+    // Uona steps clear of Haruki before heading down the centre aisle.
+    local first=west && u<.20;
+    local x=west?(first ? 8.027:7.85):5.,z=west?(first ? 9.295:7.79):6.5;
+    local tx=first?7.85:3.,tz=first?7.79:6.36;
+    local v=west?(first ? u/.20 : (u-.20)/.80):u;
+    local px=Math.lerp(x,tx,v),pz=Math.lerp(z,tz,v);
+    m.place(a,px,1.4,pz,Math.atan2(tx-x,tz-z));
+    m.turn(q.hero,px,pz);
+};
+local play=function(st,q){
+    local k=q.key,t=q.ms;
+    local start=k=="souls" || k=="snake" || k=="master" || k=="ledger" || k=="pass" || k=="farewell" || k=="names";
+    if(k=="arrive"){
+        if(q.friend){
+            m.turn(q.hero,q.friend.pos.x,q.friend.pos.z);
+            if(t>2325.) m.turn(q.friend,11.5,8.74);
+        }
+        return;
+    }
+    if(start && t<573.) return;
+    gather(st,q);
+    if(k=="master" || k=="ledger" || k=="farewell" || k=="names") m.pose(q.hero,q.bow,120.);
+    if(k=="farewell" && q.friend) m.pose(q.friend,q.bow,120.+29.*m.unit((t-780.)/1530.));
+    if(k=="souls" || k=="giver" || k=="snake" || k=="roll" || k=="fold") read(q,k,t);
+    if(k=="master" || k=="air" || k=="accept" || k=="pass" || k=="smile" || k=="return"){
+        pass(q,k,t);
+        if(k=="smile") m.face(q.hero,q.hero.dir-.11*Math.sin(m.unit(t/916.)*Math.PI));
+    }
+    if(k=="ledger" || k=="close" || k=="shelve" || k=="leave") record(q,k,t);
+    if(k=="leave" || k=="depart") depart(q,k,t);
+    if((k=="names" || k=="bow") && q.friend){
+        local a=q.friend,u=k=="names"?m.unit((t-615.)/864.):1.-m.unit((t-846.)/852.);
+        m.pose(a,q.pose,80.+32.*u);
+        local h=m.midhands(a);
+        if(u>.24) m.prop(q.letter,h.x,h.y+.051,h.z,a.dir,0.);
+        if(k=="bow"){
+            m.pose(q.hero,q.bow,120.+29.*m.unit(t/1890.));
+        }
+    }
+};
+::RPGStage.rtBeforeStacks <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeStacks(dt);
+    if(!player3d || !rtEnvironmentKit || (mapid!="M296" && mapid!="M288")) return;
+    local n=::rpgvar["G1752"];
+    local atShrine=n==5 || (n==6 && ::rpgvar["G650"]<7);
+    if(mapid=="M288" && !atShrine && !rtStacks) return;
+    local q=rtStacks || build(this),k=q.key;
+    q.ms+=dt;
+    q.letter.setVisible(false);
+    if(mapid=="M288"){
+        if(atShrine || k!="") m.prop(q.rack,44.13,2.,11.73,0.,0.);
+        else q.rack.setVisible(false);
+    }else{
+        q.air.setVisible(false);
+        m.prop(q.blue,4.,1.62,9.39,0.,0.);
+        m.prop(q.red,11.5,1.62,9.39,0.,0.);
+        if(::rpgvar["G673"] || n==7) closed(q);
+        else if(n==6 && k==""){
+            local a=m.actor(this,3);
+            if(a){
+                m.face(a,-2.63);
+                m.pose(a,q.pose,112.);
+                local h=m.midhands(a);
+                folio(q,h.x,h.y+.04,h.z,a.dir,0.);
+            }
+        }
+        if(k==""){
+            if(q.guest) q.guest.setVisible(false);
+            if(n==4 || n==7){
+                local a=n==4 ? helper(this,q,"P133","EP585") : helper(this,q,"P131","EP318");
+                if(a!=player3d) m.place(a,5.,1.4,6.5,.75);
+            }
+        }
+    }
+    if(k!="") play(this,q);
+};
