@@ -200,13 +200,37 @@ def desk():
     put("desk", g)
 
 
+def grit():
+    """A chipped flake of ring clay. Coordinates in millimetres, Y up."""
+    from borders.mesh import Mesh, smdl, pm
+    rim = [(-14, 0, -3), (-6, 2, -10), (5, 1, -8), (15, -1, 0),
+           (7, 0, 8), (-2, 1, 10), (-11, -2, 6)]
+    points = np.array(rim + [(-3, 7, -1), (2, -5, 1)], float) / 1000
+    faces = []
+    for i in range(len(rim)):
+        j = (i + 1) % len(rim)
+        faces.extend([(7, j, i), (8, i, j)])
+    mesh = Mesh()
+    uv = .5 + points[:, (0, 2)] * 19
+    for face in faces:
+        tri = list(face)
+        a, b, c = points[tri]
+        assert np.dot(a, np.cross(b - a, c - a)) > 0
+        mesh.tris("s_side", points[tri], [(0, 1, 2)], uv[tri])
+    name = "sumai_grit"
+    data, lo, hi = smdl(mesh, ["s_side"])
+    (WORK / (name + ".mdl")).write_bytes(data)
+    (WORK / (name + ".pm")).write_bytes(pm(name, lo, hi, [("s_side", .96, "mini_s_side.png")]).encode())
+    OUT.append(name)
+
+
 def bits():
     for k, c in enumerate(("crimson", "s_blue", "s_violet")):
         g = Geometry(); box(g, -.22, .22, -.22, .22, -.05, .05, c, bottom=True)
         box(g, -.04, .04, -.04, .04, -.055, .055, "gold", bottom=True); put("cushion_%d" % k, g)
     for k, c in enumerate(("crimson", "gold", "s_blossom", "white")):
         g = Geometry(); box(g, -.045, .045, -.028, .028, -.004, .004, c, bottom=True); put("conf_%d" % k, g)
-    g = Geometry(); box(g, -.035, .035, -.03, .03, -.025, .025, "s_side", bottom=True); put("clod", g)
+    grit()
     g = Geometry(); box(g, -.014, .014, -.014, .014, -.014, .014, "white", bottom=True); put("salt", g)
     g = Geometry()                                   # the referee's war fan
     box(g, -.02, .02, -.018, .018, -.10, .24, "black", bottom=True)

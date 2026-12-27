@@ -161,10 +161,16 @@ class RTSumaiContact {
         // Follow the opponent's pelvis rotation. At full reach let the
         // fingertips take a little more of the load on the upper wrap.
         local belt=front && hiruma(a);
-        local beltAngle=0.;
+        local beltAngle=0.,ease=0.,turnIn=0.,transfer=0.;
         if(belt){
-            local turnIn=Vector3D(1.,0.,0.).transform0(other.widthRigid.pelvis.mat).x;
+            turnIn=Vector3D(1.,0.,0.).transform0(other.widthRigid.pelvis.mat).x;
             beltAngle=.062*smooth(lowError/.015)-.48*turnIn-.116*high;
+            // On a thick binding the pads meet the outer coil before
+            // the fingertips close. Leave reach for a retreating hip.
+            local broad=other.nativeTailoring=="mawashi_cords";
+            ease=(broad ? .145 : .042*high+.017)*(1.-smooth(lowError/.021));
+            // Open over the lip on the way up to the higher turn.
+            transfer=smooth(up/.12)*(1.-smooth((up-.39)/.20));
         }
         // The Hiruma shoulder rolls as the belt takes the load. Follow
         // the collar and the upper arm, keeping the palm and thumb planted.
@@ -192,17 +198,23 @@ class RTSumaiContact {
             if(wrap)tangent=Vector3D(.22+.144*i+.18*close,.40-.12*i-.32*close,.87-.14*i-.14*close);
             // Stagger the pads along the curved belt instead of driving
             // the index through it while the little finger hangs free.
-            local padTurn=belt ? (.108*(i-1)+beltAngle)*(1.-up) : 0.;
-            if(padTurn!=0.)tangent.add(Vector3D(padTurn,0.,padTurn));
+            local padTurn=0.;
+            if(belt){
+                padTurn=(.108*(i-1)+beltAngle-ease*(i<2 ? 1. : .55))*(1.-up)*(1.-up);
+                if(i==0)padTurn-=.024*(1.-up)*smooth((turnIn+.06)/.105);
+                if(i==1)padTurn-=(.12+.17*smooth((up-.12)/.25))*transfer;
+                if(i==2)padTurn-=.069*transfer+.021*(1.-up);
+            }
             if(up>0.)tangent.scale(1.-up).add(Vector3D(.65,-.31,.68).scale(up));
+            if(padTurn!=0.)tangent.add(Vector3D(padTurn,0.,padTurn));
             fitTurn(a,group,knuckle,dir,tangent,.84*amount);
             local pad=group[1].mat.getTranslation(Vector3D());
             local tip=group[2].mat.getTranslation(Vector3D()).sub(pad);
             local hook=front ? Vector3D(.75,-.58,-.27+.18*high) : Vector3D(.67,.05,.74);
             if(courtPalm)hook=Vector3D(.72+.18*curl,-.22-.38*curl,.59-.64*curl);
             if(wrap)hook=Vector3D(.67+.065*i+.08*close,.05-.13*i-.28*close,.73-.14*i-.18*close);
-            if(padTurn!=0.)hook.add(Vector3D(padTurn,0.,padTurn));
             if(up>0.)hook.scale(1.-up).add(Vector3D(.58,-.27,.79).scale(up));
+            if(padTurn!=0.)hook.add(Vector3D(padTurn,0.,padTurn));
             fitTurn(a,[group[1],group[2]],pad,tip,hook,.66*amount);
         }
     }
@@ -222,6 +234,9 @@ class RTSumaiContact {
         local amount=layer.weight*smooth((frame-10.)/8.)*(1.-smooth((frame-25.)/9.));
         if(amount<=0.)return;
         armArc(a,"N",Vector3D(0.,-1.,0.),Vector3D(.17,-1.,-.58),amount);
+        relaxHands(a,amount);
+    }
+    function relaxHands(a,amount){
         local bones=a.widthRigid;
         foreach(side in ["N","F"]){
             local wrist=bones["hand"..side].mat.getTranslation(Vector3D());
@@ -241,9 +256,44 @@ class RTSumaiContact {
             }
         }
     }
+    // Roll onto the outer shoulder while the legs carry through. The
+    // chin turns toward the chest and the arms open to meet the ground.
+    function breakfall(a,load,settle,catchWeight,tuck){
+        local b=a.widthRigid, hip=b.pelvis.mat.getTranslation(Vector3D());
+        local trunk=[b.spine,b.chest,b.collarN,b.collarF,b.upperN,b.upperF,b.foreN,b.foreF];
+        local head=[b.neck,b.head,b.tail];
+        // Keep the upper body and both hands on one arc, then let the
+        // neck and arms counter the roll. The lower body stays authored.
+        local turn=function(axis,aim){
+            fitTurn(a,trunk,hip,axis,aim,1.,false);
+            foreach(group in [head,palms.N,palms.F])fitTurn(a,group,hip,axis,aim,1.);
+        };
+        turn(Vector3D(1.,0.,0.),Vector3D(1.,.118*load-.09*settle+.051*catchWeight,0.));
+        local roll=.59*load-.063*settle+.102*catchWeight;
+        turn(Vector3D(0.,1.,0.),Vector3D(0.,1.,roll));
+        local neck=b.neck.mat.getTranslation(Vector3D());
+        fitTurn(a,head,neck,Vector3D(0.,1.,0.),Vector3D(0.,1.,-roll),1.);
+        fitTurn(a,head,neck,Vector3D(1.,0.,0.),Vector3D(1.,-1.16*tuck+.45*settle,0.),1.);
+        foreach(side in ["N","F"])
+            armArc(a,side,Vector3D(0.,1.,0.),Vector3D(0.,1.,-.73*load+.066*settle-.095*catchWeight),1.);
+    }
     function clearArm(a){
+        local fall=0.,settle=0.,release=0.,catchWeight=0.,tuck=0.;
         foreach(layer in a.animlayers.layers){
             if(!layer || !layer["id"] || layer.weight<=0.)continue;
+            if(hiruma(a) && grip<=0.){
+                if(layer.id=="sumai_roll"){
+                    local frame=layer.frametime-::Rokugan.SUMAI_CLIPS.sumai_roll[0];
+                    tuck+=layer.weight*smooth((frame-16.)/9.);
+                    fall+=layer.weight*smooth((frame-20.)/5.8);
+                    // Keep the shoulder down while the hips rebound.
+                    catchWeight+=layer.weight*smooth((frame-26.)/2.)*(1.-smooth((frame-28.)/2.));
+                    settle+=layer.weight*smooth((frame-26.)/10.);
+                    release+=layer.weight*smooth((frame-11.)/6.);
+                }else if(layer.id=="sumai_flat"){
+                    fall+=layer.weight;settle+=layer.weight;release+=layer.weight;tuck+=layer.weight;
+                }
+            }
             if(layer.id=="sumai_pivot" && grip<=0.)followThrow(a,layer);
             if(layer.id=="sumai_crouch" && hiruma(a) && grip<1.){
                 // Let the fingers hang ahead of the thighs. Fade this
@@ -257,6 +307,8 @@ class RTSumaiContact {
                 armArc(a,"F",Vector3D(0.,0.,1.),Vector3D(-.72,0.,.7),layer.weight*smooth(1.-grip));
             }
         }
+        if(tuck>0.)breakfall(a,fall,settle,catchWeight,tuck);
+        if(release>0.)relaxHands(a,release);
         if(sweep<=0.)return;
         // As the belt lets go, take the outside arm over the thrower's
         // head before opening it out for the landing.
@@ -824,13 +876,14 @@ class RTSumai extends ::RTStage3D
 	}
 	///////////////////////////////////////////////////////////////////////////
 	//	dust, light, cushions, paper
-	function prop( name, x = 0.0, y = 0.0, z = 0.0, h = 0.0, s = 1.0){
-		// Finer grit. Keep all sixty native particle slots and their random draws.
-		if( sumaiFX && sumaiFX.ready && name == "sumai_clod") s *= 0.36;
-		return super.prop( name, x, y, z, h, s);
+	function bitSurface( name, x, z){
+		if( name != "sumai_grit") return null;
+		// Match the square platform and its half-metre sloping edge in ring().
+		local edge = Math.max( fabs( x), fabs( z));
+		return TOP * Math.clamp( (3.45 - edge) * 2.0, 0.0, 1.0) + 0.005;
 	}
 	function impact( x, y, z, pw = 1.0, cue = "clay", dir = 1){
-		burst( "sumai_clod", x, y + 0.06, z, int( 5 + 7 * pw), 1.6 + 1.5 * pw, 1.8 + 1.6 * pw);
+		burst( "sumai_grit", x, y + 0.06, z, int( 5 + 7 * pw), 1.6 + 1.5 * pw, 1.8 + 1.6 * pw);
 		cam.shake = Math.max( cam.shake, 260.0 * pw);
 		foreach( c in flying){									//	everything loose jumps
 			local dx = c.x - x, dz = c.z - z, d = Math.sqrt( dx * dx + dz * dz);
@@ -1368,7 +1421,7 @@ class RTSumai extends ::RTStage3D
 		ropeT -= dt;
 		if( hit.fire){ ropeN++; sfx( "SE001"); cam.shake = 90.0;
 			sumaiFX.mark( "skid", -2.12+0.25*ropeN/ropeGoal, TOP+0.04, -0.04, 1.28, 226, 0.64, 0.88);
-			burst( "sumai_clod", -2.0, TOP + 0.05, -0.1, 2, 1.0, 1.2); }
+			burst( "sumai_grit", -2.0, TOP + 0.05, -0.1, 2, 1.0, 1.2); }
 		gTime.setVisible( true); gTime.setRect( W / 2 - 160, 196, 320.0 * Math.min( 1.0, ropeN * 1.0 / ropeGoal), 9);
 		pair.lock(this,-.97+.25*ropeN/ropeGoal);
 		if( ropeN >= ropeGoal){
@@ -1787,7 +1840,7 @@ class RTSumai extends ::RTStage3D
                 shoveWait=555.;
             }
             if( !winding && spos > 0.25 && hurt( false, 0.15)){ wobble(); hot(); }
-			if( irand( 3) == 0) burst( "sumai_clod", pair.x - 0.44, TOP + 0.04, -0.15, 1, 0.9, 1.1);
+			if( irand( 3) == 0) burst( "sumai_grit", pair.x - 0.44, TOP + 0.04, -0.15, 1, 0.9, 1.1);
 		}
 		if(rejoining){
             pair.approach(this,st/410.,.57,spos*pair.limit);
