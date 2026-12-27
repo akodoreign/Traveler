@@ -1,0 +1,165 @@
+// Disposable M001 3. -debuglv 20 -rtfast -rtbot evalf,../../tools/test_edge_effects.sk
+// -rt "lead P100;party P101,P104,P105;var G1362=459264,G293=54,G294=3"
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local src = b.getChara3D( pc ), dst = b.getChara3D( foe ), bank = "/resource/efx/rt/caller/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local sk = clone ::conf.skill[key];
+	local hit = Damage( SkillCommand( pc, sk, [foe] ), foe );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( d, profile ) r.callRoute( d.cmd, d, profile, src, dst );
+local names = {
+	S188=["hunger"], S430=["cover"], S522=["soot"], S540=["guide","wakizashi"],
+	S600=["laces"], S602=["cyclone","updraft","crosswind","spiral"], S633=["heirloom"]
+};
+sleep( 2450 );
+check( r.hire3d && r.guest3d[9] && r.guest3d[16] && r.guest3d[17] &&
+	r.hireCharges() == 3 && r.callables( pc ).find( @( v ) v.sk == ::conf.skill.S540 ), "support roster" );
+foreach( key, cuts in names ){
+	local d = probe( key ), sk = d.skill, ref = ::conf.skill[key], profile = r.activeAbilityProfile( ref );
+	local base = route( d, profile );
+	check( base && base.impact == cuts[0] && base.step == 0 && base.chain == (length( cuts )>1) &&
+		!base.bolt && base.charge == bank .. cuts[0] .. "_hand.ptd", key .. " hand and opening cut" );
+	local altered = clone profile[1];
+	altered.shape = "raw";
+	check( !route( d, null ) && !route( d, [key,altered,ref] ), key .. " disabled and alternate motions" );
+	check( !r.callRoute( d.cmd, d, profile, dst, src ) &&
+		!r.callRoute( d.cmd, d, profile, src, { nativeBody=null } ), key .. " wrong target and actor" );
+	local parts = [cuts[0] .. "_hand"];
+	foreach( i, name in cuts ){
+		d.cmd.rtEdgeStep = i;
+		local found = route( d, profile );
+		check( found && found.step == i && found.impact == name && !d.rtCallArt &&
+			d.cmd.rtEdgeStep == i, key .. " route " .. name );
+		parts.append( name );
+	}
+	if( length( cuts )>1 ){
+		d.cmd.rtEdgeStep = length( cuts );
+		check( !route( d, profile ), key .. " no excess cuts" );
+	}
+	d.cmd.rtEdgeStep = 0;
+	foreach( part in parts ) foreach( ext in [".ptd",".webp"] ){
+		local missing = bank .. part .. ext;
+		::getResource = @( f ) f == missing ? null : fetch( f );
+		local hidden = route( d, profile );
+		::getResource = fetch;
+		check( !hidden && route( d, profile ).impact == cuts[0], key .. " fallback " .. part .. ext );
+	}
+	foreach( field in ["skip","heal","miss"] ){
+		d[field] = true;
+		check( !route( d, profile ), key .. " veto " .. field );
+		d[field] = false;
+	}
+	foreach( field in ["useact","atkact","hitact"] ){
+		sk[field] = clone ref[field];
+		check( !route( d, profile ), key .. " changed " .. field );
+		sk[field] = ref[field];
+	}
+	sk.elembits = 16;
+	check( !route( d, profile ), key .. " arrow" );
+	sk.elembits = ref.elembits;
+	sk.atknum = [1,5];
+	check( !route( d, profile ), key .. " altered repeat count" );
+	sk.atknum = ref.atknum;
+	foreach( code in [DMG_MISS, DMG_SHIELD, DMG_CRITICAL] ){
+		d.result = code;
+		check( !!route( d, profile ) == (code == DMG_CRITICAL), "%S result %d" % (key, code) );
+	}
+	d.result = DMG_HIT;
+	d.ovctx.hitefx <- "FX023";
+	check( !route( d, profile ) && d.cmd.rtEdgeStep == 0, key .. " contact override" );
+}
+foreach( key in ["S003","S013","S177","S193","S443","S553","S587","S603","S613","S618","S645"] ){
+	local d = probe( key );
+	check( !route( d, r.activeAbilityProfile( d.skill ) ), key .. " ordinary or separate route" );
+}
+
+// Exercise real menu-eligible actions, including both multi-hit sequences.
+// Withhold one late sprite, then disable the whole profile for another cast.
+local seen = { key=null, mode=null, count=0, draws=0, remaining=0 };
+r._testEdgeProfile <- r.activeAbilityProfile;
+r.activeAbilityProfile <- function( skill ){
+	if( seen.mode == "disabled" && skill == ::conf.skill.S540 ) return null;
+	return this._testEdgeProfile( skill );
+};
+r._testEdgeRelease <- r.arrowFlight;
+r.arrowFlight <- function( source, dmg, delay ){
+	local out = this._testEdgeRelease( source, dmg, delay );
+	if( seen.key && dmg && dmg.src == pc ){
+		seen.draws++;
+		check( source == src && dmg.dst == foe && (seen.mode == "disabled" || delay == 100) &&
+			!active( "contact/flight" ), seen.key .. " original release" );
+	}
+	return out;
+};
+r._testEdgeImpact <- r.impactEffect;
+r.impactEffect <- function( target, dmg, id ){
+	local out = this._testEdgeImpact( target, dmg, id );
+	if( seen.key && dmg.src == pc ){
+		local i = seen.count++, cuts = names[seen.key];
+		seen.remaining -= dmg.val;
+		check( target == dst && dmg.dst == foe && id == "FX023" && out.waittime == 200 &&
+			seen.draws == seen.count, seen.key .. " recipient and wait" );
+		if( seen.mode == "active" ){
+			// The training target has no evasion. These attacks have 100% accuracy.
+			check( dmg.rtCallArt && dmg.rtCallArt.impact == cuts[i] &&
+				active( "caller/" .. cuts[i] ) && !active( "contact/jade" ) &&
+				!active( "ability/" .. seen.key ), seen.key .. " single " .. cuts[i] );
+			check( dmg.cmd.rtEdgeStep == (length( cuts ) > 1 ? i+1 : 0) &&
+				(i == 0 || !active( "caller/" .. cuts[0] .. "_hand" )), seen.key .. " gesture once" );
+		}else check( !dmg.rtCallArt && !active() && !dmg.cmd.rtEdgeStep, seen.key .. " untouched fallback" );
+	}
+	return out;
+};
+local act = function( key, mode ){
+	local ref = ::conf.skill[key], slot = r.callables( pc ).find( @( v ) v.sk == ref );
+	check( slot && slot.left > 0, key .. " actual Support entry" );
+	local state = r.state( pc ), charges = slot.left, weapon = pc.getWeapon(), start = pc.MP;
+	state.bp = 3;
+	state.boostsel = 0;
+	seen.key = key;
+	seen.mode = mode;
+	seen.count = 0;
+	seen.draws = 0;
+	seen.remaining = foe.HP;
+	if( mode == "missing" ) ::getResource = @( f ) f == (bank .. "wakizashi.webp") ? null : fetch( f );
+	local cmd = SkillCommand( pc, slot.sk, b.getCommandTargets( pc, foe, ref.cmdtgt, false ) );
+	check( cmd.rtEdgeStep == 0 && length( cmd.dsts ) == 1 && cmd.dsts[0] == foe, key .. " new command" );
+	cmd.waitFor( pc, foe );
+	cmd.exec();
+	cmd.waitFor( pc, foe );
+	::getResource = fetch;
+	seen.key = null;
+	seen.mode = null;
+	local left = ref["rt_guest"] ? r.usesLeft( pc, ref ) : r.hireCharges();
+	check( seen.count >= ref.atknum[0] && seen.count <= ref.atknum[1] && foe.HP == seen.remaining &&
+		cmd.skill.hitact == ref.hitact && cmd.skill.elembits == ref.elembits, key .. " damage per hit" );
+	check( charges-left == 1 && state.bp == 3 && pc.MP == start && pc.getWeapon() == weapon,
+		key .. " one charge regardless of hit count" );
+	sleep( 835 );
+	check( !active() && !active( "contact/flight" ), key .. " cleanup" );
+	printf( "[EDGE] %S %S count=%d charges=%d>%d\n", key, mode, seen.count, charges, left );
+};
+act( "S540", "active" );
+act( "S602", "active" );
+act( "S602", "active" );
+act( "S633", "active" );
+act( "S430", "active" );
+act( "S540", "missing" );
+act( "S540", "disabled" );
+check( !r.hireCharges(), "three hire requests spent" );
+r.arrowFlight = r._testEdgeRelease;
+r.activeAbilityProfile = r._testEdgeProfile;
+r.impactEffect = r._testEdgeImpact;
+printf( "[VFX] DONE\n" );
