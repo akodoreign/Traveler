@@ -81,6 +81,7 @@ def apply(maps,gvars):
     west=e["#17#"]["page"][0]["cmdblock"][0]
     if west.get("reqs")!=[flag("G497",False),flag("G495")]:
         raise ValueError("Review access to the west wing")
+    if "G1798" in str(west): return  # The ruling now returns to the hostess.
     commands=west["cmdblocks"][0]
     if commands[-1]!=obj(51): commands.append(obj(51))
 

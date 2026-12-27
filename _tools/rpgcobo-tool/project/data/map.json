@@ -103617,6 +103617,11 @@
             "lvar": "G1789",
             "op": "!=",
             "rvar": 4
+          },
+          {
+            "lvar": "G1798",
+            "op": "!=",
+            "rvar": 2
           }
         ],
         "role": "villager",
@@ -103653,6 +103658,11 @@
             "lvar": "G1789",
             "op": "!=",
             "rvar": 4
+          },
+          {
+            "lvar": "G1798",
+            "op": "!=",
+            "rvar": 2
           }
         ],
         "role": "villager",
@@ -103999,46 +104009,52 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G497",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The Hall of Akodo, the keep's west wing. Gasps. The great trophy of the Lion - the Crane banner of Sorrow's Path - is gone from its wall.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "rtfx": "4be340d4252a",
-                      "text": "Every eye goes to the one Crane at the Lion's court: Daidoji Atsuko, a Daidoji envoy whom everyone knows is a spy and nobody can prove it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Lion general",
-                      "text": "The Crane spy! Arrest her!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Akodo Toturi",
-                      "text": "Not without proof.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 51,
-                      "desc": "Story step"
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1798",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1798",
+                            "op": "=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 390,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 215
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.bannerBeat(\"look\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1510
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Check the empty hooks behind the chest in the west wing on 1F.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
                     }
                   ]
                 ],
@@ -104096,6 +104112,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bannerBeat(\"inspect\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 940
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -104117,6 +104142,15 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bannerBeat(\"inspect\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 940
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -104133,6 +104167,147 @@
                 "lvar": "G497",
                 "op": "==",
                 "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1798",
+                "op": "=",
+                "rvar": 1
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 390,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 215
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bannerBeat(\"inspect\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1370
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The Hall of Akodo, the keep's west wing. Gasps. The great trophy of the Lion - the Crane banner of Sorrow's Path - is gone from its wall.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bannerBeat(\"turn\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1500
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "rtfx": "4be340d4252a",
+                "text": "Every eye goes to the one Crane at the Lion's court: Daidoji Atsuko, a Daidoji envoy whom everyone knows is a spy and nobody can prove it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1798",
+                "op": "=",
+                "rvar": 2
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 391,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 270
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Approach the Lion general beside Atsuko in the west wing on 1F.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G497",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1798",
+                "op": "<",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Approach the Lion general beside Atsuko in the west wing on 1F.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G497",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1798",
+                "op": "==",
+                "rvar": 2
               }
             ],
             "standani": null,
@@ -109681,6 +109856,243 @@
           54,
           10,
           47,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#120#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP315",
+        "name": "*custom-120",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G497",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1798",
+                "op": "<=",
+                "rvar": 2
+              },
+              {
+                "lvar": "G1798",
+                "op": ">=",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          35,
+          10,
+          45,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#121#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1148",
+        "name": "*custom-121",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G497",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1798",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bannerBeat(\"charge\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1490
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Lion general",
+                "text": "The Crane spy! Arrest her!",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bannerBeat(\"halt\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1730
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Akodo Toturi",
+                "text": "Not without proof.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bannerBeat(\"yield\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 2020
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G497",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1798",
+                "op": "=",
+                "rvar": 0
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 51,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 275
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G497",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1798",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          32,
+          10,
+          43,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 1,
+        "reqs0": null
+      },
+      "#122#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP313",
+        "name": "*custom-122",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G497",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G495",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1798",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          35,
+          10,
+          36,
           2
         ],
         "role": "custom",
@@ -661133,6 +661545,11 @@
             "lvar": "G1789",
             "op": "<",
             "rvar": 4
+          },
+          {
+            "lvar": "G1798",
+            "op": "==",
+            "rvar": 0
           }
         ],
         "role": "villager",

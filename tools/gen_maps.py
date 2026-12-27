@@ -22393,6 +22393,8 @@ def marker_pass(mp):
         have_flags.add("G495")
     if "G1796" in str(mp.get("M511",{}).get("event",{}).get("#11#")):
         have_flags.update(("G498","G499"))
+    if "G1798" in str(mp.get("M511",{}).get("event",{}).get("#17#")):
+        have_flags.add("G497")
     work = []
     for gk, alts in sorted(gates.items()):
         for conds in alts or []:
@@ -22601,6 +22603,10 @@ def marker_pass(mp):
             if done == "G495" and find(mid, '"G1795"'):
                 import history_dinner
                 beats.extend(history_dinner.markers())
+                if find(mid, '"G1798"'):
+                    import sorrow_banner
+                    beats[:] = [b for b in beats if not (b[0]==mid and b[3] and b[3][0][0]=="G497")]
+                    beats.extend(sorrow_banner.markers())
                 continue
             if done == "G498" and find(mid, '"G1796"'):
                 import bushido_debate

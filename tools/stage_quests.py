@@ -45,6 +45,7 @@ import jade_tanto
 import seal_dance
 import history_dinner
 import bushido_debate
+import sorrow_banner
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -83,6 +84,7 @@ STEPS += jade_tanto.OBJECTIVES
 STEPS += seal_dance.OBJECTIVES
 STEPS += history_dinner.OBJECTIVES
 STEPS += bushido_debate.OBJECTIVES
+STEPS += sorrow_banner.OBJECTIVES
 
 
 def put(path, body):
@@ -136,6 +138,7 @@ def apply(maps, gvars):
     seal_dance.apply(maps,gvars)
     history_dinner.apply(maps,gvars)
     bushido_debate.apply(maps,gvars)
+    sorrow_banner.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -177,6 +180,9 @@ def retain_coast(mid, fresh, previous):
     seal_dance.retain(mid,fresh,previous)
     if mid=="M511":
         history_dinner.retain(fresh,previous)
+        sorrow_banner.retain(fresh,previous)
+    if mid=="M513" and previous and sorrow_banner.STEP in str(previous["event"].get("#11#")):
+        sorrow_banner.library(fresh)
     bushido_debate.retain(mid,fresh,previous)
     if mid == "M327":
         ushimo_house.retain(fresh,previous)
