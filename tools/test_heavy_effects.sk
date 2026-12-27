@@ -82,6 +82,11 @@ foreach( key, name in names ){
 }
 foreach( key in ["S003","S013","S177","S193","S443","S587","S603","S613","S618","S645"] ){
 	local d = probe( key );
+	if( ["S193","S443","S587","S603","S613","S618"].indexOf( key ) >= 0 ){
+		local other = route( d, r.activeAbilityProfile( d.skill ) );
+		check( other && other.archer, key .. " separate archer route" );
+		d.skill.rt_hire = 51;  // A different hire must still fall back.
+	}
 	check( !route( d, r.activeAbilityProfile( d.skill ) ), key .. " ordinary or separate route" );
 }
 

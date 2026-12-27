@@ -297,6 +297,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 ::SkillCommand.rtAbilityOrdinary <- null;
 ::SkillCommand.rtAbilityVoid <- null;
 ::SkillCommand.rtEdgeStep <- 0;
+::SkillCommand.rtDaikyuDrawn <- false;
 ::SkillCommand._rt_activeAbilityAct <- ::SkillCommand.act;
 ::SkillCommand.act <- function( func, ctx=null ){
 	if( !(src instanceof ::RPGPlayer) || !skill || (ctx && ctx["chr"] != src) )
@@ -371,7 +372,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			layer = once ? playMotion( rp3d, id, row, isVoid ) : null;
 			// A later cut has no gesture of its own. Only continue an
 			// already animated sequence on this same Support command.
-			local chained = call && !once && call.step > 0;
+			local chained = call && !once && (call.step > 0 || (id == "S193" && call.archer && dmg.cmd.rtDaikyuDrawn));
 			if( layer ){
 				layer.locked = @() layer.animating;
 				anilyr = layer;
@@ -393,9 +394,12 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			if( charge && charge.alive ) charge.kill();
 			if( onStage( stage, battle ) ){
 				if( isAttack && target ){
-					if( row["travel"] )
-						launch( stage, battle, rp3d, target, dmg, asset, row, strength, call && !layer ? null : spell );
-					else if( (!form || (call && !layer && !chained)) && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+					if( row["travel"] ){
+						launch( stage, battle, rp3d, target, dmg, asset, row, strength, call && !layer && !chained ? null : spell );
+						// The second Daikyu shot has its own flight and hit, even if
+						// the first shot missed. Never start another gesture here.
+						if( id == "S193" && layer ) dmg.cmd.rtDaikyuDrawn = true;
+					}else if( (!form || (call && !layer && !chained)) && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
 					if( (row["travel"] || form) && spell && layer && !dmg.miss && onStage( stage, battle ) ){
 						// A quick blade or shot arrives before the gesture finishes.
 						// Keep a small moving spark there until hit_normal resolves.
@@ -424,7 +428,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 					if( !placed ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*strength );
 				}
 			}
-			if( call && (layer || chained) && onStage( stage, battle ) ){
+			if( call && (layer || chained) && (!call.archer || spell == call) && onStage( stage, battle ) ){
 				dmg.rtCallArt = call;
 				if( call.chain ) dmg.cmd.rtEdgeStep = call.step+1;
 			}

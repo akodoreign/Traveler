@@ -1,0 +1,215 @@
+// Disposable M001 3. -debuglv 20 -rtfast -rtbot evalf,../../tools/test_quiver_effects.sk
+// -rt "lead P100;party P101,P104,P105;var G1362=327680,G293=16,G294=3;equip P100+0+W104"
+// Repeat with G293=72 and -rt-laptop for Jade Arrow. Other hires are 24,64,67,69.
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local src = b.getChara3D( pc ), dst = b.getChara3D( foe ), bank = "/resource/efx/rt/caller/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local sk = clone ::conf.skill[key];
+	local hit = Damage( SkillCommand( pc, sk, [foe] ), foe );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( d, profile ) r.callRoute( d.cmd, d, profile, src, dst );
+local names = {
+	S193="daikyu", S443="hunter", S587="ferry", S603="bear", S613="crater", S618="greenstone"
+};
+local offered = { [16]="S193", [24]="S443", [64]="S587", [67]="S603", [69]="S613", [72]="S618" };
+local selected = offered[::rpgvar["G293"]];
+sleep( 2450 );
+check( r.hire3d && r.hire3d.scn == stage.scn && r.hire3d != src && r.hireCharges() == 3 &&
+	r.callables( pc ).find( @( v ) v.sk == ::conf.skill[selected] ), "live archer in Support" );
+foreach( key, name in names ){
+	local d = probe( key ), sk = d.skill, ref = ::conf.skill[key], profile = r.activeAbilityProfile( ref );
+	local base = route( d, profile );
+	check( profile[0] == key && base && base.archer && base.impact == name && !base.chain && !base.step &&
+		base.charge == (bank .. name .. "_hand.ptd") && base.bolt == (bank .. name .. "_flight.ptd") &&
+		base.callTarget == dst && base.skill == sk && !d.rtCallArt, key .. " gesture, flight and impact" );
+	check( route( d, r.activeAbilityProfile( sk ) ) && !route( d, null ), key .. " shallow copy and inactive" );
+	foreach( field in ["shape","travel","asset"] ){
+		local changed = clone profile[1];
+		changed[field] <- field == "travel" ? 200 : "different";
+		check( !route( d, [key,changed,ref] ), key .. " changed " .. field );
+	}
+	sk.rt_hire = 51;
+	check( !route( d, profile ), key .. " different hireling" );
+	sk.rt_hire = ref.rt_hire;
+	check( !r.callRoute( d.cmd, d, profile, dst, src ) &&
+		!r.callRoute( d.cmd, d, profile, src, { nativeBody=null } ), key .. " wrong target and actor" );
+	local parts = [name,name .. "_hand",name .. "_flight"];
+	if( key == "S193" ){
+		d.cmd.rtDaikyuDrawn = true;
+		local next = route( d, profile );
+		check( next && next.impact == "afterwing" && next.bolt == base.bolt &&
+			next.charge == base.charge && !d.cmd.rtEdgeStep, "independent Daikyu repeat" );
+		d.cmd.rtDaikyuDrawn = false;
+		parts .. "afterwing";
+	}
+	foreach( part in parts ) foreach( ext in [".ptd",".webp"] ){
+		local missing = bank .. part .. ext;
+		::getResource = @( f ) f == missing ? null : fetch( f );
+		local hidden = route( d, profile );
+		::getResource = fetch;
+		check( !hidden && route( d, profile ).impact == name, key .. " fallback " .. part .. ext );
+	}
+	foreach( field in ["skip","heal","miss"] ){
+		d[field] = true;
+		check( !route( d, profile ), key .. " veto " .. field );
+		d[field] = false;
+	}
+	foreach( field in ["useact","atkact","hitact"] ){
+		sk[field] = clone ref[field];
+		check( !route( d, profile ), key .. " changed " .. field );
+		sk[field] = ref[field];
+	}
+	sk.elembits = key == "S618" ? 16 : 2064;
+	check( !route( d, profile ), key .. " other arrow type" );
+	sk.elembits = ref.elembits;
+	sk.atknum = [1,5];
+	check( !route( d, profile ), key .. " altered repeat count" );
+	sk.atknum = ref.atknum;
+	foreach( code in [DMG_MISS, DMG_SHIELD, DMG_CRITICAL] ){
+		d.result = code;
+		check( !!route( d, profile ) == (code == DMG_CRITICAL), "%S result %d" % (key, code) );
+	}
+	d.result = DMG_HIT;
+	d.ovctx.hitefx <- "FX023";
+	check( !route( d, profile ) && d.cmd.rtEdgeStep == 0, key .. " contact override" );
+}
+foreach( key in ["S003","S013","S014","S104","S177","S563","S645"] ){
+	local d = probe( key );
+	check( !route( d, r.activeAbilityProfile( d.skill ) ), key .. " ordinary or separate route" );
+}
+
+foreach( key in ["S174","S430","S528","S553","S560","S186"] ){
+	local d = probe( key ), other = route( d, r.activeAbilityProfile( d.skill ) );
+	check( other && !other.archer, key .. " independent Support route" );
+}
+
+// Spend three charges using the current hire's actual menu entry.
+local seen = { key=null, mode=null, count=0, draws=0, remaining=0, flights=0, done=false, last=null };
+r._testQuiverProfile <- r.activeAbilityProfile;
+r.activeAbilityProfile <- function( skill ){
+	if( seen.mode == "disabled" && skill == ::conf.skill[selected] ) return null;
+	return this._testQuiverProfile( skill );
+};
+r._testQuiverRelease <- r.arrowFlight;
+r.arrowFlight <- function( source, dmg, delay ){
+	local out = this._testQuiverRelease( source, dmg, delay );
+	if( seen.key && dmg && dmg.src == pc ){
+		seen.draws++;
+		if( src["nativeWeaponKind"] == "yumi" ){
+			check( !!active( "contact/flight" ) == (seen.mode != "active"),
+				seen.key .. " no ordinary arrow after a completed support shot" );
+		}
+		// kill() ends the missile before this callback. The scene can still
+		// enumerate its dead handle until the next update.
+		local air = active( "caller/" .. names[selected] .. "_flight" );
+		check( source == src && dmg.dst == foe && (seen.mode == "disabled" || delay == 100) &&
+			(!air || !air.alive) && (seen.mode != "active" || seen.flights == seen.draws), seen.key .. " original release" );
+		if( seen.mode == "active" ){
+			check( dmg.rtCallArt && dmg.rtCallArt.archer && dmg.rtCallArt.callTarget == dst &&
+				dmg.rtCallArt.skill == dmg.skill && !active( "ability/" .. selected ), seen.key .. " flight completed" );
+		}else check( !dmg.rtCallArt && !active(), seen.key .. " fallback without receipt" );
+	}
+	return out;
+};
+r._testQuiverImpact <- r.impactEffect;
+r.impactEffect <- function( target, dmg, id ){
+	local out = this._testQuiverImpact( target, dmg, id );
+	if( seen.key && dmg.src == pc ){
+		seen.count++;
+		seen.remaining -= dmg.val;
+		check( target == dst && dmg.dst == foe && id == "FX023" && out.waittime == 200 &&
+			seen.draws == seen.count && !dmg.cmd.rtEdgeStep && dmg.val > 0, seen.key .. " recipient and wait" );
+		if( seen.mode == "active" ){
+			local name = seen.count > 1 ? "afterwing" : names[selected];
+			check( dmg.rtCallArt && dmg.rtCallArt.impact == name && active( "caller/" .. name ) &&
+				!active( "contact/arrow" ) && !active( "caller/" .. names[selected] .. "_flight" ) &&
+				!active( "contact/jade" ) && !active( "ability/" .. selected ), seen.key .. " one impact" );
+		}else check( !dmg.rtCallArt && !active() && active( "contact/arrow" ) &&
+			!!active( "contact/jade" ) == (selected == "S618"), seen.key .. " stock arrow and jade" );
+	}
+	return out;
+};
+local act = function( key, mode ){
+	local ref = ::conf.skill[key], slot = r.callables( pc ).find( @( v ) v.sk == ref );
+	check( slot && slot.left > 0, key .. " actual Support entry" );
+	local state = r.state( pc ), charges = slot.left, weapon = pc.getWeapon(), start = pc.MP;
+	state.bp = 3;
+	state.boostsel = 0;
+	seen.key = key;
+	seen.mode = mode;
+	seen.count = 0;
+	seen.draws = 0;
+	seen.remaining = foe.HP;
+	seen.flights = 0;
+	seen.done = false;
+	seen.last = null;
+	local hide = key == "S193" ? "afterwing.webp" : names[key] .. "_flight.webp";
+	if( mode == "missing" ) ::getResource = @( f ) f == (bank .. hide) ? null : fetch( f );
+	local cmd = SkillCommand( pc, slot.sk, b.getCommandTargets( pc, foe, ref.cmdtgt, false ) );
+	check( !cmd.rtDaikyuDrawn && cmd.rtEdgeStep == 0 && length( cmd.dsts ) == 1 && cmd.dsts[0] == foe, key .. " new command" );
+	cmd.waitFor( pc, foe );
+	stage.subthread( function(){
+		while( seen.key ){
+			local air = active( "caller/" .. names[key] .. "_flight" );
+			if( air && air != seen.last ){
+				check( mode == "active" && (!seen.last || !seen.last.alive) &&
+					Math.abs( air.timescale*r.activeAbilityProfile( ref )[1].travel-495 ) < .01,
+					key .. " one timed flight" );
+				seen.flights++;
+				seen.last = air;
+			}
+			sleep( 12 );
+		}
+		seen.done = true;
+	} );
+	cmd.exec();
+	cmd.waitFor( pc, foe );
+	::getResource = fetch;
+	seen.key = null;
+	seen.mode = null;
+	while( !seen.done ) sleep( 12 );
+	check( seen.flights == (mode == "active" ? ref.atknum[0] : 0) &&
+		(!seen.last || !seen.last.alive), key .. " flight count and cleanup" );
+	local left = r.hireCharges();
+	check( seen.count == ref.atknum[0] && seen.draws == seen.count && cmd.skill.rt_hire == ::rpgvar["G293"] && foe.HP == seen.remaining &&
+		cmd.skill.hitact == ref.hitact && cmd.skill.elembits == ref.elembits, key .. " damage per hit" );
+	check( charges-left == 1 && state.bp == 3 && pc.MP == start && pc.getWeapon() == weapon,
+		key .. " one charge" );
+	sleep( 935 );
+	check( !active() && !active( "contact/flight" ), key .. " cleanup" );
+	printf( "[QUIVER] %S %S count=%d charges=%d>%d\n", key, mode, seen.count, charges, left );
+};
+foreach( mode in ["active","missing","disabled"] ) act( selected, mode );
+local spent = SkillCommand( pc, ::conf.skill[selected], [foe] ), remaining = foe.HP;
+spent.exec();
+spent.waitFor( pc, foe );
+check( spent.skill == ::conf.skill.S000 && foe.HP == remaining && !active() && !r.hireCharges(),
+	"fourth hire request spent" );
+// A fresh ordinary hit on the same opponent must still show the caller's
+// own arrow, including after a two-shot command and the depleted-hire path.
+if( src["nativeWeaponKind"] == "yumi" ){
+	local ordinary = SkillCommand( pc, pc.getAttackSkill(), [foe] ), shot = Damage( ordinary, foe );
+	shot.result = DMG_HIT;
+	check( !shot.rtCallArt && !ordinary.rtDaikyuDrawn, "ordinary shot has no prior receipt" );
+	r.arrowFlight( src, shot, 100 );
+	local arrow = active( "contact/flight" );
+	check( arrow && arrow.alive, "same target receives an ordinary arrow" );
+	sleep( 355 );
+	check( !arrow.alive, "ordinary arrow cleared" );
+}
+r.arrowFlight = r._testQuiverRelease;
+r.activeAbilityProfile = r._testQuiverProfile;
+r.impactEffect = r._testQuiverImpact;
+printf( "[VFX] DONE\n" );
