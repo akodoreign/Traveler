@@ -64,6 +64,24 @@ class RecoveryTest(unittest.TestCase):
             for outcome in ([],["G1676"],["G1677"]):
                 self.assertIsNone(active(*carry,"G555","G561",*outcome))
 
+    def test_shrine_race(self):
+        # The higher page overrides reqs0. A second trip after the finale
+        # would spend the road choice with no way through the champion.
+        npc = self.maps["M439"]["event"]["#5#"]
+        def page(*known):
+            for i in (1, 0):
+                rules = npc["page"][i]["reqs"] or npc["reqs" + str(i)]
+                if all(q["op"] == "==" and (q["lvar"] in known) == q["rvar"] for q in rules):
+                    return i
+        self.assertIsNone(page())
+        self.assertEqual(page("G1138"), 0)
+        self.assertEqual(page("G1138", "G1143"), 1)
+        self.assertIsNone(page("G1138", "G1143", "G1145", "G1152", "G1154", "G1158"))
+        # Existing saves on either one-way map return to the exact original landing.
+        final = self.maps["M443"]["event"]["#6#"]["page"][0]["cmdblock"]
+        exits = [c["dest"] for b in blocks(final) for c in b if c["cmd"] == "cmd_mapmove"]
+        self.assertEqual(exits, [{"mapid": "M438", "pos": [17.0, None, 9.5, 0.0]}])
+
     def test_save_continuations(self):
         for k, (mid, tail) in self.scenes.items():
             with self.subTest(k=k):

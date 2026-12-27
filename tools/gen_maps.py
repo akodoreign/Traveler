@@ -18466,7 +18466,7 @@ def eta_quarter_oracle():
     ev.talk(26, 19, SC["umebaa"], [(None, [say("Ume-baa", "(puffing her pipe) Fire's just an old man shouting. "
                                                           "You've dealt with those.")])], reqs=[flag("G1138")])
     ev.talk(44, 19, SC["akari"], [(None, [say("Akari", "(quietly) It's still saying my name. Louder at night.")]),
-                                  ([flag("G1143")], RACE_START)], reqs=[flag("G1138"), flag("G1145", False)])
+                                  ([flag("G1143"), flag("G1154", False)], RACE_START)], reqs=[flag("G1138"), flag("G1145", False)])
     ev.npc(62, 18, SC["fumi"], "The well's the only good water in the quarter. The town won't share theirs.")
     ev.talk(80, 15, "CE000", [(None, WELL_LANE), ([flag("G1140")], [narrate("The well. The water is clear again.")])],
             reqs=[flag("G1138")], trigger=1)
