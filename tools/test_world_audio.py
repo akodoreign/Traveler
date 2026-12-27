@@ -607,6 +607,17 @@ class WorldAudioTest(unittest.TestCase):
         self.assertLess(banner.index(shot), banner.index("return band;"))
         self.assertNotIn("sevol", banner.split(shot, 1)[0])
 
+    def test_muted_mawashi_slam(self):
+        source = (PLUGIN / "RokuganMawashi.sk").read_text(encoding="utf-8")
+        slam = source.split("local slam = function(", 1)[1].split("local BIG =", 1)[0]
+        gate = "if( !::isNoSound() && ::soundmanager.sevol > 0.0){"
+        sounds, after = slam.split(gate, 1)[1].split("}", 1)
+        self.assertEqual(slam.count("::playSound("), 3)
+        self.assertEqual(" ".join(sounds.split()), '::playSound( "SE200"); ::playSound( "SE111"); if( void_) ::playSound( "SE300");')
+        self.assertIn("::Rokugan.heroMark(", after)
+        self.assertNotIn("return", slam)
+        self.assertIn("slam( stage, dst, isVoid); cmd.hitAction( dmg);", source)
+
     def test_magic(self):
         skills = json.loads((PROJECT / "data/skill.json").read_bytes())
         items = json.loads((PROJECT / "data/item.json").read_bytes())
