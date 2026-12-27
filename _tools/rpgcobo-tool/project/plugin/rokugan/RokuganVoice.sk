@@ -84,7 +84,7 @@ local stepBack = function( sp){
 //	Plays the recording of this line. Returns its SoundPlayable, or null when there is none.
 ::Rokugan.voiceSay <- function( name, text, gain = 1.0){
 	this.voiceStop();
-	if( !idx || !text || (this.rtfast && !this.bgmMute && !(this.miniNow && this.miniNow["game"] == "trial"))) return null;		//	(test runs are silent, but not in the ring: people watch those)
+	if( ::isNoSound() || !idx || !text || (this.rtfast && !this.bgmMute && !(this.miniNow && this.miniNow["game"] == "trial"))) return null;		//	(test runs are silent, but not in the ring: people watch those)
 	local vol = "vovol" in ::clientconf.sound ? ::clientconf.sound.vovol : 90;
 	if( vol <= 0) return null;
 	local k = this.voiceKey( name, text), e = idx.lines[k];
@@ -93,8 +93,8 @@ local stepBack = function( sp){
 	sp.res = VoiceRes( k, e);
 	sp.memcache = 0;
 	sp.mixer = ::soundmanager.drymixer;
-	//	SoundPlayable multiplies by the effects volume: take that out, so the two sliders are separate
-	sp.gain = gain * vol * 0.016 / Math.max( 0.01, ::soundmanager.sevol);
+	sp.useEffectVolume = false;
+	sp.gain = gain * vol * 0.016;
 	this.voiceNow = sp;
 	try{
 		if( sp.needthread()) newthread().start( sp.play, sp);

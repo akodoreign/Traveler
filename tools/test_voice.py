@@ -34,7 +34,8 @@ def main():
     print("\n".join(lines))
     played = [int(x) for x in re.findall(r"played (\d+) ms", log)]
     after = log.split("VOICE TEST COMPLETE")[-1]
-    want = {"two recordings played": len(played) >= 2 and min(played[:2] or [0]) > 700, "two silences": log.count("VOICE TEST silent") == 2,
+    want = {"independent sliders": log.count("VOICE TEST sliders passed") == 4,
+            "two recordings played": len(played) >= 2 and min(played[:2] or [0]) > 700, "two silences": log.count("VOICE TEST silent") == 2,
             "one voice at a time": bool(re.search("first playing (false|null), second playing true", log)), "narrator heard at a barrel": bool(re.search(r"\[RT\] voice -?\d+ *\r?\n", after)),
             "no script error": "Exception in thread" not in log}
     print(want)
