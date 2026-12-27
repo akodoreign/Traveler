@@ -459,7 +459,7 @@ local widthTranslation = Vector3D();
 
 // Scoped to the fitted Traveler builds. Nothing activates unless the
 // actor has an exact matching face stream, including the headwear variant.
-local travelerBuild = {trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
+local travelerBuild = {trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
 local actorSerial = 0;
 local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
 local lineCues = {};
@@ -2748,6 +2748,121 @@ class RokuganNativePicture extends RPG3DPicture
             gripMove(magistrateHands[i],shift);
         }
     }
+        // P106 private W104 pose. Keep all joints on the live animation bank.
+    ideBowMount = null;
+    ideBowPalm = null;
+    function bindIdeYumi(){
+        ideBowMount=null;
+        ideBowPalm=null;
+        if(nativeKey!="trav_tamotsu" || nativeWeaponPath!="W104" || nativeWeaponKind!="yumi" ||
+           !nativeWeapon || !widthPose || !widthRigid)return;
+        local copies=[];
+        foreach(name in nativeWeapon.mesh.wmapname){
+            if(name!="weapon")return;
+            copies .. widthBone(nativeBody.findBone(name),false);
+        }
+        if(length(copies)!=1)return;
+        nativeWeapon.mesh.bones=copies;
+        ideBowMount=copies[0];
+        ideBowPalm=[];
+        foreach(key,bone in widthRigid){
+            if(key=="handN" || key.startsWith("thumbN") || key.startsWith("indexN") ||
+               key.startsWith("middleN") || key.startsWith("ringN") || key.startsWith("littleN"))
+                ideBowPalm .. bone;
+        }
+    }
+    function ideBowCross(a,b){
+        return Vector3D(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+    }
+    function ideBowUnit(a){
+        if(a.length()>.00001)a.normalize();
+        return a;
+    }
+    function ideBowMix(a,b,t){
+        return Vector3D(a).scale(1.0-t).add(Vector3D(b).scale(t));
+    }
+    function ideBowTangent(a,normal){
+        return ideBowUnit(Vector3D(a).sub(Vector3D(normal).scale(a.dot(normal))));
+    }
+    function ideBowAt(name){
+        return widthRigid[name].mat.getTranslation(Vector3D());
+    }
+    function updateIdeYumi(){
+        if(!ideBowMount || !nativeWeapon || !animlayers || nativeKey!="trav_tamotsu" ||
+           nativeWeaponPath!="W104" || nativeWeaponKind!="yumi")return;
+        local carry=0.0,running=0.0,attack=0.0,guard=0.0;
+        foreach(layer in [animlayers.layers[0],animlayers.layers[1]]){
+            if(!layer || !layer["id"] || layer.weight<=0.0)continue;
+            local id=layer.id;
+            if(id=="guard" || id=="shield"){
+                attack+=layer.weight;
+                guard+=layer.weight;
+            }else if(id.startsWith("atk_") || id.startsWith("aim") || id=="jump" ||
+                id=="bow1" || id=="atk" || id=="slash1" || id=="punch1" || id=="stick1" ||
+                id=="critical" || id=="void_critical"){
+                attack+=layer.weight;
+            }else if(id.startsWith("stand") || id.startsWith("walk") || id.startsWith("run") ||
+                id.startsWith("dash") || id.startsWith("talk") || id.startsWith("nod") ||
+                id=="victory" || id=="sick" || id=="idle" || id=="fight" || id=="spell" ||
+                id=="magic1" || id=="blast1"){
+                carry+=layer.weight;
+                if(id=="run" || id=="dash")running+=layer.weight;
+            }
+        }
+        local amount=Math.min(1.0,carry+attack);
+        if(amount<.0001)return;
+        local m=ideBowMount.mat;
+        // The bow's inverse bind exchanges X and Z. This is the mesh frame.
+        local oldX=Vector3D(0.,0.,1.).transform0(m);
+        local oldY=Vector3D(0.,1.,0.).transform0(m);
+        local oldZ=Vector3D(1.,0.,0.).transform0(m);
+        if(oldX.length()<.01 || oldY.length()<.01 || oldZ.length()<.01)return;
+        local palm=ideBowAt("middleN1").add(ideBowAt("middleN3")).add(ideBowAt("ringN1")).add(ideBowAt("ringN3")).scale(.3375);
+        palm.sub(ideBowAt("middleN2").add(ideBowAt("ringN2")).scale(.175));
+        local y=ideBowUnit(Vector3D(oldY).add(Vector3D(oldZ).scale(.02*attack)));
+        local x=ideBowTangent(Vector3D(oldX).sub(Vector3D(oldZ).scale(.36*guard)),y);
+        if(carry>.00001){
+            local w=Math.min(1.0,carry),fast=Math.clamp(running/carry,0.,1.);
+            local side=ideBowUnit(Vector3D(1.,0.,0.).transform0(widthRigid.pelvis.mat).scale(1.,0.,1.));
+            local front=Vector3D(side.z,0.,0.-side.x),up=Vector3D(0.,1.,0.);
+            local wrist=ideBowAt("handN"),hand=Vector3D(palm).sub(wrist);
+            local knuckles=ideBowAt("indexN1").add(ideBowAt("indexN2")).sub(ideBowAt("littleN1")).sub(ideBowAt("littleN2"));
+            if(side.length()<.1 || hand.length()<.1 || knuckles.length()<.1)return;
+            local toward=Vector3D(front).scale(Math.lerp(.55,.49,fast));
+            toward.sub(Vector3D(up).scale(Math.lerp(.61,.85,fast))).sub(Vector3D(side).scale(Math.lerp(.67,.75,fast)));
+            ideBowUnit(toward);
+            local axis=Vector3D(up).add(Vector3D(front).scale(Math.lerp(1.18,2.87,fast)));
+            axis.sub(Vector3D(side).scale(Math.lerp(.05,.35,fast)));
+            ideBowUnit(axis);
+            // Map the curled finger frame rigidly about the current wrist.
+            local a=ideBowUnit(Vector3D(hand)),b=ideBowTangent(knuckles,a),c=ideBowCross(a,b);
+            local u=ideBowUnit(ideBowMix(a,toward,w));
+            local v=ideBowTangent(ideBowMix(b,axis,w),u),n=ideBowCross(u,v);
+            if(c.length()<.1 || n.length()<.1)return;
+            local turn=function(q){
+                return Vector3D(u).scale(q.dot(a)).add(Vector3D(v).scale(q.dot(b))).add(Vector3D(n).scale(q.dot(c)));
+            };
+            foreach(bone in ideBowPalm){
+                local t=bone.mat;
+                local i=turn(Vector3D(1.,0.,0.).transform0(t));
+                local j=turn(Vector3D(0.,1.,0.).transform0(t));
+                local k=turn(Vector3D(0.,0.,1.).transform0(t));
+                local o=turn(t.getTranslation(Vector3D()).sub(wrist)).add(wrist);
+                t.set(Matrix(i.x,i.y,i.z,0.,j.x,j.y,j.z,0.,k.x,k.y,k.z,0.,o.x,o.y,o.z,1.));
+            }
+            palm=turn(hand).add(wrist);
+            local outside=ideBowTangent(Vector3D(side).scale(-1.).sub(Vector3D(front).scale(.10)),axis);
+            y=ideBowUnit(ideBowMix(y,axis,w));
+            x=ideBowTangent(ideBowMix(x,outside,w),y);
+        }
+        local z=ideBowCross(x,y);
+        if(z.length()<.1)return;
+        local target=Vector3D(palm).add(Vector3D(x).scale(1.20)).sub(Vector3D(y).scale(.55));
+        local p=ideBowMix(m.getTranslation(Vector3D()),target,amount);
+        m.set(Matrix(z.x,z.y,z.z,0.,y.x,y.y,y.z,0.,x.x,x.y,x.z,0.,p.x,p.y,p.z,1.));
+    }
+
+
     function bindKakitaGrip(){
         if(nativeKey!="trav_rensei" || nativeWeaponKind!="katana" ||
            nativeWeaponPath!="W100" || !nativeWeapon || !widthPose)return;
@@ -2962,7 +3077,7 @@ class RokuganNativePicture extends RPG3DPicture
     }
 
 	function setTravelerWidth( size, force = false){
-		if( widthPose || (size == 1.0 && !force) || !nativeBodyTemplate) return;
+		if( widthPose || (size == 1.0 && !force && !(nativeKey=="trav_sayo" && nativeWeaponPath=="W100")) || !nativeBodyTemplate) return;
 		travelerWidth = size;
 		widthPose = [];
 		widthDeform = {};
@@ -2979,8 +3094,9 @@ class RokuganNativePicture extends RPG3DPicture
 		bindGuards();
 		bindYariGrip();
 		bindKakitaGrip();
+        bindIdeYumi();
         if(mitsueObi)bindMitsueObi();
-        if(nativeKey=="trav_shizue" && nativeWeaponPath=="W100" && nativeWeapon){
+        if((nativeKey=="trav_shizue" || nativeKey=="trav_sayo") && nativeWeaponPath=="W100" && nativeWeapon){
             local mounts=[];
             foreach(k in nativeWeapon.mesh.wmapname) mounts .. widthBone(nativeBody.findBone(k),false);
             nativeWeapon.mesh.bones=mounts;
@@ -3004,13 +3120,32 @@ class RokuganNativePicture extends RPG3DPicture
 		updateGuards();
 		updateYariGrip();
 		updateKakitaGrip();
+        updateIdeYumi();
         if(mitsueObi)updateMitsueObi();
-        if(nativeKey=="trav_shizue" && nativeWeaponPath=="W100" && nativeWeapon && animlayers){
+        if((nativeKey=="trav_shizue" || nativeKey=="trav_sayo") && nativeWeaponPath=="W100" && nativeWeapon && animlayers){
             local lap=0.0;
             foreach(layer in [animlayers.layers[0],animlayers.layers[1]]){
                 if(layer && (layer["id"]=="seiza" || layer["id"]=="seiza_rei"))lap+=layer.weight;
             }
-            if(lap>0.0)gripMove(nativeWeapon.mesh.bones,Vector3D(0.,1.285*Math.min(1.,lap),0.));
+            if(lap>0.0 && nativeKey=="trav_sayo"){
+                local t=Math.min(1.,lap),a=.020594885*t,b=.104719755*t;
+                local ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+                local pivot=Vector3D(0.,widthRigid.pelvis.mat.getTranslation(Vector3D()).y,-11.72);
+                local turn=function(v){
+                    local u=v.x*ca-v.y*sa;
+                    return Vector3D(u*cb-v.z*sb,v.x*sa+v.y*ca,u*sb+v.z*cb);
+                };
+                foreach(bone in nativeWeapon.mesh.bones){
+                    if(bone.name!="pelvis" && bone.name!="sheathed")continue;
+                    local m=bone.mat;
+                    local x=turn(Vector3D(1.,0.,0.).transform0(m));
+                    local y=turn(Vector3D(0.,1.,0.).transform0(m));
+                    local z=turn(Vector3D(0.,0.,1.).transform0(m));
+                    local o=turn(m.getTranslation(Vector3D()).sub(pivot)).add(pivot);
+                    o.y+=1.72*t;o.z-=.40*t;
+                    m.set(Matrix(x.x,x.y,x.z,0.,y.x,y.y,y.z,0.,z.x,z.y,z.z,0.,o.x,o.y,o.z,1.));
+                }
+            }else if(lap>0.0)gripMove(nativeWeapon.mesh.bones,Vector3D(0.,1.285*Math.min(1.,lap),0.));
         }
         updateKitsukiPalms();
 	}
