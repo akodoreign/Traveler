@@ -29,6 +29,24 @@ def run(hard):
     verify(log, hard)
 
 
+def verify_variety(segment, label):
+    # Inputs and count calls remain immediate. Compare identical optional
+    # recordings within one bout, allowing 1 s for audio and clock jitter.
+    from test_sumai_voices import routes
+    groups = {"past", "foot1", "foot2", "foot3", "elbow", "good", "bad",
+              "mid", "school", "start", "push", "edge", "back", "backme"}
+    optional = {key: name for name, _, key, _ in routes() if name in groups}
+    assert set(optional.values()) == groups
+    seen = {}
+    for key, when in re.findall(r"HEAR SAY (-?\d+) (\d+)", segment):
+        if key in optional:
+            if key in seen:
+                gap = int(when) - seen[key]
+                assert gap >= 29000, (label, optional[key], key, gap)
+            seen[key] = int(when)
+    assert seen, label
+
+
 def verify(log, hard):
     print(*[s for s in log.splitlines() if s.startswith("[BRACKET]") or "HEAR CUT" in s], sep="\n")
     assert "BOT finished" in log and "[BRACKET] DONE" in log
@@ -44,6 +62,7 @@ def verify(log, hard):
         segment = log.split(f"mini-game {label} open")[1].split(f"mini-game {label} result")[0]
         # A completed victory call may be logged at the next entrance.
         segment = segment[segment.index("HEAR SAY"):]
+        verify_variety(segment, label)
         assert re.findall(r"HEAR END (-?\d+)", segment)[:2] == calls
     if hard:
         assert log.count("mawashi: got A218") == 1 and "All three, on Hard." in log

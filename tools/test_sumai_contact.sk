@@ -222,9 +222,9 @@ local samplePose=function(actor){
         "original garment streams restored");
     field.close();
 }
-// Sample both close stances at the plant and the Archer's grip release.
-foreach(id in ["EP387","EP392"]){
-    local name=id=="EP387" ? "Archer" : "Veteran";
+// Sample the planted knees and the low hand as the counter releases.
+foreach(id in ["EP387","EP392","EP391"]){
+    local name=id=="EP387" ? "Archer" : id=="EP392" ? "Veteran" : "Fisherman";
     local field=::RTFieldSumai(root,{name=name,mdl=id,chance=35});
     field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
     local a=field.leftHand,b=field.rival;
@@ -235,7 +235,7 @@ foreach(id in ["EP387","EP392"]){
     local joint=function(key){return b.widthRigid[key].mat.getTranslation(Vector3D());};
     // Feed the preceding steps so the animation layer has settled on
     // the correct phase even when the previous frame ran long.
-    foreach(ms in [0.,8.,17.,283.,300.,318.]){
+    foreach(ms in [0.,8.,17.,235.,283.,300.,318.]){
         field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
         field.pair.turn(field,-1,ms/1200.,1.36);
         field.stageStep(16.);
@@ -244,8 +244,14 @@ foreach(id in ["EP387","EP392"]){
             up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
         }
         samplePose(a); samplePose(b);
+        if(ms==235. && id=="EP391"){
+            local low=joint("middleN1").sub(joint("upperN"));
+            check(b.ringContact.grip>0. && low.z>8. && low.z<13.,
+                "Fisherman draws the low hand around the belt before release");
+        }
         if(ms!=17. && ms!=318.)continue;
         if(ms==17.){
+            if(id=="EP391")continue;
             local ankle=joint("footN"), knee=joint("shinN");
             printf("[CONTACT] %S knee %f ankle %f %f %f\n",name,knee.z,ankle.x,ankle.y,ankle.z);
             check(knee.z< -19.6 && ankle.sub(Vector3D(9.867,5.865,-17.332)).length()<.05,
@@ -255,6 +261,11 @@ foreach(id in ["EP387","EP392"]){
             printf("[CONTACT] Archer thumb %f %f %f\n",thumb.x,thumb.y,thumb.z);
             check(!b.ringContact.grip && thumb.x>.25 && thumb.y< -.3 && thumb.z>1.5,
                 "Archer unhooks the thumb as the grip releases");
+        }else if(id=="EP391"){
+            local hand=joint("middleN1").sub(joint("upperN"));
+            printf("[CONTACT] Fisherman release %f %f %f\n",hand.x,hand.y,hand.z);
+            check(!b.ringContact.grip && hand.x>18. && hand.z>11. && hand.z<15.,
+                "Fisherman unhooks the low arm on the rising hip");
         }
     }
     field.close();
@@ -459,12 +470,28 @@ foreach(ms in [0.,235.,270.,300.,317.,333.]){
         up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
     }
     samplePose(g.me); samplePose(g.foe);
+    if(ms==235.){
+        local low=g.foe.widthRigid.middleN1.mat.getTranslation(Vector3D());
+        low.sub(g.foe.widthRigid.upperN.mat.getTranslation(Vector3D()));
+        check(g.foe.ringContact.grip>0. && low.z>7. && low.z<12.,
+            "Matsu draws the low hand away from Shizue's hip as the grip opens");
+    }
 }
 local hand=g.foe.widthRigid.middleN1.mat.getTranslation(Vector3D());
 hand.sub(g.foe.widthRigid.upperN.mat.getTranslation(Vector3D()));
 printf("[CONTACT] Matsu release %f %f %f\n",hand.x,hand.y,hand.z);
 check(!g.foe.ringContact.grip && hand.x>26. && hand.z>0. && hand.z<5.,
     "Matsu carries the low hand outside the belt on release");
+p.turn(g,-1,404./1200.,1.36);
+samplePose(g.foe);
+local raised=g.foe.widthRigid.upperN.mat.getTranslation(Vector3D());
+raised.sub(g.foe.widthRigid.pelvis.mat.getTranslation(Vector3D()));
+printf("[CONTACT] Matsu shoulder %f %f %f\n",raised.x,raised.y,raised.z);
+check(raised.y>30. && raised.z> -11. && raised.z< -8.,
+    "supporting shoulder rolls up past the airborne belt");
+p.turn(g,-1,420./1200.,1.36);
+check(g.zOf(g.me)-g.zOf(g.foe)>.20 && g.zOf(g.me)-g.zOf(g.foe)<.31,
+    "airborne hip rounds the shoulder on the way to the breakfall");
 press(g,"back",true);
 check(g.state=="quit" && g.pon,"bow out");
 g.chosen(1); check(g.result==2,"decline rematch");
