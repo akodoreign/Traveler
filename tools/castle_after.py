@@ -63,11 +63,32 @@ def ribbon(garden):
                        pos=spot, reqs0=gates, col=0, flags=1, spawndist=1, page=[page])
 
 
+def guard_siege(mp):
+    """Scope the repeat pages to the same visit as the original event."""
+    for mid in ("M500", "M501", "M502", "M503", "M535", "M536", "M538", "M539", "M541"):
+        for event in mp.get(mid, {}).get("event", {}).values():
+            common = event.get("reqs0") or []
+            siege = [r for r in common if r["lvar"] == "G1644"]
+            if not siege:
+                continue
+            for page in event.get("page") or []:
+                own = page.get("reqs")
+                if own is None:
+                    continue  # Uses the original event conditions directly.
+                # A remembered guest selection can outlive the encounter.
+                # Require the corresponding completed side story too.
+                gates = common if any(r["lvar"] == "G232" for r in own) else siege
+                for rule in gates:
+                    if rule not in own:
+                        own.append(copy.deepcopy(rule))
+
+
 def guard_visits(mp):
     for m, keys in GONE.items():
         for k in keys:
             gate(mp[m]["event"][k], False)
     ribbon(mp["M538"]["event"])
+    guard_siege(mp)
 
 
 def new_key(ev):

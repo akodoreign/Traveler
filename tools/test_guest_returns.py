@@ -51,6 +51,9 @@ class GuestReturns(unittest.TestCase):
                         # The party visibility pass copies the event gates onto the first page too.
                         self.assertEqual(original[0]['reqs'],event['reqs0'])
                         self.assertIn(gm.flag('G1343' if n==7 else 'G1351',False),event['reqs0'])
+                    elif n <= 4:
+                        self.assertIsNone(original[0].get("reqs"))
+                        self.assertEqual(original[1]["reqs"], c.requirements[1] + event["reqs0"])
                     else:
                         self.assertEqual(c.requirements,[pg.get('reqs') for pg in original])
                     self.assertEqual(c.pages,packaged)
