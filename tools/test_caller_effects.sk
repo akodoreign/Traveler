@@ -1,0 +1,165 @@
+// Disposable M001 3. -debuglv 20 -rtfast -rtbot evalf,../../tools/test_caller_effects.sk
+// -rt "lead P100;party P101,P104,P105;var G1362=264456,G293=2,G294=3"
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local src = b.getChara3D( pc ), dst = b.getChara3D( foe ), bank = "/resource/efx/rt/caller/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key, raised=false ){
+	local sk = clone ::conf.skill[key];
+	if( raised ){
+		sk.name = "Earth Becomes Jade";
+		sk.elembits = sk.elembits | 2048;
+	}
+	local hit = Damage( SkillCommand( pc, sk, [foe] ), foe );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local route = @( d, profile ) r.callRoute( d.cmd, d, profile, src, dst );
+sleep( 2450 );
+check( r.hire3d && r.guest3d[3] && r.guest3d[18] && r.hireCharges() == 3 &&
+	r.callables( pc ).find( @( v ) v.sk == ::conf.skill.S174 ), "actual support roster" );
+local names = { S145="letter", S174="earth", S429="ancestor", S458="cupped",
+	S478="recall", S559="karasu", S596="blood" };
+foreach( name in ["letter","earth","raised","ancestor","cupped","recall","karasu","blood"] ){
+	local key = name == "raised" ? "S174" : null;
+	foreach( id, art in names ) if( art == name ) key = id;
+	local ref = ::conf.skill[key], profile = r.activeAbilityProfile( ref ), d = probe( key, name=="raised" );
+	local row = route( d, profile );
+	check( row && row.impact == name && !!row.bolt == !!profile[1]["travel"] &&
+		row.charge == (bank .. name .. "_hand.ptd"), name .. " selected art" );
+	check( !route( d, null ) && !d.rtCallArt, name .. " inactive profile" );
+	local changed = clone profile[1];
+	changed.movement = "step";
+	check( !route( d, [key,changed,ref] ), name .. " different approach" );
+	foreach( field in ["useact","atkact","hitact"] ){
+		d.skill[field] = clone ref[field];
+		check( !route( d, profile ), name .. " replaced " .. field );
+		d.skill[field] = ref[field];
+	}
+	local bits = d.skill.elembits;
+	d.skill.elembits = 16;
+	check( !route( d, profile ), name .. " preserve arrow" );
+	d.skill.elembits = bits;
+	foreach( field in ["skip","heal","miss"] ){
+		d[field] = true;
+		check( !route( d, profile ), name .. " veto " .. field );
+		d[field] = false;
+	}
+	foreach( code in [DMG_MISS, DMG_SHIELD, DMG_CRITICAL] ){
+		d.result = code;
+		check( !!route( d, profile ) == (code == DMG_CRITICAL), "%S result %d" % (name, code) );
+	}
+	d.result = DMG_HIT;
+	d.ovctx.hitefx <- "FX023";
+	check( !route( d, profile ), name .. " explicit override" );
+	d = probe( key, name=="raised" );
+	local files = [name, name.."_hand"];
+	if( row.bolt ) files.append( name.."_flight" );
+	foreach( part in files ) foreach( ext in [".ptd",".webp"] ){
+		local missing = bank .. part .. ext;
+		::getResource = @( f ) f == missing ? null : fetch( f );
+		local hidden = route( d, profile );
+		::getResource = fetch;
+		check( !hidden && route( d, profile ).impact == name, name .. " fallback " .. part .. ext );
+	}
+}
+foreach( key in ["S003","S013","S174","S193","S478","S645","S635","S618","S553","S363"] ){
+	local d = probe( key );
+	if( key == "S478" ) d.skill.rt_interrogate = false;
+	if( key == "S174" ) d.skill.rt_jade_raise = false;
+	check( !route( d, r.activeAbilityProfile( ::conf.skill[key] ) ), key .. " preserves original" );
+}
+local hit = probe( "S145" ), p = r.activeAbilityProfile( hit.skill );
+local visible = dst.visible;
+dst.visible = false;
+check( !route( hit, p ), "hidden recipient" );
+dst.visible = visible;
+check( !r.callRoute( hit.cmd, hit, p, src, { nativeBody=null } ), "no native recipient" );
+check( !r.callRoute( hit.cmd, hit, p, dst, src ), "not the selected target" );
+local hp = foe.HP, vp = r.state( pc ).bp, mp = pc.MP, uses = r.usesLeft( pc, hit.skill );
+local fx = r.impactEffect( dst, hit, "FX023" );
+check( !hit.rtCallArt && active( "contact/blow" ) && !active() && fx.waittime == 200, "no active motion" );
+check( foe.HP == hp && r.state( pc ).bp == vp && pc.MP == mp && r.usesLeft( pc, hit.skill ) == uses &&
+	r.hireCharges() == 3 && !length( hit.cmd.events ), "no cost or events from routing" );
+sleep( 730 );
+check( !active(), "clean scene before actions" );
+
+// Run a single real Support action through its existing callers, name cues
+// and uses. A caller's extra request after the last hire charge must fizzle.
+local seen = { art=null, count=0, key=null, left=0, quiet=false, matched=0 };
+r._testCallProfile <- r.activeAbilityProfile;
+r.activeAbilityProfile <- function( skill ){
+	if( seen.quiet && skill == ::conf.skill.S145 ) return null;
+	return this._testCallProfile( skill );
+};
+r._testCallHit <- r.impactEffect;
+r.impactEffect <- function( target, dmg, id ){
+	local out = this._testCallHit( target, dmg, id );
+	if( seen.key && dmg.src == pc ){
+		seen.count++;
+		seen.left -= dmg.val;
+		check( target == dst && dmg.dst == foe && id == "FX023" && out.waittime == 200,
+			seen.key .. " target and wait" );
+		local clip = dmg.cmd["rt_critVisual"] ? dmg.cmd.rt_critVisual["clip"] : null;
+		local special = clip == "void_bolt_release" || clip == "void_critical_kakita" || clip == "void_critical_yari";
+		if( seen.art && !special && (dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL) ){
+			check( dmg.rtCallArt && dmg.rtCallArt.impact == seen.art &&
+				active( "caller/" .. seen.art ) && !active( "caller/" .. seen.art .. "_flight" ) &&
+				!active( "contact/jade" ) && !active( "contact/flight" ), seen.key .. " single contact" );
+			seen.matched++;
+		}else check( !dmg.rtCallArt && !active(), seen.key .. " stock result" );
+	}
+	return out;
+};
+local act = function( key, art, raises=0 ){
+	local ref = ::conf.skill[key], slot = r.callables( pc ).find( @( v ) v.sk == ref );
+	check( slot && slot.left > 0, key .. " Support entry" );
+	local st = r.state( pc ), charges = slot.left, weapon = pc.getWeapon(), start = pc.MP;
+	st.bp = 3;
+	st.boostsel = raises;
+	foreach( cond in ["K021","K025","K029"] ) if( foe.hasCondition( cond ) ) foe.removeCondition( cond );
+	local cmd = SkillCommand( pc, slot.sk, b.getCommandTargets( pc, foe, ref.cmdtgt, false ) );
+	seen.key = key;
+	seen.art = art;
+	seen.count = 0;
+	seen.left = foe.HP;
+	cmd.exec();
+	cmd.waitFor( pc, foe );
+	seen.key = null;
+	local after = ref["rt_guest"] ? r.usesLeft( pc, ref ) : r.hireCharges();
+	check( seen.count == 1 && foe.HP == seen.left && cmd.skill.hitact == ref.hitact &&
+		cmd.skill.elembits == (art == "raised" ? 2560 : ref.elembits), key .. " one damage application" );
+	check( charges-after == (key == "S645" ? 0 : 1) && st.bp == 3-raises && pc.MP == start &&
+		pc.getWeapon() == weapon, key .. " shared charge and original cost" );
+	if( key == "S478" ) check( (r.state( foe ).known & r.weakbits( foe )) == r.weakbits( foe ),
+		"Perfect Recall still reveals the selected opponent" );
+	sleep( 846 );
+	check( !active(), key .. " cleanup" );
+};
+act( "S145", "letter" );
+seen.quiet = true;
+act( "S145", null );
+seen.quiet = false;
+act( "S478", "recall" );
+act( "S429", "ancestor" );
+act( "S645", null );
+act( "S174", "earth" );
+act( "S174", "earth", 1 );
+act( "S174", "raised", 2 );
+local spent = SkillCommand( pc, ::conf.skill.S174, [foe] ), remaining = foe.HP;
+spent.exec();
+spent.waitFor( pc, foe );
+check( spent.skill == ::conf.skill.S000 && foe.HP == remaining && !active() && !r.hireCharges(),
+	"fourth hire request spent" );
+check( seen.matched >= 3, "landed calls verified" );
+r.impactEffect = r._testCallHit;
+r.activeAbilityProfile = r._testCallProfile;
+printf( "[VFX] DONE\n" );
