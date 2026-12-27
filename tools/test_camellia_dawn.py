@@ -93,8 +93,8 @@ def engine(case):
         # Begin after the battle at the red torii, before either reply.
         branches={"strike":"0,0","stone":"0,1","join":"1,1","yet":"1,0"}
         flags=BASE.replace(",G696,G697=2","").replace(",G705","")
-        return run(case,["wait 1010",CHECK,"until G696 42000",*READ],
-                   56,19,"M302",flags,party="P133",choice=branches[case],hour=23.6)
+        return run(case,["wait 1010","face 56 25","wait 430",CHECK,"hold z 118","until G696 55000",*READ],
+                   53,25,"M302",flags,party="P133",choice=branches[case],hour=23.6)
     if case=="legacy":
         return run(case,["until G1924 15000","wait 2700",CHECK,"goto 80 16 7000",
                          "wait 850",CHECK],flags=BASE+",G701,G698,G1230",extra=["item I177x1"])
