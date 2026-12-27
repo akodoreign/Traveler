@@ -1642,6 +1642,50 @@ local kilnArts = {
 	return { impact=row.art, charge=hand, bolt=bolt, skill=sk, callTarget=target };
 };
 
+// Remember the reply chosen by the encounter. A bow can deal zero or one
+// point either way, and a kappa that was already open does not bow twice.
+local replyRoot = "/resource/efx/rt/reply/";
+local replies = {
+	S476={ flag="rt_interrogate", shape="iris", style="accuse" },
+	S483={ flag="rt_bow", shape="crescent", style="bow" }
+};
+::Damage.rtReply <- null;
+::Rokugan.replyCue <- function( dmg, answer ){
+	if( dmg instanceof ::Damage && dmg.src instanceof ::RPGPlayer && dmg.src.dataid == "P102" )
+		dmg.rtReply = { answer=answer, skill=dmg.skill, target=dmg.dst };
+};
+
+::Rokugan.replyRoute <- function( dmg, actor, target ){
+	local cue = dmg["rtReply"], sk = dmg.skill, enemy = dmg.dst;
+	if( !cue || !sk || cue.skill != sk || cue.target != enemy || !dmg.cmd || dmg.cmd.skill != sk ||
+		dmg.cmd.src != dmg.src || dmg.src.dataid != "P102" || dmg.skip || dmg.heal || dmg.miss ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
+		!actor || !actor.visible || !actor["nativeBody"] || actor.rpgobj != dmg.src ||
+		!target || !target.visible || !target["nativeBody"] || target.rpgobj != enemy ||
+		!(enemy instanceof ::RPGEnemy) || enemy.isDead() ) return null;
+	local profile = this.activeAbilityProfile( sk );
+	if( !profile ) return null;
+	local key = profile[0], row = profile[1], ref = profile[2], move = replies[key];
+	if( !move || !row || !ref || ref != ::conf.skill[key] || sk.name != ref.name ||
+		!sk[move.flag] || sk["skilltype"] != "attack" || sk["elembits"] != 0 ||
+		sk["atknum"] != ref["atknum"] || sk["cmdtgt"] != 1 || sk["useact"] != ref["useact"] ||
+		sk["atkact"] != ref["atkact"] || sk["hitact"] != ref["hitact"] ||
+		!sk["hitact"] || sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != "FX023" ||
+		row["bank"] != "school" || row["phase"] != "attack" || row["shape"] != move.shape ||
+		row["style"] != move.style || row["travel"] || row["asset"] ) return null;
+	local layer = actor.animlayers.layers[0], clip = "_active_ability_" .. key;
+	if( !layer || (layer["id"] != clip && layer["id"] != clip .. "_void") ) return null;
+	local kind = cue.answer;
+	if( key == "S476" ){
+		if( !!enemy.escaped != !!enemy.data["rt_hypno"] ||
+			kind != (enemy.escaped ? "unbind" : "discern") ) return null;
+	}else{
+		if( enemy.escaped || kind != (enemy.data["rt_kappa"] ? "spill" : "refuse") ) return null;
+		if( kind == "spill" && (!this.states[enemy] || !this.states[enemy].broken) ) return null;
+	}
+	return elementPath( replyRoot, kind ) ? kind : null;
+};
+
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
@@ -1699,10 +1743,16 @@ local kilnArts = {
 		local sabre = landed && !form && !wild && !bane && target.visible ? this.sabreRoute( dmg, id ) : null;
 		local press = landed && !form && !wild && !bane && !sabre && target.visible ? this.pressureRoute( dmg, id ) : null;
 		local reach = landed && !form && !wild && !bane && !sabre && !press && target.visible ? this.reachRoute( dmg, id, actor ) : null;
+		local reply = landed && !form && id == "FX023" && dmg["rtReply"] ?
+			this.replyRoute( dmg, actor, target ) : null;
 		local backhand = false;
 		local at = this.strikePoint( actor, target );
 		local bank = kiln ? kilnRoot : (call ? callRoot : (kata ? kataRoot : (form ? formRoot : root)));
-		if( form ){
+		if( reply ){
+			kind = reply;
+			bank = replyRoot;
+			at = this.bodyPoint( target );
+		}else if( form ){
 			kind = form.impact;
 			if( kind == "toss" || kind == "roots" || (call && kind == "drum") ) at = Vector3D( target.pos ).add( 0,.38,0 );
 			if( kind == "sand" ) at = target.nativeBody.findBone( "head" ) ?
@@ -1746,7 +1796,7 @@ local kilnArts = {
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		local size = critical ? 1.13 : 1.0;
-		if( wild || bane || sabre || press || reach || call || kiln ){
+		if( wild || bane || sabre || press || reach || call || kiln || reply ){
 			// Stay on the real point of contact. A ranged snare can drift a
 			// little away from a bystander, without moving the biting actor.
 			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
@@ -1759,7 +1809,7 @@ local kilnArts = {
 		local lift = press && (kind == "tumble" || kind == "ram");
 		// The lowest firework stars and returning strokes can enter the
 		// ground on small targets. Keep their projected size steady.
-		if( kiln || (call && (call.chain || call.staff || call.heavy || call.archer)) ){
+		if( reply || kiln || (call && (call.chain || call.staff || call.heavy || call.archer)) ){
 			lift = true;
 			size *= .91;
 		}
