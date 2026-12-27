@@ -37,6 +37,16 @@ def contact(n, pos, reqs, commands, width=.45):
     return node
 
 
+def gate_briefing(person):
+    # selectPage tests a page's own conditions instead of falling back to
+    # reqs0 whenever they exist. The four replies all need the same witnesses
+    # and chapter state as the rest of the table, including on a return visit.
+    if person.get("reqs0") != READY or len(person["page"]) != 4:
+        raise ValueError("Review the Last Hunt briefing")
+    for p in person["page"]:
+        p["reqs"] = deepcopy(READY) + [q for q in p["reqs"] if q not in READY]
+
+
 def yard(road, person, original, team):
     start = deepcopy(original)
     decision = start[-1]
@@ -66,6 +76,7 @@ def yard(road, person, original, team):
               goro(25.5,15.5), wait(1900),
               setv("G1985"), setv("G1989", False)], [flag("G1985", False)]),
     ]
+    gate_briefing(person)
     for (_, node), pos in zip(team, ([31,3,26,2], [29,3,24,1], [35,3,26,2], [33,3,26,2])):
         node.update(pos=pos, reqs0=deepcopy(READY))
     add(road, actor(190, [41,3,29,3], "EP381", [flag("G1989"), flag("G292"), flag("G1343")]))
@@ -134,6 +145,8 @@ def apply(maps, gvars):
     if "G1985" in str(road.get("#191#")):
         if not maps.get("M498",{}).get("event",{}).get("#11#"):
             raise ValueError("Rebuild M101 to restore the lower nest")
+        person, = [e for e in road.values() if e.get("mdlid")=="EP1170" and e.get("reqs0")==READY]
+        gate_briefing(person)
         return
     # Raw M101 numbers the group one slot later than the fitted garrison.
     person, = [e for e in road.values() if e.get("mdlid")=="EP1170" and e.get("reqs0")==READY]
