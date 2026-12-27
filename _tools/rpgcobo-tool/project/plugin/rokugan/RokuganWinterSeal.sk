@@ -1,0 +1,272 @@
+// Winter Court. The event pages own Shizue's decisions and rewards.
+// Use the field actors, their native festival motions, and the court silk.
+local m=::Rokugan.roadMotion;
+::Rokugan.sealGoal <- function(){
+    local n=::rpgvar["G1789"];
+    if(n==1) return ["M511",22.,19.5+1.5*::rpgvar["G1790"]];
+    if(n==2) return ["M511",27.,21.5];
+    if(n==4) return ["M511",26.,10.5];
+    if(n>=5) return ["M512",36.5,22.5];
+    return ["M511",26.,17.];
+};
+::Rokugan.sealHour <- function(window,advance){
+    local c=this.clock,h=c.hour();
+    local ready=window==0 ? h>=18. : window==2 ? c.isNight() :
+        (c.total()>=::rpgvar["G1791"] && h>=8. && h<12.);
+    if(ready || !advance) return ready;
+    this.waitForSceneHour([18.,8.,19.][window]);
+    return true;
+};
+::RPGStage.rtSeal <- null;
+local make=function(st){
+    local q={key="",ms=0.,props=[],cast=[],party=[],hero=null,kind=0};
+    local add=function(n){
+        local g=st.rtEnvironmentKit.add("winter_" .. n,0.,0.,0.,1.,0.);
+        g.setVisible(false); q.props.append(g);
+        return g;
+    };
+    if(st.mapid=="M511"){
+        q.grip <- ::getMotionData(::getResource("/resource/native_environment/winter_grip.mot"));
+        q.dance <- ::Rokugan.danceMotion();
+        q.fans <- [add("fan"),add("fan")];
+    }else{
+        q.reach <- ::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"));
+        q.chest <- add("case"); q.lid <- add("lid");
+        q.sets <- [add("gifts"),add("trophies"),add("thefts")];
+    }
+    st.rtSeal=q;
+    return q;
+};
+local finish=function(st,q){
+    if(q.key=="") return;
+    foreach(a in q.cast) m.release(a);
+    foreach(g in q.props) g.setVisible(false);
+    q.key=""; q.hero=null; q.party=[]; q.cast=[];
+    st.resetCamerawork({fade=460,easing=2});
+};
+local stageActor=function(st,q,a){
+    if(!a) return;
+    local w=a["nativeWeapon"];
+    if(w && w.visible){
+        w.setVisible(false);
+        st.mainevent._setstopfunc("rt_seal_weapon_" .. length(q.cast), @() w.setVisible(a.visible));
+    }
+    q.cast.append(a);
+    st.mainevent.setManualAction(a);
+};
+local choose=function(st,q){
+    local f=::Rokugan.pfol,hero=st.player3d;
+    q.hero=hero;
+    if(f.stage==st){
+        local team=::rpgstat.members.filter(@(p) p);
+        foreach(i,a in f.objs) if(a && a.visible){
+            if(i+1<length(team) && team[i+1].dataid=="P103") q.hero=a;
+            q.party.append(a);
+        }
+    }
+    foreach(e in st.events){
+        local d=e ? e["data"] : null;
+        if(!d || d["moveaction"]!="rt_follow" || !d["reqs0"] || !::rpgvar["G293"]) continue;
+        if(!d.reqs0.find(@(r) r.lvar=="G293" && r.rvar==::rpgvar["G293"])) continue;
+        local b=e["rp3d"];
+        if(b && b.visible){ st.mainevent.setManualAction(b); q.party.append(b); }
+    }
+    stageActor(st,q,hero);
+    if(q.hero!=hero) stageActor(st,q,q.hero);
+    st.mainevent._setstopfunc("rt_seal_end",@() finish(st,q));
+};
+local frame=function(st,x,z,height,view){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=view,dpos=[x-p.x,height,z-p.z],fade=620,easing=2});
+};
+local usher=function(st,q,x,z){
+    local j=0;
+    foreach(a in q.party){
+        if(a==q.hero && q.kind!=2) continue;
+        local sign=j%2==0 ? 1. : -1.;
+        local dx=(1.68+int(j/2)*.87)*sign;
+        m.place(a,x+dx,5.4,z,-sign*.77);
+        if(q.kind==3) m.turn(a,24.16,13.71);
+        m.release(a);
+        j++;
+    }
+};
+::Rokugan.sealBeat <- function(key){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || (st.mapid!="M511" && st.mapid!="M512")) return;
+    local q=st.rtSeal || make(st),hero=st.player3d;
+    local start=q.key=="";
+    q.key=key; q.ms=0.;
+    if(start) choose(st,q);
+    if(st.mapid=="M512"){
+        q.kind=4;
+        if(start){
+            if(hero.pos.z<22.52 && Math.abs(hero.pos.x-36.5)<.96){
+                q.ms=-720.;
+                m.walk(st,0,35.34,22.32,350.);
+                sleep(380);
+                m.walk(st,0,35.57,23.46,315.);
+                sleep(340);
+                q.ms=0.;
+            }
+            m.walk(st,0,q.hero==hero ? 36.5 : 37.47,23.61,420.);
+            frame(st,36.5,22.96,-.12,2.71);
+        }
+        if(key=="study") frame(st,36.5,22.91,-.19,2.58);
+    }else if(key=="join1" || key=="join2" || key=="join3"){
+        q.kind=1;
+        q.partner <- 103+::rpgvar["G1790"];
+        stageActor(st,q,m.actor(st,q.partner));
+        m.walk(st,q.partner,23.11,22.19,790.);
+        m.walk(st,0,q.hero==hero ? 24.78 : 25.84,q.hero==hero ? 22.19 : 21.,825.);
+        frame(st,23.95,22.19,.03,4.88);
+    }else if(key=="couple"){
+        q.kind=2;
+        foreach(i in [107,108,109]) stageActor(st,q,m.actor(st,i));
+        m.walk(st,0,25.71,20.51,790.);
+        m.walk(st,107,24.86,22.31,990.);
+        m.walk(st,108,26.54,22.31,990.);
+        frame(st,26.08,22.92,.07,5.44);
+    }else if(key=="leave"){
+        m.release(m.actor(st,107)); m.release(m.actor(st,108));
+        m.walk(st,107,26.18,25.41,1570.);
+        m.walk(st,108,24.68,25.23,1570.);
+    }else if(key=="stride"){
+        q.kind=3;
+        foreach(i in [110,111,112]) stageActor(st,q,m.actor(st,i));
+        m.walk(st,0,q.hero==hero ? 23.17 : 22.18,14.27,1270.);
+        m.walk(st,112,24.16,13.71,1630.);
+        m.walk(st,110,25.38,13.21,1630.);
+        m.walk(st,111,26.06,12.98,1630.);
+        frame(st,24.99,13.41,.03,5.35);
+    }else if(key=="escort"){
+        m.walk(st,110,25.67,7.21,1990.);
+        m.walk(st,111,26.37,7.48,1990.);
+    }
+};
+local dance=function(st,q){
+    usher(st,q,24.,19.54);
+    local a=m.actor(st,q.partner),b=q.hero,t=q.ms;
+    if(!a || !b["nativeBody"]) return;
+    local turn=q.key=="turn",bow=q.key=="bow";
+    if(!turn && !bow && t<834.) return;
+    if(st.player3d!=b){ m.release(st.player3d); m.turn(st.player3d,23.945,22.19); }
+    local angle=turn ? 2.*Math.PI*m.unit(t/4350.) : 0.;
+    local sway=turn ? Math.sin(angle*3.) : 0.;
+    local dist=.835+.083*sway;
+    local dx=dist*Math.cos(angle),dz=dist*Math.sin(angle);
+    m.place(a,23.945-dx,5.,22.19-dz,1.571-angle+.16*sway);
+    m.place(b,23.945+dx,5.4,22.19+dz,4.712-angle-.16*sway);
+    // Mirror the fan steps. Both turn back to face each other for the bow.
+    foreach(i,d in [a,b]){
+        local beat=int(Math.min(5.,t/610.));
+        local clip=([[30,60,45,75,30,45],[45,75,30,60,45,30]])[i][beat];
+        local f=bow ? 142.+40.*m.unit(t/1380.) :
+            !turn ? 8.+7.*Math.sin(t*.005) :
+            t>=3660. ? 111.+30.*m.unit((t-3660.)/780.) :
+            clip+14.*m.unit((t-beat*610.)/610.);
+        m.pose(d,q.dance,f);
+    }
+    foreach(i,g in q.fans){
+        local h=m.joint(b,i ? "handN" : "handF");
+        m.prop(g,h.x,h.y+.01,h.z,0.,(i ? -1. : 1.)*(.5+.49*sway));
+    }
+};
+local betrothed=function(st,q){
+    local a=m.actor(st,107),b=m.actor(st,108),known=m.actor(st,109);
+    usher(st,q,25.73,19.88);
+    local passing=q.key=="pass";
+    if(!a || !b || !known || (q.key=="couple" && q.ms<1030.)) return;
+    m.release(st.player3d);
+    m.turn(st.player3d,26.,22.8);
+    m.turn(known,26.,22.8);
+    if(q.key=="leave") return;
+    local t=passing ? q.ms : 0.;
+    local w=m.unit(t/3470.),h=-Math.PI*1.0*w;
+    local x=25.7+.08*w,z=22.31+1.21*w,dx=.84*Math.cos(h),dz=.84*Math.sin(h);
+    m.place(a,x-dx,5.,z-dz,1.57-h); m.place(b,x+dx,5.,z+dz,4.71-h);
+    if(w>.79){ m.turn(a,known.pos.x,known.pos.z); m.turn(known,a.pos.x,a.pos.z); }
+    m.pose(a,q.dance,w>.79 ? 90.+15.*m.unit((w-.79)/.21) : 30.+14.*((t%780.)/780.));
+    m.pose(b,q.dance,45.+14.*((t%780.)/780.));
+};
+local pull=function(q,karo,atsuko,exit){
+    if(!karo || !atsuko) return;
+    // Grip on the side nearest Atsuko, including a mirrored turn on exit.
+    // Native scale differs by costume. Match both wrists after skinning.
+    local t=q.ms,frame=(t*.093)%32.,h=exit ? 3.09 : -.31;
+    m.face(karo,h); m.face(atsuko,h);
+    m.pose(karo,q.grip,frame); m.pose(atsuko,q.grip,66.+frame);
+    local right=m.joint(karo,"upperF").x>m.joint(karo,"upperN").x;
+    m.pose(karo,q.grip,(right ? 33. : 0.)+frame);
+    m.pose(atsuko,q.grip,(right ? 66. : 99.)+frame);
+    local u=m.joint(karo,right ? "handF" : "handN");
+    local v=m.joint(atsuko,right ? "handN" : "handF");
+    local b=atsuko.pos,r=m.unit(t/215.);
+    m.place(atsuko,b.x+(u.x-v.x)*r,5.,b.z+(u.z-v.z)*r,h);
+};
+local hearing=function(st,q){
+    usher(st,q,23.17,15.56);
+    if(q.hero!=st.player3d){
+        m.place(q.hero,23.17,5.4,14.27,2.09);
+        m.release(q.hero);
+    }
+    local b=m.actor(st,110),a=m.actor(st,111),lord=m.actor(st,112);
+    if(q.key=="stride" && q.ms<1650.){
+        pull(q,b,a,false);
+        return;
+    }
+    m.release(st.player3d); m.release(lord);
+    m.turn(st.player3d,24.65,13.45);
+    m.turn(lord,23.17,14.27);
+    if(q.key=="escort"){ pull(q,b,a,true); return; }
+    m.release(b);
+    m.turn(b,24.16,13.71); m.turn(a,24.16,13.71);
+    m.pose(a,q.dance,185.+9.*m.unit(q.ms/1460.));
+};
+local study=function(st,q){
+    local v=::rpgvar,t=q.ms,k=q.key;
+    if(k!=""){
+        usher(st,q,36.5,21.34);
+        if(t>=436. || k=="close"){
+            local a=q.hero;
+            if(a!=st.player3d) m.place(a,36.5,5.4,23.61,Math.PI);
+            m.face(a,Math.PI);
+            local reach=m.unit((t-572.)/331.)-m.unit((t-980.)/190.);
+            // Lower into seiza, then reach with both hands over the case.
+            local f=t<642. ? 342.-35.*m.unit((t-436.)/206.) : 401.+33.*reach;
+            m.pose(a,q.reach,k=="close" ? 307.+35.*m.unit(t/385.) : f);
+        }
+    }
+    local opened=k=="open" ? m.unit((t-380.)/480.) :
+        k=="close" ? 1.-m.unit(t/410.) : v["G1789"]==6 ? 1. : 0.;
+    m.prop(q.chest,36.5,5.078,22.89,0.,0.);
+    m.prop(q.lid,36.5-1.54*opened,5.353-.263*opened+.16*Math.sin(Math.PI*opened),
+        22.89,-opened*.025,0.);
+    foreach(i,a in q.sets){
+        local setting=k==("lay" .. i);
+        local u=setting ? m.unit((t-726.)/267.) : 1.;
+        if((!setting && !v["G179" .. (2+i)]) || opened<.82 || u<=0.){
+            a.setVisible(false); continue;
+        }
+        local p=setting ? m.midhands(q.hero) : null;
+        local x=36.5+(i-1)*.46;
+        m.prop(a,p ? Math.lerp(p.x,x,u) : x,p ? Math.lerp(p.y,5.356,u) : 5.356,
+            p ? Math.lerp(p.z,22.89,u) : 22.89,0.,0.);
+    }
+};
+::RPGStage.rtBeforeSeal <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeSeal(dt);
+    if(!player3d || !rtEnvironmentKit) return;
+    local q=rtSeal;
+    if(!q && mapid=="M512") q=make(this);
+    if(!q) return;
+    if(q.key!="" && !mainevent) finish(this,q);
+    q.ms+=dt;
+    if(mapid=="M512") study(this,q);
+    else if(q.key!=""){
+        if(q.kind==1) dance(this,q);
+        if(q.kind==2) betrothed(this,q);
+        if(q.kind==3) hearing(this,q);
+    }
+};

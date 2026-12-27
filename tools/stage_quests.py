@@ -42,6 +42,7 @@ import lion_road_art
 import kamatori
 import kamatori_art
 import jade_tanto
+import seal_dance
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -77,6 +78,7 @@ STEPS += hoju_study.OBJECTIVES
 STEPS += hoju_history.OBJECTIVES
 STEPS += magonojo.OBJECTIVES
 STEPS += jade_tanto.OBJECTIVES
+STEPS += seal_dance.OBJECTIVES
 
 
 def put(path, body):
@@ -127,6 +129,7 @@ def apply(maps, gvars):
     ushimo_house.apply(maps,gvars)
     court_gallery.apply(maps,gvars)
     jade_tanto.apply(maps,gvars)
+    seal_dance.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -165,6 +168,7 @@ def retain_coast(mid, fresh, previous):
         court_gallery.retain(mid,fresh,previous)
     if mid=="M511":
         jade_tanto.retain(fresh,previous)
+    seal_dance.retain(mid,fresh,previous)
     if mid == "M327":
         ushimo_house.retain(fresh,previous)
     if mid == "M202":

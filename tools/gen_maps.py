@@ -22380,6 +22380,9 @@ def marker_pass(mp):
     # shrine and candle hall talks, G593 -> G590 -> ..., no "Objective:" line in them) the same for every flag a beat
     # or a shut door needs: the event that sets it is a fallback beat, and so on down the chain it needs in turn
     have_flags = {b[3][0][0] for b in beats if b[3]}
+    # These are the three arrangements of one case. Its location is
+    # already explicit below and its temporary time check (W) is local.
+    have_flags.update(("G1792", "G1793", "G1794"))
     work = []
     for gk, alts in sorted(gates.items()):
         for conds in alts or []:
@@ -22585,6 +22588,10 @@ def marker_pass(mp):
                             (LION["barracks"], "G506", "G504"), (LION["stables"], "G507", "G506"),
                             ("M255", "G500", "G498")):
         if mid in mp:
+            if done == "G503" and find(mid, '"G1789"'):
+                import seal_dance
+                beats.extend(seal_dance.markers())
+                continue
             spot = find(mid, '"lvar": "%s", "op": "=", "rvar": true' % done)
             if spot is None:
                 raise RuntimeError("Missing the Lion Ch2 talk that sets %s on %s" % (done, mid))

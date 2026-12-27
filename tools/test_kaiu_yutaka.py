@@ -56,8 +56,8 @@ class TestYutaka(unittest.TestCase):
                 if ev.get("mdlid") == "EP570":
                     found.add((mid, eid))
                 if lines(ev):
-                    self.assertIn((mid, eid), (("M499", "#20#"), ("M511", "#11#"), ("M511", "#102#")))
-        self.assertEqual(found, {("M499", "#20#"), ("M560", "#8#"), ("M511", "#102#")})
+                    self.assertIn((mid, eid), (("M499", "#20#"), ("M511", "#104#"), ("M511", "#102#")))
+        self.assertEqual(found, {("M499", "#20#"), ("M560", "#8#"), ("M511", "#104#"), ("M511", "#102#")})
         self.assertTrue((PROJECT / "resource/bust" / BUST / "neutral.png").is_file())
         data = (PROJECT / "plugin/rokugan/RokuganBustData.sk").read_text("utf-8")
         self.assertIn('["Kaiu Yutaka"] = "npc_kaiu_yutaka",', data)
@@ -93,9 +93,10 @@ class TestYutaka(unittest.TestCase):
         self.assertEqual(block[2:4], exchange(NAME, ask["text"], choice["text0"], fire["text"],
                                              choice["text1"], nest["text"], emotions=("neutral", "happy", "happy")))
         self.assertEqual(block[4]["lvar"], "G1880")
-        self.assertEqual(lines(self.hall[5]), lines(gen_maps.DANCE))
-        partner = self.hall[5]["cmdblock"][1]["cmdblocks"][0][1]["cmdblocks"]
-        self.assertEqual([keys(c) for c in partner], [[DANCE], [], []])
+        dancers = [self.world["M511"]["event"][f"#{n}#"]["page"] for n in (104,105,106)]
+        self.assertEqual(lines(dancers[0]), lines(gen_maps.DANCE))
+        self.assertEqual([keys(c) for c in dancers], [[DANCE], [], []])
+        self.assertEqual(keys(self.hall[5]), [])
 
     def test_all_results(self):
         import gen_maps
@@ -181,8 +182,9 @@ def engine(case, verify=False):
     elif case == "dance":
         x, z = 52, 31
         flags += ",G491,G493,G495,G497,G498,G501"
-        answer = "0,0,1"
-        steps = ["wait 2500", "talkto 52 34", "until G503 133000", "wait 2400"]
+        answer = "0,0,0"
+        steps = ["wait 2500", "talkto 52 34", "until G1789 48000", "wait 550",
+                 "goto 46 42 10500", "face 44 42", "wait 355", "hold z 106", "wait 23500"]
         expect = [DANCE]
     else:
         raise ValueError(case)
@@ -210,7 +212,7 @@ def engine(case, verify=False):
     elif case == "yard":
         assert "[YUTAKA] visible " + BUST in log and (folder / (name + "_speaker.png")).is_file()
     elif case == "dance":
-        assert "Then I'll dance like a siege." in log and "BOT flag G503 set" in log
+        assert "Then I'll dance like a siege." in log and "Got the Jade-inlaid War Fans." in log
     else:
         assert "[YUTAKA] M499 1" in log
     print(name, "PASS")
