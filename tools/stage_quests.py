@@ -46,6 +46,7 @@ import seal_dance
 import history_dinner
 import bushido_debate
 import sorrow_banner
+import isawa_petition
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -85,6 +86,7 @@ STEPS += seal_dance.OBJECTIVES
 STEPS += history_dinner.OBJECTIVES
 STEPS += bushido_debate.OBJECTIVES
 STEPS += sorrow_banner.OBJECTIVES
+STEPS += isawa_petition.OBJECTIVES
 
 
 def put(path, body):
@@ -139,6 +141,7 @@ def apply(maps, gvars):
     history_dinner.apply(maps,gvars)
     bushido_debate.apply(maps,gvars)
     sorrow_banner.apply(maps,gvars)
+    isawa_petition.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -167,6 +170,7 @@ def retain_coast(mid, fresh, previous):
     }
     lion_road.retain(mid,fresh,previous)
     kamatori.retain(mid,fresh,previous)
+    isawa_petition.retain(mid,fresh,previous)
     if mid=="M250":
         magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:

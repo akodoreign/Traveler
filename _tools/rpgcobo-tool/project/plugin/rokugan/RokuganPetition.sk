@@ -1,0 +1,168 @@
+// Phoenix S03. The petition is heard on the fourth floor. The yoriki is
+// on the keep's outside stair, and is never in the audience chamber.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtPetition <- null;
+local build=function(st){
+    local add=function(name){
+        local g=st.rtEnvironmentKit.add("isawa_" .. name,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        return g;
+    };
+    local q={key="",ms=0.,pose=null,hero=null,party=[],cast=[],lord=null,clerk=null,
+             masks=[],book=null,rice=null,sash=null,target=null};
+    if(st.mapid=="M519"){
+        for(local i=0;i<5;i++) q.masks.append(add("mask" .. i));
+        q.book=add("register");
+    }else{
+        q.rice=add("rice");
+        q.sash=add("sash");
+    }
+    st.rtPetition=q;
+    return q;
+};
+local loadPose=function(q){
+    if(!q.pose) q.pose=::getMotionData(::getResource("/resource/native_environment/isawa_petition.mot"));
+};
+local open=function(st,q){
+    loadPose(q);
+    hall.cast(st,q);
+    q.hero=st.player3d;
+    local f=::Rokugan.pfol;
+    if(f.stage==st){
+        local party=::rpgstat.members.filter(@(p) p);
+        foreach(i,a in f.objs) if(i+1<length(party) && a.visible && party[i+1].dataid=="P104"){
+            q.hero=a;
+            hall.join(st,q,a);
+        }
+    }
+    q.lord=m.actor(st,st.mapid=="M519" ? 11 : 87);
+    q.clerk=st.mapid=="M519" ? m.actor(st,16) : null;
+    foreach(a in [q.lord,q.clerk]) hall.join(st,q,a);
+    st.mainevent._setstopfunc("rt_petition_close",@(){
+        if(q.book) q.book.setVisible(false);
+        if(q.clerk) m.face(q.clerk,0.);
+        if(q.lord && q.book) m.face(q.lord,Math.PI);
+    });
+};
+local walk=function(st,q,x,z){
+    q.target=[x,z];
+    if(q.hero!=st.player3d) x+=q.key=="register" ? 1.1 : -1.;
+    m.walk(st,0,x,z,670.);
+};
+::Rokugan.petitionBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtPetition || build(st);
+    if(q.key=="") open(st,q);
+    q.key=k; q.ms=0.;
+    if(k=="mat"){
+        walk(st,q,25.83,24.86);
+        hall.frame(st,26.,26.08,.59,6.1);
+    }else if(k=="sleeve") hall.frame(st,26.,26.71,1.,2.42);
+    else if(k=="reply") hall.frame(st,25.93,25.67,.53,3.26);
+    else if(k=="question") hall.frame(st,23.97,24.96,.55,5.02);
+    else if(k=="register"){
+        walk(st,q,23.22,22.61);
+        local delta=q.hero==st.player3d ? 0. : 1.1,p=st.player3d.pos;
+        hall.frame(st,22.66+.45*delta+p.x-23.22-delta,22.93+p.z-22.61,.44,3.02+.66*delta);
+    }else if(k=="dismiss") hall.frame(st,25.2,26.53,.94,2.96);
+    else if(k=="close") hall.frame(st,23.1,23.34,.48,4.45);
+    else if(k=="steps"){
+        walk(st,q,36.94,15.78);
+        hall.frame(st,37.5,16.42,.48,3.35);
+    }else if(k=="rice") hall.frame(st,37.82,16.59,.86,2.22);
+    else if(k=="circle") hall.frame(st,37.42,16.22,.63,2.57);
+    else if(k=="listen") hall.frame(st,37.72,16.53,.81,2.17);
+    else if(k=="agreement") hall.frame(st,37.51,16.28,.53,2.88);
+};
+local gather=function(st,q,x,z){
+    if(q.ms<700. && (q.key=="mat" || q.key=="register" || q.key=="steps")) return;
+    local tx=q.target[0],tz=q.target[1],y=st.mapid=="M519" ? 5.4 : 2.4;
+    local j=0,f=::Rokugan.pfol;
+    if(f.stage==st) foreach(i,b in f.objs) if(b.visible && f.walking[i]){
+        f.walking[i]=false; b.anime2({id="stand"});
+    }
+    foreach(p in q.party){
+        if(p==q.hero) m.place(p,tx,y,tz,0.);
+        else{
+            local clerk=q.key=="register" || q.key=="dismiss" || q.key=="close";
+            m.place(p,tx+(clerk ? .49 : -.92)+(j%3)*.92,y,tz-1.72-int(j/3)*1.05,0.);
+            j++;
+        }
+        m.turn(p,x,z);
+        m.release(p);
+    }
+    m.turn(st.player3d,x,z);
+    m.release(st.player3d);
+};
+local chamber=function(st,q){
+    local a=q.lord,b=q.clerk,k=q.key,t=q.ms;
+    local atDesk=k=="register" || k=="dismiss" || k=="close";
+    if(atDesk) gather(st,q,22.,23.); else gather(st,q,26.,27.);
+    if(k=="sleeve" || k=="dismiss"){
+        local u=m.unit(t/905.)-m.unit((t-974.)/356.);
+        m.pose(a,q.pose,32.*u);
+        if(t>=1330.) m.release(a);
+    }
+    if(k=="question"){
+        m.turn(a,22.,23.);
+        m.turn(b,26.,27.);
+    }
+    if(atDesk && b){
+        // Check the register with Haruki before answering Rujo.
+        if(k=="register") m.turn(b,23.22,22.61);
+        else m.face(b,1.88-.78*(k=="close" ? 1. : m.unit(t/515.)));
+        local u=k=="register" ? m.unit((t-480.)/700.) : k=="close" ? 1.-m.unit(t/715.) : 1.;
+        m.pose(b,q.pose,40.+32.*u);
+        if(u>.59){
+            local p=m.midhands(b);
+            m.prop(q.book,p.x+.058*Math.sin(b.dir),p.y+.045,p.z+.058*Math.cos(b.dir),b.dir,0.);
+        }else q.book.setVisible(false);
+    }
+};
+local masks=function(st,q){
+    foreach(i,g in q.masks){
+        local a=m.actor(st,11+i);
+        if(!a){g.setVisible(false);continue;}
+        local p=m.joint(a,"head");
+        m.prop(g,p.x,p.y,p.z,a.dir,0.);
+    }
+};
+local steps=function(st,q){
+    local a=m.actor(st,87);
+    if(!a){
+        q.rice.setVisible(false); q.sash.setVisible(false);
+        return;
+    }
+    loadPose(q);
+    local k=q.key,t=q.ms;
+    if(k=="") m.face(a,-2.59);
+    else{
+        gather(st,q,38.,16.75);
+        m.turn(a,36.94,15.78);
+    }
+    if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+    // Start another bite while Haruki objects. He stops with the food
+    // at his lips, looks up and finally lowers it to hear the rest.
+    local lift=0.;
+    if(k=="rice") lift=m.unit(t/790.)-.92*m.unit((t-961.)/522.);
+    if(k=="circle") lift=.08+.84*m.unit(t/805.);
+    if(k=="listen") lift=.92;
+    if(k=="agreement") lift=.92*(1.-m.unit(t/858.));
+    m.pose(a,q.pose,80.+32.*lift);
+    local hand=m.midhands(a),waist=m.joint(a,"spine");
+    m.prop(q.rice,hand.x,hand.y+.051,hand.z,a.dir,0.);
+    m.prop(q.sash,waist.x,waist.y,waist.z,a.dir,0.);
+};
+::RPGStage.rtBeforePetition <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforePetition(dt);
+    if((mapid!="M519" && mapid!="M574") || !player3d || !rtEnvironmentKit) return;
+    local q=rtPetition || build(this);
+    if(q.key!="") q.ms+=dt;
+    if(mapid=="M574") steps(this,q);
+    else{
+        if(q.key!="" && mainevent) chamber(this,q);
+        masks(this,q);
+    }
+};

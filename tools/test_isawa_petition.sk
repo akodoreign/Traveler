@@ -1,0 +1,60 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local state=function(n){
+    local e=st.getEvent(n);
+    if(!e) return 0;
+    if(e.data["page"]) return e.selectPage()?1:0;
+    return ::reqchk(e.data["reqs0"],e)?1:0;
+};
+
+local cast="";
+foreach(n in (st.mapid=="M519" ? [11,12,13,14,15,16] : st.mapid=="M574" ? [87] : st.mapid=="M288" ? [6] : [])){
+    cast=cast .. state(n);
+    local actor=r.roadMotion.actor(st,n);
+    if(actor) printf("[COUNCIL-POS] %d %.2f %.2f %.2f\n",n,actor.pos.x,actor.pos.y,actor.pos.z);
+}
+printf("[COUNCIL] %S %d %d %d %d %d %d %S %.2f %.2f %.2f %.2f %.2f %d -%S\n",
+       st.mapid,int(v["G1799"]||0),int(!!v["G660"]),int(!!v["G661"]),int(!!v["G662"]),
+       int(!!v["G664"]),int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,
+       p.x,p.z,r.clock.total(),int(v["G293"]||0),cast);
+printf("[COUNCIL-JOURNAL] %S\n",r.journalMainText());
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[COUNCIL-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtpetitionsave");
+r.petitionVisits <- int(r["petitionVisits"]||0)+1;
+if(save>=0 && r.petitionVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[COUNCIL-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtpetitiontrace");
+if(trace<0 || r["petitionTracing"]==st) return;
+r.petitionTracing <- st;
+local prefix="tmp/rt_shot/bot_petition_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(st==::rpgstage){
+        sleep(27);
+
+        local q=st.rtPetition;
+        if(!q || !q.key) continue;
+        foreach(a in [["mat",1130],["sleeve",763],["reply",746],["question",823],
+           ["register",1360],["dismiss",709],["close",773],["steps",1191],
+           ["rice",822],["circle",785],["listen",683],["agreement",1025]]){
+            if(q.key!=a[0] || q.ms<a[1] || shots[a[0]]) continue;
+            shots[a[0]] <- true;
+            local count=0;
+            foreach(g in q.masks) if(g.visible) count++;
+            printf("[COUNCIL-BEAT] %S %d %d %d %d %d %d %.3f\n",q.key,int(q.ms),int(q.hero==st.player3d),count,
+               int(!!(q.book && q.book.visible)),int(!!(q.rice && q.rice.visible)),
+               int(!!(q.sash && q.sash.visible)),q.rice ? q.rice.pos.y : 0.);
+            r.rtshot(prefix .. a[0] .. ".raw");
+        }
+    }
+});
