@@ -2029,6 +2029,11 @@ def interior_doorway(m, event):
     radius[4] = max(radius[4], 1.5)
 
 
+# The five clan keeps use raised tatami in their native meshes. Their carpets
+# are decorative, so the collision layer needs a solid deck beneath them.
+KEEP_DAIS = frozenset(f"M{first + level}" for first in (501, 506, 511, 516, 526) for level in range(4))
+
+
 def castle_floor(mid, name, w, d, layout, up=None, down=None, wall=PLASTER, extra=None):
     """A cut-away castle floor like interior() (tatami, plaster, dark wood): event 1 = the way down (the front door
     on 1F), event 2 = the way up (a stair at the back right). up / down = (map, event id)."""
@@ -2070,9 +2075,7 @@ def castle_floor(mid, name, w, d, layout, up=None, down=None, wall=PLASTER, extr
         elif kind == "screen":
             fill(m, x, 2, z, it[3], 3, 1, SHOJI)
         elif kind == "dais":
-            # Shiro Akodo's visible tatami is half a metre above the hall.
-            # Carpet alone has no collision. Give it a solid deck underneath.
-            fill(m, x, 2, z, it[3], 1, it[4], PLANK if m.mid == "M511" else TATAMI)
+            fill(m, x, 2, z, it[3], 1, it[4], PLANK if m.mid in KEEP_DAIS else TATAMI)
         elif furnish(m, kind, x, z, it[3] if len(it) > 3 else 0, 1):
             pass
         else:
@@ -2698,7 +2701,7 @@ def hida_audience(m, ev):
     is about stand in the hall while it is due: the hearing of S04 has the bride, her friend, the accused and the
     Phoenix duellist in the room, not just two voices."""
     y = int(m.hgt[50, 48])
-    fill(m, 38, y + 1, 48, 20, 1, 5, TATAMI)                               # the dais
+    fill(m, 38, y + 1, 48, 20, 1, 5, PLANK)                               # the dais
     fill(m, 41, y + 1, 56, 14, 3, 1, SHOJI)                                # the painted screen behind the Champion
     k = ev.npc(48, 51, SC["kisada"], "...", d=2)
     ev.ev["#%d#" % k]["pos"][1] += 1                                      # standing on the dais
@@ -6887,7 +6890,7 @@ def doji_door(key):
 
 def doji_court(m, ev):
     """4F, the audience hall as the court: Lady Sanae on the dais, the courtiers, S06 when the duel is done."""
-    ev.prop(48, 50, SC["sanae"], reqs=[flag("G430"), flag("G432", False)], d=0)
+    ev.prop(48, 50, SC["sanae"], reqs=[flag("G430"), flag("G432", False)], d=2)
     for x, z in ((40, 42), (44, 40), (52, 40), (56, 42)):
         ev.prop(x, z, SC["courtier"], d=0, reqs=[flag("G434", False)])
     ev.scene(DOJI_COURT[0], DOJI_COURT[1], "G439", S06_CR4, after="G430")
@@ -10023,9 +10026,9 @@ def isawa_door(key):
 
 def isawa_council(m, ev):
     """4F, the audience hall: the Council of Elemental Masters in the masks of the five elements; S03."""
-    ev.prop(48, 50, SC["rujo"], reqs=[flag("G662", False)], d=0)
-    for x in (38, 43, 53, 58):
-        ev.prop(x, 50, SC["acolyte"], reqs=[flag("G662", False)], d=0)
+    ev.prop(48, 50, SC["rujo"], reqs=[flag("G662", False)], d=2)
+    for x in (39, 43, 54, 57):  # both ends inside the mat, clear of Nobumasa
+        ev.prop(x, 50, SC["acolyte"], reqs=[flag("G662", False)], d=2)
     ev.prop(40, 42, SC["clerk"], d=0)
     ev.scene(ISAWA_COUNCIL[0], ISAWA_COUNCIL[1], "G662", S03_PHX3, after=[flag("G660")])
 
@@ -12005,7 +12008,7 @@ def kitsuki_hall():
 
 def kitsuki_court(m, ev):
     """4F, the audience hall: Lord Kitsuki Yasu on the dais; Dragon Ch4's homecoming (S06) once Gendo is home."""
-    ev.prop(48, 50, SC["yasu"], d=0)
+    ev.prop(48, 50, SC["yasu"], d=2)
     for x, z in ((40, 42), (56, 42)):
         ev.prop(x, z, SC["clerk"], d=0)
     ev.scene(KITSUKI_COURT[0], KITSUKI_COURT[1], "G821", YASU_DGN4, after=[flag("G830")])
@@ -24438,13 +24441,18 @@ def clan_castle_floor(castle, level):
         if m.mid in CASTLE_STORY:                                          # the chapter's story, staged here
             CASTLE_STORY[m.mid](m, ev)
         siege_hook(castle, m, ev)                                          # (Crab Ch4: Kyuden Hida's siege night)
-        if m.mid == "M511":
-            # Nobumasa and both versions of Toturi stand on the raised deck.
-            # Its fill is above m.hgt, so ev.pos() gave them the hall floor.
+        if m.mid in KEEP_DAIS:
+            # ev.pos() uses the hall floor, one block below this platform.
+            # Restrict this to stationary cast members. Do not move triggers.
             _, x, z, w, d = layout[0]
-            for n in (8, 12, 13):
-                pos = ev.ev["#%d#" % n]["pos"]
-                if x <= pos[0] < x + w and z <= pos[2] < z + d:
+            if m.mid == "M504":  # Kisada's audience hall has an extra front row.
+                z -= 1
+                d += 1
+            for event in ev.ev.values():
+                if not (event.get("mdlid") or "").startswith("EP") or event.get("moveaction") not in (None, "stop"):
+                    continue
+                pos = event["pos"]
+                if pos[1] == 10 and x <= pos[0] < x + w and z <= pos[2] < z + d:
                     pos[1] = 11
 
     return castle_floor(ids[level + 1], "%s - %s" % (castle["name"], labels[level]), 94, 61,

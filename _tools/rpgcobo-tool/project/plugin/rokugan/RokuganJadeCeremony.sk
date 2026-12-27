@@ -1,21 +1,39 @@
-// M511 only. Nothing here grants items, gates a story branch, or touches
-// the wrestling game. Event pages own both checkpoints and the save menu.
-// Historic saves persist a stationary figure's absolute height. Keep the
-// old facing, and leave scripted movement and off-platform saves alone.
+// Old saves persist the absolute height of each stationary actor. Migrate
+// only a matching original spawn on a rebuilt deck. Leave active movement,
+// off-platform positions, scripted turns and other events untouched.
+local keeps = [
+    "M501","M502","M503","M504", "M506","M507","M508","M509",
+    "M511","M512","M513","M514", "M516","M517","M518","M519",
+    "M526","M527","M528","M529"
+];
+// Event, original model, old x and z, corrected x in world units.
+local usher=[8,"EP646",28.,27.,28.];
+local guests={
+    M504=[[12,"EP302",23.5,26.5,23.5]],
+    M509=[[11,"EP305",26.,27.,26.]],
+    M511=[[12,"EP313",26.,27.,26.],[13,"EP313",26.,27.,26.],[103,"EP578",25.,27.,25.]],
+    M519=[[11,"EP586",26.,27.,26.],[12,"EP564",21.,27.,21.5],[13,"EP564",23.5,27.,23.5],
+          [14,"EP564",28.5,27.,29.],[15,"EP564",31.,27.,30.5]],
+    M529=[[11,"EP598",26.,27.,26.]]
+};
 ::RPGStageEventRunner.rtBeforeAkodoDais <- ::RPGStageEventRunner.setEventSnapshot;
 ::RPGStageEventRunner.setEventSnapshot <- function(es){
-    if(stage.mapid=="M511" && !es["act"] && es["spawnpos"]){
-        foreach(row in [[8,"EP646",28.],[12,"EP313",26.],[13,"EP313",26.],[103,"EP578",25.]]){
-            if(evid!=row[0] || data["mdlid"]!=row[1]) continue;
-            local p=es.spawnpos;
-            if(Math.abs(p[0]-row[2])<.02 && Math.abs(p[1]-5.)<.02 && Math.abs(p[2]-27.)<.02){
-                es=clone es;
-                es.spawnpos=(p[0],5.5,p[2],p[3]);
-            }
+    local p=es["spawnpos"], mid=stage.mapid;
+    if(!es["act"] && p && Math.abs(p[1]-5.)<.02 && keeps.indexOf(mid)>=0){
+        local row=evid==8 ? usher : null;
+        if(!row && guests[mid]) foreach(q in guests[mid]) if(evid==q[0]){ row=q; break; }
+        if(row && data["mdlid"]==row[1] && Math.abs(p[0]-row[2])<.02 && Math.abs(p[2]-row[3])<.02){
+            es=clone es;
+            // The old north-facing audience watched the screens. Only
+            // turn those seven original poses, leaving scripted turns intact.
+            local back=evid!=8 && ["M509","M519","M529"].indexOf(mid)>=0 && Math.abs(p[3])<.001;
+            es.spawnpos=(row[4],5.5,p[2],back ? Math.PI : p[3]);
         }
     }
     this.rtBeforeAkodoDais(es);
 };
+
+// Only the Grand Sumai ceremony on M511 uses the following presentation.
 ::RPGStage.rtJade <- null;
 ::RPGStage.rtBeforeJade <- ::RPGStage.updateStageBody;
 local m=::Rokugan.roadMotion;
