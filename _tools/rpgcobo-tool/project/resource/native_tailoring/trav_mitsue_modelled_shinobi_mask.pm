@@ -1,17 +1,20 @@
-/// Fitted cloth-and-leather mask with open geometry around both eyes.
+/// Registered multi-view reconstruction.
 return {
 modeldata = "trav_mitsue_modelled_shinobi_mask.mdl"
-bnd = [0.,108.,0.,20.,22.,20.]
-material = [{
-    name = "shinobi_oxblood_silk"
-    tec = "pbr.basic"
-    mtype = 0
-    basecol = 0xffffffff
-    rough = 0.790000
-    metal = 0.015000
-    mparam = 0xff000000
-    texmap = 0x00000000
-    texture0 = "tex/trav_mitsue_shinobi_mask_4k_color_srgb.png"
-    texture1 = "tex/trav_mitsue_shinobi_mask_4k_normal.png"
-    texture2 = null
-}]}
+bnd = [0.000000,52.500000,0.000000,125.000000,112.500000,125.000000]
+material = [
+	{
+        name = "fitted_0"
+        tec = "pbr.basic"
+        mtype = 0
+        basecol = 0xffffffff
+        rough = 1.000000
+        metal = 1.000000
+        mparam = 0xff000000
+        texmap = 0x02030000
+        texture0 = "cloth/mitsue_capture_srgb.png"
+        texture1 = "cloth/mitsue_capture_n.png"
+        texture2 = "cloth/mitsue_capture_s.png"
+    }
+]
+}

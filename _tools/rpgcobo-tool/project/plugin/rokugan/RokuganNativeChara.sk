@@ -459,7 +459,7 @@ local widthTranslation = Vector3D();
 
 // Scoped to the fitted Traveler builds. Nothing activates unless the
 // actor has an exact matching face stream, including the headwear variant.
-local travelerBuild = {trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
+local travelerBuild = {trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
 local actorSerial = 0;
 local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
 local lineCues = {};
@@ -870,6 +870,14 @@ class RokuganNativePicture extends RPG3DPicture
 			if( item){
 				local fitted = ARMS .. "fitted/" .. key .. "/" .. wear.weaponId;
 				if( ::getResource( fitted .. ".pm") && ::getResource( fitted .. ".mdl")) weapon = fitted;
+                if(key=="trav_mitsue" && wear.weaponId=="W102" && wear.costume=="shinobi" &&
+                   wear.costumeItem=="A180" && wear.body!="A209" && key in travelerBuild && travelerBuild[key]==1.045){
+                    local obi=ARMS .. "fitted/trav_mitsue/obi/W102";
+                    if(::getResource(obi .. ".pm") && ::getResource(obi .. ".mdl")){
+                        weapon=obi;
+                        mitsueObi=true;
+                    }
+                }
 			}
 			local fittedYumi = key=="trav_gendo" && item && wear.weaponId=="W104" && wear.body=="A100";
             local fittedMatch = key=="trav_gendo" && item && wear.weaponId=="W142" && wear.body=="A100";
@@ -2869,6 +2877,90 @@ class RokuganNativePicture extends RPG3DPicture
         gripMove(bladePalms[1],pull.sub(shift));
     }
 
+    // P105 A180. A dedicated W102 mesh uses a spine-mounted saya, a
+    // retractable tsuka and a drawn blade in handF coordinates.
+    mitsueObi = false;
+    mitsuePalms = null;
+    function bindMitsueObi(){
+        if(!mitsueObi || !nativeWeapon || !widthPose)return;
+        mitsuePalms=[];
+        foreach(k,b in widthRigid){
+            if(k=="handF" || k.startsWith("thumbF") || k.startsWith("indexF") ||
+               k.startsWith("middleF") || k.startsWith("ringF") || k.startsWith("littleF"))mitsuePalms .. b;
+        }
+        local sockets=[];
+        foreach(k in nativeWeapon.mesh.wmapname)sockets .. widthBone(nativeBody.findBone(k),false);
+        nativeWeapon.mesh.bones=sockets;
+    }
+    function mitsueEase(u){
+        u=Math.clamp(u,0.,1.);
+        return u*u*(3.-2.*u);
+    }
+    function mitsueClear(d,r){
+        if(d>=r)return d;
+        if(d<=-r)return 0.;
+        return (d+r)*(d+r)/(4.*r);
+    }
+    function seatMitsueGrip(blend){
+        local chest=widthRigid.chest.mat,hand=widthRigid.handF.mat;
+        local front=Vector3D(0,0,1).transform0(chest).normalize();
+        local side=Vector3D(1,0,0).transform0(chest).normalize();
+        local wrist=hand.getTranslation(Vector3D());
+        local rel=Vector3D(wrist).sub(chest.getTranslation(Vector3D()));
+        local x=rel.dot(front),y=rel.y,z=rel.dot(side);
+        local lift=mitsueEase((y+5.)/16.),high=mitsueEase((y-18.)/10.);
+        local forward=mitsueClear(13.+3.8*lift-5.*high-x,3.)*mitsueEase((21.-z)/8.);
+        local away=(3.3*lift+3.*high)*mitsueEase((14.-x)/12.);
+        away+=mitsueClear(5.5+1.15*mitsueEase((21.-x)/12.)-z-away,2.4)*mitsueEase((33.-x)/11.);
+        local shift=Vector3D(front).scale(forward).add(Vector3D(side).scale(away)).scale(blend);
+        if(shift.dot(shift)>.00001){
+            local shoulder=widthRigid.upperF.mat.getTranslation(Vector3D());
+            local elbow=widthRigid.foreF.mat.getTranslation(Vector3D());
+            shift.scale(gripReach(shoulder,elbow,wrist,shift));
+            local mix=.91*mitsueEase((19.-x)/10.)*mitsueEase((y+6.)/10.)*blend;
+            gripChain("F",shoulder,elbow,wrist,shift,Vector3D(side).add(Vector3D(0,-.42,0)),mix);
+            gripMove(mitsuePalms,shift);
+        }
+        // Close the thumb while maintaining its phalanx length.
+        local a=widthRigid.thumbF1.mat,b=widthRigid.thumbF2.mat;
+        local origin=a.getTranslation(Vector3D()),hinge=b.getTranslation(Vector3D());
+        local reach=Vector3D(hinge).sub(origin).length();
+        local old=Vector3D(0,1,0).transform0(a).normalize();
+        local aim=Vector3D(.66,.56,.5).transform0(hand).normalize().scale(blend);
+        aim.add(Vector3D(old).scale(1.-blend)).normalize();
+        gripSwing("thumbF1",old,aim,origin,true);
+        hinge=Vector3D(origin).add(Vector3D(aim).scale(reach));
+        old=Vector3D(0,1,0).transform0(b).normalize();
+        aim=Vector3D(-.125,.94,.316).transform0(hand).normalize().scale(blend);
+        aim.add(Vector3D(old).scale(1.-blend)).normalize();
+        gripSwing("thumbF2",old,aim,hinge,true);
+    }
+    function updateMitsueObi(){
+        if(!mitsuePalms || !nativeWeapon || !nativeWeapon.visible)return;
+        local mounts=nativeWeapon.mesh.bones;
+        local held=mounts[0].mat,stowed=mounts[2].mat;
+        local draw=Vector3D(0,1,0).transform0(held).length();
+        local rest=Vector3D(0,1,0).transform0(stowed).length();
+        if(rest>.0001){
+            stowed.set(widthRigid.spine.mat);
+            if(rest<.999){
+                // Fade about the mouth of the sheath, not the spine pivot.
+                local tip=Vector3D(2.30,14.06,-9.67).transform0(stowed).scale(1.-rest);
+                tip.add(stowed.getTranslation(Vector3D()));
+                stowed.lscale(rest,rest,rest).setTranslation(tip);
+            }
+        }
+        if(draw<=.0001)return;
+        seatMitsueGrip(mitsueEase(draw));
+        held.set(widthRigid.handF.mat);
+        if(draw<.999){
+            // Keep the ferrule outside the fingers as the old bank scales in.
+            local guard=Vector3D(1.2100508,3.917168,4.166349).transform0(held).scale(1.-draw);
+            guard.add(held.getTranslation(Vector3D()));
+            held.lscale(draw,draw,draw).setTranslation(guard);
+        }
+    }
+
 	function setTravelerWidth( size, force = false){
 		if( widthPose || (size == 1.0 && !force) || !nativeBodyTemplate) return;
 		travelerWidth = size;
@@ -2887,6 +2979,7 @@ class RokuganNativePicture extends RPG3DPicture
 		bindGuards();
 		bindYariGrip();
 		bindKakitaGrip();
+        if(mitsueObi)bindMitsueObi();
         if(nativeKey=="trav_shizue" && nativeWeaponPath=="W100" && nativeWeapon){
             local mounts=[];
             foreach(k in nativeWeapon.mesh.wmapname) mounts .. widthBone(nativeBody.findBone(k),false);
@@ -2911,6 +3004,7 @@ class RokuganNativePicture extends RPG3DPicture
 		updateGuards();
 		updateYariGrip();
 		updateKakitaGrip();
+        if(mitsueObi)updateMitsueObi();
         if(nativeKey=="trav_shizue" && nativeWeaponPath=="W100" && nativeWeapon && animlayers){
             local lap=0.0;
             foreach(layer in [animlayers.layers[0],animlayers.layers[1]]){
