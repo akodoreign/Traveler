@@ -375,7 +375,13 @@ local mawashiCamera = RokuganMawashiCamera;
 };
 local slam = function( stage, dst, void_){
 	local at = Vector3D( dst.pos);
-	try{ ::playSound( "SE200"); ::playSound( "SE111"); if( void_) ::playSound( "SE300"); }catch( ex){}
+	try{
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0){
+			::playSound( "SE200");
+			::playSound( "SE111");
+			if( void_) ::playSound( "SE300");
+		}
+	}catch( ex){}
 	try{ ::Rokugan.heroMark( stage, void_ ? "hero_lion_courage" : "hero_lion_upswing", at.add( 0, 0.6, 0), void_ ? 0.8 : 0.5); }catch( ex){}
 };
 //	which one the Void brings: the big three, or the finisher of any belt she has won; never the same twice running
