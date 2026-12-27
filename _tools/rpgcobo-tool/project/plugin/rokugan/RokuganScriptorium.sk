@@ -1,0 +1,234 @@
+// The coast temple. The reconstruction never alters the game clock.
+// The physical checks and old save continuation remain on the map pages.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::Rokugan.DN_IN["M338"] <- 1;
+::Rokugan.MK_INTERIORS["M338"] <- true;
+::RPGStage.rtScriptorium <- null;
+local make=function(st){
+    local q={key="",ms=0.,ticks=0.,hero=null,lord=null,cast=[],party=[],
+             cover=[],hidden=[],guest=null,thief=null,friend=null};
+    local add=function(name){
+        local a=st.rtEnvironmentKit.add("scribe_" .. name,0.,0.,0.,1.,0.);
+        a.setVisible(false); return a;
+    };
+    q.give <- ::getMotionData(::getResource("/resource/native_environment/camellia_offer.mot"));
+    if(st.mapid=="M338"){
+        q.ink <- ::getMotionData(::getResource("/resource/native_environment/scribe_ink.mot"));
+        q.brush <- [add("brush"),add("brush")];
+        q.book <- add("book");
+        q.book.scale(.84,1.,.86);
+        q.carry <- ::getMotionData(::getResource("/resource/native_environment/scribe_carry.mot"));
+    }else{
+        q.cord <- add("cord");
+        q.report <- st.rtEnvironmentKit.add("stacks_letter",0.,0.,0.,1.,0.);
+        q.report.setVisible(false);
+    }
+    st.rtScriptorium=q;
+    return q;
+};
+local member=function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,p in ::rpgstat.members.filter(@(v) v)) if(p.dataid==id){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+local figure=function(st,id){
+    local a=RPG3DObject.create3DObject({mdlid=id});
+    st.scn.addObject(a); a.anime2({id="stand"}); return a;
+};
+local witness=function(st,q){
+    local a=member(st,"P133");
+    if(!a){
+        if(!q.guest) q.guest=figure(st,"EP585");
+        a=q.guest;
+        a.setVisible(true);
+    }else if(q.guest) q.guest.setVisible(false);
+    return a;
+};
+local clear=function(q){
+    foreach(v in q.cover) v.removeFromParent();
+    q.cover=[];
+    foreach(a in q.hidden) a.setVisible(true);
+    q.hidden=[];
+    if(q.thief) q.thief.setVisible(false);
+    if(q["book"]) q.book.setVisible(false);
+};
+local memory=function(st,q){
+    local root=::rootview.findChild("stageui");
+    if(root){
+        local img=::getResource("/resource/efx/battleui/white.png").getContent();
+        img.premultAlpha();
+        local t=Texture(); t.load(img,0);
+        local rect=function(x,y,w,h,col){
+            local sp=Sprite(t); sp.blend=SK_PMAMIX;
+            local v=::SKImageView(sp);
+            v.enabled=false; v.setRect(x,y,w,h); v.setColor(col);
+            root.addChild(v); q.cover.append(v);
+        };
+        rect(0,0,root.bnd.w,root.bnd.h,0x1a214844);
+        rect(25,26,194,37,0x121325e0);
+        rect(25,26,3,37,0xe2ae58ff);
+        local label=SKLabelView("",FontAttribute(Fonts.get("ui"),18,0xfce7baff,SK_FONT_BOLD));
+        label.enabled=false; label.bnd.set(39,32,184,28);
+        label.setText("The previous night");
+        root.addChild(label); q.cover.append(label);
+    }
+    local hide=function(a){
+        if(a && a.visible){
+            q.hidden.append(a);
+            a.setVisible(false);
+        }
+    };
+    hide(st.player3d);
+    hide(m.actor(st,6));
+    foreach(a in q.party) hide(a);
+};
+local pose=function(a,q,x,z){
+    if(!a) return;
+    m.turn(a,x,z);
+    m.pose(a,q.give,40.);
+};
+::Rokugan.scribeBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtScriptorium || make(st);
+    if(q.key==""){
+        hall.cast(st,q);
+        q.hero=member(st,"P104") || st.player3d;
+        if(q.hero!=st.player3d) hall.join(st,q,q.hero);
+        q.friend=k=="report" ? witness(st,q) : m.actor(st,6);
+        if(q.friend && q.friend!=st.player3d && q.friend!=q.guest)
+            hall.join(st,q,q.friend);
+        st.mainevent._setstopfunc("rt_scriptorium_end",@(){
+            clear(q);
+            if(q["report"]) q.report.setVisible(false);
+            q.friend=null;
+        });
+    }
+    q.key=k; q.ms=0.;
+    if(k=="ink"){
+        memory(st,q);
+        hall.frame(st,7.,9.48,.33,4.48);
+    }else if(k=="binding"){
+        hall.frame(st,6.9,9.5,.41,2.44);
+    }else if(k=="loss"){
+        m.walk(st,0,15.26,8.48,646.);
+        hall.frame(st,14.41,9.12,.36,3.83);
+    }else if(k=="missing"){
+        hall.frame(st,14.31,9.1,.41,3.52);
+    }else if(k=="take"){
+        memory(st,q);
+        if(!q.thief) q.thief=figure(st,"EP582");
+        q.thief.setVisible(true);
+        q.thief.anime2({id="walk"});
+        hall.frame(st,7.05,8.63,.32,4.87);
+    }else if(k=="answer"){
+        clear(q);
+        hall.frame(st,14.31,8.86,.3,3.48);
+    }else if(k=="report"){
+        m.walk(st,0,24.64,9.91,686.);
+        hall.frame(st,25.02,10.31,.41,3.46);
+    }else if(k=="road"){
+        hall.frame(st,25.79,10.07,.36,4.77);
+    }
+};
+local copy=function(st,q,i){
+    local a=m.actor(st,i+4),g=q.brush[i];
+    if(!a || q.key=="take"){
+        if(a && a.visible){ q.hidden.append(a); a.setVisible(false); }
+        g.setVisible(false);
+        return;
+    }
+    m.face(a,Math.PI);
+    m.pose(a,q.ink,(q.ticks/33.+i*37.)%90.);
+    local h=m.joint(a,"handF");
+    g.scale(1.,Math.clamp((h.y-1.872)/.22,.4,1.6),1.);
+    m.prop(g,h.x,1.874,h.z,0.,0.);
+};
+local steal=function(st,q,t){
+    local a=q.thief,u=m.unit((t-300.)/1380.),v=m.unit((t-1700.)/730.);
+    local x=6.77,z=8.77;
+    if(t<1650.){
+        m.place(a,x-1.65*(1.-u),1.4,z-2.76*(1.-u),.54);
+    }else{
+        local f=m.unit((t-2870.)/2230.);
+        if(!q["leaving"] && t>=2870.){
+            q.leaving <- true;
+            hall.frame(st,8.42,6.73,.34,5.22);
+        }
+        m.place(a,x+3.16*f,1.4,z-4.96*f,Math.lerp(.48,2.61,m.unit(f*4.)));
+        m.pose(a,q.carry,(f*192.)%32.);
+    }
+    if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+    if(v>0. && a["nativeBody"]){
+        local h=m.midhands(a);
+        m.prop(q.book,Math.lerp(7.,h.x+.042*Math.sin(a.dir),v),Math.lerp(1.954,h.y+.096,v),
+               Math.lerp(9.47,h.z+.042*Math.cos(a.dir),v),a.dir,0.);
+    }
+};
+local hear=function(st,q,t,k){
+    local a=q.friend,h=q.hero;
+    local coast=k=="report" || k=="road";
+    local x=coast?24.64:15.26,z=coast?9.91:8.48,y=coast?2.4:1.4;
+    if(h!=st.player3d) m.place(h,x,y,z,0.);
+    local j=0;
+    foreach(b in q.party) if(b!=h && b!=a){
+        m.place(b,(coast?x:14.43)-1.46+j*.93,y,z-1.49,0.);
+        m.turn(b,x,z); m.release(b);
+        j++;
+    }
+    if(!a) return;
+    if(coast && a!=st.player3d) m.place(a,25.5,2.4,10.5,-2.);
+    if(t>700. || (k!="report" && k!="loss")) m.release(st.player3d);
+    if(k=="missing"){
+        pose(a,q,13.25,9.91);
+        m.pose(a,q.give,28.*m.unit(t/718.));
+        m.turn(h,13.25,9.91);
+    }else{
+        pose(h,q,a.pos.x,a.pos.z);
+        m.turn(a,h.pos.x,h.pos.z);
+        if(coast){
+            local f=k=="report" ? m.unit((t-440.)/683.) : 1.-m.unit(t/643.);
+            m.pose(a,q.give,32.*f);
+            if(f>.2){
+                local g=m.midhands(a);
+                m.prop(q.report,g.x,g.y+.04,g.z,a.dir,0.);
+            }
+            if(k=="road" && t>560.){
+                m.turn(a,40.,10.);
+                m.turn(h,40.,10.);
+                m.pose(a,q.give,28.*m.unit((t-560.)/611.));
+            }
+        }else m.pose(a,q.give,40.);
+    }
+};
+::RPGStage.rtBeforeScriptorium <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeScriptorium(dt);
+    if(!player3d || !rtEnvironmentKit || (mapid!="M338" && mapid!="M297")) return;
+    local q=rtScriptorium || make(this),k=q.key,t=q.ms;
+    q.ticks+=dt; q.ms+=dt;
+    if(mapid=="M297"){
+        q.report.setVisible(false);
+        if(!::rpgvar["G673"]) m.prop(q.cord,21.,2.,11.48,0.,0.);
+        else q.cord.setVisible(false);
+        if(k!=""){
+            // Joining creates a follower before the party notice closes.
+            if(q.guest && member(this,"P133")) q.guest.setVisible(false);
+            else hear(this,q,t,k);
+            return;
+        }
+        if(::rpgvar["G1753"]==4 && !::rpgvar["G683"]){
+            local a=witness(this,q);
+            if(a!=player3d) m.place(a,25.5,2.4,10.5,-2.);
+        }else if(q.guest) q.guest.setVisible(false);
+        return;
+    }
+    copy(this,q,0); copy(this,q,1);
+    if(k=="ink" || k=="take" || k=="binding"){
+        m.prop(q.book,7.,1.954,9.47,0.,0.);
+        if(k=="take") steal(this,q,t);
+    }else if(k!="") hear(this,q,t,k);
+};
