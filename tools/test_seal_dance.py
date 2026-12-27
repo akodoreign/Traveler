@@ -292,7 +292,7 @@ class WinterSeal(unittest.TestCase):
             reqs=self.hall[f"#{n}#"]["reqs0"]
             for step in (3,4): self.assertIn(f("G1789",step,"!="),reqs)
         self.assertEqual(self.maps["M513"]["event"]["#11#"]["reqs0"],
-                         [f("G504",False),f("G1789",4,"<")])
+                         [f("G504",False),f("G1789",4,"<"),f("G1798",0)])
         self.assertEqual(self.cells["reqs0"],[f("G504")])
         data=(PROJECT/"plugin/rokugan/RokuganMarkerData.sk").read_text(encoding="utf-8")
         for row in story.markers(): self.assertEqual(data.count(json.dumps(row)),1)

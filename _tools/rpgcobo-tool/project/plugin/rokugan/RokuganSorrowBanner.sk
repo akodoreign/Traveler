@@ -1,0 +1,138 @@
+// West wing of Akodo's first floor. The rail is permanent. The crossbar
+// and Crane banner are taken during the history dinner.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtBanner <- null;
+local install=function(st){
+    local kit=st.rtEnvironmentKit;
+    local rail=kit.add("akodo_rail",14.,5.,25.98,1.,0.);
+    local cloth=kit.add("sorrow_standard",14.,5.,25.98,1.,0.);
+    st.rtBanner={key="",ms=0.,rail=rail,cloth=cloth,shown=null,
+        pose=null,hero=null,party=[],cast=[],lord=null,general=null,envoy=null,guest=null};
+};
+local open=function(st,q){
+    hall.cast(st,q);
+    if(!q.pose) q.pose=::getMotionData(::getResource("/resource/native_environment/akodo_ruling.mot"));
+    q.guest=m.actor(st,7);
+    q.envoy=m.actor(st,120);
+    q.general=m.actor(st,121);
+    q.lord=m.actor(st,122);
+    q.walked <- false;
+    q.entered <- false;
+    foreach(a in [q.guest,q.envoy,q.general,q.lord]) hall.join(st,q,a);
+    st.mainevent._setstopfunc("rt_banner_end",@(){
+        if(q.guest) m.face(q.guest,Math.PI);
+        if(q.envoy) m.face(q.envoy,Math.PI);
+        if(q.general) m.place(q.general,16.,5.,21.5,Math.PI);
+    });
+};
+::Rokugan.bannerBeat <- function(key){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || st.mapid!="M511") return;
+    if(!st.rtBanner) install(st);
+    local q=st.rtBanner;
+    if(q.key=="") open(st,q);
+    q.key=key; q.ms=0.;
+    local escort=q.hero!=st.player3d;
+    if(key=="look") hall.frame(st,14.48,23.57,.43,4.54);
+    else if(key=="inspect") hall.frame(st,14.,25.41,.36,2.88);
+    else if(key=="turn") hall.frame(st,15.69,22.49,.41,4.64);
+    else if(key=="charge"){
+        m.walk(st,0,14.71,20.95,705.);
+        m.walk(st,121,16.64,21.91,620.);
+        hall.frame(st,escort ? 16.14 : 16.38,21.9,.43,escort ? 3.94 : 3.44);
+    }else if(key=="halt"){
+        m.walk(st,122,15.54,19.78,510.);
+        hall.frame(st,escort ? 15.91 : 16.03,21.91,.42,escort ? 3.89 : 3.21);
+    }else if(key=="yield"){
+        hall.frame(st,escort ? 15.9 : 16.09,21.88,.52,escort ? 3.93 : 3.36);
+    }
+};
+local react=function(st,q){
+    local k=q.key,t=q.ms;
+    local a=q.general,b=q.envoy,c=q.lord;
+    if(k=="inspect" || k=="look"){
+        foreach(actor in [q.hero,q.guest,a,b]) m.turn(actor,14.,25.85);
+        return;
+    }
+    foreach(z in [q.hero,q.guest]) m.turn(z,17.5,22.5);
+    if(k=="turn"){
+        local u=m.unit(t/895.);
+        m.face(a,-.43+1.42*u);
+        m.face(b,-.88-1.29*u);
+        m.pose(b,q.pose,80.+32.*u);
+        return;
+    }
+    // Keep the turn towards the general clear, even with a different lead
+    // and the paid escort present. Do not move a companion onto the table.
+    if(k=="charge" && t<730.) return;
+    local f=::Rokugan.pfol;
+    if(f.stage==st) foreach(ix,b in f.objs) if(b.visible && f.walking[ix]){
+        f.walking[ix]=false; b.anime2({id="stand"});
+    }
+    local i=0;
+    foreach(p in q.party){
+        if(p==q.hero) m.place(p,13.88,5.4,21.6,.51);
+        else {
+            m.place(p,14.56-(i%3)*.93,5.4,20.03-int(i/3)*1.57,.51);
+            i++;
+        }
+        m.turn(p,16.64,21.91);
+        m.release(p);
+    }
+    if(k=="charge" && !q.entered){
+        q.entered=true;
+        st.player3d.anime2({id="stand"});
+    }
+    m.release(st.player3d);
+    m.turn(st.player3d,16.64,21.91);
+    m.turn(b,16.64,21.91);
+    if(k=="charge"){
+        m.turn(a,17.5,22.5);
+        m.pose(a,q.pose,32.*m.unit((t-718.)/594.));
+        m.pose(b,q.pose,80.+32.*m.unit((t-721.)/622.));
+    }else if(k=="halt"){
+        m.pose(b,q.pose,112.);
+        if(t>=537. && q.entered){
+            q.entered=false;
+            m.walk(st,122,15.45,22.65,659.);
+        }
+        local u=m.unit((t-541.)/628.);
+        m.face(a,1.-2.*u);
+        m.pose(a,q.pose,32.*(1.-u));
+        if(t>=1220.){
+            m.turn(c,16.64,21.91);
+            m.pose(c,q.pose,40.+32.*m.unit((t-1220.)/425.));
+            m.turn(b,15.45,22.65);
+            m.turn(q.hero,15.45,22.65);
+        }
+    }else if(k=="yield"){
+        m.pose(b,q.pose,112.-32.*m.unit(t/821.));
+        m.turn(b,15.45,22.65);
+        if(!q.walked){
+            m.pose(c,q.pose,72.-32.*m.unit(t/652.));
+            m.pose(a,q.pose,120.+32.*(m.unit(t/408.)-m.unit((t-507.)/416.)));
+            if(t>=966.){
+                q.walked=true;
+                m.release(a); m.release(c);
+                m.walk(st,121,16.59,18.61,1010.);
+                m.walk(st,122,15.72,18.31,1010.);
+                hall.frame(st,14.,25.31,.43,3.06);
+            }
+        }
+    }
+};
+::RPGStage.rtBeforeBanner <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeBanner(dt);
+    if(mapid!="M511" || !player3d || !rtEnvironmentKit) return;
+    if(!rtBanner) install(this);
+    local q=rtBanner;
+    local shown=!::rpgvar["G495"] && !::rpgvar["G497"];
+    if(q.shown==null || q.shown!=shown){
+        q.cloth.setVisible(shown);
+        q.shown=shown;
+    }
+    if(q.key=="" || !mainevent) return;
+    q.ms+=dt;
+    react(this,q);
+};

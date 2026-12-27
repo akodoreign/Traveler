@@ -1,0 +1,72 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local state=function(n){
+    local e=st.getEvent(n);
+    if(!e) return 0;
+    if(e.data["page"]) return e.selectPage()?1:0;
+    return ::reqchk(e.data["reqs0"],e)?1:0;
+};
+printf("[BANNER] %S %d %d %d %d %d %d %d %S %.1f %.1f %.1f %.1f %.5f %d %d\n",st.mapid,
+    int(v["G1798"]||0),int(v["G060"]||0),::rpgstat.countItems("I156",false),int(!!v["G495"]),int(!!v["G497"]),
+    int(!!v["G499"]),int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,p.x,p.z,
+    r.clock.total(),int(v["G293"]||0),int(v["G496"]||0));
+
+if(st.mapid=="M511"){
+    local cloth=st.rtBanner;
+    printf("[BANNER-HALL] %d %d %d %d %d %d %d\n",state(120),state(121),state(122),
+        state(12),state(13),int(!!(cloth && cloth.rail.visible)),int(!!(cloth && cloth.cloth.visible)));
+    foreach(n in [120,121,122,12,13,7]){
+        local a=r.roadMotion.actor(st,n);
+        if(a) printf("[BANNER-POS] %d %.2f %.2f %.2f\n",n,a.pos.x,a.pos.y,a.pos.z);
+    }
+}
+if(st.mapid=="M513"){
+    local envoy=r.roadMotion.actor(st,11);
+    printf("[BANNER-LIBRARY] %d %d %d\n",state(11),int(!!envoy),int(v["G1789"]||0));
+}
+printf("[BANNER-JOURNAL] %S\n",r.journalMainText());
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[BANNER-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtbannersave");
+r.bannerVisits <- int(r["bannerVisits"]||0)+1;
+if(save>=0 && r.bannerVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[BANNER-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtbannertrace");
+if(trace<0 || r["bannerTracing"]==st) return;
+r.bannerTracing <- st;
+local prefix="tmp/rt_shot/bot_trophies_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(st==::rpgstage){
+        sleep(27);
+
+        local q=st.rtBanner;
+        if(!q || !q.key) continue;
+        foreach(a in [["look",1270,"approach"],["inspect",755,"display"],["turn",1270,"atsuko"],
+            ["charge",1330,"general"],["halt",855,"arrive2"],["halt",1660,"toturi"],["yield",440,"bow"],
+            ["yield",1720,"withdraw"]]){
+            if(q.key!=a[0] || q.ms<a[1] || shots[a[2]]) continue;
+            shots[a[2]] <- true;
+            printf("[BANNER-BEAT] %S %d %d\n",a[2],int(q.ms),int(q.hero==st.player3d));
+            if(q.hero!=st.player3d && a[2]=="toturi"){
+                foreach(i,p in r.pfol.objs) if(p==q.hero){
+                    printf("[BANNER-SHIZUE] %.2f %.2f %d\n",p.pos.x,p.pos.z,int(r.pfol.walking[i]));
+                }
+            }
+            foreach(n in [120,121,122,7]){
+                local body=r.roadMotion.actor(st,n);
+                if(body) printf("[BANNER-BODY] %S %d %.2f %.2f %.2f\n",a[2],n,body.pos.x,body.pos.y,body.pos.z);
+            }
+            r.rtshot(prefix .. a[2] .. ".raw");
+        }
+    }
+});

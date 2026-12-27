@@ -87,7 +87,9 @@ NISHI=["goto 52 44 6100","shot @name_after",*action(52,46,10700)]
 
 BACK=["goto 56 39 8000","goto 55 24 9000","goto 52 7 14500","untilmap M563 22000","wait 1960",CHECK,
       "goto 74 39 8900","untilmap M511 26100","wait 1700",CHECK,"goto 54 30 13400"]
-BANNER=["goto 49 35 9200","goto 28 35 10600","goto 28 42 9800","until G497 12500","wait 4510",CHECK]
+BANNER=["goto 49 35 9200","goto 28 35 10600","goto 28 42 9800","wait 4220",
+        "goto 28 46 8100","face 28 48","wait 350","hold z 116","wait 6470",
+        "goto 30 43 9400","face 32 43","wait 350","hold z 116","until G497 14400","wait 1680",CHECK]
 HOSTAGAIN=["goto 54 35 9100","goto 54 34 4900",*action(52,34,2780)]
 
 
@@ -221,7 +223,7 @@ class History(unittest.TestCase):
         for i in (11,*story.CAST):
             k=f"#{i}#"
             self.assertEqual(hall.ev[k],self.hall[k])
-        self.assertEqual(list(commands(hall.ev["#17#"])).count(story.obj(51)),1)
+        self.assertEqual(list(commands(hall.ev["#121#"])).count(story.obj(51)),1)
         for n in story.CAST:
             broken=deepcopy(data)
             key=f"#{n}#"
@@ -274,7 +276,8 @@ class History(unittest.TestCase):
             if '"G1795"' in line: self.assertNotIn('"W"',line)
         banner=self.hall["#17#"]["page"][0]["cmdblock"][0]
         self.assertEqual(banner["reqs"],[story.flag("G497",False),story.flag("G495")])
-        self.assertEqual(banner["cmdblocks"][0][-1],story.obj(51))
+        self.assertIn(story.obj(390),list(commands(banner)))
+        self.assertIn(story.obj(51),list(commands(self.hall["#121#"])))
 
 
 if __name__=="__main__":
