@@ -70,7 +70,7 @@ class MiekoVoice(unittest.TestCase):
         conditions = {
             ("M302", "#3#"): {"G694": True, "G704": False},
             ("M302", "#4#"): {"G695": True, "G705": False},
-            ("M297", "#17#"): {"G696": True, "G701": False},
+            ("M297", "#17#"): {"G696": True, "G701": False, "G1857": 0, "G1859": True},
             ("M297", "#137#"): {"G701": True, "G1731": False, "G1920": False},
             ("M297", "#140#"): {"G701": True, "G1731": False, "G1920": True, "G1925": False},
         }
@@ -78,7 +78,7 @@ class MiekoVoice(unittest.TestCase):
             event = self.world[mid]["event"][eid]
             talk = eid in ("#137#", "#140#")
             page = event["page"][0 if talk else 1]
-            self.assertEqual(page["trigger"], 2 if talk else 6)
+            self.assertEqual(page["trigger"], 2 if talk or eid=="#17#" else 6)
             self.assertCountEqual(page["reqs"], [{"lvar": var, "op": "==", "rvar": state}
                                                  for var, state in expected.items()])
             if talk:

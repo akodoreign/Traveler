@@ -14,7 +14,7 @@ DAWN = {"-1132220965": "neutral", "-2047528775": "surprised", "551438084": "worr
 ALL = {**COUNCIL, **DAWN}
 ROUTES = {
     "council": ("M519", 52, 48, "G630,G651,G650=6,G652,G653,G654,G655,G658,G660", "G662", 79, COUNCIL),
-    "dawn": ("M297", 80, 17, "G630,G651,G660,G662,G664,G671,G672,G673,G683,G696", "G1924", 255, DAWN),
+    "dawn": ("M297", 82, 14, "G630,G651,G660,G662,G664,G671,G672,G673,G683,G696", "G1924", 255, DAWN),
 }
 
 
@@ -49,10 +49,10 @@ class TestHarukiScenes(unittest.TestCase):
                 expected.extend([(mid,"#17#",1,*first), ("M574","#87#",0,*reply)])
                 block = steps["cmdblock"]
             else:
-                self.assertEqual(page["trigger"], 6)
+                self.assertEqual(page["trigger"], 2)
                 self.assertEqual(lines(page), list(takes.items()))
                 expected.extend((mid, "#17#", 1, k, mood) for k, mood in takes.items())
-                block = page["cmdblock"][0]["cmdblocks"][0]
+                block = self.world[mid]["event"]["#136#"]["page"][1]["cmdblock"][-1]["cmdblocks"][0]
             self.assertTrue(any(c.get("lvar") == flag and c["rvar"] is True for c in block))
             self.assertEqual((block[-1]["lvar"], block[-1]["rvar"]), ("G1227", objective))
         self.assertCountEqual(actors, expected)
@@ -72,11 +72,13 @@ class TestHarukiScenes(unittest.TestCase):
     def test_dawn(self):
         page = self.world["M297"]["event"]["#17#"]["page"][1]
         block = page["cmdblock"][0]["cmdblocks"][0]
-        self.assertEqual([c["name"] for c in block[2:9]], [
+        speech = [c for c in commands(block) if c.get("name")]
+        self.assertEqual([c["name"] for c in speech], [
             "Isawa Mieko", HARUKI, HARUKI, "Isawa Mieko", "Isawa Mieko", HARUKI, "Isawa Mieko"])
-        self.assertEqual((block[10]["itemid"], block[10]["num"]), ("I177", 1))
-        self.assertEqual((block[14]["playerid"], block[14]["op"]), ("P133", 0))
-        self.assertIn("camellias", block[8]["text"])
+        self.assertEqual([(c["itemid"], c["num"]) for c in commands(block) if c.get("itemid")], [("I177", 1)])
+        cliff=self.world["M302"]["event"]["#78#"]["page"][0]["cmdblock"]
+        self.assertEqual([(c["playerid"], c["op"]) for c in cliff if c.get("playerid")], [("P133", 0)])
+        self.assertIn("camellias", speech[-1]["text"])
 
     def test_pack(self):
         self.assertEqual({k for k, row in self.index.items() if row[0] == 58}, set(ALL))
@@ -95,6 +97,15 @@ def engine(case, check=False):
     mid, x, z, flags, flag, goal, takes = ROUTES[case]
     steps = ["wait 21900", "shot " + name + "_speech", "until " + flag + " 150000",
              "untilmap " + mid + " 95000", "wait 1500", "vars " + flag + " G1227"]
+    if case=="dawn":
+        x,z=80,16
+        steps=["until G1859 29000","untilmap M297 35000","wait 2500","goto 82 16 9800","talkto 82 14",
+               "wait 21900","shot "+name+"_speech","until G1857 155000","untilmap M297 85000",
+               "wait 1010","goto 86 16 9000","talkto 86 14","wait 2760","untilmap M297 115000",
+               "wait 1050","goto 87 17 9100","talkto 87 19","wait 1710","untilmap M297 60000",
+               "wait 950","goto 82 17 8900","face 82 14","wait 430","hold z 118",
+               "until G1924 98000","untilmap M297 68000",
+               "wait 1410","vars G1924 G1227"]
     if case=="council":
         from test_isawa_petition import DESCENT
         # The opening camera takes control on contact. Test the walk in test_isawa_petition.
@@ -109,7 +120,7 @@ def engine(case, check=False):
         import playbot
         _, late = playbot.launch(name, mid, x, z, steps, lead="P104", lv="43", vars_=flags, choice="1",
                                  party="P133" if case == "dawn" else "", hidden=True, quiet=True,
-                                 fast=False, secs=430 if case=="council" else 280, extra=["hear"])
+                                 fast=False, secs=430, extra=["hear"])
         assert not late, case
     folder = ROOT / "_art/preview/bot" / name
     log = (folder / "log.txt").read_text(errors="replace")
@@ -119,6 +130,11 @@ def engine(case, check=False):
     for kind in ("SAY", "END"):
         actual = re.findall(r"HEAR " + kind + r" (-?\d+)", log)
         assert [k for k in actual if k in ALL] == list(takes), (case, kind, actual)
+        if case=="dawn":
+            reading=["-1167086985","-1132220965","-2047528775","-1357926143","1664378466",
+                     "551438084","1395232044"]
+            reading.append("309621922")
+            assert [k for k in actual if k in reading]==reading,(case,kind,actual)
         if case=="council":
             petition=["1645973645","760676967","776917930","-563606097","-1266843954",
                       "-94973676","-1690914142","1288312284"]

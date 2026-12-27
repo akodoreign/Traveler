@@ -1,0 +1,228 @@
+// The same tide, lantern and jetty each time the player returns. The
+// map pages own progress, the key item, the appointment and the party.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+// Clear only the two obsolete fixed origins in older coast snapshots.
+// Scripted motion, current positions and the paid follower are separate.
+::RPGStageEventRunner.rtBeforeCamelliaSave <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    if(stage.mapid=="M297" && !es["act"] && es["spawnpos"]){
+        local p=es.spawnpos;
+        local old=(evid==18 && data["mdlid"]=="EP486" && Math.abs(p[0]-48.)<.02 && Math.abs(p[2]-10.5)<.02) ||
+                  (evid==17 && data["mdlid"]=="CE000" && Math.abs(p[0]-40.)<.02 && Math.abs(p[2]-8.5)<.02);
+        if(old && Math.abs(p[1]-2.)<.02){
+            es=clone es;
+            es.spawnpos=null;
+        }
+    }
+    this.rtBeforeCamelliaSave(es);
+};
+
+::RPGStage.rtCamellia <- null;
+local build=function(st){
+    local q={key="",ms=0.,hero=null,party=[],cast=[],lord=null,
+        lantern=null,book=null,blanket=null,scroll=null,pose=null,wolves=[],frame=0,fired=false,shot=null};
+    st.rtCamellia=q;
+    local add=function(k){
+        local g=st.rtEnvironmentKit.add("camellia_" .. k,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        return g;
+    };
+    if(st.mapid=="M302"){
+        for(local i=0;i<3;i++){
+            local kit=[];
+            foreach(n in ["body","head","fore","fore","hind","hind"]) kit.append(add(i .. n));
+            q.wolves.append(kit);
+        }
+    }else{
+        q.lantern=add("lantern");
+        q.book=add("book");
+        q.blanket=add("blanket");
+        q.pose=::getMotionData(::getResource("/resource/native_environment/camellia_offer.mot"));
+        q.scroll=st.rtEnvironmentKit.add("isawa_register",0.,0.,0.,1.,0.);
+        q.scroll.setVisible(false);
+    }
+    return q;
+};
+local wolves=function(st,q){
+    local t=q.ms;
+    // There is no visible player in this shot. The field cutout would
+    // otherwise erase the crosspiece of the torii in the foreground.
+    if(st.view3d) st.view3d.renderer.env.worldpos=Vector3D(0.,0.,0.);
+    if(!q.fired && t>=900.){
+        q.fired=true;
+        if(!::isNoSound() && !::soundmanager.pause && ::soundmanager.sevol>0. && ::conf._resource.snd["SE401"])
+            q.shot=st.scn.sk3dsound.play3DSound("SE401",Matrix().identity().translate(Vector3D(28.,2.5,11.)));
+    }
+    if(q.frame==0 && t>=1280.){
+        q.frame=1;
+        st.setCamerawork({type=1,target=0,viewport=3.58,dpos=[0.,.38,3.12],fade=1120,easing=2});
+    }
+    if(q.frame==1 && t>=5450.){
+        q.frame=2;
+        st.setCamerawork({type=1,target=0,viewport=5.21,dpos=[-4.24,.51,3.65],fade=2790,easing=2});
+    }
+    local merge=m.unit((t-4470.)/1090.),run=m.unit((t-5860.)/2990.);
+    local wave=Math.sin(run*33.);
+    foreach(i,w in q.wolves){
+        local single=i==2;
+        if(single!=(merge>=.98) || run>=1.){
+            foreach(g in w) g.setVisible(false);
+            continue;
+        }
+        local side=i ? 1. : -1.,rise=m.unit((t-214.-i*49.)/681.)-m.unit((t-3950.)/610.);
+        local step=single ? wave*.53 : Math.sin(merge*11.)*.29;
+        local x=28.+(single ? -6.27*run : side*(1.-merge)*1.05);
+        local z=12.48+(single ? 2.74*run : side*.18*(1.-merge));
+        local h=Math.PI+(single ? .45+1.54*m.unit((t-5600.)/445.) : side*(.58+.95*merge));
+        local base=2.425+.044*Math.abs(step);
+        m.prop(w[0],x,base,z,h,0.);
+        local place=function(g,dx,dy,dz,pitch){
+            m.prop(g,x+dx*Math.cos(h)+dz*Math.sin(h),base+dy,z+dz*Math.cos(h)-dx*Math.sin(h),h,0.);
+            g.rot.setHPB(h,pitch,0.);
+        };
+        place(w[1],0.,.771,.352,.17-.95*rise+.042*step);
+        for(local j=0;j<4;j++){
+            local right=(j%2)==1,fore=j<2;
+            place(w[j+2],right ? .139 : -.139,.67,fore ? .326 : -.317,(right==fore ? 1. : -1.)*step);
+        }
+    }
+};
+local cut=function(st,q){
+    local hold=::Rokugan.pauseStageFollowers(st);
+    st.player3d.setVisible(false);
+    // A very early synthetic G696 save can still have the old cliff double.
+    local ghost=m.actor(st,2);
+    if(ghost) ghost.setVisible(false);
+    st.mainevent._setstopfunc("rt_camellia_cliff",@(){
+        if(q.shot) q.shot.stop();
+        q.key="";
+        foreach(w in q.wolves) foreach(g in w) g.setVisible(false);
+        st.player3d.setVisible(true);
+        if(ghost) ghost.setVisible(true);
+        ::Rokugan.resumeStageFollowers(hold);
+        st.resetCamerawork({fade=280,easing=2});
+    });
+    hall.frame(st,28.,9.66,.18,8.67);
+};
+local open=function(st,q,key){
+    hall.cast(st,q);
+    q.hero=st.player3d;
+    local f=::Rokugan.pfol;
+    if(f.stage==st){
+        local team=::rpgstat.members.filter(@(p) p);
+        foreach(i,a in f.objs) if(a && a.visible && i+1<length(team) && team[i+1].dataid=="P104"){
+            q.hero=a;
+            hall.join(st,q,a);
+        }
+    }
+    q.lord=m.actor(st,key=="report" ? 142 : 136);
+    hall.join(st,q,q.lord);
+    st.mainevent._setstopfunc("rt_camellia_close",@(){
+        q.book.setVisible(false); q.scroll.setVisible(false);
+    });
+};
+::Rokugan.camelliaBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtCamellia || build(st);
+    if(q.key=="" && k!="wolves") open(st,q,k);
+    q.key=k; q.ms=0.;
+    if(k=="wolves"){ cut(st,q); return; }
+    local leader=q.hero==st.player3d;
+    if(k=="blanket"){
+        m.walk(st,0,leader ? 40.08 : 39.13,7.13,710.);
+        hall.frame(st,40.56,6.93,.26,2.81);
+    }else if(k=="give") hall.frame(st,40.56,6.94,.19,2.19);
+    else if(k=="petal") hall.frame(st,40.44,6.94,.16,1.79);
+    else if(k=="turn") hall.frame(st,40.56,6.96,.17,2.65);
+    else if(k=="look"){
+        m.walk(st,0,leader ? 42.59 : 41.7,7.58,720.);
+        hall.frame(st,43.,5.72,.47,4.12);
+    }else if(k=="report"){
+        m.walk(st,0,leader ? 42.5 : 41.54,9.36,720.);
+        hall.frame(st,43.,9.35,.24,2.68);
+    }else if(k=="start"){
+        m.walk(st,0,leader ? 40.04 : 39.,7.,780.);
+        hall.frame(st,40.56,7.,.61,3.74);
+    }else if(k=="east"){
+        m.walk(st,0,leader ? 52. : 50.96,7.,4300.);
+        st.setCamerawork({type=1,target=0,viewport=5.64,dpos=[1.89,.12,-.25],fade=430,easing=2});
+    }else if(k=="north"){
+        m.walk(st,0,leader ? 52.76 : 52.54,leader ? 4.79 : 5.50,1410.);
+        st.setCamerawork({type=1,target=0,viewport=5.67,dpos=[1.09,.11,-2.18],fade=330,easing=2});
+    }
+};
+local pair=function(st,q){
+    local k=q.key,t=q.ms,a=q.lord,b=q.hero;
+    if(!a || !b || !b["nativeBody"]) return;
+    local report=k=="report" || k=="bow",watch=k=="look";
+    local walking=k=="east" || k=="north" || k=="end";
+    if(!walking && t<771. && (k=="blanket" || k=="report" || k=="start" || watch)) return;
+    local face=k=="start" || walking ? Math.HPI : -Math.HPI;
+    if(k=="north" || k=="end") face=Math.PI;
+    if(!walking && !watch) m.face(a,face);
+    local tx=report ? 42.5 : watch ? 42.59 : 40.08,tz=report ? 9.36 : watch ? 7.58 : 7.13;
+    if(walking){
+        tx=a.pos.x-Math.sin(face)*.96; tz=a.pos.z-Math.cos(face)*.96;
+    }
+    if(!walking){
+        if(b!=st.player3d){
+            m.turn(st.player3d,tx,tz);
+            m.release(st.player3d);
+        }
+        local j=0;
+        foreach(p in q.party) if(p!=b){
+            m.place(p,tx-1.27-.93*(j%3),2.4,tz+1.04+int(j/3)*1.13,Math.HPI);
+            m.release(p);
+            j++;
+        }
+    }
+    if(b!=st.player3d){
+        m.place(b,tx,2.4,tz,watch ? Math.PI : walking ? face : Math.HPI);
+        if(walking && k!="end"){
+            local l=b.animlayers.layers[0];
+            if(!l || l.id!="walk") b.anime2({id="walk"});
+        }else if(k=="end") m.release(b);
+    }
+    if(walking){
+        if(k=="end"){ m.turn(b,53.,4.); if(b!=st.player3d) m.turn(st.player3d,53.,4.); }
+        return;
+    }
+    m.face(b,watch ? Math.PI : Math.HPI);
+    if(watch || k=="start") return;
+    if(report){
+        local f=k=="report" ? m.unit((t-460.)/736.) : 1.-m.unit(t/675.);
+        m.pose(a,q.pose,80.+32.*f);
+        local h=m.midhands(a);
+        m.prop(q.scroll,h.x,h.y+.037,h.z,a.dir,0.);
+        if(k=="bow" && t>680.) q.scroll.setVisible(false);
+        return;
+    }
+    local elapsed=k=="give" ? t : k=="blanket" ? 0. : 1900.;
+    local lift=m.unit(elapsed/870.),pass=m.unit((elapsed-931.)/551.);
+    m.pose(a,q.pose,32.*(lift-m.unit((elapsed-1370.)/528.)));
+    m.pose(b,q.pose,40.+32.*(lift-(k=="close" ? m.unit(t/810.) : 0.)));
+    local g=m.midhands(a),h=m.midhands(b);
+    m.prop(q.book,Math.lerp(g.x,h.x,pass),Math.lerp(g.y,h.y,pass)+.035,Math.lerp(g.z,h.z,pass),b.dir,0.);
+    if(k=="close" && t>607.) q.book.setVisible(false);
+};
+::RPGStage.rtBeforeCamellia <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeCamellia(dt);
+    if(!player3d || !rtEnvironmentKit || (mapid!="M297" && mapid!="M302")) return;
+    if(!rtCamellia && (!::rpgvar["G696"] || ::rpgvar["G701"] || (mapid=="M302" && ::rpgvar["G1857"]!=2))) return;
+    local q=rtCamellia || build(this);
+    if(q.key!=""){
+        q.ms+=dt;
+        if(mapid=="M302"){ wolves(this,q); return; }
+        if(mainevent) pair(this,q);
+    }
+    if(mapid=="M302") return;
+    local a=m.actor(this,136);
+    if(a && !::rpgvar["G701"]){
+        local spine=m.joint(a,"spine");
+        m.prop(q.blanket,spine.x,spine.y,spine.z,a.dir,0.);
+    }else q.blanket.setVisible(false);
+    if(a && ::rpgvar["G1857"]>=1 && ::rpgvar["G1857"]<=3) m.prop(q.lantern,43.,2.,7.,0.,0.);
+    else q.lantern.setVisible(false);
+};

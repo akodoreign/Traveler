@@ -10321,7 +10321,7 @@ def battle_torii():
 S06_PHX4 = cp4("S06", stop_at="[ITEM") + got("I177", "\"Against the Bloodspeakers\"") + [
     narrate("\"Howl\" - complete."),
     narrate("Haruki walked through the night he broke Mieko, met both halves of her, and gave up part of his own Void "
-            "to make her whole. She doesn't forgive him - yet. She does want to help hunt the Bride of Fu Leng."),
+            "to make her whole. Whether she forgives him is hers to decide. She does want to help hunt the Bride of Fu Leng."),
     leave("P133"), say("Hayato", "My report will say \"the Isawa\" again. You'll like it.")] + []   # TRIAL_OPEN below
 
 
@@ -22300,6 +22300,13 @@ def marker_pass(mp):
             pages = e.get("page") or []
             trig = {pg.get("trigger") for pg in pages}
             x, z = e["pos"][0] / 2.0, e["pos"][2] / 2.0
+            # Both transfers of Howl's sea-cliff cutaway return to the
+            # same lantern. Neither is a usable door on the road network.
+            if mid in ("M297","M302") and "G1857" in js:
+                if mid=="M297" and e.get("name")=="*custom-17":
+                    import camellia_dawn
+                    beats.extend(camellia_dawn.markers())
+                continue
             ds = dests(e) - {mid}
             if ds and "pathBegin" not in js and "pathFinale" not in js:
                 links.setdefault(mid, set()).update(ds)

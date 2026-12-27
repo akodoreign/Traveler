@@ -450151,6 +450151,154 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#78#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-78",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_wait",
+                "time": 590
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.camelliaBeat(\"wolves\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 8910
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "At the red torii, as the sun rises over the sea: two wolves on the cliff, one white and one black, howl once together. Then there is only one, the colour of dawn, and it trots away into the trees.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "\"Howl\" - complete.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Haruki walked through the night he broke Mieko, met both halves of her, and gave up part of his own Void to make her whole. Whether she forgives him is hers to decide. She does want to help hunt the Bride of Fu Leng.",
+                "name": "",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_memberop",
+                "op": 0,
+                "playerid": "P133",
+                "slot": null
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1857",
+                "op": "=",
+                "rvar": 3
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 395,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Find Hayato on the road above the lantern in the coast temple town.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M297",
+                  "pos": [
+                    43.0,
+                    null,
+                    8.0,
+                    0.0
+                  ]
+                },
+                "wipe": 1,
+                "remap": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G701",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1857",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          56,
+          4,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G701",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1857",
+            "op": "==",
+            "rvar": 2
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "camellia_dawn"
       }
     },
     "exitmap": {
@@ -727026,9 +727174,9 @@
           }
         ],
         "pos": [
-          96,
+          98,
           4,
-          21,
+          24,
           2
         ],
         "reqs0": [
@@ -727655,7 +727803,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G1857",
+                "op": "==",
+                "rvar": 0
+              }
+            ],
             "standani": null,
             "trigger": 0
           },
@@ -727666,195 +727820,6 @@
             "cmdblock": [
               {
                 "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.clock.turnTo(6.0, true);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Dawn. The storm gone. Isawa Mieko, wrapped in a temple blanket, gives the book back to Isawa Haruki. One page is marked with a dried camellia petal.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Mieko",
-                      "text": "My other half was investigating something. Before. Read that.",
-                      "uiclose": 2,
-                      "act": "rei",
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "\"On the Bride of Fu Leng, who wears the faces of the beloved...\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "act": "surprise",
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "...You were hunting her. Even then.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Mieko",
-                      "text": "The gentle half was. The other half thinks she'd like to help finish it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Mieko",
-                      "text": "Bring the book back afterwards. Then we'll talk.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "About forgiveness?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Isawa Mieko",
-                      "text": "About camellias. They're very difficult to grow.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the red torii, as the sun rises over the sea: two wolves on the cliff, one white and one black, howl once together. Then there is only one, the colour of dawn, and it trots away into the trees.",
-                      "uiclose": 2
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I177",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got \"Against the Bloodspeakers\".",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "\"Howl\" - complete.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Haruki walked through the night he broke Mieko, met both halves of her, and gave up part of his own Void to make her whole. Whether she forgives him is hers to decide. She does want to help hunt the Bride of Fu Leng.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "op": 0,
-                      "playerid": "P133",
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Doji Hayato",
-                      "text": "My report will say \"the Isawa\" again. You'll like it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Later. The harbour wall of the coast town, at the turn of the tide. Isawa Mieko walks to the very end of the stones, and Haruki follows a step behind her, the way he did when they were eight.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 350
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sceneWalk( 136, 53.0, 7.0, 4.3);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 4450
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sceneAction(136, \"stand\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 350
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sceneWalk( 136, 53.0, 4.0, 1.4);",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1550
-                    },
-                    {
-                      "cmd": "cmd_script",
-                      "code": "::Rokugan.sceneAction(136, \"stand\");",
-                      "desc": "SCRIPT"
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G701",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1924",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Objective: Follow Mieko east along the shore. Speak to her on the jetty in the coast temple town.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 255,
-                      "desc": "RT objective"
-                    }
-                  ]
-                ],
                 "reqs": [
                   {
                     "lvar": "G701",
@@ -727865,7 +727830,233 @@
                     "lvar": "G696",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G1857",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1859",
+                    "op": "==",
+                    "rvar": true
                   }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local h=::Rokugan.clock.hour(); ::rpgvar[\"G1858\"]=h>=5. && h<7.;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1858",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait for sunrise.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "local h=::Rokugan.clock.hour(); ::Rokugan.waitForSceneHour(6.);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1858",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1858",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1858",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.camelliaBeat(\"blanket\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1030
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Dawn. The storm gone. Isawa Mieko, wrapped in a temple blanket, gives the book back to Isawa Haruki. One page is marked with a dried camellia petal.",
+                            "uiclose": 2,
+                            "rtKeepClock": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.camelliaBeat(\"give\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1810
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Isawa Mieko",
+                            "text": "My other half was investigating something. Before. Read that.",
+                            "uiclose": 2,
+                            "act": "rei",
+                            "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.camelliaBeat(\"petal\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1140
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "\"On the Bride of Fu Leng, who wears the faces of the beloved...\"",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.camelliaBeat(\"turn\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 740
+                          },
+                          {
+                            "act": "surprise",
+                            "cmd": "cmd_showmsg",
+                            "emo": "surprised",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "...You were hunting her. Even then.",
+                            "uiclose": 2,
+                            "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Isawa Mieko",
+                            "text": "The gentle half was. The other half thinks she'd like to help finish it.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Isawa Mieko",
+                            "text": "Bring the book back afterwards. Then we'll talk.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "worried",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "About forgiveness?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Isawa Mieko",
+                            "text": "About camellias. They're very difficult to grow.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.camelliaBeat(\"close\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 950
+                          },
+                          {
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "I177",
+                            "num": 1,
+                            "op": 0
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Got \"Against the Bloodspeakers\".",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1857",
+                            "op": "=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 394,
+                            "desc": "Story step"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "At dawn (5 to 7 am), look out to sea at the lantern east of Mieko in the coast temple town.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
                 ]
               }
             ],
@@ -727883,10 +728074,20 @@
                 "lvar": "G696",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1857",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G1859",
+                "op": "==",
+                "rvar": true
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 2
           },
           {
             "ani": {
@@ -727940,13 +728141,20 @@
           }
         ],
         "pos": [
-          80,
+          82,
           4,
-          17,
-          2
+          14,
+          3
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "reqs0": [
+          {
+            "lvar": "G1857",
+            "op": "==",
+            "rvar": 0
+          }
+        ]
       },
       "#13#": {
         "col": 0,
@@ -728361,9 +728569,9 @@
             0,
             1.0,
             0,
+            0.16,
             1.0,
-            1.0,
-            1.0
+            0.6
           ]
         },
         "mdlid": "CE000",
@@ -731141,9 +731349,9 @@
             0,
             1.0,
             0,
+            0.7,
             1.0,
-            1.0,
-            1.0
+            0.4
           ]
         },
         "mdlid": "CE000",
@@ -732001,6 +732209,207 @@
             ],
             "standani": null,
             "cmdblock": []
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); ::rpgvar[\"G1858\"]=(h>=6. && h<7.5) || (h>=18. && h<19.5);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1858",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for the tide to turn.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "local h=::Rokugan.clock.hour(); ::Rokugan.waitForSceneHour(h<6. || h>=18. ? 6. : 18.);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1858",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1858",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1858",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.camelliaBeat(\"start\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1070
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Later. The harbour wall of the coast town, at the turn of the tide. Isawa Mieko walks to the very end of the stones, and Haruki follows a step behind her, the way he did when they were eight.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 350
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk( 136, 53.0, 7.0, 4.3);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.camelliaBeat(\"east\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 4450
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(136, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 350
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneWalk( 136, 53.0, 4.0, 1.4);",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.camelliaBeat(\"north\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1550
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.sceneAction(136, \"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.camelliaBeat(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 420
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G701",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1857",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1924",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Objective: Follow Mieko east along the shore. Speak to her on the jetty in the coast temple town.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 255,
+                      "desc": "RT objective"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G701",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1857",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 2
           }
         ],
         "pos": [
@@ -732597,6 +733006,405 @@
             "rvar": true
           }
         ]
+      },
+      "#143#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-143",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.clock.turnTo(6.0, true);",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1859",
+                "op": "=",
+                "rvar": true
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 397,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "At dawn (5 to 7 am), speak to Mieko on the coast temple town seawall, west of the jetty.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G701",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1857",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G1859",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          80,
+          4,
+          17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G701",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1857",
+            "op": "==",
+            "rvar": 0
+          },
+          {
+            "lvar": "G1859",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "camellia_dawn"
+      },
+      "#141#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-141",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "local h=::Rokugan.clock.hour(); ::rpgvar[\"G1858\"]=h>=5. && h<7.;",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1858",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait for sunrise.",
+                      "text1": "Come back later.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "local h=::Rokugan.clock.hour(); ::Rokugan.waitForSceneHour(6.);",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1858",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1858",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1858",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.camelliaBeat(\"look\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1270
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1857",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M302",
+                        "pos": [
+                          28.0,
+                          null,
+                          9.5,
+                          0.0
+                        ]
+                      },
+                      "wipe": 1,
+                      "remap": true
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G701",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1857",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1857",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          86,
+          4,
+          14,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G701",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1857",
+            "op": ">=",
+            "rvar": 1
+          },
+          {
+            "lvar": "G1857",
+            "op": "<=",
+            "rvar": 2
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "camellia_dawn"
+      },
+      "#142#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP585",
+        "name": "*custom-142",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.camelliaBeat(\"report\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1320
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Doji Hayato",
+                "text": "My report will say \"the Isawa\" again. You'll like it.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.camelliaBeat(\"bow\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1040
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1857",
+                "op": "=",
+                "rvar": 4
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "G1227",
+                "op": "=",
+                "rvar": 396,
+                "desc": "Story step"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Walk with Mieko from the coast temple town seawall at low tide (6 am or 6 pm).",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G701",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G696",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1857",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          87,
+          4,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G701",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G696",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1857",
+            "op": "==",
+            "rvar": 3
+          }
+        ],
+        "memo": "camellia_dawn"
       }
     },
     "mapshotmode": 0,
