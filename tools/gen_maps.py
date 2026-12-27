@@ -22347,6 +22347,11 @@ def marker_pass(mp):
                         # plain door too, so no gate) a story move's exit carries its page's conditions (6th item)
                         exits.setdefault(mid, []).append([dm, round(x, 2), round(z, 2), round(hx, 2), round(hz, 2)] +
                                                          ([own[dm]] if own.get(dm) else []))
+            if mid in ("M519", "M574") and "G1799" in str(pages):
+                if mid=="M519" and e.get("name")=="*custom-17":
+                    import isawa_petition
+                    beats.extend(isawa_petition.markers())
+                continue
             # (user 2026-11-14: "the quest marker should move over to the NPC you have to talk to about tagging along,
             # then back to the ship guy") a talk that hands out the next objective is a beat too: due while its page's
             # conditions hold and the first flag it sets is still unset

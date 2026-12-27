@@ -272,6 +272,10 @@
         if(v["G1929"]) return ["M101",6.5,13.0];
         return ["M101",23.0,18.0];
     }
+    if(pid=="P104" && ::rpgvar["G660"] && !::rpgvar["G662"] && "M519" in road.dist){
+        if(::rpgvar["G1799"]==1) return ["M519",22.,23.];
+        if(::rpgvar["G1799"]==2) return ["M574",38.,16.75];
+    }
     if(pid == "P104" && ::rpgvar["G1995"] && !::rpgvar["G660"] && "M289" in road.dist){
         if(!::rpgvar["G1996"]) return ["M289", 39.5, 11.5];
         if(!::rpgvar["G1997"]) return ["M290", 6.5, 9.0];
