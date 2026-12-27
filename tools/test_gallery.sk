@@ -12,6 +12,13 @@ if(st.mapid=="M511" && st.rtGallery){
     local gate=st.rtGallery;
     printf("[LATCH] %d %d %d %.3f\n",int(!!gate.locked),int(st.bw.bmp.get(70,64)),length(gate.cells),gate.swing);
 }
+if(st.mapid=="M512"){
+    foreach(n in [100,101]){
+        local e=st.getEvent(n), page=e.selectPage();
+        printf("[WITNESS] %d %d %d\n",n,page?e.pagelist.indexOf(page):-1,
+            e["rp3d"] && e.rp3d.visible?1:0);
+    }
+}
 local poets=0;
 foreach(e in st.events) if(e && e["data"] && e.data["mdlid"]=="EP549" && e["rp3d"] && e.rp3d.visible) poets++;
 printf("[HIRE] %S %d %d %d\n",st.mapid,int(v["G293"]||0),int(v["G294"]||0),poets);

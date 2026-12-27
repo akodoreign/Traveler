@@ -1,0 +1,199 @@
+// Shiro Akodo, Hall of Honors. Only map commands advance the invitations,
+// the story choice, Honor and the arrow. Rebuild seating from G1795 on load.
+local m=::Rokugan.roadMotion;
+::RPGStage.rtHistory <- null;
+local make=function(st){
+    local q={ms=0.,key="",props=[],trays=[],paintings=[],cells=[],seated=false,
+        hero=null,party=[],cast=[],lord=null};
+    q.reach <- ::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"));
+    q.offer <- ::getMotionData(::getResource("/resource/native_environment/history_courtesy.mot"));
+    local add=function(name){
+        local g=st.rtEnvironmentKit.add("history_" .. name,0.,0.,0.,1.,0.);
+        q.props.append(g); g.setVisible(false);
+        return g;
+    };
+    for(local i=0;i<4;i++) q.trays.append(add("place"));
+    q.paintings=[add("lord"),add("lady")];
+    q.cup <- add("tea"); q.arrow <- add("prize");
+    st.rtHistory=q;
+    return q;
+};
+local tables=function(st,q,on){
+    if(q.seated==on) return;
+    q.seated=on;
+    local bw=st.bw,bmp=bw.bmp || Bitmap(bw.w,bw.d);
+    if(on){
+        // Blocking the table fronts also blocks the native Talk ray.
+        local z=47;
+        for(local x=42;x<=56;x++){
+            if(bmp.get(x,z)) continue;
+            q.cells.append([x,z]); bmp.set(x,z,1);
+        }
+    }else{
+        foreach(cell in q.cells) bmp.set(cell[0],cell[1],0);
+        q.cells=[];
+        foreach(g in q.props) g.setVisible(false);
+    }
+    bw.bmp=bmp;
+    st.bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+    st.bwcol.ref.setBarriorMap(bmp);
+};
+local finish=function(st,q){
+    if(q.key=="") return;
+    foreach(a in q.cast) m.release(a);
+    q.key=""; q.hero=null; q.party=[]; q.cast=[]; q.lord=null;
+    st.resetCamerawork({fade=410,easing=2});
+};
+local join=function(st,q,b){
+    if(!b) return;
+    local w=b["nativeWeapon"];
+    if(w && w.visible){
+        w.setVisible(false);
+        st.mainevent._setstopfunc("rt_history_weapon_" .. length(q.cast), @() w.setVisible(b.visible));
+    }
+    st.mainevent.setManualAction(b);
+    q.cast.append(b);
+};
+local cast=function(st,q){
+    local f=::Rokugan.pfol;
+    q.hero=st.player3d;
+    if(f.stage==st){
+        local team=::rpgstat.members.filter(@(p) p);
+        foreach(i,a in f.objs) if(a && a.visible){
+            if(i+1<length(team) && team[i+1].dataid=="P103") q.hero=a;
+            q.party.append(a);
+        }
+    }
+    foreach(e in st.events){
+        local d=e ? e["data"] : null;
+        if(!d || d["moveaction"]!="rt_follow" || !d["reqs0"] || !::rpgvar["G293"]) continue;
+        if(!d.reqs0.find(@(r) r.lvar=="G293" && r.rvar==::rpgvar["G293"])) continue;
+        local b=e["rp3d"];
+        if(b && b.visible){ st.mainevent.setManualAction(b); q.party.append(b); }
+    }
+    join(st,q,st.player3d);
+    if(q.hero!=st.player3d) join(st,q,q.hero);
+    st.mainevent._setstopfunc("rt_history_end",@() finish(st,q));
+};
+local frame=function(st,x,z,h,view){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=view,dpos=[x-p.x,h,z-p.z],fade=570,easing=2});
+};
+::Rokugan.historyBeat <- function(key){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || st.mapid!="M511") return;
+    local q=st.rtHistory || make(st),p=st.player3d;
+    local start=q.key=="";
+    q.key=key; q.ms=0.;
+    if(start) cast(st,q);
+    if(key=="portraits") frame(st,25.,22.83,.64,5.12);
+    else if(key=="rise" || key=="turn"){
+        local x=key=="turn" ? 26. : 24.;
+        // The strip behind the screens leaves both outer aisles clear.
+        if(p.pos.z>=22.55){
+            local dx=x<25. ? 20.33 : 29.2;
+            m.walk(st,0,dx,24.52,1060.); sleep(1090);
+            m.walk(st,0,dx,21.29,770.); sleep(800);
+            m.walk(st,0,x,21.28,885.); sleep(915);
+        }
+        local gx=x+(q.hero==p ? (key=="turn" ? .22 : 0.) : 1.12);
+        local gz=key=="turn" ? (q.hero==p ? 22.025 : 21.05) : 21.42;
+        m.walk(st,0,gx,gz,480.);
+        q.ms=0.;
+        if(key=="rise") frame(st,25.-gx+p.pos.x,22.82-gz+p.pos.z,.42,5.15);
+        else frame(st,26.-gx+p.pos.x,22.62-gz+p.pos.z,.13,3.15);
+    }else if(key=="kafu") frame(st,24.91,22.94,.57,3.36);
+    else if(key=="quiet") frame(st,24.77,23.10,.68,2.91);
+    else if(key=="cup") frame(st,26.,22.87,.12,2.26);
+    else if(key=="kneel") frame(st,25.,22.9,.4,3.35);
+    else if(key=="glance"){
+        q.lord=m.actor(st,12) || m.actor(st,13);
+        join(st,q,q.lord);
+        frame(st,26.,27.,.96,3.11);
+    }else if(key=="smile") frame(st,26.,22.96,.21,2.55);
+    else if(key=="hush") frame(st,25.,22.55,.41,4.77);
+    else if(key=="arrow") frame(st,26.,22.43,.035,2.51);
+};
+local arrange=function(st,q,step){
+    local x=step==1 ? 24. : 26., z=step==1 ? 21.42 : 22.025;
+    local j=0;
+    foreach(a in q.party){
+        if(a==q.hero) continue;
+        local dir=j%2==0 ? -1. : 1.;
+        m.place(a,x+dir*(1.54+int(j/2)*.9),5.4,20.83,-dir*.47);
+        m.release(a); j++;
+    }
+    local dir=step==1 ? 0. : -.42;
+    if(q.hero!=st.player3d) m.place(q.hero,x+(step==1 ? 0. : .27),5.4,z,dir);
+    m.face(st.player3d,dir);
+};
+local seat=function(st,q,step){
+    local t=q.ms,k=q.key;
+    local rise=k=="rise",turn=k=="turn";
+    foreach(i,g in q.trays){
+        m.prop(g,i==0 ? 21.5 : 22.+2.*i,5.,22.56,0.,0.);
+        local b=m.actor(st,[115,113,114,116][i]);
+        if(!b) continue;
+        m.face(b,Math.PI);
+        if(i==2) continue;
+        local up=0.;
+        if(rise){
+            local at=i==0 ? 0. : i==3 ? 1060. : 2140.;
+            up=m.unit((t-at)/735.)-(i==1 ? 0. : m.unit((t-at-1030.)/721.));
+        }else if(i==1 && step==1 && k!="" && k!="portraits"){
+            up=k=="kneel" ? 1.-m.unit(t/1100.) : 1.;
+        }
+        local f=55.+35.*up;
+        if(i==1 && k=="quiet") f=221.+9.*m.unit(t/807.);
+        m.pose(b,q.reach,f);
+    }
+    foreach(i,g in q.paintings){
+        if(st.player3d.pos.z>23.88 && k=="") g.setVisible(false);
+        else m.prop(g,23.+4.*i,5.,23.67,0.,0.);
+    }
+    local n=m.actor(st,114),cup=k=="cup",put=step==2 || k=="kneel";
+    local tea=cup ? 50.*m.unit(t/1990.) : put ? 50. : 0.;
+    if(n){
+        m.face(n,Math.PI);
+        m.pose(n,q.offer,tea);
+        if(k=="smile"){
+            m.face(n,Math.PI-.18*m.unit(t/755.));
+            m.pose(n,q.offer,181.+28.*m.unit(t/1110.));
+        }
+    }
+    if(n && tea<=31.){
+        local hand=m.midhands(n),w=m.unit((tea-23.)/8.);
+        m.prop(q.cup,Math.lerp(hand.x,26.,w),Math.lerp(hand.y,5.43,w),Math.lerp(hand.z,22.57,w),0.,0.);
+    }else m.prop(q.cup,26.,5.43,22.57,0.,0.);
+    if(k=="glance") m.pose(q.lord,q.offer,150.+27.*m.unit(t/1100.));
+    if(k=="" || k=="portraits" || ((rise || turn) && t<510.)) return;
+    arrange(st,q,step);
+    if(step==1) m.release(q.hero);
+    else if(k=="arrow"){
+        local f=m.unit((t-480.)/1660.);
+        m.pose(n,q.offer,51.+48.*f);
+        m.pose(q.hero,q.offer,100.+49.*f);
+        if(!n) return;
+        local give=m.midhands(n),receive=m.midhands(q.hero),a=m.unit((f-.43)/.14);
+        m.prop(q.arrow,Math.lerp(give.x,receive.x,a),Math.lerp(give.y,receive.y,a)+.027,
+            Math.lerp(give.z,receive.z,a),-.42*a,0.);
+    }else{
+        local pose=turn ? 342.-35.*m.unit((t-510.)/425.) : k=="tell" ?
+            295.-18.*Math.sin(Math.PI*m.unit(t/1180.)) : 307.;
+        m.pose(q.hero,q.reach,pose);
+    }
+};
+::RPGStage.rtBeforeHistory <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeHistory(dt);
+    if(mapid!="M511" || !player3d || !rtEnvironmentKit) return;
+    local v=::rpgvar,step=int(v["G1795"]||0);
+    local active=v["G493"] && !v["G495"] && step>0;
+    if(!active && !rtHistory) return;
+    local q=rtHistory || make(this);
+    if(q.key!="" && !mainevent) finish(this,q);
+    tables(this,q,active);
+    if(!active) return;
+    q.ms+=dt;
+    seat(this,q,step);
+};

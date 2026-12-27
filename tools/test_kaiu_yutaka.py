@@ -57,7 +57,10 @@ class TestYutaka(unittest.TestCase):
                     found.add((mid, eid))
                 if lines(ev):
                     self.assertIn((mid, eid), (("M499", "#20#"), ("M511", "#104#"), ("M511", "#102#")))
-        self.assertEqual(found, {("M499", "#20#"), ("M560", "#8#"), ("M511", "#104#"), ("M511", "#102#")})
+        self.assertEqual(found, {("M499", "#20#"), ("M560", "#8#"), ("M511", "#104#"), ("M511", "#102#"),
+                                 ("M511", "#115#")})
+        dinner=self.world["M511"]["event"]["#115#"]["page"]
+        self.assertEqual([(r["trigger"],r["cmdblock"]) for r in dinner],[(0,[])])
         self.assertTrue((PROJECT / "resource/bust" / BUST / "neutral.png").is_file())
         data = (PROJECT / "plugin/rokugan/RokuganBustData.sk").read_text("utf-8")
         self.assertIn('["Kaiu Yutaka"] = "npc_kaiu_yutaka",', data)

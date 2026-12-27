@@ -1,7 +1,7 @@
 """Walk the Winter Court gallery. Run --engine all, or pass individual case
 names in this order. Use --check to re-verify the saved native logs.
 
-closed decline threshold cross start plum out resume judge home win post reverse lose lion garden old before theft honor hire follower normal
+closed decline threshold cross start plum out resume judge home win post reverse lose lion garden old before theft departed honor hire follower normal
 """
 from copy import deepcopy
 import json
@@ -185,6 +185,9 @@ def engine(case):
         return run(case,["wait 2080",CHECK,"goto 28 24 7800","until G493 11700","wait 2390",CHECK,
                        "shot gallery_theft_gap","goto 24 25.4 7600","face 24 28",*INTERACT,"wait 1900",CHECK],
                        21,21,"M512",flags="G489,G491,G492=3,G1227=359")
+    if case=="departed":
+        return run(case,["wait 2300",CHECK,"goto 28 24 7800","wait 1390",CHECK],
+                   21,21,"M512",flags="G489,G491,G492=3,G493,G495,G496,G1227=385")
     if case=="honor":
         return run(case,["wait 2850",CHECK,"face 82 28",*INTERACT,"wait 2140",CHECK],82,25.3,"M512")
     raise ValueError(case)
@@ -206,7 +209,7 @@ def verify(case,rows,log):
         assert team==expected,(case,row)
         # Score and inventory cannot appear from an exit, a judge or a re-read.
         assert scroll==str(int(answer=="1" and case!="old")),(case,row)
-        assert knife==str(int(bits[11]=="1" and case not in ("old","theft"))),(case,row)
+        assert knife==str(int(bits[11]=="1" and case not in ("old","theft","departed"))),(case,row)
         assert win==str(int(bits[11]=="1" and case in ("win","post"))),(case,row)
         if mid=="M511" and bits[0]=="1" and bits[8]=="0":
             assert row[3:6]==["M511","35.0","32.5"],row
@@ -306,6 +309,17 @@ def verify(case,rows,log):
         assert all(r[1:3]==first[1:3] and r[6:11]==first[6:11] for r in rows)
         assert first[1:3]==(["0000000000011","51"] if case=="old" else ["1111111111110","359"])
         assert "One Snowflake   /" in log and "What will you paint?" not in log
+    if case in ("before","theft","departed"):
+        # An absent actor must have neither a reply page nor a visible model.
+        states=re.findall(r"\[WITNESS\] (\d+) (-?\d+) (\d+)",log)
+        expected=[]
+        for row in rows:
+            page=int(row[1][-1]) if case=="theft" else -1
+            expected.extend((n,str(page),str(int(page>=0))) for n in ("100","101"))
+        assert states==expected,(case,states,expected)
+    if case=="departed":
+        assert len(rows)==2 and all(r[1][-2:]=="11" and r[2]=="385" for r in rows)
+        assert "One is missing" not in log
     if case in ("before","honor"):
         assert all(r[1]=="0"*13 for r in rows)
         assert ("Duty   /" if case=="before" else "Honor   /") in log
@@ -424,6 +438,17 @@ class GalleryTests(unittest.TestCase):
         lines=theft["cmdblocks"][0]
         self.assertEqual(lines[0],story.setv("G493"))
         self.assertEqual(lines[-2:],[story.setv("G493"),story.obj(51)])
+
+    def test_witnesses_leave_after_dinner(self):
+        data={"M512": {"event": deepcopy(self.dojo)}}
+        for k in ("#100#", "#101#"):
+            actor=data["M512"]["event"][k]
+            self.assertEqual(actor["reqs0"],[story.flag("G491"),story.flag("G495",False)])
+            self.assertEqual(actor["page"][1]["reqs"],[story.flag("G493"),*actor["reqs0"]])
+            actor["page"][1]["reqs"]=[story.flag("G493")]
+        for _ in range(2):
+            story.upstairs(data)
+            self.assertEqual(data["M512"]["event"],self.dojo)
 
     def test_art(self):
         from PIL import Image

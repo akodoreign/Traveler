@@ -1,11 +1,54 @@
-local v=::rpgvar, i=::arguments.indexOf("-rtdinnerstate");
-if(i>=0 && v["G495"] && v["G496"] && !::Rokugan["dinnerSaved"]){
-    local st=::rpgstage;
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local state=function(n){
+    local e=st.getEvent(n);
+    if(!e) return 0;
+    if(e.data["page"]) return e.selectPage()?1:0;
+    return ::reqchk(e.data["reqs0"],e)?1:0;
+};
+printf("[DINNER] %S %d %d %d %d %d %d %d %S %.1f %.1f %.1f %.1f %.1f %d %d\n",st.mapid,
+    int(v["G1795"]||0),int(v["G060"]||0),::rpgstat.countItems("I156",false),int(!!v["G495"]),int(!!v["G496"]),
+    int(!!v["G497"]),int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,p.x,p.z,
+    r.clock.total(),int(v["G293"]||0),int(!!v["G490"]));
+if(st.mapid=="M511") printf("[DINNER-CAST] %d %d %d %d %d\n",state(113),state(114),
+    state(115),state(116),int(!!(st.rtHistory && st.rtHistory.seated)));
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[DINNER-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rthistorysave");
+r.historyVisits <- int(r["historyVisits"]||0)+1;
+if(save>=0 && r.historyVisits==int(::arguments[save+3])){
     ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
     ::rpgstat.mapid=st.mapid;
     ::rpgstat.savetime=Date.currentTime();
-    FileRef(::arguments[i+1]).save(ObjectOutput.encode(::rpgstat));
-    ::Rokugan.dinnerSaved <- true;
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
     printf("[DINNER-SAVE] %S\n",st.mapid);
 }
-printf("[DINNER] %d %d %d %d\n",int(v["G060"]||0),::rpgstat.countItems("I156",false),v["G495"]?1:0,v["G496"]?1:0);
+local trace=::arguments.indexOf("-rthistorytrace");
+if(trace<0 || r["historyTracing"]==st) return;
+r.historyTracing <- st;
+local prefix="tmp/rt_shot/bot_histories_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(st==::rpgstage){
+        sleep(27);
+        local q=st.rtHistory;
+        if(!q || !q.key) continue;
+        foreach(a in [["portraits",920,"portraits"],["rise",800,"guests"],["rise",3050,"rise"],["kafu",775,"kafu"],
+           ["quiet",663,"quiet"],["cup",790,"tea"],["cup",2030,"cup"],["turn",913,"turn"],["tell",747,"tell"],
+           ["glance",1100,"glance"],["smile",920,"smile"],["hush",995,"hush"],["arrow",1302,"arrow"],["arrow",2090,"take"]]){
+            if(q.key!=a[0] || q.ms<a[1] || shots[a[2]]) continue;
+            shots[a[2]] <- true;
+            local n=::Rokugan.roadMotion.actor(st,114);
+            if(n){
+                local c=q.cup.pos,h=::Rokugan.roadMotion.midhands(n);
+                printf("[DINNER-HANDS] %S %.3f %.3f %.3f %.3f %.3f %.3f\n",a[2],c.x,c.y,c.z,h.x,h.y,h.z);
+            }
+            printf("[DINNER-BEAT] %S %d %d\n",a[2],int(q.ms),length(q.cast));
+            r.rtshot(prefix .. a[2] .. ".raw");
+        }
+    }
+});

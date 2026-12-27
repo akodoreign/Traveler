@@ -18,6 +18,12 @@
     local v=::rpgvar;
     if(v["G491"] && cur=="M499") return [cur,16.,5.5];
     if(v["G501"] && !v["G503"]) return this.sealGoal();
+    if(v["G493"] && !v["G495"]){
+        if(v["G1795"]==1) return ["M511",24.,23.];
+        if(v["G1795"]==2) return ["M511",26.,23.];
+        return ["M511",26.,17.];
+    }
+    if(v["G495"] && !v["G497"]) return ["M511",14.,21.];
     if(v["G491"]) return !v["G493"] ? ["M512",14.,12.] : null;
     if(v["G1788"]){
         if(cur=="M499") return [cur,16.,5.5];
