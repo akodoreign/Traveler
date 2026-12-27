@@ -1,0 +1,14 @@
+local r = ::Rokugan, v = ::rpgvar;
+if(::rpgstage.mapid == "M586"){
+    if(!("bayushiTest" in r)){
+        r.bayushiTest <- true;
+        local pos = ::arguments.indexOf("-rtbayushicase");
+        local heard = pos >= 0 && ::arguments[pos + 1] == "heard";
+        r.roll = function(pct){
+            printf("[COURTIER] chance %d\n", pct);
+            return heard;
+        };
+    }
+    printf("[COURTIER] M586 %d %d %d\n", int(v["G836"] || 0), int(v["G833"] || 0), int(v["G060"] || 0));
+}
+if(r.bustview && r.bustview.target > 0) printf("[COURTIER] visible %S\n", r.bustkey);
