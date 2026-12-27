@@ -79,11 +79,63 @@ local smooth = function(t){
     t = Math.clamp(t,0.,1.);
     return t*t*(3.-2.*t);
 };
+// A belt uses the pelvis bind frame for both the front wrap and the bow.
+// Give the padded back its own bone index in the ring double's vertex
+// streams. Share only the immutable index buffer between matched cuts.
+// Measured in the bind frame. Each point gives the rearward reach,
+// downward reach and lateral offset of a loop or the end of the tail.
+local wrap={fold=7.35,points=[[15.58,3.55,5.58],[14.04,10.04,0.],[14.51,8.4,0.]]};
+local beltCuts={
+    mawashi_plain=wrap, mawashi_cords=wrap, mawashi_grand=wrap,
+    mawashi_cords_m={fold=8.42,points=[[14.83,3.55,5.58],[13.29,10.04,0.],[13.76,8.4,0.]]},
+    mawashi_hiruma={fold=8.68,points=[[13.11,2.8,.62],[12.99,3.35,1.55]]}
+};
+local rearBelts = {};
+local rearBelt = function(name,mesh,depth){
+    if(name in rearBelts)return rearBelts[name];
+    local src=::getResource("/resource/native_tailoring/"..name..".mdl");
+    if(!src)return null;
+    local raw=src.loadData(), n=mesh.vtx.len(), slot=length(mesh.bones);
+    if(raw.get4Code()!="SMDL")return null;
+    raw.pos=14;
+    if(raw.geti()!=0x00010003)return null;
+    raw.pos=24;
+    if(raw.geti()!=n)return null;
+    // Position, packed normal, optional colour, UV, then four byte indices.
+    local offset=name=="mawashi_hiruma" ? 70+30*n : 56+26*n;
+    if(raw.remain+raw.pos<offset+14+4*n)return null;
+    raw.pos=offset;
+    if(raw.geti()!=0x06050004)return null;
+    raw.pos=offset+10;
+    if(raw.geti()!=n)return null;
+    local data=ByteBuffer();
+    data.endian=1;
+    data.puti(1);data.puti(n*4);data.puti(0x06050004);
+    data.putb(4);data.putb(0);data.puti(0);data.puti(n);
+    data.putBuffer(raw,n*4);
+    for(local i=0;i<n;i++){
+        raw.pos=28+12*i;
+        if(raw.getf()>=-depth)continue;
+        local y=raw.getf();
+        if(y<46. || y>68.)continue;
+        data.pos=22+4*i;
+        if(mesh.wmapname[data.getb()]!="pelvis")continue;
+        data.pos=22+4*i;
+        data.putb(slot);
+    }
+    data.pos=0;
+    local vb=VertexBuffer();
+    vb.loadData(data);
+    rearBelts[name]<-vb;
+    return vb;
+};
+
 class RTSumaiContact {
     other = null; palms = null; step = 0.; stride = 0.; grip = 0.; spacing = 0.;
     lift = 1.; plant = 0.; lowError = 0.; highError = 0.; error = 0.; slip = 0.; heel = 0.;
     constructor(actor, rival){
         actor.setTravelerWidth(1.,true);
+        bindBelt(actor);
         other = rival;
         palms = {N=[],F=[]};
         foreach(name,bone in actor.widthRigid){
@@ -91,6 +143,50 @@ class RTSumaiContact {
                name.startsWith("index") || name.startsWith("little") || name.startsWith("ring"))
                 palms[name.contains("F") ? "F" : "N"].append(bone);
         }
+    }
+    knot=null; belt=null; surface=null;
+    function bindBelt(a){
+        local name=a.nativeTailoring;
+        if(!a.nativeOutfit || !name || !(name in beltCuts))return;
+        local mesh=a.nativeOutfit.mesh, src=a.widthDeform.pelvis;
+        local cut=beltCuts[name], vb=rearBelt(name,mesh,cut.fold);
+        if(!vb)return;
+        belt={cut=cut,mesh=mesh,base=mesh.vtx,bones=mesh.bones};
+        knot=Bone();
+        knot.name=src.name;knot.invbindpose=src.invbindpose;knot.parts=src.parts;
+        knot.mat=Matrix();knot.mat.set(src.mat);
+        mesh.bones=mesh.bones.map(@(b)b);
+        mesh.bones.append(knot);
+        mesh.vtx=[belt.base,vb];
+    }
+    function unbindBelt(){
+        if(!belt)return;
+        belt.mesh.vtx=belt.base;
+        belt.mesh.bones=belt.bones;
+        knot=belt=null;
+    }
+    function settleBelt(a){
+        local mat=knot.mat.set(a.widthDeform.pelvis.mat);
+        local p=mat.getTranslation(Vector3D());
+        if(p.y>23.)return;
+        local axis=Vector3D(0.,0.,1.).transform0(mat);
+        if(axis.y<.4)return;
+        // Support the outer loop and the hanging centre tail as the hips
+        // rock to one side. The fold stays fixed against the waist.
+        local tilt=fabs(Vector3D(1.,0.,0.).transform0(mat).y);
+        local pitch=Vector3D(0.,1.,0.).transform0(mat).y;
+        // A court finisher can carry the whole actor above the clay.
+        local height=p.y+(surface==null ? 0. : (a.pos.y-surface)/a.nativeBody.scale.y);
+        local depth=belt.cut.fold;
+        local press=0.;
+        foreach(q in belt.cut.points){
+            local overlap=q[0]*axis.y+q[1]*pitch+q[2]*tilt-height+.04;
+            press=Math.max(press,overlap/((q[0]-depth)*axis.y));
+        }
+        if(press<=0.)return;
+        press=Math.min(.96,press);
+        mat.scale(1.,1.,1.-press);
+        mat.setTranslation(p.sub(axis.scale(depth*press)));
     }
     // Rotate a rigid link just enough to bring the remaining arm span
     // within reach. Keep its length and the authored plane of the bend.
@@ -309,6 +405,7 @@ class RTSumaiContact {
         }
         if(tuck>0.)breakfall(a,fall,settle,catchWeight,tuck);
         if(release>0.)relaxHands(a,release);
+        if(knot)settleBelt(a);
         if(sweep<=0.)return;
         // As the belt lets go, take the outside arm over the thrower's
         // head before opening it out for the landing.
@@ -503,6 +600,7 @@ class RTSumaiPair {
         limit=Math.sqrt(2.30*2.30-.202*.202)-gap-.210;
     }
     function clear(){
+        foreach(a in [left,right])if(a.ringContact)a.ringContact.unbindBelt();
         left.ringContact=right.ringContact=null;
     }
     function release(){
@@ -845,6 +943,7 @@ class RTSumai extends ::RTStage3D
 	function toCam( o){ face( o, 0.0, -1.0); }
 	function place(){
         if(!pair || pair.left!=me) pair=::RTSumaiPair(me,foe,TOP);
+        me.ringContact.surface=foe.ringContact.surface=o0.y+TOP;
         pair.release();							//	the start marks
 		glides = [];
 		put( me, -0.95); put( foe, 0.95); square();
@@ -1175,7 +1274,9 @@ class RTSumai extends ::RTStage3D
 		local old = me;
 		belt = b; ::Rokugan.mawashiPick( b.id);
 		me = dressed( null, b.id);
-		old.ringContact=null; old.setVisible( false); at( old, 0.0, -40.0, 0.0);
+		// Unbind the retained opponent too before place() fits a fresh pair.
+		if(pair)pair.clear();
+		old.setVisible( false); at( old, 0.0, -40.0, 0.0);
 	}
 	function has( perk){ return belt && belt.perk == perk; }
 	function drumHit(){
