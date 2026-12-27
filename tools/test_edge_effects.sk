@@ -82,6 +82,7 @@ foreach( key, cuts in names ){
 }
 foreach( key in ["S003","S013","S177","S193","S443","S553","S587","S603","S613","S618","S645"] ){
 	local d = probe( key );
+	if( key == "S553" ) d.skill.rt_hire = 51;  // The other picket shares the same name.
 	check( !route( d, r.activeAbilityProfile( d.skill ) ), key .. " ordinary or separate route" );
 }
 

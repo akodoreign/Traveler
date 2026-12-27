@@ -73,6 +73,7 @@ foreach( name in ["letter","earth","raised","ancestor","cupped","recall","karasu
 }
 foreach( key in ["S003","S013","S174","S193","S478","S645","S635","S618","S553","S363"] ){
 	local d = probe( key );
+	if( key == "S553" ) d.skill.rt_hire = 51;  // The other picket shares the same name.
 	if( key == "S478" ) d.skill.rt_interrogate = false;
 	if( key == "S174" ) d.skill.rt_jade_raise = false;
 	check( !route( d, r.activeAbilityProfile( ::conf.skill[key] ) ), key .. " preserves original" );
