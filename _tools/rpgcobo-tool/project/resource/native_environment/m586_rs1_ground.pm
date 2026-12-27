@@ -1,5 +1,5 @@
 return {
-modeldata = "m586_rs1_ground.mdl"
+modeldata = "m586_memorial_ground.mdl"
 bnd = [36.970001220703125, 2.75, 20.0, 37.029998779296875, 2.75, 20.060001373291016]
 material = [
   {

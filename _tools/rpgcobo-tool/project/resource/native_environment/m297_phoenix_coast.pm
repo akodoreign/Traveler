@@ -1,5 +1,5 @@
 return {
-modeldata = "m297_phoenix_coast.mdl"
+modeldata = "m297_phoenix_road.mdl"
 bnd = [40.5, 4.873000144958496, 14.0, 40.51899719238281, 4.892000198364258, 14.018999099731445]
 material = [
   {
