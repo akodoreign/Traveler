@@ -336,6 +336,7 @@ class SoundPlayable
 	id = null;
 	res = null;
 	gain = 1.0;
+	useEffectVolume = true;
 	pitch = 0.0;
 	muteg = 0;
 	src3d = null;
@@ -345,6 +346,12 @@ class SoundPlayable
 	
 	mixer = null;
 	ssref = null;
+
+	// Voice clips already carry the player's Voice setting. Keep ordinary
+	// effects on the Effects slider, even when a clip is decoded asynchronously.
+	function outputGain(){
+		return useEffectVolume ? gain * ::soundmanager.sevol : gain;
+	}
 	
 	//	サウンド再生に新しいスレッドが必要かを返す。wavキャッシュが無くリソースがoggで且つ↓の場合にtrue
 	//	1. 実行スレッドがautorunじゃない場合。ScriptRunnerを実行している場合にタイミングずれが起きるため。
@@ -374,7 +381,7 @@ class SoundPlayable
 		//	SoundSource生成、再生
 		local ss = mixer.ctx.createWaveSoundSource( wav);
 		// if( gain!=1.0) ss[SK_SND_GAIN] = gain;
-		ss[SK_SND_GAIN] = gain * ::soundmanager.sevol;
+		ss[SK_SND_GAIN] = outputGain();
 		local p = detune ? pitch + detune*detunernd.nextf(-7.0,7.0) : pitch;
 		if( p) ss[SK_SND_PITCH] = p;
 		ssref = weakref( ss);
@@ -399,7 +406,7 @@ class SoundPlayable
 		gain = Math.min( v, 1.0);
 		if( !ssref) return;
 		local ss = realref( ssref);
-		if( ss) ss[SK_SND_GAIN] = gain * ::soundmanager.sevol;
+		if( ss) ss[SK_SND_GAIN] = outputGain();
 	}
 
 	function getSoundSource(){
