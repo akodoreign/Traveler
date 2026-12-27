@@ -109,6 +109,25 @@ local samplePose=function(actor){
         local curl=axis(up,"handF","middleF1").dot(axis(up,"littleF1","littleF3"));
         printf("[CONTACT] pivot direction %d elbow lane %f curl %f\n",dir,room,curl);
         check(room>12. && curl>.6 && curl<.90 && up.ringContact.grip==0.,"released elbow clears ribs and fingers relax");
+        // Take the same rear support through two different headings,
+        // with the lead foot in flight on the way around and back.
+        local stand=null,drift=0.,clearance=1.;
+        foreach(t in [.37,.5,.6]){
+            field.pair.turn(field,dir,t,-1.36*dir);
+            up.rot.setHPB(up.dir+Math.PI,0.,0.);
+            up.matdirty=true;
+            up.updateMatrix(); up.nativeBody.updateMatrix();
+            samplePose(a); samplePose(b);
+            local support=body.footF.mat.getTranslation(Vector3D()).transform0(up.nativeBody.gmat);
+            if(stand) drift=Math.max(drift,Vector3D(stand).sub(support).length());
+            else stand=support;
+            if(t!=.5)clearance=Math.min(clearance,body.footN.mat.getTranslation(Vector3D()).transform0(up.nativeBody.gmat).y-support.y);
+        }
+        printf("[CONTACT] pivot stance %d slip %f lift %f\n",dir,drift,clearance);
+        check(drift<.002 && clearance>.04,"rear ankle anchors the lifted turning step");
+        field.pair.turn(field,dir,1.,-1.36*dir);
+        up.rot.setHPB(up.dir+Math.PI,0.,0.);
+        up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
     }
     // Follow the same reversal through the fall. At 533 ms the wrist
     // is still straight, but the fingers should already be relaxing.
