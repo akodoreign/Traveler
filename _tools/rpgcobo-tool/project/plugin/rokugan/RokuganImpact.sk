@@ -1505,10 +1505,24 @@ local edgeArts = {
 	S602={ art="cyclone", bits=1, shape="endlessStrike", follow=["updraft","crosswind","spiral"] },
 	S633={ art="heirloom", bits=2052, shape="fathersTanto" }
 };
+// Hired thrusts reuse the caller's release and the configured travel time.
+// The two Mirumoto pickets share one visual source. Each keeps
+// its own skill ID, hireling number and damage formula.
+local pikeArts = {
+	S191={ art="boarding", bits=2, shape="boardingPike", travel=320 },
+	S433={ art="rank", bits=2, shape="spearLine", travel=320 },
+	S444={ art="stray", bits=2, shape="crookedSpear", travel=315 },
+	S454={ art="matsu", bits=2, shape="matsuSpur", travel=320 },
+	S487={ art="diver", bits=2, shape="harpoon", travel=350 },
+	S494={ art="pinion", bits=2, shape="cranePike", travel=322 },
+	S528={ art="picket", bits=2, shape="picket", travel=320 },
+	S553={ art="picket", bits=2, shape="picket", travel=320, asset="S528" },
+	S568={ art="sergeant", bits=2, shape="sergeantThrust", travel=335 }
+};
 ::Damage.rtCallArt <- null;
 ::Rokugan.callRoute <- function( cmd, dmg, profile, caster, target ){
 	if( !profile || !cmd ) return null;
-	local key = profile[0], row = callArts[key] || edgeArts[key];
+	local key = profile[0], row = callArts[key] || edgeArts[key] || pikeArts[key];
 	if( !row || !dmg || dmg.cmd != cmd || dmg.skip || dmg.heal || dmg.miss ||
 		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
 		!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
@@ -1532,6 +1546,7 @@ local edgeArts = {
 	local jade = key == "S174" && sk["rt_jade_raise"] && sk.name == "Earth Becomes Jade";
 	if( (sk.name != ref.name && !jade) || sk["elembits"] != (jade ? (row.bits | 2048) : row.bits) ) return null;
 	if( row["shape"] && (motion["shape"] != row.shape || sk["atknum"] != ref["atknum"]) ) return null;
+	if( pikeArts[key] && motion["asset"] != row["asset"] ) return null;
 	local name = jade ? "raised" : row.art, hand = elementPath( callRoot, name .. "_hand" );
 	local bolt = row["travel"] ? elementPath( callRoot, name .. "_flight" ) : null;
 	if( !hand || !elementPath( callRoot, name ) || (row["travel"] && !bolt) ) return null;
