@@ -267,6 +267,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 
 ::SkillCommand.rtAbilityOrdinary <- null;
 ::SkillCommand.rtAbilityVoid <- null;
+::SkillCommand.rtEdgeStep <- 0;
 ::SkillCommand._rt_activeAbilityAct <- ::SkillCommand.act;
 ::SkillCommand.act <- function( func, ctx=null ){
 	if( !(src instanceof ::RPGPlayer) || !skill || (ctx && ctx["chr"] != src) )
@@ -339,6 +340,9 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 		local layer = null, charge = null;
 		try{
 			layer = once ? playMotion( rp3d, id, row, isVoid ) : null;
+			// A later cut has no gesture of its own. Only continue an
+			// already animated sequence on this same Support command.
+			local chained = call && !once && call.step > 0;
 			if( layer ){
 				layer.locked = @() layer.animating;
 				anilyr = layer;
@@ -362,7 +366,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 				if( isAttack && target ){
 					if( row["travel"] )
 						launch( stage, battle, rp3d, target, dmg, asset, row, strength, call && !layer ? null : spell );
-					else if( (!form || (call && !layer)) && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+					else if( (!form || (call && !layer && !chained)) && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
 					if( (row["travel"] || form) && spell && layer && !dmg.miss && onStage( stage, battle ) ){
 						// A quick blade or shot arrives before the gesture finishes.
 						// Keep a small moving spark there until hit_normal resolves.
@@ -391,7 +395,10 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 					if( !placed ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*strength );
 				}
 			}
-			if( call && layer && onStage( stage, battle ) ) dmg.rtCallArt = call;
+			if( call && (layer || chained) && onStage( stage, battle ) ){
+				dmg.rtCallArt = call;
+				if( call.chain ) dmg.cmd.rtEdgeStep = call.step+1;
+			}
 			printf( "ABILITY PRESENT %S %S %S\n" % (id, row.phase, isVoid ? "void" : "ordinary") );
 		}catch( ex ){
 			if( charge && charge.alive ) charge.kill();
