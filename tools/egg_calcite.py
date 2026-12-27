@@ -88,7 +88,33 @@ def ridge_rows(d):
     return [r for r in d["placements"] if r[0] == "scorp2_m_egg_calcite" and r[1] < 64 and r[2] > 1.5]
 
 
+def tremor_wall(room):
+    """The painted cave's alcove is on the rock shelf west of event 10.
+
+    Keep the approach bare. The shelf is at 2.15 m on the rendered mesh,
+    far below its collision column. The lid and base share one bind pose.
+    """
+    sealed = [
+        ["ryozo_slab", 20.44, 2.28, 12.76, 1.43, .28],
+        ["ryozo_slab", 20.61, 2.66, 13.11, 1.06, -.61],
+        ["ryozo_shard", 20.28, 2.55, 12.7, .91, .22],
+    ]
+    chest = [20.50, 2.158, 12.79, .68, -.13]
+    open_ = [
+        ["coffer_base", *chest], ["coffer_lid", *chest],
+        ["ryozo_shard", 20.18, 2.12, 12.34, .42, -.57],
+        ["ryozo_shard", 20.77, 2.115, 12.37, .31, .69],
+    ]
+    rows = [r for r in room.get("storyPlacements", [])
+            if not any(test["lvar"] == "G056" for test in r["reqs"])]
+    for claimed, poses in ((False, sealed), (True, open_)):
+        for pose in poses:
+            rows.append(dict(pose=pose, reqs=[dict(lvar="G056", op="==", rvar=claimed)]))
+    room["storyPlacements"] = rows
+
+
 def settle(maps):
+    tremor_wall(maps["M131"])
     for mid, anchors in ANCHORS.items():
         d = maps[mid]
         mesh = np.concatenate(list(triangles(d["terrain"])))
