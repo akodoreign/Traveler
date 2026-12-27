@@ -3735,7 +3735,7 @@ def magistrate():
         ("M103", DOOR_EV[("M103", "magistrate")]),
         npcs=[(9, 6, EP["kanbe"], "talk", with_sumai(
             townsperson("Yasuki Kanbe", "Kanbe", "The Hidden Ones did it. Case closed. Lunch."), "Yasuki Kanbe", 0,
-            [], "", refuse="Wrestle? Me? I'm a magistrate! Guards! ...Lunch!"))])
+            [], "", refuse="Wrestle? Me? I'm a magistrate! Guards? ...Lunch!"))])
 
 
 def storehouse():
@@ -23929,7 +23929,7 @@ def hire_npc(ev, x, z, h):
     elif h["sumai"]:
         won = [narrate("Natsuko takes the belt, drops her hips, and throws."), say(name, h.get("sumai_won", "...Fair's fair. I'll come."))] + hire_join(h)
         lost = [narrate("Natsuko goes for the belt and ends up in the dust."), say(name, h["taunt"])] + honor(-1)
-        ask = say("Natsuko", "Wrestle me. If I win, you come for nothing.")
+        ask = say("Natsuko", "Wrestle me. If I win, you'll come along for free.")
         opts.append(("Sumai match to recruit.", [ask] + sumai_match(name, SC[h["key"]], h["sumai"], won, lost)))
         opts.append(("Quick throw to recruit (%d%%)." % h["sumai"], [ask, script("W = ::Rokugan.roll( %d);" % h["sumai"]), if_([flag("W")], won, lost)]))
     elif h.get("leader", "Natsuko") == "Natsuko":
