@@ -746,6 +746,27 @@ class WorldAudioTest(unittest.TestCase):
             self.assertTrue(self.maps[mid]["name"].endswith(" - Stables and stores"))
             self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M591", "M602"} else "MU106")
 
+    def test_cellar_cask(self):
+        props = (PLUGIN / "RokuganSceneProps.sk").read_text(encoding="utf-8")
+        self.assertIn('if(mapid=="M153") cellarLid(this,dt);', props)
+        cask = props.split("local caskSound=", 1)[1].split("::RPGStage.updateStageBody", 1)[0]
+        self.assertIn("::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.", cask)
+        self.assertIn("a.lid.playSound(sid)", cask)
+        self.assertLess(cask.index("if(!st.mainevent)"), cask.index("local before=s.age;"))
+        self.assertIn('if(before<532.) caskSound(a,"SE367");', cask)
+        self.assertIn('if(k=="lift" && before<52. && s.age>=52.) caskSound(a,"SE368");', cask)
+        self.assertIn('if(k=="lower" && before<1430. && s.age>=1430.) caskSound(a,"SE369");', cask)
+        for sid, name, frames, gain in (("SE367", "wax", 5821, .68),
+                                       ("SE368", "lift", 30870, .78),
+                                       ("SE369", "settle", 10849, .69)):
+            self.assertEqual(props.count(sid), 1)
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_cask_{name}.wav")
+            self.assertEqual(sound["info"], dict(ch=1, format="16bit", freq=44100, length=frames))
+            self.assertEqual((sound["src3d"], sound["tags"], sound["gain"]), ("NORMAL", 6, gain))
+            self.assertEqual((sound["memcache"], sound["muteg"]), (2, 0))
+        self.assertNotIn("SE353", cask)  # Separate barrel search sound.
+
     def test_hidden_find_sounds(self):
         objects = {
             "behind a crate": ("SE349", "crate"),

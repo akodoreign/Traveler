@@ -1434,17 +1434,27 @@ local cellarWalk=function(st,p,x,z,duration,face){
         restoreCask(st);
     }
 };
+// The event can wait on each line. Trigger on the motion crossing a
+// contact, so neither a held pose nor unmuting replays the sound.
+local caskSound=function(a,sid){
+    if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    a.lid.playSound(sid);
+};
 local cellarLid=function(st,dt){
     local s=st.rtCellar;
     if(!s || !s.active) return;
     if(!st.mainevent){restoreCask(st);return;}
     local a=s.cask, k=s.beat;
+    local before=s.age;
     s.age+=dt;
     if(k=="near" && s.age>=1030. && st.player3d.animlayers.layers[0] && st.player3d.animlayers.layers[0].id=="walk")
         st.player3d.anime2({id="stand"});
     if(k=="break"){
         scenePose(st.player3d,s.bank,Math.min(20.,s.age/29.),"rt_cellar_lift",56);
-        if(s.age>=532.) a.seal.setVisible(false);
+        if(s.age>=532.){
+            a.seal.setVisible(false);
+            if(before<532.) caskSound(a,"SE367");
+        }
     }
     if(k!="lift" && k!="lower") return;
     local t=k=="lift" ? s.age/1180. : 1.-s.age/1580.;
@@ -1455,6 +1465,9 @@ local cellarLid=function(st,dt){
     a.lid.pos(a.x-.18*t,a.y+.40*t+.077*Math.sin(t*Math.PI),a.z+.06*t);
     a.lid.rot.setHPB(a.yaw+.14*drift,.24*drift,.055*drift);
     a.lid.matdirty=true;
+    if(k=="lift" && before<52. && s.age>=52.) caskSound(a,"SE368");
+    // The short hand rub precedes the lid touching the rim at 1580 ms.
+    if(k=="lower" && before<1430. && s.age>=1430.) caskSound(a,"SE369");
 };
 
 ::RPGStage.updateStageBody <- function(dt){
