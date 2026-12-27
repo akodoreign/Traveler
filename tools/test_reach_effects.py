@@ -5,7 +5,12 @@ import unittest
 
 from PIL import Image, ImageStat
 
-from reach_effects import CUES, FLIGHTS, DEST, paint, specs
+import reach_effects as weapons
+import snare_effects as snares
+from reach_effects import DEST
+
+CUES = {**weapons.CUES, **snares.CUES}
+FLIGHTS = {**weapons.FLIGHTS, **snares.FLIGHTS}
 
 PROJECT = DEST.parents[3]
 PLUGIN = PROJECT / "plugin/rokugan"
@@ -17,13 +22,16 @@ class ReachEffects(unittest.TestCase):
         impact = (PLUGIN / "RokuganImpact.sk").read_text(encoding="utf8")
         routes = impact.split("local reachArts = {", 1)[1].split("};", 1)[0]
         mapping = dict(re.findall(r'(S\d{3})=\{ art="(\w+)"', routes))
-        self.assertEqual(len(mapping), 10)
+        self.assertEqual(len(mapping), 20)
         self.assertEqual(set(mapping.values()), set(CUES))
         bits = dict(re.findall(r'(S\d{3})=\{ .*?bits=(\d+)', routes))
         cast = dict(re.findall(r'(S\d{3})=\{ .*?cast="(\w+)"', routes))
-        self.assertEqual(cast, {"S491": "shot", "S592": "shaft", "S612": "pin", "S647": "grit"})
+        self.assertEqual(cast, {"S491": "shot", "S592": "shaft", "S612": "pin", "S647": "grit",
+                                "S673": "tress", "S674": "wisp"})
         self.assertEqual(set(cast.values()), set(FLIGHTS))
-        conditions = {"S612": "K001", "S647": "K002", "S657": "K003", "S661": "K051"}
+        conditions = {"S612": "K001", "S647": "K002", "S657": "K003", "S661": "K051",
+                      "S409": "K052", "S419": "K054", "S486": "K051", "S524": "K051",
+                      "S535": "K026", "S673": "K003", "S674": "K021"}
         clean = (PLUGIN / "RokuganCleanHits.sk").read_text(encoding="utf8")
         ranged = set(re.findall(r"S\d{3}", clean.split("local farSkills", 1)[1].split("local farNames", 1)[0]))
         self.assertEqual(set(mapping) & ranged, set(cast))
@@ -43,6 +51,8 @@ class ReachEffects(unittest.TestCase):
             self.assertEqual([row["condid"] for row in sk["option"]], expected)
         self.assertNotIn("S003", mapping)
         self.assertNotIn("S013", mapping)
+        self.assertNotIn("S301", mapping)
+        self.assertEqual(skills["S301"]["name"], skills["S571"]["name"])
         source = impact.split("local hostileArt", 1)[1]
         self.assertIn("waittime=original", source)
         battle = (PLUGIN / "RokuganBattle.sk").read_text(encoding="utf8")
@@ -56,8 +66,12 @@ class ReachEffects(unittest.TestCase):
         self.assertNotIn("sleep(", source)
 
     def test_budgets(self):
+        for group in (weapons, snares):
+            self.check_budget(group)
+
+    def check_budget(self, group):
         total = disk = 0
-        for key, _, ms, width, n, size in specs():
+        for key, _, ms, width, n, size in group.specs():
             with self.subTest(key=key):
                 data = (DEST / f"{key}.ptd").read_text(encoding="utf8")
                 self.assertEqual(data.count("ParticleGroupData()"), 1)
@@ -80,12 +94,16 @@ class ReachEffects(unittest.TestCase):
         self.assertLess(disk, 800*1024)
 
     def test_clipping_fade_and_motion(self):
-        for key, _, ms, width, n, size in specs():
+        for group in (weapons, snares):
+            self.check_motion(group)
+
+    def check_motion(self, group):
+        for key, _, ms, width, n, size in group.specs():
             with self.subTest(key=key), Image.open(DEST / f"{key}.webp") as strip:
                 motion = set()
                 for i in range(n):
                     cell = strip.getchannel("A").crop((size*i, 0, size*(i+1), size))
-                    expected = paint(key, (i+.5)/n, size).getchannel("A")
+                    expected = group.paint(key, (i+.5)/n, size).getchannel("A")
                     self.assertEqual(cell.tobytes(), expected.tobytes(), f"regenerate {key} frame {i}")
                     box = cell.getbbox()
                     if not box:

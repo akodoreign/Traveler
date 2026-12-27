@@ -1272,6 +1272,7 @@ local baneArts = {
 
 local hostilePoint = function( actor, target, row ){
 	if( row.anchor == "strike" ) return ::Rokugan.strikePoint( actor, target );
+	if( row.anchor == "ankle" ) return Vector3D( target.pos ).add( 0, .28, 0 );
 	local at = ::Rokugan.bodyPoint( target );
 	if( row.anchor == "chest" ) return at;
 	local head = target.nativeBody.findBone( "head" ) ? ::Rokugan.bodyPoint( target, "head" ) :
@@ -1410,8 +1411,8 @@ local pressureIndex = { source=null, byHit={} };
 	return false;
 };
 
-// The native weapon motion already supplies the travel on a swing or lunge.
-// Only the four ranged enemy skills use a flight, never the formation yari.
+// Swings and lunges already cover the distance. Only the ranged enemy
+// skills marked "cast" use a flight, never the formation yari.
 local reachRoot = "/resource/efx/rt/reach/";
 local reachArts = {
 	S407={ art="grapple", anchor="strike", bits=0 },
@@ -1423,7 +1424,20 @@ local reachArts = {
 	S647={ art="sand", anchor="head", bits=0, cast="grit" },
 	S657={ art="silk", anchor="strike", bits=0 },
 	S660={ art="fork", anchor="strike", bits=0 },
-	S661={ art="gaff", anchor="strike", bits=0 }
+	S661={ art="gaff", anchor="strike", bits=0 },
+
+	// Elemental contact and grapples. S571 shares its name with the
+	// friendly S301. Keep the two distinct by their native hit actions.
+	S409={ art="eel", anchor="chest", bits=0 },
+	S419={ art="tongue", anchor="neck", bits=0 },
+	S471={ art="shadowbo", anchor="strike", bits=128 },
+	S486={ art="undertow", anchor="ankle", bits=128 },
+	S524={ art="drown", anchor="chest", bits=128 },
+	S535={ art="lash", anchor="strike", bits=0 },
+	S571={ art="clearbo", anchor="strike", bits=128 },
+	S619={ art="torch", anchor="strike", bits=64 },
+	S673={ art="locks", anchor="neck", bits=0, cast="tress" },
+	S674={ art="famished", anchor="chest", bits=0, cast="wisp" }
 };
 local reachIndex = { source=null, byHit={} };
 ::Rokugan.reachRoute <- function( dmg, id, actor=null ){
