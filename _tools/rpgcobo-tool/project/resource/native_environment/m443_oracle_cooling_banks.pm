@@ -1,5 +1,5 @@
 return {
-modeldata = "m443_oracle_cooling_banks.mdl"
+modeldata = "m443_crater_path.mdl"
 bnd = [30.838802337646484, 4.829183578491211, 13.52690315246582, 31.161197662353516, 4.836183547973633, 13.52690315246582]
 material = [
   {
