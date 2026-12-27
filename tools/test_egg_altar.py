@@ -117,15 +117,35 @@ def rite():
 
 
 def sumai():
+    """Run the current match and the solo combat fallback with Ryozo's ID reserved."""
     import playbot
-    name="egg_sumai"
-    _,late=playbot._launch(name,"M101",52,19,["wait 1640",CHECK,"talkto 52 16","untilmap M812 16800",
-                "untilmap M101 105000","wait 2240",CHECK,"wait 640"],vars_="G010", lead="P100",party="P123",
-                lv="24",choice="1",extra=["tank"],quiet=True,hidden=True,secs=165)
-    log=(OUT/name/"log.txt").read_text(errors="replace")
-    assert not late and "BOT finished" in log and "NOT reached" not in log
-    assert "sumai party restored: 2" in log and "battle shot 1 M812: Ashigaru Archer" in log
-    assert "Seppun Ryozo" not in log and log.count("-P100-P123")>=2
+    for mode in ("fallback", "win", "lose"):
+        fallback = mode == "fallback"
+        name = "egg_sumai" if fallback else "egg_sumai_" + mode
+        steps = ["wait 1640", CHECK, "talkto 52 16"]
+        if fallback:
+            steps.append("untilmap M812 16800")
+        else:
+            steps.append("until G1231 105000")
+        steps.extend(["untilmap M101 105000", "wait 2240", CHECK, "wait 640"])
+        extra = ["tank", "eggfallback"] if fallback else ["mini " + mode]
+        _, late = playbot._launch(name, "M101", 52, 19, steps, vars_="G010", lead="P100",
+                                  party="P123", lv="24", choice="1", extra=extra,
+                                  quiet=True, hidden=True, secs=165)
+        log = (OUT / name / "log.txt").read_text(errors="replace")
+        assert not late and "BOT finished" in log and "CHOICE 1: Sumai match" in log
+        assert not any(k in log for k in ("NOT reached", "NOT set", "BOT STUCK", " threw ",
+                                            "AN ERROR", "Exception in thread", "Seppun Ryozo")), mode
+        teams = [row.split() for row in re.findall(r"\[TEAM\] (.*)", log)]
+        assert len(teams) == 2 and all(row[0] == "M101" and row[4] == "-P100-P123" for row in teams)
+        if fallback:
+            assert "[EGG] field ring unavailable" in log
+            assert "sumai party restored: 2" in log and "battle shot 1 M812: Ashigaru Archer" in log
+        else:
+            verdict = 1 if mode == "win" else 2
+            assert f"mini-game field_sumai result {verdict}" in log and "BOT MAP M812" not in log
+            assert teams[1][1:3] == (["1", "3"] if mode == "win" else teams[0][1:3])
+        print(name, teams[1][1:3], teams[1][4], flush=True)
 
 
 def verify(case, rows, log):

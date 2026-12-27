@@ -295,6 +295,20 @@ local teaSound=function(st,s,prop){
     if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
     f.shot=st.scn.sk3dsound.play3DSound(sid,Matrix().identity().translate(prop.pos));
 };
+// The loose beads gather just before the pendant meets the palm at 1013 ms.
+local stopCharmSound=function(s){
+    local f=s["charmSound"];
+    if(!f) return;
+    if(f.shot) f.shot.stop();
+    s.charmSound=null;
+};
+local catchCharm=function(st,s){
+    local f=s["charmSound"];
+    if(!f || f.fired || s.ms<896.) return;
+    f.fired=true;
+    if(s.ms>=969. || !s.charm.visible || ::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    f.shot=st.scn.sk3dsound.play3DSound("SE402",Matrix().identity().translate(s.charm.pos));
+};
 local outsideBeat=function(st,s,key){
     local p=st.player3d,me=st.mainevent;
     // Paid escorts are ordinary map events, separate from the party trail.
@@ -314,6 +328,14 @@ local outsideBeat=function(st,s,key){
         }
     }
     if(st.mapid=="M102"){
+        stopCharmSound(s);
+        if(key=="give" && ::rpgvar["G049"] && ::rpgvar["G1846"] && !::rpgvar["G051"]){
+            local f={owner=me,fired=false,shot=null};
+            s.charmSound <- f;
+            me._setstopfunc("rt_charm_foley",function(){
+                if(s.charmSound==f) stopCharmSound(s);
+            });
+        }
         local sq=sceneSqueak(st), r=at(st,96);
         if(key=="mouth"){
             approach(st,48.14,11.1,1.28);
@@ -416,6 +438,7 @@ local outsideTick=function(st,s){
         if(k=="give"){
             local q=clamps((t-261.)/752.),hand=joint(p,"handF");
             stand(s.charm,47.18+(hand.x-47.18)*q,2.58+(hand.y-2.58)*q+.28*Math.sin(q*Math.PI),11.41+(hand.z-11.41)*q);
+            catchCharm(st,s);
         }
     }
     if(mid=="M123"){
@@ -486,10 +509,51 @@ local outsideTick=function(st,s){
 };
 
 
+// Each cluster of props has one source. The five impacts on the shale
+// recording follow the same 634 ms fall and 147 ms spacing as the slabs.
+local altarCues={
+    gutter=["SE403",0.,28.91,1.98,15.93],
+    scatter=["SE404",182.,32.48,2.68,16.34],
+    drip=["SE405",32.,22.35,1.48,15.],
+    fall=["SE406",0.,28.65,2.86,13.82]
+};
+local stopAltarSound=function(s){
+    local f=s["altarSound"];
+    if(!f) return;
+    if(f.shot) f.shot.stop();
+    s.altarSound=null;
+};
+local armAltarSound=function(st,s,key){
+    stopAltarSound(s);
+    local v=::rpgvar;
+    if(!(key in altarCues) || v["G049"] || st.battle) return;
+    if(key=="gutter" && (!v["G1840"] || v["G1841"])) return;
+    if(key=="scatter" && !v["G1845"]) return;
+    if(key=="drip" && (v["G048"] || !v["G1842"] || v["G1843"])) return;
+    if(key=="fall" && !v["G1843"]) return;
+    local f={owner=st.mainevent,cue=altarCues[key],shot=null};
+    s.altarSound <- f;
+    st.mainevent._setstopfunc("rt_altar_foley",function(){
+        if(s.altarSound==f) stopAltarSound(s);
+    });
+};
+local playAltarSound=function(st,s){
+    local f=s["altarSound"];
+    if(!f || !f.cue || s.ms<f.cue[1]) return;
+    local c=f.cue;
+    f.cue=null;
+    if(s.ms-c[1]>=90. || ::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    local pos=Vector3D(c[2],c[3],c[4]);
+    f.shot=st.scn.sk3dsound.play3DSound(c[0],Matrix().identity().translate(pos));
+};
+
 ::Rokugan.eggBeat <- function(key){
     local st=::rpgstage,s=st.rtEgg;
     if(!s && st.mainevent && st.mapid!="M133"){
         if(st.mapid=="M123") st.mainevent._setstopfunc("rt_tea_pending",function(){
+            if(st.rtPendingEgg==key) st.rtPendingEgg=null;
+        });
+        if(st.mapid=="M102" && key=="give") st.mainevent._setstopfunc("rt_charm_pending",function(){
             if(st.rtPendingEgg==key) st.rtPendingEgg=null;
         });
         st.rtPendingEgg=key;
@@ -498,12 +562,17 @@ local outsideTick=function(st,s){
     if(!s || !st.mainevent) return;
     s.key=key;
     s.ms=0.;
+    if(st.mapid=="M133") armAltarSound(st,s,key);
     if(st.mapid=="M133") altarBeat(st,s,key); else outsideBeat(st,s,key);
 };
 ::RPGStage.updateStageBody <- function(dt){
     this.rtPreEgg(dt);
     if(rtEgg && rtEgg["tea"] && (rtEgg.tea.owner!=mainevent || battle ||
             mapid!="M123" || !player3d || !rtEnvironmentKit)) stopTeaSound(rtEgg);
+    if(rtEgg && rtEgg["charmSound"] && (rtEgg.charmSound.owner!=mainevent || battle ||
+            mapid!="M102" || !player3d || !rtEnvironmentKit)) stopCharmSound(rtEgg);
+    if(rtEgg && rtEgg["altarSound"] && (rtEgg.altarSound.owner!=mainevent || battle ||
+            mapid!="M133" || !player3d || !rtEnvironmentKit)) stopAltarSound(rtEgg);
     if(mapid!="M133"){
         if(mapid!="M102" && mapid!="M123" && mapid!="M103") return;
         // A saved custom actor can survive the map's spawn check. Once
@@ -529,6 +598,7 @@ local outsideTick=function(st,s){
     rtEgg.ms+=dt;
     rtEgg.time+=dt;
     if(mapid=="M133") altarTick(this,rtEgg); else outsideTick(this,rtEgg);
+    if(mapid=="M133") playAltarSound(this,rtEgg);
 };
 
 // A full party keeps every slot, hire and stored guest. This field ally

@@ -324,6 +324,69 @@ class WorldAudioTest(unittest.TestCase):
             self.assertLess(max(abs(a - b) for a, b in zip(pcm, pcm[1:])), 1500)
             self.assertLess(max(map(abs, pcm)), 11500)
 
+    def test_squeak_charm(self):
+        code = (PLUGIN / "RokuganEggAltar.sk").read_text(encoding="utf-8")
+        gift = code.split("local catchCharm=", 1)[1].split("local outsideBeat=", 1)[0]
+        road = code.split("local outsideTick=", 1)[1].split('if(mid=="M123")', 1)[0]
+        self.assertIn('if(key=="give" && ::rpgvar["G049"] && ::rpgvar["G1846"] && !::rpgvar["G051"])', code)
+        self.assertIn("!f || f.fired || s.ms<896.", gift)
+        self.assertLess(gift.index("f.fired=true;"), gift.index("s.ms>=969."))
+        self.assertIn("!s.charm.visible || ::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.", gift)
+        self.assertIn('play3DSound("SE402",Matrix().identity().translate(s.charm.pos))', gift)
+        self.assertEqual(code.count("catchCharm(st,s);"), 1)
+        self.assertLess(road.index("stand(s.charm,"), road.index("catchCharm(st,s);"))
+        self.assertIn('if(s.charmSound==f) stopCharmSound(s);', code)
+        self.assertIn("rtEgg.charmSound.owner!=mainevent || battle", code)
+        self.assertIn('if(st.mapid=="M102" && key=="give") st.mainevent._setstopfunc', code)
+        cue = self.sounds["SE402"]
+        self.assertEqual(cue["wav"], "/resource/snd/rt_squeak_charm.wav")
+        self.assertEqual((cue["gain"], cue["src3d"], cue["muteg"]), (.793, "NORMAL", 0))
+        self.assertEqual(cue["info"], {"ch": 1, "format": "16bit", "freq": 44100, "length": 10804})
+        with wave.open(str(PROJECT / cue["wav"][1:])) as f:
+            self.assertEqual((f.getnframes(), f.getframerate(), f.getnchannels()), (10804, 44100, 1))
+            pcm = struct.unpack(f"<{f.getnframes()}h", f.readframes(f.getnframes()))
+            peak = max(range(len(pcm)), key=lambda i: abs(pcm[i]))
+            self.assertAlmostEqual(896 + peak * 1000 / f.getframerate(), 261 + 752, delta=3)
+            self.assertLess(969 + len(pcm) * 1000 / f.getframerate(), 1220)
+            self.assertEqual((pcm[0], pcm[-1]), (0, 0))
+            self.assertLess(max(map(abs, pcm[-264:])), 3)
+
+    def test_egg_cave_foley(self):
+        code = (PLUGIN / "RokuganEggAltar.sk").read_text(encoding="utf-8")
+        fx = code.split("local altarCues=", 1)[1].split("::Rokugan.eggBeat", 1)[0]
+        self.assertIn('if(st.mapid=="M133") armAltarSound(st,s,key);', code)
+        self.assertIn('if(mapid=="M133") playAltarSound(this,rtEgg);', code)
+        self.assertIn('if(key=="gutter" && (!v["G1840"] || v["G1841"])) return;', fx)
+        self.assertIn('if(key=="scatter" && !v["G1845"]) return;', fx)
+        self.assertIn('if(key=="drip" && (v["G048"] || !v["G1842"] || v["G1843"])) return;', fx)
+        self.assertIn('if(key=="fall" && !v["G1843"]) return;', fx)
+        self.assertLess(fx.index("f.cue=null;"), fx.index("s.ms-c[1]>=90."))
+        self.assertIn("::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.", fx)
+        self.assertIn("if(s.altarSound==f) stopAltarSound(s);", fx)
+        self.assertIn("rtEgg.altarSound.owner!=mainevent || battle", code)
+        for sid, name, beat, start, until, peak_ms in (
+            ("SE403", "wicks", "gutter", 0, 1050, 95),
+            ("SE404", "grit", "scatter", 182, 1160, 480),
+            ("SE405", "cleft", "drip", 32, 1550, 130),
+            ("SE406", "shale", "fall", 0, 1460, 634 + 147 * 3),
+        ):
+            self.assertIn(f'{beat}=["{sid}",{start}.,', fx)
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_altar_{name}.wav")
+            self.assertEqual((cue["src3d"], cue["muteg"], cue["detune"]), ("NORMAL", 0, 0))
+            with wave.open(str(PROJECT / cue["wav"][1:])) as f:
+                self.assertEqual((f.getnframes(), f.getframerate(), f.getnchannels(), f.getsampwidth()),
+                                 (cue["info"]["length"], 44100, 1, 2))
+                pcm = struct.unpack(f"<{f.getnframes()}h", f.readframes(f.getnframes()))
+                peak = max(range(len(pcm)), key=lambda i: abs(pcm[i]))
+                self.assertAlmostEqual(start + peak * 1000 / f.getframerate(), peak_ms, delta=6)
+                self.assertLess(start + 90 + len(pcm) * 1000 / f.getframerate(), until)
+                self.assertEqual((pcm[0], pcm[-1]), (0, 0))
+                if beat == "fall":
+                    for i in range(5):
+                        t = round((634 + 147 * i) * 44.1)
+                        self.assertGreater(max(map(abs, pcm[t - 441:t + 441])), 6500)
+
     def test_pine_gardens(self):
         for sid, key, frames, gain in (("SE359", "pines", 2513700, .40),
                                        ("SE360", "stone_lanterns", 2160900, .42)):
