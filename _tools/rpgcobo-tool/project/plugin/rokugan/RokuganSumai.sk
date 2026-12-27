@@ -373,10 +373,88 @@ class RTSumaiContact {
         foreach(side in ["N","F"])
             armArc(a,side,Vector3D(0.,1.,0.),Vector3D(0.,1.,-.73*load+.066*settle-.095*catchWeight),1.);
     }
+    // Keep the roll rate even when the two hand axes are far apart.
+    function arcBlend(u,v,t){
+        local c=u.normalize().dot(v.normalize());
+        if(fabs(c)>.9999)return t;
+        local arc=Math.atan2(Math.sqrt(1.-c*c),c), advance=Math.sin(t*arc);
+        return advance/(advance+Math.sin((1.-t)*arc));
+    }
+    // Roll onto the heel of the palm. The thumb opens to the inside
+    // before the fingers take weight. Keep the moving shoulder and fit
+    // the elbow to a fixed support point for the push off the floor.
+    function bracePalm(a,t,weight){
+        local touch=weight*smooth((t-.25)/7.4)*(1.-smooth((t-10.)/5.35));
+        if(touch<=0.)return;
+        local b=a.widthRigid;
+        local shoulder=b.upperF.mat.getTranslation(Vector3D());
+        local elbow=b.foreF.mat.getTranslation(Vector3D());
+        local wrist=b.handF.mat.getTranslation(Vector3D());
+        local axis=b.middleF1.mat.getTranslation(Vector3D()).sub(wrist);
+        local direction=Vector3D(.85,-.106,-.51);
+        fitTurn(a,palms.F,wrist,axis,direction,arcBlend(axis,direction,touch));
+        local along=b.middleF1.mat.getTranslation(Vector3D()).sub(wrist).normalize();
+        local edge=b.indexF1.mat.getTranslation(Vector3D()).sub(b.littleF1.mat.getTranslation(Vector3D()));
+        edge.sub(Vector3D(along).scale(edge.dot(along)));
+        local aim=Vector3D(along.z,0.,-along.x);
+        fitTurn(a,palms.F,wrist,edge,aim,arcBlend(edge,aim,touch));
+        local thumb=b.thumbF2.mat.getTranslation(Vector3D()).sub(wrist);
+        fitTurn(a,[b.thumbF1,b.thumbF2],wrist,thumb,Vector3D(.44,-.22,-.89),touch);
+        local load=weight*smooth((t-5.)/3.)*(1.-smooth((t-10.)/2.35));
+        local target=Vector3D(-21.1,2.07,23.25*a.travelerWidth);
+        local shift=target.sub(wrist).scale(load);
+        shift.y+=weight*2.6*smooth((t-10.)/1.25)*(1.-smooth((t-11.25)/2.));
+        shift.scale(a.gripReach(shoulder,elbow,wrist,shift));
+        a.gripChain("F",shoulder,elbow,wrist,shift,Vector3D(-1.72,.16,1.),touch);
+        a.gripMove(palms.F,shift);
+        // Share the palm roll with the forearm around its long axis.
+        local pivot=b.foreF.mat.getTranslation(Vector3D());
+        local fore=wrist.add(shift).sub(pivot).normalize();
+        local bisector=Vector3D(fore).add(along).normalize();
+        local normal=b.indexF1.mat.getTranslation(Vector3D()).sub(b.littleF1.mat.getTranslation(Vector3D()));
+        local palm=Vector3D(normal.y*along.z-normal.z*along.y,normal.z*along.x-normal.x*along.z,normal.x*along.y-normal.y*along.x);
+        palm.sub(Vector3D(bisector).scale(2.*palm.dot(bisector)));
+        local roll=Vector3D(1.,0.,0.).transform0(b.foreF.mat);
+        roll.sub(Vector3D(fore).scale(roll.dot(fore)));
+        fitTurn(a,[b.foreF],pivot,roll,palm,.64*touch,false);
+    }
+    // The far heel gathers under the hips. Keep it planted until the
+    // other foot lands, then lift it into the trailing stance.
+    function riseStep(a,t,weight,side){
+        local rear=side=="F";
+        local load=weight*(rear ? smooth((t-4.)/8.) : smooth((t-13.)/8.));
+        if(load<=0.)return;
+        local b=a.widthRigid, foot=b["foot"..side];
+        local hip=b["thigh"..side].mat.getTranslation(Vector3D());
+        local knee=b["shin"..side].mat.getTranslation(Vector3D());
+        local ankle=foot.mat.getTranslation(Vector3D());
+        local w=a.travelerWidth,sole=5.81*w+.055;
+        local back=smooth((t-21.)/7.);
+        local step=rear ? Vector3D(8.4-21.8*back,sole+4.9*Math.sin(PI*back),w*(11.7+5.2*back))
+                        : Vector3D(14.5,sole,-15.90*w);
+        local shift=step.sub(ankle).scale(load);
+        if(rear)shift.y+=.85*Math.sin(PI*load);
+        shift.scale(a.gripReach(hip,knee,ankle,shift));
+        a.gripChain(side,hip,knee,ankle,shift,Vector3D(1.,.52,rear?.61:-.49),load*.81,true);
+        local up=Vector3D(0.,0.,1.).transform0(foot.mat);
+        fitTurn(a,[foot],ankle,up,Vector3D(0.,1.,0.),load,false);
+        local toe=Vector3D(0.,1.,0.).transform0(foot.mat);
+        toe.y=0.;
+        fitTurn(a,[foot],ankle,toe,Vector3D(1.,0.,rear?.26+.23*back:-.29),load,false);
+        ankle.add(shift);
+        foot.mat.setTranslation(ankle);
+        a.widthDeform["foot"..side].mat.setTranslation(ankle);
+    }
     function clearArm(a){
         local fall=0.,settle=0.,release=0.,catchWeight=0.,tuck=0.;
         foreach(layer in a.animlayers.layers){
             if(!layer || !layer["id"] || layer.weight<=0.)continue;
+            if(layer.id=="sumai_scramble" && grip<=0. && plant<=0.){
+                local time=layer.frametime-::Rokugan.SUMAI_CLIPS.sumai_scramble[0];
+                bracePalm(a,time,layer.weight);
+                riseStep(a,time,layer.weight,"F");
+                riseStep(a,time,layer.weight,"N");
+            }
             if(hiruma(a) && grip<=0.){
                 if(layer.id=="sumai_roll"){
                     local frame=layer.frametime-::Rokugan.SUMAI_CLIPS.sumai_roll[0];
