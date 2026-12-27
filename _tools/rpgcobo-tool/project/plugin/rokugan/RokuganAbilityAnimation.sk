@@ -56,10 +56,21 @@ local wardShapes = { shingles=true, tiles=true, bars=true, enclosure=true, cresc
 local onStage = @( stage, battle ) ::rpgstage == stage && stage["battle"] == battle;
 local pointOn = @( actor ) ::Rokugan.bodyPoint( actor );
 
-local gesturePoint = function( actor ){
+local gesturePoint = function( actor, art=null ){
 	local body = actor["nativeBody"];
 	local bone = body ? body.findBone( farHand[actor.nativeDefeatFamily] ? "handF" : "handN" ) : null;
-	return bone ? bone.mat.getTranslation( Vector3D() ).transform( body.gmat ) : pointOn( actor );
+	local at = bone ? bone.mat.getTranslation( Vector3D() ).transform( body.gmat ) : pointOn( actor );
+	// A support gesture sometimes crosses the face. Keep the mark just
+	// beyond that hand along the line of the cast, including at release.
+	if( art && art["callTarget"] ){
+		local out = Vector3D( art.callTarget.pos ).sub( actor.pos ).scale( 1, 0, 1 );
+		if( out.length() > 1.0 ){
+			out.normalize();
+			local reach = Vector3D( at ).sub( pointOn( actor ) ).dot( out );
+			if( reach < .67 ) at.add( out.scale( .67-reach ) );
+		}
+	}
+	return at;
 };
 
 local makeMark = function( stage, path, at, size ){
@@ -131,7 +142,7 @@ local curvePoint = function( origin, target, side, shape, t ){
 };
 
 local launch = function( stage, battle, caster, target, dmg, id, row, boost, spell ){
-	local source = gesturePoint( caster );
+	local source = gesturePoint( caster, spell );
 	local dest = pointOn( target );
 	local inverse = Matrix();
 	stage.cam.viewmat.invert34u( inverse );
@@ -291,6 +302,9 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 		::Rokugan.techniqueRoute( dmg, skill.hitact["hitefx"] ) : null;
 	if( form && (!form.charge || (row["travel"] && !form.bolt)) ) form = null;
 	if( kata && isAttack ) form = kata;
+	local call = !form && isAttack && row["bank"] == "support" ?
+		::Rokugan.callRoute( this, dmg, profile, caster, target ) : null;
+	if( call ) form = call;
 	local element = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
 		(::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) ||
 		 ::Rokugan.volleyRoute( dmg, skill.hitact["hitefx"] )) : null;
@@ -333,12 +347,12 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			if( layer && isAttack && !row["travel"] ) beat = ::Rokugan.contactIn( rp3d, beat );
 			local release = skGetTime() + beat;
 			if( layer && onStage( stage, battle ) ){
-				if( spell ) charge = makeMark( stage, spell.charge, gesturePoint( rp3d ), strength );
+				if( spell ) charge = makeMark( stage, spell.charge, gesturePoint( rp3d, spell ), strength );
 				else if( !resolved ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
 			}
 			while( skGetTime() < release && onStage( stage, battle ) ){
 				if( charge && charge.alive ){
-					charge.pos( gesturePoint( rp3d ) );
+					charge.pos( gesturePoint( rp3d, spell ) );
 					charge.matdirty = true;
 				}
 				sleep( 16 );
@@ -347,8 +361,8 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 			if( onStage( stage, battle ) ){
 				if( isAttack && target ){
 					if( row["travel"] )
-						launch( stage, battle, rp3d, target, dmg, asset, row, strength, spell );
-					else if( !form && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+						launch( stage, battle, rp3d, target, dmg, asset, row, strength, call && !layer ? null : spell );
+					else if( (!form || (call && !layer)) && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
 					if( (row["travel"] || form) && spell && layer && !dmg.miss && onStage( stage, battle ) ){
 						// A quick blade or shot arrives before the gesture finishes.
 						// Keep a small moving spark there until hit_normal resolves.
@@ -377,6 +391,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 					if( !placed ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*strength );
 				}
 			}
+			if( call && layer && onStage( stage, battle ) ) dmg.rtCallArt = call;
 			printf( "ABILITY PRESENT %S %S %S\n" % (id, row.phase, isVoid ? "void" : "ordinary") );
 		}catch( ex ){
 			if( charge && charge.alive ) charge.kill();

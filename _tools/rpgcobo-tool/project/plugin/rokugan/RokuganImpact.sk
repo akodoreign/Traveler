@@ -1481,6 +1481,51 @@ local reachIndex = { source=null, byHit={} };
 	return false;
 };
 
+// A Support call leaves its helper in the back row. The caller's existing
+// gesture and projectile use the same art as this one resolved contact.
+// A raw attack or a protected critical never arms the contact.
+local callRoot = "/resource/efx/rt/caller/";
+local callArts = {
+	S145={ art="letter", bits=0 },
+	S174={ art="earth", bits=512, travel=360 },
+	S429={ art="ancestor", bits=1024, travel=350 },
+	S458={ art="cupped", bits=64, travel=286 },
+	S478={ art="recall", bits=0 },
+	S559={ art="karasu", bits=2048, travel=347 },
+	S596={ art="blood", bits=4096 }
+};
+::Damage.rtCallArt <- null;
+::Rokugan.callRoute <- function( cmd, dmg, profile, caster, target ){
+	if( !profile || !cmd ) return null;
+	local key = profile[0], row = callArts[key];
+	if( !row || !dmg || dmg.cmd != cmd || dmg.skip || dmg.heal || dmg.miss ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
+		!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
+		dmg.src != cmd.src || dmg.dst.escaped || dmg.dst.isDead() ||
+		!caster || !caster["nativeBody"] || !caster.visible || caster.rpgobj != dmg.src ||
+		!target || !target["nativeBody"] || !target.visible || target.rpgobj != dmg.dst ) return null;
+	local sk = dmg.skill, ref = ::conf.skill[key], motion = profile[1];
+	if( !ref || !sk || sk != cmd.skill || ref != profile[2] || !motion ||
+		motion["bank"] != "support" || motion["phase"] != "attack" || motion["movement"] != "gesture" ||
+		motion["travel"] != row["travel"] || sk["skilltype"] != "attack" ||
+		sk["rt_kata"] || sk["rt_exploit"] || sk["rt_spear_throw"] || sk["rt_pitch_resin"] ||
+		sk["rt_guest"] != ref["rt_guest"] || sk["rt_gnum"] != ref["rt_gnum"] ||
+		sk["rt_hire"] != ref["rt_hire"] || sk["rt_interrogate"] != ref["rt_interrogate"] ||
+		sk["rt_jade_raise"] != ref["rt_jade_raise"] ||
+		sk["useact"] != ref["useact"] || sk["atkact"] != ref["atkact"] || sk["hitact"] != ref["hitact"] ||
+		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
+		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != "FX023" ) return null;
+
+	// Two raises change both name and element. Use only the command's
+	// actual choice. The guest limit and hireling counters stay untouched.
+	local jade = key == "S174" && sk["rt_jade_raise"] && sk.name == "Earth Becomes Jade";
+	if( (sk.name != ref.name && !jade) || sk["elembits"] != (jade ? (row.bits | 2048) : row.bits) ) return null;
+	local name = jade ? "raised" : row.art, hand = elementPath( callRoot, name .. "_hand" );
+	local bolt = row["travel"] ? elementPath( callRoot, name .. "_flight" ) : null;
+	if( !hand || !elementPath( callRoot, name ) || (row["travel"] && !bolt) ) return null;
+	return { impact=name, charge=hand, bolt=bolt, skill=sk, callTarget=target };
+};
+
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
 // an override table or the shared resource. A missing file uses the old FX.
 ::Rokugan.impactEffect <- function( target, dmg, id ){
@@ -1520,7 +1565,10 @@ local reachIndex = { source=null, byHit={} };
 		local kata = landed && dmg["cmd"] ? dmg.cmd["rtKataArt"] : null;
 		if( kata && (kata.stance || kata.skill != dmg.skill || ("hitefx" in dmg.ovctx) ||
 			dmg.skill.hitact["hitefx"] != id) ) kata = null;
-		local form = kata || (landed ? this.techniqueRoute( dmg, id ) : null);
+		local call = landed && !kata && id == "FX023" ? dmg["rtCallArt"] : null;
+		if( call && (call.skill != dmg.skill || call.callTarget != target || !target.visible ||
+			dmg.dst.escaped || ("hitefx" in dmg.ovctx)) ) call = null;
+		local form = kata || call || (landed ? this.techniqueRoute( dmg, id ) : null);
 		local wild = landed && !form && target.visible ? this.wildRoute( dmg, id ) : null;
 		local bane = landed && !form && !wild && target.visible ? this.baneRoute( dmg, id ) : null;
 		local sabre = landed && !form && !wild && !bane && target.visible ? this.sabreRoute( dmg, id ) : null;
@@ -1528,7 +1576,7 @@ local reachIndex = { source=null, byHit={} };
 		local reach = landed && !form && !wild && !bane && !sabre && !press && target.visible ? this.reachRoute( dmg, id, actor ) : null;
 		local backhand = false;
 		local at = this.strikePoint( actor, target );
-		local bank = kata ? kataRoot : (form ? formRoot : root);
+		local bank = call ? callRoot : (kata ? kataRoot : (form ? formRoot : root));
 		if( form ){
 			kind = form.impact;
 			if( kind == "toss" || kind == "roots" ) at = Vector3D( target.pos ).add( 0,.38,0 );
@@ -1573,7 +1621,7 @@ local reachIndex = { source=null, byHit={} };
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		local size = critical ? 1.13 : 1.0;
-		if( wild || bane || sabre || press || reach ){
+		if( wild || bane || sabre || press || reach || call ){
 			// Stay on the real point of contact. A ranged snare can drift a
 			// little away from a bystander, without moving the biting actor.
 			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
@@ -1586,7 +1634,7 @@ local reachIndex = { source=null, byHit={} };
 		foreground( at, inverse, press && (kind == "tumble" || kind == "ram") ? 2.27 : 1.05 );
 		if( !mark( stage, kind, at, inverse, reverse, size, bank ) ) return id;
 		if( critical ) mark( stage, "critical", at, inverse, reverse, 1.0 );
-		if( (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
+		if( !call && (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
 		return { waittime=original["waittime"] };
 	}catch( ex ){
 		printexception( ex );
