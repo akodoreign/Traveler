@@ -1147,6 +1147,12 @@ local formPath = function( name ){
 	if( !battle ) return;
 	try{
 		local target = battle.getChara3D( dmg.dst ), body = actor["nativeBody"];
+		// The hired archer's own shot already arrived. This receipt lives
+		// on just this hit, never on the bow, the target or the party.
+		local shot = dmg["rtCallArt"];
+		if( shot && shot["archer"] && shot.skill == dmg.skill && shot.callTarget == target &&
+			actor.rpgobj == dmg.src && !dmg.miss &&
+			(dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL) ) return;
 		local hand = body ? body.findBone( "handF" ) : null;
 		if( !target || !hand ) return;
 		local start = hand.mat.getTranslation( Vector3D() ).transform( body.gmat );
@@ -1538,10 +1544,20 @@ local heavyArts = {
 	S186={ art="drum", bits=8, shape="roller", travel=310 },
 	S406={ art="fists", bits=4096, shape="trollStone" }
 };
+// One bow sign and one flight per animated shot. Daikyu draws once
+// and resolves each of its two shots on the command's own target.
+local quiverArts = {
+	S193={ art="daikyu", bits=16, shape="daikyu", travel=450, second="afterwing" },
+	S443={ art="hunter", bits=16, shape="hunterArrow", travel=350 },
+	S587={ art="ferry", bits=16, shape="ferryShot", travel=394 },
+	S603={ art="bear", bits=16, shape="bearArrow", travel=420 },
+	S613={ art="crater", bits=16, shape="craterArrow", travel=402 },
+	S618={ art="greenstone", bits=2064, shape="hidaJade", travel=425 }
+};
 ::Damage.rtCallArt <- null;
 ::Rokugan.callRoute <- function( cmd, dmg, profile, caster, target ){
 	if( !profile || !cmd ) return null;
-	local key = profile[0], row = callArts[key] || edgeArts[key] || pikeArts[key] || staffArts[key] || heavyArts[key];
+	local key = profile[0], row = callArts[key] || edgeArts[key] || pikeArts[key] || staffArts[key] || heavyArts[key] || quiverArts[key];
 	if( !row || !dmg || dmg.cmd != cmd || dmg.skip || dmg.heal || dmg.miss ||
 		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
 		!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
@@ -1565,10 +1581,14 @@ local heavyArts = {
 	local jade = key == "S174" && sk["rt_jade_raise"] && sk.name == "Earth Becomes Jade";
 	if( (sk.name != ref.name && !jade) || sk["elembits"] != (jade ? (row.bits | 2048) : row.bits) ) return null;
 	if( row["shape"] && (motion["shape"] != row.shape || sk["atknum"] != ref["atknum"]) ) return null;
-	if( (pikeArts[key] || staffArts[key] || heavyArts[key]) && motion["asset"] != row["asset"] ) return null;
+	if( (pikeArts[key] || staffArts[key] || heavyArts[key] || quiverArts[key]) && motion["asset"] != row["asset"] ) return null;
 	local name = jade ? "raised" : row.art, hand = elementPath( callRoot, name .. "_hand" );
 	local bolt = row["travel"] ? elementPath( callRoot, name .. "_flight" ) : null;
 	if( !hand || !elementPath( callRoot, name ) || (row["travel"] && !bolt) ) return null;
+	if( row["second"] ){
+		if( !elementPath( callRoot, row.second ) ) return null;
+		if( cmd.rtDaikyuDrawn ) name = row.second;
+	}
 	local follow = row["follow"], step = follow ? cmd.rtEdgeStep : 0;
 	if( follow ){
 		// The first hand sign describes the whole sequence. If one cut
@@ -1578,7 +1598,7 @@ local heavyArts = {
 		if( step > 0 ) name = follow[step-1];
 	}
 	return { impact=name, charge=hand, bolt=bolt, skill=sk, callTarget=target,
-		step=step, chain=!!follow, staff=!!staffArts[key], heavy=!!heavyArts[key] };
+		step=step, chain=!!follow, staff=!!staffArts[key], heavy=!!heavyArts[key], archer=!!quiverArts[key] };
 };
 
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
@@ -1689,7 +1709,7 @@ local heavyArts = {
 		local lift = press && (kind == "tumble" || kind == "ram");
 		// Low staff sweeps, the return cut and Hikaru's spiral can enter
 		// the ground on small targets. Keep their projected size steady.
-		if( call && (call.chain || call.staff || call.heavy) ){
+		if( call && (call.chain || call.staff || call.heavy || call.archer) ){
 			lift = true;
 			size *= .91;
 		}
