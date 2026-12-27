@@ -491,7 +491,89 @@ class RTSumaiContact {
             setSole(a,side,foot,ankle,shift,Vector3D(Math.cos(angle),0.,-Math.sin(angle)),1.);
         }
     }
+    function legPitch(a,chain,joint,angle){
+        if(fabs(angle)>.00001)
+            fitTurn(a,chain,joint,Vector3D(1.,0.,0.),Vector3D(Math.cos(angle),-Math.sin(angle),0.),1.,false);
+    }
+    // During a reversal the receiver passes over the planted leg.
+    // Draw the lead heel up first, then let each hip follow the lift.
+    // Turn the entire chain so the ankle follows the knee without stretch.
+    function receiveTurn(a,t){
+        if(t>=.47)return;
+        local b=a.widthRigid;
+        foreach(side in ["N","F"]){
+            local lead=side=="N";
+            local thigh=b["thigh"..side],shin=b["shin"..side],foot=b["foot"..side];
+            local hip=thigh.mat.getTranslation(Vector3D());
+            local knee=shin.mat.getTranslation(Vector3D());
+            local ankle=foot.mat.getTranslation(Vector3D());
+            // Keep the weighted sole at clay height through the handoff.
+            local rise=5.81*a.travelerWidth+.055-ankle.y;
+            if(t<.21 && rise>0.){
+                local shift=Vector3D(0.,rise,0.);
+                a.gripChain(side,hip,knee,ankle,shift,Vector3D(1.,0.,0.),0.,true);
+                ankle.add(shift);
+                foot.mat.setTranslation(ankle);
+                a.widthDeform["foot"..side].mat.setTranslation(ankle);
+                shin.mat.getTranslation(knee);
+            }
+            if(lead){
+                local bend=.43*smooth((t-.122)/.087)*(1.-smooth((t-.225)/.096));
+                legPitch(a,[foot],ankle,-.68*bend);
+                legPitch(a,[shin,foot],knee,bend);
+            }
+            local swing=lead ? 1.38*smooth((t-.168)/.130)*(1.-smooth((t-.305)/.165))
+                             : .99*smooth((t-.176)/.107)*(1.-smooth((t-.283)/.17));
+            legPitch(a,[thigh,shin,foot],hip,swing);
+            if(lead){
+                // Open the knee as the hip passes the released wrist.
+                local fan=-.48*smooth((t-.248)/.089)*(1.-smooth((t-.36)/.10));
+                fitTurn(a,[thigh,shin,foot],hip,Vector3D(1.,0.,0.),Vector3D(Math.cos(fan),0.,Math.sin(fan)),1.,false);
+                local trail=.34*smooth((t-.253)/.05)*(1.-smooth((t-.337)/.09));
+                if(trail>0.){
+                    shin.mat.getTranslation(knee);
+                    foot.mat.getTranslation(ankle);
+                    fitTurn(a,[shin,foot],knee,ankle.sub(knee),Vector3D(knee).sub(hip),trail,false);
+                }
+            }
+        }
+    }
+    // Roll the bent joint around its two endpoints without changing reach.
+    function jointRoll(axis,out,angle){
+        axis.normalize();
+        out.sub(Vector3D(axis).scale(out.dot(axis)));
+        local tangent=Vector3D(axis.y*out.z-axis.z*out.y,axis.z*out.x-axis.x*out.z,axis.x*out.y-axis.y*out.x);
+        return Vector3D(out).scale(Math.cos(angle)).add(tangent.scale(Math.sin(angle)));
+    }
+    function clearLift(a,t){
+        local b=a.widthRigid, archer=a.nativeKey=="side_h_archer";
+        // Open the loaded knee a little earlier while the pivot foot stays put.
+        if(archer && t<.113){
+            local hip=b.thighN.mat.getTranslation(Vector3D());
+            local axis=b.footN.mat.getTranslation(Vector3D()).sub(hip);
+            local out=b.shinN.mat.getTranslation(Vector3D()).sub(hip);
+            local aim=jointRoll(axis,out,-.045*(1.-smooth(t/.113)));
+            fitTurn(a,[b.thighN,b.shinN],hip,out,aim,1.,false);
+        }
+        // Open the elbow around the line from shoulder to middle knuckle.
+        // The gripping hand stays on its target while the far thigh lifts.
+        local angle=.99*smooth((t-.157)/.074)*(1.-smooth((t-.275)/.066));
+        if(angle<=0.)return;
+        local shoulder=b.upperN.mat.getTranslation(Vector3D());
+        local axis=b.middleN1.mat.getTranslation(Vector3D()).sub(shoulder);
+        local out=b.foreN.mat.getTranslation(Vector3D()).sub(shoulder);
+        local aim=jointRoll(axis,out,angle);
+        armArc(a,"N",out,aim,1.);
+        // Unhook the thumb at the last of the grip, then relax it on the way up.
+        local peel=.44*smooth((t-.236)/.028)*(1.-smooth((t-.267)/.049));
+        if(archer && peel>0.){
+            local basePoint=b.thumbN1.mat.getTranslation(Vector3D());
+            local lift=Math.sin(peel);
+            fitTurn(a,[b.thumbN1,b.thumbN2],basePoint,Vector3D(0.,0.,1.),Vector3D(.8*lift,-.6*lift,Math.cos(peel)),1.);
+        }
+    }
     function clearArm(a){
+        if(other.ringContact && other.ringContact.turnDir<0.)receiveTurn(a,other.ringContact.turnTime);
         if(turnDir!=0. && turnTime<=1.)pivotStep(a);
         local fall=0.,settle=0.,release=0.,catchWeight=0.,tuck=0.;
         foreach(layer in a.animlayers.layers){
@@ -528,6 +610,14 @@ class RTSumaiContact {
                 armArc(a,"F",Vector3D(0.,0.,1.),Vector3D(-.72,0.,.7),layer.weight*smooth(1.-grip));
             }
         }
+        // Once the belt is free, carry the outside hand up past the
+        // trailing shin, then lower it with the follow-through.
+        if(turnDir<0. && grip<=0. && turnTime<.51){
+            local u=Math.clamp((turnTime-.26)/.075,0.,1.),v=1.-u;
+            local roll=1.42*(1.-v*v*v*(1.+3.*u))*(1.-smooth((turnTime-.35)/.16));
+            armArc(a,"N",Vector3D(0.,-1.,0.),Vector3D(Math.sin(roll),-Math.cos(roll),-.025*Math.sin(roll)),1.);
+        }
+        if(turnDir<0. && hiruma(other))clearLift(a,turnTime);
         if(tuck>0.)breakfall(a,fall,settle,catchWeight,tuck);
         if(release>0.)relaxHands(a,release);
         if(knot)settleBelt(a);

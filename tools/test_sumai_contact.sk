@@ -136,6 +136,30 @@ local samplePose=function(actor){
         field.pair.turn(field,-1,frame/36.,1.36);
         samplePose(a); samplePose(b);
     };
+    // The receiver first unweights the lead heel. During the turn
+    // both knees trail the hips, keeping the shins out of the pivot.
+    local joint=function(name){return a.widthRigid[name].mat.getTranslation(Vector3D());};
+    poseAt(6.);
+    check(joint("footF").y>6.25 && joint("footF").y<6.5 && joint("footN").y>7.5,
+          "reversal keeps rear support through the first heel lift");
+    poseAt(9.);
+    local socket=b.widthRigid.upperN.mat.getTranslation(Vector3D());
+    local elbow=b.widthRigid.foreN.mat.getTranslation(Vector3D()).sub(socket);
+    local anchor=b.widthRigid.middleN1.mat.getTranslation(Vector3D()).sub(socket);
+    printf("[CONTACT] turn elbow %f palm %f %f %f\n",elbow.x,anchor.x,anchor.y,anchor.z);
+    check(elbow.x>8. && anchor.sub(Vector3D(13.88,-17.76,19.82)).length()<.2,
+          "elbow opens past the thigh without shifting the belt grip");
+    poseAt(10.);
+    local near=joint("thighN").x-joint("shinN").x,far=joint("thighF").x-joint("shinF").x;
+    printf("[CONTACT] reversal knee clearance %f %f\n",near,far);
+    check(near>7. && far>7. && joint("footN").y>27. && joint("footF").y>37.,
+          "both receiver knees clear the planted thrower");
+    poseAt(12.);
+    local outside=b.widthRigid.handN.mat.getTranslation(Vector3D()).sub(b.widthRigid.upperN.mat.getTranslation(Vector3D()));
+    local reachCos=axis(b,"foreN","handN").dot(axis(b,"handN","middleN1"));
+    printf("[CONTACT] outside hand after release %f wrist %f\n",outside.y,reachCos);
+    check(b.ringContact.grip==0. && outside.y>8. && reachCos>.92,
+          "released hand follows the turn without bending the wrist");
     poseAt(16.);
     local angle=axis(a,"foreF","handF").dot(axis(a,"handF","middleF1"));
     local pinky=axis(a,"handF","middleF1").dot(axis(a,"littleF1","littleF3"));
@@ -196,6 +220,42 @@ local samplePose=function(actor){
     field.pair.clear();
     check(outfit.mesh.vtx==outfit.base && outfit.mesh.bones==outfit.bones,
         "original garment streams restored");
+    field.close();
+}
+// Sample the Archer's counter at the plant and at grip release.
+{
+    local field=::RTFieldSumai(root,{name="Archer",mdl="EP387",chance=35});
+    field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
+    local a=field.leftHand,b=field.rival;
+    ::Rokugan.sumaiAct(a,"sumai_roll",1.,.04);
+    ::Rokugan.sumaiAct(b,"sumai_pivot",1.,.04);
+    field.pair.lock(field,0.);
+    for(local n=0;n<10;n++)sleep(24);
+    local joint=function(key){return b.widthRigid[key].mat.getTranslation(Vector3D());};
+    // Feed the preceding steps so the animation layer has settled on
+    // the correct phase even when the previous frame ran long.
+    foreach(ms in [0.,8.,17.,283.,300.,318.]){
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.turn(field,-1,ms/1200.,1.36);
+        field.stageStep(16.);
+        foreach(up in [a,b]){
+            up.rot.setHPB(up.dir+Math.PI,0.,0.);
+            up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
+        }
+        samplePose(a); samplePose(b);
+        if(ms!=17. && ms!=318.)continue;
+        if(ms==17.){
+            local ankle=joint("footN"), knee=joint("shinN");
+            printf("[CONTACT] Archer knee %f ankle %f %f %f\n",knee.z,ankle.x,ankle.y,ankle.z);
+            check(knee.z< -19.6 && ankle.sub(Vector3D(9.867,5.865,-17.332)).length()<.05,
+                "Archer opens the knee without moving the planted ankle");
+        }else{
+            local thumb=joint("thumbN2").sub(joint("thumbN1"));
+            printf("[CONTACT] Archer thumb %f %f %f\n",thumb.x,thumb.y,thumb.z);
+            check(!b.ringContact.grip && thumb.x>.25 && thumb.y< -.3 && thumb.z>1.5,
+                "Archer unhooks the thumb as the grip releases");
+        }
+    }
     field.close();
 }
 foreach(id in ["EP334","EP389"]){
