@@ -104,7 +104,7 @@ def board():
     return dict(board=g,stone=stone)
 
 
-def poses(parts,stone=False):
+def poses(parts,stone=False,paper=False):
     """Wrist targets in forward, vertical and lateral axes of the shared human rig."""
     named={b["name"]:b for b in parts}
     rows=[[] for b in parts]
@@ -120,7 +120,7 @@ def poses(parts,stone=False):
         low=1. if stone else fall if t<=88 else kneel+collapse
         bend=(.31*fall-.19*look if t<=88 else .14*kneel+.06-.24*swing-.27*ache+.85*collapse-.4*recover)
         reach=smooth(t,176,202) if stone else 0.
-        if stone: bend=.2+.34*reach
+        if stone: bend=.2+(.04 if paper else .34)*reach
         world,targets={},{}
         for i,b in enumerate(parts):
             name=b["name"]
@@ -134,7 +134,9 @@ def poses(parts,stone=False):
             if name.startswith("upper"):
                 shoulder=(local_matrix(key)@parent)[3,:3]
                 s=np.sign(shoulder[2])
-                if stone:
+                if paper:
+                    target=[16+15*reach,26+18*reach,s*(14-6*reach)]
+                elif stone:
                     target=[16+18*reach,26-7.5*reach,s*(14-10*reach)]
                 elif t<=88:
                     target=[18+4*lift-5*fall+7*look,64+14*lift-58*fall+18*look,s*(9+4*fall-5*look)]

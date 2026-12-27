@@ -49,6 +49,7 @@ import sorrow_banner
 import isawa_petition
 import camellia_dawn
 import torii_gift
+import dream_estate
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -148,6 +149,7 @@ def apply(maps, gvars):
     isawa_petition.apply(maps,gvars)
     camellia_dawn.apply(maps,gvars)
     torii_gift.apply(maps,gvars)
+    dream_estate.apply(maps)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -179,6 +181,7 @@ def retain_coast(mid, fresh, previous):
     isawa_petition.retain(mid,fresh,previous)
     camellia_dawn.retain(mid,fresh,previous)
     torii_gift.retain(mid,fresh,previous)
+    dream_estate.retain(mid,fresh,previous)
     if mid=="M250":
         magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:
