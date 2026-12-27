@@ -23453,12 +23453,14 @@ FQ_OPEN = "G1040"                                                          # Ron
 FQ_SETTINGS = {}                                                         # castle errands are shared by all roads
 
 
-def _supply_crate_sound(key, commands):
+def _castle_pickup_sound(key, commands):
     settings = FQ_SETTINGS.get(key, {})
-    if settings.get("castle") and settings.get("prop") == "crates":
-        lid = {"cmd": "cmd_snd", "sndid": "SE337", "who": 2, "ch": 0, "vol": 100}
-        if lid not in commands:
-            commands.insert(0, lid)
+    if not settings.get("castle"):
+        return
+    sounds = {"doc": "SE376", "bottle": "SE377", "crates": "SE337", "book": "SE378"}
+    sid = sounds.get(settings.get("prop"))
+    if sid and not any(cmd.get("cmd") == "cmd_snd" for cmd in commands):
+        commands.insert(0, {"cmd": "cmd_snd", "sndid": sid, "who": 2, "ch": 0, "vol": 100})
 
 
 def fetch_events(ev, mid):
@@ -23500,7 +23502,7 @@ def fetch_events(ev, mid):
                                       narrate("Picked up %s. Added to Key Items." % itemname), setf(got_),
                                                         narrate("Back to %s." % _the(gname))])],
                              reqs=[flag(taken), flag(got_, False)], trigger=1)
-            _supply_crate_sound(key, ev.ev["#%d#" % pickup]["page"][0]["cmdblock"])
+            _castle_pickup_sound(key, ev.ev["#%d#" % pickup]["page"][0]["cmdblock"])
             _dilate_event_trigger(ev, pickup)
 
 
@@ -25118,7 +25120,7 @@ def migrate_fetch_quest_items(mp):
             raise RuntimeError("Persisted pickup event not found for %s" % key)
         page = next(page for page in pickup.get("page", []) if setf(found) in page.get("cmdblock", []))
         commands = page["cmdblock"]
-        _supply_crate_sound(key, commands)
+        _castle_pickup_sound(key, commands)
         found_at = commands.index(setf(found))
         give = {"cmd": "cmd_itemop", "itemid": itemid, "op": 0, "num": 1, "LV": 1}
         if give not in commands:
