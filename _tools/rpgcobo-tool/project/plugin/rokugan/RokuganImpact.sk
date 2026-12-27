@@ -1321,8 +1321,7 @@ local sabreArts = {
 	S606={ art="frozen" },
 	S655={ art="coin" }
 };
-local sabreIndex = { source=null, byHit={} };
-::Rokugan.sabreRoute <- function( dmg, id ){
+local hostileArt = function( dmg, id, bank, arts, index ){
 	if( id != "FX023" || !dmg || dmg.skip || dmg.heal || dmg.miss || dmg.src == dmg.dst ||
 		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
 	local sk = dmg.skill;
@@ -1331,20 +1330,80 @@ local sabreIndex = { source=null, byHit={} };
 		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
 		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != id ) return null;
 	// Build the lookup once per loaded skill table, outside the draw loop.
-	if( sabreIndex.source != ::conf.skill ){
-		sabreIndex.byHit = {};
-		foreach( key, row in sabreArts ){
+	if( index.source != ::conf.skill ){
+		index.byHit = {};
+		foreach( key, row in arts ){
 			local ref = ::conf.skill[key];
-			if( ref && ref["hitact"] ) sabreIndex.byHit[ref.hitact] <- key;
+			if( ref && ref["hitact"] ) index.byHit[ref.hitact] <- key;
 		}
-		sabreIndex.source = ::conf.skill;
+		index.source = ::conf.skill;
 	}
-	local key = sabreIndex.byHit[sk.hitact];
+	local key = index.byHit[sk.hitact];
 	if( !key ) return null;
-	local ref = ::conf.skill[key], row = sabreArts[key];
+	local ref = ::conf.skill[key], row = arts[key];
 	if( !ref || sk.name != ref.name || sk["useact"] != ref["useact"] || sk["atkact"] != ref["atkact"] ||
-		sk.hitact != ref["hitact"] || !elementPath( sabreRoot, row.art ) ) return null;
+		sk.hitact != ref["hitact"] || !elementPath( bank, row.art ) ) return null;
 	return row;
+};
+
+local sabreIndex = { source=null, byHit={} };
+::Rokugan.sabreRoute <- function( dmg, id ){
+	return hostileArt( dmg, id, sabreRoot, sabreArts, sabreIndex );
+};
+
+// The command owns the rhythm of consecutive contacts. Bounce Chain can
+// revisit the same ally or pick a new one without starting a new command.
+::SkillCommand.rtPressureBeat <- 0;
+local pressureRoot = "/resource/efx/rt/pressure/";
+local pressureArts = {
+	S137={ art="wall" },
+	S149={ art="faces", rhythm=true },
+	S152={ art="grip", anchor="body" },
+	S153={ art="nightmare", anchor="low" },
+	S160={ art="cage", anchor="body", rhythm=true },
+	S408={ art="cliff" },
+	S411={ art="oar", rhythm=true },
+	S415={ art="flail", rhythm=true, link="links", finish="staff" },
+	S463={ art="paint" },
+	S470={ art="tumble", anchor="body" },
+	S517={ art="palm" },
+	S531={ art="squeeze", anchor="body" },
+	S593={ art="cane" },
+	S620={ art="ram" },
+	S648={ art="hunger" },
+	S649={ art="heel", anchor="low" },
+	S651={ art="banner" },
+	S652={ art="sake" },
+	S663={ art="mob", anchor="body" },
+	S664={ art="froth", rhythm=true, link="froth2", finish="froth3" },
+	S671={ art="boulder", anchor="body", cast="hurled" }
+};
+local pressureIndex = { source=null, byHit={} };
+::Rokugan.pressureRoute <- function( dmg, id ){
+	local row = hostileArt( dmg, id, pressureRoot, pressureArts, pressureIndex );
+	if( !row || (row["cast"] && !elementPath( pressureRoot, row.cast )) ||
+		(row["link"] && (!elementPath( pressureRoot, row.link ) || !elementPath( pressureRoot, row.finish ))) ) return null;
+	return row;
+};
+
+// Only the actual throw travels. Reflections, copies that close the distance,
+// short hops, dodges and shields keep their existing actions and result cues.
+::Rokugan.boulderFlight <- function( actor, dmg, delay ){
+	if( !dmg || !(dmg.src instanceof ::RPGEnemy) || !(dmg.dst instanceof ::RPGPlayer) ||
+		!actor || !actor["nativeBody"] || !actor.visible || !delay || delay != 100 ) return false;
+	try{
+		local row = this.pressureRoute( dmg, "FX023" );
+		if( !row || !row["cast"] ) return false;
+		local stage = ::rpgstage, battle = stage["battle"];
+		if( !battle || actor != battle.getChara3D( dmg.src ) ) return false;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		return this.shortSpellFlight( stage, actor, this.bodyPoint( target ), inverse,
+			pressureRoot .. row.cast .. ".ptd", delay, @() null );
+	}catch( ex ){ printexception( ex ); }
+	return false;
 };
 
 // Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
@@ -1390,6 +1449,8 @@ local sabreIndex = { source=null, byHit={} };
 		local wild = landed && !form && target.visible ? this.wildRoute( dmg, id ) : null;
 		local bane = landed && !form && !wild && target.visible ? this.baneRoute( dmg, id ) : null;
 		local sabre = landed && !form && !wild && !bane && target.visible ? this.sabreRoute( dmg, id ) : null;
+		local press = landed && !form && !wild && !bane && !sabre && target.visible ? this.pressureRoute( dmg, id ) : null;
+		local backhand = false;
 		local at = this.strikePoint( actor, target );
 		local bank = kata ? kataRoot : (form ? formRoot : root);
 		if( form ){
@@ -1413,15 +1474,26 @@ local sabreIndex = { source=null, byHit={} };
 		}else if( sabre ){
 			kind = sabre.art;
 			bank = sabreRoot;
+		}else if( press ){
+			kind = press.art;
+			bank = pressureRoot;
+			if( press["anchor"] == "body" ) at = this.bodyPoint( target );
+			if( press["anchor"] == "low" ) at = Vector3D( target.pos ).add( 0,.56,0 );
+			if( press["rhythm"] && dmg["cmd"] instanceof ::SkillCommand ){
+				local beat = dmg.cmd.rtPressureBeat++;
+				backhand = beat % 2 == 1;
+				if( press["link"] && beat > 0 ) kind = beat == 1 ? press.link : press.finish;
+			}
 		}
 		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
 		local reverse = incoming.x > .0;
+		if( backhand ) reverse = !reverse;
 		local critical = dmg.result == DMG_CRITICAL;
 		if( kind == "miss" ) at.add( 0, .56, 0 );
 		local inverse = Matrix();
 		stage.cam.viewmat.invert34u( inverse );
 		local size = critical ? 1.13 : 1.0;
-		if( wild || bane || sabre ){
+		if( wild || bane || sabre || press ){
 			// Stay on the real point of contact. A ranged snare can drift a
 			// little away from a bystander, without moving the biting actor.
 			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
@@ -1429,7 +1501,9 @@ local sabreIndex = { source=null, byHit={} };
 			// Leave an adjacent face clear when the camera compresses the rank.
 			size = (bane ? Math.clamp( 1.2*room-.2, .655, 1.0 ) : Math.max( .73, room )) * (critical ? 1.07 : 1.0);
 		}
-		foreground( at, inverse );
+		// Clear the overhanging fists and shoulders of the giant Oni
+		// without shifting the point of impact on the screen.
+		foreground( at, inverse, press && (kind == "tumble" || kind == "ram") ? 2.27 : 1.05 );
 		if( !mark( stage, kind, at, inverse, reverse, size, bank ) ) return id;
 		if( critical ) mark( stage, "critical", at, inverse, reverse, 1.0 );
 		if( (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
