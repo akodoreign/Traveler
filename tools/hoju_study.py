@@ -124,3 +124,9 @@ def apply(maps,gvars):
         if gvars.setdefault(f"G{n}",row)!=row: raise ValueError(f"Occupied: G{n}")
     study(maps)
     muster(maps)
+    # Ashimita has a separate party check. An explicit page condition
+    # replaces the event's fallback, so include the morning call there too.
+    shiba = maps["M252"]["event"]["#15#"]
+    page, = shiba["page"]
+    if page.get("reqs") is not None and flag("G590") not in page["reqs"]:
+        page["reqs"].append(flag("G590"))

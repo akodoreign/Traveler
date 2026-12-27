@@ -52,7 +52,16 @@ def apply(maps, gvars):
             raise ValueError("Proposal flag already used: " + key)
     ev = maps["M424"]["event"]
     seller, fisher = ev["#12#"], ev["#15#"]
+    def wait_for_poster():
+        # Explicit page requirements replace the event fallback. Gate the
+        # street actor after copying his final reply to the jetty.
+        for pg in seller["page"]:
+            pg["reqs"] = pg.get("reqs") or []
+            if flag("G1067") not in pg["reqs"]:
+                pg["reqs"].append(flag("G1067"))
+
     if "G1981" in str(seller):
+        wait_for_poster()
         if "G1984" not in str(ev.get("#192#")) or "G1082" not in str(ev.get("#191#")):
             raise ValueError("Missing the proposal or its reward")
         return
@@ -110,13 +119,14 @@ def apply(maps, gvars):
         page([], trigger=0),
         page([choice("Listen for Oyuki's answer.", sun(answer))], [flag("G1983"), flag("G1984", False)]),
         deepcopy(wife)], fisher["mdlid"])
-    # reqs0 is checked only when the map loads. Page gates must also work for
+    # Page gates must also work for
     # a player who walks behind Kanemori without ever leaving the village.
     for n, gates in ((12, [flag("G1981", False)]), (15, [flag("G1981", False)]),
                      (190, [flag("G1981"), flag("G1982", False)]),
                      (191, [flag("G1982")]), (192, [flag("G1981")])):
         for pg in ev[f"#{n}#"]["page"]:
             pg["reqs"] = (pg["reqs"] or []) + deepcopy(gates)
+    wait_for_poster()
 
 
 def write_hat(project):
