@@ -1513,8 +1513,22 @@ S06_C1_ITEMS = script_scene("crab-ch1", S06, start_at="SQUEAK: Big-man say: shin
 S06_C1_FIGHT = script_scene("crab-ch1", S06, start_at="NEZUMI WARRIOR:", stop_at="(Cave 2:")
 S06_C1_FIGHT[0]["emo"] = "determined"
 S06_C2 = script_scene("crab-ch1", S06, start_at="(Cave 2:", stop_at="[BATTLE b_cave_beetles]")
-S06_C3 = script_scene("crab-ch1", S06, start_at="(Cave 3:", stop_at="NATSUKO: (quietly) Satomi's nephew.")
-S06_C3_SATOMI = [say("Natsuko", "Satomi's nephew."), say("Natsuko", "Ryozo. You're Seppun Ryozo.")]
+
+
+def inspect_guard_armour():
+    stand, shine, nephew, his = script_scene("crab-ch1", S06, start_at="(Cave 3:", stop_at="[END]")
+    for line in (shine, nephew, his):
+        line["emo"] = "surprised"
+    label = [script('::Rokugan.eggClue("armour");'), {"cmd": "cmd_wait", "time": 2000},
+             script("::Rokugan.closeEggClue();")]
+    # G045 can mean only that the scout has entered the altar room. G1840
+    # marks their actual meeting. Older saves may have only the outcome flags.
+    scout = [flag("G1320")] + [flag(f, False) for f in ("G1840", "G1842", "G048", "G049", "G050")]
+    ready = scout + [flag("G017"), flag("G1756", False)]
+    # G043 records the inspection even if Satomi hasn't confided in the scout.
+    first = [stand, *label, if_(scout, [shine]), setf("G043")]
+    again = [if_(ready, label, [narrate("Seppun colours, polished every day.")])]
+    return [if_([flag("G043")], again, first), if_(ready, [nephew, his, setf("G1756")])]
 
 
 def with_squeak(lines):
@@ -1613,8 +1627,7 @@ def egg_cave_3():
     ev.portal(35, 1, "M131", 2, d=2)
     ev.portal(35, 42, "M133", 1, d=0)
     squeak_follows(ev, 35, 3)
-    ev.talk(36, 18, "CE000", [(None, S06_C3 + [if_([flag("G017")], S06_C3_SATOMI), setf("G043")]),
-                              ([flag("G043")], [narrate("Seppun colours, polished every day.")])], trigger=1)
+    ev.talk(36, 18, "CE000", [(None, inspect_guard_armour())], trigger=1)
     ev.chest(56, 25, "A103", 1)                                            # Ryozo's kit: the lacquer box
     ev.chest(59, 23, "N000", 300)
     # A player may pass this patrol and double back after meeting Ryozo.
@@ -1655,8 +1668,7 @@ S10 = script_scene("crab-ch1", "S10") + [
 def ryo_round(n):
     """One "Reach Ryozo" attempt (up to 3; production S07). G048 = ryo_a and ryo_b."""
     ok = script("G048 = G046 && G047;")
-    aunt = ("Your aunt is in town.", [say("Natsuko", "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for "
-                                             "you.")] + RYO_A)
+    aunt = ("Your aunt is in town.", [say("Natsuko", "Your aunt Satomi's in town. She's scared for you.")] + RYO_A)
     clean = ("They'll die for you.", [say("Natsuko", "These nezumi will die for you. Is that clean?")] + RYO_B)
     food = ("You rob the hungry.", [say("Natsuko", "You've been stealing from starving people.")] + RYO_C)
     step = [setf("G055", 1, "+="), if_([flag("G017")], [choices(aunt, clean, food)], [choices(clean, food)]), ok]
@@ -14272,20 +14284,20 @@ def shioden():
 # ---- M374 Yotomo bell hill (S02: Gochu and the clapperless bell)
 GOCHU = [narrate("Under a bell frame on the hill above Yotomo, a starving miner, very still. In his hand: a ceramic bell "
                  "the size of a baby's fist. It has no clapper."),
-         say("Gochu", "(miserable) Five koku, lady. Five koku to shake it when she's alone."),
-         say("Gochu", "It doesn't even ring. I thought it was a joke."),
+         sayd("Gochu", "(miserable) Five koku, lady. Five koku to shake it when she's alone.", "worried"),
+         sayd("Gochu", "It doesn't even ring. I thought it was a joke.", "hurt"),
          say("Rin", "(gently) Then let's tell the joke back to whoever's laughing."),
          choices(("Give him money for his family in the camp. (500 zeni)",
                   [if_([{"lvar": "MONEY", "op": ">=", "rvar": 500}],
                        [{"cmd": "cmd_moneyop", "op": 1, "amount": 500},
-                        say("Gochu", "(staring at the coins) ...My daughter will eat tonight."), setf("G928"),
-                        say("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. "
-                                     "There's four more of us with bells. The signal's for men on the ridge.")],
-                       [say("Gochu", "(flinching) Please, lords...")])]),
+                        sayd("Gochu", "(staring at the coins) ...My daughter will eat tonight.", "happy"), setf("G928"),
+                        sayd("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. "
+                                     "There's four more of us with bells. The signal's for men on the ridge.", "determined")],
+                       [sayd("Gochu", "(flinching) Please, lords...", "worried")])]),
                  ("Eavesdrop on him and his friends later.", [
                      narrate("That evening, by the mine huts: \"An Iuchi. Rich. Amulets. Four more of us with bells. "
                              "The men on the ridge watch for them.\"")])),
-         say("Gochu", "They want her. Something about her blood."),
+         sayd("Gochu", "They want her. Something about her blood.", "worried"),
          say("Rin", "(going pale) ...My grandmother was Seppun."),
          say("Mitsue", "Imperial blood."),
          say("Rin", "(quietly) A drop. Enough to be useful to someone, apparently.")] + \
@@ -14293,29 +14305,29 @@ GOCHU = [narrate("Under a bell frame on the hill above Yotomo, a starving miner,
     setf("G927"), narrate("Objective: the hunters' trail runs east, to Perfume Petal Blossom, the flower village.")]
 
 
-GOCHU_TELLS = [say("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. There's "
-                            "four more of us with bells. The signal's for men on the ridge.")]
+GOCHU_TELLS = [sayd("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. There's "
+                            "four more of us with bells. The signal's for men on the ridge.", "determined")]
 GOCHU_U2 = [narrate("Under a bell frame on the hill above Yotomo, a starving miner, very still. In his hand: a ceramic "
                     "bell the size of a baby's fist. It has no clapper."),
-            say("Gochu", "(miserable) Five koku, lady. Five koku to swing it when you're alone."),
-            say("Gochu", "It doesn't even ring. I thought it was a joke."),
+            sayd("Gochu", "(miserable) Five koku, lady. Five koku to swing it when you're alone.", "worried"),
+            sayd("Gochu", "It doesn't even ring. I thought it was a joke.", "hurt"),
             say("Rin", "(gently) Then let's tell the joke back to whoever's laughing."),
             if_([flag("G970")],
                 [say("Tamotsu", "Your family's in the camp? (handing over the last of his rice) Here. Now tell me who "
                                 "paid."),
-                 say("Gochu", "(staring at him) ...You're the one who fed the camp. In autumn. My daughter ate your "
-                              "rice."),
+                 sayd("Gochu", "(staring at him) ...You're the one who fed the camp. In autumn. My daughter ate your "
+                              "rice.", "surprised"),
                  setf("G928")] + GOCHU_TELLS,
                 [choices(("Barter: rice for his family in the camp, for the payer's name. (300 zeni)",
                           barter(300, [say("Tamotsu", "Your family's in the camp? (handing over a sack from the rice "
                                                       "merchant) Here. Now tell me who paid."),
-                                       say("Gochu", "(clutching the sack) ...My daughter will eat tonight."),
+                                       sayd("Gochu", "(clutching the sack) ...My daughter will eat tonight.", "happy"),
                                        setf("G928")] + GOCHU_TELLS,
-                                 [say("Gochu", "(flinching) Please, lord. I've nothing to sell you but the bell.")])),
+                                 [sayd("Gochu", "(flinching) Please, lord. I've nothing to sell you but the bell.", "worried")])),
                          ("Leave him the bell and watch the ridge.", [
                              narrate("That evening, from the dovecotes: Gochu's friends, whispering. \"An Iuchi. "
                                      "Rich. Amulets. The men on the ridge watch for the bells.\"")]))]),
-            say("Gochu", "They want her. Something about her blood."),
+            sayd("Gochu", "They want her. Something about her blood.", "worried"),
             say("Rin", "(going pale) ...My grandmother was Seppun."),
             say("Tamotsu", "Imperial blood."),
             say("Rin", "(quietly) A drop. Enough to be useful to someone, apparently.")] +     got("I403", "The Clapperless Bell") + [
@@ -16005,7 +16017,7 @@ GRAVES = [narrate("The jade mines. Silent for months. The miners didn't leave.")
           if_([flag("G970")],
               [narrate("Behind the Dragon column, a crowd of thin people with carrying-poles: refugees from the camps "
                        "Tamotsu fed in autumn."),
-               say("Gochu", "We'll carry the carts, Ide-sama. You carry the fight."),
+               sayd("Gochu", "We'll carry the carts, Ide-sama. You carry the fight.", "determined"),
                narrate("(The porters carry the carts: every raw-jade node is yours.)")],
               [narrate("(The Dragon porters will load some of the raw jade straight onto the carts.)")]),
           narrate("Raw jade lies everywhere in the galleries. Thrown, it burns the dead. The risen dead feel no fear; "
@@ -20111,6 +20123,14 @@ def coda_props(f):
     return [flag("G1197"), flag(nxt, False)]
 
 
+def road_marker_turn(action):
+    # Kage's prop is local to the road coda. Reacquire both actors on each beat, even on a skip.
+    return script('local st=::rpgstage; if(st && st.mapid=="M140" && st.player3d){ '
+                  'local scout=st.player3d; foreach(ev in st.events){ '
+                  f'if(!ev || !ev["data"] || ev.data["mdlid"]!="{SC["kage"]}") continue; '
+                  'local lord=ev["rp3d"]; if(lord && lord.visible){ ' + action + ' } break; } }')
+
+
 CODA = {
     "G1198": [narrate("The Hida road, the morning after. Hiruma Natsuko walks beside Hiruma Kage on the first mile of "
                       "her father's road."),
@@ -20118,8 +20138,15 @@ CODA = {
               if_([flag("G285")], [say("Hiruma Kage", "You told me the truth about the wedding. Nobody else would "
                                                       "have.")],
                   [say("Hiruma Kage", "I never thanked you properly. For the Shadowlands.")]),
+              # The road continues west. She follows his gaze, then answers the promise from Chapter 4.
+              road_marker_turn("lord.dir = -Math.PI * 0.5;"),
+              {"cmd": "cmd_wait", "time": 320},
+              road_marker_turn("scout.dir = -Math.PI * 0.5;"),
+              {"cmd": "cmd_wait", "time": 460},
               say("Natsuko", "Someday."),
-              narrate("A beat."),
+              road_marker_turn("if(scout.pos.x!=lord.pos.x || scout.pos.z!=lord.pos.z){ "
+                               "scout.dir=::aimdir(scout.pos,lord.pos); lord.dir=::aimdir(lord.pos,scout.pos); }"),
+              {"cmd": "cmd_wait", "time": 760},
               say("Natsuko", "Not by dying."),
               narrate("She turns back toward the Wall."),
               shot([flag("G051")], "Squeak and Stich'Kik trot behind her, arguing about eggs.")],

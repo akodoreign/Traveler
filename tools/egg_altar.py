@@ -47,12 +47,31 @@ def react(cmds):
             cmds[i-2:i-2] = beat("children", 785)
 
 
+def read_stitching():
+    # The audience heard his name from the narrator. Unless Natsuko has
+    # already recognised the armour, let her read it on his painting arm.
+    return either([flag("G017"), flag("G1756")], [], [
+        *beat("cuff", 620), code('::Rokugan.eggClue("cuff");'), wait(2800),
+        code("::Rokugan.closeEggClue();"), *beat("greet", 550)])
+
+
+def stage_name(cmds):
+    moment = read_stitching()
+    if moment in cmds:
+        return
+    i, = [n for n, c in enumerate(cmds) if c.get("name") == "Squeak" and c.get("text") == "Brought scout."]
+    if cmds[i + 1].get("name") != "Seppun Ryozo":
+        raise ValueError("Check where Ryozo looks up from the egg")
+    cmds.insert(i + 1, moment)
+
+
 def altar(e):
     old = e["#10#"]
     if "G1841" in str(old):
         if not all(test in str(e.get(f"#{n}#")) for n, test in (
                 (4, "G1840"), (9, "G1842"), (86, "M102"), (87, "G1843"))):
             raise ValueError("Incomplete altar")
+        stage_name(e["#4#"]["page"][0]["cmdblock"])
         return
     a = old["page"][0]["cmdblock"][0]["cmdblocks"][0]
     if (len(a) != 28 or a[0] != setv("G045") or a[24] != setv("G049")
@@ -82,6 +101,7 @@ def altar(e):
     won[2:2] = beat("kneel", 675)
     greet = [a[0], *beat("paint", 1200), a[1], a[2], *beat("scout", 920), *a[3:14],
              *beat("ask", 500), *a[14:19], setv("G1840"), obj(333)]
+    stage_name(greet)
     aid = [*beat("help", 1400), setv("G1843"), obj(336)]
     e["#4#"] = dict(event(4, ry["pos"], [page(greet,[OPEN,flag("G1840",False)]), page([], [OPEN,flag("G1840"),flag("G1843",False)], 0),
                                 page(aid, [OPEN,flag("G1842"),flag("G048"),flag("G1843",False)])], ry["mdlid"]),

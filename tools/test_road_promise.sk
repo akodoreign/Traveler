@@ -1,0 +1,27 @@
+// Observe the actual coda without changing the event runner or either actor.
+local stage = ::rpgstage, phase = 0;
+local variant = ::rpgvar["G285"] ? "truth" : "kind";
+for(local i=0; i<1200 && stage && stage==::rpgstage && stage.mapid=="M140"; i++){
+    local ev = stage.getEvent(8), p = stage.player3d;
+    local a = ev ? ev["rp3d"] : null;
+    if(p && a && a.visible){
+        local lord = Math.abs(a.dir + 0.5* Math.PI)<0.01;
+        local scout = Math.abs(p.dir + 0.5* Math.PI)<0.01;
+        if(!phase && lord && !scout){
+            phase = 1;
+            printf("[MARKER] lord\n");
+        }else if(phase==1 && lord && scout){
+            phase = 2;
+            printf("[MARKER] scout\n");
+            sleep(250);
+            if(stage==::rpgstage && stage.mapid=="M140")
+                ::Rokugan.rtshot("tmp/rt_shot/bot_marker_" .. variant .. "_road.raw");
+        }else if(phase==2 && !scout && !lord &&
+                Math.abs(p.dir - ::aimdir(p.pos,a.pos))<0.01 &&
+                Math.abs(a.dir - ::aimdir(a.pos,p.pos))<0.01){
+            printf("[MARKER] promise\n");
+            break;
+        }
+    }
+    sleep(40);
+}

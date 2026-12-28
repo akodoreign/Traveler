@@ -1837,6 +1837,7 @@ def main():
                     ("G051", "nezumi_friends"), ("G052", "seppun_tanto_taken"), ("G053", "S09 done"),
                     ("G054", "S10 chapter complete"), ("G056", "C2 Tremor wall chest"),
                     ("G057", "S06 cave 1 entry"), ("G058", "S06 cave 2 entry"),
+                    ("G1756", "S06 Natsuko recognised Ryozo's armour"),
                     *[("G%03d" % (30 + i), "Hoshi townsfolk talked: " + n) for i, n in enumerate(TOWNSFOLK)]):
         gv[gid] = {"defval": False, "name": nm, "type": 1}
     gv["G019"] = {"defval": 0, "name": "Hoshi townsfolk talked (count; 3 opens the quarry)", "type": 2}
