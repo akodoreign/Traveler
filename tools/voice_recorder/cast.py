@@ -2,6 +2,7 @@
 import json,re,zlib,collections,os
 os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
 V={
+"shinjo_o_shito":"A forthright Unicorn envoy and mother of six. Clear, composed and slightly dry in company. Grief shakes the edges of her voice. Pronounce Ide as ee-deh and Keiyomi as kay-oh-mee.",
 "hida_veteran":"A grizzled Hida soldier finishing three decades of service. Unhurried and plain-spoken. His patience has limits but he takes genuine pleasure in a fair contest. Saves his driest jokes for the road.",
 "seppun_ryozo":"A young former Imperial guardsman with an eager, clear conversational delivery. Precise about his theory of the painted eggs. Speeds up when excited and goes quieter when afraid to be wrong.",
 "gochu":"A worn young father from Yotomo, a miner with a catch in his voice when asking for food. Quiet and ashamed under questioning, then direct and increasingly steady as he offers help.",
@@ -113,6 +114,7 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Shinjo O-Shito": return "shinjo_o_shito"
     if n == "Hida Veteran": return "hida_veteran"
     if n == "Gonbei": return "gonbei"
     if n == "Hoshi Fisherman": return "hoshi_fisherman"

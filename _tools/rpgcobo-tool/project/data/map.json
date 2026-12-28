@@ -1393689,6 +1393689,7 @@
                     },
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "worried",
                       "key": "message_talk",
                       "name": "Shinjo O-Shito",
                       "text": "Don't lift it. Don't anyone lift it. Her face - it's gone.",
@@ -1618863,11 +1618864,36 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shinjo O-Shito",
-                "text": "Mother of six. I've seen worse than court. Not much worse.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "sad",
+                      "key": "message_talk",
+                      "name": "Shinjo O-Shito",
+                      "text": "Six children, and not one of them dances like Keiyomi did. She'd have laughed at me for saying so.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "happy",
+                      "key": "message_talk",
+                      "name": "Shinjo O-Shito",
+                      "text": "I've raised six children. I've seen worse than court. Not much worse.",
+                      "uiclose": 2
+                    }
+                  ]
+                ],
+                "reqs": [
+                  {
+                    "lvar": "G210",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ]
               }
             ],
             "memo": "",
@@ -1618898,6 +1618924,7 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "sad",
                 "key": "message_talk",
                 "name": "Shinjo O-Shito",
                 "text": "...That's Ide Keiyomi's. The Burning Sands dance.",
@@ -1618905,9 +1618932,10 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "determined",
                 "key": "message_talk",
                 "name": "Shinjo O-Shito",
-                "text": "Her grandmother will want it back. I'll carry it to the Ide myself, and they'll know a Crab brought it out of this castle.",
+                "text": "Her grandmother will want it back. I'll take it to her myself. I'll make sure the Ide know a Crab brought it out of this castle.",
                 "uiclose": 2
               },
               {
@@ -1618973,9 +1619001,10 @@
             "cmdblock": [
               {
                 "cmd": "cmd_showmsg",
+                "emo": "sad",
                 "key": "message_talk",
                 "name": "Shinjo O-Shito",
-                "text": "Six children, and not one of them dances like that. She'd have laughed at me for saying so.",
+                "text": "Six children, and not one of them dances like Keiyomi did. She'd have laughed at me for saying so.",
                 "uiclose": 2
               }
             ],
