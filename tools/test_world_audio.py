@@ -569,6 +569,27 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU101" if mid in ("M596", "M607") else "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE365", "SE366")))
 
+    def test_kakita_academy_ambience(self):
+        for sid, stem, frames, gain in (("SE417", "white_sand", 1940400, .395),
+                                        ("SE418", "empty_veranda", 2028600, .414)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        academy = env.split('if( mid == "M200"){', 1)[1].split("\n\t}", 1)[0]
+        self.assertLess(env.index('if( kind != "live")'), env.index('if( mid == "M200"){'))
+        gate = 'if( !::rpgvar || !::rpgvar["G301"]) return null;'
+        dawn = 'if( st["mainevent"] && (st.mainevent instanceof ::RPGStageEventRunner) && st.mainevent.evid == 6) return null;'
+        coda = 'if( ::rpgvar["G1197"] && ::rpgvar["G1198"] && !::rpgvar["G1200"]) return null;'
+        rule = 'return night ? "SE418" : "SE417";'
+        for guard in (gate, dawn, coda):
+            self.assertLess(academy.index(guard), academy.index(rule))
+        self.assertEqual(self.maps["M200"]["bgmid"], "MU106")
+        self.assertEqual(env.count('"SE417"'), 1)
+        self.assertEqual(env.count('"SE418"'), 1)
+
     def test_cakon_river_wharf(self):
         for sid, key, frames, gain in (("SE409", "cakon_barge", 1719900, .40),
                                        ("SE410", "cakon_pilings", 1675800, .415)):
