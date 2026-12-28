@@ -3267,6 +3267,12 @@ class RokuganNativePicture extends RPG3DPicture
 
 	function addSewn( look, record, clan){
 		local part = addNativePart( TAILOR .. look[0], null, record["lighting"] ?? 3);
+		local pics = [];
+		for( local i = 0; i < 2; i++){
+			local names = tailor.cloths[look[i + 1]];
+			foreach( f in [look[i + 1] .. "_srgb.png", names[0] .. "_n.png", names[1] .. "_s.png"]) pics .. ::getResource( TAILOR .. "cloth/" .. f);
+		}
+		::decodeAhead( pics);
 		for( local i = 0; i < 2; i++){
 			local names = tailor.cloths[look[i + 1]], m = part.mesh.face[i].m;
 			local files = [look[i + 1] .. "_srgb.png", names[0] .. "_n.png", names[1] .. "_s.png"];
@@ -3277,6 +3283,7 @@ class RokuganNativePicture extends RPG3DPicture
 				if( k == 0) m.tex0 = t; else if( k == 1) m.tex1 = t; else m.tex2 = t;
 			}
 		}
+		::decodeAhead( []);
 		local sheet = record["sheet"] ? TAILOR .. record.sheet : record["decal"] ? crestSheet( clan, record["decal"]) : null;
 		if( sheet && ::getResource( sheet) && ::getResource( TAILOR .. look[0] .. "_decal.pm"))
 			nativeDecals .. addNativePart( TAILOR .. look[0] .. "_decal", sheet);

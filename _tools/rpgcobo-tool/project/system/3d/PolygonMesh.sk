@@ -371,11 +371,17 @@ class PolygonMeshLoader
 		
 		//	material
 		if( mesh && t["material"]){
+			local pics = [];
+			foreach( i, m in t.material) if( mesh.face[i]) foreach( id, _ in texture_idmap){
+				if( m[id]) pics .. res.getResource( typeof( m[id]) == SS_ARRAY ? m[id][0] : m[id]);
+			}
+			::decodeAhead( pics);
 			foreach( i, m in t.material){
 				if( mesh.face[i]){
 					mesh.face[i].m = createMaterial( m, res, i);
 				}
 			}
+			::decodeAhead( []);
 		}
 		//	shapesets
 		if( t["shapesets"]){

@@ -7,6 +7,41 @@
 // Texture.res <- null;
 Sprite.ref <- null;
 
+//	Pictures a model is about to ask for, decoded on the engine's own threads (skLoadImageAsync). getTexture still hands
+//	them out one by one, in the same order; whatever is not ready here or fails is read the plain way there.
+//	At most DECODE_AHEAD at once: a 4096 x 4096 picture is 64 MB until it is on the graphics card.
+local DECODE_AHEAD = 3;
+local ahead = { list = [], next = 0, run = {} };
+
+local fillAhead = function(){
+	while( ahead.next < length( ahead.list) && length( ahead.run) < DECODE_AHEAD){
+		local src = ahead.list[ahead.next];
+		ahead.next ++;
+		if( !src || src.userdata || (src.path in ahead.run)) continue;
+		try{
+			local data = src.loadData();
+			ahead.run[src.path] <- { src = src, data = data, img = skLoadImageAsync( data, ::loadimageoption) };
+		}catch( e){}	//	(getTexture reads it again and reports it)
+	}
+};
+
+//	list: the resources, in the order they will be asked for. An empty list forgets what is left over.
+function decodeAhead( list){
+	ahead.list = list;
+	ahead.next = 0;
+	ahead.run = {};
+	fillAhead();
+}
+
+local takeAhead = function( src){
+	if( !length( ahead.run) || !(src.path in ahead.run)) return null;
+	local job = ahead.run[src.path];
+	delete ahead.run[src.path];
+	local img = job.src == src ? job.img.get() : null;
+	fillAhead();
+	return img || null;
+};
+
 function getTexture( src, flags=0){
 	if( !src){
 		return null;
@@ -18,7 +53,7 @@ function getTexture( src, flags=0){
 	if( src.userdata) return src.userdata;	//	Textureのはず。。。
 	try{
 		local tex = Texture();
-		local img = skLoadImage( src.loadData(), ::loadimageoption);
+		local img = takeAhead( src) || skLoadImage( src.loadData(), ::loadimageoption);
 		if( flags & 16) img.premultAlpha();
 		if( src.name.contains( "_srgb.")) flags |= 4;	//	ファイル名でsRGB形式を判別。クエリ形式でもいいかも？
 		tex.load( img, flags);
