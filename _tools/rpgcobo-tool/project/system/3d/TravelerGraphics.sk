@@ -51,6 +51,82 @@ local ready( name){
         rayMode = [0,1,2].contains( ray) ? ray : 0;
     }
 
+// Normal is the default desktop preset. Respect a player's custom quality
+    // cap and all explicit choices. Only measure full-size main scene passes.
+    automatic = @( r, vp){
+        return !laptop && fsr && autoScale && scaleMode==0 && quality==2 &&
+            vp[3]>=720 && vp[2]>0 && r.camera==r.scn.maincamera &&
+            !r.paused && !vp[0] && !vp[1];
+    }
+
+    // Ratios are output size divided by internal size. Below 1 means
+    // supersampling. Keep the output and every UI surface at display size.
+    steps = [2.0, 1.5, 1.3, 1.0, 0.8, 2.0/3.0, 0.5]
+
+    profile = @( w, h){
+        // Begin at native up to 1080p and keep the initial 4K cost near 1080p.
+        local lo = h>=1440 ? 0 : h>=1080 ? 1 : h>=900 ? 2 : 3;
+        local hi = 3;
+        for(local i=4; i<length(steps); i++){
+            if( w>3840*steps[i] || h>2160*steps[i]) break;
+            hi=i;
+        }
+        local start = h<=1080 ? 3 : h<=1404 ? 2 : h<=1620 ? 1 : 0;
+        return {w=w, h=h, lo=lo, hi=hi, index=start, warm=24, ticks=0, interval=9,
+            samples=0, fast=0, slow=0, cooldown=0, shed=false, failed=false};
+    }
+
+    // Vote on a group of samples so a single frame compiling shaders, saving
+    // or changing maps cannot trigger a switch. Budget part of 16.7 ms for UI.
+    observe = @( a, ms){
+        local old = a.index;
+        local upper = steps[old] / steps[Math.min(old+1,a.hi)];
+        if( ms*upper*upper<=14.0) a.fast++;
+        if( ms>=18) a.slow++;
+        a.samples++;
+        if( a.samples<5) return;
+        local shed = a.shed;
+        if( a.slow>=3){
+            if(old>a.lo) a.index--;
+            else if(autoRays && rayMode==0) a.shed=true;
+            a.cooldown=4;
+        }else if(a.cooldown>0) a.cooldown--;
+        else if(a.fast>=4){
+            if(a.shed) a.shed=false;
+            else if(old<a.hi) a.index++;
+        }
+        a.samples=a.slow=a.fast=0;
+        if(a.index!=old || shed!=a.shed){
+            a.warm=12; a.interval=9;
+            printf("[RT GPU] Auto %dx%d, scene ratio %S, reduce reflections=%S\n",
+                a.w,a.h,""..steps[a.index],""..a.shed);
+        }else a.interval=48;
+    }
+
+    // Sample completion of the 3D draw itself. Menu waits, frame caps and
+    // time spent outside rendering are poor predictors of GPU cost.
+    beginSample = @( a){
+        if(!a || a.failed) return null;
+        if(a.warm>0){ a.warm--; return null; }
+        if(++a.ticks < a.interval) return null;
+        a.ticks=0;
+        return skGetTime();
+    }
+
+    finishSample = @( a, started){
+        if(started==null) return;
+        try{
+            local fence=skFence();
+            skFlush(true);
+            local result=skWaitFence(fence,100);
+            if(result<0) throw "scene timer unavailable";
+            observe(a, result==0 ? 100 : skGetTime(started));
+        }catch(e){
+            a.failed=true;
+            printf("[RT GPU] Auto measurement stopped %S\n",""..e);
+        }
+    }
+
     // -1 preserves the existing renderer. 1 is native. 1.3 and 1.5 are the
     // FSR Ultra Quality and Quality input ratios. Only scale the 3D scene.
     ratio = @( height, preset, cap){
@@ -60,7 +136,9 @@ local ready( name){
         if( scaleMode == 2) return 1.3;
         if( scaleMode == 3) return 1.5;
         // Do not raise the cost of a low preset or undo high-end supersampling.
-        if( !autoScale || preset < 2 || height < 1080 || (preset > 2 && height <= cap)) return -1.0;
+        if( !autoScale || preset < 2 || height < 720) return -1.0;
+        if( preset==2) return height<=1080 ? 1.0 : height<=1404 ? 1.3 : height<=1620 ? 1.5 : 2.0;
+        if( height<=cap) return -1.0;
         return Math.max( 1.3, float( height)/cap);
     }
 

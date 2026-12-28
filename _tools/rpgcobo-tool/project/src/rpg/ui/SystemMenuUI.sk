@@ -470,7 +470,7 @@ local videoChoice( option, val){
 
 local sceneScaleConf = {
 	lbl = "3D upscaling"
-	desc = "Auto uses FSR 1 at 1080p on compatible GPUs. Native draws at screen size. Original follows graphics quality."
+	desc = "Auto adjusts 3D detail to GPU speed at Normal quality. Native uses screen resolution. Original follows your preset."
 	disable = @() ::TravelerGraphics.laptop
 	pid = "render.sceneScale"
 	type = "choice"

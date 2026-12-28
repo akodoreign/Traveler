@@ -17,7 +17,7 @@ Each traveler has four chapters. Finish one road and start another on the same s
 
 The regular launcher targets **1920×1080** on first launch. If the screen stays black or you want a smaller window, run **`Play Traveler - Laptop.bat`**. It uses low graphics and writes `Traveler-startup.txt` beside the launcher.
 
-In **Config → Video Setting**, Auto uses AMD FSR 1 at 1080p on supported GPUs with Normal rendering quality. Choose **Native** for full-resolution 3D. You can switch screen-space reflections on or off separately.
+In **Config → Video Setting**, **Auto** at Normal quality measures how long your GPU takes to draw the scene. On supported desktops it can render above screen resolution for smoother edges or use AMD FSR 1 to keep demanding scenes moving. **Native** locks 3D to screen resolution. You can switch screen-space reflections on or off separately.
 
 **Already playing?** Use **Update / Verify** on the title screen. Before replacing your game folder, back up `_tools\rpgcobo-tool\savedata`.
 

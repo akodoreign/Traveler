@@ -2048,7 +2048,8 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		//	ssgiはフォグ前のカラーが使われる。フォグで見た目が変にならないように、ssgiのフォールオフをフォグに合わせて設定する必要がある。
 		ssgipass?.performPass( r);
 		// Leave ordinary lighting intact on rough surfaces and screen-space misses.
-		if( r.finalvp[3] >= 720 && ::TravelerGraphics.useRays( ::TravelerGraphics.quality)){
+		if( r.finalvp[3] >= 720 && ::TravelerGraphics.useRays( ::TravelerGraphics.quality) &&
+				!(r.autoProfile && r.autoProfile.shed && ::TravelerGraphics.rayMode==0)){
 			if( !ssrpass){
 				ssrpass = reg.TravelerReflections( null);
 				ssrpass.setupPass( r);
