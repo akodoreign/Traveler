@@ -459,7 +459,81 @@ local widthTranslation = Vector3D();
 
 // Scoped to the fitted Traveler builds. Nothing activates unless the
 // actor has an exact matching face stream, including the headwear variant.
-local travelerBuild = {side_gonta=1.20,side_yosai=1.14,trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
+local ownNecks = { side_akodorin_modelled_portrait_face=1, side_ashimita_modelled_portrait_face=1, side_dojipoet_modelled_portrait_face=1, side_goro_modelled_portrait_face=1, side_gusai_modelled_portrait_face=1, side_h_agasha_modelled_portrait_face=1, side_h_bomonk_modelled_portrait_face=1, side_h_ferryarcher_modelled_portrait_face=1, side_h_goatherd_modelled_portrait_face=1, side_h_guide_modelled_portrait_face=1, side_h_hanabi_modelled_portrait_face=1, side_h_herbalist_modelled_portrait_face=1, side_h_hunter_modelled_portrait_face=1, side_h_iuchi_modelled_portrait_face=1, side_h_jadearcher_modelled_portrait_face=1, side_h_jadeseller_modelled_portrait_face=1, side_h_kitsune_modelled_portrait_face=1, side_h_kuni_modelled_portrait_face=1, side_h_lamplighter_modelled_portrait_face=1, side_h_mirumoto_modelled_portrait_face=1, side_h_moshi_modelled_portrait_face=1, side_h_moto_modelled_portrait_face=1, side_h_shinjo_modelled_portrait_face=1, side_h_shrinearcher_modelled_portrait_face=1, side_h_sparrow_modelled_portrait_face=1, side_h_suzume_modelled_portrait_face=1, side_h_tamori_modelled_portrait_face=1, side_h_thundermonk_modelled_portrait_face=1, side_h_tsuruchi_modelled_portrait_face=1, side_h_windpriest_modelled_portrait_face=1, side_h_witch_modelled_portrait_face=1, side_h_yari_modelled_portrait_face=1, side_h_yojimbo_modelled_portrait_face=1, side_haku_modelled_portrait_face=1, side_hanae_modelled_portrait_face=1, side_hayato_modelled_portrait_face=1, side_hiruto_modelled_portrait_face=1, side_kafu_modelled_portrait_face=1, side_kafu_nosword_modelled_portrait_face=1, side_kage_ch3_modelled_portrait_face=1, side_kasiko_modelled_portrait_face=1, side_lionrider_modelled_portrait_face=1, side_michio_modelled_portrait_face=1, side_oldwoman_modelled_portrait_face=1, side_rui_modelled_portrait_face=1, side_ryoichi_modelled_portrait_face=1, side_ryuko_modelled_portrait_face=1, side_sachiko_modelled_portrait_face=1, side_sanro_modelled_portrait_face=1, side_twin_modelled_portrait_face=1, side_ushimo_modelled_portrait_face=1 };
+local hideOldNeck = function( body, path){
+	local parts = path.split( "/"), name = parts[length( parts) - 1];
+	foreach( cut in ["_hat", "_helmet"]) if( name.endsWith( cut)) name = name.slice( 0, name.len() - cut.len());
+	if( name in ownNecks) foreach( surface in body.mesh.face) if( surface.m.name.endsWith( "_neck") || surface.m.name.endsWith( "_throat")) surface.m.visiblemask = 0;
+};
+// Contract appearances are separate from the field NPC sharing the same picture.
+local contractModels = {
+    hire014 = { base="shared_female", skin="hire014", face="hire014_modelled_portrait_face" },
+    hire015 = { base="shared_male", skin="hire015", face="hire015_modelled_portrait_face" },
+    hire020 = { base="shared_male", skin="hire020", face="hire020_modelled_portrait_face" },
+    hire021 = { base="shared_female", skin="hire021", face="hire021_modelled_portrait_face" },
+    hire022 = { base="shared_male", skin="hire022", face="hire022_modelled_portrait_face" },
+    hire023 = { base="shared_male", skin="hire023", face="hire023_modelled_portrait_face" },
+    hire024 = { base="shared_male", skin="hire024", face="hire024_modelled_portrait_face" },
+    hire025 = { base="shared_male", skin="hire025", face="hire025_modelled_portrait_face" },
+    hire026 = { base="shared_female", skin="hire026", face="hire026_modelled_portrait_face", hat="hire026_modelled_headcloth" },
+    hire027 = { base="shared_male", skin="hire027", face="hire027_modelled_portrait_face" },
+    hire028 = { base="shared_male", skin="hire028", face="hire028_modelled_portrait_face" },
+    hire029 = { base="shared_male", skin="hire029", face="hire029_modelled_portrait_face" },
+    hire030 = { base="shared_female", skin="hire030", face="hire030_modelled_portrait_face" },
+    hire031 = { base="shared_female", skin="hire031", face="hire031_modelled_portrait_face" },
+    hire032 = { base="shared_male", skin="hire032", face="hire032_modelled_portrait_face" },
+    hire033 = { base="shared_male", skin="hire033", face="hire033_modelled_portrait_face" },
+    hire034 = { base="shared_male", skin="hire034", face="hire034_modelled_portrait_face" },
+    hire035 = { base="shared_female", skin="hire035", face="hire035_modelled_portrait_face" },
+    hire036 = { base="shared_female", skin="hire036", face="hire036_modelled_portrait_face" },
+    hire037 = { base="shared_male", skin="hire037", face="hire037_modelled_portrait_face" },
+    hire038 = { base="shared_male", skin="hire038", face="hire038_modelled_portrait_face" },
+    hire039 = { base="shared_female", skin="hire039", face="hire039_modelled_portrait_face" },
+    hire040 = { base="shared_male", skin="hire040", face="hire040_modelled_portrait_face" },
+    hire041 = { base="shared_female", skin="hire041", face="hire041_modelled_portrait_face" },
+    hire042 = { base="shared_male", skin="hire042", face="hire042_modelled_portrait_face" },
+    hire043 = { base="shared_female", skin="hire043", face="hire043_modelled_portrait_face" },
+    hire044 = { base="shared_male", skin="hire044", face="hire044_modelled_portrait_face" },
+    hire045 = { base="shared_female", skin="hire045", face="hire045_modelled_portrait_face" },
+    hire046 = { base="shared_male", skin="hire046", face="hire046_modelled_portrait_face" },
+    hire070 = { base="shared_male", skin="hire070", face="hire070_modelled_portrait_face" }
+};
+foreach( id, person in contractModels) underSkins[id] <- person.base;
+local hireLooks = {
+    [14] = "hire014",
+    [15] = "hire015",
+    [20] = "hire020",
+    [21] = "hire021",
+    [22] = "hire022",
+    [23] = "hire023",
+    [24] = "hire024",
+    [25] = "hire025",
+    [26] = "hire026",
+    [27] = "hire027",
+    [28] = "hire028",
+    [29] = "hire029",
+    [30] = "hire030",
+    [31] = "hire031",
+    [32] = "hire032",
+    [33] = "hire033",
+    [34] = "hire034",
+    [35] = "hire035",
+    [36] = "hire036",
+    [37] = "hire037",
+    [38] = "hire038",
+    [39] = "hire039",
+    [40] = "hire040",
+    [41] = "hire041",
+    [42] = "hire042",
+    [43] = "hire043",
+    [44] = "hire044",
+    [45] = "hire045",
+    [46] = "hire046",
+    [52] = "hire026",
+    [58] = "hire026",
+    [70] = "hire070"
+};
+local travelerBuild = {side_akodorin=1.0, side_ashimita=1.0, side_dojipoet=1.0, side_goro=1.0, side_gusai=1.0, side_h_agasha=1.0, side_h_bomonk=1.0, side_h_ferryarcher=1.0, side_h_goatherd=1.0, side_h_guide=1.0, side_h_hanabi=1.0, side_h_herbalist=1.0, side_h_hunter=1.0, side_h_iuchi=1.0, side_h_jadearcher=1.0, side_h_jadeseller=1.0, side_h_kitsune=1.0, side_h_kuni=1.0, side_h_lamplighter=1.0, side_h_mirumoto=1.0, side_h_moshi=1.0, side_h_moto=1.0, side_h_shinjo=1.0, side_h_shrinearcher=1.0, side_h_sparrow=1.0, side_h_suzume=1.0, side_h_tamori=1.0, side_h_thundermonk=1.0, side_h_tsuruchi=1.0, side_h_windpriest=1.0, side_h_witch=1.0, side_h_yari=1.0, side_h_yojimbo=1.0, side_haku=1.0, side_hanae=1.0, side_hayato=1.0, side_hiruto=1.0, side_kafu=1.0, side_kafu_nosword=1.0, side_kage=1.0, side_kage_ch3=1.0, side_kasiko=1.0, side_lionrider=1.0, side_michio=1.0, side_oldwoman=1.0, side_rui=1.0, side_ryoichi=1.0, side_ryuko=1.0, side_sachiko=1.0, side_sanro=1.0, side_twin=1.0, side_ushimo=1.0, side_gonta=1.20,side_yosai=1.14,trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
 local actorSerial = 0;
 local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
 local lineCues = {};
@@ -481,6 +555,7 @@ foreach( actorKey, width in travelerBuild ){
                             state.track?length(state.track):0);
     }
 };
+foreach( id, person in contractModels) travelerBuild[id] <- 1.0;
 local loadFaceTake = function( actor, path, key ){
     if(!(key in travelerBuild) || !actor.nativeFace || !path)return null;
     local src=::getResource(HUMAN .. "expressions/" .. key .. ".fce");
@@ -822,11 +897,11 @@ class RokuganNativePicture extends RPG3DPicture
 		return request;
 	}
 
-	function setNative( pc, key, spec, wear){
+	function setNative( pc, key, spec, wear, hireLook=null){
 		local view = clone pc;
 		view.animap = spec.animap;
 		setPicture( view);
-		local person = modularPerson( key);
+		local person = hireLook ? contractModels[hireLook] : modularPerson( key);
 		local skinShade = (key == "trav_sayo" || key == "trav_mitsue" || key == "trav_rensei" || key == "trav_gendo" || key == "side_yosai") ? 0 : 3;
 		nativeBody = nativeLighting( SK3DObject( person ? HUMAN .. (person["skin"] || key) .. ".pm" : ROOT .. key .. "_body.pm"), skinShade);
 		nativeSkin = person ? (person["skin"] || key) : null;
@@ -897,7 +972,7 @@ class RokuganNativePicture extends RPG3DPicture
 		nativeGear = wear;
 		nativeDecals = [];
 		nativeOrnaments = [];
-		local personal = ornaments[key] || [];
+		local personal = hireLook ? [] : (ornaments[key] || []);
 		local shinobi = personal.contains( "mask");
 		local clan = (wear && wear.clan) || (gear && gear.palettes[key]) || "ronin";
 		if( gear && !gear.clans.contains( clan)) clan = "ronin";
@@ -985,6 +1060,12 @@ class RokuganNativePicture extends RPG3DPicture
 			nativeFace = addNativePart( face, null, 0);
 			facePath = face;
 		}
+		if( nativeFace && !ring) hideOldNeck( nativeBody, facePath);
+		if( hireLook && nativeFace){
+			foreach( surface in nativeBody.mesh.face)
+				if( surface.m.name.endsWith( "_neck") || surface.m.name.endsWith( "_throat")) surface.m.visiblemask = 0;
+			if( person["hat"] && ClientConfig.showHeadwear()) nativeHead = addNativePart( HUMAN .. person.hat);
+		}
 		local fittedHeadband = false;
 		// A borrowed portrait head (an NPC without its own) lists the donor's fitted accessories too.
 		if( person && person["portraitAccessories"] && person.face.indexOf( "_portrait_face") >= 0){
@@ -1000,7 +1081,7 @@ class RokuganNativePicture extends RPG3DPicture
 		local generatedMask = key == "trav_mitsue" && wear && wear.costume == "shinobi" && tailored( "costumeAccessories", "shinobi_mask");
 		local portraitWithoutFallbackMask = person && person.face == key .. "_portrait_face" &&
 			(key == "side_osuko" || key == "side_onaka" || key == "side_shinobu" || key == "side_bantaro");
-		if( !generatedMask && !portraitWithoutFallbackMask && !nativeMask && spec["mask"] && (!wear || (wear.costume == "shinobi" && wear.shinobiHead && ClientConfig.showHeadwear()) || (!wear.costume && !wear.starterMask && key != "trav_mitsue"))){
+		if( !hireLook && !generatedMask && !portraitWithoutFallbackMask && !nativeMask && spec["mask"] && (!wear || (wear.costume == "shinobi" && wear.shinobiHead && ClientConfig.showHeadwear()) || (!wear.costume && !wear.starterMask && key != "trav_mitsue"))){
 			local fittedMask = person && (person.face == key .. "_portrait_face" || person.face == key .. "_modelled_portrait_face") ?
 				person["portraitMask"] : null;
 			if( fittedMask) nativeMask = addNativePart( HUMAN .. fittedMask);
@@ -3884,6 +3965,7 @@ class RokuganNativeFoe extends RokuganNativePicture
 				if( ::getResource( fitted .. ".pm") && ::getResource( fitted .. ".mdl")) face = fitted;
 			}
 			nativeFace = addNativePart( face, null, 0);
+			hideOldNeck( nativeBody, face);
 			if( person["mask"]) nativeMask = addNativePart( HUMAN .. person.mask);
 			local fittedWeapon = weapon ? weaponId : person["weaponItem"];
 			if( weapon) nativeWeaponKind = weapon.kind;
@@ -3999,7 +4081,9 @@ local nativeFoe = RokuganNativeFoe;
 	if( length( names) > 1 && names[1] != spec.weapon .. "_own" && !player) return null;
 	local actor = nativePicture();
 	local wear = this.clothingFor( player);
-	actor.setNative( pc, key, spec, wear);
+	local hireLook = v["rt_contract"] ? hireLooks[v.rt_contract] : null;
+	actor.setNative( pc, key, spec, wear, hireLook);
+	if( hireLook) key = hireLook;
 	// A209 uses the proportions that the dance ribbon was authored to follow.
 	if( (player || (key=="side_yosai" && key in travelerBuild)) && actor.nativeBodyTemplate && (!wear || wear.body != "A209"))
 		actor.setTravelerWidth( key in travelerBuild ? travelerBuild[key] :
