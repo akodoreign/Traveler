@@ -89,8 +89,16 @@ local beltCuts={
     mawashi_plain=wrap, mawashi_cords=wrap, mawashi_grand=wrap,
     mawashi_cords_m={fold=8.42,points=[[14.83,3.55,5.58],[13.29,10.04,0.],[13.76,8.4,0.]]},
     mawashi_hiruma={fold=8.68,points=[[13.11,2.8,.62],[12.99,3.35,1.55]]},
-    mawashi_gonta={fold=9.75,points=[[10.48,1.86,3.75],[11.31,2.71,0.]]}
+    mawashi_gonta={fold=9.75,points=[[10.48,1.86,3.75],[11.31,2.71,0.]]},
+    mawashi_scout={fold=8.79,points=[[9.49,1.86,3.66],[10.32,2.55,0.]]},
+    mawashi_ironbeard={fold=9.41,points=[[10.16,1.86,3.75],[10.99,2.71,0.]]},
+    mawashi_fisherman={fold=9.24,points=[[9.99,1.86,3.75],[10.82,2.71,0.]]},
+    mawashi_archer={fold=9.19,points=[[9.95,1.86,3.75],[10.78,2.71,0.]]},
+    mawashi_engineer={fold=9.34,points=[[10.09,1.86,3.75],[10.92,2.71,0.]]},
+    mawashi_sapper={fold=9.29,points=[[10.04,1.86,3.75],[10.87,2.71,0.]]}
 };
+// Sculpted wrestlers carry a tangent in the vertex stream before the weights. 1: a man's deeper shoulder, 0: a woman's.
+local athletes={mawashi_gonta=1,mawashi_scout=0,mawashi_ironbeard=1,mawashi_fisherman=1,mawashi_archer=1,mawashi_engineer=1,mawashi_sapper=1};
 local rearBelts = {};
 local rearBelt = function(name,mesh,depth){
     if(name in rearBelts)return rearBelts[name];
@@ -103,7 +111,7 @@ local rearBelt = function(name,mesh,depth){
     raw.pos=24;
     if(raw.geti()!=n)return null;
     // Position, packed normal, optional colour, UV, then four byte indices.
-    local offset=(name=="mawashi_hiruma" || name=="mawashi_gonta") ? 70+30*n : 56+26*n;
+    local offset=(name=="mawashi_hiruma" || (name in athletes)) ? 70+30*n : 56+26*n;
     if(raw.remain+raw.pos<offset+14+4*n)return null;
     raw.pos=offset;
     if(raw.geti()!=0x06050004)return null;
@@ -765,7 +773,7 @@ class RTSumaiContact {
             // Place the knuckles on the near deltoid. The larger rig
             // carries a thicker shoulder over the same joint.
             local depth=1.5;
-            if(courtPalm)depth=(other.nativeTailoring=="mawashi_cords_m" || other.nativeTailoring=="mawashi_gonta") ? 5.51 : 3.65;
+            if(courtPalm)depth=(other.nativeTailoring=="mawashi_cords_m" || ((other.nativeTailoring in athletes) && athletes[other.nativeTailoring])) ? 5.51 : 3.65;
             goal.x=(spacing-(goal.x+(front ? 8.2 : depth))*os.x)/scale.x;
             goal.y=(goal.y+(front ? 2.2 : .5))*os.y/scale.y;
             // On the high side take the inside edge of the deltoid. A
@@ -774,7 +782,7 @@ class RTSumaiContact {
             local outside=0.;
             local handWeight=(dress || courtPalm) ? smooth(grip) : 0.;
             if(dress){
-                local male=(other.nativeTailoring=="mawashi_cords_m" || other.nativeTailoring=="mawashi_gonta"), width=other.travelerWidth;
+                local male=(other.nativeTailoring=="mawashi_cords_m" || ((other.nativeTailoring in athletes) && athletes[other.nativeTailoring])), width=other.travelerWidth;
                 local socket=peer[front ? "pelvis" : "upperN"].mat.getTranslation(Vector3D());
                 local high=Math.clamp((scale.y/os.y-1.05)*6.,0.,1.);
                 local own=hiruma(other);
