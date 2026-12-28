@@ -752833,6 +752833,544 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#78#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP659",
+        "name": "*custom-78",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1694",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1691",
+                    "op": ">=",
+                    "rvar": 1
+                  },
+                  {
+                    "lvar": "G1691",
+                    "op": "<=",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1691",
+                          "op": "==",
+                          "rvar": 2
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "What do you think? Back to the gate, or shall we try the high bend?",
+                            "uiclose": 2,
+                            "emo": "neutral"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fallenBeat(\"seep\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1530
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "Stay there. See that black patch?",
+                            "uiclose": 2,
+                            "emo": "determined"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "I walked across it on the way out. Now look at it.",
+                            "uiclose": 2,
+                            "emo": "worried"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "I'd like one more look from the high bend. There might be a way round.",
+                            "uiclose": 2,
+                            "emo": "determined"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Walk back to the gate together.",
+                      "text1": "Survey the high bend together.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "West, then. I can at least show them where the road gave way.",
+                            "uiclose": 2,
+                            "emo": "neutral"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fallenBeat(\"join\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1570
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1691",
+                            "op": "=",
+                            "rvar": 3
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fallenHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "Come on, then. Keep to the high ground.",
+                            "uiclose": 2,
+                            "emo": "determined"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fallenBeat(\"join\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1570
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1691",
+                            "op": "=",
+                            "rvar": 4
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fallenHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "I'll wait here. Mind your footing.",
+                            "uiclose": 2,
+                            "emo": "neutral"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1691",
+                            "op": "=",
+                            "rvar": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fallenHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ],
+                      "text2": "Give me a moment."
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1691",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1691",
+                "op": "<=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Hiruma pathfinder"
+          }
+        ],
+        "pos": [
+          61.2,
+          4,
+          17.85,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1694",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1691",
+            "op": ">=",
+            "rvar": 1
+          },
+          {
+            "lvar": "G1691",
+            "op": "<=",
+            "rvar": 2
+          }
+        ],
+        "memo": "bring_back_maps"
+      },
+      "#79#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-79",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1694",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1691",
+                    "op": "==",
+                    "rvar": 4
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fallenBeat(\"view\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1980
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Hiruma pathfinder",
+                      "text": "There. See that strip of dry ground? It goes all the way across.",
+                      "uiclose": 2,
+                      "emo": "happy"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fallenBeat(\"unroll\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1390
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Hiruma pathfinder",
+                      "text": "Hold the map flat for me. Just there. Now let's head west to the gate.",
+                      "uiclose": 2,
+                      "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fallenBeat(\"draw\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2750
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1691",
+                      "op": "=",
+                      "rvar": 5
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fallenHint();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1691",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Survey the crossing"
+          }
+        ],
+        "pos": [
+          77.4,
+          4,
+          20.25,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1694",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1691",
+            "op": "==",
+            "rvar": 4
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "bring_back_maps"
+      },
+      "#80#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-80",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1694",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1691",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fallenBeat(\"cord\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1220
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A strip of blue cord. Beyond it, the ground glistens black.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1692",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fallenHint();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1694",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1691",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Blue cord"
+          }
+        ],
+        "pos": [
+          52.28,
+          4,
+          17.38,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1694",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1691",
+            "op": "==",
+            "rvar": 1
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "bring_back_maps"
       }
     },
     "exitmap": {
@@ -917220,7 +917758,13 @@
           19,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": false
+          }
+        ],
         "role": "villager",
         "spawndist": 1,
         "standani": null
@@ -918931,6 +919475,823 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#80#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP659",
+        "name": "*custom-80",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1691",
+                    "op": ">=",
+                    "rvar": 3
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1694",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hiruma pathfinder",
+                            "text": "I knew he was joking. Next time he can come along and carry the ink.",
+                            "uiclose": 2,
+                            "emo": "happy"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1691",
+                                "op": "==",
+                                "rvar": 4
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Hiruma pathfinder",
+                                  "text": "We can report the washout now, or go back out for a look from the bend.",
+                                  "uiclose": 2,
+                                  "emo": "neutral"
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Report the washout.",
+                                  "text1": "Go back out together.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1691",
+                                        "op": "=",
+                                        "rvar": 3
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.fallenHint();",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Hiruma pathfinder",
+                                        "text": "Let's try the high bend. I want to see the far side of the seep.",
+                                        "uiclose": 2,
+                                        "emo": "neutral"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1691",
+                                      "op": "==",
+                                      "rvar": 5
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Hiruma pathfinder",
+                                        "text": "Come with me. You'll want to see his face when I give him this.",
+                                        "uiclose": 2,
+                                        "emo": "happy"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Hiruma pathfinder",
+                                        "text": "Come with me. He needs to know what's happened to the road.",
+                                        "uiclose": 2,
+                                        "emo": "determined"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1691",
+                "op": ">=",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Hiruma pathfinder"
+          }
+        ],
+        "pos": [
+          59.15,
+          3,
+          18.15,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1691",
+            "op": ">=",
+            "rvar": 3
+          }
+        ],
+        "memo": "bring_back_maps"
+      },
+      "#81#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP347",
+        "name": "*custom-81",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1694",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Shinomen gate guard",
+                            "text": "From now on, they go out in pairs.",
+                            "uiclose": 2,
+                            "emo": "determined"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1691",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1693",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Shinomen gate guard",
+                                        "text": "She's still out there. Can you go and look for her?",
+                                        "uiclose": 2,
+                                        "emo": "worried"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Nobody's gone this deep since the Hiruma lost their castle. Bring back maps. Bring back yourselves.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.fallenBeat(\"ask\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 790
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Shinomen gate guard",
+                                        "text": "I sent a scout down the Fallen road. Told her, 'Don't come back without a map.'",
+                                        "uiclose": 2,
+                                        "emo": "worried"
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Shinomen gate guard",
+                                        "text": "She's overdue. I thought she knew I was joking.",
+                                        "uiclose": 2,
+                                        "emo": "sad"
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Shinomen gate guard",
+                                        "text": "Will you go and find her?",
+                                        "uiclose": 2,
+                                        "emo": "worried"
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1693",
+                                        "op": "=",
+                                        "rvar": true
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Find the missing scout.",
+                                  "text1": "Not now.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.fallenBeat(\"point\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1380
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Shinomen gate guard",
+                                        "text": "She marks her turns with blue cord. Look where the Fallen road forks.",
+                                        "uiclose": 2,
+                                        "emo": "determined"
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1244",
+                                            "op": "==",
+                                            "rvar": 0
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1244",
+                                              "op": "=",
+                                              "rvar": 17
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1691",
+                                        "op": "=",
+                                        "rvar": 1
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.fallenHint();",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Shinomen gate guard",
+                                        "text": "All right. I'll keep watch.",
+                                        "uiclose": 2,
+                                        "emo": "neutral"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1691",
+                                      "op": "<",
+                                      "rvar": 3
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1691",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Shinomen gate guard",
+                                              "text": "She's waiting by the seep? Get her off that road, please.",
+                                              "uiclose": 2,
+                                              "emo": "worried"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Shinomen gate guard",
+                                              "text": "Look for blue cord at the fork on the Fallen road.",
+                                              "uiclose": 2,
+                                              "emo": "worried"
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.fallenHint();",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1691",
+                                            "op": "==",
+                                            "rvar": 4
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Hiruma pathfinder",
+                                              "text": "We can report the washout now, or go back out for a look from the bend.",
+                                              "uiclose": 2,
+                                              "emo": "neutral"
+                                            },
+                                            {
+                                              "cmd": "cmd_choices",
+                                              "backenable": false,
+                                              "pos": {
+                                                "left": 340,
+                                                "right": 340,
+                                                "y": 380
+                                              },
+                                              "text0": "Report the washout.",
+                                              "text1": "Go back out together.",
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "G1691",
+                                                    "op": "=",
+                                                    "rvar": 3
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_script",
+                                                    "code": "::Rokugan.fallenHint();",
+                                                    "desc": "SCRIPT"
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "cmd": "cmd_showmsg",
+                                                    "key": "message_talk",
+                                                    "name": "Hiruma pathfinder",
+                                                    "text": "Let's try the high bend. I want to see the far side of the seep.",
+                                                    "uiclose": 2,
+                                                    "emo": "neutral"
+                                                  }
+                                                ]
+                                              ]
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1691",
+                                            "op": "==",
+                                            "rvar": 3
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"arrive\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1640
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Shinomen gate guard",
+                                              "text": "You're back. Are you hurt?",
+                                              "uiclose": 2,
+                                              "emo": "worried"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"borrow\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1820
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Hiruma pathfinder",
+                                              "text": "No. Give me your map.",
+                                              "uiclose": 2,
+                                              "emo": "neutral"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"strike\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 2030
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Hiruma pathfinder",
+                                              "text": "Cross that stretch out. It went under while I was standing there.",
+                                              "uiclose": 2,
+                                              "emo": "determined"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"relief\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1260
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Shinomen gate guard",
+                                              "text": "I'll warn the next patrol. Thank you for bringing her home.",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "G1694",
+                                                  "op": "==",
+                                                  "rvar": false
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "G1694",
+                                                    "op": "=",
+                                                    "rvar": true
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_moneyop",
+                                                    "op": 0,
+                                                    "amount": 3000
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_if",
+                                                    "reqs": [
+                                                      {
+                                                        "lvar": "G1244",
+                                                        "op": "==",
+                                                        "rvar": 17
+                                                      }
+                                                    ],
+                                                    "cmdblocks": [
+                                                      [
+                                                        {
+                                                          "cmd": "cmd_compute",
+                                                          "lvar": "G1244",
+                                                          "op": "=",
+                                                          "rvar": 0
+                                                        }
+                                                      ],
+                                                      []
+                                                    ]
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_script",
+                                                    "code": "::Rokugan.hudNotice(\"Bring Back Maps complete. 3,000 zeni.\",6300);",
+                                                    "desc": "SCRIPT"
+                                                  }
+                                                ],
+                                                []
+                                              ]
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1691",
+                                            "op": "==",
+                                            "rvar": 5
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"arrive\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1640
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Shinomen gate guard",
+                                              "text": "You're back. Are you hurt?",
+                                              "uiclose": 2,
+                                              "emo": "worried"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"hand\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1820
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Hiruma pathfinder",
+                                              "text": "No. And here's your map.",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"route\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 2030
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Hiruma pathfinder",
+                                              "text": "We found a crossing up by the bend. It was dry then. Check it before anyone goes across.",
+                                              "uiclose": 2,
+                                              "emo": "determined"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.fallenBeat(\"relief\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1260
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Shinomen gate guard",
+                                              "text": "I will. Next time I'll send two scouts. Thank you. Both of you.",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "G1694",
+                                                  "op": "==",
+                                                  "rvar": false
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "G1694",
+                                                    "op": "=",
+                                                    "rvar": true
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_moneyop",
+                                                    "op": 0,
+                                                    "amount": 5000
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_if",
+                                                    "reqs": [
+                                                      {
+                                                        "lvar": "G1244",
+                                                        "op": "==",
+                                                        "rvar": 17
+                                                      }
+                                                    ],
+                                                    "cmdblocks": [
+                                                      [
+                                                        {
+                                                          "cmd": "cmd_compute",
+                                                          "lvar": "G1244",
+                                                          "op": "=",
+                                                          "rvar": 0
+                                                        }
+                                                      ],
+                                                      []
+                                                    ]
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_script",
+                                                    "code": "::Rokugan.hudNotice(\"Bring Back Maps complete. 5,000 zeni.\",6300);",
+                                                    "desc": "SCRIPT"
+                                                  }
+                                                ],
+                                                []
+                                              ]
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Shinomen gate guard"
+          }
+        ],
+        "pos": [
+          56,
+          3,
+          19,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "memo": "bring_back_maps"
       }
     },
     "exitmap": {
