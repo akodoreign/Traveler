@@ -703,6 +703,33 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(env.count('"SE429"'), 1)
         self.assertEqual(env.count('"SE430"'), 1)
 
+    def test_iuchi_camp_and_covered_ears(self):
+        for sid, stem, frames, gain in (("SE431", "iuchi_pigeons", 2249100, .393),
+                                        ("SE432", "iuchi_hearth", 2337300, .401)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M408"){'
+        block = env.split(route, 1)[1].split('}', 1)[0]
+        sounds = block.index('return night ? "SE432" : "SE431";')
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        self.assertLess(block.index('if( v && v["G999"]) return null;'), sounds)
+        self.assertLess(block.index('scene.evid == 9 && v && !v["G1673"]) return null;'), sounds)
+        gates = self.maps["M408"]["event"]
+        wax = gates["#2#"]["page"][1]["cmdblock"][1]["cmdblocks"][0]
+        self.assertEqual((wax[0]["lvar"], wax[0]["rvar"], wax[-1]["dest"]["mapid"]), ("G999", True, "M409"))
+        back = gates["#19#"]["page"][0]["cmdblock"][0]
+        self.assertEqual((back["lvar"], back["rvar"]), ("G999", False))
+        end = gates["#9#"]["page"][1]["cmdblock"][-1]
+        self.assertEqual((end["lvar"], end["rvar"]), ("G1673", True))
+        self.assertEqual(self.maps["M408"]["bgmid"], "MU101")
+        self.assertEqual(self.maps["M409"]["bgmid"], "MU111")
+        self.assertEqual(env.count('"SE431"'), 1)
+        self.assertEqual(env.count('"SE432"'), 1)
+
     def test_cakon_river_wharf(self):
         for sid, key, frames, gain in (("SE409", "cakon_barge", 1719900, .40),
                                        ("SE410", "cakon_pilings", 1675800, .415)):
