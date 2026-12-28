@@ -57,6 +57,7 @@ import coast_tide
 import untouched_tea
 import envoy_house
 import lake_witnesses
+import treaty_wicket
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -167,6 +168,7 @@ def apply(maps, gvars):
     coast_tide.apply(maps,gvars)
     envoy_house.apply(maps,gvars)
     lake_witnesses.apply(maps,gvars)
+    treaty_wicket.apply(maps)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
