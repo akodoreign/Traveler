@@ -58,6 +58,7 @@ import untouched_tea
 import envoy_house
 import lake_witnesses
 import treaty_wicket
+import frost_lantern
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -169,6 +170,7 @@ def apply(maps, gvars):
     envoy_house.apply(maps,gvars)
     lake_witnesses.apply(maps,gvars)
     treaty_wicket.apply(maps)
+    frost_lantern.apply(maps)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)

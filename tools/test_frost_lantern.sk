@@ -1,0 +1,56 @@
+local st=::rpgstage,v=::rpgvar,r=::Rokugan,tr=::arguments.indexOf("-rtfrosttrace");
+if(!r["frostProbes"]){
+    local pre="tmp/rt_shot/bot_" .. ::arguments[tr+1] .. "_";
+    newthread().start(@(){
+        local done={};
+        while(1){
+            sleep(30);
+            local st=::rpgstage;
+            if(!st || !st["rtFrost"]) continue;
+            local q=st.rtFrost;
+            if(q.key=="") continue;
+            foreach(row in [["bench",1250],["open",1095],["frost",1360],["wick",1090],["answer",971],["shut",1170]]){
+                local k=row[0];
+                if(done[k] || q.key!=k || q.ms<row[1]) continue;
+                done[k] <- true;
+                local b=q.g,p=q.h,w=r.roadMotion.midhands(b);
+                printf("[RIME] %S %d %d %d %d %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n",k,
+                  int(!!v["G1715"]),int(!!(p && p.visible)),int(!!(b && b.visible)),length(q.extras),
+                  b.pos.x,b.pos.z,p.pos.x,p.pos.z,w.x,w.y,w.z,q.ms);
+                if(k=="frost"){
+                    local j=r.roadMotion.joint(b,"handN");
+                    printf("[PIVOT] %.3f %.3f %.3f\n",j.x,j.y,j.z);
+                }
+                r.rtshot(pre .. k .. ".raw");
+            }
+        }
+    });
+    r.frostProbes <- 0;
+}
+r.frostProbes++;
+local team="";
+foreach(b in ::rpgstat.members)if(b){
+    team=team .. " " .. b.dataid;
+    foreach(j,e in b.equips) if(e) team=team .. "+" .. j .. "-" .. e.dataid;
+}
+printf("[RIME-TEAM]%S\n",team);
+local q=st["rtFrost"];
+printf("[SLEEVE] %S %d%d%d%d %d %d %d %d\n",st.mapid,int(!!v["G1730"]),int(!!v["G1732"]),
+   int(!!v["G1715"]),int(!!v["G1719"]),int(!!(q && q.key!="")),q ? length(q.extras) : 0,
+   int(v["G293"]||0),int(v["G294"]||0));
+
+printf("[CAM] %S %d %.3f %d %d\n",st.mapid,int(!!st.mainevent),st.camwork.zoom,
+       int(!!(q && (q.runner || q.g || q.h))),q ? length(q.party) : 0);
+if(::arguments[tr+1]=="frost_cancel" && r.frostProbes<=2){
+    // Private native test only. Return from this one event, then restore
+    // the original commands before using the lantern again on the same map.
+    local pg=st.getEvent(77).page;
+    if(r.frostProbes==1){
+        r.frostSequence <- pg.cmdblock;
+        pg.cmdblock=pg.cmdblock.slice(0,5);
+        pg.cmdblock.append({cmd="cmd_ret"});
+    }else{
+        pg.cmdblock=r.frostSequence;
+    }
+    printf("[BREAK] %d %d\n",r.frostProbes,length(pg.cmdblock));
+}
