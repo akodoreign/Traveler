@@ -25,7 +25,7 @@ BED=["goto 23.5 11.8 8700","goto 23.5 16.65 7100","face 23.5 18.4","wait 520",
      "shot @name_bed","hold z 104","wait 8200",TRACE,"shot @name_awake"]
 EXIT=["goto 20.8 13.4 7900","goto 17 9.92 7700","hold down 810","untilmap M285 29200",
       "wait 3450",TRACE]
-REENTER=["hold up 710","untilmap M935 31400","wait 3950",TRACE]
+REENTER=["wait 3320","hold up 710","untilmap M935 31400","wait 3950",TRACE]
 HAND=["face 91 23","wait 670","shot @name_approach","hold z 108","wait 11800",TRACE,
       "shot @name_out"]
 HILL=["goto 16 20 8500","wait 8000",TRACE,"shot @name_hill"]
@@ -56,7 +56,7 @@ def route(k):
     if k=="retry":
         return ["face 16 20","wait 740","hold z 108","wait 11200",TRACE,*HIGH],"0",FULL,False,("postpone","M795"),None,0.,""
     if k=="detour":
-        back=["goto 6 20 8300","hold left 1440","untilmap M285 33200","wait 3480",TRACE,
+        back=["goto 6 20 8300","hold left 1440","untilmap M285 33200","wait 12500",TRACE,
               *EAST[5:]]
         return back+HILL+["face 16 20","wait 712","hold z 104","wait 11200",TRACE],"0",FULL,False,("postpone","M795"),None,0.,""
     if k=="cancel":return BED+BED,"0",FULL,False,None,HOME,12.26,""
@@ -88,7 +88,7 @@ def engine(k):
         data=source.read_bytes()
         assert len(data)>1024
         mid,x,z,v,team="M903",17,11,"G000",""
-        steps.insert(0,f"untilmap {seed[1]} 34000")
+        steps[:0]=[f"untilmap {seed[1]} 34000","wait 14000"]
         folder=Path(playbot.TOOL)/"savedata"
         folder.mkdir(exist_ok=True)
         slot=next(folder/f"save{n:03d}.bin" for n in range(90,97) if not (folder/f"save{n:03d}.bin").exists())

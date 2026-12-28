@@ -40,6 +40,11 @@ if(!r["peekStudy"] && ::arguments.indexOf("-rtstudytrace")>=0){
             if(p[0]!=k || q.ms<p[1] || seen[k])continue;
             seen[k] <- true;
             printf("[SCHOLAR] %S %.0f\n",k,q.ms);
+            if(s.mapid=="M629" && q.player && q.player["nativeBody"]){
+                local h=q.player, f=r.roadMotion.joint(h,"footN"), g=r.roadMotion.joint(h,"footF");
+                local hands=r.roadMotion.midhands(h);
+                printf("[LIFT] %S %.4f %.4f %.4f %.4f %.4f %.4f\n",k,h.pos.y,f.y,g.y,hands.x,hands.y,hands.z);
+            }
             if(k=="hands"){
                 local a=r.roadMotion.actor(s,2);
                 if(a)foreach(j in ["head","handF","handN"]){

@@ -181,7 +181,7 @@ def route(k):
     if k=="assist":
         return LATCH,v+",G618,G1227=74","0",23.,two,DOOR+[
             "goto 16.6 17.67 9800","face 16 19.9",*TAP,"wait 5900",TRACE,
-            "goto 21 17.2 9600","goto 24 21.3 9500","face 24 22.25",*TAP,
+            "goto 21 17.2 9600","goto 24 21.73 9500","face 24 22.25",*TAP,
             "wait 5900",TRACE,"goto 21 17.2 9800","goto 15 17.23 9400",*GHOST],False,None
     if k=="stay":
         return ROOM,v+",G618,G1869=30,G1227=74","0",23.9,"P131",INN+["wait 13600",TRACE],False,None
@@ -242,6 +242,13 @@ def engine(k):
 def verify(k):
     log=(OUT/("study_"+k)/"log.txt").read_text(errors="replace")
     rows=[s.split()[1:] for s in log.splitlines() if s.startswith("[STUDY] ")]
+    if k=="scroll":
+        poses={r[1]:list(map(float,r[2:])) for r in map(str.split,log.splitlines()) if r and r[0]=="[LIFT]"}
+        for beat in ("board","pry","take","read"):
+            y,left,right,x,hand,z=poses[beat]
+            assert 1.025<min(left,right)<1.14,(beat,left,right)
+            if beat=="board":
+                assert 11.85<x<12.16 and 1.03<hand<1.19 and 6.30<z<6.54,poses[beat]
     print(k," ".join("%s/%s/%s:%s:%s-%s"%(s[0],s[1],s[3],s[4],"".join(s[6:10]),s[10]) for s in rows),flush=True)
     assert "BOT finished" in log and not any(e in log for e in ["NOT set","NOT reached","BOT STUCK",
         "BOT jump","BOT detour","Exception in thread"," threw ","AN ERROR","runtime error"]),k
