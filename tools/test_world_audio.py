@@ -646,6 +646,40 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(env.count('"SE421"'), 1)
         self.assertEqual(env.count('"SE422"'), 1)
 
+    def test_yasuki_market(self):
+        for sid, stem, frames, gain in (("SE425", "yasuki_beads", 2381400, .35),
+                                        ("SE426", "yasuki_eaves", 2469600, .369)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M213") return night ? "SE426" : "SE425";'
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        self.assertEqual(self.maps["M213"]["bgmid"], "MU106")
+        self.assertEqual(self.maps["M236"]["bgmid"], "MU108")
+        self.assertEqual(self.maps["M219"]["bgmid"], "MU106")
+        self.assertEqual(env.count('"SE425"'), 1)
+        self.assertEqual(env.count('"SE426"'), 1)
+
+    def test_isawa_observatory(self):
+        for sid, stem, frames, gain in (("SE427", "isawa_air", 2293200, .353),
+                                        ("SE428", "isawa_tower", 2557800, .368)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M288") return night ? "SE428" : "SE427";'
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        self.assertEqual(self.maps["M288"]["bgmid"], "MU106")
+        self.assertEqual(self.maps["M285"]["bgmid"], "MU101")
+        self.assertEqual(self.maps["M515"]["bgmid"], "MU106")
+        self.assertEqual(env.count('"SE427"'), 1)
+        self.assertEqual(env.count('"SE428"'), 1)
+
     def test_cakon_river_wharf(self):
         for sid, key, frames, gain in (("SE409", "cakon_barge", 1719900, .40),
                                        ("SE410", "cakon_pilings", 1675800, .415)):
