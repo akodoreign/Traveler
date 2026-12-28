@@ -45,6 +45,8 @@ local TRACK = "G1244";
 	  text = "Speak to Hida Kisada in the audience hall at Kyuden Hida." },
 	{ id = 17, who = null, title = "Bring Back Maps", open = ["G1207"], done = "G1694",
 	  text = "Ride from the Shrine of Osano-Wo to the Wall. Speak to the Shinomen gate guard by the crates." },
+	{ id = 18, who = null, title = "The Twelfth Name", open = ["G1207","G1221"], done = "G1690",
+	  text = "Ask about the pay chest at the Crane port. Look for the harbour clerk beside the ship at the west end of the quay." },
 ];
 
 local has = function( f){ return !!::rpgvar[f]; };
@@ -123,6 +125,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 ::Rokugan.journalSideText <- function(q){
     local v=::rpgvar;
     if(q.id==17) return this.fallenTask(q.text);
+    if(q.id==18) return this.payrollTask(q.text);
     if(q.id==16){
         if(v["G1873"]) return "Report to Kisada in the audience hall at Kyuden Hida.";
         if(v["G1872"]) return "Clear the oni and onikage by the milestone east of the shelter on Hida road.";
@@ -304,6 +307,7 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
         local goal = null;
         if(q.id==16) goal = this.lastWatchGoal();
         else if(q.id==17) goal = this.fallenGoal(null);
+        else if(q.id==18) goal = this.payrollGoal();
         else if( q.id >= 11 && q.id <= 15 && ("journeyGoal" in this) && ::rpgstage){
             goal = this.journeyGoal( q.id, ::rpgstage.mapid, reachable);
         }else if( ("MK_QUEST" in this) && (q.id in this.MK_QUEST)) goal = this.MK_QUEST[q.id];
