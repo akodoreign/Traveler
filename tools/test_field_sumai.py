@@ -95,18 +95,27 @@ class TestOutdoor(unittest.TestCase):
             for k in ("name", "id", "parent", "bind"):
                 np.testing.assert_equal(bone[k], rest[k])
         kit = hf.Mesh(hf.read("resource/native_tailoring/mawashi_hiruma.mdl"))
-        self.assertEqual(len(kit.faces), 2)
-        for surface in kit.faces:
-            self.assertGreaterEqual(len(surface), 50000)
+        # Wear the actual Traveler under a single cotton shell.
+        self.assertEqual(len(kit.faces), 1)
+        self.assertGreater(len(kit.faces[0]), 140000)
         folder = P / "resource/native_tailoring"
         material = (folder / "mawashi_hiruma.pm").read_text(encoding="utf8")
-        self.assertLess(material.index('"Crab_cotton"'), material.index('"Hiruma_athlete"'))
-        for layer, albedo in (("mawashi_hiruma", ""), ("hiruma_skin", "_srgb")):
-            for slot, suffix in enumerate((albedo, "_n", "_s")):
-                texture = f"tex/crab/{layer}{suffix}.png"
-                self.assertIn(f'texture{slot} = "{texture}"', material)
-                with Image.open(folder / texture) as dye:
-                    self.assertEqual(dye.size, (4096, 4096))
+        self.assertIn('"Crab_cotton"', material)
+        self.assertNotIn('Hiruma_athlete', material)
+        body = "trav_natsuko_female_kit_body"
+        source = hf.Mesh(hf.read(f"resource/native_human/{body}.mdl"))
+        cut = source.under(hf.read(f"resource/native_human/under/mawashi_hiruma~{body}.tri"))
+        self.assertLess(len(cut.faces[0]), len(source.faces[0]))
+        self.assertGreater(len(cut.faces[0]), len(source.faces[0]) // 2)
+        for slot, suffix in enumerate(("", "_n", "_s")):
+            texture = f"tex/crab/mawashi_hiruma{suffix}.png"
+            self.assertIn(f'texture{slot} = "{texture}"', material)
+            with Image.open(folder / texture) as dye:
+                self.assertEqual(dye.size, (4096, 4096))
+        # A missed ray in the open armhole used to pull the binding into a spike.
+        for start in (13786, 17905):
+            strap = kit.points[start:start+1105].reshape(65, 17, 3)
+            self.assertLess(np.linalg.norm(np.diff(strap, axis=1), axis=2).max(), 1.)
         self.assertTrue(set(kit.bones) <= {b["name"] for b in joints})
         self.assertFalse(any(b.startswith("skirt") for b in kit.bones))
         self.assertTrue(np.all(kit.stream[hf.WEIGHT].sum(1) == 255))
