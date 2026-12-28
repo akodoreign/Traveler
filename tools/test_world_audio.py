@@ -607,6 +607,23 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(env.count('"SE419"'), 1)
         self.assertEqual(env.count('"SE420"'), 1)
 
+    def test_shiro_akodo_workshops(self):
+        for sid, stem, frames, gain in (("SE421", "akodo_forge", 2249100, .39),
+                                        ("SE422", "akodo_snow", 2337300, .415)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M255") return night ? "SE422" : "SE421";'
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        self.assertEqual(self.maps["M255"]["bgmid"], "MU106")
+        self.assertEqual(self.maps["M254"]["bgmid"], "MU141")
+        self.assertEqual(self.maps["M510"]["bgmid"], "MU106")
+        self.assertEqual(env.count('"SE421"'), 1)
+        self.assertEqual(env.count('"SE422"'), 1)
+
     def test_cakon_river_wharf(self):
         for sid, key, frames, gain in (("SE409", "cakon_barge", 1719900, .40),
                                        ("SE410", "cakon_pilings", 1675800, .415)):
