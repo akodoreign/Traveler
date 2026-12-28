@@ -82,6 +82,24 @@ class WorldAudioTest(unittest.TestCase):
         for sid in ("SE001", "SE003", "SE002", "SE332", "SE018", "SE012"):
             self.assertIn(f'"{sid}"', race)
 
+    def test_field_hazard_sounds(self):
+        field = (PLUGIN / "RokuganField.sk").read_text(encoding="utf-8")
+        for handler, sound in (("taintStep", "SE413"), ("heatStep", "SE414"), ("galeStep", "SE415")):
+            block = field.split(f"::Rokugan.{handler} <- function( st){{", 1)[1].split("\n};", 1)[0]
+            shot = f'if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "{sound}");'
+            self.assertEqual(block.count("::playSound("), 1)
+            self.assertLess(block.index("popupDamage("), block.index(shot))
+
+    def test_field_hazard_samples(self):
+        for sid, stem, length, gain in (("SE413", "taint", 24034, .84),
+                                        ("SE414", "heat", 18522, .76),
+                                        ("SE415", "gale", 26680, .85)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}_step.wav")
+            self.assertEqual(cue["info"], dict(ch=1, format="16bit", freq=44100, length=length))
+            self.assertEqual((cue["gain"], cue["tags"], cue["muteg"], cue["memcache"]), (gain, 8, 0, 2))
+        self.assertEqual(self.sounds["SE224"]["wav"], "/resource/snd/rt_purify.wav")
+
     def test_muted_race_stumble(self):
         base = (PLUGIN / "RokuganMini.sk").read_text(encoding="utf-8")
         stumble = base.split("function stumbleSound( bale = false)", 1)[1].split("}", 1)[0]
@@ -102,6 +120,25 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual((cue["src3d"], cue["info"]["ch"], cue["muteg"]), ("3D_OFF", 1, 0))
             self.assertLess(cue["info"]["length"] / cue["info"]["freq"], penalty)
         self.assertEqual(self.sounds["SE210"]["wav"], "/resource/snd/rt_dodge.wav")
+
+    def test_yotomo_hill(self):
+        for sid, stem, length, gain in (("SE411", "lofts", 1675800, .405),
+                                        ("SE412", "ridge", 1631700, .385)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_yotomo_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=length))
+            self.assertEqual((cue["tags"], cue["memcache"], cue["muteg"]), (2, 0, 0))
+            self.assertEqual((cue["src3d"], cue["gain"]), ("3D_OFF", gain))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        rule = 'if( mid == "M374") return night ? "SE412" : "SE411";'
+        self.assertEqual(env.count(rule), 1)
+        self.assertLess(env.index('if( kind != "live")'), env.index(rule))
+        self.assertLess(env.index(rule), env.index("if( mid in streets"))
+        for mid in ("M369", "M374", "M375", "M396"):
+            self.assertEqual(self.maps[mid]["bgmid"], "MU101")
+        for src, dest, gate in (("M369", "M374", "G926"), ("M374", "M375", "G927")):
+            doors = [e for e in self.maps[src]["event"].values() if (e.get("dest") or {}).get("mapid") == dest]
+            self.assertTrue(any(dict(lvar=gate, op="==", rvar=True) in (e.get("reqs0") or []) for e in doors))
 
     def test_guard_yards(self):
         for sid, key, frames, gain in (("SE344", "guard_yard", 2160900, .40),
@@ -532,6 +569,25 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU101" if mid in ("M596", "M607") else "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE365", "SE366")))
 
+    def test_cakon_river_wharf(self):
+        for sid, key, frames, gain in (("SE409", "cakon_barge", 1719900, .40),
+                                       ("SE410", "cakon_pilings", 1675800, .415)):
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_{key}.ogg")
+            self.assertEqual(sound["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((sound["tags"], sound["gain"], sound["memcache"]), (2, gain, 0))
+            self.assertEqual((sound["src3d"], sound["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        rule = 'if( mid == "M415") return night ? "SE410" : "SE409";'
+        self.assertEqual(env.count(rule), 1)
+        self.assertLess(env.index('if( mini &&'), env.index(rule))
+        self.assertLess(env.index('if( kind != "live")'), env.index(rule))
+        for mid in ("M415", "M416", "M417"):
+            self.assertEqual(self.maps[mid]["bgmid"], "MU101")
+        for origin, neighbor in (("M415", "M416"), ("M416", "M415")):
+            events = self.maps[origin]["event"].values()
+            self.assertIn(neighbor, [(event.get("dest") or {}).get("mapid") for event in events])
+
     def test_timber_and_paper(self):
         journal = (PLUGIN / "RokuganJournal.sk").read_text(encoding="utf-8")
         for key, name in zip(("SE100", "SE101", "SE102", "SE103", "SE318", "SE319"),
@@ -569,6 +625,20 @@ class WorldAudioTest(unittest.TestCase):
             if file != "RokuganCastleGames.sk":
                 self.assertIn('"SE325"', script, file)
 
+    def test_battle_intro_and_void_menu_sound(self):
+        source = (PLUGIN / "RokuganBattle.sk").read_text(encoding="utf-8")
+        menu = source.split('key = "boost"', 1)[1].split("\n};", 1)[0]
+        click = '::playSound( b ? "SE013" : "SE004");'
+        self.assertLess(menu.index("::Rokugan.cycleBoost("), menu.index(click))
+        self.assertLess(menu.index(click), menu.index("battleui.bindValue("))
+        intro = source.split("::TurnBattleRunner.battleStart <-", 1)[1].split("\n};", 1)[0]
+        shot = 'if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE111");'
+        self.assertEqual(intro.count("::playSound("), 1)
+        order = ['sfxid = "flash0"', 'sfxid = "quake0"', shot, "::Rokugan.showBossTitle(",
+                 "this._rt_bstart();", "sleep( 700);", "intro();"]
+        positions = [intro.index(item) for item in order]
+        self.assertEqual(positions, sorted(positions))
+
     def test_muted_resolve_break(self):
         battle = (PLUGIN / "RokuganBattle.sk").read_text(encoding="utf-8")
         broken = battle.split("function breakEnemy( e){", 1)[1].split("function onSkillChange", 1)[0]
@@ -597,6 +667,25 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(entry["wav"], f"/resource/snd/rt_{name}.wav")
             self.assertEqual((entry["src3d"], entry["gain"], entry["muteg"]), ("NORMAL", gain, 0))
             self.assertEqual(entry["detune"], 0.1 if i == 202 else 0.0)
+
+    def test_muted_regret_wail(self):
+        source = (PLUGIN / "RokuganHazard.sk").read_text(encoding="utf-8")
+        turn = source.split("::Rokugan._rt_preturn_regret <-", 1)[1].split("::Rokugan._rt_attack_regret <-", 1)[0]
+        shot = 'if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE416");'
+        self.assertEqual(turn.count("::playSound("), 1)
+        order = ["r.round == b.turn", "if( phase != 2) return;", 'this.bark( "stop", doji',
+                 'this.bark( "wail" + b.turn', shot, "foreach( p in b.members)", 'p.putCondition( "K004")']
+        positions = [turn.index(token) for token in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_regret_wail_sound(self):
+        cue = self.sounds["SE416"]
+        self.assertEqual(cue["wav"], "/resource/snd/rt_regret_wail.wav")
+        self.assertEqual(cue["info"], dict(ch=1, format="16bit", freq=44100, length=56889))
+        self.assertEqual((cue["gain"], cue["tags"], cue["muteg"], cue["memcache"]), (.82, 8, 0, 2))
+        self.assertEqual(self.sounds["SE224"]["wav"], "/resource/snd/rt_purify.wav")
+        skills = json.loads((PROJECT / "data/skill.json").read_bytes())
+        self.assertEqual(skills["S040"]["hitact"]["hitsnd"], "SE224")
 
     def test_muted_void_cut_in(self):
         source = (PLUGIN / "RokuganVoidCrit.sk").read_text(encoding="utf-8")
@@ -704,6 +793,16 @@ class WorldAudioTest(unittest.TestCase):
                 self.assertEqual(pcm.readframes(1), bytes(4))
                 pcm.setpos(frames - 1)
                 self.assertEqual(pcm.readframes(1), bytes(4))
+
+    def test_muted_powder_keg(self):
+        source = (PLUGIN / "RokuganHazard.sk").read_text(encoding="utf-8")
+        blast = source.split("::Rokugan.blowKeg <-", 1)[1].split("::Rokugan._rt_attack_keg <-", 1)[0]
+        shot = 'if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE111");'
+        self.assertEqual(blast.count("::playSound("), 1)
+        order = ["k.escaped) return;", "this.fade( k);", 'this.pop( k, "BOOM"', shot, "screenEffectOn(",
+                 "c.HP = Math.max( 1, c.HP - n);", 'this.bark( "wet" + b.turn']
+        positions = [blast.index(token) for token in order]
+        self.assertEqual(positions, sorted(positions))
 
     def test_muted_menu_scope(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")

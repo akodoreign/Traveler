@@ -851,7 +851,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 	m.putCondition( this.TAINT);
 	local lv = m.getConditionLV( this.TAINT);
 	st.player3d.popupDamage( "%S: Taint %d" % (this.given( m.name), lv), 0xc070ffff, 0);
-	::playSound( "SE224");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE413");
 	printf( "[RT] TAINT %S -> %d (MAXHP %d)\n", m.name, lv, m.MAXHP);
 };
 //	Heat tiles (Scorpion Ch4, Tamori's Furnace; storyboard scorpion-ch4 F-3: a status-tile rule like Taint, not the
@@ -882,7 +882,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 	}
 	if( !n) return;
 	st.player3d.popupDamage( "Heat! (a Tamori heat-ward stops it)", 0xff8040ff, 0);
-	::playSound( "SE224");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE414");
 };
 //	Gale tiles (Unicorn Ch4, the wind tunnel to Shiro Iuchi; storyboard unicorn-ch4 F-3: a traversal texture like
 //	Taint, not the chapter gimmick). map.json "rt_gale" = { blocks = [block ids] } (tools/gen_maps.py GALE_TILES). The
@@ -909,7 +909,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 		r.pos( q.x, q.y, q.z);
 		r.matdirty = true;
 		r.popupDamage( "The wind shoves you back! (walk in the lull)", 0xc0e0ffff, 0);
-		::playSound( "SE224");
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE415");
 		printf( "[RT] GALE back to %.2f %.2f\n", q.x, q.z);
 		return;
 	}

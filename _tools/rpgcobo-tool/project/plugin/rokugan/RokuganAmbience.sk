@@ -114,6 +114,8 @@ local stableYards = {
 	if( kind == "in" && mid in caverns) return "SE326";
 	if( kind == "in" && mid in wastes) return "SE327";
 	if( kind != "live") return null;
+	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
+	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the
 	// heart clearing fall quiet while its music continues.
 	if( mid == "M356" || mid == "M357") return night ? "SE329" : "SE328";
@@ -148,6 +150,8 @@ local stableYards = {
 	if( mid in guardYards) return night ? "SE345" : "SE344";
 	if( mid in watchTerraces) return night ? "SE334" : "SE333";
 	if( mid in stableYards) return night ? "SE336" : "SE335";
+	// The dovecotes settle at dusk. Gochu's bell has no clapper.
+	if( mid == "M374") return night ? "SE412" : "SE411";
 	if( mid in streets || (mid >= "M631" && mid <= "M652"))
 		return night ? "SE315" : "SE316";
 	if( song == "MU102" || song == "MU135" || song == "MU107")

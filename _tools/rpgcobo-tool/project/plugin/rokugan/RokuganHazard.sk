@@ -2058,7 +2058,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( !b || !k || k.escaped) return;
 	this.fade( k);
 	this.pop( k, "BOOM", 0xff8040ff);
-	::playSound( "SE111");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE111");
 	try{ ::rpgstage.screenfx.screenEffectOn( { sfxid = "quake0", time = 500, pow = 10, freq = 40, vert = true }); }catch( ex){}
 	local all = [];
 	foreach( c in b.members) all.append( c);
@@ -2302,7 +2302,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		return;
 	}
 	this.bark( "wail" + b.turn, doji, "SAY IT AGAIN. SAY YOU'RE SORRY. AGAIN. AGAIN.");
-	::playSound( "SE224");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE416");
 	local n = 0;
 	foreach( p in b.members){
 		if( !p || p.isDead()) continue;
