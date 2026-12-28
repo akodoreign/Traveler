@@ -1759,13 +1759,47 @@ local returningToCourt = { stage = null };
 		super();
 		setPicture( ::rpgres["EP2650"]);
 		setPivot( Vector3D( 0.0, 0.0, 0.0));
-		nativeJunk = SK3DObject( "/resource/native_environment/crane_sea_junk.pm");
+		nativeJunk = SK3DObject( "/resource/native_environment/crane_white_wing_sea.pm");
 		// The RPG actor's forward axis is -Z. The built hull points along +Z.
 		nativeJunk.rot.setHPB( Math.PI, 0.0, 0.0);
 		addChild( nativeJunk);
+		foam = SK3DObject( "/resource/native_environment/crane_bow_wave.pm");
+		foam.rot.setHPB( Math.PI, 0.0, 0.0);
+		foam.setVisible( false);
+		addChild( foam);
 	}
 
-	// The child is the ship's only drawable. Never submit the legacy hull.
+	// RPG3DPicture normally faces the camera. The hull follows the actor instead.
+	function updateSRT(){
+		srttf.setSRT( pos, scale, rot);
+	}
+
+	swellTime = 0.0;
+	foam = null;
+	lastSailPos = null;
+	foamAmount = 0.0;
+	function update( dt, parentDirty = true){
+		if( nativeJunk){
+			swellTime = Math.mod2( swellTime + dt * 0.001, Math.PI * 20.0);
+			// All five chart water planes sit at 1.79 m, above the hidden movement grid.
+			nativeJunk.pos.y = 1.79 - pos.y + 0.028 * Math.sin( swellTime * 1.8);
+			nativeJunk.rot.setHPB( Math.PI, 0.016 * Math.sin( swellTime * 1.4), 0.027 * Math.sin( swellTime * 1.1));
+			nativeJunk.matdirty = true;
+			if( !lastSailPos) lastSailPos = Vector3D( pos);
+			local dx = pos.x - lastSailPos.x, dz = pos.z - lastSailPos.z;
+			local travel = dx * dx + dz * dz;
+			lastSailPos << pos;
+			local moving = travel > 0.000001 && travel < 1.0;
+			foamAmount += ((moving ? 1.0 : 0.0) - foamAmount) * Math.clamp( dt * 0.009, 0.0, 1.0);
+			foam.setVisible( foamAmount > 0.08);
+			foam.pos.y = 1.81 - pos.y;
+			foam.scale( Math.max( 0.08, foamAmount) * (1.0 + 0.035 * Math.sin( swellTime * 7.0)), 1.0, 1.0);
+			foam.matdirty = true;
+		}
+		return super.update( dt, parentDirty);
+	}
+
+	// Only the hull and its wake should draw. Never submit the legacy hull.
 	function render( cam, visiblemask){}
 };
 
