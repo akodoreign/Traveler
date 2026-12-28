@@ -57,6 +57,20 @@ def place(mid, ev, gm):
         pages = [(None, [gm.narrate(p["label"] + ".")]),
                  (open_ + [gm.flag(p["flag"], False)], first),
                  (open_ + [gm.flag(p["flag"])], again)]
+        if mid == "M288" and p["id"] == "clerk":
+            # The inquest witness is the same clerk who handles petitions. Keep his
+            # normal page outside the trial and keep hirelings at event IDs 19 and 20.
+            clerk = ev.ev["#12#"]
+            mdl = model(gm, "clerk")
+            title = "(A Council clerk.) "
+            if (clerk.get("mdlid") != mdl or clerk["pos"] != ev.pos(p["x"], p["z"])
+                    or not clerk.get("msg", "").startswith(title) or clerk.get("page")):
+                raise ValueError("M288 clerk does not match the petition desk")
+            pages[0] = (None, [gm.sayd("Council Clerk", clerk["msg"][len(title):], "neutral")])
+            desk = gm.Events(ev.m)
+            number = desk.talk(p["x"], p["z"], mdl, pages)
+            clerk.update(role="custom", page=desk.ev["#%d#" % number]["page"])
+            continue
         if p["kind"] == "talk":
             ev.talk(p["x"], p["z"], model(gm, p.get("model", "servant")), pages, reqs=[gm.flag(OPEN)], trigger=2)
         else:

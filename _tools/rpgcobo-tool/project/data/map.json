@@ -996835,15 +996835,24 @@
         "standani": null,
         "page": [
           {
-            "trigger": 2,
-            "wvarmap": {
-              "W": "msg"
+            "ani": {
+              "id": "stand"
             },
+            "trigger": 2,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
             "cmdblock": [
               {
-                "cmd": "cmd_macro",
-                "macroid": "X012",
-                "retvar": null
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "text": "Master Rujo will hear petitions after the eclipse rites. Which will be never.",
+                "name": "Council Clerk",
+                "uiclose": 2,
+                "emo": "neutral"
               }
             ]
           },
