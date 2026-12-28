@@ -1,0 +1,242 @@
+// Hospitality at the Garden inn. Only G1680 and G370 survive a visit.
+::RPGStage.rtGardenTea <- null;
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local cx=10.55,cz=7.48,tx=12.40,tz=8.75,Y=1.,top=1.668;
+local ease=@(t).5-.5*Math.cos(Math.PI*m.unit(t));
+local tea=function(q,id,x,y,z,h=0.,b=0.,scale=1.){
+    local o=q.o[id],v=.03125*scale;
+    o.scale(v,v,v);
+    if(id=="counter")o.scale(v,v*.87,v);
+    if(id=="table"){o.scale(v,v*.87,v*1.52);z-=.102;}
+    m.prop(o,x,y,z,h,b);
+};
+local cup=function(q,i,x,y,z,wet=false,tilt=0.){
+    tea(q,i?"east":"west",x,y,z,0.,tilt);
+    if(wet)tea(q,i?"strong":"light",x-.097*Math.sin(tilt),y+.097*Math.cos(tilt),z,0.,tilt);
+};
+local laden=function(q,x,y,z,kettle=true){
+    tea(q,"tray",x,y,z);
+    foreach(i,dx in [-.196,.196])cup(q,i,x+dx,y+.018,z-.006);
+    if(kettle)tea(q,"pot",x,y+.018,z+.042);
+};
+local clean=function(q){
+    foreach(o in q.o)o.setVisible(false);
+    foreach(o in q.stream)o.setVisible(false);
+};
+local field=function(q){
+    clean(q);
+    q.n=::rpgvar["G1680"];
+    q.open=::rpgvar["G370"]<=0;
+    if(q.open){
+        tea(q,"counter",cx,Y,cz);
+        if(q.n==0 || q.n==4)laden(q,cx,top+.011,cz);
+        else{
+            if(q.n==3)tea(q,"pot",tx,top,tz-.292);
+            // A tray waiting for attention shows the next stop after a load.
+            laden(q,q.n==3?cx:tx,top+.011,q.n==3?cz:tz,q.n!=3);
+        }
+    }else if(q.n==4)tea(q,"rings",tx,top,tz);
+    if(q.open || q.n==4)tea(q,"table",tx,Y,tz);
+};
+local setup=function(st){
+    local q={o={},n=-1,open=false,key="",ms=0.,owner=null,restore=null};
+    st.rtGardenTea=q;
+    foreach(k in ["counter","table","tray","west","east","pot","light","strong","rings","drop"]){
+        local a=k=="counter"?"table":k=="west" || k=="east"?"cup":k;
+        q.o[k]<-st.rtEnvironmentKit.add("garden_tea_"..a,0.,0.,0.,.03125,0.);
+    }
+    q.stream<-[];
+    for(local j=0;j<10;j++)q.stream.append(st.rtEnvironmentKit.add("garden_tea_drop",0.,0.,0.,.03125,0.));
+    field(q);
+    return q;
+};
+local reset=function(b,moving){
+    if(!b || !b["nativeBody"] || !b.visible)return;
+    b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+    b.anime2({id=moving ? "walk" : "stand"});
+};
+local release=function(st,q){
+    if(!q.owner)return;
+    foreach(a in q.saved)if(a.b && a.b.visible)m.place(a.b,a.p.x,a.p.y,a.p.z,a.dir);
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail && length(f.objs)==length(q.follow)){
+        local same=true;
+        foreach(i,b in q.follow)if(b!=f.objs[i])same=false;
+        if(same)f.trail=q.trail;
+    }
+    q.restore={party=q.follow,npc=q.npc};
+    q.key="";q.owner=null;q.actors=null;
+    st.resetCamerawork({fade=440,easing=2});
+    field(q);
+};
+local cast=function(st,q){
+    local a={key="garden",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.actors<-a;
+    hall.cast(st,a);
+    local f=::Rokugan.pfol;
+    q.follow<-f.stage==st ? clone f.objs : [];
+    q.trail<-f.stage==st ? clone f.trail : null;
+    foreach(b in a.party)if(b && b["nativeBody"] && !a.cast.find(@(c)c==b))hall.join(st,a,b);
+    q.server<-null;
+    foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+        if(p.dataid=="P101")q.server=!i?st.player3d:i<=length(q.follow)?q.follow[i-1]:null;
+    }
+    q.keeper<-m.actor(st,2);q.porter<-m.actor(st,5);q.boat<-m.actor(st,6);
+    q.npc<-[];q.saved<-[];
+    foreach(b in [q.keeper,q.porter,q.boat])if(b){
+        hall.join(st,a,b);q.npc.append(b);
+    }
+    foreach(b in a.cast)q.saved.append({b=b,p=Vector3D(b.pos),dir=b.dir});
+    st.mainevent._setstopfunc("rt_garden_tea",@()release(st,q));
+    if(!q["idle"]){
+        local bank=@(n)::getMotionData(::getResource("/resource/native_environment/"..n..".mot"));
+        q.idle<-bank("mitsuhide_brand");q.action<-bank("garden_tea_pour");
+    }
+};
+local lens=function(st,q,x,y,z,v,p,h){
+    local a=st.player3d.pos;
+    q.focus<-[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,p,0.],dpos=[x-a.x,y-a.y-.9,z-a.z],fade=410,easing=2});
+};
+::Rokugan.gardenTeaBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M902" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtGardenTea || setup(st);
+    if(!q.owner)cast(st,q);
+    q.key=k;q.ms=0.;
+    if(k=="counter" || k=="carry" || k=="return")lens(st,q,cx,2.02,cz,2.42,18.,-3.);
+    if(k=="place" || k=="clear")lens(st,q,tx,2.01,tz,2.76,24.,-2.);
+    if(k=="light" || k=="strong")lens(st,q,tx,1.978,tz,1.42,44.,0.);
+    if(k=="sip")lens(st,q,tx,2.12,tz,2.48,16.,3.);
+};
+local stand=function(a,x,z,h){
+    if(a)m.place(a,x,Y+(a["fieldSupport"]||0.),z,h);
+};
+local desk=function(q){
+    local t=q.ms,r=q.server,k=q.keeper,back=q.key=="return";
+    stand(k,cx-.614,cz,Math.HPI);stand(r,cx+.623,cz,-Math.HPI);
+    if(q.key=="counter" || !r || !k){
+        m.pose(k,q.idle,141.);m.pose(r,q.idle,141.);
+        laden(q,cx,top+.011,cz);
+        return;
+    }
+    // Slide the loaded board along the countertop before lifting.
+    // Only the carrier bears the weight once it leaves the wood.
+    local u=back?1680.-t:t;
+    local lift=ease((u-972.)/612.),slide=ease((u-390.)/710.);
+    stand(k,cx-.663-.167*slide,cz,Math.HPI);
+    stand(r,cx+.748-.126*slide,cz,-Math.HPI);
+    m.pose(k,q.action,0.);
+    m.pose(r,q.action,65.*lift);
+    local p=m.midhands(r);
+    local x=Math.lerp(cx-.073+.196*slide,p.x-.106,lift);
+    laden(q,x,Math.lerp(top+.012,p.y+.007,lift),cz,!back);
+};
+local seat=function(q){
+    stand(q.porter,tx-.649,tz-.019,Math.HPI);stand(q.boat,tx+.649,tz-.019,-Math.HPI);
+    stand(q.server,tx,tz+.411,Math.PI);
+    foreach(a in [q.server,q.boat,q.porter])m.pose(a,q.idle,141.);
+};
+local pour=function(q,i){
+    local t=q.ms,actor=q.server,at=i?1.:-1.,hold=i?1736.:1428.;
+    local u=ease((t-110.)/569.)-ease((t-hold)/490.);
+    local b=.604*(ease((t-580.)/253.)-ease((t-hold+209.)/245.));
+    local h=i ? Math.PI*ease((t-98.)/441.) : 0.;
+    m.pose(actor,q.action,66.+71.*u);
+    local hands=m.midhands(actor);
+    local x=tx,y=Math.lerp(top+.03,Math.max(top+.21,hands.y-.055),u);
+    local z=Math.lerp(tz+.042,hands.z-.048,u);
+    tea(q,"pot",x,y,z,h,b);
+    local stream=t>737. && t<hold-110.;
+    foreach(j,dx in [-.196,.196])cup(q,j,tx+dx,top+.03,tz-.006,j<i || (j==i && t>875.));
+    if(stream){
+        local w=at*(.178*Math.cos(b)+.14*Math.sin(b));
+        local above=y+.14*Math.cos(b)-.178*Math.sin(b);
+        local dy=above-(top+.127);
+        foreach(j,a in q.stream){
+            local f=(j+.5)*.1;
+            a.scale(.03125,.03125*dy/.398,.03125);
+            m.prop(a,Math.lerp(tx+w,tx+at*.196,f),above-dy*f,Math.lerp(z,tz-.006,f),0.,0.);
+        }
+    }
+};
+local drink=function(q){
+    local t=q.ms;
+    foreach(i,a in [q.porter,q.boat]){
+        local s=i?1.:-1.,delay=179.*i;
+        local w=ease((t-delay-101.)/916.)-ease((t-delay-1640.)/862.);
+        m.pose(a,q.action,138.+86.*w);
+        local p=m.midhands(a),u=ease((t-delay-35.)/239.)-ease((t-delay-2406.)/241.);
+        // Rotate the lip towards the guest. Wrist centres can cross
+        // behind the hands as the elbows bend, especially on the porter.
+        local face=m.joint(a,"head"),tip=w*w;
+        local x=Math.lerp(tx+s*.196,Math.lerp(p.x,face.x-s*.201,tip),u);
+        local y=Math.lerp(top+.03,Math.lerp(p.y-.026,face.y-.002,tip),u);
+        local z=Math.lerp(tz-.006,p.z,u);
+        cup(q,i,x,Math.max(y,top+.03),z,t<1430.+delay,-s*.54*tip);
+    }
+    tea(q,"pot",tx,top+.03,tz+.042);
+};
+local service=function(q){
+    local t=q.ms,k=q.key,r=q.server;
+    seat(q);
+    if(!r || !q.porter || !q.boat){laden(q,tx,top+.011,tz);return;}
+    if(k=="place" || k=="clear"){
+        local back=k=="clear";
+        local u=back?ease((t-578.)/826.):1.-ease((t-133.)/1048.);
+        m.pose(r,q.action,65.*u);
+        local h=m.midhands(r);
+        if(back){
+            local off=ease(t/519.);
+            tea(q,"pot",tx,top+.03*(1.-off)+.048*Math.sin(off*Math.PI),tz+.042-.334*off);
+        }
+        laden(q,tx,Math.lerp(top+.011,h.y+.023,u),Math.lerp(tz,h.z,u),!back);
+    }else{
+        tea(q,"tray",tx,top+.011,tz);
+        if(k=="sip")drink(q);
+        else pour(q,k=="strong"?1:0);
+    }
+};
+local stage=function(q){
+    clean(q);
+    tea(q,"table",tx,Y,tz);
+    tea(q,"counter",cx,Y,cz);
+    local i=0;
+    foreach(a in q.actors.cast)if(a && a.visible && a!=q.server && !q.npc.find(@(b)b==a)){
+        stand(a,7.117+i*.677,9.986,Math.atan2(tx-a.pos.x,tz-9.986));
+        m.pose(a,q.idle,141.);++i;
+    }
+    if(q.owner.evid==4){
+        if(q.key=="return")tea(q,"pot",tx,top,tz-.292);
+        desk(q);
+    }else service(q);
+};
+::RPGStage.rtBeforeGardenTea <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    local chosen=mapid=="M902" && searchpush && searchdst ? searchdst["event"] : null;
+    if(chosen && ((chosen.evid!=4 && chosen.evid!=7) || chosen["trgcooltime"] || chosen["trgdisable"]))chosen=null;
+    rtBeforeGardenTea(dt);
+    if(mapid!="M902" || !player3d || !rtEnvironmentKit)return;
+    if(chosen && searchpush && (chosen["trgdisable"] || chosen["trgcooltime"] || !chosen["page"]))searchpush=0;
+    if(!rtGardenTea && ::rpgvar["G370"]>0 && ::rpgvar["G1680"]!=4)return;
+    local q=rtGardenTea || setup(this);
+    if(q.owner && q.owner!=mainevent)release(this,q);
+    if(q.restore){
+        local f=::Rokugan.pfol;
+        if(!mainevent){
+            foreach(b in q.restore.npc)reset(b,false);
+            if(f.stage==this)foreach(i,a in f.objs)if(i<length(q.restore.party) && a==q.restore.party[i])reset(a,f.walking[i]);
+        }
+        q.restore=null;
+    }
+    if(!q.owner){
+        if(q.n!=::rpgvar["G1680"] || q.open!=(::rpgvar["G370"]<=0))field(q);
+        return;
+    }
+    q.ms+=Math.min(126.,dt);stage(q);
+    if(camwork && camwork["toloc"]){
+        local a=q.focus,p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};

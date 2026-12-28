@@ -77,7 +77,8 @@ class Lamplighter(unittest.TestCase):
         gm.hire_npc(stub, 84, 21, record)
         self.assertEqual((stub.model, stub.reqs), ("EP553", self.event["reqs0"]))
         self.assertEqual(spoken(stub.body), [HELLO, OIL, COIN, NO, RENSEI, WIN, OIL, LOSE])
-        self.assertEqual(spoken(self.event), spoken(stub.body))
+        self.assertEqual(spoken(self.event["page"][0]), spoken(stub.body))
+        self.assertEqual(spoken(self.event["page"][1]), [HELLO, OIL])
 
     def test_identity(self):
         followers = 0

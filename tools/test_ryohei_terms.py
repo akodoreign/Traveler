@@ -34,8 +34,8 @@ class SafePassage(unittest.TestCase):
         yes, no = choice["cmdblocks"]
         flag = dict(cmd="cmd_compute", lvar="G397", op="=", rvar=True)
         self.assertEqual(yes[-1], flag)
-        self.assertEqual([c["name"] for c in yes[:-1]], ["Kakita Rensei", "Ryohei the Eldest", ""])
-        self.assertEqual([c["name"] for c in no], ["Kakita Rensei", "Ryohei the Eldest", ""])
+        self.assertEqual([c["name"] for c in yes[:-1] if c["cmd"] == "cmd_showmsg"], ["Kakita Rensei", "Ryohei the Eldest", ""])
+        self.assertEqual([c["name"] for c in no if c["cmd"] == "cmd_showmsg"], ["Kakita Rensei", "Ryohei the Eldest", ""])
         self.assertIn("hidden cove", yes[2]["text"])
         self.assertIn("cliff path", no[2]["text"])
         self.assertEqual(self.offer[7]["text"], "Objective: " + TITLE)
@@ -55,10 +55,11 @@ class SafePassage(unittest.TestCase):
         self.assertEqual([c["cmd"] for c in closed["cmdblock"]], ["cmd_showmsg"])
         self.assertEqual(opened["reqs"], [condition("G397")])
         enter, stay = opened["cmdblock"][-1]["cmdblocks"]
-        self.assertEqual(enter[0]["dest"]["mapid"], "M227")
+        self.assertEqual([c["cmd"] for c in enter], ["cmd_script", "cmd_wait", "cmd_mapmove"])
+        self.assertEqual(enter[-1]["dest"]["mapid"], "M227")
         self.assertFalse(stay)
         self.assertEqual(self.shrine["#4#"]["reqs0"],
-                         [condition("G396"), condition("G397", False), condition("G400", False)])
+                         [condition(k, False) for k in ("G397", "G400", "G401", "G415", "G402")])
         gate = self.shrine["#5#"]["page"][0]["cmdblock"][0]["cmdblocks"][0][8]
         self.assertEqual(gate["reqs"], [condition("G397")])
         for choice, group in zip(gate["cmdblocks"], (38, 39)):

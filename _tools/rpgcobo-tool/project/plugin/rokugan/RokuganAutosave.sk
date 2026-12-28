@@ -1,0 +1,66 @@
+//	Autosave (user 2026-12-28): every five minutes of play, and each time the main menu closes.
+//		autosave_5min.bin   the newest timed save       autosave_10min.bin   the one before it (older ones are not kept)
+//		autosave_menu.bin   when the menu last closed
+//	They stand above the numbered slots on the Load screen (SystemMenuUI.sk) and never touch those. A save waits until the
+//	party is free to walk and the map allows saving. Off in test runs (-rt ...; not -rt-laptop, a way to play)
+//	unless -rtautosave is given.
+local EVERY = 5 * 60 * 1000;
+local A = ::Rokugan.autosave <- { every = EVERY, t0 = skGetTime(), stat = null, menu = false, err = false,
+	on = ::arguments.indexOf( "-rtautosave") >= 0 || !::arguments.find( @( a) ("" .. a).startsWith( "-rt") && !("" .. a).startsWith( "-rt-")) };
+
+::Rokugan.autosaveFree <- function( st){
+	if( !::rpgstat || !this.dnFree( st) || st.ctrlock || !st["player3d"]) return false;
+	local id = "" .. st.mapid, set = st.stat.statmap;
+	if( id == ::conf.setting.titlemap || id.startsWith( "M8")) return false;
+	if( !(set["menuopenable"] ?? true) || !(set["saveable"] ?? true)) return false;
+	if( ::rpgstat.etc["arenaRun"] || ::rpgstat.etc["arenaInventory"]) return false;
+	if( this["lessonMenu"] && !this.lessonMenu( "menu_save")) return false;
+	local act = st.player3d["mainaction"];
+	if( act && act["landed"] == false) return false;
+	return !!::rpgstat.members.find( @( p) p && !p.isDead());
+};
+
+//	Written to a file of its own first: a crash while writing cannot cost an older save.
+::Rokugan.autosaveWrite <- function( name){
+	local t = skGetTime(), st = ::rpgstage, file = @( n) ::RPGMain._savefile( n), fresh = file( "new");
+	::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+	::rpgstat.mapid = st.mapid;
+	::rpgstat.savetime = Date.currentTime();
+	fresh.save( ObjectOutput.encode( ::rpgstat));
+	if( !file( "new").exists()) throw "autosave was not written";
+	local put = function( from, to){
+		if( file( to).exists()) file( to).deleteFile();
+		if( !file( from).moveTo( file( to))) throw "autosave: could not write " .. to;
+	};
+	if( name == "5min" && file( "5min").exists()) put( "5min", "10min");
+	put( "new", name);
+	::RPGMain.saveSharedState();
+	printf( "[RT] autosave %S on %S, %d ms\n", name, st.mapid, skGetTime( t));
+};
+
+::Rokugan.autosaveTick <- function( st){
+	local A = this.autosave;
+	if( !A.on) return;
+	if( A.stat != ::rpgstat){ A.stat = ::rpgstat; A.t0 = skGetTime(); A.menu = false; }		//	a new or loaded game
+	local timed = skGetTime( A.t0) >= A.every;
+	if( !(timed || A.menu) || !this.autosaveFree( st)) return;
+	try{
+		if( A.menu){ A.menu = false; this.autosaveWrite( "menu"); }
+		else{ A.t0 = skGetTime(); this.autosaveWrite( "5min"); }
+		A.err = false;
+	}catch( ex){ if( !A.err){ A.err = true; printexception( ex); } }
+};
+
+::RPGStage._rt_autosave_update <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	local r = this._rt_autosave_update( dt);
+	if( ::rpgstage == this) ::Rokugan.autosaveTick( this);
+	return r;
+};
+::RPGMain._rt_autosave_showUI <- ::RPGMain.showUI;
+::RPGMain.showUI <- function( t){
+	if( t["key"] != "menu_main" || t["op"]) return this._rt_autosave_showUI( t);
+	local was = ::rpgstat, r = this._rt_autosave_showUI( t);
+	if( ::rpgstat == was) ::Rokugan.autosave.menu = true;		//	(not after loading or going to the title)
+	return r;
+};

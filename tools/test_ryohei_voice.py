@@ -55,7 +55,8 @@ class WhiteFlag(unittest.TestCase):
     def test_offer(self):
         self.assertEqual(self.meeting["page"][0]["trigger"], 5)
         self.assertEqual(self.meeting["page"][0]["cmdblock"][0]["reqs"],
-                         [dict(lvar="G396", op="==", rvar=False)])
+                         [dict(lvar=k, op="==", rvar=False) for k in
+                          ("G396", "G397", "G400", "G401", "G415", "G402")])
         self.assertIn("Ryohei the Eldest", self.offer[1]["text"])
         self.assertEqual(spoken(self.offer[:5]), ACTIVE[:3])
         choice = self.offer[5]

@@ -16,7 +16,11 @@ class HireDeparture(unittest.TestCase):
     def test_all_recruitment_branches(self):
         maps = json.loads((PROJECT / "data/map.json").read_bytes())
         offers = list(hire.offers(maps))
-        self.assertEqual(len(offers), 102)
+        # 102 existing branches plus a cash-only copy for each of Rensei's nine contracts.
+        reserve = [n for mid, eid, _, n, _ in offers
+                   if 11 <= n <= 19 and len(maps[mid]["event"][eid]["page"]) == 2]
+        self.assertEqual(sorted(reserve), sorted(list(range(11, 20)) * 3))
+        self.assertEqual(len(offers), 102 + 9)
         self.assertEqual(len(set((mid, eid) for mid, eid, *_ in offers)), 74)
         self.assertEqual(len(set(row[0] for row in offers)), 42)
         original = {}

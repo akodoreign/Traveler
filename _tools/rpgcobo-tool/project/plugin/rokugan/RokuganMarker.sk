@@ -174,6 +174,7 @@
 	local tid = int( ::rpgvar["G1244"] || 0);
     if(!storyOnly && tid==17 && ::rpgvar["G1207"] && !::rpgvar["G1694"]) return this.fallenGoal(cur);
     if(!storyOnly && tid==18 && ::rpgvar["G1207"] && ::rpgvar["G1221"] && !::rpgvar["G1690"]) return this.payrollGoal();
+    if(!storyOnly && tid==19 && ::rpgvar["G1207"] && ::rpgvar["G1116"] && !::rpgvar["G1685"]) return this.supperGoal();
     if(!storyOnly && tid==16 && ::rpgvar["G286"] && !::rpgvar["G1874"] && this.journalPartyHas("P100"))
         return this.lastWatchGoal();
     if(!storyOnly && tid==7 && ::rpgvar["G255"] && !::rpgvar["G292"]){
@@ -470,6 +471,7 @@
         if( ::rpgvar["G851"] < 2) return !::rpgvar["G850"] ? ["M351", 16.0, 6.0] : ["M352", 10.0, 8.0];
         return ::rpgvar["G1903"] ? ["M353", 7.5, 8.0] : ["M351", 17.0, 8.0];
     }
+    if( pid == "P101" && ::rpgvar["G390"] && !::rpgvar["G391"] && ("M222" in road.dist)) return ["M222", 40.375, 7.18];
 	if( pid == "P101" && ::rpgvar["G1760"] && !::rpgvar["G392"] && ("M222" in road.dist)){
 		local targets = this.MK_COVE_REPAIR;
 		if( !::rpgvar["G1761"]) return targets[0];

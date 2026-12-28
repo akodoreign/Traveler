@@ -8,15 +8,20 @@ import RPGPropertyType;
 //	
 
 //	UIに並べる用のセーブスロット一覧取得。セーブメニューでもロードメニューでも使う
-local slotlistfn(){
+//	autosaves: the Load screen lists them first, by name; nothing can be saved or copied over them.
+local AUTONAMES = { menu = "Autosave: menu", ["5min"] = "Autosave: 5 min", ["10min"] = "Autosave: 10 min" };
+local slotlistfn( autosaves=false){
 	local savelist = RPGMain.listSaveData();
 	local listlen = (savelist.last()["saveslot"]??0) + 4;
-	return array( listlen).map( @( _, i){
-		local v = savelist.find( @( v) v.saveslot==i);
-		local t = { _name="slot"..i, idxlbl = "%02d"%i, idx=i, cp=false};
+	local autos = autosaves ? RPGMain.listAutosaves() : [];
+	return array( length( autos) + listlen).map( @( _, n){
+		local auto = n < length( autos) ? autos[n] : null, i = auto ? auto.name : n - length( autos);
+		local v = auto ? auto.data : savelist.find( @( v) v.saveslot==i);
+		local t = { _name="slot"..i, idxlbl = auto ? "A" : "%02d"%i, idx=i, cp=false};
 		if( v){
 			local p = v.members.find( @( v) !!v);
 			local sec = (v.svarmap["PTIME"] || 0)/1000;
+			local place = ::conf.map[v.mapid]["name"] || v.mapid;
 			return t...{
 				empty = 0
 				copying = @() t.cp?1:0
@@ -24,8 +29,8 @@ local slotlistfn(){
 				plv = "${T.lv}.%d" % p.LV
 				php = sprintf( "%d/%d", p.HP, p.MAXHP)
 				memberlist = v.members.map( @( v)({ pc=v}))
-				time = "\uf25e%02d:%02d" % (sec/60,sec%60),
-				map = ::conf.map[v.mapid]["name"] || v.mapid;
+				time = auto ? place : "\uf25e%02d:%02d" % (sec/60,sec%60),
+				map = auto ? AUTONAMES[i] : place;
 				data = v
 			};
 		}else{
@@ -65,7 +70,7 @@ local slotoptionmenu( view, item, isload){
 		}else{
 			RPGMain.saveGame( item.idx);
 			playSound( "SE011");
-			view.bindValues({ slotlist = slotlistfn(), });
+			view.bindValues({ slotlist = slotlistfn( isload), });
 			break;
 		}
 	case 1:
@@ -74,10 +79,10 @@ local slotoptionmenu( view, item, isload){
 		view.action( "lighten");
 		item.cp = true;
 		suspend();
-		view.focusTo( "slot"..item.idx+1);
+		view.focusTo( typeof( item.idx) == SS_STRING ? "slot0" : "slot"..item.idx+1);
 		local selitem = RPGMain.uiLoop( {
 			"action" : @( e){
-				if( e.item["idx"] == item.idx){
+				if( e.item["idx"] == item.idx || typeof( e.item["idx"]) == SS_STRING){
 					playSound( "SE002");
 					return;
 				}
@@ -90,12 +95,12 @@ local slotoptionmenu( view, item, isload){
 		});
 		if( selitem != false){
 			view.action( "darken");
-			local ret = RPGMain.showUI({ key="dialog_confirm", msg=tmpl( T.copysave, {v0="%02d"%item.idx, v1="%02d"%selitem.idx}) });
+			local ret = RPGMain.showUI({ key="dialog_confirm", msg=tmpl( T.copysave, {v0=item.idxlbl, v1="%02d"%selitem.idx}) });
 			view.action( "lighten");
 			if( ret){
 				RPGMain.copySaveSlot( item.idx, selitem.idx);
 				playSound( "SE011");
-				view.bindValues({ slotlist = slotlistfn(), });
+				view.bindValues({ slotlist = slotlistfn( isload), });
 			}
 		}
 		item.cp = false;
@@ -105,7 +110,7 @@ local slotoptionmenu( view, item, isload){
 		if( !hasdata) break;
 		if( RPGMain.showUI({ key="dialog_confirm", msg="$T.delsave" })){
 			RPGMain.removeSaveSlot( item.idx);
-			view.bindValues({ slotlist = slotlistfn(), });
+			view.bindValues({ slotlist = slotlistfn( isload), });
 		}
 		break;
 	}
@@ -150,7 +155,7 @@ RPGSystem.ui ..
 			layer = "menu"
 			binds = { slotlist = list, }
 			action = "show"
-			focus = "slot"..list.findi( @( v) v.idx==::rpgstat.saveslot)
+			focus = ii
 		});
 		//
 	BACK_TO_SLOTSEL:
@@ -206,8 +211,10 @@ RPGSystem.ui ..
 	}
 
 	function uifunc( prms){
-		local list = slotlistfn();
-		local ii= "slot"..list.findi( @( v) v.idx==::rpgstat.saveslot);
+		local list = slotlistfn( true);
+		local ii= "slot"..::rpgstat.saveslot;
+		local first = list.find( @( v) v.idx==::rpgstat.saveslot);
+		if( (!first || !first["data"]) && list[0]["data"]) ii = list[0]._name;	//	(only autosaves so far)
 		local view = RPGMain.showView({
 			uipath = "menu_saveload.ui"
 			name = "menu_sub"

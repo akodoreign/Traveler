@@ -517,8 +517,8 @@ class RTTownAir
 			}
 		}
 		local w = st.stat.statmap["weather"], snow = w && ["snow", "rain"].contains( "" .. w["type"]);
-		if( snow || data["house"]) return;
-		local kinds = { lion = ["leaf_gold", "leaf_red"], dragon = ["leaf_red", "leaf_gold"], scorpion = ["leaf_red", "petal_white"], unicorn = ["leaf_gold", "petal_white"], crab = ["petal_white", "petal_pink"] }[data.region] ?? ["petal_pink", "petal_white"];
+		local kinds = ::Rokugan.skyDrift( "" .. st.mapid, data.region);
+		if( snow || data["house"] || !kinds) return;
 		for( local i = 0; i < DRIFT; i++){
 			local n = TOWN .. kinds[i % 3 ? 0 : 1] .. ".pm";
 			if( !::getResource( n)) break;

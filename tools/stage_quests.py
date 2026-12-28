@@ -19,6 +19,9 @@ import hoshi_cart
 import drop_soup
 import drop_soup_motion
 import cellar_barrel
+import squid_retreat
+import beach_terms
+import cove_rope
 import quarry_camp
 import field_sumai
 import quarry_motion
@@ -70,7 +73,9 @@ import same_dojo
 import guarded_archive
 import ice_duel
 import bring_back_maps
+import garden_round
 import twelfth_name
+import before_cold
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -162,6 +167,9 @@ def apply(maps, gvars):
     hoshi_cart.market(maps)
     drop_soup.apply(maps,gvars)
     cellar_barrel.stage(maps)
+    squid_retreat.stage(maps)
+    beach_terms.stage(maps)
+    cove_rope.stage(maps)
     quarry_camp.apply(maps,gvars)
     field_sumai.apply(maps)
     night_road.apply(maps,gvars)
@@ -200,7 +208,9 @@ def apply(maps, gvars):
     guarded_archive.apply(maps,gvars)
     ice_duel.apply(maps,gvars)
     bring_back_maps.apply(maps,gvars)
+    garden_round.apply(maps,gvars)
     twelfth_name.apply(maps,gvars)
+    before_cold.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -237,6 +247,7 @@ def retain_coast(mid, fresh, previous):
     sealed_library.retain(mid,fresh,previous)
     coast_scriptorium.retain(mid,fresh,previous)
     coast_tide.retain(mid,fresh,previous)
+    cove_rope.retain(mid,fresh,previous)
     untouched_tea.retain(mid,fresh,previous)
     envoy_house.retain(mid,fresh,previous)
     lake_witnesses.retain(mid,fresh,previous)

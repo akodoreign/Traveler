@@ -11,7 +11,7 @@ local ease=@(f) .5-.5*Math.cos(Math.PI*m.unit(f));
 // Both heads fit the shared male rig. Never replace the separate hired
 // ashigaru's spear, crest or topknot when he passes this door.
 local fit=function(b,id,scale){
-    local path="/resource/native_human/side_"..id.."_portrait_face";
+    local path="/resource/native_human/side_"..id.."_modelled_portrait_face";
     if(b["nativeFace"] && b.facePath!=path){
         local face=b.addNativePart(path,null,0);
         b.nativeBody.removeChild(b.nativeFace);
