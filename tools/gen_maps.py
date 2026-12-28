@@ -9560,6 +9560,8 @@ def treaty_city():
                               ([flag("G621"), flag("G622", False)], MIDNIGHT),
                               ([flag("G624"), flag("G627", False)], NIGHTFALL)],
             reqs=[flag("G617"), flag("G627", False), flag("G1730", False)])
+    import treaty_wicket
+    treaty_wicket.guest_house(ev.ev)
     ev.inn(68, 24, EP_SERVICE["innkeeper"], 80)
     ev.prop(40, 16, SC["keiki"], d=2)
     ev.talk(40, 17, "CE000", [(None, [say("Keiki", "A week of ritual, Haruki-san. Grief spoken properly.")]),
@@ -9625,6 +9627,8 @@ def snow_garden():
     # The road and the guest house both check G622. Older saves with only
     # the scene-start marker G639 still need to be able to finish the night.
     ev.scene(20, 13, "G622", S04_PHX2, after=[flag("G621")], mark_on_start=False)
+    import treaty_wicket
+    treaty_wicket.garden(ev.ev)
     return m, ev
 
 
@@ -22229,7 +22233,8 @@ _TEMP_FLAGS = {"G609"}
 # (map, the beat's own flag) -> extra conditions. (2026-11-23, the marker chaser on the Dragon road: the new house's
 # arrival scene on Tortoise Island (M316, G768) was due from the chapter's start, so the marker sent Gendo to the
 # Ferryman long before he has the Tortoise token; the ferry runs only once the guest house gives it, G727)
-BEAT_GATES = {("M316", "G768"): [["G727", "==", True]]}
+BEAT_GATES = {("M316", "G768"): [["G727", "==", True]],
+              ("M286", "G622"): [["G1730", "==", False]]}
 
 
 def _first_flag_set(block, conds):

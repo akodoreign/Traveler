@@ -616402,6 +616402,11 @@
                 "lvar": "G618",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -616468,6 +616473,11 @@
               },
               {
                 "lvar": "G622",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
                 "op": "==",
                 "rvar": false
               }
@@ -616613,6 +616623,11 @@
               },
               {
                 "lvar": "G627",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
                 "op": "==",
                 "rvar": false
               }
@@ -621888,6 +621903,96 @@
           ]
         },
         "memo": "lake_witnesses"
+      },
+      "#203#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-203",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The snow garden is closed.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Snow garden"
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_mapmove",
+                "dest": {
+                  "mapid": "M286",
+                  "pos": [
+                    11.0,
+                    null,
+                    9.5,
+                    0.0
+                  ]
+                },
+                "wipe": 1,
+                "remap": true
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1732",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Enter the snow garden"
+          }
+        ],
+        "pos": [
+          84,
+          4,
+          29.5,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.48,
+            1.0,
+            0.53
+          ]
+        },
+        "memo": "treaty_wicket"
       }
     },
     "exitmap": {
@@ -1314280,6 +1314385,11 @@
             "lvar": "G622",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
@@ -1314617,6 +1314727,11 @@
                 "lvar": "G621",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,

@@ -1,0 +1,30 @@
+local s=::rpgstage,v=::rpgvar,r=::Rokugan,road=r.mkRoad(s.mapid),goal=r.mkGoal(s.mapid,road);
+local guide=goal ? r.mkPoint(s,goal,road) : null;
+local body=s.getEvent(2),open=s["rtSnowGarden"];
+printf("[WICKET] %S %d%d%d%d%d%d %d %S %.2f %.2f %.2f %.2f %.2f %.2f %d %.2f\n",s.mapid,
+  int(!!v["G1730"]),int(!!v["G1732"]),int(!!v["G622"]),int(!!v["G623"]),int(!!v["G639"]),int(!!v["G1715"]),
+  int(v["G1227"]||0),goal ? goal[0] : "none",goal ? goal[1] : -1.,goal ? goal[2] : -1.,
+  guide ? guide[0] : -1.,guide ? guide[1] : -1.,s.player3d.pos.x,s.player3d.pos.z,
+  int(!!(s.mapid=="M286" && body && body["rp3d"] && body.rp3d.visible)),open ? open.open : -1.);
+printf("[WICKET-LEADS] %S %d%d%d%d\n",s.mapid,int(!!v["G1758"]),int(!!v["G1759"]),int(!!v["G1717"]),int(!!v["G1718"]));
+if(s.mapid=="M285"){
+    local a=s.getEvent(12),b=a ? a["rp3d"] : null;
+    printf("[WICKET-MAID] %d\n",int(!!(b && b.visible)));
+}
+printf("[WICKET-TIME] %d %.2f\n",r.clock.day(),r.clock.hour());
+local team="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. " " .. b.dataid;
+    foreach(j,e in b.equips) if(e) team=team .. "+" .. j .. "-" .. e.dataid;
+}
+printf("[WICKET-TEAM]%S\n",team);
+if(!r["wicketChecks"]) r.wicketChecks <- 0;
+r.wicketChecks++;
+local sv=::arguments.indexOf("-rtwicketsave");
+if(sv>=0 && r.wicketChecks==int(::arguments[sv+2])){
+    ::rpgstat.stagemap[s.mapid] <- s.getSnapshot();
+    ::rpgstat.mapid=s.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[sv+1]).save(ObjectOutput.encode(::rpgstat));
+    printf("[WICKET-SAVE] %S\n",s.mapid);
+}

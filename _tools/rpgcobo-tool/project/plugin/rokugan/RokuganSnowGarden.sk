@@ -1,0 +1,33 @@
+// This side door is visible even before Haruki stays here. The original
+// midnight walk still begins at the guest-house maid, one door east.
+::RPGStage.rtSnowGarden <- null;
+local make=function(st,open){
+    local props=[];
+    foreach(name in ["frame","leaf","leaf"]){
+        local b=st.rtEnvironmentKit.add("wicket_" .. name,42.,2.008,14.91,1.,0.);
+        st.rtEnvironmentKit.castShade(b);
+        props.append(b);
+    }
+    st.rtSnowGarden={props=props,open=open ? 1. : 0.,solid=false};
+    return st.rtSnowGarden;
+};
+::RPGStage.rtBeforeWicket <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeWicket(dt);
+    if(mapid!="M285" || !player3d || !rtEnvironmentKit) return;
+    local opened=::rpgvar["G1730"] && !::rpgvar["G1732"];
+    local q=rtSnowGarden || make(this,opened),m=::Rokugan.roadMotion;
+    // Let an old player save in the narrow alley walk back out first.
+    if(!q.solid && (Math.abs(player3d.pos.x-42.)>1. || player3d.pos.z<14.1)){
+        local bmp=bw.bmp || Bitmap(bw.w,bw.d);
+        foreach(x in [83,84]) bmp.set(x,30,1);
+        bw.bmp=bmp;
+        bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+        bwcol.ref.setBarriorMap(bmp);
+        q.solid=true;
+    }
+    q.open=m.unit(q.open+(opened ? 1. : -1.)*dt/770.);
+    local u=.5-.5*Math.cos(Math.PI*q.open),d=.246+.448*u;
+    m.prop(q.props[1],42.-d,2.008,14.91,0.,0.);
+    m.prop(q.props[2],42.+d,2.008,14.91,0.,0.);
+};
