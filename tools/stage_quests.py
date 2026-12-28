@@ -53,6 +53,9 @@ import dream_estate
 import kuzushi_seal
 import sealed_library
 import coast_scriptorium
+import coast_tide
+import untouched_tea
+import envoy_house
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -98,6 +101,7 @@ STEPS += torii_gift.OBJECTIVES
 STEPS += kuzushi_seal.OBJECTIVES
 STEPS += sealed_library.OBJECTIVES
 STEPS += coast_scriptorium.OBJECTIVES
+STEPS += untouched_tea.OBJECTIVES
 
 
 def put(path, body):
@@ -159,6 +163,8 @@ def apply(maps, gvars):
     kuzushi_seal.apply(maps,gvars)
     sealed_library.apply(maps,gvars)
     coast_scriptorium.apply(maps,gvars)
+    coast_tide.apply(maps,gvars)
+    envoy_house.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -194,6 +200,9 @@ def retain_coast(mid, fresh, previous):
     kuzushi_seal.retain(mid,fresh,previous)
     sealed_library.retain(mid,fresh,previous)
     coast_scriptorium.retain(mid,fresh,previous)
+    coast_tide.retain(mid,fresh,previous)
+    untouched_tea.retain(mid,fresh,previous)
+    envoy_house.retain(mid,fresh,previous)
     if mid=="M250":
         magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:

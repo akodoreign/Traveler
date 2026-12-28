@@ -105,7 +105,8 @@ def engine(case):
         offer=["goto 106.5 12.5 9300","face 109 12.5","wait 400","hold z 46","wait 2080",
                "untilmap M297 19600","wait 1070",CHECK,"shot @name_spirit"]
         if case=="bless":
-            offer+=["face 109 12.5","wait 320","hold z 53","wait 1200","untilmap M297",CHECK]
+            offer+=["goto 108 8 8100","face 110 8","wait 470","hold z 105",
+                    "wait 1400","untilmap M297 19700","wait 950",CHECK]
         return reload_game("east",case,[*offer,"goto 105.65 9.34 8200","face 106 8","wait 370",
              "hold z 115","until G1920 23000","untilmap M297","wait 870",CHECK],choice="0" if case=="bless" else "1")
     if case=="south":
@@ -250,7 +251,8 @@ def verify(case,rows,log):
         history=re.findall(r"\[DAWN-SAILOR\] (.*)",log)
         assert history[0]=="0 0 0 1",history
         prize="1 1 1 0" if case=="bless" else "0 0 0 1"
-        assert history[1:]==[prize]*(len(rows)-1),history
+        expected=["1 0 0 0",prize,prize] if case=="bless" else [prize,prize]
+        assert history[1:]==expected,history
         assert log.count("Got an Orochi Scale.")==int(case=="bless")
         assert log.count("MSG : The jetty, slick")==1
         assert log.count("MSG Isawa Mieko: I remember their faces now.")==1

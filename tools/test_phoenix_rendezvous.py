@@ -42,7 +42,7 @@ class PhoenixTest(unittest.TestCase):
             with self.subTest(rebuild=rebuild):
                 copy = deepcopy(self.maps)
                 for mid in rebuild:
-                    copy[mid]["event"] = gm.make(mid)[1].ev
+                    copy[mid]["event"] = deepcopy(gm.make(mid)[1].ev)
                 pr.apply(copy, self.vars)
                 once = deepcopy(copy)
                 pr.apply(copy, self.vars)
@@ -187,6 +187,19 @@ class PhoenixTest(unittest.TestCase):
         fire(self.inn["#5#"])
         resume()
         self.assertEqual(hour, 22 if legacy else 19)
+        for step in (1, 2):
+            self.assertEqual(state["G1755"], step)
+            self.assertEqual(state["G1227"], 413 + step)
+            self.assertTrue(state["G1923"])
+            self.assertFalse(state.get("G1730") or state.get("G1731"))
+            self.assertFalse(state.get("G1926"))
+            fire(self.inn["#5#"])
+            fire(self.inn[f"#{5 + step}#"])
+            resume()
+        self.assertEqual(state["G1755"], 0)
+        self.assertTrue(state["G1926"])
+        self.assertFalse(state["G1923"])
+        self.assertEqual(hour, 22 if legacy else 19)
         self.assertTrue(state["G1730"] and state["G1731"])
         self.assertEqual(state["G698"], legacy)
         self.assertEqual(state["G1734"], join)
@@ -218,7 +231,11 @@ printf( "[PHX] %S %d %d %d %S %S %S %S\\n", st.mapid, int( ::rpgvar["G1227"] || 
                  "warp M297 90 18", "wait 700", "talkto 90 21", "wait 1300", "shot phoenix_rendezvous_rider",
                  "until G1921 18000", "untilmap M297", check,
                  "warp M940 14 11", "wait 700", "talkto 12 11", "wait 1100", "shot phoenix_rendezvous_gendo",
-                 "until G1730 22000", "untilmap M940", check, "vars G1734 G1922 G1923", "wait 600"]
+                 "untilmap M940 24500", "wait 920", check,
+                 "goto 19 12.5 8700", "face 19 15", "wait 475", "hold z 110", "wait 1480",
+                 "untilmap M940 18500", "wait 920", check,
+                 "goto 16.6 11.5 7100", "goto 14 11 7400", "face 12 11", "wait 475", "hold z 110",
+                 "until G1730 32000", "untilmap M940", check, "vars G1734 G1922 G1923", "wait 600"]
         _, late = playbot.launch(name, "M297", 80, 16, steps, vars_="G673,G683,G696", lead="P104", lv="44",
                                  hidden=True, quiet=True, choice="0,0", secs=355, extra=["clock 5.5"])
     log = (ROOT / "_art" / "preview" / "bot" / name / "log.txt").read_text(errors="replace")
@@ -226,9 +243,10 @@ printf( "[PHX] %S %d %d %d %S %S %S %S\\n", st.mapid, int( ::rpgvar["G1227"] || 
     print(checks)
     assert not late and "BOT finished" in log and "missing scene actor" not in log and "NOT set" not in log
     assert [(r[0], int(r[1]), int(r[3])) for r in checks] == [
-        ("M297", 255, 6), ("M297", 259, 6), ("M297", 256, 6), ("M297", 257, 12), ("M940", 246, 19)]
+        ("M297", 255, 6), ("M297", 259, 6), ("M297", 256, 6), ("M297", 257, 12),
+        ("M940", 414, 19), ("M940", 415, 19), ("M940", 246, 19)]
     assert len({r[2] for r in checks}) == 1
-    assert [r[4] for r in checks[:-1]] == ["M297", "M297", "M297", "M940"]
+    assert [r[4] for r in checks] == ["M297", "M297", "M297", "M940", "M940", "M940", "M628"]
     assert all(r[5:] == ("false", "false", "false") for r in checks[:-1])
     assert "var G1734 = 2" in log and "var G1923 = false" in log
     assert checks[-1][5:] == ("true", "true", "false")

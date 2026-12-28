@@ -48,11 +48,46 @@
 };
 
 //	the goal: [map, x, z] or null
+::Rokugan.councilEvidence <- [
+    ["G1712","M628",11.,8.5], ["G1713","M628",6.,12.], ["G1714","M628",7.,6.],
+    ["G1725","M628",17.,6.], ["G1716","M285",17.,12.5], ["G1717","M285",49.5,12.5],
+    ["G1718","M285",49.,14.], ["G1719","M285",56.,10.5], ["G1720","M285",19.,14.5],
+    ["G1715","M286",19.,8.5], ["G1721","M288",53.,10.5], ["G1722","M573",25.,22.],
+    ["G1723","M294",28.,10.5]
+];
 ::Rokugan.phoenixGoal <- function( pid, cur, road){
-    if( pid != "P104" || !::rpgvar["G701"] || ::rpgvar["G1731"]) return null;
+    if( pid != "P104" || !::rpgvar["G701"]) return null;
+    local v=::rpgvar;
+    if(v["G1709"]){
+        if(v["G698"] && !v["G1238"] && !v["G1363"] && "M297" in road.dist)
+            return ["M297",42.,8.5];
+        return null;
+    }
+    if(v["G1731"]){
+        // Evidence is optional. Keep the courtroom available in the west ward,
+        // favour clues on the current map and let a tracked side job lead.
+        if(!v["G1730"] || v["G1363"] || v["G1238"]) return null;
+        if(cur=="M653") return v["G1733"] && !v["G1732"] ? [cur,29.5,3.5] : [cur,28.,4.5];
+        if(cur=="M574") return [cur,20.,25.];
+        if(!v["G1732"]){
+            local first=null;
+            if((cur=="M628" || cur=="M935" || cur=="M285") && "M628" in road.dist
+                && v["G1757"] && !v["G1713"])
+                return ["M628",v["G1757"]==1 ? 16. : 6.,12.];
+            foreach(clue in ::Rokugan.councilEvidence){
+                if(v[clue[0]] || !(clue[1] in road.dist)) continue;
+                local place=[clue[1],clue[2],clue[3]];
+                if(cur==clue[1] || ((cur=="M285" || cur=="M935") && clue[1]=="M628")) return place;
+                if(!first) first=place;
+            }
+            if(first) return first;
+        }
+        return "M574" in road.dist ? ["M574",20.,25.] : null;
+    }
     local goal = !::rpgvar["G1920"] ? ["M297", 53.0, 4.0] :
                  !::rpgvar["G1925"] ? ["M297", 47.0, 11.0] :
-                 !::rpgvar["G1921"] ? ["M297", 45.0, 10.5] : ["M940", 6.0, 5.5];
+                 !::rpgvar["G1921"] ? ["M297", 45.0, 10.5] :
+                 ::rpgvar["G1755"] == 1 ? ["M940", 9.5, 7.5] : ["M940", 6.0, 5.5];
     return (goal[0] in road.dist) ? goal : null;
 };
 
