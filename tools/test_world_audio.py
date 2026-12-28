@@ -1589,6 +1589,22 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual((sound["src3d"], sound["info"]["ch"]), ("NORMAL", 1))
             self.assertLess(1000 * sound["info"]["length"] / sound["info"]["freq"], wait - 150)
 
+    def test_gallery_brush_contact(self):
+        code = (PLUGIN / "RokuganGallery.sk").read_text(encoding="utf-8")
+        section = code[code.index("local endInk="):]
+        self.assertEqual(section.count('playSound("SE465")'), 1)
+        self.assertIn('st.mapid=="M499" && st.mainevent.evid==13', section)
+        self.assertIn('s.next==10 && s["ink"] && t<14.', section)
+        self.assertIn('!::isNoSound() && !::soundmanager.pause && ::soundmanager.sevol>0.', section)
+        self.assertIn('_setstopfunc("rt_brush_sound"', section)
+        self.assertIn('rtGallery.ink.owner!=mainevent', section)
+        sound = self.sounds["SE465"]
+        self.assertLess(section.index("d.setVisible(true)"), section.index('playSound("SE465")'))
+        self.assertLess(section.index('playSound("SE465")'), section.index('s.next++;'))
+        self.assertEqual(sound["wav"], "/resource/snd/rt_silk_brush.wav")
+        self.assertEqual((sound["src3d"], sound["info"]["ch"]), ("NORMAL", 1))
+        self.assertLess(1000 * sound["info"]["length"] / sound["info"]["freq"], 43 * 33.45)
+
     def test_hoshi_rooftop_contacts(self):
         code = (PLUGIN / "RokuganInnWindow.sk").read_text(encoding="utf-8")
         marks = re.findall(r'\[(\d+)\.,\s*"(SE\d+)"\]', code)
