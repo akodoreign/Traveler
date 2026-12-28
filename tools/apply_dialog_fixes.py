@@ -274,6 +274,9 @@ FIXES = [
          "worried", A("rei")),
         ("Doji Sanae", "You just did."),
     ]),
+    # Preserve the existing insertion marker. He must actually say the name for her reply to land.
+    ("set", "M201", "Everyone was, my lady. His name came off the board in one night. Nobody has said it since.",
+     {"text": "Everyone was, my lady. Morishu's name came off the board in one night. Nobody has said it since."}),
     ("dir", "M201", "Kakita Rensei|...Keep it, my lady?", {"emo": "worried", "act": "scratch"}),
     ("dir", "M201", "Kakita Rensei|(...What if what \"never happened\" did happen?)", {"emo": "worried", "zoom": True}),
     ("dir", "M200", "Kakita Rensei|Yes, Father.", {"emo": "neutral", "act": "rei"}),
