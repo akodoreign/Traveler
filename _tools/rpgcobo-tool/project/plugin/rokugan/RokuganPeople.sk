@@ -95,9 +95,9 @@ if( !("PEOPLE" in ::Rokugan)) ::Rokugan.PEOPLE <- {};
 local TOO_HIGH = 10;
 ::Rokugan.tooHigh <- { map = null, t = 0.0, said = {} };
 local WARN_YOSAI = [
-	"I know you're eager, but it can wait a bit. Let's go see if anyone needs our help first.",
+	"Easy, now. That lot can wait. Let's see who needs a hand back in town.",
 	"Ooh. No. I counted their teeth from here, and I ran out of fingers. Let's go be useful somewhere smaller first.",
-	"I admire the spirit! The rest of you would be spread over that field by supper. Come on. Somebody back there needs a hand." ];
+	"I admire your spirit! I'd like it to stay in your body. Come on. Somebody back there needs us." ];
 local WARN = {
 	P100 = "Too many. We'd better send a scout back for help. Oh... huh. That would be me. Back we go.",
 	P101 = "I could draw first. I doubt I'd live to put the sword away. Not yet.",
@@ -129,6 +129,7 @@ local WARN = {
 	local msg = { cmd = "cmd_showmsg", key = "message_talk", name = l[0], text = l[1], uiclose = 2 };
 	// Follow the selected line. Yosai can speak in either traveler's place.
 	if( l[1] == WARN.P100 || l[1] == WARN.P101) msg.emo <- "determined";
+	else if( l[1] == WARN_YOSAI[0] || l[1] == WARN_YOSAI[2]) msg.emo <- "happy";
 	local run = ::RPGMacroEventRunner( st, "RTWARN", { reqs = null, runmode = 1, cmdblock = [msg] });
 	run.update( 1);														//	(as RPGStage.startMacro does)
 	if( run.mode == 2) st.manumacros .. run;

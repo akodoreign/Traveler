@@ -43825,6 +43825,7 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "neutral",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "Another one, Squeak? Did you bring me the fresh ones?",
@@ -43847,7 +43848,60 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G017",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1756",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [],
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"cuff\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 620
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggClue(\"cuff\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2800
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.closeEggClue();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.eggBeat(\"greet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 550
+                    }
+                  ]
+                ]
+              },
+              {
                 "cmd": "cmd_showmsg",
+                "emo": "happy",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "A Crab! Wonderful! Come, come - you'll understand. Your people fight darkness!",
@@ -43858,11 +43912,12 @@
                 "emo": "determined",
                 "key": "message_talk",
                 "name": "Hiruma Natsuko",
-                "text": "My people fight goblins. What are you doing, Ryozo?",
+                "text": "We fight goblins. What are you doing with those eggs, Ryozo?",
                 "uiclose": 2
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "happy",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "You know my name! Then you know I was a guardsman of the Emperor himself.",
@@ -43870,6 +43925,7 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "neutral",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "And I learned the secret the shugenja hide. Magic without blood.",
@@ -43877,6 +43933,7 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "determined",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "The life inside the shell is the offering. No blood. No sin. A clean sorcery!",
@@ -43884,6 +43941,7 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "hurt",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "They laughed at me in the capital. They threw me out.",
@@ -43899,6 +43957,7 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "determined",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "Of course it works!",
@@ -43914,6 +43973,7 @@
               },
               {
                 "cmd": "cmd_showmsg",
+                "emo": "worried",
                 "key": "message_talk",
                 "name": "Seppun Ryozo",
                 "text": "...The eggs must be fresher.",
@@ -43948,7 +44008,7 @@
                             "emo": "neutral",
                             "key": "message_talk",
                             "name": "Hiruma Natsuko",
-                            "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
+                            "text": "Your aunt Satomi's in town. She's scared for you.",
                             "uiclose": 2
                           },
                           {
@@ -43962,6 +44022,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "surprised",
                             "key": "message_talk",
                             "name": "Seppun Ryozo",
                             "text": "Aunt Satomi? She... she's here? She came?",
@@ -44001,6 +44062,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "worried",
                             "key": "message_talk",
                             "name": "Seppun Ryozo",
                             "text": "I... I only wanted to give them something. Something that would protect them.",
@@ -44024,6 +44086,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "angry",
                             "key": "message_talk",
                             "name": "Seppun Ryozo",
                             "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
@@ -44073,6 +44136,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "worried",
                             "key": "message_talk",
                             "name": "Seppun Ryozo",
                             "text": "I... I only wanted to give them something. Something that would protect them.",
@@ -44096,6 +44160,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "angry",
                             "key": "message_talk",
                             "name": "Seppun Ryozo",
                             "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
@@ -44150,7 +44215,7 @@
                                   "emo": "neutral",
                                   "key": "message_talk",
                                   "name": "Hiruma Natsuko",
-                                  "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
+                                  "text": "Your aunt Satomi's in town. She's scared for you.",
                                   "uiclose": 2
                                 },
                                 {
@@ -44164,6 +44229,7 @@
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
+                                  "emo": "surprised",
                                   "key": "message_talk",
                                   "name": "Seppun Ryozo",
                                   "text": "Aunt Satomi? She... she's here? She came?",
@@ -44203,6 +44269,7 @@
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
+                                  "emo": "worried",
                                   "key": "message_talk",
                                   "name": "Seppun Ryozo",
                                   "text": "I... I only wanted to give them something. Something that would protect them.",
@@ -44226,6 +44293,7 @@
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
+                                  "emo": "angry",
                                   "key": "message_talk",
                                   "name": "Seppun Ryozo",
                                   "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
@@ -44275,6 +44343,7 @@
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
+                                  "emo": "worried",
                                   "key": "message_talk",
                                   "name": "Seppun Ryozo",
                                   "text": "I... I only wanted to give them something. Something that would protect them.",
@@ -44298,6 +44367,7 @@
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
+                                  "emo": "angry",
                                   "key": "message_talk",
                                   "name": "Seppun Ryozo",
                                   "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
@@ -44352,7 +44422,7 @@
                                         "emo": "neutral",
                                         "key": "message_talk",
                                         "name": "Hiruma Natsuko",
-                                        "text": "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you.",
+                                        "text": "Your aunt Satomi's in town. She's scared for you.",
                                         "uiclose": 2
                                       },
                                       {
@@ -44366,6 +44436,7 @@
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "surprised",
                                         "key": "message_talk",
                                         "name": "Seppun Ryozo",
                                         "text": "Aunt Satomi? She... she's here? She came?",
@@ -44405,6 +44476,7 @@
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "worried",
                                         "key": "message_talk",
                                         "name": "Seppun Ryozo",
                                         "text": "I... I only wanted to give them something. Something that would protect them.",
@@ -44428,6 +44500,7 @@
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "angry",
                                         "key": "message_talk",
                                         "name": "Seppun Ryozo",
                                         "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
@@ -44477,6 +44550,7 @@
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "worried",
                                         "key": "message_talk",
                                         "name": "Seppun Ryozo",
                                         "text": "I... I only wanted to give them something. Something that would protect them.",
@@ -44500,6 +44574,7 @@
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "angry",
                                         "key": "message_talk",
                                         "name": "Seppun Ryozo",
                                         "text": "Starving?! I'm saving them from the dark and you talk about FOOD?",
@@ -44556,6 +44631,7 @@
                   [
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "sad",
                       "key": "message_talk",
                       "name": "Seppun Ryozo",
                       "text": "...It never worked. Not once. I knew.",
@@ -44563,6 +44639,7 @@
                     },
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "sad",
                       "key": "message_talk",
                       "name": "Seppun Ryozo",
                       "text": "I just couldn't stop painting. If I stopped, I'd have to go home a failure.",
@@ -44582,7 +44659,7 @@
                       "emo": "determined",
                       "key": "message_talk",
                       "name": "Hiruma Natsuko",
-                      "text": "My whole family's failed to go home for fifteen generations, Ryozo.",
+                      "text": "My family's been trying to get home for fifteen generations.",
                       "uiclose": 2
                     },
                     {
@@ -44595,6 +44672,7 @@
                     },
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "worried",
                       "key": "message_talk",
                       "name": "Seppun Ryozo",
                       "text": "...Will you take me to her?",
@@ -46418,6 +46496,7 @@
                     },
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "determined",
                       "key": "message_talk",
                       "name": "Seppun Ryozo",
                       "text": "You'll not take my children! The eggs will protect us!",
@@ -46531,6 +46610,7 @@
                     },
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "hurt",
                       "key": "message_talk",
                       "name": "Seppun Ryozo",
                       "text": "...Seppun... Ryozo... of the Emperor's... guard...",
@@ -482173,93 +482253,248 @@
             "ani": {
               "id": "stand"
             },
-            "cmdblock": [
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Polished Imperial armour on a driftwood stand.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "emo": "surprised",
-                "key": "message_talk",
-                "name": "Hiruma Natsuko",
-                "text": "Seppun colours. An Imperial guard's armour... polished every day.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Satomi's nephew.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "surprised",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "Ryozo. You're Seppun Ryozo.",
-                      "uiclose": 2
-                    }
-                  ]
-                ],
-                "reqs": [
-                  {
-                    "lvar": "G017",
-                    "op": "==",
-                    "rvar": true
-                  }
-                ]
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G043",
-                "op": "=",
-                "rvar": true
-              }
-            ],
+            "trigger": 1,
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
             "reqs": null,
             "standani": null,
-            "trigger": 1
-          },
-          {
-            "ani": {
-              "id": "stand"
-            },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Seppun colours, polished every day.",
-                "uiclose": 2
-              }
-            ],
-            "memo": "",
-            "moveaction": "stop",
-            "movespd": 4,
-            "pararun": false,
-            "reqs": [
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G043",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1320",
+                          "op": "==",
+                          "rvar": true
+                        },
+                        {
+                          "lvar": "G1840",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1842",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G048",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G049",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G050",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G017",
+                          "op": "==",
+                          "rvar": true
+                        },
+                        {
+                          "lvar": "G1756",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "desc": "SCRIPT",
+                            "code": "::Rokugan.eggClue(\"armour\");"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2000
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "desc": "SCRIPT",
+                            "code": "::Rokugan.closeEggClue();"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Seppun colours, polished every day.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Polished Imperial armour on a driftwood stand.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "desc": "SCRIPT",
+                      "code": "::Rokugan.eggClue(\"armour\");"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2000
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "desc": "SCRIPT",
+                      "code": "::Rokugan.closeEggClue();"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1320",
+                          "op": "==",
+                          "rvar": true
+                        },
+                        {
+                          "lvar": "G1840",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1842",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G048",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G049",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G050",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Look at that shine. Someone's been polishing it down here.",
+                            "name": "Hiruma Natsuko",
+                            "uiclose": 2,
+                            "emo": "surprised"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G043",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ]
+                ]
+              },
               {
-                "lvar": "G043",
-                "op": "==",
-                "rvar": true
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1320",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1840",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1842",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G048",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G049",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G050",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G017",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1756",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Satomi's nephew.",
+                      "name": "Hiruma Natsuko",
+                      "uiclose": 2,
+                      "emo": "surprised"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "This must be his.",
+                      "name": "Hiruma Natsuko",
+                      "uiclose": 2,
+                      "emo": "surprised"
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1756",
+                      "op": "=",
+                      "rvar": true
+                    }
+                  ]
+                ]
               }
-            ],
-            "standani": null,
-            "trigger": 1
+            ]
           }
         ],
         "pos": [
@@ -879076,6 +879311,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "worried",
                             "key": "message_talk",
                             "name": "Gochu",
                             "text": "Five koku, lady. Five koku to swing it when you're alone.",
@@ -879083,6 +879319,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "hurt",
                             "key": "message_talk",
                             "name": "Gochu",
                             "text": "It doesn't even ring. I thought it was a joke.",
@@ -879109,6 +879346,7 @@
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
+                                  "emo": "surprised",
                                   "key": "message_talk",
                                   "name": "Gochu",
                                   "text": "...You're the one who fed the camp. In autumn. My daughter ate your rice.",
@@ -879122,6 +879360,7 @@
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
+                                  "emo": "determined",
                                   "key": "message_talk",
                                   "name": "Gochu",
                                   "text": "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. There's four more of us with bells. The signal's for men on the ridge.",
@@ -879153,6 +879392,7 @@
                                             },
                                             {
                                               "cmd": "cmd_showmsg",
+                                              "emo": "happy",
                                               "key": "message_talk",
                                               "name": "Gochu",
                                               "text": "...My daughter will eat tonight.",
@@ -879166,6 +879406,7 @@
                                             },
                                             {
                                               "cmd": "cmd_showmsg",
+                                              "emo": "determined",
                                               "key": "message_talk",
                                               "name": "Gochu",
                                               "text": "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. There's four more of us with bells. The signal's for men on the ridge.",
@@ -879175,6 +879416,7 @@
                                           [
                                             {
                                               "cmd": "cmd_showmsg",
+                                              "emo": "worried",
                                               "key": "message_talk",
                                               "name": "Gochu",
                                               "text": "Please, lord. I've nothing to sell you but the bell.",
@@ -879221,6 +879463,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "worried",
                             "key": "message_talk",
                             "name": "Gochu",
                             "text": "They want her. Something about her blood.",
@@ -879294,6 +879537,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "worried",
                             "key": "message_talk",
                             "name": "Gochu",
                             "text": "Five koku, lady. Five koku to shake it when she's alone.",
@@ -879301,6 +879545,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "hurt",
                             "key": "message_talk",
                             "name": "Gochu",
                             "text": "It doesn't even ring. I thought it was a joke.",
@@ -879329,6 +879574,7 @@
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "happy",
                                         "key": "message_talk",
                                         "name": "Gochu",
                                         "text": "...My daughter will eat tonight.",
@@ -879342,6 +879588,7 @@
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "determined",
                                         "key": "message_talk",
                                         "name": "Gochu",
                                         "text": "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. There's four more of us with bells. The signal's for men on the ridge.",
@@ -879351,6 +879598,7 @@
                                     [
                                       {
                                         "cmd": "cmd_showmsg",
+                                        "emo": "worried",
                                         "key": "message_talk",
                                         "name": "Gochu",
                                         "text": "Please, lords...",
@@ -879387,6 +879635,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "worried",
                             "key": "message_talk",
                             "name": "Gochu",
                             "text": "They want her. Something about her blood.",
@@ -937060,6 +937309,7 @@
                     },
                     {
                       "cmd": "cmd_showmsg",
+                      "emo": "sad",
                       "key": "message_talk",
                       "name": "Seppun Ryozo",
                       "text": "I'm sorry, Aunt. The eggs didn't work.",
@@ -1413883,6 +1414133,7 @@
                           },
                           {
                             "cmd": "cmd_showmsg",
+                            "emo": "determined",
                             "key": "message_talk",
                             "name": "Gochu",
                             "text": "We'll carry the carts, Ide-sama. You carry the fight.",
@@ -1436300,6 +1436551,24 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "local st=::rpgstage; if(st && st.mapid==\"M140\" && st.player3d){ local scout=st.player3d; foreach(ev in st.events){ if(!ev || !ev[\"data\"] || ev.data[\"mdlid\"]!=\"EP301\") continue; local lord=ev[\"rp3d\"]; if(lord && lord.visible){ lord.dir = -Math.PI * 0.5; } break; } }",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 320
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "local st=::rpgstage; if(st && st.mapid==\"M140\" && st.player3d){ local scout=st.player3d; foreach(ev in st.events){ if(!ev || !ev[\"data\"] || ev.data[\"mdlid\"]!=\"EP301\") continue; local lord=ev[\"rp3d\"]; if(lord && lord.visible){ scout.dir = -Math.PI * 0.5; } break; } }",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 460
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "determined",
                       "key": "message_talk",
@@ -1436308,11 +1436577,13 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A pause.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "local st=::rpgstage; if(st && st.mapid==\"M140\" && st.player3d){ local scout=st.player3d; foreach(ev in st.events){ if(!ev || !ev[\"data\"] || ev.data[\"mdlid\"]!=\"EP301\") continue; local lord=ev[\"rp3d\"]; if(lord && lord.visible){ if(scout.pos.x!=lord.pos.x || scout.pos.z!=lord.pos.z){ scout.dir=::aimdir(scout.pos,lord.pos); lord.dir=::aimdir(lord.pos,scout.pos); } } break; } }",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 760
                     },
                     {
                       "cmd": "cmd_showmsg",

@@ -1,0 +1,5 @@
+// Read-only probe after Gochu's scene has ended.
+local v = ::rpgvar;
+printf("[GOCHU] %S %d %d %d %S\n", ::rpgstage.mapid, v["G927"] ? 1 : 0,
+    v["G928"] ? 1 : 0, v["G1006"] ? 1 : 0, ::Rokugan.botKit());
+flushStdOut();

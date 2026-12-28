@@ -56,6 +56,53 @@ local focus=function(st,x,z,zoom){
     st.mainevent._setstopfunc("rt_egg",@() st.resetCamerawork({fade=470,easing=2}));
 };
 local clamps=@(v) Math.clamp(v,0.,1.);
+
+// An inspection label belongs to the prop. Keep it out of the dialogue
+// queue and remove it even if a map change interrupts the event wait.
+::Rokugan.eggClueCard <- null;
+::Rokugan.closeEggClue <- function(){
+    local card=this.eggClueCard;
+    if(card && card.parent) card.removeFromParent();
+    this.eggClueCard=null;
+};
+::Rokugan.eggClue <- function(which){
+    this.closeEggClue();
+    local st=::rpgstage, layer=::rootview.findChild("picture");
+    if(!layer || !st.mainevent) return;
+    local card=SKView(), cuff=which=="cuff";
+    local height=cuff ? 82 : 54;
+    card.enabled=false;
+    local text=function(s,y,h,size,color){
+        local line=SKLabelView("", FontAttribute(Fonts.get("ui"),size,color,SK_FONT_BOLD));
+        line.enabled=false;
+        line.usetemplate=false;
+        line.setRect(8,y,368,h);
+        line.textbox.align=4;
+        line.setText(s);
+        card.addChild(line);
+    };
+    local band=function(y,h,c){
+        local sp=Sprite(::getTexture("/resource/efx/battleui/white.png",16));
+        sp.blend=SK_PMAMIX;
+        local strip=SKImageView(sp);
+        strip.setRect(0,y,384,h);
+        strip.setColor(c);
+        card.addChild(strip);
+    };
+    card.setRect(448,60,384,height);
+    band(0,height,0x10141dee);
+    band(0,2,0xd5ad6aff);
+    band(height-2,2,0xd5ad6aff);
+    if(cuff){
+        text("Stitched on his cuff",8,25,17,0xd5ad6aff);
+        text("Seppun Ryozo",33,39,25,0xf7ead1ff);
+    }else text("Seppun guard armour",6,42,24,0xf7ead1ff);
+    layer.addChild(card);
+    this.eggClueCard=card;
+    if(::Rokugan.rthear) printf("[RT] EGG clue %S\n",which);
+    st.mainevent._setstopfunc("rt_egg_clue",@() ::Rokugan.closeEggClue());
+};
+
 // The normal single-file trail can put the first two companions directly
 // between the camera and the person we approached. Step to either side.
 local flank=function(st,x,z,sign=1.){
@@ -111,7 +158,11 @@ local altarBeat=function(st,s,key){
         approach(st,30.02,14.38,.55);
         if(::rpgvar["G293"]==7 && at(st,17)) ::Rokugan.sceneWalk(17,26.54,11.62,.65);
     }
-    if(key=="look" || key=="paint" || key=="help" || key=="stand" || key=="protect")
+    if(key=="cuff" && r){
+        local hand=joint(r,"handF");
+        focus(st,hand.x,hand.z,4.35);
+    }
+    if(key=="look" || key=="paint" || key=="help" || key=="stand" || key=="protect" || key=="greet")
         focus(st,29.42,14.75,key=="look" ? 9.4 : 7.5);
     if(key=="scout" && sq) ::Rokugan.sceneWalk(8,30.1,13.18,.81);
     if(key=="kneel" || key=="help"){
@@ -150,7 +201,8 @@ local altarBeat=function(st,s,key){
 local altarTick=function(st,s){
     local v=::rpgvar,k=s.key,t=s.ms,r=at(st,4),sq=at(st,8),boss=at(st,9);
     local painting=r && !v["G1840"] && k!="kneel";
-    if(k=="paint" || k=="help" || k=="ask" || k=="children" || k=="tremble" || k=="kneel" || k=="scout")
+    if(k=="paint" || k=="help" || k=="ask" || k=="children" || k=="tremble" || k=="kneel" || k=="scout"
+       || k=="cuff" || k=="greet")
         flank(st,29.25,12.95);
     if(k=="gutter" || k=="shaman" || k=="fallen" || k=="stand" || k=="protect"){
         flank(st,31.87,14.51);

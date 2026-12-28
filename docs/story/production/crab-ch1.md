@@ -241,10 +241,11 @@ NATSUKO: (lifting one) These marks… they look like a child drew a nightmare.
 SQUEAK: Big-man paint. Every night. Paint-paint-paint.
 [BATTLE b_cave_beetles]
 (Cave 3: polished Imperial armour on a driftwood stand.)
-NATSUKO: Seppun colours. An Imperial guard's armour… polished every day.
-[IF talked_satomi]
+[INSPECT Seppun guard armour]
+NATSUKO: Look at that shine. Someone's been polishing it down here.
+[IF talked_satomi AND not yet met Ryozo, including a later visit back to the stand]
 NATSUKO: (quietly) Satomi's nephew.
-NATSUKO: Ryozo. You're Seppun Ryozo.
+NATSUKO: This must be his.
 [END]
 [BATTLE b_cave_nezumi_b]
 [SAVE] (before the altar)
@@ -255,8 +256,9 @@ MAP: `egg_caves_altar` · TRIGGER: enter altar cave
 enormous care: SEPPUN RYOZO.)
 SEPPUN RYOZO: (not looking up) Another one, Squeak? Did you bring me the fresh ones?
 SQUEAK: (small) Brought scout.
+[If Natsuko has not identified the armour, show the name stitched on his cuff while he paints.]
 SEPPUN RYOZO: (looking up, radiant) A Crab! Wonderful! Come, come — you'll understand. Your people fight darkness!
-NATSUKO: My people fight goblins. What are you doing, Ryozo?
+NATSUKO: We fight goblins. What are you doing with those eggs, Ryozo?
 SEPPUN RYOZO: You know my name! Then you know I was a guardsman of the Emperor himself.
 SEPPUN RYOZO: And I learned the secret the shugenja hide. (holding up an egg) Magic without blood.
 SEPPUN RYOZO: The life inside the shell is the offering. No blood. No sin. A clean sorcery!
@@ -266,7 +268,7 @@ SEPPUN RYOZO: (beaming) Of course it works!
 NATSUKO: What happened when you tried it?
 SEPPUN RYOZO: (long pause) …The eggs must be fresher.
 > CHOICE "Reach Ryozo" (pick until success or 3 tries)
-  - [IF talked_satomi] "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you." → [SET ryo_a]
+  - [IF talked_satomi] "Your aunt Satomi's in town. She's scared for you." → [SET ryo_a]
       SEPPUN RYOZO: Aunt Satomi? (the brush trembles) She… she's here? She came?
   - "These nezumi will die for you. Is that clean?" → [SET ryo_b]
       (The young nezumi look up at him. He looks at them. For a moment, he sees them.)
@@ -276,7 +278,7 @@ SEPPUN RYOZO: (long pause) …The eggs must be fresher.
 [IF ryo_a AND ryo_b]
 SEPPUN RYOZO: (setting the egg down very carefully) …It never worked. Not once. I knew.
 SEPPUN RYOZO: I just couldn't stop painting. If I stopped, I'd have to go home a failure.
-NATSUKO: (kneeling to his level) My whole family's failed to go home for fifteen generations, Ryozo.
+NATSUKO: (kneeling to his level) My family's been trying to get home for fifteen generations.
 NATSUKO: You get up and try again. That's all there is.
 SEPPUN RYOZO: (tears) …Will you take me to her?
 NATSUKO: Yes.
