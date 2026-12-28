@@ -16888,7 +16888,7 @@ S04_RON1 = [narrate("The village outside the walls: wicker and thatch huts on a 
             say("Sayo", "And I'm going to spoil its appetite."),
             narrate("A long look. Then Hiro stands, and he is enormous."),
             say("Hiro", "...I'll carry the sword.")] + guest_join(14) + [
-    narrate("(Hiro: No-dachi Sweep, twice a battle - every enemy in reach.)"),
+    narrate("(Hiro's No-dachi Sweep hits all enemies. He starts with six calls in all.)"),
     narrate("The eta show her the trail it drags its prey along: across the rice paddies, toward the big canal. Dried "
             "blood on the grass."),
     setf("G1045"), SAVE_CHOICE,
