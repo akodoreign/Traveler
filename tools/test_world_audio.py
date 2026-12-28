@@ -1531,6 +1531,20 @@ class WorldAudioTest(unittest.TestCase):
         for sid in cases:
             self.assertEqual(raw.count(f'"{sid}"'.encode()), 8)
 
+    def test_muika_discoveries(self):
+        code = (PLUGIN / "RokuganSceneProps.sk").read_text(encoding="utf-8")
+        section = code[code.index("local dumpFoley="):code.index("::RPGStage.rtKumpei")]
+        self.assertIn('lift ? "SE457" : key=="earth" ? "SE458" : "SE459"', section)
+        self.assertIn('key!="earth" && key!="cry"', section)
+        self.assertIn('::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.', section)
+        self.assertIn('who._setstopfunc("rt_dump_foley",close)', section)
+        self.assertEqual(section.count('dumpFoley(::rpgstage,s,key);'), 1)
+        for n, (stem, wait) in enumerate([("tarp", 940), ("stir", 720), ("surge", 570)]):
+            sound = self.sounds[f"SE{457 + n}"]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_silk_earth_{stem}.wav")
+            self.assertEqual((sound["src3d"], sound["info"]["ch"]), ("NORMAL", 1))
+            self.assertLess(1000 * sound["info"]["length"] / sound["info"]["freq"], wait - 150)
+
     def test_hoshi_rooftop_contacts(self):
         code = (PLUGIN / "RokuganInnWindow.sk").read_text(encoding="utf-8")
         marks = re.findall(r'\[(\d+)\.,\s*"(SE\d+)"\]', code)
