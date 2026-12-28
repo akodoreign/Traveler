@@ -231,7 +231,7 @@ def lifting():
             world[b["id"]]=local_matrix(key)@parent
             rows[i].append(key)
         min_y=min(world[named[k]["id"]][3,1] for k in ("footN","footF"))
-        rows[0][-1]["p"][1]+=max(0.,5.4-min_y)-29.
+        rows[0][-1]["p"][1]+=max(0.,5.4-min_y)
     return motion_bytes(parts,rows)
 
 

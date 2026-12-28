@@ -125,7 +125,7 @@ local begin=function(st,q,k){
         take=[12.27,6.03],discern=[7.65,9.14],listen=[11.52,10.96],label=[27.61,12.97]}[k];
     if(spot){
         if(q.player==st.player3d) m.walk(st,0,spot[0],spot[1],463.);
-        else m.place(q.player,spot[0],st.mapid=="M285" ? 2.4 : 1.4,spot[1],0.);
+        else m.place(q.player,spot[0],(st.mapid=="M285" ? 2. : 1.) + (q.player["fieldSupport"] ?? 0.),spot[1],0.);
     }
     st.mainevent._setstopfunc("rt_study_end",@(){
         if(q.host) q.host.setVisible(false);
@@ -164,7 +164,7 @@ local arrange=function(st,q,x,y,z){
         local d=ix%2 ? -1. : 1.;
         a.anime2({id="stand"});
         local dx=Math.clamp(x+d*(1.32+.77*int(ix/2)),3.5,14.42);
-        m.place(a,dx,y,Math.max(4.34,z-.78),0.);
+        m.place(a,dx,y+(a["fieldSupport"] ?? 0.),Math.max(4.34,z-.78),0.);
         m.turn(a,x,z+.44); ix++;
     }
 };
@@ -228,7 +228,7 @@ local solve=function(st,q,k,t){
         m.prop(q.roll,12.5,1.077,6.62,0.,0.);
     if(!h || !h["nativeBody"] || k=="") return;
     if(k=="guide" && t>505.) m.release(h);
-    arrange(st,q,h.pos.x,1.4,h.pos.z);
+    arrange(st,q,h.pos.x,1.,h.pos.z);
     if(k=="desk" || k=="hands" || k=="keiki" || k=="rise"){
         if(t>490. || k!="desk"){m.release(h); m.turn(h,k=="keiki" ? 10.18 : k=="rise" ? 5.875 : 8.,10.2);}
         local a=m.actor(st,4);
@@ -258,10 +258,10 @@ local solve=function(st,q,k,t){
         }else if(k=="close") q.letter.setVisible(false);
     }else if(q.helper){
         if(k=="discern"){
-            m.place(q.helper,8.71,1.4,9.39,0.);
+            m.place(q.helper,8.71,1.+(q.helper["fieldSupport"] ?? 0.),9.39,0.);
             m.pose(q.helper,q.low,342.-54.*ease(t/851.));
         }else if(k=="listen"){
-            m.place(q.helper,12.48,1.4,11.43,.32);
+            m.place(q.helper,12.48,1.+(q.helper["fieldSupport"] ?? 0.),11.43,.32);
             m.pose(q.helper,q.hold,21.*ease(t/914.));
         }else if(k=="trace"){
             m.turn(h,5.875,9.96); m.turn(q.helper,5.875,9.96);
