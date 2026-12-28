@@ -1,0 +1,67 @@
+// Testplay only. Run with test_powder_calls.py. Exercise real Support and save serialization without a save slot.
+local r=::Rokugan, v=::rpgvar, b=::rpgstage.battle, menu=::RPGSystem.battlecmd["guest"];
+local pc=b.members.find(@(m) m && !m.isDead()), sk=::conf.skill.S565;
+local check=@(ok,msg){ if(!ok) throw Exception("Naohida: "..msg); };
+local left=@() r.usesLeft(pc,sk);
+local loadParty=function(bytes){
+    ::rpgstat.gvarmap=ObjectInput.decode(bytes).gvarmap;
+};
+check(v["G1036"] && v["G232"]==13 && r.guestSkillFor(13)==sk,"wrong arrival");
+check(r.guestVar(sk)=="G1377" && left()==3 && r.canAskGuest(13),"initial call limit");
+
+// Feed the native command picker two choices. The call is queued first, leaving the caller's attack intact.
+local use=function(expected){
+    check(length(r.callables(pc))==1 && !menu.isDisabled(null,pc),"expected only Powder Charge");
+    local attack=SkillCommand(pc,pc.getAttackSkill(),[b.enemies[0]]);
+    local picker={
+        turn=b.turn, chooseCommand=::TurnBattleRunner.chooseCommand, picks=0,
+        _rt_choose_sp=::TurnBattleRunner._rt_choose_sp, // Preserve the Hurried Steps wrapper.
+        _rt_choose_free=function(actor){
+            this.picks++;
+            if(this.picks>1) return attack;
+            local chosen=menu.selectSkill(null,actor);
+            check(chosen==sk,"selected wrong guest");
+            return SkillCommand(actor,chosen,[b.enemies[0]]);
+        }
+    };
+    local turn={members=b.members,turn=b.turn,enemies=b.enemies,cmdqueue=[picker.chooseCommand(pc)]};
+    check(menu.isDisabled(null,pc) && r.supportUsed(),"Support still selectable this round");
+    r.supportInject(turn);
+    check(length(turn.cmdqueue)==2 && turn.cmdqueue[1]==attack,"lost the ordinary action");
+    local call=turn.cmdqueue[0];
+    check(call.skill==sk && left()==expected+1,"charged at selection");
+    r.onPreCommand(call);
+    check(call.skill==sk && left()==expected && v["G1377"]==3-expected,"wrong number of calls");
+    b.turn++;
+};
+use(2);
+printf("[POWDER] free action, once this round, two left\n");
+local partial=ObjectOutput.encode(::rpgstat);
+foreach(n in [1,2,3,13]){
+    v["G232"]=n;
+    r.guestRoster();
+}
+check(left()==2 && !r.canAskGuest(13),"evicted guest rejoined");
+printf("[POWDER] displaced with two left, cannot rejoin\n");
+v["G1377"]=0;
+loadParty(partial);
+check(v["G1036"] && left()==2 && r.canAskGuest(13),"lost partial charge on load");
+v["G232"]=0;
+r.guestRoster();
+v["G232"]=13;
+check(left()==2 && r.canAskGuest(13),"reselection refilled charges");
+printf("[POWDER] reloaded and reselected with two left\n");
+use(1);
+use(0);
+check(!r.canAskGuest(13) && r.guestSkills().indexOf(sk)<0,"still in Support");
+local spent=ObjectOutput.encode(::rpgstat);
+loadParty(partial);
+check(left()==2 && r.canAskGuest(13),"lost earlier save");
+loadParty(spent);
+v["G232"]=0;
+r.guestRoster();
+v["G1036"]=true;
+v["G232"]=13;
+check(!r.canAskGuest(13) && left()==0 && menu.isDisabled(null,pc),"spent calls restored");
+printf("[POWDER] three spent, still gone on reload and re-entry\n");
+flushStdOut();
