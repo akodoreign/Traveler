@@ -8773,11 +8773,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "desc": "SCRIPT",
+                            "code": "if (!::isNoSound() && !::Rokugan.rtfast && ::soundmanager.sevol > 0. && !::rpgvar.G320 && (::rpgvar.G319 == 2 || ::rpgvar.G319 == 3 || ::rpgvar.G319 == 4)) ::playSound(\"SE436\", {muteg=6.});"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The castle yard. A crowd. Kakita Morishu, thin and grey, is brought out in ropes - and Kakita Rensei sees a man who is exactly what his father fears he will become.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "desc": "SCRIPT",
+                            "code": "local s = ::isNoSound() ? null : ::soundmanager.muteg[6.]; if (s && s.id == \"SE436\") ::stopSound(6);"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -8842,11 +8852,21 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "desc": "SCRIPT",
+                            "code": "if (!::isNoSound() && !::Rokugan.rtfast && ::soundmanager.sevol > 0. && !::rpgvar.G320 && (::rpgvar.G319 == 2 || ::rpgvar.G319 == 3 || ::rpgvar.G319 == 4)) ::playSound(\"SE435\", {muteg=6.});"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The castle yard at dawn. Kakita Yasurugi steps out of the crowd to finish his lord's business.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "desc": "SCRIPT",
+                            "code": "local s = ::isNoSound() ? null : ::soundmanager.muteg[6.]; if (s && s.id == \"SE435\") ::stopSound(6);"
                           },
                           {
                             "cmd": "cmd_if",

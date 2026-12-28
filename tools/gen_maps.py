@@ -5573,7 +5573,18 @@ def castle_yard():
     ev.prop(40, 18, SC["morishu"], reqs=[flag("G320", False)], d=0)
     ev.prop(44, 16, SC["yasurugi"], reqs=[flag("G320", False)], d=3)
     ev.prop(36, 22, SC["sanae"], d=1)
-    yard = [if_([route(4)], S08_DUEL + [DUEL_RULE], S08_YARD + [if_([route(2)], S08_LAW)] + S08_DRAW)] +         boss_yasurugi(31)
+    # Only the opening narration has crowd movement. Release it on an early advance,
+    # before the order to draw. Group 6 is dedicated. stopSound looks up a float key.
+    def entrance(sid, lines):
+        start = script('if (!::isNoSound() && !::Rokugan.rtfast && ::soundmanager.sevol > 0. && '
+                       '!::rpgvar.G320 && (::rpgvar.G319 == 2 || ::rpgvar.G319 == 3 || ::rpgvar.G319 == 4)) '
+                       f'::playSound("{sid}", {{muteg=6.}});')
+        end = script('local s = ::isNoSound() ? null : ::soundmanager.muteg[6.]; '
+                     f'if (s && s.id == "{sid}") ::stopSound(6);')
+        return [start, lines[0], end] + lines[1:]
+
+    yard = [if_([route(4)], entrance("SE436", S08_DUEL) + [DUEL_RULE],
+                entrance("SE435", S08_YARD) + [if_([route(2)], S08_LAW)] + S08_DRAW)] + boss_yasurugi(31)
     ev.scene(40, 10, "G345", yard, after="G329")
     return m, ev
 
