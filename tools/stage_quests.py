@@ -70,6 +70,7 @@ import same_dojo
 import guarded_archive
 import ice_duel
 import bring_back_maps
+import twelfth_name
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -199,6 +200,7 @@ def apply(maps, gvars):
     guarded_archive.apply(maps,gvars)
     ice_duel.apply(maps,gvars)
     bring_back_maps.apply(maps,gvars)
+    twelfth_name.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)

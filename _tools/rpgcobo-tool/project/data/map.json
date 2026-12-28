@@ -635493,6 +635493,1139 @@
         "role": "villager",
         "spawndist": 5,
         "standani": null
+      },
+      "#112#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP548",
+        "name": "*custom-112",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1221",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1690",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.payrollBeat(\"read\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1320
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Harbour clerk",
+                            "text": "I always liked that fish. Now I know whose it is.",
+                            "uiclose": 2,
+                            "emo": "happy"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1686",
+                                "op": "==",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1687",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.payrollBeat(\"ledger\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 880
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "Have you time to help me put a name to that fish?",
+                                        "uiclose": 2,
+                                        "emo": "worried"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "You ask about the Crane captain's pay chest.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.payrollBeat(\"fetch\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1400
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "A Crane captain's? That chest could have come from a dozen wrecks.",
+                                        "uiclose": 2,
+                                        "emo": "neutral"
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "Here. Look at the crew list from this one. I keep a copy ashore.",
+                                        "uiclose": 2,
+                                        "emo": "neutral"
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.payrollBeat(\"ledger\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1350
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "Twelve shares. Eleven names. And a fish in a straw hat.",
+                                        "uiclose": 2,
+                                        "emo": "worried"
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "When I read the names of the drowned at the shrine, I have to stop at eleven.",
+                                        "uiclose": 2,
+                                        "emo": "sad"
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1687",
+                                        "op": "=",
+                                        "rvar": true
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Find the missing name.",
+                                  "text1": "Not now.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.payrollBeat(\"tracing\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1710
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "Take this tracing to Suitengu's shrine. The families put crew marks on the paper boats.",
+                                        "uiclose": 2,
+                                        "emo": "determined"
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.payrollBeat(\"take\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1640
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1244",
+                                            "op": "==",
+                                            "rvar": 0
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1244",
+                                              "op": "=",
+                                              "rvar": 18
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "G1686",
+                                        "op": "=",
+                                        "rvar": 1
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.payrollHint();",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "I understand. I'll keep asking.",
+                                        "uiclose": 2,
+                                        "emo": "neutral"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1686",
+                                      "op": "==",
+                                      "rvar": 1
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Harbour clerk",
+                                        "text": "Look for a fish in a straw hat on the paper boats at Suitengu's shrine.",
+                                        "uiclose": 2,
+                                        "emo": "neutral"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1686",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "G1689",
+                                                  "op": "==",
+                                                  "rvar": true
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_showmsg",
+                                                    "key": "message_talk",
+                                                    "name": "Harbour clerk",
+                                                    "text": "His sister's here? Ask her how she'd like his name entered.",
+                                                    "uiclose": 2,
+                                                    "emo": "happy"
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "cmd": "cmd_showmsg",
+                                                    "key": "message_talk",
+                                                    "name": "Harbour clerk",
+                                                    "text": "Someone left that boat for him. Ask around the shrine.",
+                                                    "uiclose": 2,
+                                                    "emo": "neutral"
+                                                  }
+                                                ]
+                                              ]
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"return\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1550
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "G1686",
+                                                  "op": "==",
+                                                  "rvar": 3
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_showmsg",
+                                                    "key": "message_talk",
+                                                    "name": "Harbour clerk",
+                                                    "text": "His sister wrote this? Then we'll keep it in her hand.",
+                                                    "uiclose": 2,
+                                                    "emo": "happy"
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_showmsg",
+                                                    "key": "message_talk",
+                                                    "name": "Harbour clerk",
+                                                    "text": "A little paste, just there.",
+                                                    "uiclose": 2,
+                                                    "emo": "neutral"
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_script",
+                                                    "code": "::Rokugan.payrollBeat(\"paste\");",
+                                                    "desc": "SCRIPT"
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_wait",
+                                                    "time": 2280
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "cmd": "cmd_showmsg",
+                                                    "key": "message_talk",
+                                                    "name": "Harbour clerk",
+                                                    "text": "Leave the fish? Of course. It's his signature.",
+                                                    "uiclose": 2,
+                                                    "emo": "determined"
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_showmsg",
+                                                    "key": "message_talk",
+                                                    "name": "Harbour clerk",
+                                                    "text": "I'd better use the fine brush.",
+                                                    "uiclose": 2,
+                                                    "emo": "neutral"
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_script",
+                                                    "code": "::Rokugan.payrollBeat(\"write\");",
+                                                    "desc": "SCRIPT"
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_wait",
+                                                    "time": 2390
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Harbour clerk",
+                                              "text": "Tomekichi.",
+                                              "uiclose": 2,
+                                              "emo": "sad"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"read\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1270
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "Harbour clerk",
+                                              "text": "Thank you. I can read all twelve now.",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "G1690",
+                                                  "op": "==",
+                                                  "rvar": false
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "G1690",
+                                                    "op": "=",
+                                                    "rvar": true
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_moneyop",
+                                                    "op": 0,
+                                                    "amount": 1500
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_if",
+                                                    "reqs": [
+                                                      {
+                                                        "lvar": "G1244",
+                                                        "op": "==",
+                                                        "rvar": 18
+                                                      }
+                                                    ],
+                                                    "cmdblocks": [
+                                                      [
+                                                        {
+                                                          "cmd": "cmd_compute",
+                                                          "lvar": "G1244",
+                                                          "op": "=",
+                                                          "rvar": 0
+                                                        }
+                                                      ],
+                                                      []
+                                                    ]
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_script",
+                                                    "code": "::Rokugan.hudNotice(\"The Twelfth Name complete. 1,500 zeni.\",6300);",
+                                                    "desc": "SCRIPT"
+                                                  }
+                                                ],
+                                                []
+                                              ]
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1221",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Harbour clerk"
+          }
+        ],
+        "pos": [
+          52.84,
+          4,
+          14.96,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1221",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "memo": "twelfth_name"
+      },
+      "#113#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-113",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1221",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1686",
+                    "op": ">=",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.payrollBeat(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1390
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1686",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1688",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The line above the fish runs under a flap of paper.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "A fish on the paper hull. No hat. A stroke of ink disappears under a fold.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Lift the flap.",
+                            "text1": "Set the boat down.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.payrollBeat(\"lift\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1480
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Under the flap, a straw hat. The fish matches the clerk's tracing.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1686",
+                                  "op": "=",
+                                  "rvar": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.payrollHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.payrollBeat(\"lower\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 870
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "You set the boat down.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1688",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.payrollBeat(\"lift\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1180
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "A fish in a straw hat. The mark on the crew list.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1221",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1686",
+                "op": ">=",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Inspect the paper boat"
+          }
+        ],
+        "pos": [
+          98.48,
+          4,
+          34.12,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1221",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1686",
+            "op": ">=",
+            "rvar": 1
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            0.83,
+            0,
+            0.43,
+            0.86,
+            0.38
+          ]
+        },
+        "memo": "twelfth_name"
+      },
+      "#114#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1115",
+        "name": "*custom-114",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1207",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1221",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1690",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "O-Tsuyu",
+                            "text": "I build fishing boats for a living.",
+                            "uiclose": 2,
+                            "emo": "neutral"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "O-Tsuyu",
+                            "text": "It took him three days to teach me that fold.",
+                            "uiclose": 2,
+                            "emo": "happy"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1686",
+                                "op": "<",
+                                "rvar": 2
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "O-Tsuyu",
+                                  "text": "Mind the crease. It's the only thing holding the bow up.",
+                                  "uiclose": 2,
+                                  "emo": "neutral"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1686",
+                                      "op": "==",
+                                      "rvar": 2
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1689",
+                                            "op": "==",
+                                            "rvar": true
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"compare\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1080
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "Oh, you're back. Shall I put his name on the slip?",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "You found his hat. Let me see that slip.",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"show\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1460
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "Tomekichi. My little brother.",
+                                              "uiclose": 2,
+                                              "emo": "sad"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"compare\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1200
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "He could write his name. He liked the fish better.",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "Shall I write it down for the clerk?",
+                                              "uiclose": 2,
+                                              "emo": "neutral"
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_choices",
+                                        "backenable": false,
+                                        "pos": {
+                                          "left": 340,
+                                          "right": 340,
+                                          "y": 380
+                                        },
+                                        "text0": "Ask her to write it.",
+                                        "text1": "Let the clerk write it.",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "I'll write it small, so it'll fit beside the fish.",
+                                              "uiclose": 2,
+                                              "emo": "determined"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"sign\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 2040
+                                            },
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "There. Give that to the clerk for his book.",
+                                              "uiclose": 2,
+                                              "emo": "happy"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"give\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1470
+                                            },
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1686",
+                                              "op": "=",
+                                              "rvar": 3
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollHint();",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "Tomekichi. Tell the clerk to leave the fish, will you?",
+                                              "uiclose": 2,
+                                              "emo": "neutral"
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollBeat(\"unmarked\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1470
+                                            },
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1686",
+                                              "op": "=",
+                                              "rvar": 4
+                                            },
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.payrollHint();",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "Take your time. I'll be here.",
+                                              "uiclose": 2,
+                                              "emo": "neutral"
+                                            },
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1689",
+                                              "op": "=",
+                                              "rvar": true
+                                            }
+                                          ]
+                                        ],
+                                        "text2": "Give me a moment."
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "G1686",
+                                            "op": "==",
+                                            "rvar": 3
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "Give the slip to the clerk on the quay. He can paste it in.",
+                                              "uiclose": 2,
+                                              "emo": "neutral"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_showmsg",
+                                              "key": "message_talk",
+                                              "name": "O-Tsuyu",
+                                              "text": "Tomekichi. The clerk on the quay will know how to write it.",
+                                              "uiclose": 2,
+                                              "emo": "neutral"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1207",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1221",
+                "op": "==",
+                "rvar": true
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "O-Tsuyu"
+          }
+        ],
+        "pos": [
+          113.52,
+          4,
+          29.58,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1207",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1221",
+            "op": "==",
+            "rvar": true
+          }
+        ],
+        "memo": "twelfth_name"
       }
     },
     "exitmap": {
