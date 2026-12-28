@@ -424,7 +424,7 @@ local gateReturn = function(st,dt){
     local runner=wardActor(st,v["G255"] ? (v["G1929"] ? 201 : 200) : 195);
     if(runner && runner.nativeKey=="side_h_archer"){
         if(runner!=st.rtWallMessenger){
-            local head=runner.addNativePart("/resource/native_human/side_craneguard_portrait_face",null,0);
+            local head=runner.addNativePart("/resource/native_human/side_craneguard_modelled_portrait_face",null,0);
             runner.nativeBody.removeChild(runner.nativeFace);
             runner.nativeFace=head;
             st.rtWallMessenger=runner;
