@@ -114,6 +114,13 @@ local stableYards = {
 	if( kind == "in" && mid in caverns) return "SE326";
 	if( kind == "in" && mid in wastes) return "SE327";
 	if( kind != "live") return null;
+	// Let Rensei's opening bout and his final kata have the courtyard to themselves.
+	if( mid == "M200"){
+		if( !::rpgvar || !::rpgvar["G301"]) return null;
+		if( st["mainevent"] && (st.mainevent instanceof ::RPGStageEventRunner) && st.mainevent.evid == 6) return null;
+		if( ::rpgvar["G1197"] && ::rpgvar["G1198"] && !::rpgvar["G1200"]) return null;
+		return night ? "SE418" : "SE417";
+	}
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the
