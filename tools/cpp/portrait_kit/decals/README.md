@@ -9,3 +9,9 @@ Generate the default sheets with Python 3.11 or later using generate.py. Save cu
 Omit the final name to bake every listed sheet. Use the undecorated skin maps made with the matching portrait kit. atlas.json identifies the required source bytes and the published SVG and PNG digests. A mismatched base stops the bake, including a second pass on a finished skin. Rasterization happens offline. Publish only the final color maps in the active game packs.
 
 An imported face needs its own landmark and UV registration before using these marks. Never stamp the Traveler layout onto a different chart.
+
+## Shared faces
+
+Each key in roles.json names a human role and points to the person who owns its head mesh, expressions and decal. Clothing, voice and encounter identity stay with the original role. The script uses the same mapping for shared expression tracks. The 30 battle contracts have separate faces from their field roles.
+
+Run python tools/test_cast_packs.py from the repository root to audit the active release. It reads actual compressed textures, checks each sheet against its source record and verifies the head vertex counts against all 19 expression channels. The shipping game needs no SVG renderer.
