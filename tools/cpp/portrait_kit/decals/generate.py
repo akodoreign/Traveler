@@ -88,3 +88,9 @@ if __name__=="__main__":
     for name,params in TRAVELERS.items():
         (dest/f"trav_{name}.svg").write_text(generate(name,params),encoding="utf8",newline="\n")
 
+
+    # Preserve the landmark calibration for every additional native face.
+    import json
+    for key,record in json.loads((dest.parent/'atlas.json').read_bytes()).items():
+        if 'params' in record:
+            (dest/(key+'.svg')).write_text(generate(key,record['params']),encoding='utf8',newline='\n')
