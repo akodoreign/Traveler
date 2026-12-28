@@ -48,5 +48,25 @@ broken.userdata = null;
 check( ::getTexture( broken) == null, "a file that is no picture");
 ::decodeAhead( []);
 broken.userdata = was;
+//	several models at once: a model of the group leaves the list alone, one from outside takes it over
+foreach( r in fresh) r.userdata = null;
+::decodeAhead( clone fresh, true);
+check( ::decodingAhead( [fresh[3], null, fresh[9]]) && !::decodingAhead( [broken]), "who belongs to a group");
+foreach( i, r in fresh) if( i % 4 != 1) check( ::getTexture( r) != null, "group, some skipped " .. r.path);
+::decodeAhead( []);
+check( !::decodingAhead( [fresh[3]]), "a group ends");
+local env = "/resource/native_environment/", models = ["traveler_diorama_pine", "smi_prop_matsu", "wls_prop_pine"].map( @( n) ::getResource( env .. n .. ".pm"));
+local was2 = models.map( @( r) r.userdata);
+foreach( r in models) r.userdata = null;
+local plain = models.map( @( r) ::getPolygonMesh( r));
+foreach( r in models) r.userdata = null;
+::preloadPolygonMeshes( [null, models[0], models[0], models[1], models[2]]);
+foreach( i in [0, 2, 1]){		//	(not in the order given)
+	local a = plain[i], b = ::getPolygonMesh( models[i]);
+	check( a != b && length( a.face) && length( a.face) == length( b.face), "model " .. models[i].path);
+	foreach( j, f in a.face) check( !f.m == !b.face[j].m && (!f.m || (f.m.tex0 == b.face[j].m.tex0 && f.m.tex1 == b.face[j].m.tex1 && f.m.tex2 == b.face[j].m.tex2 && f.m.tec == b.face[j].m.tec)), "material " .. j .. " of " .. models[i].path);
+}
+::preloadPolygonMeshes( []);
+foreach( i, r in models) r.userdata = was2[i];
 foreach( i, r in fresh) r.userdata = kept[i];
 printf( "[RT] DECODE done checks=%d failed=%d\n", T.n, T.bad);

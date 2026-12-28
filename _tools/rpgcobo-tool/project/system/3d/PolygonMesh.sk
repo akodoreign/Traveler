@@ -375,13 +375,14 @@ class PolygonMeshLoader
 			foreach( i, m in t.material) if( mesh.face[i]) foreach( id, _ in texture_idmap){
 				if( m[id]) pics .. res.getResource( typeof( m[id]) == SS_ARRAY ? m[id][0] : m[id]);
 			}
-			::decodeAhead( pics);
+			local own = !::decodingAhead( pics);
+			if( own) ::decodeAhead( pics);
 			foreach( i, m in t.material){
 				if( mesh.face[i]){
 					mesh.face[i].m = createMaterial( m, res, i);
 				}
 			}
-			::decodeAhead( []);
+			if( own) ::decodeAhead( []);
 		}
 		//	shapesets
 		if( t["shapesets"]){
@@ -476,6 +477,25 @@ function getMotionData( res){
 	return mod;
 }
 
+//	Models about to be loaded with getPolygonMesh, in that order: their files are read now, and their pictures decoded
+//	ahead across all of them (most models have a single large one). An empty list ends it.
+local readAhead = { files = {} };
+function preloadPolygonMeshes( list){
+	readAhead.files = {};
+	local pics = [];
+	foreach( res in list){
+		if( !res || res.userdata || (res.path in readAhead.files)) continue;
+		try{
+			local func = res.loadData().compile(), t = func();
+			readAhead.files[res.path] <- t;
+			if( t["material"]) foreach( m in t.material) foreach( id, _ in PolygonMeshLoader.texture_idmap){
+				if( m[id]) pics .. res.getResource( typeof( m[id]) == SS_ARRAY ? m[id][0] : m[id]);
+			}
+		}catch( e){}	//	(getPolygonMesh reads it again and reports it)
+	}
+	::decodeAhead( pics, length( pics) > 0);
+}
+
 function getPolygonMesh( res, doclone=true){
 	if( typeof( res) == SS_STRING){
 		local s = res;
@@ -486,7 +506,9 @@ function getPolygonMesh( res, doclone=true){
 	local mesh = res.userdata;
 	if( !mesh){
 		local loader = PolygonMeshLoader( res);
-		loader.load();
+		local t = null;
+		if( res.path in readAhead.files){ t = readAhead.files[res.path]; delete readAhead.files[res.path]; }
+		loader.load( t);
 		mesh = loader.mesh;
 		loader.clear();
 		res.flush();
