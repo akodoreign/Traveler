@@ -43,6 +43,11 @@ newthread().start(@(){
             if(q.key!=a[0] || q.ms<a[1] || shots[a[2]]) continue;
             shots[a[2]] <- true;
             local n=::Rokugan.roadMotion.actor(st,114);
+            if(q.hero && q.hero["nativeBody"]){
+                local h=q.hero, f=r.roadMotion.joint(h,"footN"), g=r.roadMotion.joint(h,"footF");
+                local hands=r.roadMotion.midhands(h);
+                printf("[DINNER-FLOOR] %S %.4f %.4f %.4f %.4f %.4f %.4f\n",a[2],h.pos.y,f.y,g.y,hands.x,hands.y,hands.z);
+            }
             if(n){
                 local c=q.cup.pos,h=::Rokugan.roadMotion.midhands(n);
                 printf("[DINNER-HANDS] %S %.3f %.3f %.3f %.3f %.3f %.3f\n",a[2],c.x,c.y,c.z,h.x,h.y,h.z);

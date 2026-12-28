@@ -98,8 +98,8 @@ local frame=function(st,x,z,h,view){
             m.walk(st,0,dx,21.29,770.); sleep(800);
             m.walk(st,0,x,21.28,885.); sleep(915);
         }
-        local gx=x+(q.hero==p ? (key=="turn" ? .22 : 0.) : 1.12);
-        local gz=key=="turn" ? (q.hero==p ? 22.025 : 21.05) : 21.42;
+        local gx=x+(q.hero==p ? 0. : 1.12);
+        local gz=key=="turn" ? (q.hero==p ? 22.095 : 21.05) : 21.42;
         m.walk(st,0,gx,gz,480.);
         q.ms=0.;
         if(key=="rise") frame(st,25.-gx+p.pos.x,22.82-gz+p.pos.z,.42,5.15);
@@ -117,16 +117,16 @@ local frame=function(st,x,z,h,view){
     else if(key=="arrow") frame(st,26.,22.43,.035,2.51);
 };
 local arrange=function(st,q,step){
-    local x=step==1 ? 24. : 26., z=step==1 ? 21.42 : 22.025;
+    local x=step==1 ? 24. : 26., z=step==1 ? 21.42 : 22.095;
     local j=0;
     foreach(a in q.party){
         if(a==q.hero) continue;
         local dir=j%2==0 ? -1. : 1.;
-        m.place(a,x+dir*(1.54+int(j/2)*.9),5.4,20.83,-dir*.47);
+        m.place(a,x+dir*(1.54+int(j/2)*.9),5.+(a["fieldSupport"] ?? 0.),20.83,-dir*.47);
         m.release(a); j++;
     }
-    local dir=step==1 ? 0. : -.42;
-    if(q.hero!=st.player3d) m.place(q.hero,x+(step==1 ? 0. : .27),5.4,z,dir);
+    local dir=0.;
+    if(q.hero!=st.player3d) m.place(q.hero,x,5.+(q.hero["fieldSupport"] ?? 0.),z,dir);
     m.face(st.player3d,dir);
 };
 local seat=function(st,q,step){
@@ -174,14 +174,14 @@ local seat=function(st,q,step){
     else if(k=="arrow"){
         local f=m.unit((t-480.)/1660.);
         m.pose(n,q.offer,51.+48.*f);
-        m.pose(q.hero,q.offer,100.+49.*f);
+        m.pose(q.hero,q.offer,211.+49.*f);
         if(!n) return;
         local give=m.midhands(n),receive=m.midhands(q.hero),a=m.unit((f-.43)/.14);
         m.prop(q.arrow,Math.lerp(give.x,receive.x,a),Math.lerp(give.y,receive.y,a)+.027,
-            Math.lerp(give.z,receive.z,a),-.42*a,0.);
+            Math.lerp(give.z,receive.z,a),0.,0.);
     }else{
-        local pose=turn ? 342.-35.*m.unit((t-510.)/425.) : k=="tell" ?
-            295.-18.*Math.sin(Math.PI*m.unit(t/1180.)) : 307.;
+        local pose=turn ? 90.-35.*m.unit((t-510.)/425.) : k=="tell" ?
+            43.-18.*Math.sin(Math.PI*m.unit(t/1180.)) : 55.;
         m.pose(q.hero,q.reach,pose);
     }
 };

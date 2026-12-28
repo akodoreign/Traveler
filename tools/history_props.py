@@ -108,7 +108,11 @@ def portrait(crowned):
 def courtesy(parts):
     named={b["name"]:b for b in parts}
     rows=[[] for b in parts]
-    for t in range(211):
+    # Preserve the inn's reading frames. The last 50 are a separate
+    # two-handed catch for the shorter recipient across the dinner stand.
+    for frame in range(261):
+        catch=frame>=211
+        t=frame-111 if catch else frame
         # Lower the tea bowl, release it, then draw both sleeves back.
         # The next two tracks exchange the arrow between two kneeling actors.
         cup=t<51
@@ -147,6 +151,8 @@ def courtesy(parts):
                           sign*(7.3+7.*withdraw))
                 else:
                     goal=(14.+22.*reach,35.+10.*reach,sign*((16. if player else 8.)+3.*(1.-reach)))
+                    if catch: goal=(14.+26.*reach,35.+20.*reach,sign*(16.+3.*(1.-reach)))
+                    elif not player: goal=(goal[0],35.+5.*reach,goal[2])
                 hands(b,named,joint,np.array(goal),target)
             if name in target:
                 local=target[name]@np.linalg.inv(parent)
@@ -154,7 +160,7 @@ def courtesy(parts):
             if rows[i] and rows[i][-1]["q"]@key["q"]<0.: key["q"]=-key["q"]
             world[b["id"]]=local_matrix(key)@parent
             rows[i].append(key)
-        if player: rows[0][-1]["p"][1]-=29.
+        # Both receivers stand on the field floor. Body seating already removes collider height.
     return rows
 
 
