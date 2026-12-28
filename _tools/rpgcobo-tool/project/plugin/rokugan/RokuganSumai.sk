@@ -1087,11 +1087,14 @@ local CROWD = ["EP541", "EP574", "EP462", "EP549", "EP1107", "EP463", "EP340", "
 //	the hall can stand in the way of the camera. x along the ring, z away from the camera, y up.
 local HPW = 482.0, FINISH = 90.0, FALL = 40.0;		//	(a health bar's width; what a finishing move and a fall over the straw take, of 400)
 local TOP = 0.55;									//	(the clay's height: build_sumai_arena.py TOP)
-local SEATS = [];									//	[x, z, y, row] of the stands
-foreach( i, r in [[5.95, 0.35], [7.10, 0.85], [8.25, 1.35]]){
-	foreach( k in [[2, 4, 7, 9, 11, 13], [3, 5, 6, 8, 10, 12], [2, 5, 7, 9, 11, 14]][i]) SEATS.append( [-9.6 + k * 1.2, r[0], r[1], i]);
-	if( i < 2) foreach( s in [-1, 1]) foreach( k in [[1, 3, 5], [2, 4]][i]) SEATS.append( [s * ([7.4, 8.55][i]), -2.9 + k * 1.3, r[1], i]);
-}
+// Pad centres on sumai_grounds, including the 0.07 cushion height.
+// Leave the front-left announcer desk and both drum corners clear.
+local SEATS = [ // x, z, surface y, tier
+    [-6.00, 5.90, 0.42, 0], [0.00, 5.90, 0.42, 0], [2.40, 5.90, 0.42, 0], [6.00, 5.90, 0.42, 0], [-7.40, 1.00, 0.42, 0], [7.40, 1.00, 0.42, 0],
+    [-7.20, 7.05, 0.92, 1], [-3.60, 7.05, 0.92, 1], [-1.20, 7.05, 0.92, 1], [1.20, 7.05, 0.92, 1], [3.60, 7.05, 0.92, 1], [7.20, 7.05, 0.92, 1], [-8.55, 2.30, 0.92, 1], [8.55, 2.30, 0.92, 1],
+    [-6.00, 8.20, 1.42, 2], [-2.40, 8.20, 1.42, 2], [0.00, 8.20, 1.42, 2], [2.40, 8.20, 1.42, 2], [6.00, 8.20, 1.42, 2],
+    [-4.80, 9.35, 1.92, 3], [-1.20, 9.35, 1.92, 3], [1.20, 9.35, 1.92, 3], [4.80, 9.35, 1.92, 3], [7.20, 9.35, 1.92, 3]
+];
 class RTSumai extends ::RTStage3D
 {
 	pair = null; chargePower = 1.; winding = false; throwing = null; shoveWait = 0.;
@@ -1140,8 +1143,8 @@ class RTSumai extends ::RTStage3D
 		ken = person( "EP313"); at( ken, -3.25, 0.0, 4.95); face( ken, 0.25, -1.0);
 		obo = person( "EP388"); at( obo, -2.2, 0.0, 4.95); face( obo, 0.1, -1.0);
 		foreach( o in [ken, obo]) still( o);
-		foreach( i, q in SEATS)
-			if( q[3] != 0 || q[0] > -1.0 || q[0] < -4.6 || q[1] < 5.0) coming.append( [i, q]);		//	(nobody behind the desk)
+		// Each spectator has one seat. A rival cannot be in the stands too.
+		foreach( i, q in SEATS) if( CROWD[i] != cfg.mdl) coming.append( [i, q]);
 		for( local i = 0; i < 5; i++) usher();
 		cam.fovy = 34.0; cam.sway = 0.035;
 		place();
@@ -1153,16 +1156,16 @@ class RTSumai extends ::RTStage3D
 		local n = irand( length( coming)), e = coming[n], i = e[0], q = e[1];
 		coming = coming.filter( @( v) v != e);
 		local f = null;
-		try{ f = person( CROWD[i % length( CROWD)]); }catch( ex){}
+		try{ f = person( CROWD[i]); }catch( ex){}
 		if( !f) return;
 		at( f, q[0], q[2], q[1]); face( f, -q[0], -q[1]);
 		local c = { o = f, x = q[0], y = q[2], z = q[1], row = q[3], ph = frand( 0.0, 6.28), sign = null, st = 0, wait = 0.0, kind = irand( 3) };
 		seat( c);
 		crowd.append( c);
-		if( q[1] > 5.0 && q[3] > 0 && (length( crowd) % 4) == 1){
+		if( q[3] == 3){
 			local k = 0;
 			foreach( o in crowd) if( o.sign) k++;
-			if( k < 6) c.sign = tryProp( "sumai_sign_%d" % [k], c.x + 0.34, c.y + 0.95, c.z - 0.15);
+			if( k < 6) c.sign = tryProp( "sumai_sign_%d" % [k], c.x + 0.73, c.y - 0.07, c.z + 0.05);
 		}
 	}
 	function still( o){ try{ ::Rokugan.closeupPlay( o, "stand"); }catch( ex){ printexception( ex); } }
@@ -1229,8 +1232,7 @@ class RTSumai extends ::RTStage3D
 	}
 	function crowdStep( dt){
 		if( bouncing > 0.0) bouncing -= dt;
-		if( length( coming) && (state == "intro" || state == "cine") && (seatT += dt) > 90.0){ seatT = 0.0; usher(); }
-		local tm = skGetTime() * 0.001;
+		if( length( coming) && (seatT += dt) > 90.0){ seatT = 0.0; usher(); }
 		foreach( c in crowd){
 			local up = bouncing > 0.0 && (c.kind != 2 || bouncing > 1200.0 || c.st == 1);
 			if( up != (c.st == 1)){
@@ -1241,7 +1243,6 @@ class RTSumai extends ::RTStage3D
 					else seat( c);
 				}
 			}else c.wait = 0.0;
-			if( c.sign) at( c.sign, c.x + 0.34, c.y + 0.95 + (c.st == 1 ? fabs( Math.sin( tm * 7.0 + c.ph)) * 0.28 : Math.sin( tm * 2.0 + c.ph) * 0.03), c.z - 0.15);
 		}
 	}
 	function square(){
