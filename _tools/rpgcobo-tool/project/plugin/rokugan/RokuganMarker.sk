@@ -172,6 +172,7 @@
 		foreach( b in this.MK_BEATS) if( b[0] == cur && this.mkReqs( b[3])) return [cur, b[1], b[2]];
 	}
 	local tid = int( ::rpgvar["G1244"] || 0);
+    if(!storyOnly && tid==17 && ::rpgvar["G1207"] && !::rpgvar["G1694"]) return this.fallenGoal(cur);
     if(!storyOnly && tid==16 && ::rpgvar["G286"] && !::rpgvar["G1874"] && this.journalPartyHas("P100"))
         return this.lastWatchGoal();
     if(!storyOnly && tid==7 && ::rpgvar["G255"] && !::rpgvar["G292"]){
