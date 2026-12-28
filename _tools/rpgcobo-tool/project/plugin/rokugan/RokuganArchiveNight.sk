@@ -1,0 +1,232 @@
+// The archive on Treaty City's eastern street. #23 owns both decisions,
+// #218 the side shutter. The field never grants the scroll or writes a quest flag.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local ease=@(f) .5-.5*Math.cos(Math.PI*m.unit(f));
+::RPGStage.rtArchive <- null;
+::Rokugan.archiveHint <- function(){
+    local n=::rpgvar["G1959"];
+    if(n==3 && !::rpgvar["G632"])this.hudNotice("Give the Crane yojimbo your answer beside the shutter.",6300);
+    else if(n && !::rpgvar["G632"])this.hudNotice("Check the shutter just west of the Crane yojimbo. The lamp burns from 7 pm to 5 am.",7600);
+};
+// Both heads fit the shared male rig. Never replace the separate hired
+// ashigaru's spear, crest or topknot when he passes this door.
+local fit=function(b,id,scale){
+    local path="/resource/native_human/side_"..id.."_portrait_face";
+    if(b["nativeFace"] && b.facePath!=path){
+        local face=b.addNativePart(path,null,0);
+        b.nativeBody.removeChild(b.nativeFace);
+        b.nativeFace=face;b.facePath=path;
+        face.setVisible(b.visible);
+    }
+    b.setFieldNpcScale(scale);
+};
+local glow=function(g,brightness){
+    foreach(face in g.mesh.face)if(face["m"]){
+        local mat=face.m;
+        mat.mparam=(mat.mparam & 0xff00ffff) | (brightness << 16);
+    }
+};
+local setup=function(st){
+    local kit=st.rtEnvironmentKit;
+    local q={key="",owner=null,team=null,guard=null,reader=null,ms=0.,restore=null,focus=null,
+        props=[],light=null,hint=0.,lit=null,actor=null};
+    kit.add("archive_shutter",52.01,3.18,14.64,1.,0.);
+    kit.add("archive_bar",53.325,3.23,14.555,1.,0.);
+    q.paper <- kit.add("archive_paper",52.01,3.18,14.64,1.,0.);
+    st.rtArchive=q;
+    return q;
+};
+local aura=function(st){
+    local a=SK3DObject(::PrimitiveMeshes.createPlane(.291,-.291,false)),f=a.mesh.face[0],p=f.m=clone f.m;
+    p.tec=skFXFindTechnique("decal.def");
+    p.tex0=::getTexture(::getResource("/resource/town/smoke.png"));
+    p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;p.depthmask=false;p.alphatest=false;
+    p.cullface=SK_OFF;p.Kd=0xffa634be;
+    a.updateSortOffset();a.setVisible(false);st.scn.addObject(a);
+    return a;
+};
+local study=function(st,q){
+    if(q.reader)return;
+    local add=function(name){
+        local g=st.rtEnvironmentKit.add("archive_"..name,0.,0.,0.,1.,0.);
+        g.setVisible(false);q.props.append(g);return g;
+    };
+    q.room <- add("room");q.page <- add("page");q.fire <- add("wick");
+    glow(q.fire,152);
+    q.aura <- aura(st);q.props.append(q.aura);
+    local b=RPG3DObject.create3DObject({mdlid="EP491"});
+    fit(b,"acolyte",1.025);
+    st.scn.addObject(b);b.anime2({id="stand"});b.setVisible(false);
+    q.reader=b;
+    local l=Light();
+    l.ch=1;l.type=2;l.k1=.73;l.color=0xffad63ff;l.power=0.;
+    l.spotout=-1.;l.spotsharp=1.;
+    st.scn.addLight(l);q.light=l;
+};
+local close=function(st,q){
+    if(!q.owner)return;
+    foreach(g in q.props)g.setVisible(false);
+    if(q.reader)q.reader.setVisible(false);
+    if(q.light)q.light.power=0.;
+    if(q.team && q.guard==m.actor(st,23))m.place(q.guard,53.,2.,13.5,Math.PI);
+    if(q.team){
+        q.restore={guard=q.guard,party=q.follow};
+        m.place(st.player3d,q.lead.x,q.lead.y,q.lead.z,q.heading);
+        // The short step into the exchange is a gesture. Never leave that
+        // detour in the trail, where a companion could block the next Check.
+        local f=::Rokugan.pfol;
+        if(q.trail && f.stage==st && length(f.objs)==length(q.follow)){
+            local same=true;
+            foreach(i,b in f.objs)if(b!=q.follow[i])same=false;
+            if(same)f.trail=q.trail;
+        }
+    }
+    q.team=null;q.owner=null;q.key="";q.focus=null;
+    st.resetCamerawork({fade=280,easing=2});
+};
+local cast=function(st,q,id){
+    local a={key="archive",hero=null,party=[],cast=[],lord=null};
+    hall.cast(st,a);q.team=a;
+    local f=::Rokugan.pfol;
+    q.follow <- f.stage==st ? clone f.objs : [];
+    q.trail <- f.stage==st ? clone f.trail : null;
+    q.actor=st.player3d;
+    foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+        if(i>0 && p.dataid==id && i<=length(q.follow)){
+            local b=q.follow[i-1];
+            if(b && b.visible && b["nativeBody"])q.actor=b;
+        }
+    }
+    if(q.guard)hall.join(st,a,q.guard);
+    foreach(b in a.party)if(b["nativeBody"] && !a.cast.find(@(v)v==b))hall.join(st,a,b);
+    q.origin <- Vector3D(q.actor.pos);
+    q.lead <- Vector3D(st.player3d.pos);q.heading <- st.player3d.dir;
+};
+local lens=function(st,q,x,y,z,zoom,pitch,fade){
+    local b=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=zoom,hpb=[0.,pitch,0.],
+        dpos=[x-b.x,y-b.y-.9,z-b.z],fade=fade,easing=2});
+};
+::Rokugan.archiveBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M285" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtArchive || setup(st);
+    if(!q.owner){
+        q.owner=st.mainevent;
+        st.mainevent._setstopfunc("rt_archive",@()close(st,q));
+    }
+    q.key=k;q.ms=0.;
+    if(!q["study"]){
+        local bank=@(n)::getMotionData(::getResource("/resource/native_environment/"..n..".mot"));
+        q.study <- bank("archive_study");q.offer <- bank("dojo_offer");q.idle <- bank("mitsuhide_brand");
+        q.walk <- ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+        q.roll <- st.rtEnvironmentKit.add("archive_scroll",0.,0.,0.,1.,0.);
+        q.roll.setVisible(false);q.props.append(q.roll);
+    }
+    if(k=="paper" || k=="shut")lens(st,q,52.01,3.18,14.312,2.36,14.,k=="shut" ? 0 : 612);
+    else if(k=="shade"){
+        study(st,q);
+        lens(st,q,53.12,-5.454,17.05,1.232,15.,0);
+    }else{
+        cast(st,q,k=="discern" ? "P102" : "P104");
+        local gift=k=="give";
+        lens(st,q,gift ? 52.77 : 52.44,2.88,13.515,gift ? 1.725 : 3.37,gift ? 36. : 24.,523);
+    }
+};
+local inside=function(q){
+    local t=q.ms,b=q.reader;
+    local x=53.12,y=-6.,z=17.32;
+    b.setVisible(true);
+    m.place(b,x,y+.014,z,Math.PI);
+    m.prop(q.room,x,y,z,0.,0.);
+    m.prop(q.fire,x+.388,y+.541,z-.214,.01*t,.11*Math.sin(.022*t));
+    q.aura.setVisible(true);
+    q.aura.scale(1.+.044*Math.sin(.034*t));q.aura.pos(x+.388,y+.565,z-.223);
+    q.aura.rot.setHPB(0.,.32,0.);q.aura.matdirty=true;
+    q.fire.scale(1.,1.16+.107*Math.sin(.034*t),1.);
+    local rise=ease((t-360.)/940.),turn=ease((t-2340.)/1151.);
+    q.light.setMatrix(Matrix().translate(x+.248,y+.766,z-.387));
+    q.light.power=(7.23-1.71*rise)+.054*Math.cos(.027*t);
+    local u=t<1920. ? 40.+36.*rise : 86.+35.*turn;
+    m.pose(b,q.study,u);
+    m.prop(q.page,x,y+.359,z-.357,0.,Math.PI*(1.-turn));
+};
+// The approach to the gate and Rokuro's daily walk stay open.
+local spots=[[51.82,12.54],[51.112,12.58],[50.39,12.56],[49.67,12.54],[51.66,13.28]];
+local exchange=function(st,q){
+    local a=q.actor,g=q.guard,t=q.ms,k=q.key,give=k=="give";
+    if(!a || !g)return;
+    local place=function(b,x,z,d){
+        m.place(b,x,2.+(b["fieldSupport"]||0.),z,d);
+    };
+    local n=0,group=clone q.team.party;
+    group.append(st.player3d);
+    foreach(b in group){
+        if(b==a || !b.visible || !b["nativeBody"])continue;
+        local h=spots[n%length(spots)];n++;
+        place(b,h[0],h[1],Math.atan2(52.61-h[0],13.44-h[1]));
+        m.pose(b,q.idle,140.);
+    }
+    local x=give ? 52.213 : 52.51,z=give ? 13.5 : 13.17,d=give ? Math.HPI : -.538;
+    local p=q.origin,v=m.unit(t/612.);
+    if(v<1.){
+        place(a,Math.lerp(p.x,x,v),Math.lerp(p.z,z,v),Math.atan2(x-p.x,z-p.z));
+        m.pose(a,q.walk,2153.+31.*v);
+    }else place(a,x,z,d);
+    place(g,53.,13.5,Math.PI+.5*ease(t/596.)*(give ? Math.PI : 1.51));
+    if(give){
+        local start=ease((t-590.)/721.),end=ease((t-1720.)/512.),pass=ease((t-1220.)/453.);
+        m.pose(g,q.offer,37.*(start-end));
+        if(v>=1.)m.pose(a,q.offer,40.+37.*start);
+        local h=m.midhands(g),b=m.midhands(a);
+        m.prop(q.roll,Math.lerp(h.x,b.x,pass),Math.lerp(h.y,b.y,pass)+.05,
+            Math.lerp(h.z,b.z,pass),Math.HPI,0.);
+    }else{
+        m.pose(g,q.idle,140.);
+        if(v>=1.)m.pose(a,q.study,35.*(ease((t-610.)/670.)-ease((t-1490.)/481.)));
+    }
+};
+::RPGStage.rtPreArchiveNight <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    // In a fast dismissal, 80 ms of buffered Check can outlive the reply.
+    // Once a speaker here has answered, never spend the same press on the
+    // newly eligible shutter or the next speaker in the same search cone.
+    local chosen=mapid=="M285" && searchpush && searchdst ? searchdst["event"] : null;
+    rtPreArchiveNight(dt);
+    if(mapid!="M285" || !player3d || !rtEnvironmentKit)return;
+    if(chosen && searchpush && (chosen.evid==23 || chosen.evid==101 || chosen.evid==218) &&
+        (chosen["trgdisable"] || chosen["trgcooltime"]))searchpush=0;
+    local q=rtArchive || setup(this),b=m.actor(this,23);
+    if(b && b!=q.guard){fit(b,"actor_a",1.076);q.guard=b;}
+    local lit=::Rokugan.clock.isNight();
+    if(q.lit!=lit){q.lit=lit;glow(q.paper,lit ? 89 : 0);}
+    if(q.restore){
+        local f=::Rokugan.pfol,p=q.restore.party;
+        local clean=function(b,moving){
+            if(!b || !b["nativeBody"])return;
+            b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+            b.anime2({id=moving ? "walk" : "stand"});
+        };
+        if(!mainevent){
+            if(q.restore.guard==b)clean(b,false);
+            if(f.stage==this)foreach(i,a in f.objs)if(i<length(p) && a==p[i])clean(a,f.walking[i]);
+        }
+        q.restore=null;
+    }
+    if(q.owner!=mainevent && q.owner)close(this,q);
+    if(!q.owner){
+        if(!mainevent && q.hint<3560.){
+            q.hint+=Math.min(dt,80.);
+            if(q.hint>=3560. && ::rpgvar["G1959"] && !::rpgvar["G632"])::Rokugan.archiveHint();
+        }
+        return;
+    }
+    q.ms+=Math.min(dt,80.);
+    if(q.key=="shade")inside(q);
+    else if(q.key=="shut" && q.reader && q.reader.visible){
+        q.reader.setVisible(false);q.light.power=0.;
+        foreach(g in q.props)g.setVisible(false);
+    }else if(q.team)exchange(this,q);
+    if(q.focus && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+};
