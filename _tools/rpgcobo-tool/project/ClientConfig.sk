@@ -113,6 +113,8 @@ class ClientConfig
 		local d = dispsize;
 		local sizes = resolist.filter( @( v){
 			local wh = v.split( "x"), w = int( wh[0]), h = int( wh[1]);
+			// Leave room for the window frame and taskbar on a larger desktop.
+			if( v == "1920x1080") return w+32 <= d[0] && h+96 <= d[1];
 			return (w<d[0]-320 && h<d[1]-128);
 		});
 		// A 1366x768 panel or a scaled desktop can exclude even 1280x720.
@@ -142,11 +144,20 @@ class ClientConfig
 		local gpulv = detectGPULV();
 		local t = deepclone( defaultconf);
 		//	ウィンドウサイズ(Windowsのみ)
-		t.screen.reso_window = getAvailableWindowSizes()[0];
+		local windows = getAvailableWindowSizes();
+		local hd = defaultconf.screen.reso_window;
+		t.screen.reso_window = windows.contains( hd) ? hd : windows[0];
 		//	フルスクリーンサイズ。Windowsならディスプレイ解像度。
 		//	スマホなら最大で1080p。GPUレベルによってここも変える。
 		local d = getAvailableDisplaySizes();	//	w, h, xdpi, ydpi, fps
 		t.screen.reso_screen = d[0] || "1280x720";
+		// A fresh Windows install targets 1080p. Use fullscreen only when
+		// the desktop fits the pixels but not the decorated window.
+		if( skGetOSName() == "Windows" && dispsize[0] >= 1920 && dispsize[1] >= 1080
+				&& skSupportsDisplaySize( 1920, 1080)){
+			t.screen.reso_screen = hd;
+			if( !windows.contains( hd)) t.screen.fullscreen = 1;
+		}
 		//	レンダリング品質。PCなら2, スマホなら1程度を想定。
 		t.render.quality <- gpulv;
 		t.render ... ClientConfig.renderhints[gpulv];
