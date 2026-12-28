@@ -1531,6 +1531,33 @@ class WorldAudioTest(unittest.TestCase):
         for sid in cases:
             self.assertEqual(raw.count(f'"{sid}"'.encode()), 8)
 
+    def test_pitchwood_materials(self):
+        raw = (PROJECT / "data/map.json").read_bytes()
+        for n, material, gain in [(2, "cedar", .685185), (3, "nails", .634259), (4, "resin", .712963)]:
+            event = self.maps["M495"]["event"][f"#{n}#"]
+            sid = f"SE{442 + n}"
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_pitchwood_{material}.wav")
+            self.assertEqual((sound["src3d"], sound["gain"], sound["info"]["ch"]), ("NORMAL", gain, 1))
+            self.assertEqual(len(event["page"]), 2 if n == 4 else 1)
+            self.assertEqual(raw.count(f'"{sid}"'.encode()), len(event["page"]))
+            for page_no, page in enumerate(event["page"]):
+                claimed = f"G{1760 + n}"
+                required = {"G1761": True, claimed: False}
+                if page_no:
+                    required["G1766"] = False
+                self.assertEqual(page["reqs"], [dict(lvar=k, op="==", rvar=v) for k, v in required.items()])
+                block = page["cmdblock"]
+                if page_no:
+                    self.assertEqual(block[1]["cmd"], "cmd_battle2")
+                    self.assertEqual(block[1]["bgmid"], "MU118")
+                    self.assertEqual(block[2], dict(cmd="cmd_compute", lvar="G1766", op="=", rvar=True))
+                self.assertEqual(block[-5]["cmd"], "cmd_showmsg")
+                self.assertEqual(block[-4], dict(cmd="cmd_itemop", itemid=f"I{573 + n}", LV=1, num=1, op=0))
+                self.assertEqual(block[-3], dict(cmd="cmd_snd", sndid=sid, who=2, ch=0, vol=100))
+                self.assertEqual(block[-2]["cmd"], "cmd_showmsg")
+                self.assertEqual(block[-1], dict(cmd="cmd_compute", lvar=claimed, op="=", rvar=True))
+
     def test_stable_supply_pickup(self):
         sound = self.sounds["SE337"]
         self.assertEqual(sound["wav"], "/resource/snd/rt_supply_crate.wav")
