@@ -164,7 +164,10 @@ class Envoys(unittest.TestCase):
         lobby=self.maps["M935"]["event"]
         self.assertEqual(lobby["#2#"]["mdlid"],"EP339")
         self.assertEqual(lobby["#3#"]["mdlid"],"EP212")
-        self.assertEqual(lobby["#4#"],eh.passage())
+        import lantern_memorial
+        expected=eh.passage()
+        expected["page"].append(lantern_memorial.desk())
+        self.assertEqual(lobby["#4#"],expected)
         self.assertEqual(lobby["#4#"]["page"][1]["reqs"],eh.OPEN)
         self.assertEqual(self.room["#1#"]["page"][0]["cmdblock"],[eh.go("M935",8.5,9.65)])
         self.assertFalse(self.room["#1#"].get("reqs0"))

@@ -22456,6 +22456,16 @@ def marker_pass(mp):
                         # plain door too, so no gate) a story move's exit carries its page's conditions (6th item)
                         exits.setdefault(mid, []).append([dm, round(x, 2), round(z, 2), round(hx, 2), round(hz, 2)] +
                                                          ([own[dm]] if own.get(dm) else []))
+                # Two visits share one cedar door. The ordinary pass above
+                # records the later investigation. Keep the earlier visit
+                # as its own alternative, without weakening that evidence gate.
+                if mid=="M935" and e.get("memo")=="envoy_house" and "M628" in ds:
+                    for pg in pages:
+                        if pg.get("memo")!="lantern_memorial":
+                            continue
+                        allowed=[[a["lvar"],a["op"],a["rvar"]] for a in pg["reqs"]]
+                        gates["M935>M628"].append(allowed)
+                        exits[mid].append(["M628",x,z,hx,hz,allowed])
             # Sadahisa's prior booking remains the next actionable beat on
             # G617. Do not send him through a closed street door to the desk.
             if mid=="M629" and e.get("memo")=="sadahisa":

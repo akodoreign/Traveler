@@ -218,6 +218,8 @@
         if(ridge) return ridge;
         local scroll=this.consumerGoal(cur,road);
         if(scroll) return scroll;
+        local lights=this.lanternGoal(cur,road);
+        if(lights) return lights;
     }
     local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
