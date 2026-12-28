@@ -1241,6 +1241,23 @@ class WorldAudioTest(unittest.TestCase):
             self.assertTrue(self.maps[mid]["name"].endswith(" - Watch terrace"))
             self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M600", "M611"} else "MU106")
 
+    def test_west_tower_score(self):
+        rooms = ("M278", "M279", "M280")
+        assigned = {mid for mid, m in self.maps.items() if m.get("bgmid") == "MU144"}
+        self.assertEqual(assigned, set(rooms))
+        score = self.music["MU144"]
+        self.assertEqual(score["wav"], "/resource/bgm/rt_silent_stair.ogg")
+        self.assertEqual((score["startpoint"], score["looppoint"], score["endpoint"]), (0, 0, -1))
+        self.assertEqual(score["info"], {"ch": 2, "format": "ogg", "freq": 44100, "length": 4515840})
+        self.assertEqual(self.maps["M242"]["bgmid"], "MU106")
+        for low, step, high in (("M242", "#22#", "M278"), ("M278", "#2#", "M279"), ("M279", "#2#", "M280")):
+            self.assertEqual(self.maps[low]["event"][step]["dest"]["mapid"], high)
+            self.assertEqual(self.maps[high]["event"]["#1#"]["dest"]["mapid"], low)
+        fights = [row for mid in rooms for row in self.maps[mid]["encount"]]
+        self.assertEqual([(r["bgmid"], r["mapid"]) for r in fights], [("MU104", "M843")] * 6)
+        ghost, = [row for row in self.maps["M001"]["encount"] if row["gid"] == 78]
+        self.assertEqual((ghost["bgmid"], ghost["mapid"]), ("MU118", "M843"))
+
     def test_archive_halls(self):
         halls = {m for m, data in self.maps.items() if data.get("bgmid") == "MU143"}
         self.assertEqual(halls, {"M503", "M508", "M513", "M518", "M523", "M528", "M533", "M626"})

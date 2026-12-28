@@ -389,6 +389,13 @@ local nightThemes = {
 local nextMapSong = ::RPGMain._nextbgmid;
 ::RPGMain._nextbgmid <- function( cmd){
     local current = nextMapSong( cmd);
+    // Older saves remember the court theme on visited tower floors. Loading
+    // directly there passes the saved ID explicitly. Keep scripted cues and carry.
+    if( current == "MU106" && (!("bgmid" in cmd) || (cmd["isload"] && cmd.bgmid == "MU106"))){
+        local floorID = cmd.dest.mapid;
+        if( (floorID == "M278" || floorID == "M279" || floorID == "M280")
+            && ::conf.map[floorID]["bgmid"] == "MU144" && ::conf._resource.bgm["MU144"]) return "MU144";
+    }
     if( "bgmid" in cmd || has( "-rtnodaynight")) return current;
     local mid = cmd.dest.mapid, day = ::conf.map[mid]["bgmid"];
     if( !day || !(day in nightThemes) || ::Rokugan.dnKind( mid) != "live") return current;
