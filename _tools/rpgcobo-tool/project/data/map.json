@@ -1316721,11 +1316721,38 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.frostBeat(\"bench\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1410
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "A stone lantern with a paper sleeve, beside the bench where the envoys sat.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.frostBeat(\"open\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1510
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.frostBeat(\"frost\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1800
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1316736,6 +1316763,15 @@
                 "emo": "determined"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.frostBeat(\"wick\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1450
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The Void does that. It doesn't blow a flame out. It takes the warm away from under it.",
@@ -1316744,12 +1316780,30 @@
                 "emo": "sad"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.frostBeat(\"answer\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1280
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Then she was here, and she was not herself, before anyone went to bed. Thank you, lantern.",
                 "name": "Kitsuki Gendo",
                 "uiclose": 2,
                 "emo": "neutral"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.frostBeat(\"shut\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1390
               },
               {
                 "cmd": "cmd_compute",
@@ -1316769,7 +1316823,8 @@
                 "name": "",
                 "uiclose": 2
               }
-            ]
+            ],
+            "searchtext": "Examine the stone lantern"
           },
           {
             "ani": {
@@ -1316806,7 +1316861,8 @@
                 "name": "",
                 "uiclose": 2
               }
-            ]
+            ],
+            "searchtext": "Stone lantern"
           }
         ],
         "reqs0": [
@@ -1316829,7 +1316885,8 @@
         "col": 0,
         "flags": 1,
         "spawndist": 1,
-        "name": "*custom-77"
+        "name": "*custom-77",
+        "memo": "frost_lantern"
       }
     },
     "exitmap": {

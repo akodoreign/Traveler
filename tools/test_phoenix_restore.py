@@ -54,6 +54,12 @@ def route(case):
                                             f"vars {goal} G1227","shot @case_end"])
     if case=="return":
         return ("M288",41,6,FOREST,"0",["wait 2100","goto 41 0 5500","untilmap M285 9500","wait 2100","pos","shot @case_land"])
+    if case=="lantern":
+        # The lantern is solid. Check it from the stream instead of asking
+        # talkto to cross through its plinth to the opposite side.
+        check=["face 38 17","wait 520","hold z 115"]
+        return ("M286",38,15,FOREST+",G669,G1730","0",["wait 6600",*check,"until G1715 30000",
+                "wait 2350","vars G1715","goto 38 15 6900",*check,"wait 2240","vars G1715","shot @case_again"])
     if case in CLUES:
         mid,x,z,key=CLUES[case]
         sx,sz=(x+2,z) if case=="record" else (x,z-2)
