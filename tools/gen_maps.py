@@ -2524,11 +2524,13 @@ KEIYOMI_RIBBON = [
     say("Ide Keiyomi", "Ha! Then take this. It's from the Tunnel of Quiescent Flame - my grandmother's ribbon, from "
                        "the Burning Sands."),
     say("Ide Keiyomi", "Wear it somewhere they hate.")] + got("I123", "the Unicorn Dance Ribbon") + [setf("G231")]
+OSHITO_MEMORY = ("Six children, and not one of them dances like Keiyomi did. "
+                 "She'd have laughed at me for saying so.")
 OSHITO_RIBBON = [
     narrate("Hiruma Natsuko holds out Ide Keiyomi's ribbon."),
-    say("Shinjo O-Shito", "...That's Ide Keiyomi's. The Burning Sands dance."),
-    say("Shinjo O-Shito", "Her grandmother will want it back. I'll carry it to the Ide myself, and they'll know a Crab "
-                          "brought it out of this castle."),
+    sayd("Shinjo O-Shito", "...That's Ide Keiyomi's. The Burning Sands dance.", "sad"),
+    sayd("Shinjo O-Shito", "Her grandmother will want it back. I'll take it to her myself. I'll make sure the Ide "
+                           "know a Crab brought it out of this castle.", "determined"),
     {"cmd": "cmd_itemop", "itemid": "I123", "op": 1, "num": 1, "LV": 1}] + honor(1) + [setf("G228")]
 
 
@@ -2563,10 +2565,11 @@ def hida_garden(m, ev):
                                   [setf("G206")]),
                                  ([flag("G206")], [say("Isawa Akiko", "Don't ask about the exploding Togashi!")])])
     ev.talk(33, 21, SC["oshito"], [
-        (None, [say("Shinjo O-Shito", "Mother of six. I've seen worse than court. Not much worse.")]),
+        # Players who missed Keiyomi's ribbon still hear O-Shito remember her after the shrine.
+        (None, [if_([flag("G210")], [sayd("Shinjo O-Shito", OSHITO_MEMORY, "sad")], [
+            sayd("Shinjo O-Shito", "I've raised six children. I've seen worse than court. Not much worse.", "happy")])]),
         ([flag("G210"), {"lvar": "NUM_I123", "op": ">=", "rvar": 1}, flag("G228", False)], OSHITO_RIBBON),
-        ([flag("G228")], [say("Shinjo O-Shito", "Six children, and not one of them dances like that. She'd "
-                                                "have laughed at me for saying so.")])])
+        ([flag("G228")], [sayd("Shinjo O-Shito", OSHITO_MEMORY, "sad")])])
     guest_npc(ev, 7, 21, 4, SAKURA_SS, "Need a spear that knows when to say no, Hiruma?", "I'm here, Hiruma.")
 
 
