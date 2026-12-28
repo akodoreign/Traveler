@@ -6,6 +6,11 @@ local hinge=function(q,angle){
     // The front panel hangs on the left pin. The frost faces inward.
     m.prop(q.paper,18.826,2.765,8.168,angle,0.);
 };
+local stopSleeve=function(q){
+    q.sleeveCue=null;
+    if(q.sleeveSound) q.sleeveSound.stop();
+    q.sleeveSound=null;
+};
 local setup=function(st){
     local kit=st.rtEnvironmentKit;
     local add=function(name,x,z,s){
@@ -14,6 +19,7 @@ local setup=function(st){
         return a;
     };
     local q={key="",ms=0.,party=[],runner=null,g=null,h=null,extras=[],
+             sleeveCue=null,sleeveSound=null,
              stone=add("stone",19.,8.40,.125),seat=add("seat",20.628,8.39,1.),
              paper=add("paper",18.826,8.168,.125),supported=false};
     hinge(q,0.);
@@ -64,6 +70,7 @@ local cast=function(st,q){
     q.party=actors.party;
     foreach(a in [q.g,q.h]) if(a!=st.player3d && a!=actors.hero) hall.join(st,actors,a);
     st.mainevent._setstopfunc("rt_frost_return",@(){
+        stopSleeve(q);
         hinge(q,0.);
         foreach(a in q.extras) a.setVisible(false);
         q.extras=[]; q.party=[]; q.g=null; q.h=null;
@@ -81,6 +88,8 @@ local cast=function(st,q){
     if(!st || st.mapid!="M286" || !st.mainevent || !st.rtEnvironmentKit) return;
     local q=st.rtFrost || setup(st);
     if(q.runner!=st.mainevent || q.key=="" || !q.g || !q.h) cast(st,q);
+    stopSleeve(q);
+    q.sleeveCue=k=="open" ? "SE423" : k=="shut" ? "SE424" : null;
     q.key=k;q.ms=0.;
     if(k=="bench") hall.frame(st,19.63,8.65,.31,4.12);
     if(k=="open") hall.frame(st,18.89,8.43,.45,2.79);
@@ -93,6 +102,8 @@ local ease=@(v) .5-.5*Math.cos(Math.PI*m.unit(v));
 ::RPGStage.rtBeforeFrost <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
     rtBeforeFrost(dt);
+    if(rtFrost && rtFrost.runner && (rtFrost.runner!=mainevent || battle || mapid!="M286" || !player3d || !rtEnvironmentKit))
+        stopSleeve(rtFrost);
     if(mapid!="M286" || !player3d || !rtEnvironmentKit) return;
     local q=rtFrost || setup(this);
     support(this,q);
@@ -102,6 +113,13 @@ local ease=@(v) .5-.5*Math.cos(Math.PI*m.unit(v));
     local open=k=="bench" ? 0. : k=="open" ? ease((t-776.)/669.) :
         k=="shut" ? 1.-ease(t/565.) : 1.;
     hinge(q,open*2.92);
+    // The opening reach is silent. Consume the cue even on mute or a skipped swing.
+    if(q.sleeveCue && (k=="shut" || t>=776.)){
+        local cue=q.sleeveCue;
+        q.sleeveCue=null;
+        if(t<(k=="open" ? 1445. : 565.) && !::isNoSound() && !::soundmanager.pause && ::soundmanager.sevol>0.)
+            q.sleeveSound=q.paper.playSound(cue);
+    }
     if(g!=player3d) m.place(g,18.258,2.4,8.56,0.);
     if(h!=player3d) m.place(h,19.69,2.4,9.06,0.);
     local i=0;

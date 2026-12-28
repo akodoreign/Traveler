@@ -228,6 +228,28 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(scene["bgmid"], "MU106")
             self.assertFalse(any(sid in str(scene["event"]) for sid in ("SE357", "SE358")))
 
+    def test_frost_lantern_sleeve(self):
+        code = (PLUGIN / "RokuganFrostLantern.sk").read_text(encoding="utf-8")
+        for sid, stem, ms, gain in (("SE423", "open", 640, .72), ("SE424", "shut", 620, .71)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_frost_{stem}.wav")
+            self.assertEqual(cue["info"], dict(ch=1, format="16bit", freq=44100, length=ms*441//10))
+            self.assertEqual((cue["gain"], cue["src3d"], cue["muteg"]), (gain, "NORMAL", 0))
+            self.assertEqual(code.count(f'"{sid}"'), 1)
+        self.assertIn('q.sleeveCue=k=="open" ? "SE423" : k=="shut" ? "SE424" : null;', code)
+        self.assertIn('q.sleeveCue && (k=="shut" || t>=776.)', code)
+        self.assertIn('t<(k=="open" ? 1445. : 565.)', code)
+        self.assertIn('!::isNoSound() && !::soundmanager.pause && ::soundmanager.sevol>0.', code)
+        self.assertEqual(code.count("q.paper.playSound(cue)"), 1)
+        self.assertIn("if(q.sleeveSound) q.sleeveSound.stop();", code)
+        self.assertIn('rtFrost.runner!=mainevent', code)
+        self.assertIn('stopSleeve(q);', code.split('"rt_frost_return"', 1)[1].split("hinge(", 1)[0])
+        self.assertIn('k=="open" ? ease((t-776.)/669.)', code)
+        self.assertIn('k=="shut" ? 1.-ease(t/565.)', code)
+        self.assertLess(code.index("hinge(q,open*2.92)"), code.index("q.paper.playSound(cue)"))
+        fire = code.split("local cue=q.sleeveCue;", 1)[1]
+        self.assertLess(fire.index("q.sleeveCue=null;"), fire.index("!::isNoSound()"))
+
     def test_kaiu_garden_foley(self):
         code = (PLUGIN / "RokuganKaiuGarden.sk").read_text(encoding="utf-8")
         for sid, stem, prop, at, gain in (("SE379", "unroll", "scroll", -378, .78),
