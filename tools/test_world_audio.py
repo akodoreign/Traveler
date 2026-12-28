@@ -758,6 +758,36 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(str(self.maps["M209"]).count(sid), 2)
             self.assertNotIn(sid, str(self.maps["M208"]))
 
+    def test_thatch_and_shrine_fire(self):
+        for sid, stem, frames, gain in (("SE437", "path", 2072700, .381),
+                                        ("SE438", "lintel", 2337300, .367),
+                                        ("SE439", "bark", 2690100, .372)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_thatch_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        village = self.maps["M418"]
+        self.assertEqual(village["bgmid"], "MU111")
+        fire = village["event"]["#4#"]
+        self.assertEqual(fire["pos"][:3], [74, 4, 22])
+        self.assertEqual(fire["msg"], "A thin fire. Bark smoke.")
+        self.assertEqual(village["event"]["#5#"]["lr"], 5)
+        arrival = village["event"]["#3#"]["page"][1]
+        self.assertEqual(arrival["trigger"], 6)
+        self.assertEqual({r["lvar"]: r["rvar"] for r in arrival["reqs"]}, {"G1045": False, "G1043": True})
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M418"){'
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        block = env.split(route, 1)[1].split('return night ? "SE438" : "SE437";', 1)[0]
+        self.assertIn('v["G1043"] && !v["G1045"]', block)
+        self.assertIn("id == 3 || id == 8 || id == 500", block)
+        self.assertIn('wanted == "SE437" || wanted == "SE438"', env)
+        self.assertIn("dx = p.x - 37.0, dz = p.z - 11.0", env)
+        self.assertIn("25.0 - dx*dx - dz*dz", env)
+        self.assertIn('current && !paused && beds.len() == 1) startBed( "SE439")', env)
+        self.assertIn('if( bed.id == "SE439") target *= fire;', env)
+
     def test_hiruto_courtyard(self):
         for sid, stem, frames, gain in (("SE433", "hiruto_steps", 2116800, .37),
                                         ("SE434", "hiruto_drops", 2293200, .35)):

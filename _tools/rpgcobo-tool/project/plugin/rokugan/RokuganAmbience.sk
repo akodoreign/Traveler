@@ -153,6 +153,16 @@ local stableYards = {
 		}
 		return night ? "SE434" : "SE433";
 	}
+	if( mid == "M418"){
+		// The arrival sets G1045 on its first line. Keep the whole meeting quiet.
+		local v = ::rpgvar, scene = st["mainevent"];
+		if( v && v["G1043"] && !v["G1045"]) return null;
+		if( scene && (scene instanceof ::RPGStageEventRunner)){
+			local id = scene.evid;
+			if( id == 3 || id == 8 || id == 500) return null;
+		}
+		return night ? "SE438" : "SE437";
+	}
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the
@@ -222,8 +232,16 @@ local startBed = function( id){
 	speech.hold = (voice && voice.isPlaying()) ? 700 : Math.max( 0, speech.hold - dt);
 	local current = beds.find( @( b) b.id == wanted);
 	if( !current && wanted && !paused && beds.len() < 2) startBed( wanted);
+	// The shrine brazier is event 4. Stay inside its five-unit pool of light.
+	// Share the second bed slot with transitions so a crossing never plays three loops.
+	local fire = 0.0;
+	if( (wanted == "SE437" || wanted == "SE438") && st["player3d"] && st.player3d["pos"]){
+		local p = st.player3d.pos, dx = p.x - 37.0, dz = p.z - 11.0;
+		fire = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 21.0));
+		if( fire > 0.0 && current && !paused && beds.len() == 1) startBed( "SE439");
+	}
 	foreach( bed in beds){
-		local p = bed.player, keep = bed.id == wanted;
+		local p = bed.player, keep = bed.id == wanted || (bed.id == "SE439" && fire > 0.0);
 		if( !p.ssref){
 			if( !keep){ p.stop(); removei; }
 			continue;
@@ -236,6 +254,7 @@ local startBed = function( id){
 		// Pull the bed back during events. SoundPlayable.setVolume follows
 		// the live Effects control and does not touch music or speech.
 		local target = (!keep || paused) ? 0.0 : (speech.hold ? 0.14 : (st["mainevent"] ? 0.53 : 1.0));
+		if( bed.id == "SE439") target *= fire;
 		local attack = paused ? 140.0 : ((keep && speech.hold) ? 90.0 : 620.0);
 		local step = dt / (target > bed.level ? 1200.0 : attack);
 		bed.level += Math.max( -step, Math.min( step, target - bed.level));
