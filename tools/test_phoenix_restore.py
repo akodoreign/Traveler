@@ -198,7 +198,14 @@ class PhoenixRestoration(unittest.TestCase):
                         self.assertEqual(list(writes(page)).count(flag),1)
                     continue
                 self.assertEqual(counts[flag],1,flag)
-                self.assertIn(flag,writes(self.live[loc["map"]]["event"]))
+                here={"G1716":("M285","#196#"), "G1717":("M935","#6#"),
+                      "G1718":("M285","#202#")}.get(flag)
+                if here:
+                    self.assertEqual(loc["map"],"M285")
+                    mid,slot=here
+                    self.assertIn(flag,writes(self.live[mid]["event"][slot]))
+                else:
+                    self.assertIn(flag,writes(self.live[loc["map"]]["event"]))
 
     def test_rooms_are_complementary(self):
         for slot,side in (("#193#",1),("#3#",2)):

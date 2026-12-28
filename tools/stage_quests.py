@@ -56,6 +56,7 @@ import coast_scriptorium
 import coast_tide
 import untouched_tea
 import envoy_house
+import lake_witnesses
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -165,6 +166,7 @@ def apply(maps, gvars):
     coast_scriptorium.apply(maps,gvars)
     coast_tide.apply(maps,gvars)
     envoy_house.apply(maps,gvars)
+    lake_witnesses.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -203,6 +205,7 @@ def retain_coast(mid, fresh, previous):
     coast_tide.retain(mid,fresh,previous)
     untouched_tea.retain(mid,fresh,previous)
     envoy_house.retain(mid,fresh,previous)
+    lake_witnesses.retain(mid,fresh,previous)
     if mid=="M250":
         magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:

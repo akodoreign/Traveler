@@ -147,7 +147,7 @@ class UntouchedTea(unittest.TestCase):
     def setUpClass(cls):
         raw=json.loads((PROJECT/"data/map.json").read_bytes())
         cls.maps={k:raw[k] for k in ("M940","M297")}
-        cls.clue_maps={k:raw[k] for k in ("M285","M286","M288","M573","M294","M628")}
+        cls.clue_maps={k:raw[k] for k in ("M285","M286","M288","M573","M294","M628","M935")}
         cls.gv=json.loads((PROJECT/"data/gvar.json").read_bytes())
         cls.inn=cls.maps["M940"]["event"]
 

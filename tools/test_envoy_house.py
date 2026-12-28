@@ -244,7 +244,8 @@ def read_result(case):
         elif not glass:goal=["M628","6.00","12.00"]
         elif not lamp:goal=["M628","7.00","6.00"]
         elif not maid:goal=["M628","17.00","6.00"]
-        else:goal=["M285","17.00","12.50"]
+        elif here=="M935":goal=["M935","7.25","7.75"]
+        else:goal=["M285","13.50","22.00"]
         assert r[10:13]==goal,(case,r,goal)
         if goal[0]==here:
             assert point[:3]==goal,(case,point,goal)
