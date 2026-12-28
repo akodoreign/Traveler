@@ -2,6 +2,7 @@
 import json,re,zlib,collections,os
 os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
 V={
+"ryohei_the_eldest":"A weary strategist. A father making an honest effort to spare his men, accountable for their actions.",
 "south_gate_captain":"Year 400 south gate captain at Otosan Uchi. An officer of the Imperial guard with a quiet, firm command. He softens when he mentions Ushimo and points out the shuttered house.",
 "ashimoshi":"The samurai caught in a silent hurricane. A low, clear voice with a catch of breath. Relief when the wind falls still, then a quiet and urgent warning for his grandson.",
 "old_nun":"An elderly contemplative nun. Rough at the edges and quietly dignified. A weight behind every word when prayers fail her, a private sense of achievement when she makes it to the steps.",
@@ -118,6 +119,7 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Ryohei the Eldest": return "ryohei_the_eldest"
     if n == "South gate captain": return "south_gate_captain"
     if n == "Ashimoshi": return "ashimoshi"
     if n == "Old nun": return "old_nun"
