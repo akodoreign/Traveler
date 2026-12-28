@@ -881,6 +881,18 @@ class WorldAudioTest(unittest.TestCase):
         positions = [blast.index(token) for token in order]
         self.assertEqual(positions, sorted(positions))
 
+    def test_effects_cache_survives_muted_launch(self):
+        engine = (PROJECT / "system/sound/SoundManager.sk").read_text(encoding="utf-8")
+        factory = engine.split("function createSoundPlayable(", 1)[1].split("return sp;", 1)[0]
+        self.assertNotIn("sevol", factory)
+        self.assertIn('sp.gain = (v["gain"] || 1.0)*referenceGain;', factory)
+        defaults = (PROJECT / "ClientConfig.sk").read_text(encoding="utf-8")
+        menu = (PROJECT / "src/rpg/ui/SystemMenuUI.sk").read_text(encoding="utf-8")
+        level = int(re.search(r"\bsevol\s*=\s*(\d+),", defaults)[1])
+        step = float(re.search(r"setSEVolume\(\s*val\s*\*\s*([\d.]+)\)", menu)[1])
+        initial, scale = re.search(r"referenceGain\s*=\s*(\d+)\s*\*\s*([\d.]+);", factory).groups()
+        self.assertAlmostEqual(int(initial) * float(scale), level * step)
+
     def test_muted_menu_scope(self):
         script = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
         shots = script.split("local menuShots = {")[1].split("};")[0]

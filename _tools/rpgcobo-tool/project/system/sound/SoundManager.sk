@@ -167,9 +167,10 @@ class SoundManager
 		local r = ::getResource( v["wav"]);
 		if( !r) return;
 		local sp = SoundPlayable();
-		local gain = sevol;
-		// if( v.tags & 1) gain = uivol;		//	1はUI音
-		sp.gain = (v["gain"] || 1.0)*gain;
+		// Preserve the mix at Effects 90. Apply the live slider at playback
+		// so a muted launch cannot leave the cached gains at zero.
+		local referenceGain = 90 * 0.012;
+		sp.gain = (v["gain"] || 1.0)*referenceGain;
 		sp.muteg = v["muteg"] || 0;
 		sp.res = r;
 		sp.mixer = drymixer;
