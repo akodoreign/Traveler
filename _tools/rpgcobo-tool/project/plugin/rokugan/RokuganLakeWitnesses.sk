@@ -1,0 +1,339 @@
+// The lake inn, the wash yard and a conversation out of Tokuren's hearing.
+// Evidence remains on the map pages. Gendo can still help when the group is full.
+// A pre-expansion street snapshot may still remember Tomi at the public
+// door. Only retire that fixed origin on an idle, identified Tomi.
+::RPGStageEventRunner.rtBeforeLakeSave <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    if(stage.mapid=="M285" && data["memo"]=="lake_witnesses" && data["mdlid"]=="EP379"
+            && !es["act"] && es["spawnpos"]){
+        local p=es.spawnpos;
+        if(Math.abs(p[0]-17.)<.02 && Math.abs(p[2]-12.5)<.02){
+            es=clone es;
+            es.spawnpos=null;
+        }
+    }
+    this.rtBeforeLakeSave(es);
+};
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtLake <- null;
+local ramp=@(t,duration) .5-.5*Math.cos(Math.PI*m.unit(t/duration));
+local actor=function(st,id){
+    local a=RPG3DObject.create3DObject({mdlid=id});
+    st.scn.addObject(a);
+    a.anime2({id="stand"});
+    if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+    a.setVisible(false);
+    return a;
+};
+local make=function(st){
+    local q={key="",ms=0.,hero=null,lord=null,cast=[],party=[],g=null,h=null,other=null,
+        player=null,npc=null,home=null,shade=null,comp=null,spot=null};
+    local add=function(name){
+        local size=(name=="tab" || name=="cover") ? .125 : 1.;
+        local a=st.rtEnvironmentKit.add("witness_" .. name,0.,0.,0.,size,0.);
+        a.setVisible(false);
+        return a;
+    };
+    local bank=@(name) ::getMotionData(::getResource("/resource/native_environment/" .. name .. ".mot"));
+    q.bow <- bank("history_courtesy");
+    q.low <- bank("ushimo_bedside");
+    q.show <- bank("camellia_offer");
+    if(st.mapid=="M935"){
+        q.desk <- add("desk");
+        q.tab <- add("tab"); q.cover <- add("cover");
+        m.prop(q.desk,5.,1.016,9.,0.,0.);
+        st.rtEnvironmentKit.castShade(q.desk);
+    }else{
+        q.tub <- add("tub");
+        q.linen <- add("linen");
+        m.prop(q.tub,13.,2.016,21.42,0.,0.);
+        st.rtEnvironmentKit.castShade(q.tub);
+    }
+    st.rtLake=q;
+    return q;
+};
+// Block only the back half of each prop, leaving Check and both aisles clear.
+// An earlier save can be standing exactly there. Let it step out first.
+local support=function(st,q){
+    if(q["supported"]) return;
+    local desk=st.mapid=="M935";
+    local x=desk ? 9 : 24,z=desk ? 18 : 43,p=st.player3d.pos;
+    if(Math.abs(p.x*2.-x-1.)<1.53 && Math.abs(p.z*2.-z-.5)<1.1) return;
+    local bw=st.bw,bmp=bw.bmp || Bitmap(bw.w,bw.d);
+    foreach(i in [x,x+1]) bmp.set(i,z,1);
+    bw.bmp=bmp;
+    st.bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+    st.bwcol.ref.setBarriorMap(bmp);
+    q.supported <- true;
+};
+local follower=function(st,key){
+    local f=::Rokugan.pfol;
+    foreach(i,b in ::rpgstat.members.filter(@(v) v)) if(b.dataid==key){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+// When Gendo stands on the shore the party copy has to step out of the file.
+// Do not touch the hireling, the party list, a lead actor or any member's gear.
+local guest=function(st,q,on){
+    local a=follower(st,"P102");
+    local keep=on && a!=st.player3d;
+    local hide=keep ? a : null;
+    if(q.comp && hide!=q.comp) q.comp.setVisible(true);
+    if(hide) hide.setVisible(false);
+    q.comp=hide;
+    if(keep && !q.shade) q.shade=actor(st,"EP202");
+    if(q.shade) q.shade.setVisible(keep);
+    return keep ? q.shade : a;
+};
+local witness=function(st,model){
+    foreach(e in st.events){
+        if(!e || !e["data"] || !e["rp3d"] || !e.rp3d.visible) continue;
+        if(e.data["mdlid"]==model && (e.data["memo"]=="lake_witnesses" || e.data["role"]=="hotel"))
+            return e.rp3d;
+    }
+    return null;
+};
+local cast=function(st,q,key){
+    local p=st.player3d;
+    q.g=guest(st,q,true);
+    q.player=p;
+    q.h=follower(st,"P104") || p;
+    if(q.h==q.g){
+        if(!q.other) q.other=actor(st,"EP204");
+        q.h=q.other;
+        q.h.setVisible(true);
+        m.place(q.h,p.pos.x+.7,p.pos.y,p.pos.z-.4,p.dir);
+    }
+    hall.cast(st,q);
+    if(q.h!=p && q.h!=q.hero && q.h!=q.other) hall.join(st,q,q.h);
+    q.npc=witness(st,st.mapid=="M935" ? "EP339" : key=="rinse" ? "EP379" : "EP626");
+    if(key=="aside") q.npc=null;
+    if(q.npc){
+        local a=q.npc;
+        q.home=[a.pos.x,a.pos.y,a.pos.z,a.dir];
+        hall.join(st,q,a);
+    }
+    st.mainevent._setstopfunc("rt_lake_end",@(){
+        if(q.npc){
+            local b=q.home;
+            m.place(q.npc,b[0],b[1],b[2],b[3]);
+            q.npc.anime2({id="stand"});
+        }
+        if(q.other) q.other.setVisible(false);
+        if(q.shade){
+            m.release(q.shade);
+            q.shade.anime2({id="stand"});
+        }
+        if(q["linen"]) q.linen.setVisible(false);
+        q.npc=null; q.spot=null; q.home=null;
+    });
+};
+local stand=function(st,q,hx,hz,gx,gz,tx,tz){
+    local p=st.player3d;
+    local x=p==q.g ? gx : hx,z=p==q.g ? gz : hz;
+    q.spot=[hx,hz,gx,gz,tx,tz];
+    if(q.h!=p) m.place(q.h,hx,p.pos.y,hz,0.);
+    if(q.g!=p) m.place(q.g,gx,p.pos.y,gz,0.);
+    m.walk(st,0,x,z,627.);
+};
+::Rokugan.lakeBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || (st.mapid!="M285" && st.mapid!="M935"))return;
+    local q=st.rtLake || make(st);
+    if(q.key=="") cast(st,q,k);
+    q.key=k;q.ms=0.;
+    if(k=="rinse"){
+        stand(st,q,12.49,20.46,14.13,20.77,13.5,22.);
+        hall.frame(st,13.07,21.52,.37,4.63);
+    }else if(k=="hands"){
+        hall.frame(st,13.53,21.73,.42,3.37);
+    }else if(k=="cloth"){
+        hall.frame(st,13.13,21.78,.36,2.99);
+    }else if(k=="basin"){
+        hall.frame(st,12.86,21.56,.01,2.33);
+    }else if(k=="bow"){
+        hall.frame(st,13.42,21.57,.45,4.13);
+    }else if(k=="keeper"){
+        stand(st,q,6.03,7.65,6.61,8.26,8.5,7.5);
+        hall.frame(st,7.24,7.8,.41,4.29);
+    }else if(k=="ask"){
+        hall.frame(st,7.82,7.48,.43,3.57);
+    }else if(k=="carry"){
+        hall.frame(st,6.81,8.14,.46,5.49);
+        if(q.npc) q.npc.anime2({id="walk"});
+    }else if(k=="set"){
+        hall.frame(st,5.36,9.16,.34,3.28);
+    }else if(k=="back"){
+        hall.frame(st,6.73,8.31,.43,5.64);
+        if(q.npc) q.npc.anime2({id="walk"});
+    }else if(k=="open"){
+        stand(st,q,4.27,8.41,5.79,8.48,5.,9.);
+        hall.frame(st,5.,8.91,.23,3.06);
+    }else if(k=="entries" || k=="rat"){
+        local p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=.89,dpos=[4.98-p.x,-.47,8.96-p.z],
+            dhpb=[0,23,0],fade=560,easing=2});
+    }else if(k=="hours"){
+        hall.frame(st,5.15,8.98,.21,2.53);
+    }else if(k=="shut"){
+        hall.frame(st,5.11,8.71,.14,3.87);
+    }else if(k=="prayer"){
+        stand(st,q,48.32,13.,49.61,13.12,49.,14.);
+        hall.frame(st,48.98,13.85,.61,3.86);
+    }else if(k=="eyes" || k=="smile"){
+        hall.frame(st,48.98,14.0,.82,2.41);
+        if(k=="smile" && q.npc){
+            local a=q.npc;
+            if(!a.animemap["happy"]){
+                a.animemap=clone a.animemap;
+                a.animemap.happy <- a.animemap.stand;
+            }
+            a.anime2({id="happy"});
+        }
+    }else if(k=="leave"){
+        hall.frame(st,47.03,10.08,.31,7.88);
+        if(q.g==st.player3d) m.walk(st,0,45.4,7.25,2620.);
+        else q.g.anime2({id="walk"});
+        if(q.npc) q.npc.anime2({id="stand"});
+    }else if(k=="aside"){
+        stand(st,q,44.57,7.19,45.40,7.25,44.91,4.);
+        hall.frame(st,44.95,6.29,.34,4.13);
+    }
+};
+
+local pages=function(q,x,y,z,open){
+    m.prop(q.tab,x,y,z,0.,0.);
+    m.prop(q.cover,x,y+.025-.024*open,z,0.,Math.PI*open);
+};
+local inn=function(st,q,k,t){
+    local a=q.npc;
+    local pending=::rpgvar["G1758"] && !::rpgvar["G1717"];
+    // The closed tab is always on the keeper's counter or on the reading desk.
+    if(pending || k=="shut"){
+        local u=(k=="open") ? ramp(t-519.,1010.) : (k=="entries" || k=="rat" || k=="hours") ? 1. :
+            k=="shut" ? 1.-ramp(t,873.) : 0.;
+        pages(q,4.98,1.514,9.,u);
+        if(k=="open" || k=="entries" || k=="rat" || k=="hours" || k=="shut"){
+            local c=k=="open" ? ramp(t-565.,966.) : k=="shut" ? 1.-ramp(t,886.) : 1.;
+            m.pose(q.g,q.low,90.-35.*c);
+            m.pose(q.h,q.low,342.-35.*c);
+        }
+        return;
+    }
+    if(!a || (k!="ask" && k!="carry" && k!="set" && k!="back")){
+        pages(q,7.33,1.825,7.64,0.);
+        if(k=="keeper" && a) m.turn(a,7.4,6.68);
+        return;
+    }
+    local pos=q.home;
+    if(k=="ask"){
+        m.pose(q.g,q.bow,28.*ramp(t,862.));
+        m.turn(a,7.43,7.61);
+        local f=ramp(t,1060.);
+        m.pose(a,q.show,32.*f);
+        local v=m.midhands(a),u=ramp(t-554.,489.);
+        pages(q,Math.lerp(7.33,v.x-.14,u),Math.lerp(1.825,v.y+.033,u),Math.lerp(7.64,v.z,u),0.);
+        return;
+    }
+    local u=k=="set" ? 1. : k=="carry" ? m.unit(t/1840.) : 1.-m.unit(t/1290.);
+    local x=Math.lerp(pos[0],5.21,u), z=Math.lerp(pos[2],9.83,u)+Math.sin(u*Math.PI)*.53;
+    m.place(a,x,pos[1],z,u==1. ? Math.PI : (k=="back" ? 1.94 : -1.06));
+    if(k=="set"){
+        local f=ramp(t,994.);
+        m.pose(a,q.low,90.-35.*f);
+        local v=m.midhands(a),tuck=ramp(t-117.,947.);
+        pages(q,Math.lerp(v.x-.14,4.98,tuck),Math.lerp(v.y+.03,1.514,tuck),
+              Math.lerp(v.z,9.,tuck),0.);
+    }else if(k=="back"){
+        pages(q,4.98,1.514,9.,0.);
+        if(u<=0.){ m.place(a,pos[0],pos[1],pos[2],pos[3]); m.release(a); }
+    }else{
+        local p=m.joint(a,"handF");
+        pages(q,p.x-.14,p.y+.044,p.z,0.);
+    }
+    m.turn(q.g,x,z);m.turn(q.h,x,z);
+};
+local tomi=function(q,k,t){
+    local a=q.npc;
+    if(!a || !a["nativeBody"]) return;
+    m.turn(a,13.,21.42);
+    if(k=="rinse" || k=="hands" || k=="cloth" || k=="basin"){
+        local u=k=="rinse" ? ramp(t,1130.) : k=="cloth" ? 1.-ramp(t,1400.) :
+            k=="basin" ? 0. : 1.;
+        if(k=="cloth") m.pose(a,q.show,29.*ramp(t,904.));
+        else if(k=="basin") m.pose(a,q.show,29.);
+        else m.pose(a,q.low,90.-35.*u);
+        if(k=="hands") m.pose(q.g,q.show,29.*ramp(t,928.));
+        if(k=="basin"){
+            m.pose(q.h,q.low,342.-35.*ramp(t,980.));
+            m.pose(q.g,q.low,90.-35.*ramp(t,980.));
+        }
+        local v=m.midhands(a);
+        m.prop(q.linen,v.x-.032,Math.max(2.74,v.y),v.z-.075,a.dir,0.);
+    }else if(k=="bow"){
+        m.pose(q.g,q.bow,16.+31.*Math.sin(m.unit(t/1270.)*Math.PI));
+        m.release(q.h); m.release(a);
+        q.linen.setVisible(false);
+    }
+};
+local pilgrim=function(st,q,k,t){
+    local a=q.npc;
+    if(k=="aside"){
+        m.face(q.h,Math.PI+.08);
+        m.face(q.g,Math.PI+.89);
+        m.pose(q.g,q.show,17.*ramp(t,1010.));
+        return;
+    }
+    if(a){
+        m.turn(a,48.75,13.11);
+        if(k=="prayer") m.pose(a,q.show,30.*ramp(t,860.));
+        if(k=="eyes") m.pose(a,q.show,30.*(1.-ramp(t,688.)));
+    }
+    if(k!="leave") return;
+    local u=m.unit(t/2620.);
+    if(q.g!=st.player3d){
+        m.place(q.g,Math.lerp(49.61,45.4,u),2.4,Math.lerp(13.12,7.25,u),Math.PI+.626);
+    }
+    if(u==1.) m.release(q.g);
+    m.turn(q.h,45.4,7.25);
+};
+::RPGStage.rtBeforeLake <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeLake(dt);
+    if((mapid!="M285" && mapid!="M935") || !player3d || !rtEnvironmentKit) return;
+    local q=rtLake || make(this),v=::rpgvar,k=q.key,t=q.ms;
+    q.ms+=dt;
+    support(this,q);
+    if(k==""){
+        local waiting=mapid=="M285" && v["G1730"] && !v["G1732"] && v["G1759"] && !v["G1718"];
+        if(waiting || q.shade || q.comp){
+            local g=guest(this,q,waiting);
+            if(waiting && g && g!=player3d) m.place(g,45.4,2.4,7.25,Math.PI);
+        }
+        if(mapid=="M935") inn(this,q,k,t);
+        return;
+    }
+    local h=q.h,g=q.g,s=q.spot;
+    if(!s || !h || !g) return;
+    if(h!=player3d) m.place(h,s[0],player3d.pos.y,s[1],0.);
+    if(g!=player3d && k!="leave") m.place(g,s[2],player3d.pos.y,s[3],0.);
+    local near=k=="rinse" || k=="keeper" || k=="prayer" || k=="aside" || k=="open";
+    if(!near || t>=632.){
+        if(near && t>=632. && t<692.) m.release(player3d);
+        m.turn(h,s[4],s[5]); m.turn(g,s[4],s[5]);
+    }
+    local j=0;
+    foreach(a in q.party) if(a!=h && a!=g){
+        local x=s[0]-.91+.84*j, z=s[1]-.84;
+        if(k=="leave" || k=="prayer" || k=="eyes" || k=="smile"){x=46.16-.82*j;z=12.56;}
+        if(k=="aside"){x=44.2+.81*j;z=8.67;}
+        if(mapid=="M935"){x=8.6+.8*j;z=6.22;}
+        m.place(a,x,player3d.pos.y,z,0.); m.turn(a,s[4],s[5]);
+        j++;
+    }
+    if(mapid=="M935") inn(this,q,k,t);
+    else if(s[0]<30.) tomi(q,k,t);
+    else pilgrim(this,q,k,t);
+};
