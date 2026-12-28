@@ -758,6 +758,31 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(str(self.maps["M209"]).count(sid), 2)
             self.assertNotIn(sid, str(self.maps["M208"]))
 
+    def test_otosan_ink_door_market(self):
+        for sid, stem, frames, gain in (("SE440", "glass", 2425500, .376),
+                                        ("SE441", "shutter", 2734200, .357)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_otosan_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        for mid in ("M323", "M325"):
+            self.assertEqual(self.maps[mid]["bgmid"], "MU110")
+        gate = self.maps["M323"]["event"]
+        for n, before, after in ((8, "G751", "G765"), (9, "G765", "G752")):
+            page = gate[f"#{n}#"]["page"][1]
+            self.assertEqual(page["trigger"], 6)
+            self.assertEqual({r["lvar"]: r["rvar"] for r in page["reqs"]}, {before: True, after: False})
+        self.assertEqual(gate["#129#"]["dest"]["mapid"], "M325")
+        self.assertEqual(self.maps["M325"]["event"]["#84#"]["dest"]["mapid"], "M323")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M323" || mid == "M325"){'
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        block = env.split(route, 1)[1].split('return night ? "SE441" : "SE440";', 1)[0]
+        self.assertIn('(v["G751"] && !v["G765"]) || (v["G765"] && !v["G752"])', block)
+        self.assertIn("id == 8 || id == 9 || id == 10", block)
+        self.assertIn("id == 3 || id == 4 || id == 5 || id == 7", block)
+
     def test_thatch_and_shrine_fire(self):
         for sid, stem, frames, gain in (("SE437", "path", 2072700, .381),
                                         ("SE438", "lintel", 2337300, .367),
