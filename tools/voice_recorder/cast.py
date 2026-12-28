@@ -2,6 +2,7 @@
 import json,re,zlib,collections,os
 os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
 V={
+"old_nun":"An elderly contemplative nun. Rough at the edges and quietly dignified. A weight behind every word when prayers fail her, a private sense of achievement when she makes it to the steps.",
 "council_clerk":"Young male Council clerk. Measured, precise American speech. A hint of nerves when speaking about the evidence, quiet pride in his work and a dry sense of humor in private. Hoju sounds like HOH-joo, Rujo ROO-joh.",
 "shinjo_o_shito":"A forthright Unicorn envoy and mother of six. Clear, composed and slightly dry in company. Grief shakes the edges of her voice. Pronounce Ide as ee-deh and Keiyomi as kay-oh-mee.",
 "hida_veteran":"A grizzled Hida soldier finishing three decades of service. Unhurried and plain-spoken. His patience has limits but he takes genuine pleasure in a fair contest. Saves his driest jokes for the road.",
@@ -115,6 +116,7 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Old nun": return "old_nun"
     if n == "Council Clerk": return "council_clerk"
     if n == "Shinjo O-Shito": return "shinjo_o_shito"
     if n == "Hida Veteran": return "hida_veteran"
