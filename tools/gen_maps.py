@@ -22384,6 +22384,13 @@ def marker_pass(mp):
             pages = e.get("page") or []
             trig = {pg.get("trigger") for pg in pages}
             x, z = e["pos"][0] / 2.0, e["pos"][2] / 2.0
+            # The overnight objective still sends Haruki to a real inn.
+            # The porch returns him to the street after the episode. Treat it
+            # as a story transition, never as a second exit to the highway.
+            if mid=="M286" and e.get("memo")=="snow_window":
+                if e.get("name")=="*custom-3":
+                    beats.append([mid,x,z,[["G622","==",False],["G621","==",True]]])
+                continue
             # Both transfers of Howl's sea-cliff cutaway return to the
             # same lantern. Neither is a usable door on the road network.
             if mid in ("M297","M302") and "G1857" in js:

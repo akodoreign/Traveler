@@ -207,7 +207,11 @@
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
-	local rendezvous = this.phoenixGoal( pid, cur, road);
+	if(pid=="P104"){
+        local evening=this.snowRoad(cur,road);
+        if(evening) return evening;
+    }
+    local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
     if(pid=="P104" && ::rpgvar["G585"] && !::rpgvar["G598"] && "M250" in road.dist){
         local rv=::rpgvar;
@@ -519,6 +523,7 @@
 //	after a night at an inn (macro X014): the rest objective's own scene - on its map (moving there first), the event at
 //	the beat's spot is run
 ::Rokugan.innRestQuest <- function(){
+    if(this.snowStay()) return;
 	// Both the free inn macro and the Crimson Blossom room call this only after resting.
 	this.innMorning();
 	if( !this.mkIsRest()) return;

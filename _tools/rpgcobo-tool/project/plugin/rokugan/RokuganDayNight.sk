@@ -112,7 +112,7 @@ if( arg( "-rtclockspeed") != null) ::Rokugan.clock.speed = arg( "-rtclockspeed")
     // face the troll must not cost another day on every return.
     if( mid=="M100" && ::rpgvar && ::rpgvar["G255"]) return "live";
     // Only the original guest-house visit belongs to the midnight scene.
-    if( mid=="M286" && ::rpgvar && ::rpgvar["G1730"]) return "live";
+    if( mid=="M286" && ::rpgvar && (::rpgvar["G1730"] || ::rpgvar["G621"])) return "live";
 	if( mid in this.DN_FIXED) return "fixed";
 	if( mid in this.DN_AT) return "at";
 	if( mid in this.DN_ARENAS) return "arena";

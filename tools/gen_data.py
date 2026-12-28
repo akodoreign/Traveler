@@ -1783,6 +1783,8 @@ def main():
     mc = load("macro")                                    # English for the template's service scripts
     mc["X014"]["cmdblock"][:] = [c for c in mc["X014"]["cmdblock"] if c.get("desc") != "RT free inn"]   # (re-added
                                                           # below: the paths in MACRO_TEXT count without it)
+    import snow_window
+    snow_window.restore_hotel(mc["X014"]["cmdblock"][4]["cmdblocks"][0])
     for mid, path, text in MACRO_TEXT:
         node = mc[mid]
         keys = path.replace("]", "").replace("[", ".").split(".")
@@ -1813,6 +1815,7 @@ def main():
     charges[0].update(free_charge)
     stay[:] = [c for c in stay if c.get("desc") != "RT rest quest"]
     stay.append({"cmd": "cmd_script", "desc": "RT rest quest", "code": "::Rokugan.innRestQuest();"})
+    snow_window.hotel(stay)
     # Flee (X004): the Herbalist's Wave-woman trait (G1226, set by RokuganJobs.sk) skips the 50% roll where fleeing
     # is allowed (jobs_data.py J132)
     fl = mc["X004"]["cmdblock"]

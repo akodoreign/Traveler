@@ -616662,11 +616662,26 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Haruki can't sleep. Midnight.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1768",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Haruki can't sleep. Midnight.",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
               },
               {
                 "cmd": "cmd_screenfxon",
@@ -1314646,13 +1314661,23 @@
             "rvar": false
           },
           {
+            "lvar": "G621",
+            "op": "==",
+            "rvar": true
+          },
+          {
             "lvar": "G1730",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1768",
+            "op": "<",
+            "rvar": 2
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5
       },
       "#20#": {
         "col": 0,
@@ -1314945,11 +1314970,11 @@
         "mdl": {
           "r": [
             0,
-            0.5,
+            1.0,
             0,
-            0.5,
-            0.5,
-            0.5
+            0.59,
+            1.0,
+            0.53
           ]
         },
         "mdlid": "CE000",
@@ -1314971,7 +1314996,7 @@
             "ani": {
               "id": "stand"
             },
-            "trigger": 6,
+            "trigger": 1,
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
@@ -1314991,6 +1315016,11 @@
                 "lvar": "G1730",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G1768",
+                "op": "==",
+                "rvar": 1
               }
             ],
             "standani": null,
@@ -1315012,11 +1315042,13 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Midnight. Isawa Haruki can't sleep. Through the window: Isawa Mieko in the snow garden, barefoot, humming, unbothered by the cold.",
-                      "name": "",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1510
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1315026,11 +1315058,29 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"glass\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1210
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Hello, little Void.",
                       "name": "Mieko (???)",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"shock\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1050
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1315040,11 +1315090,29 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"toy\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1050
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "You broke my toy. I've been looking for you.",
                       "name": "Mieko (???)",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"blink\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1840
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1315054,6 +1315122,15 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"cold\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 940
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Haruki-san? Why - why am I outside? Did I sleepwalk? How embarrassing.",
@@ -1315061,16 +1315138,13 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G622",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"home\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G639",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_wait",
+                      "time": 3620
                     },
                     {
                       "cmd": "cmd_choices",
@@ -1315079,25 +1315153,31 @@
                         [
                           {
                             "cmd": "cmd_compute",
-                            "lvar": "G623",
+                            "lvar": "G1768",
                             "op": "=",
-                            "rvar": true
+                            "rvar": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "text": "Then I'll watch her. Quietly. You did right, Haruki-san.",
-                            "name": "Asako Keiki",
-                            "uiclose": 2
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 417,
+                            "desc": "RT objective"
                           }
                         ],
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "text": "Haruki carries it alone. It's his fault she's two people. It's his job to fix it.",
-                            "name": "",
-                            "uiclose": 2
+                            "cmd": "cmd_compute",
+                            "lvar": "G1768",
+                            "op": "=",
+                            "rvar": 3
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 418,
+                            "desc": "RT objective"
                           }
                         ]
                       ],
@@ -1315108,67 +1315188,19 @@
                       },
                       "text0": "Tell Keiki.",
                       "text1": "Say nothing."
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Morning. Objective: the traitor's torii, up the mountain path. The envoys are angry about it.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 76,
-                      "desc": "RT objective"
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M285",
-                        "pos": [
-                          45.0,
-                          null,
-                          12.5,
-                          0.0
-                        ]
-                      },
-                      "wipe": 1,
-                      "remap": true
                     }
                   ]
                 ]
               }
-            ]
+            ],
+            "searchtext": "Mieko"
           }
         ],
         "col": 0,
         "flags": 1,
-        "spawndist": 1,
-        "name": "*custom-3"
+        "spawndist": 5,
+        "name": "*custom-3",
+        "memo": "snow_window"
       },
       "#30#": {
         "col": 0,
@@ -1316887,6 +1316919,528 @@
         "spawndist": 1,
         "name": "*custom-77",
         "memo": "frost_lantern"
+      },
+      "#81#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-81",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 0,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "cmdblock": []
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G621",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1768",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 645
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"window\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1570
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Midnight. Isawa Haruki can't sleep. Through the window: Isawa Mieko in the snow garden, barefoot, humming, unbothered by the cold.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"pond\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2010
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"out\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1780
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1768",
+                      "op": "=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 416,
+                      "desc": "RT objective"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G621",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1768",
+                "op": "==",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          41,
+          4,
+          31,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "snow_window"
+      },
+      "#79#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-79",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G621",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1768",
+                    "op": ">=",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"porch\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1030
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1768",
+                          "op": "==",
+                          "rvar": 2
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.snowBeat(\"tell\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1120
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G623",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Then I'll watch her. Quietly. You did right, Haruki-san.",
+                            "name": "Asako Keiki",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.snowBeat(\"quiet\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1320
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Haruki carries it alone. It's his fault she's two people. It's his job to fix it.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.snowBeat(\"dawn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1210
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Morning. Objective: the traitor's torii, up the mountain path. The envoys are angry about it.",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 76,
+                      "desc": "RT objective"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1769",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.snowBeat(\"host\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1150
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Good morning! Safe travels - and do come back.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G622",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G639",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1768",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1769",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 657231871,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 255,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1600
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1800
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M285",
+                        "pos": [
+                          45.0,
+                          null,
+                          12.5,
+                          0.0
+                        ]
+                      },
+                      "wipe": 1,
+                      "remap": true
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G621",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1768",
+                "op": ">=",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Guest house"
+          }
+        ],
+        "pos": [
+          40,
+          4,
+          26.0,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G622",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G621",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1768",
+            "op": ">=",
+            "rvar": 2
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            0.93
+          ]
+        },
+        "memo": "snow_window"
+      },
+      "#80#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP580",
+        "name": "*custom-80",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G621",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1768",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          40,
+          4,
+          27.3,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G622",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G621",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1768",
+            "op": "==",
+            "rvar": 2
+          }
+        ],
+        "memo": "snow_window"
       }
     },
     "exitmap": {
