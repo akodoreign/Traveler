@@ -78,6 +78,38 @@ local route=function(s,a,path,action){
     foreach(pt in path) points.append(pt);
     s.moves.append([a,points,false]);
 };
+// Milliseconds into each existing movement. Keep the two runners' landings distinct.
+local contacts={
+    rustle=[[114.,"SE447"]],
+    snatch=[[539.,"SE448"]],
+    bolt=[[925.,"SE449"]],
+    jump=[[1104.,"SE450"]],
+    roof=[[1276.,"SE451"]],
+    cross=[[980.,"SE452"]],
+    pipe=[[1562.,"SE453"]],
+    slide=[[846.,"SE454"],[1695.,"SE455"]],
+    line=[[662.,"SE456"]]
+};
+local hush=function(s,q){
+    if(s["foley"]==q) s.foley=null;
+    foreach(shot in q.shots) if(shot.isPlaying()) shot.stop();
+    q.shots.clear();
+};
+local contactTick=function(st,s,before,a){
+    local q=s["foley"];
+    if(!q) return;
+    if(q.owner!=st.mainevent){ hush(s,q); return; }
+    foreach(c in contacts[s.key] || []){
+        // Cross a mark once. A paused frame or a skip must not queue a late sound.
+        if(before>=c[0] || s.ms<c[0] || s.ms-c[0]>=145.) continue;
+        if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) continue;
+        local who=s.key=="rustle" ? a : s.key=="snatch" ? (a ? s.tube : null) :
+                  s.key=="line" ? s.cloth[1] : length(s.moves) ? s.moves[0][0] : null;
+        if(!who || !who.visible) continue;
+        local shot=who.playSound(c[1]);
+        if(shot) q.shots.append(shot);
+    }
+};
 ::Rokugan.windowBeat <- function(key){
     local st=::rpgstage,s=prepare(st),p=st.player3d,a=actor(st);
     if(!s || !st.mainevent) return;
@@ -118,6 +150,12 @@ local route=function(s,a,path,action){
     }
     if(key=="turn") face(a,Math.HPI);
     if(key=="slow") route(s,a,[[1460.,4.,1.,8.,.04]],"walk");
+    if(contacts[key] && (!s["foley"] || s.foley.owner!=st.mainevent)){
+        if(s["foley"]) hush(s,s.foley);
+        local q={owner=st.mainevent,shots=[]};
+        s.foley <- q;
+        st.mainevent._setstopfunc("rt_window_foley",@() hush(s,q));
+    }
 };
 local tick=function(st,dt){
     local p=st.player3d,a=actor(st),v=::rpgvar,s=prepare(st);
@@ -125,6 +163,7 @@ local tick=function(st,dt){
         s.key="";
         s.moves=[];
     }
+    local before=s.ms;
     s.ms+=dt;
     local t=s.ms;
     if(s.key=="rustle" || s.key=="awake"){
@@ -166,6 +205,7 @@ local tick=function(st,dt){
         c.rot.setHPB(0.,0.,-u*(m*1.57+Math.sin(m*Math.PI)*.21));
         c.matdirty=true;
     }
+    contactTick(st,s,before,a);
 };
 ::RPGStage.updateStageBody <- function(dt){
     this.rtBeforeWindow(dt);
