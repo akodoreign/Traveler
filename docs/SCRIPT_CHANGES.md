@@ -496,7 +496,8 @@ Every closed road has its own people with their own words (they all said much th
 - M310 Ruin goat-herd: The stair's fallen in, and my goats won't look at it. There's a rhyme the children sing about the steps. My goats don't like the fourth one either.
 - M315 Quake warden: The quake dropped half the hill on the cove road. See if anyone needs digging out of the house first. We'll dig out the road after.
 - M322 Orchard guard: The Son of Heaven is walking in his orchard. Nobody passes to the palace while he's admiring things. Try to be admirable.
-- M323 South gate captain: The Izumida road is closed on the gate captain's word. If you want it opened, find Seppun Ushimo at home. Go gently. His wife is ill.
+- M323 South gate captain before the house opens. “I closed the road to Izumida. If it's news you're after, try the palace.”
+- Once Gendo knows the address, the captain says “I've closed the road to Izumida. Seppun Ushimo's at home, in the house with the shutters closed. Go gently.”
 - M347 West gate Bayushi: The road north is closed while Kudo is unsettled. The barrels are empty. Or they aren't. You're a Scorpion guest, so you'll never be sure.
 - M355 Crossing lookout: Don't go west. Something's waiting at the crossing with the governor's face on, and it's not wearing it very well.
 - M357 Lost eel-catcher: I felled these to keep it in there. The trees were bleeding when I cut them. If the beasts are running from it, you might ask what "it" is.

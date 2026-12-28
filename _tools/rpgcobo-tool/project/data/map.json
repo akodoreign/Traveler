@@ -1074601,7 +1074601,7 @@
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "South gate captain",
-                "text": "The Izumida road is closed on the gate captain's word. If you want it opened, find Seppun Ushimo at home. Go gently. His wife is ill.",
+                "text": "I closed the road to Izumida. If it's news you're after, try the palace.",
                 "uiclose": 2
               }
             ],
@@ -1074610,6 +1074610,33 @@
             "movespd": 4,
             "pararun": false,
             "reqs": null,
+            "standani": null,
+            "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "South gate captain",
+                "text": "I've closed the road to Izumida. Seppun Ushimo's at home, in the house with the shutters closed. Go gently.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G772",
+                "op": "==",
+                "rvar": true
+              }
+            ],
             "standani": null,
             "trigger": 2
           }

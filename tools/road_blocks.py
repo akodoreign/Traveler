@@ -79,7 +79,7 @@ ROADS = {
     ("M310", "G716"): ("rocks", (GOAT, "Ruin goat-herd", "The stair's fallen in, and my goats won't look at it. There's a rhyme the children sing about the steps. My goats don't like the fourth one either.")),
     ("M315", "G741"): ("rocks", (MANTIS, "Quake warden", "The quake dropped half the hill on the cove road. See if anyone needs digging out of the house first. We'll dig out the road after.")),
     ("M322", "G766"): ("curtain_imperial", (IMP, "Orchard guard", "The Son of Heaven is walking in his orchard. Nobody passes to the palace while he's admiring things. Try to be admirable.")),
-    ("M323", "G775"): ("carts", (IMP, "South gate captain", "The Izumida road is closed on the gate captain's word. If you want it opened, find Seppun Ushimo at home. Go gently. His wife is ill.")),
+    ("M323", "G775"): ("carts", (IMP, "South gate captain", "I closed the road to Izumida. If it's news you're after, try the palace.")),
     ("M347", "G861"): ("barrels", (SCORP, "West gate Bayushi", "The road north is closed while Kudo is unsettled. The barrels are empty. Or they aren't. You're a Scorpion guest, so you'll never be sure.")),
     ("M355", "G854"): ("logs", (RONIN, "Crossing lookout", "Don't go west. Something's waiting at the crossing with the governor's face on, and it's not wearing it very well.")),
     ("M357", "G856"): ("logs", (PORTER, "Lost eel-catcher", "I felled these to keep it in there. The trees were bleeding when I cut them. If the beasts are running from it, you might ask what \"it\" is.")),
@@ -209,6 +209,21 @@ class Ground:
 
 YAW = {"b": 0., "e": 1.5708, "f": 3.14159, "w": -1.5708}
 FACE = {"w": 1, "e": 3, "f": 0, "b": 2}                                      # (into the map; 0 +z, 1 +x, 2 -z, 3 -x)
+
+
+def guard_pages(key, name, line):
+    def page(text, reqs=None):
+        return {"ani": {"id": "stand"},
+                "cmdblock": [{"cmd": "cmd_showmsg", "key": "message_talk", "name": name, "text": text, "uiclose": 2}],
+                "memo": "", "moveaction": "stop", "movespd": 4, "pararun": False, "reqs": reqs,
+                "standani": None, "trigger": 2}
+
+    pages = [page(line)]
+    # Only give the address when Gendo knows it and the shuttered house is open.
+    if key == ("M323", "G775") and name == "South gate captain":
+        pages.append(page("I've closed the road to Izumida. Seppun Ushimo's at home, in the house with the shutters closed. Go gently.",
+                          [{"lvar": "G772", "op": "==", "rvar": True}]))
+    return pages
 
 
 def build(mid, m, rows, index, world):
@@ -410,9 +425,7 @@ def build(mid, m, rows, index, world):
             x, z = pick[2:]
             used.append((x, z))
             face = FACE[side] if i == 0 else rnd.choice([FACE[side], (FACE[side] + 1) % 4, (FACE[side] + 3) % 4])
-            guards.append({"col": 0, "flags": 1, "mdlid": ep, "memo": "barricade", "name": None, "page": [{
-                "ani": {"id": "stand"}, "cmdblock": [{"cmd": "cmd_showmsg", "key": "message_talk", "name": name, "text": line, "uiclose": 2}],
-                "memo": "", "moveaction": "stop", "movespd": 4, "pararun": False, "reqs": None, "standani": None, "trigger": 2}],
+            guards.append({"col": 0, "flags": 1, "mdlid": ep, "memo": "barricade", "name": None, "page": guard_pages(key, name, line),
                 "pos": [x, g.lvl(x, z) + 1, z, face], "reqs0": [{"lvar": key[1], "op": "==", "rvar": False}], "role": "custom", "spawndist": 1})
         # Keep the seeded camp intact but pitch the ridge clear of the
         # swordsmith's doorway. Move the solid footprint with the tent.
