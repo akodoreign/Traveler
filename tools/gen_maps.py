@@ -25602,6 +25602,7 @@ MUSIC_OVERRIDE.update(dict.fromkeys(("M254", "M269", "M270", "M283", "M284", "M4
 MUSIC_OVERRIDE.update(dict.fromkeys(("M542", "M553", "M564", "M575", "M586", "M597", "M608", "M619"), "vermilion"))
 # Third-floor archives and strategy halls only. The sealed stacks keep their own music.
 MUSIC_OVERRIDE.update(dict.fromkeys(("M503", "M508", "M513", "M518", "M523", "M528", "M533", "M626"), "archive"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M278", "M279", "M280"), "silent_stair"))
 
 
 KUDO_ROOM_LAYOUTS = {
