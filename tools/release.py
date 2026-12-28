@@ -40,7 +40,7 @@ def main():
     subprocess.run([PY, "D:/RokuganTraveler/tools/sync_licensed.py"], check=True)
     vf = DST + "/version.json"
     ver = json.load(open(vf))["version"] + 1 if os.path.exists(vf) else 1
-    json.dump({"version": ver, "date": datetime.date.today().isoformat()}, open(vf, "w", newline="\n"))
+    json.dump({"version": ver, "date": datetime.date.today().isoformat(), "release": "%d.%02d" % divmod(101 + ver - 462, 100)}, open(vf, "w", newline="\n"))
     git("add", "-A")
     files = {}
     for p in git("ls-files", out=True).splitlines():

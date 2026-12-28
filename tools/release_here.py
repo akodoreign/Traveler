@@ -247,7 +247,7 @@ def main():
             sys.exit("Assets or pack integration changed while preparing the release; review and retry")
         files = json.loads(Path("rt_manifest.json").read_bytes())["files"]
     else:
-        json.dump({"version": version, "date": datetime.date.today().isoformat()}, open("version.json", "w", newline="\n"))
+        json.dump({"version": version, "date": datetime.date.today().isoformat(), "release": "%d.%02d" % divmod(101 + version - 462, 100)}, open("version.json", "w", newline="\n"))
         json.dump({"version": version, "files": files}, open("rt_manifest.json", "w", newline="\n"),
                   separators=(",", ":"), sort_keys=True)
     git("add", "version.json", "rt_manifest.json")

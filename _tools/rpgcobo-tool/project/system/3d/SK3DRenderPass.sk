@@ -2013,6 +2013,9 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 	
 	//	DisplayListのカリング、RenderStateの退避などを予め行い呼び出される。
 	function performPass( r){
+		local dst=null;
+		::TravelerTemporal.begin(r);
+		try{
 		skSetLights( r.camera, r.scn.lights, r.env.envlights);	//	skSetLightsはレガシー用API。skCullLightsで機能置き換え予定
 		//	shadow pass -> shadow
 		shadowpass?.performPass( r);
@@ -2070,9 +2073,11 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		//	bloom+dof+tonemapping pass
 		pbrpostpass.performPass( r);
 		decalpass.performPass( r);		//	最後にやる
-		local dst = r.weatherPassBC( sdcolortex);
+		dst = r.weatherPassBC( sdcolortex);
+		}catch(error){::TravelerTemporal.finish(r);throw error;}
+		::TravelerTemporal.finish(r);
 		drawpass.setSource( dst);
-		drawpass.performPass( r);
+		if(!::TravelerTemporal.present(r,dst,uztex,drawpass)) drawpass.performPass( r);
 		//
 		r.env.passfilter = 255;
 		r.env.depthtex = null;
@@ -2082,3 +2087,4 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 }
 
 runsk( "/system/3d/TravelerGraphics.sk");
+runsk( "/system/3d/TravelerTemporal.sk");

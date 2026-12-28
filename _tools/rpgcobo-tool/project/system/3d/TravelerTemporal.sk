@@ -1,0 +1,178 @@
+// Deferred main scene only. Submit unjittered matrices with GPU texture IDs.
+// A new context is prepared asynchronously while the spatial pass owns display.
+local port = {
+    mode=-1, seq=0, last=0, cam=null, scene=null, output=null, owner=null,
+    writer=null, reader=null, answer=null, loading=null, jx=0.0, jy=0.0,
+    saved=null, w=0, h=0, blocked=false, rejected={}, ready=0, count=0,
+    late=0, submitted=false, active=false, slow=false
+};
+::TravelerTemporal <- port;
+
+port.send <- function(mode,r,color,depth,elapsed,reset){
+    local b=ByteBuffer();
+    b.endian=0;
+    port.seq++;
+    foreach(n in [0x46545031,port.seq,color,depth,port.output.texo,
+        r.rtw,r.rth,r.finalvp[2],r.finalvp[3],mode,reset]) b.puti(n);
+    b.putf(r.camera.znear); b.putf(r.camera.zfar); b.putf(elapsed);
+    foreach(m in [r.camera.viewmat,r.camera.prjmat]) for(local i=0;i<16;i++) b.putf(m[i]);
+    b.puti(port.seq); b.pos=0;
+    port.writer.seek(0,0);
+    port.writer.write(b,188);
+    port.writer.flush();
+};
+port.poll <- function(){
+    local b=port.answer;
+    port.reader.seek(0,0);
+    b.pos=0;
+    if(port.reader.read(b,24)!=24)return -1;
+    b.pos=0;
+    local head=b.geti();
+    local seq=b.geti();
+    local result=b.geti();
+    local x=b.getf();
+    local y=b.getf();
+    local tail=b.geti();
+    if(head!=0x46545032 || seq!=port.seq || seq!=tail)return -1;
+    if(!(Math.abs(x)<=0.5 && Math.abs(y)<=0.5))return 0;
+    port.jx=x; port.jy=y;
+    return result;
+};
+port.open <- function(){
+    if(port.writer)return;
+    local path="tmp/rtfsr_"..skGetProcessID();
+    if(!skLoadAddon("traveler_fsr"))throw "cannot start graphics add-on";
+    port.writer=FileRef(path.."_in.bin").open("r+b");
+    port.reader=FileRef(path.."_out.bin").open("rb");
+    port.answer=ByteBuffer();
+    port.answer.resize(24); port.answer.endian=0;
+};
+port.finish <- function(r){
+    if(port.saved){
+        r.camera.prjmat.set(port.saved);
+        port.saved=null;
+    }
+};
+port.clear <- function(){
+    port.mode=-1; port.ready=0; port.loading=null;
+    port.output=null; port.owner=null; port.cam=null; port.scene=null;
+    port.last=0; port.count=0; port.late=0;
+};
+port.fail <- function(reason){
+    // Do not reuse the endpoints after a broken or timed out request.
+    port.blocked=true;
+    port.ready=0;
+    printf("[RT FSR] spatial fallback %S\n",""..reason);
+};
+port.wanted <- function(r){
+    local g=::TravelerGraphics;
+    if(port.blocked || g.laptop || !g.temporal || !g.fsr || !r.useFSR || r.upscale<1.05 ||
+       r.finalvp[0] || r.finalvp[1] || r.finalvp[2]>3840 || r.finalvp[3]>2160)return -1;
+    local screen=skGetScreenSize([]);
+    if(r.finalvp[2]!=screen[0] || r.finalvp[3]!=screen[1])return -1;
+    local m=g.scaleMode;
+    if(m==5 || m==6)return port.rejected[m] ? -1 : m-3;
+    // Auto keeps native and supersampled scenes. Only try temporal reconstruction
+    // for stable scaled scenes. Leave a busy GPU on the cheaper spatial pass.
+    local a=r.autoProfile;
+    if(m!=0 || !a || a.shed || port.slow || port.rejected[0])return -1;
+    if(port.mode!=0 && (a.cooldown>0 || a.interval<48))return -1;
+    return 0;
+};
+port.begin <- function(r){
+    port.active=false; port.submitted=false;
+    if(port.blocked || r.camera!=r.scn.maincamera || r.paused)return;
+    try{
+        if(port.loading!=null){
+            local ready=port.poll();
+            if(ready<0){
+                if(skGetTime(port.loading)>8000)throw "provider startup timed out";
+                return;
+            }
+            port.loading=null;
+            if(port.mode==99)port.clear();
+            else if(ready<2 || (port.mode!=0 && ready!=port.mode)){
+                port.rejected[port.mode==0 ? 0 : port.mode+3] <- true;
+                printf("[RT FSR] provider %d unavailable, using FSR 1\n",port.mode);
+                port.clear();
+            }else{
+                port.ready=ready;
+                printf("[RT FSR] FSR %d ready %dx%d -> %dx%d\n",ready,port.w,port.h,
+                    port.output.width,port.output.height);
+            }
+        }
+        local mode=port.wanted(r);
+        if(mode<0){
+            if(port.mode>=0){
+                port.send(99,r,0,0,0,1);
+                port.mode=99; port.ready=0; port.loading=skGetTime();
+            }
+            return;
+        }
+        port.active=true;
+        local resize=!port.output || port.output.width!=r.finalvp[2] ||
+            port.output.height!=r.finalvp[3] || port.w!=r.rtw || port.h!=r.rth;
+        if(resize || port.owner!=r || mode!=port.mode){
+            if(resize || mode!=port.mode){
+                port.mode=mode; port.ready=0; port.count=0; port.late=0;
+            }
+            port.owner=r; port.cam=null; port.scene=null;
+            port.w=r.rtw; port.h=r.rth;
+            port.output=r.createRenderTarget({w=r.finalvp[2],h=r.finalvp[3],fmt=SK_RGBA8});
+        }
+        if(!port.ready)return;
+        local m=r.camera.prjmat;
+        local base=Matrix();
+        base.set(m);
+        port.saved=base;
+        for(local i=0;i<16;i+=4){
+            m[i]=base[i]+2.0*port.jx*base[i+3]/r.rtw;
+            m[i+1]=base[i+1]-2.0*port.jy*base[i+3]/r.rth;
+        }
+        if(r.camera.prjmat[8]==base[8] && r.camera.prjmat[9]==base[9])throw "projection unchanged";
+    }catch(e){
+        port.finish(r);
+        port.active=false;
+        port.fail(e);
+    }
+};
+port.present <- function(r,color,depth,pass){
+    if(!port.active || port.owner!=r || port.blocked)return false;
+    try{
+        if(!port.ready){
+            port.open();
+            port.loading=skGetTime();
+            port.send(port.mode,r,color.texo,depth.texo,0,2);
+            return false;
+        }
+        local t=skGetTime(), dt=t-port.last;
+        local reset=port.cam!=r.camera || port.scene!=r.scn || dt<=0 || dt>200;
+        port.cam=r.camera; port.scene=r.scn; port.last=t;
+        local fence=skFence();
+        skFlush(true);
+        if(skWaitFence(fence,100)<=0)throw "input fence";
+        local submit=skGetTime();
+        port.send(port.mode,r,color.texo,depth.texo,reset ? 16.67 : dt,reset ? 1 : 0);
+        local status=port.poll();
+        while(status<0 && skGetTime(submit)<500){
+            skSleep(1);
+            status=port.poll();
+        }
+        if(status!=port.ready)throw "frame rejected or timed out";
+        pass.drawpass.m.tex0=port.output;
+        pass.drawpass.m.colormat=pass.cmat;
+        pass.drawpass.performPass(r);
+        port.submitted=true;
+        port.count++;
+        if(port.mode==0 && !reset && port.count>3){
+            if(skGetTime(t)>=18)port.late++;
+            else port.late=Math.max(0,port.late-1);
+            if(port.late>=6)port.slow=true;
+        }
+        return true;
+    }catch(e){
+        port.fail(e);
+        pass.setSource(color);
+        return false;
+    }
+};

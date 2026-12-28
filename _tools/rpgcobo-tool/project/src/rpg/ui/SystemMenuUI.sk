@@ -470,16 +470,25 @@ local videoChoice( option, val){
 
 local sceneScaleConf = {
 	lbl = "3D upscaling"
-	desc = "Auto adjusts 3D detail to GPU speed at Normal quality. Native uses screen resolution. Original follows your preset."
+	desc = "Auto adapts at Normal quality. FSR 2 and 3 use previous frames on compatible GPUs. FSR 1 takes over if unavailable."
 	disable = @() ::TravelerGraphics.laptop
 	pid = "render.sceneScale"
 	type = "choice"
-	get = @() (!::TravelerGraphics.fsr && [2,3].contains( ::TravelerGraphics.scaleMode)) ? 4 : ::TravelerGraphics.scaleMode
+	get = @(){
+        local g=::TravelerGraphics;
+        if(!g.fsr && [2,3,5,6].contains(g.scaleMode))return 4;
+        if(g.scaleMode>=5 && (!g.temporal || ::TravelerTemporal.blocked || ::TravelerTemporal.rejected[g.scaleMode]))return 3;
+        return g.scaleMode;
+    }
 	list = @() {
 		local choices = [{lbl="Auto",val=0},{lbl="Native",val=1}];
 		if( ::TravelerGraphics.fsr){
 			choices .. {lbl="FSR 1 Ultra Quality",val=2};
 			choices .. {lbl="FSR 1 Quality",val=3};
+            if(::TravelerGraphics.temporal && !::TravelerTemporal.blocked){
+                if(!::TravelerTemporal.rejected[5])choices .. {lbl="FSR 2 Quality",val=5};
+                if(!::TravelerTemporal.rejected[6])choices .. {lbl="FSR 3 Quality",val=6};
+            }
 		}
 		choices .. {lbl="Original",val=4};
 		return choices;
