@@ -618036,9 +618036,9 @@
             0,
             1.0,
             0,
+            1.67,
             1.0,
-            1.0,
-            1.0
+            0.89
           ]
         },
         "mdlid": "CE000",
@@ -618050,81 +618050,208 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The treaty shrine: a Lion stone and a Phoenix stone, side by side.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.duskEscort();",
+                "desc": "SCRIPT"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_script",
-                      "code": "W = ::Rokugan.cleanseTaint();",
-                      "desc": "SCRIPT"
-                    },
-                    {
                       "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1956",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"song\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1760
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1956",
+                            "op": "=",
+                            "rvar": 2
                           }
                         ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The water stays clear. There is nothing in you for it to take.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "W",
-                          "op": ">=",
-                          "rvar": 1
-                        }
+                        []
                       ]
-                    }
-                  ],
-                  [
+                    },
                     {
-                      "charaid": "P000",
-                      "cmd": "cmd_hpmp",
-                      "cmdtgt": 11,
-                      "hp1": true,
-                      "op": 1,
-                      "pid": "MP",
-                      "val": 100
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.duskBeat(\"path\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2460
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.duskBeat(\"wash\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2990
                     },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "Haruki kneels between the two stones. They don't quite agree, but they're both listening. (MP restored.)",
+                      "text": "Halfway there the commander stops singing. At the shrine he washes his face in the snow, and comes back a Shiba.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.duskBeat(\"robe\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1820
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.duskBeat(\"return\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3880
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1956",
+                      "op": "=",
+                      "rvar": 3
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Pray. (Draw out fresh Taint)",
-                "text1": "Meditate. (Restore MP)",
-                "text2": "Leave."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The treaty shrine: a Lion stone and a Phoenix stone, side by side.",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::Rokugan.cleanseTaint();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.duskBeat(\"cloud\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 3270
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.duskBeat(\"clear\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2430
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The water stays clear. There is nothing in you for it to take.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": ">=",
+                                "rvar": 1
+                              }
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"pray\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 3050
+                          },
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_hpmp",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "MP",
+                            "val": 100
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Haruki kneels between the two stones. They don't quite agree, but they're both listening. (MP restored.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Pray. (Draw out fresh Taint)",
+                      "text1": "Meditate. (Restore MP)",
+                      "text2": "Leave."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -618137,14 +618264,15 @@
           }
         ],
         "pos": [
-          129,
+          129.55,
           4,
-          23,
+          21.99,
           2
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "sober_by_dusk"
       },
       "#21#": {
         "col": 0,
@@ -618499,82 +618627,190 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shiba commander",
-                "text": "The procession is at dusk. I'm fine. I'm FINE.",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1956",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "name": "",
-                      "text": "Bless (Haruki's path action): guide someone a little way.",
+                      "name": "Shiba commander",
+                      "text": "The procession is at dusk. I'm fine. I'm FINE.",
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "neutral",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "The procession can wait for one prayer, commander. Walk with me to the shrine.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find(@(v) v && v[\"dataid\"]==\"P107\"); X = 0;",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Halfway there the commander stops singing. At the shrine he washes his face in the snow, and comes back a Shiba.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "X",
+                                  "op": "=",
+                                  "rvar": 1
+                                }
+                              ],
+                              [],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "X",
+                                  "op": "=",
+                                  "rvar": 2
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 418,
+                              "right": 418,
+                              "y": 380
+                            },
+                            "text0": "Bless him: lead him to the shrine.",
+                            "text1": "Leave him.",
+                            "text2": "Remedy. Let Sayo prepare a tonic."
+                          }
+                        ],
+                        [
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "X",
+                                  "op": "=",
+                                  "rvar": 1
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 418,
+                              "right": 418,
+                              "y": 380
+                            },
+                            "text0": "Bless him: lead him to the shrine.",
+                            "text1": "Leave him."
+                          }
+                        ]
+                      ]
                     },
                     {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "A111",
-                      "num": 1,
-                      "op": 0
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "X",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Bless (Haruki's path action): guide someone a little way.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "The procession can wait for one prayer, commander. Walk with me to the shrine.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"start\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1840
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1956",
+                            "op": "=",
+                            "rvar": 1
+                          }
+                        ],
+                        []
+                      ]
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Got a Shugenja's Haori.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G060",
-                      "op": "+=",
-                      "rvar": 1
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "(Honor +1)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G633",
-                      "op": "=",
-                      "rvar": true
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "X",
+                          "op": "==",
+                          "rvar": 2
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"tonic\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1940
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"drink\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2890
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1956",
+                            "op": "=",
+                            "rvar": 3
+                          }
+                        ],
+                        []
+                      ]
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 418,
-                  "right": 418,
-                  "y": 380
-                },
-                "text0": "Bless him: lead him to the shrine.",
-                "text1": "Leave him."
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.duskHint();",
+                      "desc": "SCRIPT"
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -618596,6 +618832,145 @@
                 "name": "Shiba commander",
                 "text": "Dusk. Procession. Sober. Don't tell anyone.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1957",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.clock.part() == \"dusk\"; X = false;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Watch the procession.",
+                            "text1": "Leave.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "X",
+                                  "op": "=",
+                                  "rvar": true
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait for the procession at 5 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(17.); X = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "X",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1956",
+                            "op": "=",
+                            "rvar": 4
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"form\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1750
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"march\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 5790
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"bow\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1900
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1957",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1956",
+                            "op": "=",
+                            "rvar": 0
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
               }
             ],
             "memo": "",
@@ -618738,7 +619113,8 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "sober_by_dusk"
       },
       "#25#": {
         "col": 0,
@@ -624098,6 +624474,379 @@
           }
         ],
         "memo": "lantern_memorial"
+      },
+      "#214#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-214",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1956",
+                    "op": "==",
+                    "rvar": 1
+                  },
+                  {
+                    "lvar": "G633",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.duskEscort();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.duskBeat(\"song\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1760
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1956",
+                            "op": "=",
+                            "rvar": 2
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1956",
+                "op": "==",
+                "rvar": 1
+              },
+              {
+                "lvar": "G633",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          120.5,
+          4,
+          20.4,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1956",
+            "op": "==",
+            "rvar": 1
+          },
+          {
+            "lvar": "G633",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.72,
+            1.0,
+            4.0
+          ]
+        },
+        "memo": "sober_by_dusk"
+      },
+      "#215#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-215",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1956",
+                    "op": "==",
+                    "rvar": 3
+                  },
+                  {
+                    "lvar": "G633",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "LV": 1,
+                      "cmd": "cmd_itemop",
+                      "itemid": "A111",
+                      "num": 1,
+                      "op": 0
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G060",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G633",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1956",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Got a Shugenja's Haori.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(Honor +1)",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hudNotice(\"Speak to the commander on the lakeside road to join the procession at 5 pm.\");",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1956",
+                "op": "==",
+                "rvar": 3
+              },
+              {
+                "lvar": "G633",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 6
+          }
+        ],
+        "pos": [
+          112,
+          4,
+          21,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1956",
+            "op": "==",
+            "rvar": 3
+          },
+          {
+            "lvar": "G633",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "sober_by_dusk"
+      },
+      "#216#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP684",
+        "name": "*custom-216",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1956",
+                "op": "==",
+                "rvar": 4
+              },
+              {
+                "lvar": "G633",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1957",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          109.5,
+          4,
+          20.15,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1956",
+            "op": "==",
+            "rvar": 4
+          },
+          {
+            "lvar": "G633",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1957",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "memo": "sober_by_dusk"
+      },
+      "#217#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1160",
+        "name": "*custom-217",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1956",
+                "op": "==",
+                "rvar": 4
+              },
+              {
+                "lvar": "G633",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1957",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          107.2,
+          4,
+          20.15,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1956",
+            "op": "==",
+            "rvar": 4
+          },
+          {
+            "lvar": "G633",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1957",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "memo": "sober_by_dusk"
       }
     },
     "exitmap": {
