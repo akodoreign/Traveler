@@ -131,7 +131,7 @@ local tea=function(st,q,k,t){
     }
     if(k=="serve" && t>688.){
         m.turn(p,5.38,4.89);
-        if(t<1240.) m.pose(p,q.sit,342.-35.*m.unit((t-688.)/552.));
+        if(t<1240.) m.pose(p,q.sit,90.-35.*m.unit((t-688.)/552.));
         else m.pose(p,q.read,100.+49.*m.unit((t-1240.)/910.));
         local v=m.midhands(p),a=m.unit((t-1560.)/375.);
         m.prop(q.tray,Math.lerp(v.x-.135,5.24,a),Math.lerp(v.y+.027,1.401,a),Math.lerp(v.z,4.84,a),-1.44*(1.-a),0.);
@@ -158,7 +158,7 @@ local meeting=function(st,q,k,t){
     if(k=="" || k=="seat" || k=="lift" || k=="pour" || k=="serve") return;
     m.turn(g,5.94,4.66);
     m.turn(p,5.45,5.27);
-    m.pose(p,q.sit,307.+35.*rise);
+    m.pose(p,q.sit,55.+35.*rise);
     if(k=="untouched") return;
     local u=k=="summons" ? m.unit((t-342.)/1036.) : 1.;
     if(k=="finish") u=1.-m.unit(t/540.);
@@ -172,6 +172,10 @@ local meeting=function(st,q,k,t){
 };
 ::RPGStage.rtBeforeInnTea <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
+    // Revealing Gendo can cost more than the entire entrance on a cold
+    // load. Keep event waits, movement and camera on the same scene clock.
+    if(mapid=="M940" && mainevent && rtInnTea && dt>100 &&
+       (rtInnTea.key!="" || ::rpgvar["G1923"])) dt=100;
     rtBeforeInnTea(dt);
     // Before the original trial handoff was split, the one-time road reminder
     // could replace the current investigation in an old Phoenix save.

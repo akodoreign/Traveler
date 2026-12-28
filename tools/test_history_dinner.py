@@ -184,6 +184,12 @@ def verify(case,rows,log):
     if case in answer:
         assert [b for b in beats if b in ("glance","hush","smile")]==[answer[case]],beats
         for shot in ("turn","tell","arrow","take"): assert beats.count(shot)==1
+        for shot in ("turn","tell","arrow","take"):
+            floor=list(map(float,re.search(r"\[DINNER-FLOOR\] "+shot+r" (.*)",log)[1].split()))
+            assert min(floor[1:3])>5. and max(floor[1:3])<5.12,(shot,floor)
+            if shot=="arrow":
+                give=list(map(float,re.search(r"\[DINNER-HANDS\] arrow (.*)",log)[1].split()))[3:]
+                assert sum((a-b)**2 for a,b in zip(floor[3:],give))<.05**2,(floor,give)
         assert ("Honor +1" in log)==(answer[case]=="hush")
     if case in ("cousin","uncle","joruri"):
         assert rows[-2][:11]==rows[-1][:11]

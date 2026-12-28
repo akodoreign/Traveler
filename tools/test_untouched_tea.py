@@ -276,9 +276,13 @@ def verify(case,rows,log):
         row=controls.pop(0)
         assert list(map(int,row[:7]))==[1,int(bool(stage)),int(bool(stage or served)),0,
               int(bool(stage and case=="known")),0,1],(case,row,r)
-        x,y,z=map(float,row[7:])
+        x,y,z,hx,hy,hz=map(float,row[7:])
         if stage==1: assert abs(x-9.65)+abs(z-7.47)<.03
-        if stage==2: assert abs(x-float(r[16]))+abs(z-float(r[17]))<.65 and y>1.75
+        if stage==2:
+            # Check the tray against the actual carrier, including shorter rigs.
+            assert abs(x-float(r[16]))+abs(z-float(r[17]))<.65
+            assert abs(y-hy-.027)<.005 and abs(((x-hx)**2+(z-hz)**2)**.5-.114)<.005,(case,row)
+            assert 1.55<hy<2.35,(case,row)
         if served: assert abs(x-5.24)+abs(z-4.84)+abs(y-1.401)<.01
     assert not controls
     for row in records("KEEPER"):

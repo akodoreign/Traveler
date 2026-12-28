@@ -10,12 +10,17 @@ if(!r["briefTrials"] && tr>=0){
     }
     local pre="tmp/rt_shot/bot_brief_" .. label .. "_";
     newthread().start(@(){
-        local done={};
+        local done={},prev="",elapsed=0.;
         while(1){
             sleep(33);
             local room=::rpgstage;
             if(!room || room.mapid!="M940" || !room.rtInnTea) continue;
             local q=room.rtInnTea;
+            if(prev!=q.key){
+                printf("[BRIEF-TIME] %S %.1f -> %S %.1f\n",prev,elapsed,q.key,q.ms);
+                prev=q.key;
+            }
+            elapsed=q.ms;
             foreach(row in [["arrive",1080],["order",789],["seat",1425],["pour",1250],["lift",1090],
                     ["serve",1100],["serve",2060],["untouched",925],["summons",1000],["study",1190],
                     ["ask",540],["answer",800],["finish",910]]){
@@ -50,12 +55,13 @@ printf("[BRIEF-TEAM]%S\n",team);
 if(st.mapid=="M940" && st.rtInnTea){
     local q=st.rtInnTea,a=r.roadMotion.actor(st,4);
     local keeper=st.getEvent(2).rp3d, kp=keeper.pos, v0=r.roadMotion.midhands(keeper);
-    printf("[POSE] %S %.2f\n",keeper.animlayers.layers[0].id,keeper.animlayers.layers[0].frametime);
+    if(keeper.animlayers.layers[0]) printf("[POSE] %S %.2f\n",keeper.animlayers.layers[0].id,keeper.animlayers.layers[0].frametime);
     printf("[KEEPER] free %.3f %.3f %.3f %d %.3f %.3f %.3f\n",kp.x,kp.y,kp.z,int(!!keeper.visible),v0.x,v0.y,v0.z);
-    printf("[BRIEF-CTRL] %d %d %d %d %d %d %d %.3f %.3f %.3f\n",
+    local palms=r.roadMotion.midhands(st.player3d);
+    printf("[BRIEF-CTRL] %d %d %d %d %d %d %d %.3f %.3f %.3f %.3f %.3f %.3f\n",
             int(q.key==""),int(!!a),int(!!q.tray.visible),int(!!q.letter.visible),
             int(!!q.hidden),int(!!(q.hidden && q.hidden.visible)),int(!!st.player3d.visible),
-            q.tray.pos.x,q.tray.pos.y,q.tray.pos.z);
+            q.tray.pos.x,q.tray.pos.y,q.tray.pos.z,palms.x,palms.y,palms.z);
 }
 r.briefTrials++;
 if(st.searchdst && st.searchdst["event"] && st.searchdst.event["data"]) printf("[BRIEF-CHECK] %S\n",st.searchdst.event.data.name);
