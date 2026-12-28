@@ -109,7 +109,7 @@ class RTTownAction extends EventMoveAction
 	}
 	function hide( b){
 		hidden = b;
-		rp3d.setVisible( !b); vis = !b;
+		vis = !b && awake; rp3d.setVisible( vis);
 		if( b) hold( null);
 		put();
 	}
@@ -119,7 +119,9 @@ class RTTownAction extends EventMoveAction
 		x = s.p[0]; z = s.p[1]; off = offto = 0.0; px = pz = 0.0;
 		y = ground( x, z) + (s["y"] || 0.0); cell = -1;
 		dir = s.p[2]; seq = -1; left = 0.0;
-		if( hidden) hide( false);
+		// A culled resident can stay off camera for the whole shift.
+		// Move the body now, before stay() skips the unseen stop.
+		if( hidden) hide( false); else put();
 		next();
 	}
 
@@ -382,7 +384,7 @@ class RTTownEvent extends ::RPGStageEventRunner
 	}
 	function eventTriggerable(){
 		local a = rp3d ? rp3d.mainaction : null;
-		return super.eventTriggerable() && !(a && a["hidden"]);
+		return super.eventTriggerable() && rp3d && rp3d.visible && !(a && a["hidden"]);
 	}
 	function run_running(){
 		local a = rp3d.mainaction, P = ::rpgstage.player3d.pos, c = a.clip;
