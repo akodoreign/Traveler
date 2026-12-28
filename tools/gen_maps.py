@@ -6548,14 +6548,14 @@ def storm_sea():
 
 # ---- M225 the Isle of the Heavenly Sheen (S06: Ryohei's offer; the Emperor's screen; the hidden cove = back door)
 S06_CR3 = cr3("S06", stop_at="> CHOICE") + [choices(
-    ("Accept.", [say("Rensei", "Go. Take your brothers. Leave Katsuo to me."),
+    ("Grant safe passage.", [say("Rensei", "Go. Take your brothers. Leave Katsuo to me."),
                  say("Ryohei", "You're a strange Crane. I'll tell my children about you."),
                  narrate("Ryohei the Eldest walks back down the beach under his white flag. His directions are good: "
                          "the shrine's back door is in the hidden cove, behind the rocks."), setf("G397")]),
-    ("Refuse.", [say("Rensei", "You've had your brothers raid forty villages. No."),
+    ("Refuse him.", [say("Rensei", "You've had your brothers raid forty villages. No."),
                  say("Ryohei", "...I thought you'd say that. You have that face."),
                  narrate("Ryohei unwinds his nunchaku and walks up the cliff path, toward the shrine.")])),
-    setf("G396"), narrate("Objective: the White Squid shrine, up the cliff path.")]
+    setf("G396"), narrate("Objective: Reach the White Squid shrine.")]
 
 
 def heavenly_sheen_isle():
