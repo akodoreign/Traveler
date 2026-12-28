@@ -1,0 +1,11 @@
+// Rehearse the shrine dialogue without setting G414, starting either battle or awarding loot.
+local field = ::rpgstage, scene = field.getEvent(5);
+local turns = scene.pagelist[0].cmdblock[0].cmdblocks[0];
+newthread().start(function(){
+    field.mainevent = scene;
+    scene.runCommandBlock([turns[2], turns[3], turns[4], turns[5], turns[6]], {});
+    if(field.mainevent == scene) field.mainevent = null;
+    printf("[CHARMS] %S %d/%d/%d\n", field.mapid, ::rpgvar["G397"] ? 1 : 0,
+           ::rpgvar["G400"] ? 1 : 0, ::rpgvar["G414"] ? 1 : 0);
+    flushStdOut();
+});
