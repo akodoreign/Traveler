@@ -1,0 +1,54 @@
+local r=::Rokugan,v=::rpgvar,st=::rpgstage,c=r.clock;
+local advance=::arguments.indexOf("-rtstudyadvance");
+if(advance>=0 && !r["studyAdvanced"]){
+    r.studyAdvanced <- true;
+    c.setTotal(c.total()+float(::arguments[advance+1]));
+    r.dn.snap=true; c.seen=null; c.check();
+}
+printf("[PURSE] %d\n",::rpgstat.money);
+printf("[STUDY] %S %.4f %d %d %d %d %d %d %d %d %d %.3f %.3f %.2f\n",
+ st.mapid,c.total(),int(!!st.mainevent),int(v["G1868"]||0),int(v["G1869"]||0),int(!!v["G1769"]),
+ int(!!v["G618"]),int(!!v["G619"]),int(!!v["G620"]),int(!!v["G621"]),int(v["G1227"]||0),
+ st.player3d.pos.x,st.player3d.pos.z,st.camwork.zoom);
+local mk=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+if(mk)printf("[STUDY-GOAL] %S %.2f %.2f\n",mk[0],mk[1],mk[2]);
+local party="";
+foreach(b in ::rpgstat.members) if(b){
+    party=party .. " " .. b.dataid;
+    foreach(j,e in b.equips) if(e) party=party .. "+" .. j .. "-" .. e.dataid;
+}
+printf("[PARTY] %d %d%S\n",int(v["G293"]||0),int(v["G294"]||0),party);
+if(st.mapid=="M285"){
+    foreach(a in st.rtEnvironmentKit.townDoors) if(a[0]==204)
+        printf("[SHUTTER] %.3f\n",a[2]);
+}
+if(!r["peekStudy"] && ::arguments.indexOf("-rtstudytrace")>=0){
+ r.peekStudy <- true;
+ local n=::arguments[::arguments.indexOf("-rtstudytrace")+1];
+ newthread().start(@(){
+    local seen={};
+    while(1){
+        sleep(39);
+        local s=::rpgstage,q=s ? s["rtScholar"] : null;
+        if(!q || !q.key || q.key=="" || !q.team)continue;
+        local k=q.key;
+        foreach(p in [["cry",1350],["desk",1290],["hands",1350],["keiki",1040],["rise",1150],
+                 ["discern",1420],["listen",1470],["trace",1410],["bless",1060],["voice",1470],
+                 ["beckon",926],["guide",1230],["pass",972],["board",1110],["pry",1580],
+                 ["take",1570],["read",1200],["ink",1120],["close",1160],["host",1270],
+                 ["label",1250],["match",1400]]){
+            if(p[0]!=k || q.ms<p[1] || seen[k])continue;
+            seen[k] <- true;
+            printf("[SCHOLAR] %S %.0f\n",k,q.ms);
+            if(k=="hands"){
+                local a=r.roadMotion.actor(s,2);
+                if(a)foreach(j in ["head","handF","handN"]){
+                    local b=r.roadMotion.joint(a,j);
+                    printf("[BODY] %S %S %.3f %.3f %.3f\n",a.nativeKey,j,b.x,b.y,b.z);
+                }
+            }
+            r.rtshot("tmp/rt_shot/bot_" .. n .. "_" .. k .. ".raw");
+        }
+    }
+ });
+}

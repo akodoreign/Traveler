@@ -49,8 +49,13 @@ def route(case):
                 "goto 87 25.5 6600",*ASK,"wait 3200","vars G622 G623 G639 G1227"])
     if case=="inn":
         return ("M285",90.5,30.8,NIGHT,"1",["wait 2300","face 90.5 28.5","wait 360","hold z 111","untilmap M935 15000","wait 2300","vars G622","shot @case_inn"])
-    if case in ("murder","torches"):
-        before,goal=("G585,G604,G615,G616,G617","G618") if case=="murder" else (NIGHT+",G622,G624","G627")
+    if case=="murder":
+        from test_sadahisa import DESK, DOOR, WEST, TRACE
+        walk=[s for s in WEST+DOOR+DESK if s!=TRACE]
+        return ("M285",87,25.5,"G585,G604,G615,G616,G617","0",
+                ["wait 7920",*ASK,"until G1868 17500","wait 2310",*walk,"vars G618 G1227","shot @case_end"])
+    if case=="torches":
+        before,goal=NIGHT+",G622,G624","G627"
         return ("M285",87,25.5,before,"1",["wait 2300",*ASK,f"until {goal} 31000","wait 5800",
                                             f"vars {goal} G1227","shot @case_end"])
     if case=="return":
