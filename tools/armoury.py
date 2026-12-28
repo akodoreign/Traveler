@@ -80,7 +80,7 @@ STYLES = {
     "L_moto": "robe grain=1.35 hem=63 ease=.4 cuff=63 wide=.7 neck=83 | trousers grain=1.25 hem=22 full=1.8 gather=25 pleat=.5 cloth=1 | collar layers=2 to=74 | " + boots("#3a2416") +
               " | haidate rows=3 face=fishscale rim=.25 to=33.5 | do rows=7 sugake=2.8 cross=0 border=2.2 bordface=carved bordpaint=metal rim=.3 waist=.1 | kusazuri panels=5 rows=3 to=38 face=fishscale first=fishscale firstpaint=second rim=.3 gap=1 spread=2.2 cols=12 | sash from=61 to=65.5 cloth=1 cord=1 cordtint=#5a3018"
               " | kote style=2 face=hammered | sode rows=3 half=4.8 to=76 face=fishscale first=fishscale firstpaint=second curve=.09 rim=.32 | apron back=1 half=8.5 hem=30 top=87.5 cloth=0 off=1"
-              " | fur at=collar half=2.0 long=2.9 count=1700 | fur at=boots y=26.5 half=1.2 long=2.1 count=1100 | crest breast=5 breasty=79 breastz=0 back=12 backy=74",
+              " | fur at=collar open=49 half=2.0 long=2.9 count=1700 | fur at=boots y=26.5 half=1.2 long=2.1 count=1100 | crest breast=5 breasty=79 breastz=0 back=12 backy=74",
     # the guard of the Emerald throne, and the champion of the Wall
     "L_champion": f"{under(cuff=63.5, wide=.9, collars=4)} | {legs('#2a3a34', '#e8e2d0')} | suneate style=2 face=plate | haidate rows=5 face=plate lace=.4 rim=.22"
                   " | do rows=6 lace=.58 breast=78 breastface=carved breastpaint=metal border=2.4 bordpaint=second rim=.34 ridge=.4 | kusazuri panels=7 rows=5 to=38 lace=.58 rim=.34 | sash from=61 to=65.5 cloth=1 cord=1 cordtint=#d8a838 | bow style=3 ends=13"
