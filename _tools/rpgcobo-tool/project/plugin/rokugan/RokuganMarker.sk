@@ -214,6 +214,8 @@
         if(study) return study;
         local torii=this.toriiGoal(road);
         if(torii) return torii;
+        local ridge=this.ridgeWatchGoal(cur,road);
+        if(ridge) return ridge;
     }
     local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;

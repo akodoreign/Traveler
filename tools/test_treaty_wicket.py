@@ -78,7 +78,7 @@ class Wicket(unittest.TestCase):
         expected=maid["reqs0"]+maid["page"][2]["reqs"]
         self.assertEqual(gates[0],[[q["lvar"],q["op"],q["rvar"]] for q in expected])
         self.assertEqual(ways[0][3:5],[1.,.5])
-        for done,mid,x,z in (("G618","M285",43.5,14.),("G627","M285",43.5,14.),("G622","M286",23.,8.5)):
+        for done,mid,x,z in (("G618","M285",43.5,14.),("G627","M285",45.5,11.5),("G622","M286",23.,8.5)):
             beat=next(json.loads(s.strip().rstrip(",")) for s in mk.splitlines()
                       if s.strip().startswith('["'+mid+'"') and '[["'+done+'",' in s)
             self.assertEqual(beat[:3],[mid,x,z])
