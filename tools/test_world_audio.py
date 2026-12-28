@@ -758,6 +758,28 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(str(self.maps["M209"]).count(sid), 2)
             self.assertNotIn(sid, str(self.maps["M208"]))
 
+    def test_crater_ambience_and_story_pauses(self):
+        for sid, stem, frames, gain in (("SE463", "vent", 2469600, .383),
+                                        ("SE464", "ash", 2249100, .358)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_crater_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        lip, temple = self.maps["M386"], self.maps["M393"]
+        self.assertEqual([lip["bgmid"], temple["bgmid"]], ["MU111", "MU111"])
+        self.assertEqual(lip["rt_heat"], dict(blocks=[2], dmg=4, pct=50))
+        self.assertEqual(lip["event"]["#3#"]["page"][0]["trigger"], 5)
+        end = lip["event"]["#4#"]["page"][1]
+        self.assertEqual(end["trigger"], 6)
+        self.assertEqual({r["lvar"]: r["rvar"] for r in end["reqs"]}, {"G953": False, "G952": True})
+        self.assertEqual(temple["event"]["#2#"]["page"][1]["reqs"][0]["lvar"], "G987")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        self.assertIn('return mid == "M386" ? "SE463" : "SE464";', env)
+        self.assertIn('if( mid == "M393") return id == 2;', env)
+        self.assertIn('id == 3 || id == 4 || (v && v["G952"] && !v["G953"])', env)
+        self.assertIn('(bed.id == "SE463" || bed.id == "SE464") && craterScene( st)) attack = 90.0;', env)
+
     def test_year400_palace_garden(self):
         for sid, stem, frames, gain in (("SE460", "walk", 2513700, .368),
                                         ("SE461", "cherry", 2601900, .354),
