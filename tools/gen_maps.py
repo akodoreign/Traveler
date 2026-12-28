@@ -219,9 +219,13 @@ def shrine(m, x, z):
     fb(m, x + 8, z + 1, 2, LAMP_STREET)
 
 
-def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None):
+def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None, *, absent=None):
     """The shrine's step (in front of a shrine(m, x, z)): Pray cleanses Taint (memory counters-known-and-available),
-    Meditate restores MP. extra = more (label, cmds) choices."""
+    Meditate restores MP. extra = more (label, cmds) choices. Optional absent = (party id, alternate text)."""
+    reflection = [narrate(meditate + " (MP restored.)")]
+    if absent:
+        pid, fallback = absent
+        reflection = [in_party(pid), if_([flag("W")], reflection, [narrate(fallback + " (MP restored.)")])]
     ev.talk(x + 3, z - 1, "CE000", [(None, [
         narrate(intro),
         choices(("Pray. (Cleanse Taint)", [script("W = ::Rokugan.cleanseTaint();"),
@@ -231,7 +235,7 @@ def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None):
                                                [narrate("The water stays clear. There is nothing in you for it to "
                                                         "take.")])]),
                 ("Meditate. (Restore MP)", [{"charaid": "P000", "cmd": "cmd_hpmp", "cmdtgt": 11, "hp1": True,
-                                             "op": 1, "pid": "MP", "val": 100}, narrate(meditate + " (MP restored.)")]),
+                                             "op": 1, "pid": "MP", "val": 100}, *reflection]),
                 *extra, ("Leave.", []))])], trigger=1, reqs=reqs)
 
 
@@ -6298,7 +6302,8 @@ def crane_port():
     ev.chest(92, 20, item_named("Pearl"), 2)                                # beside the customs house: a split crate
     ev.chest(95, 20, "W132", 1)                                             # the Tsuruchi arrow-crate
     shrine_rites(ev, 76, 30, "Suitengu's shrine. Rope, shells and a paper boat on the offering step.",
-                 "Rensei kneels and asks the sea to stay underneath, where it belongs.")
+                 "Rensei kneels and asks the sea to stay underneath, where it belongs.",
+                 absent=("P101", "You kneel and listen to the waves lap against the quay."))
     ev.talk(104, 17, "CE000", [(None, [narrate("A road-stone: \"The Crane coast road. Garden Under Shadow to the "
                                                "south.\"")])], trigger=1)
     if "_s09_port" in globals():
