@@ -1,8 +1,8 @@
 """Pack the recorded lines for the game: resource/voice_en/voiceNN.pak (Ogg files end to end, under 48 MB each) and
 index.json {"lines": {crc32 of length + "speaker|text", signed, as text: [pack, offset, length]}}. RokuganVoice.sk reads them.
 
-The packs already there stay as they are, byte for byte, and new or changed lines go in one more pack: an update then
-downloads that pack only (the whole set is 270 MB). --all packs everything afresh.
+Incremental input can be a subset of the cast. Keep old keys and packs, including gaps between pack
+numbers. Append new or changed audio after the highest existing number. --all rebuilds from scratch.
 
 python -E tools/pack_voices.py RECORDINGS_FOLDER [--all] [--from out]      (spoken.jsonl + out_vox/<id>.ogg, as the recorder
 leaves them; "out" holds the older Qwen recordings)"""
@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,47 +48,81 @@ def main():
     folder = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "out_vox"
     os.makedirs(OUT, exist_ok=True)
     rows = {}
-    for l in open(os.path.join(src, "spoken.jsonl"), encoding="utf-8"):
-        l = json.loads(l)
-        rows[key(l["name"], l["text"], l.get("hire_id"), l.get("npc_id"))] = l
-    lines, pack, buf, where = {}, 0, bytearray(), {}
-    old, packs = {}, []
-    if "--all" not in sys.argv and os.path.exists(os.path.join(OUT, "index.json")):
-        old = json.load(open(os.path.join(OUT, "index.json"), encoding="utf-8"))["lines"]
-        packs = [open(os.path.join(OUT, f), "rb").read() for f in sorted(os.listdir(OUT)) if re.fullmatch(r"voice\d\d\.pak", f)]
-        pack = len(packs)
+    with open(os.path.join(src, "spoken.jsonl"), encoding="utf-8") as stream:
+        for raw in stream:
+            row = json.loads(raw)
+            rows[key(row["name"], row["text"], row.get("hire_id"), row.get("npc_id"))] = row
+
+    # Pack numbers are permanent addresses. A held batch can leave gaps.
+    packs = {}
+    for filename in os.listdir(OUT):
+        match = re.fullmatch(r"voice([0-9]{2,})\.pak", filename)
+        if match and filename == "voice%02d.pak" % int(match[1]):
+            packs[int(match[1])] = os.path.join(OUT, filename)
+    rebuild = "--all" in sys.argv
+    index = os.path.join(OUT, "index.json")
+    doc = {"lines": {}}
+    if not rebuild and packs and not os.path.exists(index):
+        raise FileNotFoundError("Existing voice packs have no index.json. Restore the index before appending.")
+    if not rebuild and os.path.exists(index):
+        with open(index, encoding="utf-8") as stream:
+            doc = json.load(stream)
+        sizes = {n: os.path.getsize(p) for n, p in packs.items()}
+        for k, (n, start, size) in doc["lines"].items():
+            if n not in sizes or start < 0 or size <= 0 or start + size > sizes[n]:
+                raise ValueError(f"Missing or invalid voice pack entry for {k}: {n}, {start}, {size}")
+    lines = doc["lines"].copy()
+    first = 0 if rebuild else max(packs, default=-1) + 1
+    pack = first
+    buf, where = bytearray(), {}
 
     def flush():
-        with open(os.path.join(OUT, "voice%02d.pak" % pack), "wb") as f:
+        nonlocal pack
+        with open(os.path.join(OUT, "voice%02d.pak" % pack), "wb" if rebuild else "xb") as f:
             f.write(buf)
+        pack += 1
+        buf.clear()
 
-    for k, l in sorted(rows.items(), key=lambda r: (r[1]["voice"], r[1]["id"])):
-        p = os.path.join(src, folder, l["id"] + ".ogg")
-        if not os.path.exists(p):
+    for k, row in sorted(rows.items(), key=lambda r: (r[1]["voice"], r[1]["id"])):
+        clip = row["id"]
+        path = os.path.join(src, folder, clip + ".ogg")
+        if not os.path.exists(path):
             continue
-        if l["id"] not in where:
-            b = open(p, "rb").read()
-            if k in old and packs[old[k][0]][old[k][1]:old[k][1] + old[k][2]] == b:
-                where[l["id"]] = old[k]
-        if l["id"] not in where:
-            if len(buf) + len(b) > LIMIT:
-                flush()
-                pack, buf = pack + 1, bytearray()
-            where[l["id"]] = [pack, len(buf), len(b)]
-            buf += b
-        lines[k] = where[l["id"]]
+        if clip not in where:
+            with open(path, "rb") as stream:
+                data = stream.read()
+            if not 0 < len(data) <= LIMIT:
+                raise ValueError(f"Invalid size for {path}")
+            if k in lines:
+                n, start, size = lines[k]
+                if size == len(data):
+                    with open(packs[n], "rb") as stream:
+                        stream.seek(start)
+                        if stream.read(size) == data:
+                            where[clip] = lines[k]
+            if clip not in where:
+                if len(buf) + len(data) > LIMIT:
+                    flush()
+                where[clip] = [pack, len(buf), len(data)]
+                buf += data
+        lines[k] = where[clip]
     if buf:
         flush()
-    else:
-        pack -= 1
-    for f in os.listdir(OUT):
-        m = re.fullmatch(r"voice(\d\d)\.pak", f)
-        if m and int(m.group(1)) > pack:
-            os.remove(os.path.join(OUT, f))
-    with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"lines": lines}, f, separators=(",", ":"), sort_keys=True)
-    print("%d lines in %d packs, %.1f MB" % (len(lines), pack + 1, sum(os.path.getsize(os.path.join(OUT, f))
-                                                                      for f in os.listdir(OUT)) / 1e6))
+    if rebuild:
+        for n, path in packs.items():
+            if n >= pack:
+                os.remove(path)
+
+    if rebuild or lines != doc["lines"] or not os.path.exists(index):
+        doc["lines"] = lines
+        with tempfile.TemporaryDirectory(dir=OUT) as folder:
+            staged = os.path.join(folder, "index.json")
+            with open(staged, "w", encoding="utf-8") as stream:
+                json.dump(doc, stream, separators=(",", ":"), sort_keys=True)
+            os.replace(staged, index)
+    count = pack if rebuild else len(packs) + (pack - first)
+    print("%d lines in %d packs, %.1f MB" % (len(lines), count, sum(os.path.getsize(os.path.join(OUT, f))
+                                                                   for f in os.listdir(OUT)) / 1e6))
 
 
 if __name__ == "__main__":

@@ -57,6 +57,8 @@ HIRELINGS = [
          spots=[("M141", 62, 33), ("M151", 62, 33)], home="Kyuden Hida",
          hello="Thirty years on the Wall, and they put me on gate duty. I'd swing my tetsubo for you, Hiruma.",
          joined="Two good swings left in these arms. Make them count.",
+         pay_line="Eight hundred. I'm too old to chase you for it.",
+         sumai_won="Good throw, Hiruma. Keep your coin.",
          taunt="(not even out of breath) Thirty years, girl. Come back with coin.",
          bark="My knees say it'll snow.",
          gone="That's the last swing in these old arms. Back to the gate at Kyuden Hida."),
