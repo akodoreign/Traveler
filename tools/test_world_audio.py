@@ -758,6 +758,28 @@ class WorldAudioTest(unittest.TestCase):
             self.assertEqual(str(self.maps["M209"]).count(sid), 2)
             self.assertNotIn(sid, str(self.maps["M208"]))
 
+    def test_year400_palace_garden(self):
+        for sid, stem, frames, gain in (("SE460", "walk", 2513700, .368),
+                                        ("SE461", "cherry", 2601900, .354),
+                                        ("SE462", "edge", 1808100, .352)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_kusada_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        palace = self.maps["M326"]
+        self.assertEqual(palace["bgmid"], "MU106")
+        introduction = palace["event"]["#3#"]["page"][1]
+        self.assertEqual(introduction["trigger"], 6)
+        self.assertEqual({r["lvar"]: r["rvar"] for r in introduction["reqs"]}, {"G769": False, "G752": True})
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        block = env.split('if( mid == "M326"){', 1)[1].split('return night ? "SE461" : "SE460";', 1)[0]
+        self.assertIn('v["G752"] && !v["G769"]', block)
+        self.assertIn("id == 3 || id == 5 || id == 9", block)
+        self.assertIn('wanted == "SE461" && st["player3d"]', env)
+        self.assertIn('current && !paused && beds.len() == 1) startBed( "SE462")', env)
+        self.assertIn('if( bed.id == "SE462") target *= ice;', env)
+
     def test_otosan_ink_door_market(self):
         for sid, stem, frames, gain in (("SE440", "glass", 2425500, .376),
                                         ("SE441", "shutter", 2734200, .357)):
