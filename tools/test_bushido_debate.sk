@@ -55,6 +55,10 @@ newthread().start(@(){
             if(q.key!=a[0] || q.ms<a[1] || shots[a[2]]) continue;
             shots[a[2]] <- true;
             printf("[DEBATE-BEAT] %S %d %d\n",a[2],int(q.ms),int(q.hero==st.player3d));
+            if(q.hero && q.hero["nativeBody"]){
+                local h=q.hero, f=r.roadMotion.joint(h,"footN"), g=r.roadMotion.joint(h,"footF");
+                printf("[DEBATE-FLOOR] %S %.4f %.4f %.4f\n",a[2],h.pos.y,f.y,g.y);
+            }
             if(q.key=="book"){
                 local m=r.roadMotion,l=m.midhands(q.karo),w=m.midhands(q.hero),p=q.book.pos;
                 printf("[DEBATE-BOOK] %S %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n",a[2],p.x,p.y,p.z,

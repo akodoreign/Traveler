@@ -40,7 +40,6 @@ def tracks(parts):
     for t in range(280):
         act=t//40
         # 0 Matsu. 1 Shizue. 2 Kafu. 3 Karo. 4 Shizue. 5 hesitation. 6 Matsu reacts.
-        player=act in (1,4,5)
         u=smooth(t%40,1,32)
         arc=sin(pi*u)
         world,aim={},{}
@@ -50,7 +49,7 @@ def tracks(parts):
             base=b["keys"][2186]
             key=blend(base,base,0.)
             bend=0.
-            if name=="spine": bend=(-.14,-.08,-.11,-.76,.04,-.16,.056)[act]*u
+            if name=="spine": bend=(-.14,-.08,-.11,-1.12,.04,-.16,.056)[act]*u
             if name=="head": bend=(.24,.19,-.44,-.22,.33,-.34,.33)[act]*u
             if bend:
                 w=(local_matrix(key)@parent)[:3,:3]
@@ -65,8 +64,8 @@ def tracks(parts):
                 if act==2 and side>0: dest=(13.,61.,12.)
                 if act==5: dest=(14.,61.,9.*side)
                 if act==6 and side>0: dest=(18.,87.+4.*arc,11.)
-                if act==3: goal=(17.+15.*u,70.-24.*u+2.*arc,side*9.)
-                elif act==4: goal=(17.+7.*u,69.+27.*u,side*12.)
+                if act==3: goal=(17.+17.*u,70.-29.*u+2.*arc,side*7.)
+                elif act==4: goal=(17.+9.*u,69.+33.*u,side*(12.+5.*u))
                 else:
                     start=np.array([5.,46.,18.*side])
                     goal=start+(np.array(dest)-start)*u
@@ -76,7 +75,6 @@ def tracks(parts):
                 key["q"]=quaternion(local[:3,:3])
             if rows[i] and rows[i][-1]["q"]@key["q"]<0.: key["q"]=-key["q"]
             world[b["id"]]=local_matrix(key)@parent
-            if player and name=="pelvis": key["p"][1]-=29.
             rows[i].append(key)
     return rows
 

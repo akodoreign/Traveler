@@ -178,9 +178,12 @@ def verify(case,rows,log):
         assert log.count("Got Akodo's Leadership.")==1
         frames={s.split()[0]:[float(v) for v in s.split()[1:]] for s in read("BOOK")}
         assert set(frames)=={"offer","prize","leadership"}
+        feet={s.split()[0]:[float(v) for v in s.split()[2:]] for s in read("FLOOR")}
+        for shot in frames:
+            assert 5.<min(feet[shot])<5.12,(shot,feet)
         for label,offset in (("offer",3),("prize",3),("prize",6),("leadership",6)):
             f=frames[label]
-            assert sum((f[i]-f[i+offset])**2 for i in range(3)) < (.2 if label=="prize" else .06)**2,frames
+            assert sum((f[i]-f[i+offset])**2 for i in range(3)) < (.085 if label=="prize" else .06)**2,frames
         first=next(r for r in rows if r[1]=="3")
         assert int(first[15])==(int(float(first[13])//24)+2)*24+8,first
     else: assert "Got Akodo's Leadership." not in log

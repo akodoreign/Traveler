@@ -103,7 +103,7 @@ local open=function(st,q,key){
     }else if(key=="answer") frame(st,q,25.,21.56,.46,3.13);
     else if(key=="seats") frame(st,q,25.5,26.99,.97,3.51);
     else if(key=="approach"){
-        move(st,q,lead ? 25.24 : 26.31,26.03);
+        move(st,q,lead ? 25.19 : 26.31,26.055);
         frame(st,q,25.24,26.68,.68,3.53);
     }else if(key=="book") frame(st,q,25.06,26.58,.51,2.46);
     else if(key=="wait"){
@@ -128,13 +128,13 @@ local gather=function(st,q,x,z,partyZ,dir){
         if(b==q.hero) continue;
         local side=j%2==0 ? -1. : 1.;
         local dx=side*(1.56+int(j/2)*.86);
-        m.place(b,x+dx,st.mapid=="M511" ? 5.4 : 2.4,partyZ,-side*.43);
+        m.place(b,x+dx,(st.mapid=="M511" ? 5. : 2.)+(b["fieldSupport"] ?? 0.),partyZ,-side*.43);
         m.release(b); j++;
     }
     if(st.player3d!=q.hero){
         m.release(st.player3d);
         m.face(st.player3d,dir*.7);
-        m.place(q.hero,x,st.mapid=="M511" ? 5.4 : 2.4,z,dir);
+        m.place(q.hero,x,(st.mapid=="M511" ? 5. : 2.)+(q.hero["fieldSupport"] ?? 0.),z,dir);
     }
     m.face(q.hero,dir);
 };
@@ -176,10 +176,10 @@ local speak=function(st,q){
 };
 local present=function(st,q){
     if(q.key=="approach" && q.ms<716.) return;
-    gather(st,q,25.24,26.03,24.88,-.24);
+    gather(st,q,25.19,26.055,24.88,-.24);
     local a=q.karo,b=q.hero;
     if(!a || !b || !b["nativeBody"]) return;
-    m.place(a,25.,5.5,26.82,Math.PI-.24); m.turn(q.lord,25.24,26.03);
+    m.place(a,25.,5.5,26.82,Math.PI-.24); m.turn(q.lord,25.19,26.055);
     local t=q.key=="book" ? q.ms : 0.,up=m.unit(t/920.),v=m.unit((t-1030.)/415.);
     m.pose(a,q.pose,120.+32.*(up-m.unit((t-1490.)/797.)));
     m.pose(b,q.pose,160.+32.*(up-m.unit((t-1780.)/841.)));
