@@ -1942,6 +1942,11 @@ local hideStageFollowers = function( hold){
 	}
 	local f = this.pfol, pl = st["player3d"];
 	if( st["battle"] || !pl || !st["scn"]) return;
+	// Trail positions and convoy sweeps refer to the lead collision sphere.
+	// Native followers have no sphere. Convert once at placement, leaving
+	// the shared trail, sprite pivots and scene-controlled poses untouched.
+	local footY = @( actor, y) actor["nativeBody"] ?
+		y - (pl["fieldSupport"] ?? 0.0) + (actor["fieldSupport"] ?? 0.0) : y;
 	local mem = ::rpgstat.members.filter( @( v) v);
 	// Keep the crew aboard the junk when returning from a battle.
 	local smid = st["mapid"];
@@ -1969,16 +1974,16 @@ local hideStageFollowers = function( hold){
 	}
 	if( rebuild){
 		if( f.stage == st) foreach( o in f.objs) try{ st.scn.removeObject( o); }catch( ex){}
-		f.stage = st; f.sig = sig; f.objs = []; f.walking = [];
+		f.stage = st; f.sig = sig; f.objs = []; f.walking = []; f.settled <- [];
 		for( local i = 1; i < length( mem) && i < 8; i ++){
 			local cp = ::conf.player[mem[i].dataid], mdl = cp ? cp["mdlid"] : null;
 			if( !mdl) continue;
 			try{
 				local o = RPG3DObject.create3DObject( { mdlid = mdl, rt_wearer = mem[i] });
 				st.scn.addObject( o);
-				o.pos( pl.pos.x, pl.pos.y, pl.pos.z);
+				o.pos( pl.pos.x, footY( o, pl.pos.y), pl.pos.z);
 				f.objs .. o;
-				f.walking .. false;
+				f.walking .. false; f.settled .. false;
 			}catch( ex){ printexception( ex); }
 		}
 		printf( "[RT] party followers: %S\n", sig);
@@ -2012,12 +2017,35 @@ local hideStageFollowers = function( hold){
 			}
 		}
 		local dx = tp.x - o.pos.x, dz = tp.z - o.pos.z, r = Math.sqrt( dx * dx + dz * dz);
-		local moving = r > 0.02;
-		if( r > 6.0){ o.pos( tp.x, tp.y, tp.z); }				//	left behind (a cutscene warp): catch up
+		local moving = r > 0.02, y = footY( o, tp.y);
+		if( moving || st["mainevent"]) f.settled[k] = false;
+		if( r > 6.0){ o.pos( tp.x, y, tp.z); }				//	left behind (a cutscene warp): catch up
 		else if( moving){
 			local s = Math.min( 1.0, 0.25 + r);				//	ease toward it
-			o.pos( o.pos.x + dx * s, o.pos.y + (tp.y - o.pos.y) * s, o.pos.z + dz * s);
+			o.pos( o.pos.x + dx * s, o.pos.y + (y - o.pos.y) * s, o.pos.z + dz * s);
 			o.dir = aimdir( o.pos, tp);
+		}
+		// The last sample can be mid-step. Check the supporting surface
+		// once on reaching a stop, never while crossing a gap or in a scene.
+		else if( !st["mainevent"] && o["nativeBody"] && !f.settled[k]){
+			f.settled[k] = true;
+			local offset = o["fieldSupport"] ?? 0.0, sole = y - offset;
+			// A map entry may have seeded the first point before the
+			// leader's collision sphere was lifted into place.
+			local rise = Math.max( .24, (pl["fieldSupport"] ?? 0.) + .08), ground = null;
+			// At a stair lip a heel or toe can rest on the upper tread.
+			foreach( delta in [[0.,0.],[.08,0.],[-.08,0.],[0.,.08],[0.,-.08]]){
+				local a = Vector3D( o.pos.x + delta[0], sole + rise, o.pos.z + delta[1]);
+				local b = Vector3D( a).sub( 0., rise + .80, 0.);
+				foreach( hit in st.scn.b3world.rayTest( 0, a, b, -1, 0x800)){
+					if( hit.normal.y <= .68) continue;
+					local h = hit.pointb.y;
+					if( ground == null || Math.abs( sole - h) < Math.abs( sole - ground)) ground = h;
+					break;
+				}
+				if( ground != null && Math.abs( sole - ground) < .08) break;
+			}
+			o.pos.y = ground != null ? ground + offset : y;
 		}
 		o.matdirty = true;
 		if( moving != f.walking[k]){
