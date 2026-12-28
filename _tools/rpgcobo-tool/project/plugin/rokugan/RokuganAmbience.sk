@@ -123,6 +123,8 @@ local stableYards = {
 	}
 	if( mid == "M228") return night ? "SE420" : "SE419";
 	if( mid == "M255") return night ? "SE422" : "SE421";
+	if( mid == "M213") return night ? "SE426" : "SE425";
+	if( mid == "M288") return night ? "SE428" : "SE427";
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the
