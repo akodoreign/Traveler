@@ -42,7 +42,7 @@ ROADS = {
     ("M205", "G313"): ("logs", (FARM, "Village lookout", "Lord Goroso's castle is down that road, and he doesn't know we live here. Sit with Imuro before you go anywhere. There's tea.")),
     ("M210", "G347"): ("curtain_crane", (CRANE, "Daidoji road guard", "The land-bridge stays closed until the lantern dinner is over. Guests who wander off get talked about. Guests who don't get talked about too.")),
     ("M214", "G357"): ("spikescrane", (CRANE, "Crane picket", "Past these stakes is the ridge, and past the ridge is the Crab. Lord Uji wants every captain heard before anyone climbs it.")),
-    ("M228", "G1647"): ("curtain_crane", (CRANE, "Dueling ground steward", "The dueling ground opens at dawn on the day. Not a breath before. Go and sleep. The ones who don't look terrible in the paintings.")),
+    ("M228", "G1647"): ("curtain_crane", (CRANE, "Dueling ground steward", "The gates open at dawn on duel day. Not a breath before. Get a good night's sleep. The painters never miss a yawn.")),
     ("M241", "G486"): ("camp", (LSERG, "Winter road sergeant", "Lord Hiruto keeps the winter road closed while there's a raid to answer for. We've pitched tents. The Lion don't pitch tents for short waits."),
                        (LION, "Shivering ashigaru", "Third winter on this road. The first year they gave us a drum. The second year, a bigger drum. Nobody has asked for a stove."),
                        (LSPEAR, "Matsu picket", "If a Matsu tells you he isn't cold, he's cold. Don't mention it to him. I'm not cold."),
