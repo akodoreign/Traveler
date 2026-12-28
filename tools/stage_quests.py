@@ -61,6 +61,7 @@ import treaty_wicket
 import frost_lantern
 import snow_window
 import sadahisa
+import torch_claims
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -109,6 +110,7 @@ STEPS += coast_scriptorium.OBJECTIVES
 STEPS += untouched_tea.OBJECTIVES
 STEPS += snow_window.OBJECTIVES
 STEPS += sadahisa.OBJECTIVES
+STEPS += torch_claims.OBJECTIVES
 
 
 def put(path, body):
@@ -177,6 +179,7 @@ def apply(maps, gvars):
     frost_lantern.apply(maps)
     snow_window.apply(maps,gvars)
     sadahisa.apply(maps,gvars)
+    torch_claims.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
