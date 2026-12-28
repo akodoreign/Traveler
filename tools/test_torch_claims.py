@@ -118,7 +118,7 @@ def verify(k):
     assert picks==answers,(k,picks,answers)
     for row,goal in zip(rows,goals):
         assert row[1]=="0" and row[0] in ("M287","M795"),row
-        if row[5]=="1":target=["M935","8.50","7.50"]
+        if row[5]=="1":target=["M935","11.75","9.20"]
         else:target=["M287",*[["28.00","8.50"],["26.00","6.50"],["31.50","7.50"],
             ["28.00","7.00"],["28.00","10.50"]][int(row[3])]]
         assert goal==target,(goal,target)

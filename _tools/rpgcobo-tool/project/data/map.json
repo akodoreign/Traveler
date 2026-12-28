@@ -76974,6 +76974,372 @@
         "flags": 1,
         "spawndist": 1,
         "name": "*custom-8"
+      },
+      "#9#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-9",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G641",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1938",
+                    "op": "<=",
+                    "rvar": 4
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.ridgeLate();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until 8 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(20.); W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1938",
+                                  "op": "=",
+                                  "rvar": 5
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ridgeBeat(\"ridge\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 4750
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ridgeBeat(\"follow\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 850
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1938",
+                            "op": "=",
+                            "rvar": 6
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G641",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1938",
+                "op": "<=",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G641",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1938",
+                    "op": "==",
+                    "rvar": 5
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.ridgeLate();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until 8 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(20.); W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1938",
+                                  "op": "=",
+                                  "rvar": 5
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ridgeBeat(\"ridge\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 4750
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ridgeBeat(\"follow\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 850
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1938",
+                            "op": "=",
+                            "rvar": 6
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G641",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1938",
+                "op": "==",
+                "rvar": 5
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Watch the mountain path"
+          }
+        ],
+        "pos": [
+          16,
+          4,
+          20,
+          1
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.44,
+            1.0,
+            3.27
+          ]
+        },
+        "memo": "mitsuhide_night"
       }
     },
     "exitmap": {
@@ -616698,127 +617064,105 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Haruki rests until night. Torches are coming up the mountain path again; fewer, brighter.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_screenfxon",
-                "color": 657231871,
-                "num": 1,
-                "sfxid": "color0",
-                "time": 1200
-              },
-              {
-                "cmd": "cmd_wait",
-                "time": 1200
-              },
-              {
-                "cmd": "cmd_screenfxon",
-                "color": 255,
-                "num": 1,
-                "sfxid": "color0",
-                "time": 1600
-              },
-              {
-                "cmd": "cmd_wait",
-                "time": 1800
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G627",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_script",
-                "code": "::rpgvar[\"G1398\"] = 1075;",
-                "desc": "SCRIPT"
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G617",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "charaid": "P000",
-                      "cmd": "cmd_condop",
-                      "cmdtgt": 11,
-                      "condbits": 1,
-                      "ignoredead": true,
-                      "op": 2,
-                      "showpop": false
-                    },
-                    {
-                      "charaid": "P000",
-                      "cmd": "cmd_hpmp",
-                      "cmdtgt": 11,
-                      "hp1": true,
-                      "op": 1,
-                      "pid": "HP",
-                      "val": 100
-                    },
-                    {
-                      "charaid": "P000",
-                      "cmd": "cmd_hpmp",
-                      "cmdtgt": 11,
-                      "hp1": true,
-                      "op": 1,
-                      "pid": "MP",
-                      "val": 100
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "(Rested. HP and MP restored.)",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showui",
-                      "key": "menu_save",
-                      "op": null,
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1938",
+                          "op": "<",
+                          "rvar": 2
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Take the east futon at the lake inn.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1938",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 427,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Look for the lantern by the inn door.",
+                            "text1": "Leave.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 428,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
                     }
                   ],
                   []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Rest and save.",
-                "text1": "Not yet."
-              },
-              {
-                "cmd": "cmd_script",
-                "code": "::rpgvar[\"G1398\"] = 0;",
-                "desc": "SCRIPT"
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Objective: the traitor's torii, up the mountain path.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "desc": "RT objective",
-                "lvar": "G1227",
-                "op": "=",
-                "rvar": 75
-              },
-              {
-                "cmd": "cmd_screenfxoff",
-                "sfxbits": 7,
-                "time": 900
+                ]
               }
             ],
-            "memo": "",
+            "memo": "mitsuhide_night",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
@@ -622387,6 +622731,312 @@
           ]
         },
         "memo": "sadahisa"
+      },
+      "#206#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-206",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G617",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1938",
+                    "op": "==",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.ridgeLate();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until 8 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.waitForSceneHour(20.); W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1938",
+                                  "op": "=",
+                                  "rvar": 2
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ridgeBeat(\"turn\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1040
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ridgeBeat(\"street\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 3190
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Haruki rests until night. Torches are coming up the mountain path again; fewer, brighter.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ridgeBeat(\"door\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G627",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1938",
+                            "op": "=",
+                            "rvar": 4
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1398\"] = 1075;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "backenable": false,
+                            "cmd": "cmd_choices",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "charaid": "P000",
+                                  "cmd": "cmd_condop",
+                                  "cmdtgt": 11,
+                                  "condbits": 1,
+                                  "ignoredead": true,
+                                  "op": 2,
+                                  "showpop": false
+                                },
+                                {
+                                  "charaid": "P000",
+                                  "cmd": "cmd_hpmp",
+                                  "cmdtgt": 11,
+                                  "hp1": true,
+                                  "op": 1,
+                                  "pid": "HP",
+                                  "val": 100
+                                },
+                                {
+                                  "charaid": "P000",
+                                  "cmd": "cmd_hpmp",
+                                  "cmdtgt": 11,
+                                  "hp1": true,
+                                  "op": 1,
+                                  "pid": "MP",
+                                  "val": 100
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Rested. HP and MP restored.)",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_showui",
+                                  "key": "menu_save",
+                                  "op": null,
+                                  "uiclose": 2
+                                }
+                              ],
+                              []
+                            ],
+                            "pos": {
+                              "left": 430,
+                              "right": 430,
+                              "y": 380
+                            },
+                            "text0": "Rest and save.",
+                            "text1": "Not yet."
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgvar[\"G1398\"] = 0;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: the traitor's torii, up the mountain path.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "desc": "RT objective",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 75
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G617",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1938",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Look up the mountain road"
+          }
+        ],
+        "pos": [
+          91,
+          4,
+          23,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.88,
+            1.0,
+            0.73
+          ]
+        },
+        "memo": "mitsuhide_night"
       }
     },
     "exitmap": {
@@ -1561570,6 +1562220,279 @@
           ]
         },
         "memo": "lake_witnesses"
+      },
+      "#7#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-7",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G617",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1938",
+                    "op": "<",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1938",
+                      "op": "=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 427,
+                      "desc": "Story step"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.ridgeLate();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Lie down for a while.",
+                            "text1": "Leave.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeBeat(\"lay\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1060
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeBeat(\"rest\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1770
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeEvening();",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeBeat(\"rise\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1240
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1938",
+                                  "op": "=",
+                                  "rvar": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 428,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Rest until 8 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeBeat(\"lay\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1060
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeBeat(\"rest\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1770
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeEvening();",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeBeat(\"rise\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1240
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1938",
+                                  "op": "=",
+                                  "rvar": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 428,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G617",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1938",
+                "op": "<",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Use the east futon"
+          }
+        ],
+        "pos": [
+          23.5,
+          2,
+          18.4,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "mitsuhide_night"
       }
     },
     "exitmap": {

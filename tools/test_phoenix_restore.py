@@ -55,9 +55,11 @@ def route(case):
         return ("M285",87,25.5,"G585,G604,G615,G616,G617","0",
                 ["wait 7920",*ASK,"until G1868 17500","wait 2310",*walk,"vars G618 G1227","shot @case_end"])
     if case=="torches":
-        before,goal=NIGHT+",G622,G624","G627"
-        return ("M285",87,25.5,before,"1",["wait 2300",*ASK,f"until {goal} 31000","wait 5800",
-                                            f"vars {goal} G1227","shot @case_end"])
+        from test_ridge_torches import KNOCK,REENTER,BED,EXIT,HAND,TRACE
+        sequence=[*KNOCK,"goto 92 25.7 8300",*REENTER,*BED,*EXIT,*HAND]
+        walk=[s.replace("@name","@case") for s in sequence if s!=TRACE]
+        return ("M285",87,25.5,NIGHT+",G622,G624,G1227=77","0,0,1",
+                ["wait 7010",*walk,"vars G627 G1227","shot @case_end"])
     if case=="return":
         return ("M288",41,6,FOREST,"0",["wait 2100","goto 41 0 5500","untilmap M285 9500","wait 2100","pos","shot @case_land"])
     if case=="lantern":
@@ -143,7 +145,10 @@ def engine(case, check=False):
         assert "BOT MAP M935" in log and "BOT var G622 = false" in log
         return
     if case in ("murder","torches"):
-        assert "BOT MAP M935" not in log
+        assert ("BOT MAP M935" in log)==(case=="torches")
+        if case=="torches":
+            assert ("G627","true") in values and log.count("fewer, brighter.")==1
+            assert "BOT jump" not in log and "BOT detour" not in log
         assert ("G1227","74" if case=="murder" else "75") in values
         return
     if case=="return":

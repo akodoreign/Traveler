@@ -1,0 +1,219 @@
+// The second climb. Real room, street and trail positions, no changes
+// to the inn macro, ordinary stays, party membership or equipment.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local aureole=function(st){
+    local a=SK3DObject(::PrimitiveMeshes.createPlane(.5,-.5,false)),f=a.mesh.face[0],p=f.m=clone f.m;
+    p.tec=skFXFindTechnique("decal.def");
+    p.tex0=::getTexture(::getResource("/resource/town/smoke.png"));
+    p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;p.depthmask=false;p.alphatest=false;
+    p.cullface=SK_OFF;p.Kd=0xffb63686;
+    a.updateSortOffset();a.setVisible(false);st.scn.addObject(a);
+    return a;
+};
+::Rokugan.ridgeLate <- function(){
+    local h=this.clock.hour();
+    return h>=20. || h<5.;
+};
+::Rokugan.ridgeEvening <- function(){
+    if(!this.ridgeLate())this.waitForSceneHour(20.);
+};
+::Rokugan.ridgeWatchGoal <- function(cur,road){
+    local v=::rpgvar;
+    if(!v["G624"] || v["G628"] || v["G630"] || v["G1730"])return null;
+    local n=v["G1938"];
+    if(v["G617"] && !v["G627"] && "M285" in road.dist){
+        // A regular night at a counter ends at dawn. Never auto-run the
+        // night lookout there. The east mat is available independently.
+        this.mkRestBeat=null;
+        if(n>=2)return ["M285",45.5,11.5];
+        if(cur=="M285" && !n)return [cur,43.5,14.];
+        if("M935" in road.dist)return ["M935",11.75,9.2];
+    }
+    if(v["G627"] && !v["G641"] && n<6 && "M795" in road.dist &&
+       cur!="M287" && (cur=="M795" || n==4 || n==5))return ["M795",8.,10.];
+    return null;
+};
+::RPGStage.rtRidge <- null;
+local setup=function(st){
+    local q={key="",owner=null,team=null,ms=0.,march=0.,cast=[],mat=null,quilt=null,hero=null,
+        pivot=null,bank=null,stand=null,materials=[],sleep=null};
+    if(st.mapid=="M935"){
+        local kit=st.rtEnvironmentKit;
+        q.mat=kit.add("hoju_mat",11.75,1.047,9.469,1.,0.);
+        q.quilt=kit.add("ushimo_cover",11.75,.678,9.161,.858,-Math.HPI);
+        q.quilt.setVisible(false);
+        q.bank=::getMotionData(::getResource("/resource/native_environment/hoju_night.mot"));
+    }
+    q.stand=::getMotionData(::getResource("/resource/native_environment/mitsuhide_brand.mot"));
+    st.rtRidge=q;
+    return q;
+};
+local prepare=function(st,q){
+    if(length(q.cast))return;
+    q.bank=::getMotionData(::getResource("/resource/native_environment/ridge_walk.mot"));
+    local kit=st.rtEnvironmentKit;
+    for(local i=0;i<3;i++){
+        local b=::Rokugan.createFieldHumanoidFoe({mdlid=i ? "EP420" : "EP424"});
+        if(!b)continue;
+        st.scn.addObject(b); b.anime2({id="walk"});
+        if(b["nativeWeapon"])b.nativeWeapon.setVisible(false);
+        if(b["b3body"] && b.b3body.group)b.b3body.setCollisionFilter(0,0);
+        local row={actor=b,shaft=null,fire=null,ring=null,light=null};
+        if(i){
+            row.shaft=kit.add("mitsuhide_brand",0.,0.,0.,1.,0.);
+            row.fire=kit.add("mitsuhide_flame",0.,0.,0.,1.,0.);
+            row.ring=aureole(st);
+            local l=Light();
+            l.ch=1;l.type=2;l.k1=.86;l.color=0xff8b42ff;l.power=0.;
+            l.spotout=-1.;l.spotsharp=1.;
+            st.scn.addLight(l);row.light=l;
+        }
+        q.cast.append(row);
+    }
+};
+local clear=function(q){
+    foreach(r in q.materials)r[0].mparam=r[1];
+    q.materials.clear();
+    foreach(a in q.cast){
+        a.actor.setVisible(false);
+        if(!a.shaft)continue;
+        a.shaft.setVisible(false);a.fire.setVisible(false);a.ring.setVisible(false);a.light.power=0.;
+    }
+};
+// The native face controller closes both eyes for the sleep clip.
+// Restore just the layer we borrowed, even if a skip bypasses "rise".
+local wake=function(q){
+    if(q.sleep && q.sleep[0].id=="sleep")q.sleep[0].id=q.sleep[1];
+    q.sleep=null;
+};
+local endScene=function(q){
+    local layer=q.sleep;
+    wake(q);
+    if(layer && q.hero && q.hero.animlayers.layers[0]==layer[0])m.release(q.hero);
+    clear(q);
+    if(q.quilt)q.quilt.setVisible(false);
+    q.owner=null;q.key="";q.team=null;q.hero=null;q.march=0.;
+};
+local start=function(st,q){
+    local a={party=[],cast=[],hero=null,lord=null,key="ridge"};
+    hall.cast(st,a);q.team=a;q.owner=st.mainevent;
+    q.hero=st.player3d;
+    local f=::Rokugan.pfol;
+    foreach(i,b in ::rpgstat.members.filter(@(b) b)){
+        if(b.dataid=="P104" && i>0 && f.stage==st && i<=length(f.objs))q.hero=f.objs[i-1];
+    }
+    foreach(b in a.party)if(b && b["nativeBody"] && !a.cast.find(@(p) p==b))hall.join(st,a,b);
+    st.mainevent._setstopfunc("rt_ridge",@() endScene(q));
+};
+::Rokugan.ridgeBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtRidge || setup(st),p=st.player3d.pos;
+    if(q.owner!=st.mainevent)start(st,q);
+    wake(q);
+    q.key=k;q.ms=0.;
+    local pt=[p.x,p.y+.66,p.z,5.4];
+    if(k=="lay"){
+        if(q.hero==st.player3d)m.walk(st,0,11.01,9.16,765.);
+        pt=[11.43,1.51,9.1,3.93];
+    }
+    if(k=="rest")pt=[11.75,1.26,9.35,2.82];
+    if(k=="rise"){
+        m.place(q.hero,10.89,1.+(q.hero["fieldSupport"]||0.),9.12,-Math.PI*.5);
+        pt=[11.,1.6,8.78,4.17];
+    }
+    if(k=="street" || k=="ridge"){
+        prepare(st,q);
+        pt=k=="street" ? [69.85,2.78,9.97,6.28] : [15.21,3.85,14.21,6.26];
+    }
+    if(k=="door" || k=="turn")pt=[p.x-.62,p.y+.66,p.z,6.2];
+    if(k=="follow")pt=[p.x+1.06,p.y+.66,p.z,6.2];
+    q.pivot=pt;
+    local d=Vector3D(pt[0]-p.x,pt[1]-p.y-.9,pt[2]-p.z);
+    st.setCamerawork({type=1,target=0,viewport=pt[3],hpb=[0.,k=="rest" ? 49. : 30.,0.],
+        dpos=[d.x,d.y,d.z],fade=k=="street" ? 270 : 555,easing=2});
+};
+local walk=function(st,q){
+    local slope=st.mapid=="M795";
+    foreach(i,row in q.cast){
+        local b=row.actor,d=q.march*.00139+(2-i)*1.36;
+        local x=slope ? 11.88+.747*d : 64.48+d;
+        local z=slope ? 10.86+.665*d : 9.586;
+        local y=2.;
+        if(slope){
+            local ray=st.scn.b3world.rayTest(0,Vector3D(x,6.,z),Vector3D(x,1.,z),-1,0x800);
+            foreach(hit in ray)if(hit.normal.y>.65){y=hit.pointb.y;break;}
+        }
+        b.setVisible(true);
+        m.place(b,x,y,z,slope ? .844 : Math.HPI);
+        if(!i)continue;
+        if(b["nativeWeapon"])b.nativeWeapon.setVisible(false);
+        local cycle=d/.797;
+        m.pose(b,q.bank,(cycle-Math.floor(cycle))*32.);
+        local rig=b.nativeBody,hand=rig.findBone("handN");
+        local h=Vector3D(-1.36,3.52,.1).transform(hand.mat).transform(rig.gmat);
+        local f=Vector3D(0.,.484,0.).rotate(b.dir,.113,0.).add(h);
+        row.shaft.setVisible(true);row.shaft.pos(h);row.shaft.rot.setHPB(b.dir,.113,0.);row.shaft.matdirty=true;
+        m.prop(row.fire,f.x,f.y,f.z,Math.sin(.008*q.ms),.14*Math.sin(.006*q.ms));
+        row.fire.scale(1.26,1.31+.23*Math.sin(.031*q.ms),1.26);
+        foreach(face in row.fire.mesh.face)if(face["m"] && !q.materials.find(@(r) r[0]==face.m)){
+            local mat=face.m,base=mat.mparam;
+            q.materials.append([mat,base]);
+            mat.mparam=(base & 0xff00ffff) | (110 << 16);
+        }
+        local glow=row.ring;
+        glow.setVisible(true);glow.scale(.84+.081*Math.sin(.034*q.ms));
+        glow.pos(f.x,f.y+.133,f.z);glow.rot.setHPB(0.,.51,.1);glow.matdirty=true;
+        row.light.setMatrix(Matrix().translate(f.x,f.y+.103,f.z));
+        row.light.power=4.38+.356*Math.sin(.024*q.ms+i);
+    }
+};
+local room=function(st,q){
+    local a=q.hero;
+    wake(q);
+    local j=0;
+    foreach(b in q.team.party)if(b && b!=a && b!=st.player3d){
+        m.place(b,9.57-.56*int(j/2),1.,8.08+j*.76,Math.HPI);
+        m.pose(b,q.stand,140.);j++;
+    }
+    local prone=q.key=="rest";
+    q.quilt.setVisible(prone);
+    if(prone){
+        m.place(a,11.75,.966+(a["fieldSupport"]||0.),9.241,Math.PI);
+        m.pose(a,q.bank,111.+15.*(1.+Math.sin(.003*q.ms)));
+        local layer=a.animlayers.layers[0];
+        if(layer && !layer.animating){
+            q.sleep=[layer,layer.id];
+            layer.id="sleep";
+        }
+    }else if(q.key=="rise" || q.ms>831.){
+        m.turn(a,11.75,9.19);
+        m.pose(a,q.stand,139.+7.*Math.sin(.003*q.ms));
+    }
+};
+::RPGStage.rtBeforeRidge <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeRidge(dt);
+    if(!player3d || !rtEnvironmentKit)return;
+    local q=rtRidge;
+    if(mapid=="M935" && !q && ::rpgvar["G617"] && ::rpgvar["G624"] && !::rpgvar["G627"] && !::rpgvar["G1730"])q=setup(this);
+    if(!q || !q.team)return;
+    if(q.owner!=mainevent){endScene(q);return;}
+    dt=Math.min(dt,87.);
+    q.ms+=dt;
+    local p=q.pivot;
+    if(camwork && camwork["toloc"])camwork.toloc(p[0],p[1],p[2]);
+    if(mapid=="M935"){room(this,q);return;}
+    local i=0;
+    if(mapid=="M285")foreach(b in q.team.party)if(b && b!=q.hero && b!=player3d){
+        m.place(b,44.87-.852*i,2.,12.18-.28*i,Math.HPI);
+        m.pose(b,q.stand,139.+6.*Math.sin(.003*q.ms+i));
+        i++;
+    }
+    m.turn(q.hero,player3d.pos.x+3.,player3d.pos.z+1.);
+    m.pose(q.hero,q.stand,138.+5.*Math.sin(.003*q.ms));
+    if(q.key=="street" || q.key=="ridge" || ((q.key=="door" || q.key=="follow") && q.ms<635.)){
+        q.march=Math.min(mapid=="M795" ? 5510. : 4380.,q.march+dt);
+        walk(this,q);
+    }else clear(q);
+};
