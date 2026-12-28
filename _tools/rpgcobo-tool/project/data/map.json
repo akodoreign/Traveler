@@ -618851,7 +618851,7 @@
       "#23#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP551",
+        "mdlid": "EP478",
         "name": "*custom-23",
         "page": [
           {
@@ -618860,65 +618860,98 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Crane yojimbo",
-                "text": "The archive is closed. Nothing in there but dust and very boring history.",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1959",
+                    "op": "==",
+                    "rvar": 3
+                  }
+                ],
                 "cmdblocks": [
                   [
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Sense (Haruki's field spell): feel for what is hidden.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Someone in the dark archive, a lamp shaded with a sleeve: a young Asahina, reading a history the Council forbids.",
-                      "uiclose": 2
-                    },
                     {
                       "backenable": false,
                       "cmd": "cmd_choices",
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Crane yojimbo",
-                            "text": "...Thank you. He'll be a great man, if they let him read. Take this. It was going to be my excuse.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgstat.countItems(\"I171\",false)<99;",
+                            "desc": "SCRIPT"
                           },
                           {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I171",
-                            "num": 1,
-                            "op": 0
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got a Scroll: Tremor.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G632",
-                            "op": "=",
-                            "rvar": true
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Crane yojimbo",
+                                  "text": "...Thank you. He'll be a great man, if they let him read. Take this. It was going to be my excuse.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.archiveBeat(\"give\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2440
+                                },
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I171",
+                                  "num": 1,
+                                  "op": 0
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G632",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1959",
+                                  "op": "=",
+                                  "rvar": 0
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got a Scroll: Tremor.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.hudNotice(\"Make room for the Tremor scroll, then ask the yojimbo again.\",6200);",
+                                  "desc": "SCRIPT"
+                                }
+                              ]
+                            ]
                           }
                         ],
-                        []
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1959",
+                            "op": "=",
+                            "rvar": 0
+                          }
+                        ]
                       ],
                       "pos": {
                         "left": 430,
@@ -618929,15 +618962,194 @@
                       "text1": "Leave the yojimbo to it."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Sense (Haruki's field spell).",
-                "text1": "Leave."
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1959",
+                          "op": "==",
+                          "rvar": 0
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Crane yojimbo",
+                            "text": "The archive is closed. Nothing in there but dust and very boring history.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "X",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P102\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 1
+                                      }
+                                    ],
+                                    [],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 2
+                                      }
+                                    ]
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Sense (Haruki's field spell).",
+                                  "text1": "Leave.",
+                                  "text2": "Discern (Gendo's path action)."
+                                }
+                              ],
+                              [
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 1
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Sense (Haruki's field spell).",
+                                  "text1": "Leave."
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "X",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.archiveBeat(\"sense\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1990
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Sense (Haruki's field spell): feel for what is hidden.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1959",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.archiveHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "X",
+                                "op": "==",
+                                "rvar": 2
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.archiveBeat(\"discern\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2090
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1959",
+                                  "op": "=",
+                                  "rvar": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.archiveHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.archiveHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -618984,7 +619196,8 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "guarded_archive"
       },
       "#24#": {
         "col": 0,
@@ -625218,6 +625431,169 @@
           }
         ],
         "memo": "sober_by_dusk"
+      },
+      "#218#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-218",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.clock.isNight();",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Wait at the shutter until 7 pm.",
+                      "text1": "Return after dark.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.waitForSceneHour(19.); W = true;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1060
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.archiveBeat(\"paper\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1910
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.archiveBeat(\"shade\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 4180
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Someone in the dark archive, a lamp shaded with a sleeve: a young Asahina, reading a history the Council forbids.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.archiveBeat(\"shut\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1270
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1959",
+                      "op": "=",
+                      "rvar": 3
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.archiveHint();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1959",
+                "op": ">=",
+                "rvar": 1
+              },
+              {
+                "lvar": "G1959",
+                "op": "<=",
+                "rvar": 2
+              },
+              {
+                "lvar": "G632",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          104,
+          4,
+          26.84,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.37,
+            1.0,
+            0.294
+          ]
+        },
+        "memo": "guarded_archive"
       }
     },
     "exitmap": {
