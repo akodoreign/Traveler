@@ -1,0 +1,252 @@
+declare travelerfx;
+
+// FSR 1.0 spatial reconstruction and sharpening. Sakana fragment-shader port of
+// GPUOpen-Effects/FidelityFX-FSR/ffx-fsr/ffx_fsr1.h (v1.20210629).
+// Uses normalized UVs, bounded texture loads, FP32 arithmetic, exact reciprocals
+// and bilinear alpha. Scene color is tone mapped and anti-aliased before EASU.
+// FidelityFX Super Resolution Sample
+//
+// Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files(the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and / or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions :
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+// THE SOFTWARE.
+
+param image
+{
+    attribute highp vec4 in_pos <id=POSITION>;
+    attribute highp vec4 in_uv <id=UV1>;
+    uniform highp sampler2D scene <id=COLORTEX1, WRAP_S=CLAMP, WRAP_T=CLAMP>;
+    uniform mediump mat4 colormat <id=COLORMAT>;
+    varying highp vec2 uv;
+    fragout highp vec4 fragcolor;
+}
+
+vs quad
+{
+    void main(){
+        gl_Position = in_pos;
+        uv = in_uv.xy;
+    }
+}
+
+fs easu
+{
+    highp vec4 pixel(highp ivec2 p, highp ivec2 limit){
+        highp vec4 c = texelFetch(scene, clamp(p, ivec2(0), limit), 0);
+        return vec4(c.rgb, dot(c.rgb, vec3(0.5, 1.0, 0.5)));
+    }
+
+    // Axis gradients and reversal strength at each of the four nearest texels.
+    highp vec3 gradient(highp vec2 before, highp float center, highp vec2 after){
+        highp vec2 scale = max(abs(center-before), abs(after-center));
+        highp vec2 d = after-before;
+        highp vec2 s = clamp(abs(d) / max(scale, vec2(1e-6)), 0.0, 1.0);
+        return vec3(d, dot(s,s));
+    }
+
+    highp vec4 tap(highp vec3 c, highp vec2 delta, highp vec2 axis, highp vec2 shape, highp float lobe){
+        highp vec2 v = vec2(dot(delta,axis), dot(delta, vec2(-axis.y, axis.x))) * shape;
+        highp float r = min(dot(v,v), 1.0/lobe);
+        highp float a = lobe*r - 1.0;
+        highp float b = 0.4*r - 1.0;
+        return vec4(c,1.0) * (a*a*(1.5625*b*b-0.5625));
+    }
+
+    void main(){
+        highp ivec2 size = textureSize(scene,0);
+        highp ivec2 limit = size-1;
+        highp vec2 src = uv*vec2(size)-0.5;
+        highp ivec2 p = ivec2(floor(src));
+        highp vec2 t = fract(src);
+        //   b c
+        // e f g h
+        // i j k l
+        //   n o
+        highp vec4 b = pixel(p+ivec2( 0,-1),limit);
+        highp vec4 c = pixel(p+ivec2( 1,-1),limit);
+        highp vec4 e = pixel(p+ivec2(-1, 0),limit);
+        highp vec4 f = pixel(p,limit);
+        highp vec4 g = pixel(p+ivec2( 1, 0),limit);
+        highp vec4 h = pixel(p+ivec2( 2, 0),limit);
+        highp vec4 i = pixel(p+ivec2(-1, 1),limit);
+        highp vec4 j = pixel(p+ivec2( 0, 1),limit);
+        highp vec4 k = pixel(p+ivec2( 1, 1),limit);
+        highp vec4 l = pixel(p+ivec2( 2, 1),limit);
+        highp vec4 n = pixel(p+ivec2( 0, 2),limit);
+        highp vec4 o = pixel(p+ivec2( 1, 2),limit);
+        highp vec3 d = mix(
+            mix(gradient(vec2(e.a,b.a),f.a,vec2(g.a,j.a)), gradient(vec2(f.a,c.a),g.a,vec2(h.a,k.a)), t.x),
+            mix(gradient(vec2(i.a,f.a),j.a,vec2(k.a,n.a)), gradient(vec2(j.a,g.a),k.a,vec2(l.a,o.a)), t.x), t.y);
+        highp vec2 axis = dot(d.xy,d.xy)<1.0/32768.0 ? vec2(1.0,0.0) : normalize(d.xy);
+        highp float strength = d.z*d.z*0.25;
+        highp float stretch = 1.0/max(abs(axis.x),abs(axis.y));
+        highp vec2 shape = mix(vec2(1.0),vec2(stretch,0.5),strength);
+        highp float lobe = mix(0.5,0.21,strength);
+        highp vec4 sum = tap(b.rgb,vec2( 0,-1)-t,axis,shape,lobe)
+                       + tap(c.rgb,vec2( 1,-1)-t,axis,shape,lobe)
+                       + tap(e.rgb,vec2(-1, 0)-t,axis,shape,lobe)
+                       + tap(f.rgb,            -t,axis,shape,lobe)
+                       + tap(g.rgb,vec2( 1, 0)-t,axis,shape,lobe)
+                       + tap(h.rgb,vec2( 2, 0)-t,axis,shape,lobe)
+                       + tap(i.rgb,vec2(-1, 1)-t,axis,shape,lobe)
+                       + tap(j.rgb,vec2( 0, 1)-t,axis,shape,lobe)
+                       + tap(k.rgb,vec2( 1, 1)-t,axis,shape,lobe)
+                       + tap(l.rgb,vec2( 2, 1)-t,axis,shape,lobe)
+                       + tap(n.rgb,vec2( 0, 2)-t,axis,shape,lobe)
+                       + tap(o.rgb,vec2( 1, 2)-t,axis,shape,lobe);
+        highp vec3 low = min(min(f.rgb,g.rgb),min(j.rgb,k.rgb));
+        highp vec3 high = max(max(f.rgb,g.rgb),max(j.rgb,k.rgb));
+        fragcolor = vec4(clamp(sum.rgb/max(sum.a,1e-6),low,high),textureLod(scene,uv,0.0).a);
+    }
+}
+
+fs rcas
+{
+    void main(){
+        highp ivec2 size = textureSize(scene,0);
+        highp ivec2 p = clamp(ivec2(uv*vec2(size)),ivec2(0),size-1);
+        highp vec4 c = texelFetch(scene,p,0);
+        highp vec3 n = texelFetch(scene,max(p-ivec2(0,1),ivec2(0)),0).rgb;
+        highp vec3 s = texelFetch(scene,min(p+ivec2(0,1),size-1),0).rgb;
+        highp vec3 w = texelFetch(scene,max(p-ivec2(1,0),ivec2(0)),0).rgb;
+        highp vec3 e = texelFetch(scene,min(p+ivec2(1,0),size-1),0).rgb;
+        highp vec3 low = min(min(n,s),min(w,e));
+        highp vec3 high = max(max(n,s),max(w,e));
+        highp vec3 limit = max(-min(low,c.rgb)/max(4.0*high,vec3(1e-6)),
+                              (max(high,c.rgb)-1.0)/max(4.0*(1.0-low),vec3(1e-6)));
+        highp float lobe = clamp(max(max(limit.r,limit.g),limit.b),-0.1875,0.0)*exp2(-0.5);
+        highp vec4 pix = vec4((c.rgb+lobe*(n+s+w+e))/(1.0+4.0*lobe),c.a);
+        $(COLORMAT) pix = colormat * pix;
+        fragcolor = pix;
+    }
+}
+
+technique easu
+{
+    apilevel = 30, 31;
+    pass {
+        CULLFACE = OFF;
+        param = image;
+        vs = quad;
+        fs = easu;
+    }
+}
+
+technique rcas
+{
+    apilevel = 30, 31;
+    pass {
+        CULLFACE = OFF;
+        param = image;
+        vs = quad;
+        fs = rcas;
+    }
+}
+
+// Screen-space reflections for opaque, smooth materials in the deferred renderer.
+// Rays traverse the visible linear depth buffer only. Misses keep the original IBL.
+param reflections
+{
+    attribute highp vec4 in_pos <id=POSITION>;
+    attribute highp vec4 in_uv <id=UV1>;
+    uniform highp sampler2D scene <id=COLORTEX1, WRAP_S=CLAMP, WRAP_T=CLAMP>;
+    uniform highp usampler2D depthMap <id=DEPTHTEX, MIN_FILTER=NEAREST, MAG_FILTER=NEAREST>;
+    uniform highp usampler2D surface <id=COLORTEX2, MIN_FILTER=NEAREST, MAG_FILTER=NEAREST>;
+    uniform highp mat4 camera <id=MISC1MAT>;
+    varying highp vec2 uv;
+    fragout highp vec4 fragcolor;
+}
+
+fs reflections
+{
+    highp float depthAt(highp vec2 q){
+        return float(textureLod(depthMap,q,0.0).x)*camera[0].z+camera[0].w;
+    }
+
+    void main(){
+        highp vec4 original = textureLod(scene,uv,0.0);
+        fragcolor = original;
+        highp uint packedN = textureLod(surface,uv,0.0).x;
+        highp float rough = float((packedN>>23u)&63u)/63.0;
+        if(rough>=0.62 || (packedN>>29u)!=0u) return;
+        highp vec2 n = vec2(packedN&2047u,(packedN>>11u)&2047u)/1023.5-1.0;
+        highp float nz = sqrt(max(0.0,1.0-dot(n,n)));
+        highp vec3 normal = normalize(vec3(n.x,-n.y,(packedN&4194304u)==0u ? -nz : nz));
+        highp float z = depthAt(uv);
+        if(z<=0.0 || z>=camera[0].z*65534.0+camera[0].w) return;
+        bool perspective = camera[0].w>0.0;
+        highp vec3 pos = vec3((uv*2.0-1.0)*camera[0].xy*(perspective?z:1.0),-z);
+        highp vec3 incident = perspective ? normalize(pos) : vec3(0.0,0.0,-1.0);
+        highp float facing = -dot(normal,incident);
+        if(facing<0.04) return;
+        highp vec3 dir = reflect(incident,normal);
+        highp float bias = max(0.015,camera[0].z*2.0);
+        highp vec3 start = pos + normal*bias;
+        highp float last = 0.0;
+        highp float prev = -bias;
+        for(int i=1; i<=20; ++i){
+            highp float t = float(i)*(0.04 + 0.012*float(i));
+            highp vec3 pt = start + t*dir;
+            if(pt.z>=-max(0.001,camera[0].w)) break;
+            highp vec2 q = 0.5+0.5*pt.xy/(camera[0].xy*(perspective ? -pt.z : 1.0));
+            highp vec2 edge = min(q,1.0-q);
+            if(min(edge.x,edge.y)<=0.0) break;
+            highp float delta = -pt.z-depthAt(q);
+            if(prev<0.0 && delta>=0.0 && delta<0.10+0.05*t){
+                highp float hit = mix(last,t,-prev/(delta-prev));
+                highp vec3 p = start + hit*dir;
+                highp vec2 pick = 0.5+0.5*p.xy/(camera[0].xy*(perspective ? -p.z : 1.0));
+                if(abs(-p.z-depthAt(pick))<0.08+0.025*t){
+                    highp float fade = smoothstep(0.0,0.08,min(edge.x,edge.y))*(1.0-smoothstep(3.0,5.6,t));
+                    highp float gloss = 1.0-smoothstep(0.12,0.62,rough);
+                    highp float fresnel = 0.09+0.35*pow(1.0-clamp(facing,0.0,1.0),5.0);
+                    fragcolor.rgb = mix(original.rgb,textureLod(scene,pick,0.0).rgb,fade*gloss*fresnel);
+                    break;
+                }
+            }
+            last = t;
+            prev = delta;
+        }
+    }
+}
+
+technique reflections
+{
+    apilevel = 30, 31;
+    pass {
+        CULLFACE = OFF;
+        param = reflections;
+        vs = quad;
+        fs = reflections;
+    }
+}
+
+fs hdr
+{
+    void main(){
+        fragcolor = textureLod(scene,uv,0.0);
+    }
+}
+
+technique hdr
+{
+    apilevel = 30, 31;
+    pass {
+        CULLFACE = OFF;
+        param = image;
+        vs = quad;
+        fs = hdr;
+    }
+}

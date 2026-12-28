@@ -1091,6 +1091,7 @@ class reg.SGSRPass extends reg.DrawImagePass
 //	
 class reg.DrawToViewportPass extends reg.ImagePassBase
 {
+	fsrpass = null;
 	aapass = null;					//	null | DrawPass(fxaa) | SMAAPass
 	drawpass = null;				//	DrawPass
 	upscalepass = null;				//	DrawPass | SGSRPass(Snapdragon Game Super Resolution 1)
@@ -1129,6 +1130,18 @@ class reg.DrawToViewportPass extends reg.ImagePassBase
 	}
 
 	function performPass( r){
+		if( r.useFSR && r.upscale >= 1.05){
+			if( !fsrpass){
+				fsrpass = reg.FSR1Pass( null);
+				fsrpass.setupPass( r);
+			}
+			if( aapass) aapass.performPass( r);
+			fsrpass.m.tex0 = drawpass.m.tex0;
+			fsrpass.m.colormat = cmat;
+			fsrpass.performPass( r);
+			return;
+		}
+		fsrpass = null;
 		if( r.upscale < 1.05){	//	アップスケール不要の場合はAAのみ行うか、AAもない場合はdrawpassにそのまま渡す
 			if( aapass){
 				aapass.performPass( r);			//	(into its own picture: fxaa knows no colour matrix)
@@ -1151,6 +1164,7 @@ class reg.DrawToViewportPass extends reg.ImagePassBase
 
 	function setSource( t){
 		if( aapass) aapass.m.tex0 = t;
+		else upscalepass.m.tex0 = t;
 		drawpass.m.tex0 = t;
 	}
 }
@@ -2033,9 +2047,13 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		//	lightingpassでは64bitのhdcolortexの他に、SSGI用の32bit diffusetexが一時的にsdcolortexに出力される。
 		//	ssgiはフォグ前のカラーが使われる。フォグで見た目が変にならないように、ssgiのフォールオフをフォグに合わせて設定する必要がある。
 		ssgipass?.performPass( r);
-		//	※※※※ SSRをやる場合はlightingpassでのIBR計算は行わない。ssrgenpassでやる。
-		//	※ここでindirect lightingも全て行う。lightingpassではindirect lightingは切られる。
-		//	※さらにフォグもここで行うようにする。
+		// Leave ordinary lighting intact on rough surfaces and screen-space misses.
+		if( r.finalvp[3] >= 720 && ::TravelerGraphics.useRays( ::TravelerGraphics.quality)){
+			if( !ssrpass){
+				ssrpass = reg.TravelerReflections( null);
+				ssrpass.setupPass( r);
+			}
+		}else ssrpass = null;
 		ssrpass?.performPass( r);
 		//	transparent pass (3D forward) -> hdcolortex
 		r.env.passfilter = 512;
@@ -2061,3 +2079,5 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		if( olduztex) swapUZTex();	//	ssgi,taaなんかで使う
 	}
 }
+
+runsk( "/system/3d/TravelerGraphics.sk");

@@ -462,6 +462,42 @@ local scresoconf = {		//	PCのみ
 	}
 };
 
+local videoChoice( option, val){
+	::clientconf.render[option] <- val;
+	::TravelerGraphics.readOptions();
+	return true;
+}
+
+local sceneScaleConf = {
+	lbl = "3D upscaling"
+	desc = "Auto uses FSR 1 at 1080p on compatible GPUs. Native draws at screen size. Original follows graphics quality."
+	disable = @() ::TravelerGraphics.laptop
+	pid = "render.sceneScale"
+	type = "choice"
+	get = @() (!::TravelerGraphics.fsr && [2,3].contains( ::TravelerGraphics.scaleMode)) ? 4 : ::TravelerGraphics.scaleMode
+	list = @() {
+		local choices = [{lbl="Auto",val=0},{lbl="Native",val=1}];
+		if( ::TravelerGraphics.fsr){
+			choices .. {lbl="FSR 1 Ultra Quality",val=2};
+			choices .. {lbl="FSR 1 Quality",val=3};
+		}
+		choices .. {lbl="Original",val=4};
+		return choices;
+	}
+	set = @( val) videoChoice( "sceneScale", val)
+};
+
+local reflectionConf = {
+	lbl = "Reflections"
+	desc = "Trace reflections in screen space on visible glossy surfaces. Auto requires compatible graphics and at least standard quality."
+	disable = @() !::TravelerGraphics.rays || ::TravelerGraphics.laptop
+	pid = "render.reflections"
+	type = "choice"
+	get = @() ::TravelerGraphics.rayMode
+	list = [ {lbl="Auto",val=0}, {lbl="Off",val=1}, {lbl="Screen space",val=2} ]
+	set = @( val) videoChoice( "reflections", val)
+};
+
 local quaconf = {		//	描画品質。5段階
 	lbl = "$T.render_quality"
 	desc = "$T.render_quality_desc"
@@ -478,6 +514,7 @@ local quaconf = {		//	描画品質。5段階
 	set = @( val) {
 		local t = clientconf.render;
 		t.quality <- val;
+		::TravelerGraphics.readOptions();
 		t ... ClientConfig.renderhints[val];
 		::renderhint.set( t);
 		
@@ -616,7 +653,7 @@ RPGSystem.ui ..
 	configtabs = [
 		{ lbl="$T.config_game", list=[ cmdconf, battlespdconf, btnhelpconf, padiconconf, langconf], }
 		{ lbl="$T.config_sound", list=[ bgmvolconf, vovolconf, duckconf, sevolconf], }
-		{ lbl="$T.config_video", list=[ fullconf, winresoconf, scresoconf, quaconf, headwearconf, ], }
+		{ lbl="$T.config_video", list=[ fullconf, winresoconf, scresoconf, quaconf, sceneScaleConf, reflectionConf, headwearconf, ], }
 	];
 
 	props = [

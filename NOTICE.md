@@ -13,6 +13,11 @@ This project is not affiliated with or endorsed by the owners of Legend of the F
 Boss sprites and banners on this branch are plain placeholders. The art used locally for them came from third parties
 and is deliberately not included.
 
+GRAPHICS
+The spatial upscaler adapts AMD FidelityFX Super Resolution 1. The shader includes
+the AMD copyright and MIT license notice in
+_tools/rpgcobo-tool/project/system/shader/travelerfx.skfx.
+
 ENGINE AND STOCK ASSETS
 RPG-Cobo and its default assets (rpgcobo-assets) are Apache-2.0, by their authors. See _tools/rpgcobo-tool/LICENSE and
 _tools/rpgcobo-tool/NOTICE.txt, which also list the third-party libraries the engine uses.

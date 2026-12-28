@@ -136,6 +136,7 @@ function preloaShaders( glob=null){
 	runsk( "/load.sk");
 	::soundmanager.setBGMVolume( clientconf.sound.bgmvol * 0.008);	//	BGMはちょっと小さめに。。。
 	::soundmanager.setSEVolume( clientconf.sound.sevol * 0.012);	//	SEは大き目。。。
+	::TravelerGraphics.start( false);
 	::renderhint.set( ClientConfig.renderhints[clientconf["render"]["quality"]]);	//	保存されたレンダリング品質を設定
 	//
 	RPGMain.setupUI();
