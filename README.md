@@ -11,15 +11,17 @@ Each traveler has four chapters. Finish one road and start another on the same s
 
 ## Play on Windows
 
+> **Downloaded before [1.01](https://github.com/akodoreign/Traveler/releases/tag/v1.01)?** Download the full ZIP once more. The in-game updater skips the new graphics DLLs. Close the game, back up `_tools\rpgcobo-tool\savedata`, then extract the ZIP into a **new folder**. Copy just your savedata folder into the same location there. Confirm that **Continue** loads your save before deleting the old copy. After that, use **Update / Verify** on the title screen.
+
 1. [Download the current Windows build from main](https://github.com/akodoreign/Traveler/archive/refs/heads/main.zip) or use **Code → Download ZIP**. The extracted folder takes about **25 GB**. Leave room for the ZIP as well.
 2. Use **Extract All** and open the extracted folder. Keep the launcher beside the `_tools` folder.
 3. Run **`Play Rokugan Traveler.bat`** and choose **New Game**. Togashi Yosai offers a voiced practice session, or you can head straight into the story.
 
 The regular launcher targets **1920×1080** on first launch. If the screen stays black or you want a smaller window, run **`Play Traveler - Laptop.bat`**. It uses low graphics and writes `Traveler-startup.txt` beside the launcher.
 
-In **Config → Video Setting**, **Auto** at Normal quality measures how long your GPU takes to draw the scene. On supported desktops it can render above screen resolution for smoother edges or use AMD FSR 1 to keep demanding scenes moving. **Native** locks 3D to screen resolution. You can switch screen-space reflections on or off separately.
+In **Config → Video Setting**, **Auto** at Normal quality measures how long your GPU takes to draw the scene. It can render above screen resolution for smoother edges. When the scene needs upscaling, Auto can use AMD FSR 3, FSR 2 or FSR 1 on supported desktops. **Native** locks 3D to screen resolution. You can switch screen-space reflections on or off separately.
 
-**Already playing?** Use **Update / Verify** on the title screen. Before replacing your game folder, back up `_tools\rpgcobo-tool\savedata`.
+To choose a mode yourself, open **3D upscaling**. **FSR 2 Quality** and **FSR 3 Quality** use earlier frames to reconstruct the scene. If moving characters leave trails, try **Native** or **FSR 1 Ultra Quality**. Laptop mode bypasses the new effects. [Graphics requirements and testing](tools/traveler_fsr/README.md)
 
 See [asset permissions](#credits-and-permissions) for regional restrictions.
 

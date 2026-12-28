@@ -14,6 +14,8 @@ Boss sprites and banners on this branch are plain placeholders. The art used loc
 and is deliberately not included.
 
 GRAPHICS
+The FSR 2 and 3 modes use the AMD FidelityFX Super Resolution runtime.
+See _tools/rpgcobo-tool/addon/AMD-FSR-NOTICE.txt for its license and source.
 The spatial upscaler adapts AMD FidelityFX Super Resolution 1. The shader includes
 the AMD copyright and MIT license notice in
 _tools/rpgcobo-tool/project/system/shader/travelerfx.skfx.

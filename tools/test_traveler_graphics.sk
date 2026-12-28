@@ -15,7 +15,7 @@ local options = RPGSystem.ui.menu_config.configtabs[2].list;
 local scale = options.find( @( v) v.pid=="render.sceneScale");
 local rays = options.find( @( v) v.pid=="render.reflections");
 expect( scale && rays, "Video controls registered");
-expect( length( scale.list()) == (g.fsr ? 5 : 3), "FSR choices follow live shader availability");
+expect( length( scale.list()) == (g.temporal ? 7 : g.fsr ? 5 : 3), "FSR choices follow live shader availability");
 if( g.laptop){
     expect( !g.fsr && !g.rays && !g.autoScale && !g.autoRays, "laptop bypass");
     expect( scale.disable() && rays.disable(), "unavailable options hidden");
@@ -32,9 +32,9 @@ if( g.laptop){
         local shouldScale=r.autoProfile ? r.rth<height : height>=720 && g.ratio(height,config.quality,r.rtreso)>1.0;
         expect( config.sceneScale == sc && config.reflections == ray, label.." saved choice");
         expect( r.useFSR == shouldScale, label.." scaling policy");
-        expect( !!r.mainpass.drawpass.fsrpass == shouldScale, label.." EASU pass");
+        expect( (!!r.mainpass.drawpass.fsrpass || ::TravelerTemporal.submitted) == shouldScale, label.." EASU pass");
         expect( !!r.mainpass.ssrpass == (height >= 720 && g.useRays( config.quality) && !(r.autoProfile && r.autoProfile.shed && ray==0)), label.." screen rays");
-        if( shouldScale){
+        if( shouldScale && !::TravelerTemporal.submitted){
             local fx = r.mainpass.drawpass.fsrpass;
             expect( r.mainpass.hdcolortex.width == r.rtw && r.mainpass.hdcolortex.height == r.rth, label.." scene dimensions match allocated texture");
             expect( fx.target.width == width && fx.target.height == height, label.." output matches viewport");
@@ -44,6 +44,7 @@ if( g.laptop){
         printf( "[RT GPU] %S %dx%d -> %dx%d, FSR=%S, reflections=%S\n",
             label,r.rtw,r.rth,width,height,""..r.useFSR,""..(!!r.mainpass.ssrpass));
     };
+    expect(!g.temporal || (scale.list().find(@(x) x.val==5) && scale.list().find(@(x) x.val==6)), "temporal modes registered");
     checkMode( 0,0,"Auto");
     expect( g.ratio( 1080,0,640) < 0, "Auto respects low quality");
     expect( g.ratio( 1080,2,1080) == (g.autoScale ? 1.0 : -1.0), "automatic capability gate");

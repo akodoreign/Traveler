@@ -1,5 +1,12 @@
 ROKUGAN TRAVELER - how to play
 
+UPGRADING FROM BEFORE 1.01
+  Download the full ZIP once from https://github.com/akodoreign/Traveler
+  Close the game and back up _tools\rpgcobo-tool\savedata. Extract the entire
+  ZIP into a new folder. Copy only savedata into the same location in it.
+  Check Continue before removing your old game. Use Update / Verify for later
+  updates. The new graphics DLLs come with the full download.
+
 START
   Double-click "Play Rokugan Traveler.bat" (in this folder, or the shortcut on your desktop).
   The title screen opens: New Game, Continue, Config, Exit Game.
@@ -15,10 +22,12 @@ START
 VIDEO
   Open Config and select Video Setting. At Normal quality, Auto measures the cost
   of drawing the scene on supported desktop GPUs. It starts at native 1080p on
-  a 1080p display, samples above native when there is room and uses AMD FSR 1
-  under load. Menus stay at display resolution. The other quality presets keep
+  a 1080p display and samples above native when there is room. For scaled
+  scenes, Auto can use FSR 3, FSR 2 or FSR 1 on supported desktop GPUs. Menus stay at display resolution. The other quality presets keep
   their resolution limits. Manual choices override Auto.
-  Choose FSR 1 Ultra Quality for more detail or Quality for lower rendering cost.
+  FSR 3 Quality and FSR 2 Quality use earlier frames for detail and fall back
+  to FSR 1 if unavailable. For trails in motion, try Native or FSR 1 Ultra Quality.
+  FSR 1 Quality reduces the cost of drawing the scene.
   Native renders at display resolution. Original restores the previous scaling rules.
   Reflections is separate. Screen space reflects visible scenery on glossy surfaces.
   Choose Off to save GPU time. The Laptop launcher bypasses both enhancements.

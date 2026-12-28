@@ -49,7 +49,7 @@ def main():
         sum(v[1] for k, v in files.items() if old["files"].get(k) != v and k not in reused) / 1e6))
     if "--push" not in sys.argv:
         return
-    json.dump({"version": n, "date": datetime.date.today().isoformat()}, open("version.json", "w", newline="\n"))
+    json.dump({"version": n, "date": datetime.date.today().isoformat(), "release": "%d.%02d" % divmod(101 + n - 462, 100)}, open("version.json", "w", newline="\n"))
     json.dump({"version": n, "files": files}, open("rt_manifest.json", "w", newline="\n"), separators=(",", ":"), sort_keys=True)
     R.git("add", "version.json", "rt_manifest.json")
     R.git("commit", "-q", "-m", "Version %d: %s" % (n, sys.argv[1]), "-m", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
