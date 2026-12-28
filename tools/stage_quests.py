@@ -65,6 +65,7 @@ import torch_claims
 import ridge_torches
 import consumer_scroll
 import lantern_memorial
+import sober_by_dusk
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -189,6 +190,7 @@ def apply(maps, gvars):
     ridge_torches.apply(maps,gvars)
     consumer_scroll.apply(maps,gvars)
     lantern_memorial.apply(maps,gvars)
+    sober_by_dusk.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
@@ -228,6 +230,7 @@ def retain_coast(mid, fresh, previous):
     untouched_tea.retain(mid,fresh,previous)
     envoy_house.retain(mid,fresh,previous)
     lake_witnesses.retain(mid,fresh,previous)
+    sober_by_dusk.retain(mid,fresh,previous)
     if mid=="M250":
         magonojo.retain(fresh,previous)
     if mid in hoju_history.EDITED:

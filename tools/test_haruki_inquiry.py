@@ -27,14 +27,20 @@ class HarukiWitness(unittest.TestCase):
 
     def test_prayer(self):
         first, sober, clue, done = self.db["M285"]["event"]["#24#"]["page"]
-        action = next(c for c in first["cmdblock"] if c["cmd"] == "cmd_choices")
-        accept, leave = action["cmdblocks"]
-        self.assertIn("Bless", action["text0"])
-        self.assertEqual(lines(accept), [(PRAYER, "neutral")])
-        self.assertEqual(lines([leave, sober, clue, done]), [])
-        self.assertEqual([(c["lvar"], c["rvar"]) for c in accept if c["cmd"] == "cmd_compute"],
+        invite, hint = first["cmdblock"][0]["cmdblocks"]
+        expanded, short = invite[2]["cmdblocks"]
+        accept, leave = short[0]["cmdblocks"]
+        self.assertEqual(expanded[0]["cmdblocks"][:2], [accept, leave])
+        self.assertIn("Bless", short[0]["text0"])
+        self.assertEqual([c["rvar"] for c in accept], [1])
+        self.assertEqual(invite[3]["reqs"], [{"lvar": "X", "op": "==", "rvar": 1}])
+        self.assertEqual(lines(invite[3]), [(PRAYER, "neutral")])
+        self.assertEqual(lines(first), [(PRAYER, "neutral")])
+        self.assertEqual(lines([hint, leave, invite[4], sober, clue, done]), [])
+        pay = self.db["M285"]["event"]["#215#"]["page"][0]["cmdblock"][0]["cmdblocks"][0]
+        self.assertEqual([(c["lvar"], c["rvar"]) for c in pay if c.get("lvar") in ("G060", "G633")],
                          [("G060", 1), ("G633", True)])
-        self.assertEqual([(c["itemid"], c["num"]) for c in accept if c["cmd"] == "cmd_itemop"], [("A111", 1)])
+        self.assertEqual([(c["itemid"], c["num"]) for c in pay if c["cmd"] == "cmd_itemop"], [("A111", 1)])
 
     def test_rooms(self):
         events = self.db["M628"]["event"]
@@ -62,7 +68,12 @@ def run(case, check):
             place, x, z = "M285", 112, 23
             flags = "G614,G645,G616"
             steps = ["talkto 112 21", "wait 2200" if case == "leave" else "wait 8800", "shot " + name + "_scene"]
-            steps += ["wait 9000"] if case == "leave" else ["until G633 64000", "wait 1200"]
+            if case == "prayer":
+                steps += ["until G1956 64000", "goto 121.7 19.98 15030", "wait 2590",
+                          "goto 128.7 20.9 13400", "face 129 23", "wait 730", "hold z 112",
+                          "until G633 64000", "wait 4500"]
+            else:
+                steps += ["wait 9000"]
             steps += ["vars G633"]
         else:
             place, flags = "M628", FLAGS
