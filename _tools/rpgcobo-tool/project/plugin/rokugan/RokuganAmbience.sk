@@ -177,6 +177,17 @@ local stableYards = {
 		}
 		return night ? "SE441" : "SE440";
 	}
+	if( mid == "M326"){
+		// The audience sets G769 before its first words. The hall door
+		// can rewind history, and the late window is a private memory.
+		local v = ::rpgvar, scene = st["mainevent"];
+		if( v && v["G752"] && !v["G769"]) return null;
+		if( scene && (scene instanceof ::RPGStageEventRunner)){
+			local id = scene.evid;
+			if( id == 3 || id == 5 || id == 9) return null;
+		}
+		return night ? "SE461" : "SE460";
+	}
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the
@@ -254,8 +265,19 @@ local startBed = function( id){
 		fire = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 21.0));
 		if( fire > 0.0 && current && !paused && beds.len() == 1) startBed( "SE439");
 	}
+	// Use the same two slots. The palace pond extends from (15,9)
+	// to (27,18). Fade with distance from the nearest bank.
+	local ice = 0.0;
+	if( wanted == "SE461" && st["player3d"] && st.player3d["pos"]){
+		local p = st.player3d.pos;
+		local dx = Math.max( 0.0, Math.abs( p.x - 21.0) - 6.0);
+		local dz = Math.max( 0.0, Math.abs( p.z - 13.5) - 4.5);
+		ice = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 22.75));
+		if( ice > 0.0 && current && !paused && beds.len() == 1) startBed( "SE462");
+	}
 	foreach( bed in beds){
-		local p = bed.player, keep = bed.id == wanted || (bed.id == "SE439" && fire > 0.0);
+		local p = bed.player, keep = bed.id == wanted || (bed.id == "SE439" && fire > 0.0)
+			|| (bed.id == "SE462" && ice > 0.0);
 		if( !p.ssref){
 			if( !keep){ p.stop(); removei; }
 			continue;
@@ -269,6 +291,7 @@ local startBed = function( id){
 		// the live Effects control and does not touch music or speech.
 		local target = (!keep || paused) ? 0.0 : (speech.hold ? 0.14 : (st["mainevent"] ? 0.53 : 1.0));
 		if( bed.id == "SE439") target *= fire;
+		if( bed.id == "SE462") target *= ice;
 		local attack = paused ? 140.0 : ((keep && speech.hold) ? 90.0 : 620.0);
 		local step = dt / (target > bed.level ? 1200.0 : attack);
 		bed.level += Math.max( -step, Math.min( step, target - bed.level));
