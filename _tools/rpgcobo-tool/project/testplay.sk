@@ -153,6 +153,7 @@ runsk( "/plugin/rpgtools/common/IPCConnection.sk");	//	ツールとの通信の�
 if( args.contains( "-debugtouch")) GPUI.emuosname <- "Android";		//	タッチデバッグの時はAndroidってことにする
 ::soundmanager.setBGMVolume( clientconf.sound.bgmvol * 0.008);	//	BGMはちょっと小さめに。。。
 ::soundmanager.setSEVolume( clientconf.sound.sevol * 0.012);	//	SEは大き目。。。
+::TravelerGraphics.start( laptop);
 ::renderhint.set( ClientConfig.renderhints[clientconf["render"]["quality"]]);	//	保存されたレンダリング品質を設定
 
 RPGMain.setupUI();
