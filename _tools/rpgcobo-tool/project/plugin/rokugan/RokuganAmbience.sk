@@ -125,6 +125,13 @@ local stableYards = {
 	if( mid == "M255") return night ? "SE422" : "SE421";
 	if( mid == "M213") return night ? "SE426" : "SE425";
 	if( mid == "M288") return night ? "SE428" : "SE427";
+	if( mid == "M252"){
+		// Shrine 23 still has a neutral page while Hoju is alive.
+		// G585 selects Haruki's road. G590 also covers older saves.
+		local v = ::rpgvar;
+		if( v && v["G585"] && !v["G484"] && (v["G1888"] || v["G590"])) return null;
+		return night ? "SE430" : "SE429";
+	}
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the

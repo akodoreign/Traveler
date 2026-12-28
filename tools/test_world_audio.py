@@ -680,6 +680,29 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(env.count('"SE427"'), 1)
         self.assertEqual(env.count('"SE428"'), 1)
 
+    def test_kamatori_shrine_and_lanes(self):
+        for sid, stem, frames, gain in (("SE429", "kamatori_tea", 2116800, .346),
+                                        ("SE430", "kamatori_lamps", 2205000, .357)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M252"){'
+        block = env.split(route, 1)[1].split('}', 1)[0]
+        guard = 'if( v && v["G585"] && !v["G484"] && (v["G1888"] || v["G590"])) return null;'
+        self.assertLess(block.index(guard), block.index('return night ? "SE430" : "SE429";'))
+        shrine = self.maps["M252"]["event"]["#23#"]
+        self.assertEqual([(r["lvar"], r["op"], r["rvar"]) for r in shrine["reqs0"]],
+                         [("G585", "==", True), ("G484", "==", False)])
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        self.assertEqual(self.maps["M252"]["bgmid"], "MU106")
+        self.assertEqual(self.maps["M282"]["bgmid"], "MU101")
+        self.assertEqual(self.maps["M253"]["bgmid"], "MU106")
+        self.assertEqual(env.count('"SE429"'), 1)
+        self.assertEqual(env.count('"SE430"'), 1)
+
     def test_cakon_river_wharf(self):
         for sid, key, frames, gain in (("SE409", "cakon_barge", 1719900, .40),
                                        ("SE410", "cakon_pilings", 1675800, .415)):
