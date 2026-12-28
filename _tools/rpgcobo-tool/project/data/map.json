@@ -617353,6 +617353,230 @@
             ],
             "standani": null,
             "trigger": 2
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "==",
+                    "rvar": 7
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"question\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1400
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Asako Keiki",
+                      "text": "You know her, don't you, Haruki-san.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"calendar\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1300
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "sad",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "I'm the reason she's two people.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"gift\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1850
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgstat.countItems(\"I172\",false)==0;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "LV": 1,
+                            "cmd": "cmd_itemop",
+                            "itemid": "I172",
+                            "num": 1,
+                            "op": 0
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgstat.countItems(\"I172\",false)>0;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Asako Keiki",
+                            "text": "Hoju meant you to have this when you were ready. I think you were, at the torii.",
+                            "uiclose": 2,
+                            "rtfx": "87db5dd15cd1"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Got a Scroll: Courage of the Seven Thunders.",
+                            "name": "",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G638",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Haruki learns Courage of the Seven Thunders.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "\"The Silent Court\" - complete.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "At Hoju's memorial, Haruki refused a ritual of forgetting, argued for a traitor's shrine, and met Mieko, who remembers a boy who counted on his fingers. At midnight, she remembers more.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Rank 2: the Council finally writes down Isawa Haruki's name.",
+                            "name": "",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_memberop",
+                            "playerid": "P131",
+                            "op": 0,
+                            "slot": null
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1948",
+                            "op": "=",
+                            "rvar": 8
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 436,
+                            "desc": "Story step"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 7
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Asako Keiki"
           }
         ],
         "pos": [
@@ -617380,7 +617604,18 @@
           20,
           2
         ],
-        "reqs0": null,
+        "reqs0": [
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": "<",
+            "rvar": 8
+          }
+        ],
         "role": "villager",
         "spawndist": 1,
         "standani": null
@@ -619569,150 +619804,6 @@
             "cmdblock": [
               {
                 "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G642",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The memorial closes. Lanterns drift across the black lake - one for each of the dead. Isawa Haruki sets down one for Isawa Hoju.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "By morning two envoys are found dead in their beds. Both were last seen walking with Isawa Mieko. The Council's investigators look at her. Mieko, bewildered, looks at Haruki.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Asako Keiki",
-                      "text": "You know her, don't you, Haruki-san.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "sad",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "I'm the reason she's two people.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "LV": 1,
-                      "cmd": "cmd_itemop",
-                      "itemid": "I172",
-                      "num": 1,
-                      "op": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Asako Keiki",
-                      "text": "Hoju meant you to have this when you were ready. I think you were, at the torii.",
-                      "uiclose": 2,
-                      "rtfx": "87db5dd15cd1"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Got a Scroll: Courage of the Seven Thunders.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G638",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Haruki learns Courage of the Seven Thunders.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "\"The Silent Court\" - complete.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At Hoju's memorial, Haruki refused a ritual of forgetting, argued for a traitor's shrine, and met Mieko, who remembers a boy who counted on his fingers. At midnight, she remembers more.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Rank 2: the Council finally writes down Isawa Haruki's name.",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_memberop",
-                      "playerid": "P131",
-                      "op": 0,
-                      "slot": null
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Kamasari is leaving. So am I. My grandfather says to keep an eye on you.",
-                      "name": "Shiba Ashimita",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G630",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Word on the road: new creatures have moved into the snowbound pass since you passed - tougher than before (Lv 23-29). Good hunting, if you need seasoning before what comes next.",
-                      "uiclose": 2,
-                      "desc": "RT ladder hint"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "Next: the Darkfever. Kyuden Isawa, by the south road out of the treaty city. (Recommended level 30)",
-                      "name": "",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 70
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1228",
-                      "op": "=",
-                      "rvar": 30,
-                      "desc": "RT objective"
-                    }
-                  ]
-                ],
                 "reqs": [
                   {
                     "lvar": "G642",
@@ -619723,11 +619814,50 @@
                     "lvar": "G628",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "==",
+                    "rvar": 0
                   }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G642",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1948",
+                      "op": "=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 432,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
                 ]
               }
             ],
-            "memo": "",
+            "memo": "lantern_memorial",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
@@ -619741,10 +619871,161 @@
                 "lvar": "G628",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 0
               }
             ],
             "standani": null,
-            "trigger": 6
+            "trigger": 6,
+            "searchtext": ""
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G642",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgvar[\"G638\"] || ::rpgstat.countItems(\"I172\",false)>0;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G638",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_memberop",
+                            "playerid": "P131",
+                            "op": 0,
+                            "slot": null
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1948",
+                            "op": "=",
+                            "rvar": 8
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 436,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1948",
+                            "op": "=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 432,
+                            "desc": "Story step"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G642",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 0
+              }
+            ],
+            "standani": null,
+            "trigger": 6,
+            "searchtext": ""
           }
         ],
         "pos": [
@@ -619754,7 +620035,8 @@
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "lantern_memorial"
       },
       "#50#": {
         "col": 0,
@@ -620395,84 +620677,117 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "A gentle priest, arranging winter camellias: Isawa Mieko. The second ceremony master.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Isawa Mieko",
-                "text": "Haruki-san? What a lovely name.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Isawa Mieko",
-                "text": "Have we met? You look at me as though we have.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "emo": "worried",
-                "key": "message_talk",
-                "name": "Isawa Haruki",
-                "text": "...Once. A long time ago.",
-                "uiclose": 2,
-                "zoom": true
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "emo": "worried",
-                "key": "message_talk",
-                "name": "Isawa Haruki",
-                "text": "You wouldn't remember.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Isawa Mieko",
-                "text": "I don't remember much from when I was small. The healers say I was very ill.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Isawa Mieko",
-                "text": "But I remember a boy who counted on his fingers. Isn't that silly?",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "emo": "worried",
-                "key": "message_talk",
-                "name": "Isawa Haruki",
-                "text": "...No. Not silly.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "lvar": "G617",
-                "op": "=",
-                "rvar": true
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Objective: Keiki has given the envoys rooms in the guest houses. Rest there tonight.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "desc": "RT objective",
-                "lvar": "G1227",
-                "op": "=",
-                "rvar": 71
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G616",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G617",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A gentle priest, arranging winter camellias: Isawa Mieko. The second ceremony master.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Mieko",
+                      "text": "Haruki-san? What a lovely name.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Mieko",
+                      "text": "Have we met? You look at me as though we have.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "...Once. A long time ago.",
+                      "uiclose": 2,
+                      "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "You wouldn't remember.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Mieko",
+                      "text": "I don't remember much from when I was small. The healers say I was very ill.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Mieko",
+                      "text": "But I remember a boy who counted on his fingers. Isn't that silly?",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "worried",
+                      "key": "message_talk",
+                      "name": "Isawa Haruki",
+                      "text": "...No. Not silly.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G617",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: Keiki has given the envoys rooms in the guest houses. Rest there tonight.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 71
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Camellias, arranged with great care.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -620489,6 +620804,11 @@
                 "lvar": "G617",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -620500,11 +620820,39 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Isawa Mieko",
-                "text": "The camellias bloom in the snow, Haruki-san. Isn't that brave of them?",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G617",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Isawa Mieko",
+                      "text": "The camellias bloom in the snow, Haruki-san. Isn't that brave of them?",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Camellias, arranged with great care.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -620516,6 +620864,11 @@
                 "lvar": "G617",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -623057,6 +623410,694 @@
           ]
         },
         "memo": "mitsuhide_night"
+      },
+      "#207#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-207",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.ridgeLate();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until 8 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeEvening(); W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.memorialBeat(\"shore\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1710
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.memorialBeat(\"offer\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2640
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.memorialBeat(\"drift\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2770
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The memorial closes. Lanterns drift across the black lake - one for each of the dead. Isawa Haruki sets down one for Isawa Hoju.",
+                            "uiclose": 2,
+                            "rtKeepClock": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.memorialBeat(\"garden\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 4230
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.markMemorialMorning();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1948",
+                            "op": "=",
+                            "rvar": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 433,
+                            "desc": "Story step"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Hoju's lantern"
+          }
+        ],
+        "pos": [
+          80.9,
+          4,
+          14,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "lantern_memorial"
+      },
+      "#208#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1300",
+        "name": "*custom-208",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          83.82,
+          4,
+          18.4,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": "==",
+            "rvar": 1
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#209#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP583",
+        "name": "*custom-209",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          85.6,
+          4,
+          19.4,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": "==",
+            "rvar": 1
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#210#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP582",
+        "name": "*custom-210",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          87.34,
+          4,
+          20.3,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": "==",
+            "rvar": 1
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#211#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP557",
+        "name": "*custom-211",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 8
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          37.1,
+          4,
+          46.2,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": "==",
+            "rvar": 8
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#212#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP318",
+        "name": "*custom-212",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "==",
+                    "rvar": 8
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"part\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1220
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Kamasari is leaving. So am I. My grandfather says to keep an eye on you.",
+                      "name": "Shiba Ashimita",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"road\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2830
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1948",
+                      "op": "=",
+                      "rvar": 9
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G630",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Word on the road: new creatures have moved into the snowbound pass since you passed - tougher than before (Lv 23-29). Good hunting, if you need seasoning before what comes next.",
+                      "uiclose": 2,
+                      "desc": "RT ladder hint"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Next: the Darkfever. Kyuden Isawa, by the south road out of the treaty city. (Recommended level 30)",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 70
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1228",
+                      "op": "=",
+                      "rvar": 30,
+                      "desc": "RT objective"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 8
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Shiba Ashimita"
+          }
+        ],
+        "pos": [
+          39.5,
+          4,
+          46.0,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": "==",
+            "rvar": 8
+          }
+        ],
+        "memo": "lantern_memorial"
       }
     },
     "exitmap": {
@@ -1562703,6 +1563744,180 @@
             "standani": null,
             "trigger": 1,
             "searchtext": "Enter the envoys' wing"
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": ">=",
+                    "rvar": 2
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "<=",
+                    "rvar": 6
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.memorialMorning();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until 8 am.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.untilMemorialMorning(); W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1948",
+                                "op": "==",
+                                "rvar": 2
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1948",
+                                  "op": "=",
+                                  "rvar": 3
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 434,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M628",
+                              "pos": [
+                                11.0,
+                                null,
+                                5.0,
+                                0.0
+                              ]
+                            },
+                            "wipe": 1,
+                            "remap": true
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": ">=",
+                "rvar": 2
+              },
+              {
+                "lvar": "G1948",
+                "op": "<=",
+                "rvar": 6
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "The envoys' wing"
           }
         ],
         "pos": [
@@ -1669858,6 +1671073,724 @@
         "spawndist": 5,
         "name": "*custom-195",
         "memo": "envoy_house"
+      },
+      "#196#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1300",
+        "name": "*custom-196",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": ">=",
+                    "rvar": 3
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "<=",
+                    "rvar": 7
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "<",
+                    "rvar": 7
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"west\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2080
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1948",
+                          "op": "==",
+                          "rvar": 3
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1948",
+                            "op": "=",
+                            "rvar": 4
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1948",
+                                "op": "==",
+                                "rvar": 5
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1948",
+                                  "op": "=",
+                                  "rvar": 6
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": ">=",
+                "rvar": 3
+              },
+              {
+                "lvar": "G1948",
+                "op": "<=",
+                "rvar": 7
+              },
+              {
+                "lvar": "G1948",
+                "op": "<",
+                "rvar": 7
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Ikoma Hidenori"
+          }
+        ],
+        "pos": [
+          12.0,
+          2,
+          23.6,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": ">=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1948",
+            "op": "<=",
+            "rvar": 7
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#197#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP583",
+        "name": "*custom-197",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": ">=",
+                    "rvar": 3
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "<=",
+                    "rvar": 7
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "<",
+                    "rvar": 7
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"east\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2080
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1948",
+                          "op": "==",
+                          "rvar": 3
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1948",
+                            "op": "=",
+                            "rvar": 5
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1948",
+                                "op": "==",
+                                "rvar": 4
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1948",
+                                  "op": "=",
+                                  "rvar": 6
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": ">=",
+                "rvar": 3
+              },
+              {
+                "lvar": "G1948",
+                "op": "<=",
+                "rvar": 7
+              },
+              {
+                "lvar": "G1948",
+                "op": "<",
+                "rvar": 7
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Otomo Yasutsune"
+          }
+        ],
+        "pos": [
+          32.0,
+          2,
+          23.6,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": ">=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1948",
+            "op": "<=",
+            "rvar": 7
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#198#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP582",
+        "name": "*custom-198",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1948",
+                    "op": "==",
+                    "rvar": 6
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"council\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1890
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.memorialBeat(\"appeal\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1440
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "By morning two envoys are found dead in their beds. Both were last seen walking with Isawa Mieko. The Council's investigators look at her. Mieko, bewildered, looks at Haruki.",
+                      "uiclose": 2,
+                      "rtKeepClock": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1948",
+                      "op": "=",
+                      "rvar": 7
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 435,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "lantern_memorial",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": "==",
+                "rvar": 6
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Isawa Mieko"
+          }
+        ],
+        "pos": [
+          22.0,
+          2,
+          13.6,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": ">=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1948",
+            "op": "<=",
+            "rvar": 7
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#199#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP490",
+        "name": "*custom-199",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": ">=",
+                "rvar": 3
+              },
+              {
+                "lvar": "G1948",
+                "op": "<=",
+                "rvar": 7
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          19.7,
+          2,
+          14.2,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": ">=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1948",
+            "op": "<=",
+            "rvar": 7
+          }
+        ],
+        "memo": "lantern_memorial"
+      },
+      "#200#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP504",
+        "name": "*custom-200",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1948",
+                "op": ">=",
+                "rvar": 3
+              },
+              {
+                "lvar": "G1948",
+                "op": "<=",
+                "rvar": 7
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          24.3,
+          2,
+          14.2,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G630",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1948",
+            "op": ">=",
+            "rvar": 3
+          },
+          {
+            "lvar": "G1948",
+            "op": "<=",
+            "rvar": 7
+          }
+        ],
+        "memo": "lantern_memorial"
       }
     }
   },

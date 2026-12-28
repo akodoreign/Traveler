@@ -145,9 +145,10 @@ def verify(k):
         assert int(r[3])==0 and float(r[14])==15.
         assert r[10:12]==(["0","12"] if k=="legacy" else ["1","13"])
         if mid=="M285":
-            assert k in ("counsel","leave") and r[12:14]==["1","1"]
-            assert parties[i]==parties[0][:-1] and r[9]=="70"
-            assert log.count("By morning two envoys")==1 and goals[i][0]=="M288"
+            assert k in ("counsel","leave") and r[12:14]==["1","0"]
+            assert parties[i]==parties[0] and r[9]=="432"
+            assert "By morning two envoys" not in log
+            assert goals[i]==["M285","40.45","7.00"]
             continue
         assert r[1]=="0" and parties[i]==parties[0]
         if k in ("completed","early"):continue
