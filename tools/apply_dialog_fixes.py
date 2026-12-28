@@ -513,7 +513,7 @@ FIXES = [
     ("dir", "M252", "Isawa Haruki|Could I try to... calm him?", {"emo": "worried", "act": "scratch"}),
     ("dir", "M252", "Isawa Haruki|Oh no. I'm so sorry-", {"emo": "surprised", "act": "facepalm", "zoom": True}),
     ("dir", "M250", "Isawa Haruki|The Phoenix were supplying the Crane army.", {"emo": "worried", "act": "think", "zoom": True}),
-    ("dir", "M250", "Isawa Haruki|I'll find what got out. That's the fixing.", {"emo": "determined", "act": "nod"}),
+    ("dir", "M250", "Isawa Haruki|I will. First, I have to find what got out.", {"emo": "determined", "act": "nod"}),
     ("dir", "M250", "Isawa Haruki|...I've never been very good at holding things together.", {"emo": "sad", "zoom": True}),
     # the tower ghost is Ashimita's screaming grandfather: one line ties the two together
     ("after", "M280", "He's screaming. Can't you hear him?", [
