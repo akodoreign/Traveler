@@ -2,6 +2,7 @@
 import json,re,zlib,collections,os
 os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
 V={
+"lamplighter":"Young lamplighter in the castle town. Restrained, precise, with a quick dry wit.",
 "katsuo_the_white_brother":"Young male charm painter. Light and quiet with amused confidence, relishing his own tricks.",
 "ryohei_the_eldest":"A weary strategist. A father making an honest effort to spare his men, accountable for their actions.",
 "south_gate_captain":"Year 400 south gate captain at Otosan Uchi. An officer of the Imperial guard with a quiet, firm command. He softens when he mentions Ushimo and points out the shuttered house.",
@@ -113,13 +114,14 @@ girl=S("Little Mitsue;Little Hana;Young Sayo;Pilgrim girl;Megu;Suzu")
 boy=S("Child;Kite child;Little Tamotsu;Little Yosai;Little Naohida;Child-Haruki;Kitsune boy;Gonta's boy;Riichi;Tomo;Riku;Taro;Shun;Toru;Village youth")
 oldf=S("Granny Kinu;Old woman;Village grandmother;Refugee grandmother;Suzume grandmother;Kitsune grandmother;Auntie Fumi;Kitsune Herb-woman;Sada;Ohari;Fishwife;Village Herbalist")
 oldfn=S("Old nun;Madame Hagi;Shinjo Miyahana;Tomie Cho;O-Tamai;Hiroe;Kiyoe;Doji Tomeko;Hida Tomoe")
-oldm=S("Old Mosuke;Old Diver;Old pilgrim;Old actor;Net-mender;Mosaku;Farmer Goemon;Pigeon-keeper;Genzo;Dosan;Lamplighter")
+oldm=S("Old Mosuke;Old Diver;Old pilgrim;Old actor;Net-mender;Mosaku;Farmer Goemon;Pigeon-keeper;Genzo;Dosan")
 oldmn=S("Abbot of Osano-Wo;Abbot Munashii;Old priest;Village elder;Snake elder;Shrine-keeper;Akodo Shogen;Kakita Masanori;Isawa Kamasari;Iuchi Daiyu;Kitsuki Yasu;Kakita Morishu;Temple gatekeeper;Kasuga Yodo;Magistrate's clerk;Archive scribe;Kakita sensei;Teacher;Doji Tadaie;Matsu Tadanobu;Akodo Goroso")
 fem=S("Asako Keiki;Matsu Hanae;Seppun Satomi;Matsu Kiku;Akodo Nishi;Yoritomo Rui;Masked seamstress;Kitsuki Oharu;Shosuro Osuko;Onui;Akari;Kiyo;Sariko;Daidoji Sakura;Kitsune Hana;Miya Yachiko;Daidoji Atsuko;Isawa Kasiko;Hostess;Yori;Matsu Hisae;Oyuki;Kakita Yuko;Kitsuki Ohana;Kakita Yumi;Bayushi Kei;Soshi Nihime;Refugee Herbalist;Moshi Wind-caller;Doji Himeko;Isawa Mutsuye;Muika;Reiko;Shinjo Natsue;Iuchi Shahai;Mirumoto Umeko;Iuchi Hatsune;Yasuki Kurako;Mio the lamp keeper;Haneko;Sanami;Bayushi Kaede;Akane;Togashi Kayo;Chiyo;Tami;Soshi Sayoko;Akodo Seoko;Kitsu Yoriko;Kitsuki Momo;Akodo Mitsuko;Kakita Rumiko;Aya;Sayu;Hida Teruko;Kitsuki Michiyo;Nori;Kaiu Sumiko;O-Sode's maid;Young flautist;Isawa Chiharu;Asako Fumiko;Yasuki Chihiro;Mina;Nami;Rinka;Shinjo O-Shito;Daidoji Hisako;Agasha Kanako;Mie;Isawa Uona;Aki;Ide Keiyomi;Isawa Akiko;Hida Ren;Agasha Kusuri;Kaiu Naname;Togashi Sumi;Bayushi Shiruko;Daidoji Eriko;Suzume Rika;Doji Aoi;Shosuro Mayumi;Tomi;Sea-shrine Priestess;Soshi Shinobu;Fude;Crane Field Medic;Shosuro Shiko;Senko;Ide Xue;Matsu Chitosa;Yogo Sumie;Bayushi Kyoko;Inari priestess;Soshi Rieko;Ide Kaneko;Shosuro Tsuyu;Bayushi Karyu;Shosuro Asami;Koharu;Ochika;Yogo Tetsue;Village priestess;Yogo Meyako;Crimson Blossom maid;Maid;Bath attendant;Lady-in-waiting;Haru;Silk-isle Herbalist;Akodo Tama;Doji Siko;Fish-seller;Herb seller;Imuro;Soshi Onaka;Amulet-bearer;Ghost Maiden;Kitchen servant;Seduced Sentry")-{"Imuro","Seduced Sentry"}
 ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrine-keeper's Ghost;Mine Guardian;Tortured Spirits;Hantei Kusada")-{"Hantei Kusada"}
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Lamplighter": return "lamplighter"
     if n == "Katsuo the White Brother": return "katsuo_the_white_brother"
     if n == "Ryohei the Eldest": return "ryohei_the_eldest"
     if n == "South gate captain": return "south_gate_captain"
