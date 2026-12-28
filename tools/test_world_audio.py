@@ -730,6 +730,34 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(env.count('"SE431"'), 1)
         self.assertEqual(env.count('"SE432"'), 1)
 
+    def test_goroso_yard_entrances(self):
+        page = self.maps["M209"]["event"]["#15#"]["page"][1]
+        self.assertEqual(page["trigger"], 6)
+        self.assertEqual({r["lvar"]: r["rvar"] for r in page["reqs"]}, {"G345": False, "G329": True})
+        script = page["cmdblock"][0]["cmdblocks"][0]
+        self.assertEqual(script[0], {"cmd": "cmd_compute", "lvar": "G345", "op": "=", "rvar": True})
+        self.assertEqual(script[1]["reqs"], [{"lvar": "G319", "op": "==", "rvar": 4}])
+        self.assertEqual((script[2]["cmd"], script[2]["gid"]), ("cmd_battle1", 31))
+        cues = {k for k, v in self.sounds.items() if isinstance(v, dict) and v.get("muteg") == 6}
+        self.assertEqual(cues, {"SE435", "SE436"})
+        for index, sid, stem, frames, gain, opening in (
+                (0, "SE436", "rope", 37926, .5092593, "The castle yard. A crowd."),
+                (1, "SE435", "sleeves", 34398, .5277778, "The castle yard at dawn.")):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_goroso_{stem}.wav")
+            self.assertEqual(cue["info"], dict(ch=2, format="16bit", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"], cue["src3d"]), (gain, 6, 2, "3D_OFF"))
+            leg = script[1]["cmdblocks"][index]
+            self.assertEqual([c["cmd"] for c in leg[:3]], ["cmd_script", "cmd_showmsg", "cmd_script"])
+            self.assertTrue(leg[1]["text"].startswith(opening))
+            for guard in ("!::isNoSound()", "!::Rokugan.rtfast", "::soundmanager.sevol > 0.", "!::rpgvar.G320"):
+                self.assertIn(guard, leg[0]["code"])
+            self.assertIn(f'::playSound("{sid}", {{muteg=6.}})', leg[0]["code"])
+            self.assertIn(f's.id == "{sid}"', leg[2]["code"])
+            self.assertIn("::stopSound(6)", leg[2]["code"])
+            self.assertEqual(str(self.maps["M209"]).count(sid), 2)
+            self.assertNotIn(sid, str(self.maps["M208"]))
+
     def test_hiruto_courtyard(self):
         for sid, stem, frames, gain in (("SE433", "hiruto_steps", 2116800, .37),
                                         ("SE434", "hiruto_drops", 2293200, .35)):
