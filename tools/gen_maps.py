@@ -22445,6 +22445,10 @@ def marker_pass(mp):
                         # plain door too, so no gate) a story move's exit carries its page's conditions (6th item)
                         exits.setdefault(mid, []).append([dm, round(x, 2), round(z, 2), round(hx, 2), round(hz, 2)] +
                                                          ([own[dm]] if own.get(dm) else []))
+            # Sadahisa's prior booking remains the next actionable beat on
+            # G617. Do not send him through a closed street door to the desk.
+            if mid=="M629" and e.get("memo")=="sadahisa":
+                continue
             if mid in ("M519", "M574") and "G1799" in str(pages):
                 if mid=="M519" and e.get("name")=="*custom-17":
                     import isawa_petition
@@ -22480,6 +22484,9 @@ def marker_pass(mp):
                     if reqs and reqs[0].get("op") == "==" and reqs[0].get("rvar") is False and sets_guard:
                         beats.append([mid, round(x, 2), round(z, 2),
                                       [[r_.get("lvar"), r_.get("op"), r_.get("rvar")] for r_ in reqs]])
+    if "M629" in mp and "M285>M629" in gates:
+        import sadahisa
+        sadahisa.marker_rows(gates,beats)
     for b in beats:                                # (2026-12-23) the breach on the avenue is the siege's (its event shows on
         if b[0] == "M500" and b[3] and b[3][0][0] == "G273":    # G1644): without this the marker led there before the wedding
             b[3].append(["G271", "==", True])

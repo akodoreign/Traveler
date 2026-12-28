@@ -128793,8 +128793,25 @@
         "z": 14.882,
         "grade": 2.0,
         "stoop": "town_door_stoop_half",
-        "event": null,
-        "dest": null
+        "event": 204,
+        "dest": null,
+        "alternateOpen": [
+          {
+            "lvar": "G621",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1730",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G618",
+            "op": "==",
+            "rvar": true
+          }
+        ]
       },
       {
         "x": 45.5,

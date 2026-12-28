@@ -1,0 +1,293 @@
+// Honored Treaty City. Only the map pages award the three discoveries.
+::Rokugan.DN_IN["M629"] <- 1;
+::Rokugan.MK_INTERIORS["M629"] <- true;
+local first=function(){
+    local v=::rpgvar;
+    return v && v["G617"] && !v["G618"] && !v["G619"] && !v["G621"] && !v["G1730"] && !v["G1868"];
+};
+::Rokugan.studyOpen <- function(){
+    local v=::rpgvar;
+    return !v["G621"] && !v["G1730"] && (v["G1868"]>0 || v["G618"] || v["G619"]);
+};
+::Rokugan.studyLate <- function(){
+    local h=this.clock.hour();
+    return h>=22. || h<5.;
+};
+::Rokugan.studyEvening <- function(){
+    if(!this.studyLate() && !::rpgvar["G1869"]) this.waitForSceneHour(22.);
+};
+// X014 has already restored the party. Hold the innkeeper's one farewell
+// through dawn, instead of first advancing to morning and then to night.
+::Rokugan.studyBooking <- function(){
+    local v=::rpgvar;
+    if(!first() || !::rpgstage || v["G1227"]!=71) return false;
+    local who=this.journalLead();
+    return who=="P104" && "M285" in this.mkRoad(::rpgstage.mapid).dist;
+};
+::Rokugan.studyStay <- function(){
+    local v=::rpgvar;
+    if(!v["G1769"] || !first() || v["G1227"]!=71){
+        // Another voluntary full night pays off any earlier greeting.
+        if(v["G1869"]) v["G1869"]=0;
+        return false;
+    }
+    v["G1769"]=false;
+    this.studyEvening();
+    local c=this.clock;
+    if(!v["G1869"]) v["G1869"]=int(c.total()+c.until(6.)+.01);
+    newthread().start(@() ::Rokugan.innRestRun(["M285",43.5,14.],
+        @(stage) stage["rtScholar"] && stage.rtScholar.ms>392.));
+    return true;
+};
+::Rokugan.studySunrise <- function(){
+    local v=::rpgvar,c=this.clock;
+    if(v["G1869"]>c.total()){
+        c.setTotal(float(v["G1869"]));
+        this.dn.snap=true; c.seen=null; c.check();
+    }
+};
+::Rokugan.studyRoad <- function(cur,road){
+    local v=::rpgvar;
+    if(v["G621"] || v["G1730"] || v["G622"] || v["G630"]) return null;
+    if(v["G620"]) return "M285" in road.dist ? ["M285",28.,13.] : null;
+    if(this.studyOpen()){
+        if(cur=="M629"){
+            if(v["G619"]) return [cur,12.5,6.62];
+            if(v["G1868"]==2) return [cur,9.,3.75];
+            return v["G618"] ? [cur,5.875,9.96] : [cur,8.,9.935];
+        }
+        if("M285" in road.dist) return ["M285",37.5,14.5];
+    }
+    if(v["G1869"] && first() && "M285" in road.dist) return ["M285",43.5,14.];
+    return null;
+};
+local member=function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,a in ::rpgstat.members.filter(@(a) a)) if(a.dataid==id){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+::Rokugan.studyGuest <- function(id){return !!member(::rpgstage,id);};
+::RPGStage.rtScholar <- null;
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local ease=@(v) .5-.5*Math.cos(m.unit(v)*Math.PI);
+local setup=function(st){
+    local add=function(name){
+        local a=st.rtEnvironmentKit.add("scholar_" .. name,0.,0.,0.,1.,0.);
+        a.setVisible(false);
+        return a;
+    };
+    local bank=@(name) ::getMotionData(::getResource("/resource/native_environment/" .. name .. ".mot"));
+    local q={key="",ms=0.,team=null,letter=add("letter"),hold=bank("camellia_offer"),
+        low=bank("ushimo_bedside"),player=null,helper=null,door=null,shot=null,host=null};
+    if(st.mapid=="M285"){
+        q.tag <- add("tag");
+        q.letter.scale(.59,.76,.83);
+        m.prop(q.tag,27.91,2.014,13.49,0.,0.);
+        foreach(a in st.rtEnvironmentKit.townDoors) if(a[0]==204) q.door=a[1];
+    }else{
+        q.letter.scale(.59,.76,.83);
+        q.lift <- bank("scholar_lift");
+        q.board <- add("board"); q.roll <- add("roll"); q.lean <- bank("scholar_sadahisa");
+        local light=Light();
+        light.ch=1; light.type=2; light.k1=.77; light.color=0x8ee1ffff; light.power=0.;
+        light.spotout=-1.; light.spotsharp=1.;
+        st.scn.addLight(light);
+        q.light <- light; q.target <- null;
+    }
+    st.rtScholar=q;
+    return q;
+};
+local frame={
+    cry=[37.5,14.61,.71,5.83],host=[37.16,13.,.33,4.77],
+    desk=[8.16,10.26,-.16,4.82],hands=[8.,10.305,-.48,2.12],keiki=[9.33,9.78,.06,4.57],
+    rise=[6.97,10.24,.05,4.42],bless=[6.12,9.78,.05,3.87],voice=[5.92,9.96,.09,3.64],
+    beckon=[6.17,9.48,.04,4.07],guide=[9.,4.83,.03,4.37],pass=[9.,4.2,.02,4.36],
+    board=[12.45,6.54,-.39,3.93],pry=[12.5,6.62,-.73,2.84],take=[12.5,6.44,-.17,3.13],
+    read=[12.5,6.04,.16,2.85],ink=[12.5,6.46,.06,1.74],close=[12.5,6.64,-.51,3.21],
+    label=[27.91,13.41,-.19,2.73],match=[27.65,13.42,-.055,1.78],
+    discern=[8.48,9.81,.25,3.45],listen=[12.01,11.54,.52,3.41],trace=[6.74,10.13,.39,4.05]
+};
+local begin=function(st,q,k){
+    local team={party=[],cast=[],hero=null,lord=null,key="study"};
+    hall.cast(st,team);
+    q.team=team;
+    foreach(a in team.party) if(a && a["nativeBody"]){
+        if(!team.cast.find(@(b) b==a)) hall.join(st,team,a);
+        a.anime2({id="stand"});
+    }
+    q.player=member(st,"P104") || st.player3d;
+    q.helper=k=="discern" ? member(st,"P102") : k=="listen" ? member(st,"P105") : null;
+    foreach(a in [q.player,q.helper]) if(a && !team.cast.find(@(b) b==a)) hall.join(st,team,a);
+    local spot={desk=[8.95,9.075],bless=[6.52,9.19],guide=[9.33,4.59],board=[12.,5.99],
+        take=[12.27,6.03],discern=[7.65,9.14],listen=[11.52,10.96],label=[27.61,12.97]}[k];
+    if(spot){
+        if(q.player==st.player3d) m.walk(st,0,spot[0],spot[1],463.);
+        else m.place(q.player,spot[0],st.mapid=="M285" ? 2.4 : 1.4,spot[1],0.);
+    }
+    st.mainevent._setstopfunc("rt_study_end",@(){
+        if(q.host) q.host.setVisible(false);
+        if(q.shot) q.shot.stop();
+        q.letter.setVisible(false);
+        q.shot=null; q.key=""; q.team=null; q.player=null; q.helper=null; q.ms=0.;
+    });
+};
+::Rokugan.scholarBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || (st.mapid!="M285" && st.mapid!="M629")) return;
+    local q=st.rtScholar || setup(st);
+    if(!q.team) begin(st,q,k);
+    q.key=k; q.ms=0.;
+    if(k=="cry" && st.player3d.pos.z>13.81) m.walk(st,0,43.5,12.94,468.);
+    if(k=="host"){
+        if(!q.host){
+            q.host=RPG3DObject.create3DObject({mdlid="EP339"});
+            st.scn.addObject(q.host); q.host.anime2({id="stand"});
+        }
+        q.host.setVisible(true);
+        m.place(q.host,36.57,2.,13.34,2.02);
+    }
+    local v=frame[k],p=st.player3d.pos;
+    local floor=k=="board" || k=="pry" || k=="take" || k=="close";
+    local ink=k=="read" || k=="ink" || k=="match";
+    local h=floor ? 43. : ink ? -37. : k=="hands" ? 28. : 0.;
+    local pitch=floor ? 62. : ink ? 56. : k=="hands" ? 54. : 34.;
+    local off=Vector3D(v[0]-p.x,v[2],v[1]-p.z).rotate(h*Math.DTOR,0.,0.);
+    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[h,pitch,0.],dpos=[off.x,off.y,off.z],fade=508,easing=2});
+};
+local arrange=function(st,q,x,y,z){
+    local ix=0;
+    foreach(a in q.team.party){
+        if(!a || a==q.player || a==q.helper) continue;
+        local d=ix%2 ? -1. : 1.;
+        a.anime2({id="stand"});
+        local dx=Math.clamp(x+d*(1.32+.77*int(ix/2)),3.5,14.42);
+        m.place(a,dx,y,Math.max(4.34,z-.78),0.);
+        m.turn(a,x,z+.44); ix++;
+    }
+};
+local home=function(q,t){
+    if(q.key=="cry"){
+        if(t>530.) m.release(q.player);
+        if(q.door && !q.shot && t>637. && t<789. && !::isNoSound() && !::soundmanager.pause && ::soundmanager.sevol>0.)
+            q.shot=q.door.playSound({id="SE111",gain=.32});
+        m.turn(q.player,37.5,14.88);
+    }else if(q.key=="host") m.turn(q.player,36.57,13.34);
+    else if(q.key=="label" || q.key=="match"){
+        if(!q.player || !q.player["nativeBody"]) return;
+        if(q.key=="label" && t<515.) return;
+        if(q.key=="label") m.release(q.player);
+        if(q.key=="label") m.turn(q.player,27.91,13.49);
+        else{
+            m.face(q.player,0.);
+            m.pose(q.player,q.hold,32.*ease(t/980.));
+            local p=m.midhands(q.player);
+            m.prop(q.letter,p.x-.028,p.y+.06,p.z+.04,0.,0.);
+            q.letter.rot.setHPB(0.,.83,0.);
+        }
+    }
+};
+local shade=function(st,q,k,t){
+    local e=st.getEvent(9),s=e ? e["rp3d"] : null,p=st.player3d.pos,v=::rpgvar;
+    q.light.power=0.;
+    if(!s || !v["G618"] || v["G619"]) return;
+    local x=5.875,z=9.96,y=1.27+.061*Math.sin(q.ms*.0031);
+    if(!q.target) q.target=Vector3D(x,y,z);
+    local u=1.;
+    if(v["G1868"]==2){
+        // Float a little behind the guide, including a reload half way down.
+        local a=Math.atan2(q.target.x-p.x,q.target.z-p.z);
+        x=Math.clamp(p.x+Math.sin(a)*.81,3.3,14.77);
+        z=Math.clamp(p.z+Math.cos(a)*.81,4.22,11.97);
+        if(k=="guide" || k=="pass"){
+            x=8.52; z=4.63;
+            if(k=="pass"){
+                u=1.-ease((t-296.)/1180.);
+                y+=1.51*(1.-u); z-=.91*(1.-u);
+            }
+        }
+        x=Math.lerp(q.target.x,x,.11); z=Math.lerp(q.target.z,z,.11);
+    }
+    q.target.set(x,y,z);
+    s.pos(x,y,z); s.matdirty=true;
+    s.scale(.66*u,.66*u,.66*u);
+    q.light.setMatrix(Matrix().translate(x,y+.46,z));
+    q.light.power=u*(1.27+.24*Math.sin(q.ms*.0055));
+};
+local solve=function(st,q,k,t){
+    local v=::rpgvar,h=q.player,r=v["G1868"]==3 ? 1. : 0.;
+    if(k=="pry") r=ease((t-402.)/1180.);
+    if(k=="close") r=1.-ease((t-180.)/991.);
+    local angle=r*Math.PI;
+    m.prop(q.board,12.5,1.017+.234*Math.sin(angle)+.069*r,6.62+.23*(1.-Math.cos(angle)),0.,0.);
+    q.board.rot.setHPB(0.,angle,.036*(1.-r));
+    q.roll.setVisible(false);
+    if(r>.35 && k!="close" && k!="read" && k!="ink")
+        m.prop(q.roll,12.5,1.077,6.62,0.,0.);
+    if(!h || !h["nativeBody"] || k=="") return;
+    if(k=="guide" && t>505.) m.release(h);
+    arrange(st,q,h.pos.x,1.4,h.pos.z);
+    if(k=="desk" || k=="hands" || k=="keiki" || k=="rise"){
+        if(t>490. || k!="desk"){m.release(h); m.turn(h,k=="keiki" ? 10.18 : k=="rise" ? 5.875 : 8.,10.2);}
+        local a=m.actor(st,4);
+        if(a) m.turn(a,h.pos.x,h.pos.z);
+    }else if(k=="bless" || k=="voice" || k=="beckon"){
+        if(k!="bless" || t>488.){
+            m.turn(h,5.875,9.96);
+            m.pose(h,q.hold,32.*(k=="bless" ? ease((t-477.)/710.) : k=="voice" ? 1. : 1.-ease(t/943.)));
+        }
+    }else if(k=="guide" || k=="pass"){
+        if(k=="pass" || t>534.) m.turn(h,8.52,4.63);
+    }else if(k=="board" || k=="pry" || k=="take" || k=="read" || k=="ink" || k=="close"){
+        if((k=="board" || k=="take") && t<496.) return;
+        if(k=="board" || k=="pry") m.face(h,0.);
+        else m.turn(h,12.5,6.62);
+        local down=k=="board" ? ease((t-505.)/726.) : k=="take" ? ease((t-501.)/619.)-ease((t-1140.)/723.) :
+            k=="pry" ? 1.-.71*ease((t-435.)/837.) : ease(t/427.)-ease((t-672.)/700.);
+        if(k=="read" || k=="ink") m.pose(h,q.hold,32.);
+        else m.pose(h,q.lift,62.*down);
+        if(k=="take" && t>1030.){
+            local a=m.midhands(h),u=ease((t-1030.)/410.);
+            m.prop(q.roll,Math.lerp(12.5,a.x,u),Math.lerp(1.077,a.y+.01,u),Math.lerp(6.62,a.z,u),h.dir*u,0.);
+        }else if(k=="read" || k=="ink"){
+            local a=m.midhands(h);
+            m.prop(q.letter,a.x+.024,a.y+.07,a.z+.042,h.dir,0.);
+            q.letter.rot.setHPB(h.dir,.92,0.);
+        }else if(k=="close") q.letter.setVisible(false);
+    }else if(q.helper){
+        if(k=="discern"){
+            m.place(q.helper,8.71,1.4,9.39,0.);
+            m.pose(q.helper,q.low,342.-54.*ease(t/851.));
+        }else if(k=="listen"){
+            m.place(q.helper,12.48,1.4,11.43,.32);
+            m.pose(q.helper,q.hold,21.*ease(t/914.));
+        }else if(k=="trace"){
+            m.turn(h,5.875,9.96); m.turn(q.helper,5.875,9.96);
+        }
+    }
+};
+::RPGStage.rtBeforeScholar <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeScholar(dt);
+    if((mapid!="M285" && mapid!="M629") || !player3d || !rtEnvironmentKit) return;
+    local q=rtScholar || setup(this);
+    q.ms+=dt;
+    if(q.team && camwork && camwork["toloc"]){
+        local target=frame[q.key];
+        camwork.toloc(target[0],(mapid=="M285" ? 2.90 : 1.90)+target[2],target[1]);
+    }
+    if(mapid=="M285"){home(q,q.ms);return;}
+    foreach(p in [[5,"P102","Discern with Gendo","Writing desk"],[6,"P105","Eavesdrop with Mitsue","Shelves"]]){
+        local e=getEvent(p[0]);
+        if(e && e.page) e.page.searchtext=member(this,p[1]) ? p[2] : p[3];
+    }
+    local a=m.bankActor(this,2);
+    if(a){
+        m.place(a,8.,1.017,10.975,Math.PI);
+        m.pose(a,q.lean,0.);
+    }
+    shade(this,q,q.key,q.ms);
+    solve(this,q,q.key,q.ms);
+};

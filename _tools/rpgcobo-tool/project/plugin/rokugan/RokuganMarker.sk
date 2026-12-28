@@ -210,6 +210,8 @@
 	if(pid=="P104"){
         local evening=this.snowRoad(cur,road);
         if(evening) return evening;
+        local study=this.studyRoad(cur,road);
+        if(study) return study;
     }
     local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;
@@ -538,7 +540,7 @@
 	printf( "[RT] inn rest: the night's scene at %S %.1f %.1f\n", beat[0], beat[1], beat[2]);
 	newthread().start( @() ::Rokugan.innRestRun( beat));
 };
-::Rokugan.innRestRun <- function( beat){
+::Rokugan.innRestRun <- function( beat, ready=null){
 	local t = 0;
 	while( ::rpgstage && ::rpgstage.mainevent && t < 30000){ sleep( 100); t += 100; }
 	sleep( 300);
@@ -548,6 +550,16 @@
 		t = 0;
 		while( t < 20000 && (!::rpgstage || ::rpgstage.mapid != beat[0] || !::rpgstage["player3d"])){ sleep( 200); t += 200; }
 		sleep( 1000);
+	}
+	// A new player collider can precede the town, camera and its moving doors.
+	// Only a caller with an arrival check needs to wait. On timeout the
+	// original interaction remains available at its marked location.
+	if( ready){
+		t = 0;
+		while( t < 25000 && ::rpgstage && ::rpgstage.mapid == beat[0] && !ready( ::rpgstage)){
+			sleep( 80); t += 80;
+		}
+		if( t >= 25000) return;
 	}
 	local st = ::rpgstage;
 	if( !st || st.mainevent || st.mapid != beat[0]) return;				//	(arriving on it already ran it)

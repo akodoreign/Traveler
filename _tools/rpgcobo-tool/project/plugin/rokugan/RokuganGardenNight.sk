@@ -6,6 +6,7 @@ local pending=function(){
     return v && v["G621"] && !v["G622"] && !v["G1730"];
 };
 ::Rokugan.snowBooking <- function(){
+    if(this.studyBooking()) return true;
     local st=::rpgstage,v=::rpgvar;
     if(!st || !pending() || v["G1768"] || !this.mkIsRest()) return false;
     local keep=v["G1244"];
@@ -21,6 +22,7 @@ local pending=function(){
     return !!due;
 };
 ::Rokugan.snowStay <- function(){
+    if(this.studyStay()) return true;
     local v=::rpgvar;
     if(!v["G1769"] || !pending() || v["G1768"]) return false;
     // A stay costs exactly one night, also on a check-in at 00:01.
