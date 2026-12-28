@@ -63,7 +63,7 @@ class Lantern(unittest.TestCase):
         lamp.apply({"M286":dry})
         self.assertEqual(before,dry)
         self.assertEqual(self.db["event"]["#3#"]["page"][-1]["reqs"],
-                         [lamp.flag("G622",False),lamp.flag("G621"),lamp.flag("G1730",False)])
+                         [lamp.flag("G622",False),lamp.flag("G621"),lamp.flag("G1730",False),lamp.flag("G1768",1)])
         self.assertEqual(self.db["event"]["#76#"]["dest"]["mapid"],"M285")
 
 

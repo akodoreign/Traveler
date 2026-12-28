@@ -34,6 +34,7 @@ CASES.extend(ESTATE_RELOAD)
 
 
 def route(case):
+    from test_garden_night import WALK
     if case in ESTATE_RELOAD:
         suffix,old,_,_=ESTATE_RELOAD[case]
         flags=FOREST.replace("G1227=80",f"G1227={old}")+",G660,G669"+suffix
@@ -41,7 +42,7 @@ def route(case):
     if case=="before":
         return ("M285",87,25.5,NIGHT+",G639","1",["wait 3500","vars G622 G639 G1227",SAVE])
     if case=="resume":
-        return ("M903",17,11,"G000","1",["untilmap M285 28000","wait 3600",*ASK,"until G622 35000",
+        return ("M903",17,11,"G000","1",["untilmap M285 28000","wait 3600",*ASK,*WALK,"until G622 35000",
                 "untilmap M285 30000","wait 3300","vars G622 G623 G639 G1227",SAVE])
     if case=="reenter":
         return ("M903",17,11,"G000","1",["untilmap M285 28000","wait 3600","vars G622 G623 G639 G1227",
@@ -69,7 +70,7 @@ def route(case):
         start = ("M285",87,25.5) if case=="tell" else ("M286",46,18)
         steps = ["wait 2300",*ASK] if case=="tell" else []
         return (*start,NIGHT+(",G639" if case=="interrupted" else ""),"0" if case=="tell" else "1",
-                steps+["until G622 35000","untilmap M285 30000","wait 2400",
+                steps+WALK+["until G622 35000","untilmap M285 30000","wait 2400",
                        "vars G622 G623 G639 G1227","shot @case_back"])
     if case=="ascent":
         return ("M286",46,18,NIGHT+",G622","1",["wait 4600","vars G622 G639 G1227","shot @case_old"])
@@ -160,7 +161,11 @@ def engine(case, check=False):
         assert "BOT var G670 = "+str(case=="scroll").lower() in log
     else:
         assert "BOT MAP M286" in log
-        assert "hour: the story says 0.0" in log and "hour: M285 live 8.30" in log
+        # The live clock advances between the story cue and the map's first frame.
+        midnight = log.index("hour: the story says 0.0 (Rat)")
+        dawn = log.index("hour: the story says 8.3 (Dragon)", midnight)
+        arrival = re.search(r"hour: M285 live ([0-9.]+) ", log[dawn:])
+        assert arrival and 8.30 <= float(arrival[1]) <= 8.32, case
         assert "BOT MAP M285" in log and "BOT var G1227 = 76" in log
         assert "BOT var G623 = "+str(case=="tell").lower() in log
         assert "BOT var G639 = true" in log and "Hello, little Void." in log
@@ -251,6 +256,14 @@ class PhoenixRestoration(unittest.TestCase):
             scene=e["page"][-1]["cmdblock"][0]
             self.assertEqual({r["lvar"]:r["rvar"] for r in scene["reqs"]},{done:False,before:True})
             block=scene["cmdblocks"][0]
+            if mid=="M286":
+                import snow_window
+                self.assertTrue(snow_window.installed(self.live[mid]["event"]))
+                block=deepcopy(self.live[mid]["event"]["#79#"]["page"][0]["cmdblock"][0]["cmdblocks"][0])
+                self.assertIn(dict(cmd="cmd_compute",lvar="G622",op="=",rvar=True),block)
+                idx=next(i for i,v in enumerate(block) if "Objective: " in v.get("text",""))
+                self.assertIn(dict(cmd="cmd_compute",lvar="G1227",op="=",rvar=goal,desc="RT objective"),block[idx+1:])
+                continue
             ix=next(i for i,v in enumerate(block) if "Objective: " in v.get("text",""))
             self.assertEqual(block.pop(ix+1),dict(cmd="cmd_compute",lvar="G1227",op="=",rvar=goal,desc="RT objective"))
             if mid=="M294":

@@ -22,7 +22,8 @@ IN=DOOR+["wait 1400","untilmap M286 23000","wait 2510",CHECK,"shot @case_garden"
 OUTSIDE=["goto 6 20 24000","hold left 1150","untilmap M285 25000","wait 2550",CHECK,"shot @case_return"]
 PROOF=["goto 38 19.37 23700","face 38 17","wait 630",CHECK,"shot @case_light","hold z 116","wait 2120",
        "untilmap M286 18800","wait 1100",CHECK,"shot @case_proof"]
-MAID=["goto 87 25.5 6400","face 87.5 28.5","wait 470","shot @case_maid","hold z 115","until G622 47000",
+from test_garden_night import WALK
+MAID=["goto 87 25.5 6400","face 87.5 28.5","wait 470","shot @case_maid","hold z 115",*WALK,"until G622 47000",
       "untilmap M285 27000","wait 2510",CHECK,"shot @case_after"]
 LOCK=["wait 3200",CHECK,"shot @case_shut"]
 
@@ -42,9 +43,11 @@ class Wicket(unittest.TestCase):
         for p in maid["page"][1:]:
             self.assertIn(door.flag("G1730",False),p["reqs"])
         self.assertEqual(self.city["#203#"],door.gate())
-        self.assertEqual(self.garden["#2#"]["reqs0"],[door.flag(k,False) for k in ("G622","G1730")])
+        import snow_window
+        self.assertTrue(snow_window.installed(self.garden))
+        self.assertEqual(self.garden["#2#"]["reqs0"],snow_window.step(2,"<"))
         self.assertEqual(self.garden["#3#"]["page"][-1]["reqs"],
-                         [door.flag("G622",False),door.flag("G621"),door.flag("G1730",False)])
+                         snow_window.step(1))
         self.assertIn("G1715",str(self.garden["#77#"]))
         self.assertEqual(self.garden["#76#"]["dest"],dict(mapid="M285",pos=[42.,None,13.5,0.]))
 

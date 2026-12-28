@@ -44,6 +44,9 @@ def garden(rows):
     # The distant midnight scene still uses G622 and resumes G639-only
     # interruptions. During the later investigation, do not replay the
     # midnight memory for old saves that missed this once-overwritten page.
+    import snow_window
+    if snow_window.installed(rows):
+        return
     part=rows["#2#"]
     old=rows["#3#"]
     final=old["page"][-1]
