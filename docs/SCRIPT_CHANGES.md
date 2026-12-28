@@ -258,7 +258,7 @@ Made before the voice recording. **Bold** is what was added or changed; `tools/a
 
 ## M463
 - Oni no Okura: My father took a Jade Champion's name. I took a castle. **Your father** took a road a day too far.
-- Kitsuki Gendo: [-] An oni wears the name of the fool who called it up. Somebody called Okura opened a door here, once. That's who its 'father' is.
+- Kitsuki Gendo: [-] Akuma. That's who she means. He stole the Jade Champion's name and used it to make her.
 - Narrator: On the throne, under fifteen generations of dust: a katana with a running hare on **its sword guard.** Not a Crab blade at all.
 
 ## M464
