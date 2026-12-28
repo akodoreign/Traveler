@@ -372,6 +372,9 @@ FIXES = [
     ("after", "M232", "Paper stirs on the shelves with no wind to stir it, and stands up.", [
         ("Kakita Rensei", "\"Mind the guardian.\" He might have mentioned it was the library.", "surprised",
          A("surprise"))]),
+    # Keep the existing insertion marker on older maps. Falcon can bypass the monk’s warning.
+    ("set", "M232", "\"Mind the guardian.\" He might have mentioned it was the library.",
+     {"text": "The library's guarding itself. Of course it is."}),
     ("dir", "M507", "Kakita Rensei|No, Father.", {"emo": "determined", "zoom": True}),
     ("dir", "M507", "Kakita Rensei|...Yes, Father.", {"emo": "sad", "act": "rei"}),
     ("set", "M507", "\"To his son.\" He's never written that before.",
