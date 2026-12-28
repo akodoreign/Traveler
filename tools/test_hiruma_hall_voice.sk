@@ -1,0 +1,17 @@
+// Play only original speech commands. Do not run a battle, grant the sword or change quest flags.
+local stage = ::rpgstage, hall = stage.getEvent(3), rematch = stage.getEvent(4);
+local open = hall.pagelist[1].cmdblock[0].cmdblocks[0];
+local first = open[8].cmdblocks[0];
+local again = rematch.pagelist[0].cmdblock[1].cmdblocks[0];
+newthread().start(function(){
+    stage.mainevent = hall;
+    hall.runCommandBlock([open[4], open[5], open[6], first[2], first[3]], {});
+    if(stage.mainevent == hall) stage.mainevent = null;
+    printf("[OKURA] %S original complete\n", stage.mapid);
+    stage.mainevent = rematch;
+    rematch.runCommandBlock([again[2], again[3]], {});
+    if(stage.mainevent == rematch) stage.mainevent = null;
+    printf("[OKURA] %S rematch complete %d/%d\n", stage.mapid,
+           ::rpgvar["G1217"] ? 1 : 0, ::rpgvar["G1218"] ? 1 : 0);
+    flushStdOut();
+});

@@ -841,11 +841,11 @@ FIXES = [
     ("dir", "M235", "Kakita Rensei|It's waiting for me to decide.", {"emo": "determined", "act": "point",
                                                                       "zoom": True}),   # (after the bow, which also
                                                                                         #  matches "Yes, Father.")
-    # ---- the post-game: Shiro Hiruma (M461-M463), the Orochi (M464). Okura was a name with no gloss; the
-    # investigator in the party gives it one aside.
-    ("after", "M463", "He took a road a day too far.", [
-        ("Kitsuki Gendo", "(quietly) An oni wears the name of the fool who called it up. Somebody called Okura opened "
-                          "a door here, once. That's who its 'father' is.", "worried", A("think"))]),
+    # ---- the post-game: Shiro Hiruma (M461-M463), the Orochi (M464). Gendo quietly identifies Akuma
+    # from the theft of the Jade Champion's name (E606).
+    ("after", "M463", "took a road a day too far.", [
+        ("Kitsuki Gendo", "(quietly) Akuma. That's who she means. He stole the Jade Champion's name and used it "
+                          "to make her.", "worried", A("think"))]),
     ("dir", "M463", "Hiruma Natsuko|...You met him.", {"emo": "angry", "zoom": True}),
     ("dir", "M463", "Hiruma Natsuko|Then this is the last day of the road.", {"emo": "determined", "act": "point",
                                                                              "zoom": True}),
