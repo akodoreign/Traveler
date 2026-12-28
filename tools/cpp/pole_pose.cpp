@@ -21,7 +21,9 @@ static Q continuous(Q previous,Q next) {
     return next;
 }
 int main(int argc,char** argv){
-    if(argc!=3)throw std::runtime_error("pole_pose stock.mot corrected.mot");
+    // Kitsuki has his own right-hand curl, shaft offset and upright jump.
+    const bool kitsuki=argc==4 && std::string(argv[3])=="--kitsuki";
+    if(argc!=4)throw std::runtime_error("pole_pose stock.mot corrected.mot gendo_W101.mot|--kitsuki");
     Motion untouched=read(argv[1],false),working=read(argv[1]),result=untouched;
     Rig r(working);
     int u=r.at.at("upperN"),f=r.at.at("foreN"),h=r.at.at("handN"),p=r.at.at("weapon");
@@ -32,29 +34,33 @@ int main(int argc,char** argv){
     const D3 radius=plane(palm.p-rod.p,rail);
     int count=0;
     for(int i=0;i<frames;i++) {
-        if(!carry(i))continue;
+        if(!carry(i) && !(kitsuki && i>=176 && i<192))continue;
         const X shoulder=r.world(u,i),old=r.world(p,i);
         if(old.r.r[1].y<.985||old.size<.98)throw std::runtime_error("expected raised pole");
         // Keep the shoulder swing from the source, absorbing most forward excursion in the upper arm.
-        // No per-key bend-pole branch: the elbow stays below and out, with the forearm ahead and rising.
+        // The elbow should sit behind the shoulder and outside the fist. From the
+        // front, the forearm must return inward as it lifts to the upright shaft.
         const double x=shoulder.p.x;
         const double stride=std::clamp(x/6.,-1.,1.);
-        D3 humerus=unit(D3{-.045-.032*x,-1.,-.525});
-        D3 fore=unit(D3{.855,.465+.018*stride,-.246});
-        D3 shaft=unit(D3{-.083-.009*stride,1.,-.017});
+        D3 humerus=unit(D3{-.14-.032*x,-1.,-.648});
+        D3 fore=unit(D3{.933,.276+.018*stride,.287});
+        D3 shaft=unit(D3{-.063-.009*stride,1.,.085});
         if(planted(i)){
             // Hold the shaft steady as the chest breathes. Solve the two-bone chain
             // toward a fixed seat and keep the elbow on the existing low/outside arc.
-            const D3 target{12.10,84.54,-22.84};
+            const D3 target{12.04,82.57,-16.11};
             const D3 delta=target-shoulder.p,axis=unit(delta);
             const double l=len(r.local(f,i).p),m=len(r.local(h,i).p);
             const double mid=(dot(delta,delta)+l*l-m*m)/(2.*len(delta));
             const D3 reach=axis*mid+unit(plane(humerus,axis))*sqrt(std::max(0.,l*l-mid*mid));
             humerus=unit(reach);fore=unit(delta-reach);
-            shaft=unit(D3{-.083,1.,-.017});
+            shaft=unit(D3{-.042,1.,.048});
         }
         const M3 align=fromTo(rail,shaft);
-        const M3 grasp=align*about(shaft,twist(palm.r.r[1]*align,fore,shaft));
+        // On planted holds fix palm yaw along with the wrist target so
+        // breathing cannot rotate the radial offset and skate the tip.
+        const D3 grip=planted(i)?unit(D3{.933,.276,.287}):fore;
+        const M3 grasp=align*about(shaft,twist(palm.r.r[1]*align,grip,shaft));
         const M3 wrist=palm.r*grasp;
         // Define upper arm roll by the elbow hinge, and lower arm roll by the neutral palm.
         // Both bones are mirrored in the source bind pose.
@@ -78,7 +84,7 @@ int main(int argc,char** argv){
         }
         // The shared obeisance clips inherit the empty-handed bow's open finger pose.
         // Keep only the carrying fingers around the pole, using the original idle curl.
-        if(bow(i)){
+        if(!kitsuki && bow(i)){
             for(int b=0;b<(int)r.up.size();b++){
                 int j=r.up[b];while(j>=0&&j!=h)j=r.up[j];
                 if(j==h)result.part[b].k[i].q=untouched.part[b].k[0].q;
@@ -86,6 +92,24 @@ int main(int argc,char** argv){
         }
         count++;
     }
+    // Haruki's worried court line plays "think". In the stock bank the free
+    // elbow goes behind the spine and the hand emerges through the face.
+    // Share the existing clear gestures from Kitsuki's matching spear rig.
+    if(!kitsuki){
+        Motion donor=read(argv[3],false);
+        Rig source(donor);
+        for(const char* name:{"upperF","foreF","handF"}){
+            auto& out=result.part[r.at.at(name)];
+            const auto& in=donor.part[source.at.at(name)];
+            if(in.parent!=out.parent || in.id!=out.id || in.start!=0 || in.k.size()!=out.k.size() ||
+               std::memcmp(in.bind,out.bind,sizeof(out.bind)))throw std::runtime_error("wrong gesture rig");
+            for(int i=0;i<frames;i++){
+                // Think, facepalm and scratch (including the forward variants).
+                if((i>=848&&i<864)||(i>=1232&&i<1264)||(i>=1304&&i<1328)||
+                   (i>=1344&&i<1376)||(i>=1416&&i<1440))out.k[i].q=in.k[i].q;
+            }
+        }
+    }
     write(result,argv[2]);
-    printf("%d pole-carry keys of %d, 3 arm rotations + pole transform and the right grip during bows.\n",count,frames);
+    printf("%d pole-carry keys of %d, 3 arm rotations + pole transform.\n",count,frames);
 }

@@ -1,0 +1,101 @@
+// Native elbow regression. In a disposable project run the M811 playbot with
+// lead P104 and "wait 1800; evalf ../../tools/test_pole_carry.sk; wait 400".
+// Require the [POLE] passed marker and inspect tmp/rt_shot/bot_pole_*.
+local player = function(id,weapon){ return {id=id,player=id,wear=[weapon]}; };
+local rows = [
+    [player("P104","W105")],
+    [player("P100","W101"),player("P102","W105")],
+    [player("P104","W101"),player("P102","W101")],
+    [{id="EP582"},player("P107","W161")],
+    [player("P101","W105"),player("P103","W105")],
+    [player("P105","W105"),player("P106","W105")]
+];
+local shots = [
+    {name="front",clip="stand",dir=3.14159}, {name="side",clip="stand",dir=1.5708},
+    {name="threequarter",clip="stand",dir=2.56}, {name="back",clip="stand",dir=.04},
+    {name="think",clip="think",dir=2.89}, {name="walk",clip="walk",dir=2.11},
+    {name="battle",clip="battle",dir=1.93}
+];
+local stage = ::rpgstage, me = stage.player3d;
+local c0 = Vector3D( me.pos);
+foreach( e in stage.events){ local o = e["rp3d"]; if( o && o["visible"]) o.setVisible( false); }
+try{ foreach( o in ::Rokugan.pfol.objs) if( o) o.setVisible( false); }catch( ex){}
+me.setVisible( false);
+local old = stage.camwork, cam = ::RTStageCam( stage.camwork);
+cam.yaw = cam.yawTo = 0.0;
+stage.camfade = null;
+stage.camwork = cam;
+local tested=0;
+foreach(n,row in rows){
+    local cast=[];
+    foreach(i,who in row){
+        local actor=null;
+        if(who["player"]){
+            local pc=RPGObject.create(who.player), item=who.wear[0];
+            pc.setEquip(pc.getEquipableSlot(item), RPGObject.create(item));
+            actor=RPG3DObject.create3DObject({mdlid=pc.data.mdlid,rt_wearer=pc});
+            if(actor.nativeWeaponPath!=item)throw Exception("Wrong equipped pole on " .. who.id);
+        }else actor=::Rokugan.createNativeChara({mdlid=who.id});
+        if(!actor.nativeWeapon || !actor.nativeOutfit)throw Exception("Incomplete actor " .. who.id);
+        actor.pos(c0.x+(i-(length(row)-1)*.5)*1.05,c0.y,c0.z);
+        stage.scn.addObject(actor);
+        cast.append(actor);
+    }
+    foreach(shot in shots){
+        foreach(actor in cast){
+            actor.dir=shot.dir;
+            actor.matdirty=true;
+            if(shot.clip=="battle"){
+                actor.animlayers.layers[0].locked=0;
+                actor.startBattleStance();
+            }else ::Rokugan.closeupPlay(actor,shot.clip);
+        }
+        cam.fd=cam.fdTo=3.64;
+        cam.pit=cam.pitTo=5.;
+        cam.foc=cam.focTo=Vector3D(c0.x,c0.y+.95,c0.z);
+        sleep(530);
+        foreach(i,actor in cast){
+            local layer=actor.animlayers.layers[0], joints={};
+            // Query the deformation palette bound to the visible clothes first. Some
+            // small accessories and cropped garments omit one or both wrists.
+            foreach(part in [actor.nativeBody,actor.nativeOutfit]){
+                if(part && part.mesh.bones)foreach(j in part.mesh.bones)if(j)joints[j.name] <- j.mat;
+            }
+            local p={};
+            foreach(k in ["upperN","foreN","handN","upperF","foreF","handF","thumbN2","littleN1"]){
+                if(!(k in joints))joints[k] <- actor.widthRigid ? actor.widthRigid[k].mat : actor.nativeBody.findBone(k).mat;
+                p[k] <- joints[k].getTranslation(Vector3D());
+            }
+            local rod=actor.nativeWeapon.mesh.bones[0].mat;
+            local shaft=Vector3D(0,1,0).transform0(rod).normalize();
+            local axis=Vector3D(0,1,0).transform0(joints.handN).normalize();
+            local thumb=Vector3D(p.thumbN2).sub(p.littleN1).dot(shaft);
+            local r=Vector3D(p.thumbN2).sub(rod.getTranslation(Vector3D()));
+            local gap=r.sub(Vector3D(shaft).scale(r.dot(shaft))).length();
+            local u=Vector3D(p.foreN).sub(p.upperN), f=Vector3D(p.handN).sub(p.foreN);
+            local a=Vector3D(p.foreF).sub(p.upperF), b=Vector3D(p.handF).sub(p.foreF);
+            local side=u.x*f.y-u.y*f.x, front=u.y*f.z-u.z*f.y;
+            local wrist=axis.dot(Vector3D(f).normalize());
+            printf("[POLE] %S %S %S %S %S %.2f side=%.1f front=%.1f inward=%.2f wrist=%.4f thumb=%.2f gap=%.2f shaft=%.4f\n",
+                actor.nativeKey,actor.nativeWeaponKind,actor.nativeWeaponPath,shot.name,layer.id,layer.frametime,
+                side,front,f.z,wrist,thumb,gap,shaft.y);
+            if(shot.clip=="battle"){
+                // The horizontal two-handed guard is a separate bank.
+                if(layer.id!="aimw" || shaft.y>.65 || side<.0)throw Exception("Battle ready pose changed");
+            }else{
+                if(!layer.id.startsWith(shot.clip) || side<100. || front>=0. || f.z<2. ||
+                   f.y<2. || f.x<10. || wrist<.98 || thumb<2. || gap>2.3 || gap<.8 || shaft.y<.99)
+                    throw Exception("Bad pole carry on " .. actor.nativeKey);
+                if(shot.clip=="think" && (p.foreF.x<8. || p.foreF.z<10.))throw Exception("Elbow inside torso");
+                if(shot.clip=="stand" && (a.x*b.y-a.y*b.x<=.0 || b.z>=.0 || u.y> -12. || u.x>=.0))
+                    throw Exception("Bad standing arm on " .. actor.nativeKey);
+            }
+            tested++;
+        }
+        ::Rokugan.rtshot("tmp/rt_shot/bot_pole_%02d_%s.raw" % [n,shot.name]);
+    }
+    foreach(actor in cast){actor.setVisible(false);actor.kill();}
+}
+stage.camwork=old;
+if(tested!=11*length(shots))throw Exception("Missing samples");
+printf("[POLE] passed %d samples\n",tested);

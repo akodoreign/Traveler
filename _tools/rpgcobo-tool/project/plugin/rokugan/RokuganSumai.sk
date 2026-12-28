@@ -721,7 +721,40 @@ class RTSumaiContact {
     // The two native models update in sequence. For a fitted grip, wait
     // for both poses and solve both low arms before aiming at either shoulder.
     // A clavicle may advance to reach the belt, moving that shoulder again.
+    // Brace through the hips before either hand is solved. Keep the neck in
+    // line with the spine and lift the gaze at the skull, never at the waist.
+    function braceTraveler(a){
+        if(grip<=0. || turnDir!=0. || (!hiruma(a) && a.nativeKey!="trav_shizue"))return;
+        local drive=0.,close=0.;
+        foreach(layer in a.animlayers.layers){
+            if(!layer || !layer["id"] || layer.weight<=0.)continue;
+            local id=layer.id;
+            if(id=="sumai_clinch")close+=layer.weight;
+            if(id=="sumai_lock" || id=="sumai_drive" || id=="sumai_brace" || id=="sumai_give")drive+=layer.weight;
+        }
+        local load=smooth(grip)*Math.min(1.,drive+close);
+        if(load<=.001)return;
+        local b=a.widthRigid, hip=b.spine.mat.getTranslation(Vector3D());
+        local up=Vector3D(0.,1.,0.);
+        local back=b.neck.mat.getTranslation(Vector3D()).sub(hip);
+        local slope=back.x/Math.max(1.,back.y);
+        local turn=Math.clamp(.425-slope,0.,.185)*load;
+        if(turn>.001){
+            local aim=Vector3D(turn,1.,0.);
+            fitTurn(a,[b.spine,b.chest,b.collarN,b.collarF,b.upperN,b.upperF,b.foreN,b.foreF],hip,up,aim,1.,false);
+            foreach(chain in [[b.neck,b.head,b.tail],palms.N,palms.F])fitTurn(a,chain,hip,up,aim,1.);
+        }
+        local nape=b.neck.mat.getTranslation(Vector3D()), pivot=b.head.mat.getTranslation(Vector3D());
+        local axis=Vector3D(pivot).sub(nape), line=Vector3D(nape).sub(hip);
+        fitTurn(a,[b.neck,b.head,b.tail],nape,axis,line,load);
+        pivot=b.head.mat.getTranslation(Vector3D());
+        local skull=Vector3D(0.,1.,0.).transform0(b.head.mat);
+        local pitch=Math.clamp(skull.x/Math.max(.5,skull.y)-.015,-.12,.48);
+        fitTurn(a,[b.head,b.tail],pivot,up,Vector3D(-pitch,1.,0.),load);
+    }
+
     function solve(a){
+        braceTraveler(a);
         local dress=hiruma(a) || hiruma(other);
         local paired=dress || court(a);
         if(!paired || grip<=0.){

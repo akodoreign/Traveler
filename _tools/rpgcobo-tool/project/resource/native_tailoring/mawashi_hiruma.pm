@@ -17,18 +17,5 @@ material = [
         texture1 = "tex/crab/mawashi_hiruma_n.png"
         texture2 = "tex/crab/mawashi_hiruma_s.png"
     }
-    {
-        name = "Hiruma_athlete"
-        tec = "pbr.basic"
-        mtype = 2
-        basecol = 0xffffffff
-        rough = 1.0
-        metal = 1.0
-        mparam = 0xf26f4fdc
-        texmap = 0x00020300
-        texture0 = "tex/crab/hiruma_skin_srgb.png"
-        texture1 = "tex/crab/hiruma_skin_n.png"
-        texture2 = "tex/crab/hiruma_skin_s.png"
-    }
 ]
 }
