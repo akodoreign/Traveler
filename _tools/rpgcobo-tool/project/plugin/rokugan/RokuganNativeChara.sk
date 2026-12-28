@@ -343,8 +343,16 @@ local underSkins = underIndex ? decodeJSON( underIndex.loadData()) : {};	//	pers
 local humanScale = .015 * .75;
 local humanFile = ::getResource( HUMAN .. "index.json");
 local humans = humanFile ? decodeJSON( humanFile.loadData()) : {};
+local currentTravelers = { trav_natsuko=1, trav_rensei=1, trav_gendo=1, trav_shizue=1, trav_haruki=1, trav_mitsue=1, trav_tamotsu=1, trav_sayo=1 };
 local modularPerson = function( key){
 	local person = humans[key];
+    if(key in currentTravelers){
+        if(!person || person.face != (key .. "_modelled_portrait_face") ||
+            !::getResource(HUMAN .. (person["skin"] || key) .. ".pm") ||
+            !::getResource(HUMAN .. person.base .. ".mdl"))
+            throw Exception("Missing Traveler kit " .. key);
+        return person;
+    }
 	if( !person || !::getResource( HUMAN .. key .. ".pm") ||
 		!::getResource( HUMAN .. person.base .. ".mdl") || !::getResource( HUMAN .. person.face .. ".pm") ||
 		!::getResource( HUMAN .. person.face .. ".mdl")) return null;
@@ -1057,9 +1065,12 @@ class RokuganNativePicture extends RPG3DPicture
                 face=HUMAN .. ((nativeHead && hatFace) ? hatFace : person.face) .. "_mask";
             else if( nativeHead && hatFace){
 				local variant = HUMAN .. hatFace;
-				if( ::getResource( variant .. ".pm") && ::getResource( variant .. ".mdl")) face = variant;
+				if( (key in currentTravelers) || (::getResource( variant .. ".pm") && ::getResource( variant .. ".mdl"))) face = variant;
 			}
-			if( ((ring && (key in athleteKits)) || (key in travelerNecks) && (ring || (!nativeHead && !nativeMask && nativeTailoring && nativeTailoring.startsWith("mawashi_")))) && ::getResource( HUMAN .. person.face .. "_ring.mdl")) face = HUMAN .. person.face .. "_ring";
+			if( ((ring && (key in athleteKits)) || (key in travelerNecks) && (ring || (!nativeHead && !nativeMask && nativeTailoring && nativeTailoring.startsWith("mawashi_")))) && ((key in currentTravelers) || ::getResource( HUMAN .. person.face .. "_ring.mdl"))) face = HUMAN .. person.face .. "_ring";
+            if(key in currentTravelers && (!face.startsWith(HUMAN .. person.face) ||
+                !::getResource(face .. ".pm") || !::getResource(face .. ".mdl")))
+                throw Exception("Missing fitted Traveler face " .. face);
 			nativeFace = addNativePart( face, null, 0);
 			facePath = face;
 		}
@@ -3960,7 +3971,7 @@ class RokuganNativeFoe extends RokuganNativePicture
 			local face = HUMAN .. (cast ? cast.face : person.face);
 			if( nativeHead && hatFace){
 				local fitted = HUMAN .. hatFace;
-				if( ::getResource( fitted .. ".pm") && ::getResource( fitted .. ".mdl")) face = fitted;
+				if( (bodyKey in currentTravelers) || (::getResource( fitted .. ".pm") && ::getResource( fitted .. ".mdl"))) face = fitted;
 			}
 			nativeFace = addNativePart( face, null, 0);
 			hideOldNeck( nativeBody, face);
