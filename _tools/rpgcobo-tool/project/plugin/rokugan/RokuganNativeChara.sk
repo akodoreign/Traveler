@@ -379,7 +379,7 @@ local tailored = function( category, id){
 local hatSeat = function( face, item){
 	local fits = tailor["hatFits"], fit = fits && fits[face] ? fits[face][item] : null;
 	if( !fit) return null;
-	if( typeof( fit) == SS_STRING) return { mesh = fit };
+	if( typeof( fit) == SS_STRING) return { mesh = fit, face = fits[face]["faces"] ? fits[face]["faces"][item] : null };
 	local own = fits[face]["faces"];			// a head may have one face for hats and another for helmets
 	return { fit = fit, face = own && own[item] ? own[item] : fits[face]["face"] };
 };
@@ -459,10 +459,10 @@ local widthTranslation = Vector3D();
 
 // Scoped to the fitted Traveler builds. Nothing activates unless the
 // actor has an exact matching face stream, including the headwear variant.
-local ownNecks = { side_akodorin_modelled_portrait_face=1, side_ashimita_modelled_portrait_face=1, side_dojipoet_modelled_portrait_face=1, side_goro_modelled_portrait_face=1, side_gusai_modelled_portrait_face=1, side_h_agasha_modelled_portrait_face=1, side_h_bomonk_modelled_portrait_face=1, side_h_ferryarcher_modelled_portrait_face=1, side_h_goatherd_modelled_portrait_face=1, side_h_guide_modelled_portrait_face=1, side_h_hanabi_modelled_portrait_face=1, side_h_herbalist_modelled_portrait_face=1, side_h_hunter_modelled_portrait_face=1, side_h_iuchi_modelled_portrait_face=1, side_h_jadearcher_modelled_portrait_face=1, side_h_jadeseller_modelled_portrait_face=1, side_h_kitsune_modelled_portrait_face=1, side_h_kuni_modelled_portrait_face=1, side_h_lamplighter_modelled_portrait_face=1, side_h_mirumoto_modelled_portrait_face=1, side_h_moshi_modelled_portrait_face=1, side_h_moto_modelled_portrait_face=1, side_h_shinjo_modelled_portrait_face=1, side_h_shrinearcher_modelled_portrait_face=1, side_h_sparrow_modelled_portrait_face=1, side_h_suzume_modelled_portrait_face=1, side_h_tamori_modelled_portrait_face=1, side_h_thundermonk_modelled_portrait_face=1, side_h_tsuruchi_modelled_portrait_face=1, side_h_windpriest_modelled_portrait_face=1, side_h_witch_modelled_portrait_face=1, side_h_yari_modelled_portrait_face=1, side_h_yojimbo_modelled_portrait_face=1, side_haku_modelled_portrait_face=1, side_hanae_modelled_portrait_face=1, side_hayato_modelled_portrait_face=1, side_hiruto_modelled_portrait_face=1, side_kafu_modelled_portrait_face=1, side_kafu_nosword_modelled_portrait_face=1, side_kage_ch3_modelled_portrait_face=1, side_kasiko_modelled_portrait_face=1, side_lionrider_modelled_portrait_face=1, side_michio_modelled_portrait_face=1, side_oldwoman_modelled_portrait_face=1, side_rui_modelled_portrait_face=1, side_ryoichi_modelled_portrait_face=1, side_ryuko_modelled_portrait_face=1, side_sachiko_modelled_portrait_face=1, side_sanro_modelled_portrait_face=1, side_twin_modelled_portrait_face=1, side_ushimo_modelled_portrait_face=1 };
+local ownNecks = { trav_natsuko_modelled_portrait_face=1, trav_rensei_modelled_portrait_face=1, trav_gendo_modelled_portrait_face=1, trav_shizue_modelled_portrait_face=1, trav_haruki_modelled_portrait_face=1, trav_mitsue_modelled_portrait_face=1, trav_tamotsu_modelled_portrait_face=1, trav_sayo_modelled_portrait_face=1,  side_akodorin_modelled_portrait_face=1, side_ashimita_modelled_portrait_face=1, side_dojipoet_modelled_portrait_face=1, side_goro_modelled_portrait_face=1, side_gusai_modelled_portrait_face=1, side_h_agasha_modelled_portrait_face=1, side_h_bomonk_modelled_portrait_face=1, side_h_ferryarcher_modelled_portrait_face=1, side_h_goatherd_modelled_portrait_face=1, side_h_guide_modelled_portrait_face=1, side_h_hanabi_modelled_portrait_face=1, side_h_herbalist_modelled_portrait_face=1, side_h_hunter_modelled_portrait_face=1, side_h_iuchi_modelled_portrait_face=1, side_h_jadearcher_modelled_portrait_face=1, side_h_jadeseller_modelled_portrait_face=1, side_h_kitsune_modelled_portrait_face=1, side_h_kuni_modelled_portrait_face=1, side_h_lamplighter_modelled_portrait_face=1, side_h_mirumoto_modelled_portrait_face=1, side_h_moshi_modelled_portrait_face=1, side_h_moto_modelled_portrait_face=1, side_h_shinjo_modelled_portrait_face=1, side_h_shrinearcher_modelled_portrait_face=1, side_h_sparrow_modelled_portrait_face=1, side_h_suzume_modelled_portrait_face=1, side_h_tamori_modelled_portrait_face=1, side_h_thundermonk_modelled_portrait_face=1, side_h_tsuruchi_modelled_portrait_face=1, side_h_windpriest_modelled_portrait_face=1, side_h_witch_modelled_portrait_face=1, side_h_yari_modelled_portrait_face=1, side_h_yojimbo_modelled_portrait_face=1, side_haku_modelled_portrait_face=1, side_hanae_modelled_portrait_face=1, side_hayato_modelled_portrait_face=1, side_hiruto_modelled_portrait_face=1, side_kafu_modelled_portrait_face=1, side_kafu_nosword_modelled_portrait_face=1, side_kage_ch3_modelled_portrait_face=1, side_kasiko_modelled_portrait_face=1, side_lionrider_modelled_portrait_face=1, side_michio_modelled_portrait_face=1, side_oldwoman_modelled_portrait_face=1, side_rui_modelled_portrait_face=1, side_ryoichi_modelled_portrait_face=1, side_ryuko_modelled_portrait_face=1, side_sachiko_modelled_portrait_face=1, side_sanro_modelled_portrait_face=1, side_twin_modelled_portrait_face=1, side_ushimo_modelled_portrait_face=1 };
 local hideOldNeck = function( body, path){
 	local parts = path.split( "/"), name = parts[length( parts) - 1];
-	foreach( cut in ["_hat", "_helmet"]) if( name.endsWith( cut)) name = name.slice( 0, name.len() - cut.len());
+	foreach( cut in ["_ring", "_mask", "_tied", "_hat", "_helmet"]) if( name.endsWith( cut)) name = name.slice( 0, name.len() - cut.len());
 	if( name in ownNecks) foreach( surface in body.mesh.face) if( surface.m.name.endsWith( "_neck") || surface.m.name.endsWith( "_throat")) surface.m.visiblemask = 0;
 };
 // Contract appearances are separate from the field NPC sharing the same picture.
@@ -533,6 +533,7 @@ local hireLooks = {
     [58] = "hire026",
     [70] = "hire070"
 };
+local travelerNecks = { trav_natsuko=1, trav_rensei=1, trav_gendo=1, trav_shizue=1, trav_haruki=1, trav_mitsue=1, trav_tamotsu=1, trav_sayo=1 };
 local travelerBuild = {side_akodorin=1.0, side_ashimita=1.0, side_dojipoet=1.0, side_goro=1.0, side_gusai=1.0, side_h_agasha=1.0, side_h_bomonk=1.0, side_h_ferryarcher=1.0, side_h_goatherd=1.0, side_h_guide=1.0, side_h_hanabi=1.0, side_h_herbalist=1.0, side_h_hunter=1.0, side_h_iuchi=1.0, side_h_jadearcher=1.0, side_h_jadeseller=1.0, side_h_kitsune=1.0, side_h_kuni=1.0, side_h_lamplighter=1.0, side_h_mirumoto=1.0, side_h_moshi=1.0, side_h_moto=1.0, side_h_shinjo=1.0, side_h_shrinearcher=1.0, side_h_sparrow=1.0, side_h_suzume=1.0, side_h_tamori=1.0, side_h_thundermonk=1.0, side_h_tsuruchi=1.0, side_h_windpriest=1.0, side_h_witch=1.0, side_h_yari=1.0, side_h_yojimbo=1.0, side_haku=1.0, side_hanae=1.0, side_hayato=1.0, side_hiruto=1.0, side_kafu=1.0, side_kafu_nosword=1.0, side_kage=1.0, side_kage_ch3=1.0, side_kasiko=1.0, side_lionrider=1.0, side_michio=1.0, side_oldwoman=1.0, side_rui=1.0, side_ryoichi=1.0, side_ryuko=1.0, side_sachiko=1.0, side_sanro=1.0, side_twin=1.0, side_ushimo=1.0, side_gonta=1.20,side_yosai=1.14,trav_sayo=1.0,trav_tamotsu=1.14,trav_mitsue=1.045,trav_shizue=1.045,trav_haruki=1.0,trav_natsuko=1.075,trav_rensei=1.045,trav_gendo=1.025};
 local actorSerial = 0;
 local faceTrace = ::arguments.indexOf("-rtfaceprofile") >= 0;
@@ -987,7 +988,7 @@ class RokuganNativePicture extends RPG3DPicture
 		}
 		if( wear){
 			local palette = gearPalette( key, wear.clan);
-			local costume = key == "trav_mitsue" ? tailored( "costumes", wear.costumeItem) : null;
+			local costume = !ring && key == "trav_mitsue" ? tailored( "costumes", wear.costumeItem) : null;
 			local ownTailoring = defaultOutfit && wear.body && defaultOutfit["starterItem"] == wear.body;
 			local yosaishaori = key == "side_yosai" && wear.body == "A111" && !ownTailoring;
 			local wearerFit = person && wear.body ? tailored( "wearerBodyFits", key .. ":" .. wear.body) : null;
@@ -1020,10 +1021,10 @@ class RokuganNativePicture extends RPG3DPicture
 				hatFace = seat ? seat["face"] : generatedHat["face"];
 			}else if( head) nativeHead = addNativePart( GEAR .. head .. (fittedHat ? "_yosai" : ""), palette);
 			if(key=="trav_gendo" && nativeHead && (head=="A143" || head=="A172"))
-                hatFace=person.face .. "_tied";
+                hatFace=person.face;
             if( generatedFacewear){
                 local crests = length( nativeDecals);
-				local cheekOnly = (key=="trav_rensei" || (key=="trav_gendo" && !ownFacewear)) && (wear.mask=="A145" || wear.mask=="A146" || wear.mask=="A151");
+				local cheekOnly = (key=="trav_rensei" || (key=="trav_gendo" && !ownFacewear)) && (wear.mask=="A145" || wear.mask=="A146" || wear.mask=="A151") && !ownFacewear;
                 nativeMask = addTailoredPart( generatedFacewear, clan, cheekOnly ? "trav_rensei_" .. wear.mask .. "_decal" : null);
 				seatParts( nativeMask, crests, ownFacewear || !person ? null :
 					hatSeat( person.face, wear.mask) || hatSeat( person.face, "mask"));
@@ -1057,10 +1058,11 @@ class RokuganNativePicture extends RPG3DPicture
 				local variant = HUMAN .. hatFace;
 				if( ::getResource( variant .. ".pm") && ::getResource( variant .. ".mdl")) face = variant;
 			}
+			if( ((key in travelerNecks) && (ring || (!nativeHead && !nativeMask && nativeTailoring && nativeTailoring.startsWith("mawashi_")))) && ::getResource( HUMAN .. person.face .. "_ring.mdl")) face = HUMAN .. person.face .. "_ring";
 			nativeFace = addNativePart( face, null, 0);
 			facePath = face;
 		}
-		if( nativeFace && !ring) hideOldNeck( nativeBody, facePath);
+		if( nativeFace && (!ring || (key in travelerNecks))) hideOldNeck( nativeBody, facePath);
 		if( hireLook && nativeFace){
 			foreach( surface in nativeBody.mesh.face)
 				if( surface.m.name.endsWith( "_neck") || surface.m.name.endsWith( "_throat")) surface.m.visiblemask = 0;
@@ -3178,7 +3180,7 @@ class RokuganNativePicture extends RPG3DPicture
 		foreach( part in [nativeFace, nativeHead, nativeHeadband, nativeMask, nativeWeapon]) bindTravelerWidth( part, true);
         // These exposed throats continue down to the chest. Match the torso
         // axes for chest and spine while keeping the head and neck rigid.
-        if(nativeKey=="side_yosai" || nativeKey=="trav_tamotsu")bindTravelerWidth(nativeFace,false);
+        if(nativeKey=="side_yosai" || (nativeKey in travelerNecks))bindTravelerWidth(nativeFace,false);
 		if( nativeDecals) foreach( part in nativeDecals) bindTravelerWidth( part);
 		if( nativeOrnaments) foreach( part in nativeOrnaments) bindTravelerWidth( part);
 		bindGuards();
@@ -3311,7 +3313,7 @@ class RokuganNativePicture extends RPG3DPicture
 
 	function seatParts( model, crests, seat){
         if(model && nativeSkin=="trav_rensei_modelled_body"){
-            local g=1.045;
+            local g=1.0;	//	the head has the common size now, and its hats are seated on it directly
             local f=seat && seat["fit"] ? seat.fit : [1.,1.,1.,.0,.0,.0];
             seat={ fit=[f[0]*g,f[1]*g,f[2]*g,f[3]*g,99.+(f[4]-99.)*g,f[5]*g] };
         }
@@ -3402,7 +3404,7 @@ class RokuganNativePicture extends RPG3DPicture
 			if( record.mesh != "mawashi_cords_m") wearUnder( "sumai_shoulders");
 			foreach( surface in nativeBody.mesh.face){
 				if( surface.m.name == "cece8de_wrap") surface.m.visiblemask = 0;
-				else if( nativeSkin != "trav_rensei_modelled_body" && nativeSkin != "trav_gendo" && nativeSkin != "trav_natsuko") surface.m.mtype = 0;
+				else if( nativeSkin != "trav_rensei_modelled_body" && !(nativeSkin in travelerNecks)) surface.m.mtype = 0;
 			}
 			return;
 		}
