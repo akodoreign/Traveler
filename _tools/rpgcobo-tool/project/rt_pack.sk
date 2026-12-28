@@ -111,8 +111,11 @@ with FileResource {
 			? RTPackResource(f.name, this, node.children[f.name])
 			: checkAlias(::FileResource(f, this)));
 		if (!node) return;
+		// One pass over the names: searching the list for every child took over a second at startup.
+		local names = {};
+		foreach (r in list) names[r.name] <- true;
 		foreach (name, child in node.children) {
-			if (!list.find(@(r) r.name == name))
+			if (!(name in names))
 				list .. RTPackResource(name, this, child);
 		}
 	}

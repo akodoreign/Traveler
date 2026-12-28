@@ -1,0 +1,52 @@
+// Run only by tools/test_decode_ahead.py through the bot's evalf: pictures decoded ahead (decodeAhead, Graphics2D.sk)
+// against the plain loader, pixel by pixel, and what happens when one is missing, broken or never asked for.
+local names = [], T = { n = 0, bad = 0 };
+foreach( who in ["side_veteran", "side_quartermaster"]) foreach( k in ["n", "srgb", "s"])
+	names.append( "/resource/native_human/tex/" .. who .. "_portrait_face_skin_" .. k .. ".png");
+names.append( "/resource/efx/tex/glow2.webp");
+foreach( r in ::getResource( "/resource/native_environment/tex").getList()){
+	if( length( names) >= 40) break;
+	if( !r.isdir && r.name.endsWith( ".png")) names.append( r.path);
+}
+local check = function( ok, what){
+	T.n ++;
+	if( !ok){ T.bad ++; printf( "[RT] DECODE FAIL %S\n", what); }
+};
+local load = skLoadImage, seen = { plain = 0 };
+local fresh = names.map( @( p) ::getResource( p)), kept = fresh.map( @( r) r.userdata);
+foreach( r in fresh) r.userdata = null;
+
+//	every picture through the background decoder is the plain loader's picture
+foreach( p in names){
+	local a = load( ::getResource( p).loadData(), ::loadimageoption), b = skLoadImageAsync( ::getResource( p).loadData(), ::loadimageoption).get();
+	check( b && a.width == b.width && a.height == b.height && a == b, "pixels " .. p);
+}
+//	getTexture after decodeAhead: a texture for each, of the right size, also when asked for in another order
+local order = clone fresh;
+order.reverse();
+foreach( ask in [fresh, order]){
+	foreach( r in fresh) r.userdata = null;
+	::decodeAhead( clone fresh);
+	foreach( r in ask){
+		local t = ::getTexture( r);
+		check( t && r.userdata == t && ::getTexture( r) == t, "texture " .. r.path);
+	}
+	::decodeAhead( []);
+}
+//	missing, already loaded, listed twice or left over: nothing breaks
+fresh[0].userdata = null;
+::decodeAhead( [null, fresh[1], fresh[0], fresh[0]]);
+check( ::getTexture( fresh[0]) != null, "listed twice");
+fresh[2].userdata = null;
+::decodeAhead( [fresh[2]]);
+::decodeAhead( []);
+check( ::getTexture( fresh[2]) != null, "forgotten and asked for again");
+//	not a picture: null from getTexture, as before
+local broken = ::getResource( "/resource/bgm.json"), was = broken.userdata;
+broken.userdata = null;
+::decodeAhead( [broken]);
+check( ::getTexture( broken) == null, "a file that is no picture");
+::decodeAhead( []);
+broken.userdata = was;
+foreach( i, r in fresh) r.userdata = kept[i];
+printf( "[RT] DECODE done checks=%d failed=%d\n", T.n, T.bad);
