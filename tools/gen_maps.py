@@ -16200,14 +16200,14 @@ S01_UNI4 = [narrate("CHAPTER 4 - Regret."),
             say("Tamotsu", "Good. Understanding yourself is overrated. (handing him a knife) Here. It's jade. Bring "
                            "it.")] + \
     guest_join(13) + [
-    narrate("(Naohida: Powder Charge, once a battle - Fire across the whole enemy line. Iuchi Karasu walks with you "
-            "too, but writes rather than fights: Naohida answers the Guest call now.)"),
+    narrate("(Naohida's Powder Charge hits all enemies with Fire. He can answer three calls in all. "
+            "Iuchi Karasu still travels with you and sends notes.)"),
     if_([flag("G930")], [narrate("Soshi Nihime arrives on a borrowed horse, veiled, determined."),
                          say("Nihime", "I'm coming in. He'll listen to me, once. For one breath.")]),
     say("Karasu", "(deadpan, already rolling wax between his fingers) The tunnel, then. It sings louder than the "
                   "castle. Bring spare wax. Bring a great deal of spare wax."),
     setf("G1022"), SAVE_CHOICE,
-    narrate("Objective: the wind tunnel, north, up to Shiro Iuchi's gate. (The quartermaster sells Spare Wax: in "
+    narrate("Objective: Follow the camp road east to the wind tunnel, then on to Shiro Iuchi's gate. (The quartermaster sells Spare Wax: in "
             "battle, it puts an ally's wax back in.)")]
 # R-42 (2026-11-28 gap pass): the night of the truce, at a Mirumoto cook-fire; Tamotsu and Naohida as boys (G1673)
 R42_CAMPFIRE = [
@@ -16280,7 +16280,7 @@ def siege_camp():
         fb(m, x, 20, 2, LAMP_TORCH)
     ev = Events(m)
     ev.portal(1, 16, "M404", 1, d=1)                                        # event 1: back to the Mirumoto camp
-    ev.talk(108, 16, "CE000", [(None, [narrate("The wind tunnel, north. Not before the army is ready."),
+    ev.talk(108, 16, "CE000", [(None, [narrate("The army isn't ready to enter the wind tunnel yet."),
                                        step_back(-2.0, 0)]), ([flag("G1022")], TUNNEL_GO)], trigger=5)
     ev.scene(8, 15, "G1022", S01_UNI4, after=[flag("G1010")])
     ev.prop(64, 19, SC["hiroichi"], d=2)
