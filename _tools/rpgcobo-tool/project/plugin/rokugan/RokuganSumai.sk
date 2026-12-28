@@ -89,6 +89,16 @@ local beltCuts={
     mawashi_plain=wrap, mawashi_cords=wrap, mawashi_grand=wrap,
     mawashi_cords_m={fold=8.42,points=[[14.83,3.55,5.58],[13.29,10.04,0.],[13.76,8.4,0.]]},
     mawashi_hiruma={fold=8.68,points=[[13.11,2.8,.62],[12.99,3.35,1.55]]},
+    mawashi_yutaka={fold=9.43,points=[[10.18,1.86,3.75],[11.01,2.71,0.]]},
+    mawashi_ikomabard={fold=9.07,points=[[9.84,1.86,3.88],[10.67,2.71,0.]]},
+    mawashi_hisae={fold=8.78,points=[[9.48,1.86,3.66],[10.31,2.71,0.]]},
+    mawashi_daigoro={fold=9.33,points=[[10.11,2.02,3.88],[10.94,2.71,0.]]},
+    mawashi_tetsuko={fold=8.88,points=[[9.56,1.74,3.57],[10.39,2.55,0.]]},
+    mawashi_genzo={fold=9.4,points=[[10.15,1.86,3.75],[10.98,2.71,0.]]},
+    mawashi_omasa={fold=8.73,points=[[9.43,1.86,3.66],[10.26,2.71,0.]]},
+    mawashi_gohei={fold=9.19,points=[[9.95,1.86,3.75],[10.78,2.71,0.]]},
+    mawashi_rikiko={fold=8.87,points=[[9.56,1.74,3.57],[10.38,2.55,0.]]},
+    mawashi_oldwall={fold=9.17,points=[[9.94,2.02,3.88],[10.77,2.71,0.]]},
     mawashi_gonta={fold=9.75,points=[[10.48,1.86,3.75],[11.31,2.71,0.]]},
     mawashi_scout={fold=8.79,points=[[9.49,1.86,3.66],[10.32,2.55,0.]]},
     mawashi_ironbeard={fold=9.41,points=[[10.16,1.86,3.75],[10.99,2.71,0.]]},
@@ -98,7 +108,7 @@ local beltCuts={
     mawashi_sapper={fold=9.29,points=[[10.04,1.86,3.75],[10.87,2.71,0.]]}
 };
 // Sculpted wrestlers carry a tangent in the vertex stream before the weights. 1: a man's deeper shoulder, 0: a woman's.
-local athletes={mawashi_gonta=1,mawashi_scout=0,mawashi_ironbeard=1,mawashi_fisherman=1,mawashi_archer=1,mawashi_engineer=1,mawashi_sapper=1};
+local athletes={mawashi_gonta=1,mawashi_yutaka=1,mawashi_ikomabard=1,mawashi_hisae=0,mawashi_daigoro=1,mawashi_tetsuko=0,mawashi_genzo=1,mawashi_omasa=0,mawashi_gohei=1,mawashi_rikiko=0,mawashi_scout=0,mawashi_ironbeard=1,mawashi_fisherman=1,mawashi_archer=1,mawashi_engineer=1,mawashi_sapper=1,mawashi_oldwall=1};
 local rearBelts = {};
 local rearBelt = function(name,mesh,depth){
     if(name in rearBelts)return rearBelts[name];
