@@ -2,6 +2,7 @@
 import json,re,zlib,collections,os
 os.chdir("E:/TravelerStage/scratch/voice"); C=json.load(open("speakers.json",encoding="utf8"))
 V={
+"censor_monk":"A stern, middle-aged keeper of the Crane archives. He rebukes Rensei quietly, relents when pressed and worries about the paper and the lamps.",
 "dueling_ground_steward":"The steward of the Kakita dueling ground. Courteous and firm, with a dry joke to take the sting out of refusing entry.",
 "lamplighter":"Young lamplighter in the castle town. Restrained, precise, with a quick dry wit.",
 "katsuo_the_white_brother":"Young male charm painter. Light and quiet with amused confidence, relishing his own tricks.",
@@ -122,6 +123,7 @@ ghost=S("Ghost-Guard;Broken Guard;Peasant ghost;Historian's ghost;Ancestor;Shrin
 kami=S("Garden kami;Earth Kami;Oracle of Fire;Crow-Tengu;Naga champion;Fox servant")
 def h(n,o): return o[zlib.crc32(n.encode())%len(o)]
 def pick(n):
+    if n == "Censor-monk": return "censor_monk"
     if n == "Dueling ground steward": return "dueling_ground_steward"
     if n == "Lamplighter": return "lamplighter"
     if n == "Katsuo the White Brother": return "katsuo_the_white_brother"
