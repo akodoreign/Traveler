@@ -1349,6 +1349,23 @@ class WorldAudioTest(unittest.TestCase):
             self.assertTrue(self.maps[mid]["name"].endswith(" - Watch terrace"))
             self.assertEqual(self.maps[mid]["bgmid"], "MU101" if mid in {"M600", "M611"} else "MU106")
 
+    def test_hiruma_castle_score(self):
+        rooms = ("M461", "M462", "M184", "M185", "M186")
+        assigned = {mid for mid, m in self.maps.items() if m.get("bgmid") == "MU145"}
+        self.assertEqual(assigned, set(rooms))
+        score = self.music["MU145"]
+        self.assertEqual(score["wav"], "/resource/bgm/rt_fathers_map.ogg")
+        self.assertEqual((score["startpoint"], score["looppoint"], score["endpoint"]), (0, 0, -1))
+        self.assertEqual(score["info"], {"ch": 2, "format": "ogg", "freq": 44100, "length": 4630500})
+        self.assertEqual(self.maps["M460"]["bgmid"], "MU111")
+        self.assertEqual(self.maps["M463"]["bgmid"], "MU106")
+        for mid, arena, count in (("M461", "M803", 5), ("M462", "M808", 4),
+                                  ("M184", "M803", 3), ("M186", "M847", 4)):
+            groups = self.maps[mid]["encount"]
+            self.assertEqual([(g["mapid"], g["bgmid"]) for g in groups], [(arena, "MU104")] * count)
+        okura, = [g for g in self.maps["M001"]["encount"] if g["gid"] == 172]
+        self.assertEqual((okura["bgmid"], okura["mapid"]), ("MU123", "M808"))
+
     def test_west_tower_score(self):
         rooms = ("M278", "M279", "M280")
         assigned = {mid for mid, m in self.maps.items() if m.get("bgmid") == "MU144"}
