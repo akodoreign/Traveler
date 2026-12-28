@@ -141,6 +141,18 @@ local stableYards = {
 		if( scene && (scene instanceof ::RPGStageEventRunner) && scene.evid == 9 && v && !v["G1673"]) return null;
 		return night ? "SE432" : "SE431";
 	}
+	if( mid == "M242"){
+		// Ukita calls for stillness until Shizue sees the ghost by the barrel.
+		local v = ::rpgvar, scene = st["mainevent"];
+		if( v && v["G458"] && !v["G448"]) return null;
+		// The final game of Go starts as soon as the party enters.
+		if( v && v["G1197"] && v["G1200"] && !v["G1201"]) return null;
+		if( scene && (scene instanceof ::RPGStageEventRunner)){
+			local id = scene.evid;
+			if( id == 13 || id == 14 || id == 16 || id == 18 || id == 25) return null;
+		}
+		return night ? "SE434" : "SE433";
+	}
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the

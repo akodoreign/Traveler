@@ -730,6 +730,31 @@ class WorldAudioTest(unittest.TestCase):
         self.assertEqual(env.count('"SE431"'), 1)
         self.assertEqual(env.count('"SE432"'), 1)
 
+    def test_hiruto_courtyard(self):
+        for sid, stem, frames, gain in (("SE433", "hiruto_steps", 2116800, .37),
+                                        ("SE434", "hiruto_drops", 2293200, .35)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        route = 'if( mid == "M242"){'
+        block = env.split(route, 1)[1].split('return night ? "SE434" : "SE433";', 1)[0]
+        self.assertLess(env.index('if( kind != "live")'), env.index(route))
+        self.assertIn('v["G458"] && !v["G448"]', block)
+        self.assertIn('v["G1197"] && v["G1200"] && !v["G1201"]', block)
+        self.assertIn('scene instanceof ::RPGStageEventRunner', block)
+        self.assertIn('id == 13 || id == 14 || id == 16 || id == 18 || id == 25', block)
+        self.assertEqual(env.count('"SE433"'), 1)
+        self.assertEqual(env.count('"SE434"'), 1)
+        yard = self.maps["M242"]
+        self.assertEqual(yard["bgmid"], "MU106")
+        self.assertEqual(yard["event"]["#22#"]["dest"]["mapid"], "M278")
+        for num, page in ((16, {"G458": True, "G448": False}), (25, {"G1201": False, "G1197": True, "G1200": True})):
+            reqs = yard["event"][f"#{num}#"]["page"][1]["reqs"]
+            self.assertEqual({c["lvar"]: c["rvar"] for c in reqs if c["op"] == "=="}, page)
+
     def test_cakon_river_wharf(self):
         for sid, key, frames, gain in (("SE409", "cakon_barge", 1719900, .40),
                                        ("SE410", "cakon_pilings", 1675800, .415)):
