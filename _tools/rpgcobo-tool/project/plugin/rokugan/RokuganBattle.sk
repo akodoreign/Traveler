@@ -1180,7 +1180,10 @@ local _ebase = ::RPGEnemy.getBaseOptions;
 		try{
 			local lat = ((length( figs) - 1) * 0.5 - j) * 2.0;		//	the party's 2 m columns
 			local p = Vector3D( m.pos) + side * lat + back;
-			local rp3d = RPG3DObject.create3DObject( { mdlid = f.mdl });
+			local rp3d = null;
+			if( !f.guest && sk && sk["rt_hire"])
+				rp3d = ::Rokugan.createNativeChara( { mdlid = f.mdl, rt_contract = sk.rt_hire });
+			if( !rp3d) rp3d = RPG3DObject.create3DObject( { mdlid = f.mdl });
 			rp3d.manuaction = ManualMoveAction( rp3d);
 			if( rp3d["startBattleStance"]) rp3d.startBattleStance();
 			stage.scn.addObject( rp3d);
