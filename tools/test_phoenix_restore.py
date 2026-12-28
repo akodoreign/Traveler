@@ -185,16 +185,40 @@ class PhoenixRestoration(unittest.TestCase):
         for flag in "G622 G623 G639 G669 G670 G679".split():
             self.assertEqual(counts[flag],1,flag)
         for loc in gen_trial.data()["investigation"]["locations"]:
-            here=list(writes(self.live[loc["map"]]["event"]))
             for point in loc["points"]:
                 flag=point["flag"]
+                house={"G1712":["#192#"],"G1713":["#193#","#3#"],"G1714":["#194#"],"G1725":["#195#"]}
+                if flag in house:
+                    # The second room grants E03, whichever room was searched first.
+                    self.assertEqual(loc["map"],"M285")
+                    self.assertEqual(counts[flag],len(house[flag]),flag)
+                    for slot in house[flag]:
+                        page=self.live["M628"]["event"][slot]["page"][1]
+                        self.assertIn({"lvar":flag,"op":"==","rvar":False},page["reqs"])
+                        self.assertEqual(list(writes(page)).count(flag),1)
+                    continue
                 self.assertEqual(counts[flag],1,flag)
-                self.assertIn(flag,here)
+                self.assertIn(flag,writes(self.live[loc["map"]]["event"]))
+
+    def test_rooms_are_complementary(self):
+        for slot,side in (("#193#",1),("#3#",2)):
+            guard=self.live["M628"]["event"][slot]["page"][1]["cmdblock"][0]
+            self.assertIn({"lvar":"G1713","op":"==","rvar":False},guard["reqs"])
+            again=guard["cmdblocks"][0][0]
+            self.assertEqual(again["reqs"],[{"lvar":"G1757","op":"==","rvar":side}])
+            self.assertEqual(list(writes(again["cmdblocks"][0])),[])
+            first=again["cmdblocks"][1][0]
+            self.assertEqual(first["reqs"],[{"lvar":"G1757","op":"==","rvar":0}])
+            start,finish=first["cmdblocks"]
+            self.assertEqual(list(writes(start)),["G1757"])
+            self.assertIn({"cmd":"cmd_compute","lvar":"G1757","op":"=","rvar":side},start)
+            self.assertEqual(list(writes(finish)),["G1713","G1757"])
+            self.assertEqual(finish[-1]["rvar"],0)
 
     def test_guest_houses_clear_the_inn(self):
         town=self.live["M285"]["event"]
         maid=town["#12#"]
-        self.assertEqual(maid["mdlid"],town["#195#"]["mdlid"])
+        self.assertEqual(maid["mdlid"],self.live["M628"]["event"]["#195#"]["mdlid"])
         self.assertEqual(maid["pos"],self.generated["M285"]["#12#"]["pos"])
         self.assertIn({"lvar":"G1730","op":"==","rvar":False},maid["reqs0"])
         self.assertTrue(all(p["trigger"]==2 for p in maid["page"]))

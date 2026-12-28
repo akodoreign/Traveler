@@ -1,0 +1,200 @@
+// White Gravel, the west table. The pages own time, service progress and guest credit.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtInnTea <- null;
+local make=function(st){
+    local q={key="",ms=0.,walk=0.,step=0,x=0.,z=0.,cast=[],party=[],hero=null,lord=null,
+             hidden=null,staff=null,last=null};
+    local add=function(name){
+        local g=st.rtEnvironmentKit.add(name,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        return g;
+    };
+    q.tray <- add("brief_tray"); q.stand <- add("brief_stand"); q.pot <- add("brief_pot");
+    q.stream <- add("brief_stream"); q.letter <- add("tide_letter");
+    q.letter.scale(.81,1.,.81);
+    m.prop(q.stand,9.51,1.,7.47,0.,0.);
+    st.rtEnvironmentKit.castShade(q.stand);
+    local bank=@(name) ::getMotionData(::getResource("/resource/native_environment/" .. name .. ".mot"));
+    q.read <- bank("history_courtesy");
+    q.sit <- bank("ushimo_bedside"); q.offer <- bank("camellia_offer");
+    q.town <- ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    st.rtInnTea=q;
+    return q;
+};
+local double=function(st,q,active){
+    // When Gendo was already hired, only his story actor is at the table.
+    local f=::Rokugan.pfol, hide=null;
+    if(active && f.stage==st){
+        foreach(i,b in ::rpgstat.members.filter(@(v) v)) if(i && i<=length(f.objs) && b.dataid=="P102")
+            hide=f.objs[i-1];
+    }
+    if(q.hidden && q.hidden!=hide) q.hidden.setVisible(true);
+    if(hide) hide.setVisible(false);
+    q.hidden=hide;
+};
+::Rokugan.teaBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M940" || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtInnTea || make(st);
+    if(q.key==""){
+        double(st,q,true);
+        hall.cast(st,q);
+        q.hero=st.player3d;
+        st.mainevent._setstopfunc("rt_tea_end",@(){
+            q.letter.setVisible(false); q.stream.setVisible(false);
+            if(q.lord) m.release(q.lord);
+        });
+    }
+    q.key=k; q.ms=0.;
+    if(k=="arrive"){
+        hall.frame(st,7.35,6.1,.36,4.44);
+        m.walk(st,0,7.28,6.13,690.);
+    }else if(k=="order"){
+        m.release(q.hero);
+        m.turn(q.hero,6.5,5.);
+        hall.frame(st,7.24,6.06,.48,4.17);
+    }else if(k=="seat"){
+        local g=m.actor(st,4);
+        if(g){ q.x=g.pos.x; q.z=g.pos.z; g.anime2({id="walk"}); }
+        hall.frame(st,6.31,5.42,.25,4.12);
+    }else if(k=="pour"){
+        q.lord=m.actor(st,2);
+        if(q.lord) q.lordY <- q.lord.pos.y;
+        m.walk(st,0,10.13,6.51,630.);
+        hall.frame(st,8.96,7.29,.26,3.2);
+    }else if(k=="serve"){
+        m.walk(st,0,6.42,5.02,688.);
+        hall.frame(st,5.71,5.27,-.05,3.54);
+    }else if(k=="untouched"){
+        hall.frame(st,5.55,5.25,-.19,2.73);
+    }else if(k=="summons"){
+        hall.frame(st,5.77,5.37,.03,3.22);
+    }else if(k=="study" || k=="answer"){
+        hall.frame(st,5.57,5.51,.12,2.92);
+    }else if(k=="ask"){
+        hall.frame(st,5.92,5.12,.03,3.19);
+    }else if(k=="finish"){
+        hall.frame(st,6.11,5.31,.35,4.27);
+    }
+};
+local counter=function(st,q,k,t){
+    // The tea is brewed at the stand, then the tray stays in the player's hands.
+    local pour=k=="pour", lift=k=="lift";
+    local a=q.lord;
+    local reach=pour ? m.unit(t/580.)-m.unit((t-1830.)/555.) : 0.;
+    local f=pour ? m.unit((t-591.)/338.)-m.unit((t-1575.)/396.) : 0.;
+    local h=9.18, y=1.802;
+    if(pour && a){
+        m.place(a,8.+.82*reach,q.lordY,7.49,Math.PI-.5*Math.PI*reach);
+        m.pose(a,q.offer,30.*reach);
+        h+=.015*reach;
+        y+=.214*reach;
+    }
+    if(lift && a){
+        m.place(a,8.,q.lordY,7.5,Math.PI);
+        m.release(a);
+    }
+    m.prop(q.pot,h,y,7.47,0.,-.412*f);
+    local ready=q.step==1 || (k=="seat" && t>840.);
+    q.stream.setVisible(false);
+    if(ready && !lift) m.prop(q.tray,9.65,1.797,7.47,0.,0.);
+    if((pour && t>645.) || lift){
+        if(pour) m.release(q.hero);
+        m.turn(q.hero,9.65,7.47);
+        if(pour && t>900. && t<1570.){
+            local top=y+.143;
+            q.stream.scale(1.,Math.max(.005,top-1.976),1.);
+            m.prop(q.stream,h+.456,1.976,7.47,0.,0.);
+        }
+        if(lift){
+            m.pose(q.hero,q.town,345.+31.*m.unit(t/1120.));
+            local v=m.midhands(q.hero),u=m.unit((t-385.)/651.);
+            m.prop(q.tray,Math.lerp(9.65,v.x-.056,u),Math.lerp(1.797,v.y+.027,u),Math.lerp(7.47,v.z+.09,u),q.hero.dir*u,0.);
+        }
+    }
+};
+local tea=function(st,q,k,t){
+    local p=st.player3d, carry=q.step==2 && ((k=="" && !st.mainevent) || (k=="serve" && t<=688.));
+    if(carry && p.visible && p["nativeBody"]){
+        local v=Vector3D(p.pos);
+        if(q.last) q.walk+=q.last.hypot(v)*40.;
+        local still=!q.last || q.last.hypot(v)<.0005;
+        q.last=v;
+        if(!q.staff && p["nativeWeapon"] && p.nativeWeapon.visible){
+            q.staff=p.nativeWeapon; q.staff.setVisible(false);
+        }
+        m.pose(p,q.town,still ? 345. : 312.+q.walk%32.);
+        local at=m.midhands(p);
+        m.prop(q.tray,at.x+.114*Math.sin(p.dir),at.y+.027,at.z+.114*Math.cos(p.dir),p.dir,0.);
+    }else if(q.staff && !q.step){
+        q.staff.setVisible(true); q.staff=null;
+    }
+    if(k=="serve" && t>688.){
+        m.turn(p,5.38,4.89);
+        if(t<1240.) m.pose(p,q.sit,342.-35.*m.unit((t-688.)/552.));
+        else m.pose(p,q.read,100.+49.*m.unit((t-1240.)/910.));
+        local v=m.midhands(p),a=m.unit((t-1560.)/375.);
+        m.prop(q.tray,Math.lerp(v.x-.135,5.24,a),Math.lerp(v.y+.027,1.401,a),Math.lerp(v.z,4.84,a),-1.44*(1.-a),0.);
+    }
+    if(k!="serve" && ::rpgvar["G1926"]) m.prop(q.tray,5.24,1.401,4.84,0.,0.);
+};
+local meeting=function(st,q,k,t){
+    local g=m.bankActor(st,4),p=st.player3d;
+    if(!g) return;
+    if(k=="arrive") return;
+    if(k=="order"){
+        m.turn(g,8.,7.5);
+        m.pose(g,q.offer,23.*m.unit(t/765.));
+        return;
+    }
+    if(k=="seat"){
+        local u=m.unit(t/762.);
+        m.place(g,Math.lerp(q.x,5.32,u),1.,Math.lerp(q.z,5.59,u),-1.18);
+        if(u<1.) return;
+    }
+    local rise=k=="seat" ? 1.-m.unit((t-765.)/704.) : k=="finish" ? m.unit((t-365.)/789.) : 0.;
+    m.place(g,5.32,1.,5.59,2.74);
+    m.pose(g,q.sit,55.+35.*rise);
+    if(k=="" || k=="seat" || k=="lift" || k=="pour" || k=="serve") return;
+    m.turn(g,5.94,4.66);
+    m.turn(p,5.45,5.27);
+    m.pose(p,q.sit,307.+35.*rise);
+    if(k=="untouched") return;
+    local u=k=="summons" ? m.unit((t-342.)/1036.) : 1.;
+    if(k=="finish") u=1.-m.unit(t/540.);
+    if(u<=0.){ q.letter.setVisible(false); return; }
+    if(k=="summons") m.pose(p,q.read,100.+49.*m.unit(t/1560.));
+    local hand=m.midhands(p);
+    m.prop(q.letter,Math.lerp(hand.x,5.72,u),Math.lerp(hand.y+.055,1.424,u),
+        Math.lerp(hand.z,4.87,u),-.19,0.);
+    if(k=="study" || k=="answer") m.pose(g,q.read,181.+28.*m.unit(t/1036.));
+    if(k=="ask") m.pose(p,q.sit,307.-23.*m.unit(t/848.));
+};
+::RPGStage.rtBeforeInnTea <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeInnTea(dt);
+    // Before the original trial handoff was split, the one-time road reminder
+    // could replace the current investigation in an old Phoenix save.
+    if(!mainevent && !this["battle"] && player3d && ::rpgvar["G1227"]==211 &&
+       ::rpgvar["G698"] && ::rpgvar["G701"] && !::rpgvar["G1709"] &&
+       !::rpgvar["G1238"] && !::rpgvar["G1363"] && ::Rokugan.journalLead()=="P104"){
+        local old=::rpgvar;
+        if(old["G1730"] && old["G1731"]) old["G1227"]=246;
+        else if(!old["G1731"]) old["G1227"]=!old["G1920"] ? 255 : !old["G1921"] ?
+            (old["G1925"] ? 256 : 259) : old["G1755"]==2 ? 415 : old["G1755"]==1 ? 414 : 257;
+    }
+    if(mapid!="M940" || !player3d || !rtEnvironmentKit) return;
+    local q=rtInnTea || make(this),k=q.key,t=q.ms,v=::rpgvar;
+    q.ms+=dt; q.step=int(v["G1755"] || 0);
+    local active=v["G1923"] && !v["G1731"] && v["G701"] && v["G1920"] && v["G1921"];
+    double(this,q,active);
+    if(k!=""){
+        foreach(i,a in q.party){
+            m.place(a,8.27+i*.83,1.4,k=="arrive" ? 5.99 : 5.49,Math.PI*1.37);
+        }
+    }
+    q.tray.setVisible(false);
+    counter(this,q,k,t);
+    tea(this,q,k,t);
+    if(active && (q.step>0 || k!="")) meeting(this,q,k,t);
+};

@@ -82,7 +82,12 @@
 ::Rokugan.seamGlint <- function( st){
 	this.seamTick++;
 	if( this.seamTick % 2 || !st["events"]) return;
-	foreach( er in st.events) if( er.data["rt_glint"] && er["rp3d"]) er.rp3d.effect( { id = "FX020", pos = [0.0, 0.5, 0.0] });
+	foreach( er in st.events) if( er.data["rt_glint"] && er["rp3d"]){
+		// At the sea shrine, the rider's search sparkle would cover the letter in close-up.
+		if( st.mapid == "M297" && st.mainevent && er.data.name == "*custom-138") continue;
+		if( st.mapid == "M940" && st.mainevent && er.data.name == "*custom-5") continue;
+		er.rp3d.effect( { id = "FX020", pos = [0.0, 0.5, 0.0] });
+	}
 };
 ::Rokugan.seamT <- 0.0;
 ::RPGStage._rt_body_seam <- ::RPGStage.updateStageBody;
