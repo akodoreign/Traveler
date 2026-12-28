@@ -157,6 +157,7 @@ class RokuganEnvironmentKit {
             }
             waves = ::Rokugan.makeWaves(stage.mapid,water,waterTextures,waterSeconds);
         }
+        ::preloadPolygonMeshes(def.placements.map(@(row) ::getResource(environmentRoot .. row[0] .. ".pm")));
         foreach(row in def.placements){
             // The barrel beside the lantern opens in the cellar discovery.
             if(stage.mapid=="M153" && row[0]=="cakon_staved_barrel" && row[1]==41.25){
@@ -193,6 +194,7 @@ class RokuganEnvironmentKit {
             if(row[0]=="quarry_tent_flap")
                 vegetation.append([obj,row[5],row[1],row[3],.083]);
         }
+        ::preloadPolygonMeshes([]);
         //  (2026-12-12, the title harbour M000) boats that ride the swell: [model,x,y,z,scale,yaw, bob m, roll rad,
         //  period s, phase] - and with an 11th field [cx,cz,rx,rz,seconds,phase] the boat sails a slow ellipse
         //  round (cx,cz), bow along its course (negative seconds: the other way round). Models' bows point +x.

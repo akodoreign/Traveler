@@ -9,34 +9,73 @@ Sprite.ref <- null;
 
 //	Pictures a model is about to ask for, decoded on the engine's own threads (skLoadImageAsync). getTexture still hands
 //	them out one by one, in the same order; whatever is not ready here or fails is read the plain way there.
-//	At most DECODE_AHEAD at once: a 4096 x 4096 picture is 64 MB until it is on the graphics card.
-local DECODE_AHEAD = 3;
-local ahead = { list = [], next = 0, run = {} };
+//	A 4096 x 4096 picture is 64 MB until it is on the graphics card: at most DECODE_AHEAD at once, and beyond the third
+//	only while they stay under the pixels of three of those.
+local DECODE_AHEAD = 8, DECODE_PIXELS = 3 * 4096 * 4096;
+local ahead = { list = [], next = 0, run = {}, group = null, held = null };
+
+//	pixels of a PNG or WebP from its header; anything else counts as a large one
+local picturePixels = function( d){
+	if( d.size >= 30){
+		if( d[0] == 0x89 && d[1] == 'P') return (d[18] << 8 | d[19]) * (d[22] << 8 | d[23]);
+		if( d[8] == 'W' && d[9] == 'E'){
+			if( d[15] == ' ') return ((d[26] | d[27] << 8) & 0x3fff) * ((d[28] | d[29] << 8) & 0x3fff);
+			if( d[15] == 'X') return (1 + (d[24] | d[25] << 8 | d[26] << 16)) * (1 + (d[27] | d[28] << 8 | d[29] << 16));
+			if( d[15] == 'L') return (1 + ((d[21] | d[22] << 8) & 0x3fff)) * (1 + ((d[22] >> 6 | d[23] << 2 | d[24] << 10) & 0x3fff));
+		}
+	}
+	return 4096 * 4096;
+};
 
 local fillAhead = function(){
 	while( ahead.next < length( ahead.list) && length( ahead.run) < DECODE_AHEAD){
 		local src = ahead.list[ahead.next];
-		ahead.next ++;
-		if( !src || src.userdata || (src.path in ahead.run)) continue;
+		if( !src || src.userdata || (src.path in ahead.run)){ ahead.next ++; ahead.held = null; continue; }
 		try{
-			local data = src.loadData();
-			ahead.run[src.path] <- { src = src, data = data, img = skLoadImageAsync( data, ::loadimageoption) };
-		}catch( e){}	//	(getTexture reads it again and reports it)
+			local job = ahead.held || { src = src, at = ahead.next, data = src.loadData(), px = 0, img = null };
+			ahead.held = null;
+			if( !job.px) job.px = picturePixels( job.data);
+			local sum = job.px;
+			foreach( o in ahead.run) sum += o.px;
+			if( length( ahead.run) >= 3 && sum > DECODE_PIXELS){ ahead.held = job; return; }	//	(waits for room)
+			ahead.next ++;
+			job.img = skLoadImageAsync( job.data, ::loadimageoption);
+			ahead.run[src.path] <- job;
+		}catch( e){ ahead.next ++; ahead.held = null; }	//	(getTexture reads it again and reports it)
 	}
 };
 
 //	list: the resources, in the order they will be asked for. An empty list forgets what is left over.
-function decodeAhead( list){
+//	group: the pictures of several models; each of those models then leaves the list alone (see decodingAhead).
+function decodeAhead( list, group=false){
 	ahead.list = list;
 	ahead.next = 0;
 	ahead.run = {};
+	ahead.held = null;
+	ahead.group = null;
+	if( group){
+		ahead.group = {};
+		foreach( src in list) if( src) ahead.group[src.path] <- true;
+	}
 	fillAhead();
+}
+
+//	is a group running that has all of these?
+function decodingAhead( list){
+	if( !ahead.group) return false;
+	foreach( src in list) if( src && !(src.path in ahead.group)) return false;
+	return true;
 }
 
 local takeAhead = function( src){
 	if( !length( ahead.run) || !(src.path in ahead.run)) return null;
 	local job = ahead.run[src.path];
 	delete ahead.run[src.path];
+	if( ahead.group){	//	whatever came before this one was skipped: free its place
+		local old = [];
+		foreach( path, o in ahead.run) if( o.at < job.at) old .. path;
+		foreach( path in old) delete ahead.run[path];
+	}
 	local img = job.src == src ? job.img.get() : null;
 	fillAhead();
 	return img || null;
