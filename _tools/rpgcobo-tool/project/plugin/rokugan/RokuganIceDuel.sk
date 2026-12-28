@@ -28,7 +28,7 @@ local spawn=function(st){
         if(i){
             // Only this boy wears the short black fringe. Never alter the
             // source model or give him a second head under the native face.
-            local path="/resource/native_human/side_kitsuneboy_portrait_face";
+            local path="/resource/native_human/side_kitsuneboy_modelled_portrait_face";
             if(b.nativeFace && b.facePath!=path){
                 local face=b.addNativePart(path,null,0);
                 b.nativeBody.removeChild(b.nativeFace);

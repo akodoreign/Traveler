@@ -165,7 +165,7 @@ class RTTrial extends ::RTMini
 		crMissing = missing;
 		if( !n) return;
 		if( "Koharu" in fresh){
-			local maid = actor( "Koharu"), face = "/resource/native_human/side_hostess_portrait_face";
+			local maid = actor( "Koharu"), face = "/resource/native_human/side_hostess_modelled_portrait_face";
 			if( maid["nativeFace"] && maid["addNativePart"] && ::getResource( face .. ".pm") && ::getResource( face .. ".mdl")){
 				local original = maid.nativeFace, replacement = maid.addNativePart( face, null, 0);
 				original.setVisible( false);

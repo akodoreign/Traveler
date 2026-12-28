@@ -219,7 +219,7 @@ def shrine(m, x, z):
     fb(m, x + 8, z + 1, 2, LAMP_STREET)
 
 
-def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None, *, absent=None):
+def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None, *, absent=None, consume_check=False):
     """The shrine's step (in front of a shrine(m, x, z)): Pray cleanses Taint (memory counters-known-and-available),
     Meditate restores MP. extra = more (label, cmds) choices. Optional absent = (party id, alternate text)."""
     reflection = [narrate(meditate + " (MP restored.)")]
@@ -236,7 +236,8 @@ def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None, *, absent=None)
                                                         "take.")])]),
                 ("Meditate. (Restore MP)", [{"charaid": "P000", "cmd": "cmd_hpmp", "cmdtgt": 11, "hp1": True,
                                              "op": 1, "pid": "MP", "val": 100}, *reflection]),
-                *extra, ("Leave.", []))])], trigger=1, reqs=reqs)
+                *extra, ("Leave.", [])),
+        *([script("::rpgstage.searchpush = 0;")] if consume_check else [])])], trigger=1, reqs=reqs)
 
 
 def item_named(name):
@@ -4972,11 +4973,16 @@ def kakita_academy():
                                               "in fresh ink."),
                                       narrate("An old sensei is sweeping the floor. \"Last in the row. Then you have "
                                               "the most to learn. Stand. Draw. Slower.\""),
+                                      script("::rpgstage.searchpush = 0;"),
                                       setf("G1225"),             # (STORY_SKILLS: G1225 -> S746)
                                       narrate("Rensei learns the Kakita kata Kakita's First Stance. (Battle: School. "
                                               "Strike, and hold the duelist's stance: +critical hits all battle.)")]),
                               ([flag("G1225")], [narrate("The dojo. Rensei's name is on the graduates' board: last in "
-                                                         "the row, in fresh ink.")])], trigger=1)
+                                                         "the row, in fresh ink.")]),
+                              ([flag("G1321", False), flag("G1225", False)], [
+                                  narrate("The dojo. Rensei's name is on the graduates' board: last in the row, "
+                                          "in fresh ink."),
+                                  narrate("(Bring Rensei to the dojo for a lesson.)")])], trigger=1)
     ev.npc(20, 20, SC["senior_student"], "Adequate, he said. My father says worse to me every morning.",
            reqs=[flag("G301")])
     ev.prop(58, 13, "EP356", msg="Lady Doji Sanae's palanquin. Plain lacquer: the Keeper of the House Honor travels "
@@ -5113,6 +5119,17 @@ def inn_guest(ev, x, z, n, line, path="G303"):
             reqs=[flag(f), flag(path), {"lvar": "G232", "op": "!=", "rvar": n}])
 
 
+def make_amends(standing, price, present, away):
+    """Anyone can buy a round on Rensei's behalf. Only show him if he is here."""
+    # The standing change replaces this event page. Consume the triggering
+    # Check so it cannot also read the idle room in the same interaction.
+    paid = [script("::rpgstage.searchpush = 0;"), {"cmd": "cmd_moneyop", "op": 1, "amount": price},
+            setf(standing, 3), in_party("P101"),
+            if_([flag("W")], [narrate(present)], [narrate(away)])]
+    order = if_([{"lvar": "MONEY", "op": ">=", "rvar": price}], paid, [narrate("Not enough coin.")])
+    return choices((f"Buy the room a round. ({price} zeni: make amends)", [order]), ("Leave.", []))
+
+
 def pleasant_eaves():
     m = MapSpec("M202", "Pleasant Eaves", 100, 44, base=GRASS, y=3)
     m.rect(0, 13, 100, 6, DIRT, 3)                                         # the muddy street
@@ -5167,13 +5184,11 @@ def pleasant_eaves():
     ev.talk(7, 20, "CE000", [(None, [narrate("The inn's common room. One room. One futon. Crane eat last.")]),
                              ([{"lvar": "G330", "op": "<=", "rvar": 0}], [
                                  narrate("The village talks about the Crane with the speeches."),
-                                 choices(("Buy the room a round. (50 zeni: make amends)",
-                                          [if_([{"lvar": "MONEY", "op": ">=", "rvar": 50}],
-                                               [{"cmd": "cmd_moneyop", "op": 1, "amount": 50}, setf("G330", 3),
-                                                narrate("Rensei pays for the sake and drinks none of it. By the "
-                                                        "second jar the village has forgiven him.")],
-                                               [narrate("Not enough coin.")])]),
-                                         ("Leave.", []))])], trigger=1)
+                                 make_amends("G330", 50,
+                                     "Rensei pays for the sake and drinks none of it. By the second jar the "
+                                     "village has forgiven him.",
+                                     "You pay for the sake in Rensei's name. By the second jar the village has "
+                                     "forgiven him.")])], trigger=1)
     inn_guest(ev, 12, 19, 5, "The forest won't solve itself, boy. Call me when you want to think.")
     inn_guest(ev, 14, 19, 6, "I'm trying not to hit anyone. It's going well. Need me?")
     ev.chest(20, 23, "I018", 2)                                            # behind the inn: the woodpile
@@ -5185,7 +5200,8 @@ def pleasant_eaves():
                                 setf("G324"), say("Rensei", "Tripled. In three years.")]),
                               ([flag("G324")], [narrate("An empty lacquer box.")])], trigger=1)
     shrine_rites(ev, 84, 24, "The village shrine. Someone has left a rice ball for the Green Ronin.",
-                 "Rensei kneels on the mud-stained step. For a moment nobody is grading him.")
+                 "Rensei kneels on the mud-stained step. For a moment nobody is grading him.",
+                 absent=("P101", "You kneel on the mud-stained step. For a moment all is still."))
     return m, ev
 
 
@@ -5371,11 +5387,17 @@ def green_ronin_village():
     inn_guest(ev, 77, 19, 5, "The village kept a cup for me. Kind of them. Call me when you want to think, boy.")
     inn_guest(ev, 79, 19, 6, "These people are kinder than my family. Need me?")
     shrine_rites(ev, 56, 21, "The village shrine, small and well swept. The offerings are for the Green Ronin.",
-                 "Rensei kneels. Somewhere a child is laughing at a chicken.")
+                 "Rensei kneels. Somewhere a child is laughing at a chicken.",
+                 absent=("P101", "You kneel. Somewhere a child is laughing at a chicken."), consume_check=True)
     # S-09 (after Crane Ch1): Sariko behind the shrine, under the old cedar
     ev.talk(62, 19, SC["sariko"], [(None, S09_SARIKO),
                                    ([flag("G1670")], [say("Sariko", "Come back in the rice season, Kakita-san. The "
-                                                                    "cedar's best then.")])],
+                                                                    "cedar's best then.")]),
+                                   ([flag("G1321", False)], [
+                                       if_([flag("G1670")],
+                                           [say("Sariko", "Come back in the rice season. The cedar's best then.")],
+                                           [sayd("Sariko", "If you see young Kakita Rensei, send him my way, would you? "
+                                                 "I'll be here, under the cedar.", "worried")])])],
             reqs=[flag("G321")])
     ev.prop(63, 21, DECOR_EP["candle"], reqs=[flag("G321")], d=0)
     return m, ev
@@ -5508,7 +5530,8 @@ MORISHU_LETTER = [
                                    "checked. - M."),
     sayd("Rensei", "...He spelled my school wrong. Kakita with the old character.", "worried", "think", True),
     say("Sariko", "He was the last one who learned it the old way. He said you'd notice."),
-    sayd("Rensei", "(bowing to the mat, then to her) I noticed, Sariko-san.", "worried", "rei_full", True)]
+    # The named emote follows Rensei. A parenthesized bow also moves the party leader, whoever it is.
+    sayd("Rensei", "I noticed, Sariko-san.", "worried", "rei_full", True)]
 S09_SARIKO = [
     if_([{"lvar": "G319", "op": "<=", "rvar": 2}], [
         narrate("Behind the village shrine, under the old cedar: a low mound, and a plank of cedar with a name cut "
@@ -5536,7 +5559,7 @@ S09_SARIKO = [
              sayd("Rensei", "He looks... well.", "happy", None, True),
              say("Sariko", "He looks tired. That's well, for him. He wanted you to have this. He made me promise.")])]),
     narrate("Sariko holds out a small black inro, lacquered with a single white crane, its cord worn grey."),
-    ] + MORISHU_LETTER + [setf("G1670")]
+    ] + MORISHU_LETTER + [script("::rpgstage.searchpush = 0;"), setf("G1670")]
 S09 =[if_([route(4)], S09_DUEL, [if_([route(3)], S09_FLEES, S09_DIES)])] + DARK + S09_ROAD
 
 
@@ -5754,7 +5777,8 @@ def garden_port():
             say("Harbour master", "Low tide at dawn and dusk. The chart says so, and the chart is never wrong."),
             narrate("On the chart: low water at the hour of the Hare, about dawn, and at the hour of the Rooster, about dusk.")])])
     shrine_rites(ev, 70, 28, "Suitengu's shrine. Shells and dried fish on the offering step: sailors' prayers.",
-                 "Rensei kneels and listens to the tide come in and go out.")
+                 "Rensei kneels and listens to the tide come in and go out.",
+                 absent=("P101", "You kneel and listen to the tide come in and go out."))
     ev.scene(98, 16, "G384", globals().get("S07_CR2", []), after="G361")      # S07 (defined further down)
     return m, ev
 
@@ -5951,7 +5975,8 @@ def yasuki_yashiki():
            reqs=[flag("G351")])
     ev.npc(66, 12, SC["masakazu"], "We raided an Asahina estate on her word. On her word.", reqs=[flag("G351")])
     shrine_rites(ev, 78, 22, "The Kuni shrine: jade bowls, and a smell of burnt paper.",
-                 "Rensei kneels. The Kuni chant somewhere behind the screens, very low.")
+                 "Rensei kneels. The Kuni chant somewhere behind the screens, very low.",
+                 absent=("P101", "You kneel. The Kuni chant softly behind the screens."))
     ev.talk(92, 9, "CE000", [(None, [narrate("The Yasuki warehouse. A side door, unlatched.")] +
                                   got("I104", "Jade Dust", 4) + [{"cmd": "cmd_moneyop", "op": 0, "amount": 500},
                                                                    narrate("Got 500 zeni."), setf("G366")]),
@@ -6232,13 +6257,29 @@ def crane_port():
     if ("M216", "port") not in DOOR_EV:
         crane_coast_road()
     ev.portal(108, 16, "M216", DOOR_EV[("M216", "port")], d=3)              # event 1: the coast road
+    # G1321 follows the travelling party, including the rear row. G401 marks
+    # the living prisoner and G402 records the audience with Sanae.
+    # A nearby pilgrim or a travelling hire can take the same Check twice.
+    finish_reply = script("::rpgstage.searchpush = 0;")
+
+    def quay_reply(who, hunt, delivered, other):
+        return [if_([flag("G1321"), flag("G401"), flag("G402")],
+                    [say(who, delivered)],
+                    [if_([flag("G1321"), flag("G400", False), flag("G401", False), flag("G402", False)],
+                         [say(who, hunt)], [say(who, other)])]), finish_reply]
+
+    outside = "Lady Sanae's quarters. Please wait outside."
     ev.talk(10, 20, SC["servant"], [
-        (None, [say("Doji servant", "Lady Sanae's quarters. She is not receiving, Kakita-sama.")]),
+        (None, [if_([flag("G1321")],
+                    [say("Doji servant", "Lady Sanae's quarters. She is not receiving, Kakita-sama.")],
+                    [say("Doji servant", outside)]), finish_reply]),
         ([flag("G362"), flag("G385", False)], [
             say("Doji servant", "Kakita-sama. Lady Sanae has been asking for you since dawn. She is... smiling."),
             narrate("CHAPTER 3 - The White Squid. (Recommended level 30)"),
             choices(("Go in.", S01_CR3), ("Not yet.", []))]),
-        ([flag("G385")], [say("Doji servant", "My lady expects a head, Kakita-sama. A wrapped one, ideally.")])])
+        ([flag("G385")], quay_reply(
+            "Doji servant", "My lady expects a head, Kakita-sama. A wrapped one, ideally.",
+            "You brought Katsuo back alive, Kakita-sama. No need for the wrapping, then.", outside))])
     ev.talk(13, 20, SC["sanae"], [(None, [
         say("Sanae", "The pirate captain's head, Rensei-san. The Emperor's winter palace is cold, and his patience "
                           "is short.")])], reqs=[flag("G385"), flag("G402", False)])
@@ -6252,12 +6293,16 @@ def crane_port():
         ev.talk(x, 11, SC[key], [(None, [say(who, line)])], reqs=[flag("G385")])
     ev.talk(62, 11, SC["tessai"], [
         (None, S02_TESSAI),
-        ([flag("G388"), flag("G387")], [say("Yasuki Tessai", "My ship follows yours, Kakita-sama. Loot first, "
-                                                             "compliments after.")]),
-        ([flag("G388"), flag("G387", False)], [say("Yasuki Tessai", "Go on, Crane. I'll be here, counting what you "
-                                                                    "didn't bring back.")])],
+        ([flag("G388"), flag("G387")], quay_reply(
+            "Yasuki Tessai", "My ship follows yours, Kakita-sama. Loot first, compliments after.",
+            "Loot first, compliments after. You run a fine ship, Kakita-sama.",
+            "Captain Kakita took my offer. A man who knows a bargain.")),
+        ([flag("G388"), flag("G387", False)], quay_reply(
+            "Yasuki Tessai", "Go on, Crane. I'll be here, counting what you didn't bring back.",
+            "You brought Katsuo back alive? I'd have charged him for the passage.",
+            "Kakita turned me down. Saved me a ship, at least."))],
         reqs=[flag("G385")])
-    ev.npc(92, 11, SC["porter"], "Mind your back, Kakita-sama. These crates don't care about rank.")
+    ev.npc(92, 11, SC["porter"], "Mind your back. These crates don't care about rank.")
     ev.npc(48, 20, SC["sailor"], "The Squid's crews wear paper charms. My sword went round one like water round a "
                                  "rock. Arrows, though. Or a good wind.", reqs=[flag("G385")])
     ev.npc(70, 20, SC["courtier"], "Lady Sanae is furious, they say. Furious is when she smiles.")
@@ -6287,13 +6332,11 @@ def crane_port():
     ev.talk(54, 20, "CE000", [(None, [narrate("The inn's common room smells of fish and tar.")]),
                               ([{"lvar": "G404", "op": "<=", "rvar": 0}], [
                                   narrate("The port talks about the Crane with the speeches."),
-                                  choices(("Buy the room a round. (80 zeni: make amends)",
-                                           [if_([{"lvar": "MONEY", "op": ">=", "rvar": 80}],
-                                                [{"cmd": "cmd_moneyop", "op": 1, "amount": 80}, setf("G404", 3),
-                                                 narrate("Rensei buys the sailors' sake and toasts the sea. The "
-                                                         "sea does not answer; the sailors do.")],
-                                                [narrate("Not enough coin.")])]),
-                                          ("Leave.", []))])], trigger=1)
+                                  make_amends("G404", 80,
+                                      "Rensei buys the sailors' sake and toasts the sea. The sea does not "
+                                      "answer; the sailors do.",
+                                      "You buy the sailors a round in Rensei's name. Someone raises a cup to "
+                                      "him. Someone else starts a speech.")])], trigger=1)
     inn_guest(ev, 60, 20, 5, "A port full of pirates' rumours. Call me when you want to think, boy.")
     inn_guest(ev, 62, 20, 6, "Pirates! Finally, people I'm allowed to hit. Need me?")
     inn_guest(ev, 64, 20, 7, "Boats. Hm. I'll hold the rail. Need me?")
@@ -6458,9 +6501,12 @@ def cove_fort():
     ev.talk(71, 28, "CE000", [
         (None, [narrate("The lookout. The ladder rungs were cut away; somebody up there didn't want visitors."),
                 choices(("Climb the posts. (Athletics)", [
-                    narrate("Rensei goes up hand over hand, very carefully, the way Kakita do everything. On the "
-                            "platform: a pirate's stash.")] + got(item_named("Pirate Charm"), "Pirate Charm", 2) +
-                    [setf("G408")]), ("Leave it.", []))]),
+                    if_([flag("G1321")],
+                        [narrate("Rensei goes up hand over hand, very carefully, the way Kakita do everything. "
+                                 "On the platform: a pirate's stash.")],
+                        [narrate("You haul yourself up the posts. A pirate's stash lies on the platform.")])] +
+                    got(item_named("Pirate Charm"), "Pirate Charm", 2) +
+                    [script("::rpgstage.searchpush = 0;"), setf("G408")]), ("Leave it.", []))]),
         ([flag("G408")], [narrate("The lookout. Nothing left on the platform but gull feathers.")])], trigger=1)
     ev.talk(8, 16, "CE000", [(None, [narrate("Bootprints in the sand, and drag marks: a white ship has beached here "
                                              "before. (Danger 30-33)")])], trigger=1)
@@ -6518,7 +6564,8 @@ def temples_of_sun():
     ev.clerk(56, 19, EP_SERVICE["jadeclerk"], "R122")
     ev.inn(74, 19, EP_SERVICE["innkeeper"], 60)
     shrine_rites(ev, 14, 28, "The sun shrine. A mirror on the altar, polished until it hurts to look at.",
-                 "Rensei kneels in the light and lets it warm the salt out of his bones.")
+                 "Rensei kneels in the light and lets it warm the salt out of his bones.",
+                 absent=("P101", "You kneel in the sunlight and feel the salt dry on your skin."))
     ev.talk(18, 26, "CE000", [(None, [narrate("An offering box sealed with a sun-ward. Only a blessing would open "
                                               "it.")])], trigger=1)
     ev.npc(49, 16, SC["courtier"], "The Asahina never draw a sword. They don't need to. Everyone listens to them.")
@@ -6604,8 +6651,10 @@ TESSAI_CHEST = [narrate("A pirates' loot chest, iron-bound. Yasuki Tessai's men 
 
 
 def tessai_chest(ev, x, z, f, loot):
+    # The opening Check must finish before the empty page becomes active.
+    opened = [script("::rpgstage.searchpush = 0;"), setf(f)]
     ev.talk(x, z, "CV036", [
-        (None, [if_([flag("G387")], TESSAI_CHEST + [setf(f)], loot + [setf(f)])]),
+        (None, [if_([flag("G387")], TESSAI_CHEST + opened, loot + opened)]),
         ([flag(f)], [narrate("An empty loot chest.")])], trigger=1)
 
 
@@ -6625,10 +6674,15 @@ def squid_shrine_1():
     ev.scene(9, 22, "G399", S07_CR3)
     ev.scene(50, 15, "G409", [narrate("At the tide-pool's edge the water glows white, then goes dark. Whatever is "
                                       "down there is listening.")], touch=True)
-    ev.prop(31, 22, SC["tessai"], reqs=[flag("G387")], d=0)
-    ev.talk(31, 22, SC["tessai"], [(None, [say("Yasuki Tessai", "My cook's knives! Those are my cook's knives!"),
-                                           say("Yasuki Tessai", "These two chests are mine, Kakita-sama. We agreed.")])],
-            reqs=[flag("G387")])
+    # Leave #5 unused. Its stationary double stood inside Tessai at #6.
+    # Keep the two chests at #7 and #8, including for earlier saves.
+    ev.n += 1
+    ev.talk(31, 22, SC["tessai"], [(None, [
+        say("Yasuki Tessai", "My cook's knives! Those are my cook's knives!"),
+        if_([flag("G1321")],
+            [say("Yasuki Tessai", "These two chests are mine, Kakita-sama. We agreed.")],
+            [say("Yasuki Tessai", "Those two chests are mine. Ask Captain Kakita.")])])],
+        reqs=[flag("G387")])
     tessai_chest(ev, 26, 26, "G410", got("W121", "a Fine Katana"))
     tessai_chest(ev, 33, 26, "G411", [{"cmd": "cmd_moneyop", "op": 0, "amount": 1500}, narrate("Got 1500 zeni.")])
     ev.chest(28, 17, "I131", 2)
@@ -6772,22 +6826,35 @@ def kyuden_doji():
     ev.talk(65, 18, "CE000", [(None, [narrate("The inn's common room. Even the sake cups match.")]),
                               ([{"lvar": "G416", "op": "<=", "rvar": 0}], [
                                   narrate("The castle town talks about the Kakita with the speeches."),
-                                  choices(("Buy the room a round. (150 zeni: make amends)",
-                                           [if_([{"lvar": "MONEY", "op": ">=", "rvar": 150}],
-                                                [{"cmd": "cmd_moneyop", "op": 1, "amount": 150}, setf("G416", 3),
-                                                 narrate("Rensei buys the good sake, and the town decides he is "
-                                                         "a Crane after all.")],
-                                                [narrate("Not enough coin.")])]),
-                                          ("Leave.", []))])], trigger=1)
+                                  make_amends("G416", 150,
+                                      "Rensei buys the good sake, and the town decides he is a Crane after all.",
+                                      "You buy the good sake in Rensei's name. The town decides he is a Crane "
+                                      "after all.")])], trigger=1)
     inn_guest(ev, 71, 18, 5, "A Doji castle and a forbidden play. Call me when you want to think, boy.")
     inn_guest(ev, 73, 18, 6, "Nobody here hits anyone. It's horrible. Need me?")
     inn_guest(ev, 75, 18, 7, "Everything's so clean. I keep my hands in my sleeves. Need me?")
     # path-action targets (storyboard): their own travelers aren't here yet, so they just talk
     ev.npc(30, 16, SC["censorclerk"], "Shelf nine? Never heard of it. Nobody has. That's the point of shelf nine.",
            reqs=[flag("G417")])
-    ev.npc(23, 16, SC["smithboy"], "The master makes Excellent katana. I make tea. One day, Kakita-sama.")
+
+    def greeting(x, z, model, captain, visitor, reqs=None):
+        # Retain the stock villager's turn, message and timing via X012.
+        # A page's own conditions replace the role's defaults. Repeat the
+        # duelist's gate for visitors so he cannot appear before the tea.
+        n = ev.npc(x, z, model, captain, reqs=reqs)
+        actor = ev.ev[f"#{n}#"]
+        actor["visitor"] = visitor
+        actor["page"] = [
+            {"trigger": 2, "wvarmap": {"W": field},
+             "cmdblock": [{"cmd": "cmd_macro", "macroid": "X012", "retvar": None}]}
+            for field in ("msg", "visitor")]
+        actor["page"][1]["reqs"] = (reqs or []) + [flag("G1321", False)]
+
+    greeting(23, 16, SC["smithboy"], "The master makes Excellent katana. I make tea. One day, Kakita-sama.",
+             "The master makes Excellent katana. I make tea. One day we'll trade places.")
     ev.npc(96, 17, SC["asahina"], "Amaterasu's light reaches every shelf of the archive, they say. Except one.")
-    ev.npc(60, 29, SC["craneguard"], "A duel, Kakita-sama? Not with me. I've seen your father's.", reqs=[flag("G417")])
+    greeting(60, 29, SC["craneguard"], "A duel, Kakita-sama? Not with me. I've seen your father's.",
+             "A duel? Ask a Kakita. I like my sleeves the length they are.", reqs=[flag("G417")])
     ev.npc(83, 18, SC["drunkactor"], "A play! A real play, at night! ...Shh. I never said that.", reqs=[flag("G417")])
     ev.npc(86, 16, SC["actor_a"], "We're rehearsing nothing, Kakita-sama. Nothing at all.", reqs=[flag("G426"),
                                                                                                    flag("G434", False)])
@@ -6795,7 +6862,8 @@ def kyuden_doji():
     ev.chest(14, 30, "I125", 3)
     ev.chest(16, 30, "I148", 1)
     shrine_rites(ev, 91, 20, "Amaterasu's shrine. A bronze mirror, and a priest who polishes it with his sleeve.",
-                 "Rensei kneels. In the mirror his left foot is very still.")
+                 "Rensei kneels. In the mirror his left foot is very still.",
+                 absent=("P101", "You kneel before the polished bronze mirror."))
     ev.talk(104, 17, "CE000", [(None, [narrate("A road-stone: \"Kyuden Doji. The Kakita Academy and its dueling "
                                                "ground, east.\"")])], trigger=1)
     return m, ev
@@ -24022,8 +24090,37 @@ def survivor_offer(h):
             choices(("Walk together. (Free, 3 uses)", joined), ("Leave.", []), ("Which village is yours?", [clue]))]
 
 
+# Six greetings are addressed to the Kakita in person. The others stand
+# on their own. Preserve those three and the paid replies in either company.
+_CRANE_SERVICE = {
+    11: "The old woman offers a prayer for everyone on the road.",
+    12: "The ronin is looking for work. One sword, three cuts.",
+    13: "The twins hire out their lanterns. In the dark, eyes follow the light.",
+    14: "A Daidoji marine offers the use of a boarding pike.",
+    15: "The priest offers Suitengu's blessing against wounds and poison.",
+    18: "The poet's verses are sharp enough to make a swordsman doubt his arm.",
+}
+
+
+def hire_without_rensei(h, offer):
+    """Cash contracts remain open. Only Rensei can put his reputation at stake."""
+    page = copy.deepcopy(offer)
+    if h["n"] in _CRANE_SERVICE:
+        page[0] = narrate(_CRANE_SERVICE[h["n"]])
+    menu = page[1]
+    # Keep Hire and Leave at the usual positions. Show what to do in
+    # place of the Charm roll, without touching money, standing or W.
+    menu["text1"] = "Charm (requires Rensei)."
+    menu["cmdblocks"][1] = [narrate("Bring Kakita Rensei to try Charm.")]
+    paid, poor = menu["cmdblocks"][0][0]["cmdblocks"]
+    poor[:] = [narrate("You don't have the %d zeni for the fee." % h["price"])]
+    paid[-1] = narrate("%s hired. (Support in battle: %d uses, then home to %s.)"
+                       % (h["name"], h["charges"], h["home"]))
+    return page
+
+
 def hire_npc(ev, x, z, h):
-    """The hire spot: shown whenever this hireling isn't the one following Natsuko."""
+    """The hire spot is hidden while this hireling is travelling with you."""
     name, lead = h["name"], h.get("leader", "Natsuko")
     if h["n"] == 35:
         ev.talk(x, z, SC[h["key"]], [(None, survivor_offer(h))],
@@ -24061,7 +24158,12 @@ def hire_npc(ev, x, z, h):
     elif h.get("leader", "Natsuko") == "Natsuko":
         opts.append(("Sumai to recruit.", [say("Natsuko", "Wrestle me."), say(name, h["refuse"])]))
     opts.append(("Leave.", []))
-    ev.talk(x, z, SC[h["key"]], [(None, [say(name, h["hello"]), choices(*opts)])],
+    offer = [say(name, h["hello"]), choices(*opts)]
+    pages = [(None, offer)]
+    if lead == "Rensei" and h.get("charm"):
+        # G1321 follows P101 in every occupied slot, including the back row.
+        pages.append(([flag("G1321", False)], hire_without_rensei(h, offer)))
+    ev.talk(x, z, SC[h["key"]], pages,
             reqs=[{"lvar": "G293", "op": "!=", "rvar": h["n"]}] + [flag(f, v) for f, v in h.get("reqs", [])])
 
 

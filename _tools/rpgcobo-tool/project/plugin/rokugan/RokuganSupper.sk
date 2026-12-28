@@ -1,0 +1,470 @@
+// Before They Go Cold. Progress belongs to the village events, props to this visit.
+::RPGStage.rtSupper <- null;
+local table=[26.15,7.86],grill=[34.69,10.39],bench=[31.32,10.11],snow=[19.53,8.30];
+local empty=[18.13,8.30];
+local meal=@() ::rpgvar["G1684"] ? (::rpgvar["G1685"] ? empty : snow) : bench;
+::Rokugan.supperGoal <- function(){
+    local n=::rpgvar["G1681"],s=n==0 ? table : n==1 ? grill : meal();
+    return ["M430",s[0]-(n==3 ? .71 : 0.),s[1]+(n==3 ? .10 : 0.)];
+};
+::Rokugan.supperTask <- function(first){
+    local n=::rpgvar["G1681"],gate=::rpgvar["G1684"];
+    if(n==1)return "At the Village of the Wounded Lion, warm the cake in the pan just east of the village fire, outside the inn.";
+    if(n==2)return gate ? "At the west gate of the Wounded Lion, unwrap the tray beside Mosuke at the snow mounds." :
+        "Set a place just west of the fire outside the Wounded Lion inn.";
+    if(n==3)return gate ? "Speak to Old Mosuke at the snow mounds by the west gate of the Wounded Lion." :
+        "Speak to Old Mosuke by the fire outside the Wounded Lion inn.";
+    return first;
+};
+::Rokugan.supperHint <- function(){
+    this.hudNotice(this.supperTask(""),6400);
+};
+::Rokugan.stowRiceOverflow <- function(){
+    // The normal stack merge discards any excess. Preserve that rice instead.
+    local r=::rpgstat,a=r.items.find(@(v)v && v.dataid=="I439");
+    if(!a || !a.data["stacknum"])return false;
+    local n=r.countItems("I439",false)+2-a.data.stacknum;
+    if(n<=0)return false;
+    local other=clone a;other.num=n;
+    r.reduceItemID("I439",n);r.storage .. other;
+    return true;
+};
+
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors,Y=2.018;
+local ease=@(n).5-.5*Math.cos(Math.PI*m.unit(n));
+local shape=function(q,id,x,y,z,s=1.,h=0.,b=0.){
+    local a=q.o[id],v=s*.03125;
+    a.scale(v,v,v);
+    m.prop(a,x,y,z,h,b);
+};
+local board=function(q,x,y,z,packed=false,tie=1.,s=1.){
+    shape(q,"tray",x,y,z,s);
+    if(packed){
+        shape(q,"parcel",x,y+.027*s,z,s);
+        if(tie>.02)shape(q,"knot",x,y+.173*s,z,s*tie);
+    }
+};
+local whole=function(q,x,y,z,warm,s=1.){
+    shape(q,warm?"toast":"pale",x+.052*s,y,z,s);
+    shape(q,warm?"gold":"white",x-.052*s,y,z,s);
+};
+local heat=function(q,x,y,z,t){
+    foreach(i,n in ["steam","vapor","wisp"]){
+        local u=Math.mod2(t*.0011+i*.27,1.);
+        shape(q,n,x+.073*(i-1)+.045*Math.sin(u*3.+i),y+.18*u,z+.012*i,.82*Math.sin(u*Math.PI));
+    }
+};
+// Keep tray and hands together whether Hanae is using her field or party rig.
+local counter=function(q,x,z){
+    local drop=q.drop;
+    shape(q,"table",x,Y,z);
+    if(drop>0.){
+        q.o.table.scale(.03125,.03125*(1.-drop/.768),.03125);
+        q.o.table.matdirty=true;
+    }
+};
+local clear=function(q){
+    foreach(o in q.o)o.setVisible(false);
+};
+// Active tables have Check volumes. A wall in the same cell blocks a
+// Check from one side. Give the unused table and pan a footprint only
+// while idle and never wall in someone loading an earlier save here.
+local stands=function(st,q,n,done){
+    local bw=st.bw,bmp=bw.bmp || Bitmap(bw.w,bw.d),p=st.player3d.pos;
+    local changed=false;
+    foreach(cell in q.cells){bmp.set(cell[0],cell[1],0);changed=true;}
+    q.cells=[];
+    local sites=[];
+    if(!done && n!=0)sites.append(table);
+    if(!done && n!=1)sites.append(grill);
+    foreach(at in sites){
+        local x=int(at[0]*2.),z=int(at[1]*2.);
+        if(bmp.get(x,z) || (Math.abs(2.*p.x-x-.5)<1.31 && Math.abs(2.*p.z-z-.5)<1.31))continue;
+        q.cells.append([x,z]);bmp.set(x,z,1);changed=true;
+    }
+    if(changed){
+        bw.bmp=bmp;
+        st.bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+        st.bwcol.ref.setBarriorMap(bmp);
+    }
+};
+local field=function(st,q){
+    local n=::rpgvar["G1681"],done=::rpgvar["G1685"];
+    clear(q);
+    if(q.phase!=n || q.done!=done)stands(st,q,n,done);
+    if(!done){
+        q.drop=::rpgvar["G1361"]?.183:0.;
+        counter(q,table[0],table[1]);
+        shape(q,"coals",grill[0],Y,grill[1]);
+        if(n==0)board(q,table[0],Y+.799-q.drop,table[1],true,.13);
+        if(n==1 && ::rpgvar["G1683"])whole(q,grill[0],Y+.822,grill[1],true);
+    }
+    if(n>=2 || done){
+        local a=meal();
+        shape(q,"place",a[0],Y,a[1],.78);
+        board(q,a[0],Y+.625,a[1],n==2 && ::rpgvar["G1684"]);
+    }
+    q.phase=n;q.done=done;
+};
+local setup=function(st){
+    local q={o={},cells=[],ms=0.,key="",phase=-1,done=false,drop=0.,owner=null,focus=null,restore=null};
+    st.rtSupper=q;
+    foreach(k in ["tray","spare","table","place","coals","parcel","knot","pale","white","toast","gold",
+                  "steam","vapor","wisp","seat","seat2","red","red2","ochre","ochre2"]){
+        local f=k=="red2"?"red":k=="ochre2"?"ochre":k=="seat2"?"seat":k=="place"?"table":k=="spare"?"tray":k=="wisp"||k=="vapor"?"steam":k;
+        q.o[k]<-st.rtEnvironmentKit.add("supper_"..f,0.,0.,0.,.03125,0.);
+    }
+    field(st,q);
+    return q;
+};
+// The old #6 sprite keeps its Check, light and original world position.
+// Reuse the Lion road camp in the tight shots, then release it.
+local hearth=function(st,q,on){
+    if(!on && !q["fire"])return;
+    local e=st.getEvent(6),b=e ? e["rp3d"] : null;
+    if(!q["fire"]){
+        local env=st.rtEnvironmentKit;
+        q.fire<-env.add("supper_hearth",33.,2.,11.,.72*.03125,0.);
+        q.flames<-[];
+        for(local i=0;i<5;i++)q.flames.append(env.add("hunt_silk_fire",
+            33.+.112*Math.sin(1.24*i),2.11,11.+.112*Math.cos(1.24*i),.48,i));
+        q.sprite<-null;
+    }
+    if(on && b && b.visible){
+        q.sprite=b;
+        b.setVisible(false);
+    }
+    if(!on && q.sprite){
+        if(b==q.sprite)b.setVisible(true);
+        q.sprite=null;
+    }
+    q.fire.setVisible(on);
+    foreach(i,o in q.flames){
+        o.setVisible(on);
+        if(on){
+            o.scale(.437+.113*Math.sin(q.firetime*.0078+i*.94));
+            o.matdirty=true;
+        }
+    }
+};
+local reset=function(b,moving){
+    if(!b || !b["nativeBody"] || !b.visible)return;
+    b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+    b.anime2({id=moving ? "walk" : "stand"});
+};
+// A resident may be between the lane and this close camera. Use the
+// regular town culling state when releasing the shot, without moving them.
+local veil=function(st,q,x,z,on){
+    local t=::Rokugan.town;
+    if(!t || t.stage!=st)return;
+    foreach(a in t.folk){
+        if(a instanceof ::Rokugan.TownEvent || !a.rp3d)continue;
+        local dx=Math.abs(a.x+a.px-x),dz=a.z+a.pz-z;
+        local hide=on && dz> -2.61 && dz<.34 && dx<1.39;
+        if(hide && a.awake && !a.hidden && a.rp3d.visible){
+            q.mask[a]<-true;
+            a.rp3d.setVisible(false);
+            if(a.tool && a.tools[a.tool])a.tools[a.tool].setVisible(false);
+            if(a.thing && a.things[a.thing])foreach(o in a.things[a.thing])o.setVisible(false);
+        }
+        if(!hide && q.mask[a]){
+            local vis=a.awake && !a.hidden;
+            a.rp3d.setVisible(vis);
+            if(a.tool && a.tools[a.tool])a.tools[a.tool].setVisible(vis);
+            if(a.thing && a.things[a.thing])foreach(o in a.things[a.thing])o.setVisible(vis);
+            q.mask[a]=false;
+        }
+    }
+};
+local release=function(st,q){
+    if(!q.owner)return;
+    veil(st,q,0.,0.,false);
+    hearth(st,q,false);
+    foreach(a in q.saved)if(a.b && a.b.visible)m.place(a.b,a.p.x,a.p.y,a.p.z,a.dir);
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail && length(f.objs)==length(q.follow)){
+        local ok=true;
+        foreach(i,b in q.follow)if(b!=f.objs[i])ok=false;
+        if(ok)f.trail=q.trail;
+    }
+    q.restore={party=q.follow,npc=q.npc};
+    q.key="";q.owner=null;q.focus=null;q.cast=null;
+    st.resetCamerawork({fade=452,easing=2});
+    field(st,q);
+};
+local cast=function(st,q){
+    local a={key="supper",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.cast<-a;
+    q.which<-q.owner.evid;q.mask<-{};q.firetime<-0.;
+    hall.cast(st,a);
+    local f=::Rokugan.pfol;
+    q.follow<-f.stage==st ? clone f.objs : [];
+    q.trail<-f.stage==st ? clone f.trail : null;
+    foreach(b in a.party)if(b && b["nativeBody"] && !a.cast.find(@(c)c==b))hall.join(st,a,b);
+    local member=function(id){
+        foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+            if(p.dataid==id)return !i ? st.player3d : i<=length(q.follow) ? q.follow[i-1] : null;
+        }
+        return null;
+    };
+    local mountain=::rpgvar["G1684"];
+    q.hana<-member("P141") || m.actor(st,156);
+    q.hero<-member("P107") || st.player3d;
+    // A formation saved with Hanae in front may have no one to pass to.
+    if(q.hero==q.hana)q.hero=q.follow.find(@(b)b && b.visible && b["nativeBody"]) || q.hana;
+    q.child<-m.actor(st,mountain?155:154);
+    q.elder<-m.actor(st,mountain?153:152);
+    q.saved<-[];q.npc<-[];
+    foreach(b in [q.hana,q.child,q.elder])if(b && !a.cast.find(@(c)c==b)){
+        hall.join(st,a,b);q.npc.append(b);
+    }
+    foreach(b in a.cast)q.saved.append({b=b,p=Vector3D(b.pos),dir=b.dir});
+    st.mainevent._setstopfunc("rt_supper",@()release(st,q));
+    if(!q["idle"]){
+        local bank=@(n)::getMotionData(::getResource("/resource/native_environment/"..n..".mot"));
+        q.idle<-bank("mitsuhide_brand");q.offer<-bank("pay_sign");q.food<-bank("supper_share");q.hold<-bank("supper_hold");
+        q.stride<-::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    }
+};
+local lens=function(st,q,x,y,z,v,p,h){
+    local a=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,p,0.],dpos=[x-a.x,y-a.y-.9,z-a.z],fade=435,easing=2});
+};
+::Rokugan.supperBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M430" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtSupper || setup(st);
+    if(!q.owner)cast(st,q);
+    q.key=k;q.ms=0.;
+    local s=q.which==148?table:q.which==149?grill:meal(),x=s[0],z=s[1];
+    if(k=="tray")lens(st,q,x,3.,z,2.81,19.,-4.);
+    if(k=="knot"||k=="twice")lens(st,q,x,3.01,z,1.32,47.,12.);
+    if(k=="take"||k=="gift")lens(st,q,x,3.075,z,2.02,16.,0.);
+    if(k=="bring")lens(st,q,x+.18,2.97,z,3.34,29.,1.);
+    if(k=="toast"||k=="reheat"||k=="cool")lens(st,q,x,2.89,z,1.45,39.,-4.);
+    if(k=="choose"||k=="pack"||k=="fetch")lens(st,q,x,3.05,z,3.15,23.,0.);
+    if(k=="place")lens(st,q,x,2.84,z,2.67,34.,-6.);
+    if(k=="split"||k=="pass")lens(st,q,x,2.95,z,1.76,29.,0.);
+    if(k=="eat")lens(st,q,x,2.95,z,2.02,16.,4.);
+    if(k=="after")lens(st,q,x,3.04,z,2.63,26.,-3.);
+};
+local stand=function(a,x,z,h){
+    if(!a)return;
+    m.place(a,x,Y+(a["fieldSupport"]||0.),z,h);
+};
+local offer=function(q,a,w){
+    if(!a)return;
+    if(w<=0.)m.pose(a,q.idle,141.);
+    else m.pose(a,q.offer,100.+37.*w);
+};
+local swap=function(q,src,dst,x,z){
+    local t=q.ms;
+    offer(q,src,1.-ease((t-805.)/492.));
+    offer(q,dst,ease(t/420.));
+    local a=m.midhands(src),b=m.midhands(dst);
+    local w=ease((t-364.)/615.);
+    board(q,Math.lerp(a.x,b.x,w),Math.lerp(a.y,b.y,w)+.024,z,true,1.,.90);
+};
+local stall=function(q,x,z){
+    local a=q.hana,h=q.hero,k=q.key,t=q.ms;
+    if(k=="tray" && a && t<560.){
+        local size=m.joint(a,"head").y-m.joint(a,"footN").y;
+        q.drop=Math.clamp((1.273-size)*.716,0.,.19);
+    }
+    counter(q,x,z);
+    stand(h,x-(q.follow.find(@(b)b==h)?.572:.636),z+.011,Math.HPI);
+    stand(a,x+.63-.343*q.drop,z-.014,-Math.HPI);
+    offer(q,h,0.);offer(q,a,0.);
+    if(!a)return;
+    if(k=="take"){
+        if(a==h){
+            m.pose(a,q.hold,110.+53.*ease(t/1028.));
+            local p=m.midhands(a),u=ease(t/812.);
+            board(q,Math.lerp(x,p.x,u),Math.lerp(Y+.798-q.drop,p.y+.019,u),z,true,1.,.87);
+        }else swap(q,a,h,x,z);
+        return;
+    }
+    local tension=k=="tray"?.06:k=="knot"?ease(t/1160.):1.;
+    if(k=="knot" || k=="twice"){
+        local u=m.unit(t/(k=="knot"?1394.:1186.));
+        local w=Math.sin(u*Math.PI);
+        m.pose(a,q.hold,61.*u);
+        stand(a,x+.617-.065*w-.342*q.drop,z,-Math.HPI);
+        x+=(.063+.079*q.drop)*w;
+        tension+=.145*w;
+    }
+    board(q,x,Y+.798-q.drop,z,true,tension);
+};
+local roast=function(q,x,z){
+    local a=q.hana,h=q.hero,c=q.child,t=q.ms,k=q.key;
+    shape(q,"coals",x,Y,z);
+    stand(h,x-.702,z-.043,Math.HPI);offer(q,h,k=="choose"?0.:.82);
+    if(a!=h){stand(a,x+.16,z+.783,Math.PI);offer(q,a,0.);}
+    local w=k=="bring"?1.-ease(t/1485.):0.;
+    stand(c,x+.795+1.594*w,z+.188,-Math.HPI);
+    if(w>0.)m.pose(c,q.stride,312.+Math.mod2((1.-w)*64.,32.));
+    else offer(q,c,1.);
+    if(c){
+        local p=m.midhands(c);
+        shape(q,"spare",p.x,p.y+.044,p.z,.76);
+    }
+    local hot=k!="bring" && k!="toast" || (k=="toast" && t>=968.);
+    local flip=k=="toast"?ease((t-690.)/593.):0.;
+    local y=Y+.822+.137*Math.sin(flip*Math.PI);
+    if(k=="cool"||k=="pack"||k=="fetch"){
+        local v=ease(t/796.),take=k=="cool" && a ? a : h;
+        m.pose(take,q.hold,110.+53.*v);
+        local p=m.midhands(take);
+        x=Math.lerp(x,p.x,v);
+        z=Math.lerp(z,p.z,v);
+        y=Math.lerp(y,p.y+.088,v);
+    }
+    if(k!="pack"||t<=945.)whole(q,x,y,z,hot,1.09);
+    if(hot && (k!="pack"||t<=945.))heat(q,x,y+.041,z,t);
+    if(k=="pack"||k=="cool"||k=="fetch"){
+        local s=ease(t/729.);
+        board(q,x-.134*(1.-s),y-.064,z,false);
+        if(k=="pack" && t>945.)shape(q,"parcel",x,y-.042,z,.87);
+    }
+};
+
+local morsel=function(q,id,p,w=1.){
+    if(w>.026)shape(q,id,p.x,p.y+.035,p.z,.92*w);
+};
+local lunch=function(q,x,z){
+    local k=q.key,t=q.ms,l=q.elder,r=q.child,h=q.hero;
+    if(!l || !r)return;
+    local mountain=::rpgvar["G1684"],give=mountain?r:l,get=mountain?l:r;
+    stand(h,x,z+1.27,Math.PI);offer(q,h,0.);
+    if(k=="after"||k=="gift"){
+        stand(h,x+.628,z, -Math.HPI);stand(l,x-.673,z,Math.HPI);
+        stand(r,x-.011,z+.766,Math.PI);offer(q,r,0.);
+        offer(q,h,0.);offer(q,l,0.);
+        if(k=="gift")swap(q,l,h,x,z);
+        else board(q,x,Y+.589,z,true);
+        shape(q,"place",x,Y,z,.684);
+        return;
+    }
+    local w=k=="place"?ease((t-120.)/1020.):1.;
+    if(k=="place"){
+        local back=ease((t-1073.)/582.);
+        stand(h,x,z+.622+.648*back,Math.PI);
+        m.pose(h,q.hold,63.+45.*w*(1.-back));
+    }
+    stand(l,x-.521,z,Math.HPI);stand(r,x+.521,z,-Math.HPI);
+    shape(q,"seat",x-.52,Y,z,.973);
+    shape(q,"seat2",x+.52,Y,z,.91);
+    shape(q,"place",x,Y,z,.769);
+    // Room for the child’s second tray, alongside the covered one.
+    q.o.place.scale(.024,.024,.044);q.o.place.matdirty=true;
+    local touch=m.midhands(h);
+    board(q,x,Math.lerp(touch.y+.022,Y+.618,w),Math.lerp(touch.z,z+.081,w),w<.59,1.,.89);
+    shape(q,"spare",x,Y+.623,z-.182,.61);
+    local a=0.,b=0.;
+    if(k=="split"){a=61.*ease(t/1766.);b=26.*ease((t-337.)/1302.);}
+    if(k=="pass"){
+        a=61.+83.*m.unit(t/1412.);
+        b=t<779.?26.+73.*ease(t/779.):99.+45.*ease((t-779.)/633.);
+    }
+    if(k=="eat")a=b=144.+100.*m.unit(t/2498.);
+    m.pose(give,q.food,a);m.pose(get,q.food,b);
+    local p=m.midhands(give);
+    if(k=="place"){
+        if(w>.56)whole(q,x,Math.lerp(touch.y+.022,Y+.618,w)+.060,Math.lerp(touch.z,z+.081,w),true);
+    }else if(k=="split"){
+        local take=ease((a-5.)/26.),split=ease((a-31.)/28.);
+        local center=Vector3D(Math.lerp(x,p.x,take),Math.lerp(Y+.649,p.y,take),Math.lerp(z+.081,p.z,take));
+        local left=m.joint(give,"handF"),right=m.joint(give,"handN");
+        foreach(d in [["gold",left,-.052],["toast",right,.052]]){
+            local v=d[1];
+            morsel(q,d[0],Vector3D(Math.lerp(center.x+d[2],v.x,split),Math.lerp(center.y,v.y,split),Math.lerp(center.z,v.z,split)));
+        }
+    }else if(k=="pass"){
+        local first=m.joint(give,"handF"),second=m.joint(give,"handN");
+        local other=m.joint(get,"handN"),together=ease((t-547.)/352.),back=ease((t-1010.)/352.);
+        local v=m.midhands(get);
+        morsel(q,"gold",Vector3D(Math.lerp(first.x,p.x,back),Math.lerp(first.y,p.y,back),Math.lerp(first.z,p.z,back)));
+        local a=Vector3D(Math.lerp(second.x,other.x,together),Math.lerp(second.y,other.y,together),Math.lerp(second.z,other.z,together));
+        morsel(q,"toast",Vector3D(Math.lerp(a.x,v.x,back),Math.lerp(a.y,v.y,back),Math.lerp(a.z,v.z,back)));
+    }else if(k=="eat"){
+        foreach(bite in [[give,"gold"],[get,"toast"]]){
+            local e=bite[0],a=m.midhands(e),v=m.joint(e,"head");
+            local touch=ease((t-317.)/516.),rem=1.-ease((t-879.)/350.);
+            local close=e==l?.112:-.112;
+            // Keep the inside of each cuff lined while the elbow folds.
+            local cuff=(e==l?1.:.937)*(ease((t-197.)/365.)-ease((t-1320.)/567.));
+            if(cuff>.002)foreach(i,bone in ["foreN","foreF"]){
+                local j=m.joint(e,bone),id=(e==l?"red":"ochre")..(i?"2":"");
+                shape(q,id,j.x,j.y+.002,j.z,cuff);
+            }
+            morsel(q,bite[1],Vector3D(Math.lerp(a.x,v.x+close,touch),Math.lerp(a.y,v.y+.029,touch),Math.lerp(a.z,v.z,touch)),rem);
+        }
+    }
+};
+local stage=function(st,q){
+    clear(q);
+    local n=q.which,s=n==148?table:n==149?grill:meal(),x=s[0],z=s[1];
+    veil(st,q,x,z,true);
+    if(n==149 || (n>=150 && !::rpgvar["G1684"]))hearth(st,q,true);
+    local i=0;
+    foreach(b in q.cast.cast)if(b && b.visible && b!=q.hero && b!=q.elder && b!=q.child && (n>=150 || b!=q.hana)){
+        local dx=([-1.46,1.52,-2.12,2.22])[i%4],u=n==149?-1.63:1.012;
+        if(n>=150 && !::rpgvar["G1684"]){
+            // Keep even the fourth guest clear of the ring at (33,11).
+            dx=([-1.46,1.026,-2.12,2.418])[i%4];
+            u=([1.012,1.44,1.012,.68])[i%4];
+        }
+        stand(b,x+dx,z+u,Math.atan2(-dx,-u));offer(q,b,0.);
+        ++i;
+    }
+    if(n==148)stall(q,x,z);
+    else if(n==149)roast(q,x,z);
+    else lunch(q,x,z);
+};
+local shift=function(st,i,x,z,d){
+    local b=m.actor(st,i);
+    if(!b)return;
+    if(Math.abs(b.pos.x-x)>.05 || Math.abs(b.pos.z-z)>.05)b.setPosition((x,2.,z,d));
+};
+::RPGStage.rtBeforeSupper <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    local chosen=mapid=="M430" && searchpush && searchdst ? searchdst["event"] : null;
+    if(chosen && (chosen.evid<148 || chosen.evid>153 || chosen["trgcooltime"] || chosen["trgdisable"]))chosen=null;
+    rtBeforeSupper(dt);
+    if(mapid!="M430" || !player3d || !rtEnvironmentKit || !::rpgvar["G1207"] || !::rpgvar["G1116"])return;
+    if(chosen && searchpush && (chosen["trgdisable"] || chosen["trgcooltime"] || !chosen["page"]))searchpush=0;
+    local q=rtSupper || setup(this);
+    if(q.owner && q.owner!=mainevent)release(this,q);
+    if(q.restore){
+        local f=::Rokugan.pfol;
+        if(!mainevent){
+            foreach(b in q.restore.npc)reset(b,false);
+            if(f.stage==this)foreach(i,a in f.objs)if(i<length(q.restore.party) && a==q.restore.party[i])reset(a,f.walking[i]);
+        }
+        q.restore=null;
+    }
+    if(!q.owner){
+        local n=::rpgvar["G1681"];
+        if(q.phase!=n || q.done!=::rpgvar["G1685"])field(this,q);
+        // Clear the old speaker's standing spot once the guests go home.
+        // Reapply to the newly selected page after loading the old village.
+        if(!mainevent && q.done && ::rpgvar["G1684"]){
+            local e=getEvent(151),b=e && e["rp3d"];
+            if(b && Math.abs(b.pos.x-empty[0])>.05)b.setPosition((empty[0],2.,empty[1],0.));
+        }
+        if(!mainevent && !::rpgvar["G1685"]){
+            if(n==1){
+                shift(this,156,35.12,9.451,0.);
+                shift(this,154,35.542,10.603,-Math.HPI);
+            }else if(n>=2 && !::rpgvar["G1684"])shift(this,154,bench[0]+.65,bench[1]+.1,-Math.HPI);
+        }
+        return;
+    }
+    q.ms+=Math.min(142.,dt);q.firetime+=dt;stage(this,q);
+    if(camwork && camwork["toloc"]){
+        local a=q.focus,p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};

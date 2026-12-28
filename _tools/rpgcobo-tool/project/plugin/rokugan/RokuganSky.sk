@@ -1,0 +1,45 @@
+//	What falls from the sky, by place (user 2026-12-28: "this area should be snow, not leaves").
+//		winter maps (DN_SNOW, and SNOWY below)           snow, in towns and on the roads alike
+//		towns named for their flowers or leaves          those
+//		other towns                                      by clan (RokuganTownLife.sk draws them)
+//	Applied when a map starts and not kept in the save, so older saves get it too.
+local SNOWFALL = { type = "snow", spd = 0.9, dens = 0.9, size = 0.5 };
+local CLANS = {
+	lion = ["leaf_gold", "leaf_red"], dragon = ["leaf_red", "leaf_gold"], scorpion = ["leaf_red", "petal_white"],
+	unicorn = ["leaf_gold", "petal_white"], crab = ["petal_white", "petal_pink"]
+};
+local PLACES = {
+	M375 = ["petal_pink", "petal_white"], M644 = ["petal_pink", "petal_white"],			//	Perfume Petal Blossom
+	M369 = ["leaf_gold", "leaf_red"], M387 = ["leaf_red", "leaf_gold"], M642 = ["leaf_red", "leaf_gold"]	//	Buried Leaves
+};
+
+//	ground more than half snow, though not on the winter list: Kyuden Hida, Shiro Akodo, Banner Square, the Treaty Market
+local SNOWY = {
+	M255 = 1, M500 = 1, M510 = 1, M535 = 1, M536 = 1, M537 = 1, M538 = 1, M539 = 1, M540 = 1, M541 = 1, M542 = 1, M543 = 1, M544 = 1,
+	M545 = 1, M557 = 1, M558 = 1, M559 = 1, M560 = 1, M561 = 1, M562 = 1, M563 = 1, M564 = 1, M565 = 1, M566 = 1, M567 = 1, M635 = 1,
+	M637 = 1
+};
+
+::Rokugan.skySnows <- function( mapid){
+	return ((mapid in this.DN_SNOW) || (mapid in SNOWY)) && !(mapid in this.DN_IN);
+};
+//	the two models that drift through a town, or null
+::Rokugan.skyDrift <- function( mapid, region){
+	if( this.skySnows( mapid)) return null;
+	return PLACES[mapid] ?? CLANS[region] ?? ["petal_pink", "petal_white"];
+};
+
+//	set on the stage's first frame, before the screen fades in
+local shown = { st = null };
+::RPGStage._rt_skyfall_update <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	if( shown.st != this){
+		shown.st = this;
+		local w = this.stat.statmap["weather"], id = "" .. this.mapid;
+		if( !this["battle"] && ::Rokugan.skySnows( id) && !(w && w["type"] == "mist")){		//	(sleet and night fog stay)
+			this.view3d.renderer.setWeather( SNOWFALL);
+			printf( "[RT] sky: snow on %S\n", id);
+		}
+	}
+	return this._rt_skyfall_update( dt);
+};

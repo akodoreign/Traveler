@@ -1,0 +1,68 @@
+// Run only by tools/test_autosave.py through the bot's evalf (-rtautosave): the timed saves rotate, the menu's save has its own
+// file, numbered slots are left alone, nothing is written while a scene runs, and the Load screen offers them.
+local T = { n = 0, bad = 0 }, A = ::Rokugan.autosave;
+local check = function( ok, what){ T.n ++; if( !ok){ T.bad ++; printf( "[RT] AUTOSAVE FAIL %S\n", what); } };
+local names = ["menu", "5min", "10min", "new"], file = @( n) ::RPGMain._savefile( n);
+local wipe = function(){ foreach( n in names) if( file( n).exists()) file( n).deleteFile(); };
+local money = @( n) file( n).exists() ? ObjectInput.decode( file( n).load()).money : -1;
+local waitfor = function( fn){ for( local i = 0; i < 40 && !fn(); i ++) sleep( 50); return !!fn(); };
+local st = ::rpgstage, stat = ::rpgstat, was = stat.money, slot = stat.saveslot;
+
+check( A.on, "on with -rtautosave");
+check( A.every == 300000, "every five minutes");
+wipe();
+check( ::Rokugan.autosaveFree( st), "free to save on the map");
+sleep( 400);
+check( !file( "5min").exists() && !file( "menu").exists(), "nothing before its time");
+
+//	three timed saves: the newest two are kept
+foreach( i in [1, 2, 3]){
+	stat.money = 1000 + i;
+	A.t0 = skGetTime() - A.every;
+	check( waitfor( @() money( "5min") == 1000 + i), "timed save " .. i);
+	check( money( "10min") == (i == 1 ? -1 : 999 + i), "the one before " .. i);
+}
+check( !file( "new").exists() && !file( "menu").exists(), "no other file");
+check( stat.saveslot == slot, "the numbered slot in use is unchanged");
+
+//	not during a scene; it follows as soon as the scene is over
+stat.money = 2000;
+st.mainevent = #{ evid = "test"};
+A.t0 = skGetTime() - A.every;
+sleep( 500);
+check( money( "5min") == 1003, "waits while a scene runs");
+st.mainevent = null;
+check( waitfor( @() money( "5min") == 2000), "saves after the scene");
+
+//	the menu: opened as the player does, then closed
+stat.money = 3000;
+newthread().start( @(){ ::RPGMain.showUI( { key = "menu_main", bluron = true }); });
+check( waitfor( @() !!::rootview.findChild( "menu_main")), "menu open");
+sleep( 600);
+check( !file( "menu").exists(), "not while the menu is open");
+::RPGMain.uistack.last()( "back", { id = "back" });
+check( waitfor( @() money( "menu") == 3000), "saved when the menu closed");
+check( money( "5min") == 2000 && money( "10min") == 1003, "the timed ones are untouched");
+
+local l = ::RPGMain.listAutosaves();
+check( length( l) == 3 && l[0].name == "menu" && l[1].name == "5min" && l[2].name == "10min", "listed");
+check( ::RPGMain.hasAnySaveData(), "Load is offered with autosaves alone");
+
+//	the Load screen, for the picture
+newthread().start( @(){ ::RPGMain._rt_showUI( { key = "menu_load", backop = 1 }); });
+sleep( 1500);
+::Rokugan.rtshot( "tmp/rt_shot/bot_autosave_load.raw");
+sleep( 800);
+::RPGMain.uistack.last()( "back", { id = "back" });
+sleep( 800);
+
+//	and loading one
+stat.money = 7;
+local done = ::RPGMain.loadGame( "5min");
+for( local i = 0; i < 300 && !~done; i ++) sleep( 100);
+check( ::rpgstat.money == 2000, "loading brings it back");
+check( typeof( ::rpgstat.saveslot) == typeof( 1), "a loaded autosave is no slot to save over");
+sleep( 1500);
+check( money( "menu") == 3000, "loading is not a closed menu");
+wipe();
+printf( "[RT] AUTOSAVE done checks=%d failed=%d\n", T.n, T.bad);
