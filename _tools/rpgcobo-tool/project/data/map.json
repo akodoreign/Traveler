@@ -618277,7 +618277,7 @@
       "#21#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP392",
+        "mdlid": "EP1142",
         "name": "*custom-21",
         "page": [
           {
@@ -618285,6 +618285,15 @@
               "id": "stand"
             },
             "cmdblock": [
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dojoBeat(\"notice\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_wait",
+                "time": 1300
+              },
               {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
@@ -618313,31 +618322,79 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Hida bushi",
-                "text": "Tell him... no. Don't tell him anything. Unless you're going that way.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.dojoLeg();",
+                "desc": "SCRIPT"
               },
               {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": 2
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "happy",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "Shall I carry a message? I'm very good at being overlooked.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.dojoBeat(\"return\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Bless: Haruki walks the Hida's message to the Shiba, and the Shiba's back. Neither says anything important. Both look much happier.",
-                      "uiclose": 2
+                      "cmd": "cmd_wait",
+                      "time": 2430
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.dojoBeat(\"pair\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 3340
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P104\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1958",
+                          "op": "==",
+                          "rvar": 2
+                        },
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Bless: Haruki walks the Hida's message to the Shiba, and the Shiba's back. Neither says anything important. Both look much happier.",
+                            "uiclose": 2
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.dojoBeat(\"helmet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2360
                     },
                     {
                       "LV": 1,
@@ -618347,28 +618404,220 @@
                       "op": 0
                     },
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G631",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1958",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Got a Kabuto.",
                       "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G631",
-                      "op": "=",
-                      "rvar": true
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Bless: carry the message.",
-                "text1": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.dojoHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hida bushi",
+                            "text": "Tell him... no. Don't tell him anything. Unless you're going that way.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "X",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P101\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 1
+                                      }
+                                    ],
+                                    [],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 3
+                                      }
+                                    ]
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Bless: carry the message.",
+                                  "text1": "Not now.",
+                                  "text2": "Charm. Let Rensei take the message."
+                                }
+                              ],
+                              [
+                                {
+                                  "backenable": false,
+                                  "cmd": "cmd_choices",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 1
+                                      }
+                                    ],
+                                    []
+                                  ],
+                                  "pos": {
+                                    "left": 430,
+                                    "right": 430,
+                                    "y": 380
+                                  },
+                                  "text0": "Bless: carry the message.",
+                                  "text1": "Not now."
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "X",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P104\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "emo": "happy",
+                                        "key": "message_talk",
+                                        "name": "Isawa Haruki",
+                                        "text": "Shall I carry a message? I'm very good at being overlooked.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 5
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "X",
+                                "op": ">",
+                                "rvar": 0
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.dojoStart(X);",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2550
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::rpgvar[\"G1958\"] = X;",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.dojoHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -618424,19 +618673,20 @@
           }
         ],
         "pos": [
-          118,
+          116.3,
           4,
-          27,
+          26.88,
           2
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "same_dojo"
       },
       "#22#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP378",
+        "mdlid": "EP504",
         "name": "*custom-22",
         "page": [
           {
@@ -618445,17 +618695,137 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Shiba bushi",
-                "text": "The Crab trains at my hour. I can't think why I keep noticing.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "W = ::Rokugan.dojoLeg();",
+                "desc": "SCRIPT"
               },
               {
-                "cmd": "cmd_compute",
-                "lvar": "G644",
-                "op": "=",
-                "rvar": true
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.dojoBeat(\"deliver\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2090
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.dojoBeat(\"read\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1790
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.dojoBeat(\"reply\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2300
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P104\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1958",
+                          "op": "==",
+                          "rvar": 1
+                        },
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1958",
+                            "op": "=",
+                            "rvar": 5
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1958",
+                      "op": "+=",
+                      "rvar": 1
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.dojoHint();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": 2
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.dojoHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.dojoBeat(\"glance\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1300
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Shiba bushi",
+                            "text": "The Crab trains at my hour. I can't think why I keep noticing.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G644",
+                            "op": "=",
+                            "rvar": true
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -618468,14 +618838,15 @@
           }
         ],
         "pos": [
-          124,
+          123.16,
           4,
-          27,
+          24.9,
           2
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "same_dojo"
       },
       "#23#": {
         "col": 0,

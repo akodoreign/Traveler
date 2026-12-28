@@ -1,0 +1,251 @@
+// The Same Dojo. The page guards own all progress, including the single
+// Kabuto. The carrier is chosen afresh on each visit, without a party edit.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local ease=@(t) .5-.5*Math.cos(Math.PI*m.unit(t));
+::RPGStage.rtDojo <- null;
+::Rokugan.dojoLeg <- function(){
+    local n=::rpgvar["G1958"];
+    return !n || ::rpgvar["G631"] ? 0 : n%2==1 ? 1 : 2;
+};
+::Rokugan.dojoHint <- function(){
+    local leg=this.dojoLeg();
+    if(leg==1)this.hudNotice("Take the blue note east to the Shiba, by the dojo steps near the shrine.",7150);
+    if(leg==2)this.hudNotice("Carry the reply west to the Hida beside the practice swords.",7150);
+};
+local make=function(st){
+    local q={key="",ms=0.,guests=[],team=null,owner=null,restore=null,hint=0.,focus=null,carrier=null,
+        hida=m.actor(st,21),shiba=m.actor(st,22),lead=null,first=null};
+    local add=function(n){
+        local g=st.rtEnvironmentKit.add("dojo_"..n,0.,0.,0.,1.,0.);
+        g.setVisible(false);return g;
+    };
+    q.blue <- add("crab");
+    q.blue.scale(1.13);
+    q.red <- add("shiba");
+    q.red.scale(1.13);
+    q.kabuto <- add("kabuto");
+    q.kabuto.scale(.87);
+    // Both armoured field models start well above the party's scale.
+    // Fit only these two figures. Keep their existing collision volumes.
+    foreach(b in [q.hida,q.shiba])if(b)b.setFieldNpcScale(1.11);
+    q.rack <- add("rack");
+    m.prop(q.rack,57.38,2.,13.94,.05,0.);
+    local bank=@(k) ::getMotionData(::getResource("/resource/native_environment/"..k..".mot"));
+    q.offer <- bank("dojo_offer");
+    q.idle <- bank("mitsuhide_brand");
+    q.walk <- ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    st.rtDojo=q;
+    return q;
+};
+local poseAt=function(b,x,z,d){
+    if(b)m.place(b,x,2.+(b["fieldSupport"]||0.),z,d);
+};
+local idle=function(q,b,x,z,d){
+    poseAt(b,x,z,d);m.pose(b,q.idle,140.);
+};
+local step=function(q,b,x,z,X,Z,f,heading){
+    local u=m.unit(f);
+    if(u>=1.){idle(q,b,X,Z,heading);return;}
+    local dx=X-x,dz=Z-z;
+    if(dx*dx+dz*dz<.004){idle(q,b,X,Z,heading);return;}
+    poseAt(b,Math.lerp(x,X,u),Math.lerp(z,Z,u),Math.atan2(dx,dz));
+    local cycles=u*Math.sqrt(dx*dx+dz*dz);
+    m.pose(b,q.walk,2153.+32.*(cycles-Math.floor(cycles)));
+};
+local propsOff=function(q){
+    foreach(g in [q.blue,q.red,q.kabuto])g.setVisible(false);
+};
+local clear=function(st,q){
+    if(!q.team)return;
+    propsOff(q);
+    if(q.hida==m.actor(st,21))poseAt(q.hida,58.15,13.44,Math.PI);
+    if(q.shiba==m.actor(st,22))poseAt(q.shiba,61.58,12.45,Math.PI);
+    foreach(g in q.guests)g.a.talk=false;
+    q.guests=[];
+    q.restore={people=[q.hida,q.shiba],party=q.follow};
+    q.owner=null;q.team=null;q.focus=null;q.key="";
+    st.resetCamerawork({fade=430,easing=2});
+};
+local cast=function(st,q,pid){
+    local f=::Rokugan.pfol,main=st.player3d;
+    local a={hero=null,cast=[],party=[],key="dojo",lord=null};
+    q.owner=st.mainevent;q.team=a;
+    hall.cast(st,a);
+    q.carrier=main;
+    q.follow <- f.stage==st ? clone f.objs : [];
+    foreach(i,p in ::rpgstat.members.filter(@(v) v)){
+        if(i>0 && p.dataid==pid && i<=length(q.follow)){
+            local b=q.follow[i-1];
+            if(b && b.visible && b["nativeBody"])q.carrier=b;
+        }
+    }
+    q.hida=m.actor(st,21);q.shiba=m.actor(st,22);
+    q.lead=Vector3D(main.pos);q.first=Vector3D(q.carrier.pos);
+    foreach(b in [q.hida,q.shiba])if(b)hall.join(st,a,b);
+    foreach(b in a.party)if(b && b["nativeBody"] && !a.cast.find(@(p) p==b))hall.join(st,a,b);
+    st.mainevent._setstopfunc("rt_dojo",@()clear(st,q));
+};
+local show=function(k,pid){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || st.mapid!="M285" || !st.rtEnvironmentKit)return;
+    local q=st.rtDojo || make(st);
+    if(!q.team || st.mainevent!=q.owner)cast(st,q,pid);
+    q.ms=0.;q.key=k;
+    local east=k=="deliver" || k=="read" || k=="reply",x=east ? 60.88 : 58.55,z=east ? 13.05 : 13.44;
+    local wide=k=="notice" || k=="glance" || k=="pair";
+    local range=wide ? 5.32 : k=="read" ? 2.89 : 3.15;
+    if(wide){x=59.71;z=13.11;}
+    local b=st.player3d.pos;
+    q.focus=[x,k=="read" ? 2.91 : 2.78,z];
+    st.setCamerawork({type=1,target=0,viewport=range,hpb=[wide ? 0. : east ? 10. : -10.,wide || k=="read" ? 23. : 29.,0.],
+        dpos=[x-b.x,q.focus[1]-b.y-.9,z-b.z],fade=501,easing=2});
+};
+::Rokugan.dojoStart <- function(n){show("offer",n==3 ? "P101" : n==1 ? "P104" : "");};
+::Rokugan.dojoBeat <- function(k){
+    local n=::rpgvar["G1958"];
+    show(k,n==3 || n==4 ? "P101" : n==1 || n==2 ? "P104" : "");
+};
+
+local exchange=function(q,from,to,g,t){
+    if(!from || !to || t<0.)return;
+    local start=ease(t/687.),end=ease((t-1140.)/525.);
+    local bank=@(a) a==q.carrier ? 40. : a==q.shiba ? 80. : 0.;
+    m.pose(from,q.offer,bank(from)+37.*(start-end));
+    m.pose(to,q.offer,bank(to)+37.*start);
+    local p=m.midhands(from),r=m.midhands(to),u=ease((t-645.)/488.);
+    local helm=g==q.kabuto;
+    m.prop(g,Math.lerp(p.x,r.x,u)-(helm ? .032*u : 0.),Math.lerp(p.y,r.y,u)+.026,
+        Math.lerp(p.z,r.z,u),helm ? .34 : 0.,0.);
+};
+// Companions watch from the sides of the stairs. The actors never occupy
+// the entrance until a delivery. Keep the walk home open at all other times.
+local seats=[[62.14,11.53],[61.43,11.53],[62.62,12.02],[61.93,13.32],[57.45,13.14]];
+local aside=function(st,q,dt){
+    local t=::Rokugan.town;
+    if(!t || t.stage!=st)return;
+    foreach(a in t.folk){
+        if(a instanceof ::Rokugan.TownEvent || a.hidden || a.talk || a.mode!="walk")continue;
+        if(!a.to || a.loop==a.to[0])continue;
+        // A shift change can already be going through the porch, from
+        // either direction. Use the same brief pause as TownLife speech.
+        local x=a.x+a.px,z=a.z+a.pz;
+        if(x<57.64 || x>61.63 || z<10.96 || z>13.86)continue;
+        local score=1000.,spot=null;
+        foreach(p in [[58.38,11.53],[59.96,11.48],[60.68,11.45],[59.88,13.94],[57.91,11.65]]){
+            local dx=p[0]-x,dz=p[1]-z,c=dx*dx+dz*dz;
+            if(c>=score)continue;
+            local near=@(u,v) (u-p[0])*(u-p[0])+(v-p[1])*(v-p[1])<.425;
+            if(q.guests.find(@(g) near(g.x,g.z)))continue;
+            if(q.team.party.find(@(b) b && b.visible && near(b.pos.x,b.pos.z)))continue;
+            if(t.folk.find(@(b) !(b instanceof ::Rokugan.TownEvent) && b!=a && !b.hidden && near(b.x+b.px,b.z+b.pz)))continue;
+            score=c;spot=p;
+        }
+        a.talk=true;
+        q.guests.append({a=a,x=spot ? spot[0] : x,z=spot ? spot[1] : z});
+    }
+    foreach(g in q.guests){
+        local a=g.a,dx=g.x-a.x-a.px,dz=g.z-a.z-a.pz,len=Math.sqrt(dx*dx+dz*dz);
+        if(len>.001){
+            local f=Math.min(1.,dt*1.66/len);
+            a.px+=dx*f;a.pz+=dz*f;
+            a.dir=a.turned(a.dir,Math.atan2(dx,dz),dt*11.);
+            a.play(a.goclip);
+        }else{
+            a.dir=a.turned(a.dir,g.z<12. ? 0. : Math.PI,dt*8.);
+            a.play(a.goclip=="t_go" || a.goclip=="t_chase" ? "t_idle" : a.goclip.."_stand");
+        }
+        a.put();
+    }
+};
+local act=function(st,q){
+    local k=q.key,t=q.ms,a=q.hida,b=q.shiba,r=q.carrier;
+    if(!a || !b)return;
+    local glance=k=="notice" || k=="glance",east=k=="deliver" || k=="read" || k=="reply";
+    local x=east ? 60.43 : 59.,z=east ? 13.05 : 13.44,d=east ? Math.HPI : -Math.HPI;
+    local n=0;
+    foreach(v in q.team.party)if(v!=r && v.visible){
+        // Keep the inn alley clear for the afternoon stalls and dusk lanterns.
+        local spot=seats[n%length(seats)];
+        idle(q,v,spot[0],spot[1],Math.atan2(x-spot[0],z-spot[1]));
+        n++;
+    }
+    if(glance){
+        local u=ease(t/461.),w=ease((t-695.)/431.);
+        idle(q,a,58.15,13.44,Math.PI-(k=="notice" ? u-w : w)*Math.HPI);
+        idle(q,b,61.58,12.45,-Math.PI+(k=="glance" ? u-w : w)*Math.HPI);
+        return;
+    }
+    idle(q,a,58.15,13.44,Math.HPI);
+    if(k=="deliver")step(q,b,61.58,12.45,61.275,13.05,t/550.,-Math.HPI);
+    else if(k=="reply" && t>1770.)step(q,b,61.275,13.05,61.58,12.45,(t-1770.)/512.,-Math.HPI);
+    else if(east)idle(q,b,61.275,13.05,-Math.HPI);
+    else idle(q,b,61.58,12.45,-Math.HPI);
+    local begin=k=="offer" || k=="deliver" || k=="return";
+    if(st.player3d!=r){
+        local side=59.89,face=east ? .83 : -.83;
+        if(k=="pair")face=0.;
+        if(begin)step(q,st.player3d,q.lead.x,q.lead.z,side,12.43,t/471.,face);
+        else idle(q,st.player3d,side,12.43,face);
+    }
+    if(begin)step(q,r,q.first.x,q.first.z,x,z,t/662.,d);
+    else idle(q,r,x,z,d);
+    if(k=="offer")exchange(q,a,r,q.blue,t-671.);
+    else if(k=="deliver")exchange(q,r,b,q.blue,t-671.);
+    else if(k=="read"){
+        local u=ease(t/641.);
+        m.pose(b,q.offer,120.+36.*u);
+        local h=m.midhands(b);
+        m.prop(q.blue,h.x,h.y+.026,h.z,Math.HPI,-.49*u);
+    }else if(k=="reply")exchange(q,b,r,q.red,t-162.);
+    else if(k=="return")exchange(q,r,a,q.red,t-671.);
+    else if(k=="pair"){
+        // Make room for the Hida before the two partners close for their bow.
+        local u=ease((t-332.)/635.),w=ease((t-2245.)/631.);
+        step(q,r,x,z,58.48,12.375,t/493.,Math.HPI*.74);
+        if(w>0.){
+            step(q,a,59.15,13.11,58.15,13.44,w,Math.HPI);
+            step(q,b,60.76,13.11,61.58,12.45,w,-Math.HPI);
+            step(q,r,58.48,12.375,x,z,(t-2680.)/524.,d);
+        }else{
+            step(q,a,58.15,13.44,59.15,13.11,u,Math.HPI);
+            step(q,b,61.58,12.45,60.76,13.11,u,-Math.HPI);
+            if(u>=1.){
+                m.pose(a,q.offer,160.+37.*(ease((t-940.)/441.)-ease((t-1615.)/488.)));
+                m.pose(b,q.offer,160.+37.*(ease((t-1120.)/441.)-ease((t-1782.)/488.)));
+            }
+        }
+    }else if(k=="helmet")exchange(q,a,r,q.kabuto,t-162.);
+};
+::RPGStage.rtBeforeDojo <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeDojo(dt);
+    if(mapid!="M285" || !player3d || !rtEnvironmentKit)return;
+    local q=rtDojo || make(this);
+    if(q.restore){
+        local f=::Rokugan.pfol,actors=q.restore.people,party=q.restore.party;
+        local clean=function(b,moving){
+            if(!b || !b["nativeBody"])return;
+            b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+            b.anime2({id=moving ? "walk" : "stand"});
+        };
+        if(!mainevent){
+            foreach(i,b in actors)if(b==m.actor(this,21+i))clean(b,false);
+            if(f.stage==this)foreach(i,b in f.objs)
+                if(i<length(party) && b==party[i])clean(b,f.walking[i]);
+        }
+        q.restore=null;
+    }
+    if(q.team && q.owner!=mainevent)clear(this,q);
+    if(!q.team){
+        if(!mainevent && q.hint<1900.){
+            q.hint+=Math.min(dt,80.);
+            if(q.hint>=1900.)::Rokugan.dojoHint();
+        }
+        return;
+    }
+    propsOff(q);
+    q.ms+=Math.min(dt,80.);
+    act(this,q);
+    aside(this,q,.001*Math.min(dt,80.));
+    if(q.focus && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+};
