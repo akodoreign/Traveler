@@ -780,6 +780,29 @@ class WorldAudioTest(unittest.TestCase):
         self.assertIn('id == 3 || id == 4 || (v && v["G952"] && !v["G953"])', env)
         self.assertIn('(bed.id == "SE463" || bed.id == "SE464") && craterScene( st)) attack = 90.0;', env)
 
+    def test_miyahana_cottage(self):
+        for sid, stem, frames, gain in (("SE466", "maples", 2337300, .394),
+                                        ("SE467", "lanterns", 2160900, .374),
+                                        ("SE468", "cup", 1631700, .453)):
+            cue = self.sounds[sid]
+            self.assertEqual(cue["wav"], f"/resource/snd/rt_miyahana_{stem}.ogg")
+            self.assertEqual(cue["info"], dict(ch=2, format="ogg", freq=44100, length=frames))
+            self.assertEqual((cue["gain"], cue["tags"], cue["memcache"]), (gain, 2, 0))
+            self.assertEqual((cue["src3d"], cue["muteg"]), ("3D_OFF", 0))
+        house = self.maps["M395"]
+        self.assertEqual(house["bgmid"], "MU101")
+        entrance = house["event"]["#3#"]["page"][0]
+        self.assertEqual(entrance["trigger"], 5)
+        self.assertEqual(entrance["cmdblock"][0]["cmdblocks"][0][0]["lvar"], "G977")
+        env = (PLUGIN / "RokuganAmbience.sk").read_text(encoding="utf-8")
+        self.assertIn('if( cottageVisit( st)) return null;', env)
+        self.assertIn('return night ? "SE467" : "SE466";', env)
+        self.assertIn('wanted == "SE466" && st["player3d"]', env)
+        self.assertIn('dx = p.x - 31.25, dz = p.z - 8.25', env)
+        self.assertIn('current && !paused && beds.len() == 1) startBed( "SE468")', env)
+        self.assertIn('if( bed.id == "SE468") target *= tea;', env)
+        self.assertIn('&& cottageVisit( st)) attack = 90.0;', env)
+
     def test_year400_palace_garden(self):
         for sid, stem, frames, gain in (("SE460", "walk", 2513700, .368),
                                         ("SE461", "cherry", 2601900, .354),
