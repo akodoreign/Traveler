@@ -1116139,7 +1116139,7 @@
         "pos": [
           56,
           4,
-          14,
+          17,
           2
         ],
         "reqs0": [
@@ -1116152,10 +1116152,16 @@
             "lvar": "G628",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1939",
+            "op": "<",
+            "rvar": 3
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "consumer_scroll"
       },
       "#60#": {
         "col": 0,
@@ -1116458,9 +1116464,9 @@
           }
         ],
         "pos": [
-          53,
+          52,
           4,
-          13,
+          14.3,
           2
         ],
         "reqs0": [
@@ -1116473,10 +1116479,16 @@
             "lvar": "G628",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G641",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "consumer_scroll"
       },
       "#70#": {
         "col": 0,
@@ -1116779,9 +1116791,9 @@
           }
         ],
         "pos": [
-          59,
+          60,
           4,
-          13,
+          14.3,
           2
         ],
         "reqs0": [
@@ -1116794,10 +1116806,16 @@
             "lvar": "G628",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G641",
+            "op": "==",
+            "rvar": false
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "consumer_scroll"
       },
       "#80#": {
         "col": 0,
@@ -1116916,16 +1116934,6 @@
       "#9#": {
         "col": 0,
         "flags": 1,
-        "mdl": {
-          "r": [
-            0,
-            1.0,
-            0,
-            2.5,
-            3.0,
-            2.5
-          ]
-        },
         "mdlid": "CE000",
         "name": "*custom-9",
         "page": [
@@ -1116933,181 +1116941,22 @@
             "ani": {
               "id": "stand"
             },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
             "cmdblock": [
               {
                 "cmd": "cmd_if",
-                "cmdblocks": [
-                  [
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G641",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Night. Torches again - fewer, brighter. Hioninmaru and the last of Kokujin's cultists, and in his hands the \"Consumer\" scroll, stolen back.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hioninmaru",
-                      "text": "The Consumer! Isn't it beautiful? A darkness that never dies - that lives inside the very best of you!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hioninmaru",
-                      "text": "Read it to me, boy. Read me how to become it!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "It isn't a prophecy. It's a warning.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "And you can't even read the difference.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Hioninmaru's maho costs him his own blood, and his blood Taints. If his cultists fall, his nerve goes.",
-                      "uiclose": 2
-                    },
-                    {
-                      "bgmid": null,
-                      "cmd": "cmd_battle1",
-                      "gid": 81,
-                      "keeprset": false,
-                      "losefunc": 0,
-                      "mapid": "M001"
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Hioninmaru",
-                      "text": "It said the best of you... the very best... why not me?",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "determined",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "Because you wanted it.",
-                      "uiclose": 2,
-                      "zoom": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "\"The Consumer\" lies in the snow where he dropped it.",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Keiki locks it away. Haruki doesn't watch where.",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G629",
-                            "op": "=",
-                            "rvar": true
-                          },
-                          {
-                            "LV": 1,
-                            "cmd": "cmd_itemop",
-                            "itemid": "I169",
-                            "num": 1,
-                            "op": 0
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Got \"The Consumer\".",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 430,
-                        "right": 430,
-                        "y": 380
-                      },
-                      "text0": "Give it to the Council.",
-                      "text1": "Keep it."
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G628",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M285",
-                        "pos": [
-                          40.0,
-                          null,
-                          8.0,
-                          0.0
-                        ]
-                      },
-                      "remap": true,
-                      "wipe": 1
-                    }
-                  ]
-                ],
                 "reqs": [
                   {
                     "lvar": "G641",
@@ -1117118,7 +1116967,257 @@
                     "lvar": "G627",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1939",
+                    "op": "<=",
+                    "rvar": 1
                   }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::Rokugan.ridgeLate();",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Wait until 8 pm.",
+                            "text1": "Come back later.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeEvening(); W = true;",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1939",
+                            "op": "=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"show\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1540
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Night. Torches again - fewer, brighter. Hioninmaru and the last of Kokujin's cultists, and in his hands the \"Consumer\" scroll, stolen back.",
+                            "uiclose": 2,
+                            "rtKeepClock": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"boast\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1290
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hioninmaru",
+                            "text": "The Consumer! Isn't it beautiful? A darkness that never dies - that lives inside the very best of you!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"read\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hioninmaru",
+                            "text": "Read it to me, boy. Read me how to become it!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"warn\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1150
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "It isn't a prophecy. It's a warning.",
+                            "uiclose": 2,
+                            "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "And you can't even read the difference.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"circle\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1040
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Hioninmaru's maho costs him his own blood, and his blood Taints. If his cultists fall, his nerve goes.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.endConsumer();",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "bgmid": null,
+                            "cmd": "cmd_battle1",
+                            "gid": 81,
+                            "keeprset": false,
+                            "losefunc": 0,
+                            "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1939",
+                            "op": "=",
+                            "rvar": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G641",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"fall\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1830
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Hioninmaru",
+                            "text": "It said the best of you... the very best... why not me?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"answer\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1150
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "Because you wanted it.",
+                            "uiclose": 2,
+                            "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"drop\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1430
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "\"The Consumer\" lies in the snow where he dropped it.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 429,
+                            "desc": "Story step"
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ],
+                  []
                 ]
               }
             ],
@@ -1117126,19 +1117225,53 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G641",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1939",
+                "op": "<=",
+                "rvar": 1
+              }
+            ],
             "standani": null,
-            "trigger": 5
+            "trigger": 1,
+            "searchtext": "Confront Hioninmaru"
           }
         ],
         "pos": [
           56,
           4,
-          18,
+          16,
           2
         ],
         "role": "custom",
-        "spawndist": 5
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.18,
+            1.0,
+            0.98
+          ]
+        },
+        "memo": "consumer_scroll"
       },
       "#84#": {
         "col": 0,
@@ -1117478,6 +1117611,803 @@
           }
         ],
         "memo": "torii_crowd"
+      },
+      "#91#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP420",
+        "name": "*custom-91",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "prop",
+            "moveaction": "stop",
+            "movespd": 0,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          60.15,
+          4,
+          18.3,
+          2
+        ],
+        "reqs0": [
+          {
+            "lvar": "G627",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G641",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "memo": "consumer_scroll"
+      },
+      "#87#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-87",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G641",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1939",
+                    "op": "==",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.consumerBeat(\"take\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2210
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"look\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1170
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1939",
+                            "op": "=",
+                            "rvar": 3
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 430,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.consumerBeat(\"keep\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1130
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgstat.countItems(\"I169\",false)==0;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "LV": 1,
+                                  "cmd": "cmd_itemop",
+                                  "itemid": "I169",
+                                  "num": 1,
+                                  "op": 0
+                                }
+                              ],
+                              []
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = ::rpgstat.countItems(\"I169\",false)>0;",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G629",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Got \"The Consumer\".",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G628",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1939",
+                                  "op": "=",
+                                  "rvar": 4
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 431,
+                                  "desc": "Story step"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Give it to the Council.",
+                      "text1": "Keep it."
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G641",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1939",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Recover the scroll"
+          }
+        ],
+        "pos": [
+          56,
+          4,
+          15.6,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.04,
+            1.0,
+            0.94
+          ]
+        },
+        "memo": "consumer_scroll"
+      },
+      "#88#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP580",
+        "name": "*custom-88",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G641",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1939",
+                    "op": "==",
+                    "rvar": 3
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.consumerBeat(\"give\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1890
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.consumerBeat(\"hide\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1430
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.consumerBeat(\"lock\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 2070
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Keiki locks it away. Haruki doesn't watch where.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G628",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1939",
+                      "op": "=",
+                      "rvar": 4
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 431,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G641",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1939",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Asako Keiki"
+          }
+        ],
+        "pos": [
+          48,
+          4,
+          14.5,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G627",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G628",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G641",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1939",
+            "op": "==",
+            "rvar": 3
+          }
+        ],
+        "memo": "consumer_scroll"
+      },
+      "#89#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-89",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G642",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1939",
+                    "op": "==",
+                    "rvar": 4
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 657231871,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1200
+                    },
+                    {
+                      "cmd": "cmd_screenfxon",
+                      "color": 255,
+                      "num": 1,
+                      "sfxid": "color0",
+                      "time": 1600
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1800
+                    },
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": {
+                        "mapid": "M285",
+                        "pos": [
+                          40.0,
+                          null,
+                          8.0,
+                          0.0
+                        ]
+                      },
+                      "remap": true,
+                      "wipe": 1
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G642",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1939",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Return to the lake"
+          }
+        ],
+        "pos": [
+          44,
+          4,
+          17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.66,
+            1.0,
+            0.64
+          ]
+        },
+        "memo": "consumer_scroll"
+      },
+      "#90#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "CE000",
+        "name": "*custom-90",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G627",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G628",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G641",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1939",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G642",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G630",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1730",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = ::rpgvar[\"G629\"] || ::rpgstat.countItems(\"I169\",false)>0;",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G629",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G628",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1939",
+                            "op": "=",
+                            "rvar": 4
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 431,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1939",
+                            "op": "=",
+                            "rvar": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 429,
+                            "desc": "Story step"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G627",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G628",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G641",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1939",
+                "op": "==",
+                "rvar": 0
+              },
+              {
+                "lvar": "G642",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G630",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1730",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 6,
+            "searchtext": ""
+          }
+        ],
+        "pos": [
+          42,
+          4,
+          17,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "memo": "consumer_scroll"
       }
     },
     "exitmap": {

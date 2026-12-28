@@ -150,7 +150,7 @@ def verify(k):
         if k in ("closed","unrelated"):continue
         if row[5]=="1":
             want=(["M795","8.00","10.00"] if step<6 and (mid=="M795" or step>=4)
-                  else ["M287","28.00","9.00"])
+                  else ["M287","28.00","8.00"])
         elif step==2:want=["M285","45.50","11.50"]
         elif mid=="M285" and not step:want=["M285","43.50","14.00"]
         else:want=["M935","11.75","9.20"]

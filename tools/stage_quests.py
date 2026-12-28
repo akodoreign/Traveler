@@ -63,6 +63,7 @@ import snow_window
 import sadahisa
 import torch_claims
 import ridge_torches
+import consumer_scroll
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -113,6 +114,7 @@ STEPS += snow_window.OBJECTIVES
 STEPS += sadahisa.OBJECTIVES
 STEPS += torch_claims.OBJECTIVES
 STEPS += ridge_torches.OBJECTIVES
+STEPS += consumer_scroll.OBJECTIVES
 
 
 def put(path, body):
@@ -183,6 +185,7 @@ def apply(maps, gvars):
     sadahisa.apply(maps,gvars)
     torch_claims.apply(maps,gvars)
     ridge_torches.apply(maps,gvars)
+    consumer_scroll.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
