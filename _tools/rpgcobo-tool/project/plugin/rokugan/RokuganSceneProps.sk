@@ -936,11 +936,29 @@ local silkPier=function(st,dt){
 // The shroud remains under Muika's hand. The raised covering and the
 // monk's place in the party are reconstructed from the saved field state.
 ::RPGStage.rtDump <- null;
+// The material starts moving at the command. Keep the next line clear and
+// never retrigger while the cloth or stones wait for the reader.
+local dumpFoley=function(st,s,key){
+    if(s["foley"]) s.foley.close();
+    local who=st.mainevent, lift=key=="lift";
+    if(!who || who.evid!=(lift ? 183 : 184) || (!lift && key!="earth" && key!="cry")) return;
+    if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    local origin=lift ? s.tarp : s.stones[0];
+    local shot=origin.playSound(lift ? "SE457" : key=="earth" ? "SE458" : "SE459");
+    if(!shot) return;
+    local close=function(){
+        shot.stop();
+        if(s.foley && s.foley.shot==shot) s.foley=null;
+    };
+    s.foley <- {owner=who,shot=shot,close=close};
+    who._setstopfunc("rt_dump_foley",close);
+};
 ::Rokugan.dumpBeat <- function(key){
     local s=::rpgstage.rtDump;
     if(!s) return;
     s.beat=key;
     s.age=0.;
+    dumpFoley(::rpgstage,s,key);
 };
 local dumpField=function(st,dt){
     local kit=st.rtEnvironmentKit, v=::rpgvar;
@@ -970,6 +988,7 @@ local dumpField=function(st,dt){
             fruit=kit.add("gusai_persimmon",0.,0.,0.,1.,0.)};
     }
     local s=st.rtDump;
+    if(s["foley"] && s.foley.owner!=st.mainevent) s.foley.close();
     if(!st.mainevent) s.beat="";
     s.age+=dt;
     local t=v["G1807"] && !v["G712"] ? 1. : s.beat=="lift" ? Math.min(1.,s.age/845.) : 0.;
