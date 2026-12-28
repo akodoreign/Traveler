@@ -1531,6 +1531,25 @@ class WorldAudioTest(unittest.TestCase):
         for sid in cases:
             self.assertEqual(raw.count(f'"{sid}"'.encode()), 8)
 
+    def test_hoshi_rooftop_contacts(self):
+        code = (PLUGIN / "RokuganInnWindow.sk").read_text(encoding="utf-8")
+        marks = re.findall(r'\[(\d+)\.,\s*"(SE\d+)"\]', code)
+        stems = ["pack", "tube", "scuttle", "jump", "ridge", "vault", "strap", "slide", "heel", "line"]
+        # The case clears the pack before the bolt. The second slide sound is the landing.
+        self.assertEqual([int(ms) for ms, _ in marks], [114, 539, 925, 1104, 1276, 980, 1562, 846, 1695, 662])
+        for i, ((start, sid), stem, end) in enumerate(zip(marks, stems,
+                [1260, 850, 1760, 1610, 1920, 1350, 2280, 1695, 2310, 1660])):
+            self.assertEqual(sid, f"SE{447 + i}")
+            sound = self.sounds[sid]
+            self.assertEqual(sound["wav"], f"/resource/snd/rt_eaves_{stem}.wav")
+            self.assertEqual((sound["src3d"], sound["info"]["ch"]), ("NORMAL", 1))
+            duration = 1000 * sound["info"]["length"] / sound["info"]["freq"]
+            self.assertLess(int(start) + duration, end)
+        self.assertIn('st.mainevent._setstopfunc("rt_window_foley"', code)
+        self.assertIn("::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.", code)
+        self.assertIn("before>=c[0] || s.ms<c[0]", code)
+        self.assertIn("shot.stop()", code)
+
     def test_pitchwood_materials(self):
         raw = (PROJECT / "data/map.json").read_bytes()
         for n, material, gain in [(2, "cedar", .685185), (3, "nails", .634259), (4, "resin", .712963)]:
