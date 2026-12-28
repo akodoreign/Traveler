@@ -211,6 +211,15 @@ class TurnBattleRunner extends BattleRunnerBase
 	CHOOSE_COMMAND_SKIP:
 		//	
 		local cmditem = RPGMain.uiLoop( {
+			// LB/RB change the pending Void selection without moving command focus.
+			"page" : @( e){
+				if( e["repeated"] || self.isauto || !pc.isCommandable() || ::RPGMain.isPaused()) return;
+				foreach( item in cmds ){
+					if( !item.cmddef || item.cmddef.key != "boost" ) continue;
+					if( item.grayout() == "off" ) item.cmddef.selectSkill( item.bcmd, pc, e.count );
+					return;
+				}
+			}
 			"action" : @( e){
 				if( ::Rokugan["lessonCommand"] && !::Rokugan.lessonCommand( pc, e.item)){
 					playSound( "SE002"); return;

@@ -755,7 +755,7 @@ import GamepadStateID;
 		case GPUI_PRESSED:	//	ボタン入力があった。ACTION_PERFORMEDも同時に発生している場合あり
 		case GPUI_REPEATED:
 			local _e = btneventmap[e.keycode];
-			if( _e) uifunc( _e.id, { ..._e, item=_srcref( ::gpui.gpuitarget["view"])});
+			if( _e) uifunc( _e.id, { ..._e, repeated=(e.id==GPUI_REPEATED), item=_srcref( ::gpui.gpuitarget["view"])});
 			break;
 		case GPUI_SELECTED:		//	カーソル選択された。
 			local _e = { id="select", src=e.src, name=e.src["name"], item=_srcref( e.src), }

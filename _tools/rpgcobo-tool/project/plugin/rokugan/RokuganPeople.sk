@@ -99,8 +99,8 @@ local WARN_YOSAI = [
 	"Ooh. No. I counted their teeth from here, and I ran out of fingers. Let's go be useful somewhere smaller first.",
 	"I admire the spirit! The rest of you would be spread over that field by supper. Come on. Somebody back there needs a hand." ];
 local WARN = {
-	P100 = "Too quiet, too big, too many. I'd send a scout back for help. ...I am the scout. Back we go.",
-	P101 = "A duelist knows when not to draw. Not here. Not yet.",
+	P100 = "Too many. We'd better send a scout back for help. Oh... huh. That would be me. Back we go.",
+	P101 = "I could draw first. I doubt I'd live to put the sword away. Not yet.",
 	P102 = "The evidence suggests I would lose. Badly, and in several places. I'll come back better prepared.",
 	P103 = "Every campaign lost was begun a season too soon. I should do some good nearer home first.",
 	P104 = "The spirits here won't stop shouting, and every one of them says run. I'd better listen, for now.",
@@ -126,7 +126,10 @@ local WARN = {
 	local l = this.tooHighLine();
 	w.said[st.mapid] <- true;
 	log( "too strong here: %S is level %d-%d, %S is %d" % [st.mapid, lv[0], lv[1], lead.name, lead.LV]);
-	local run = ::RPGMacroEventRunner( st, "RTWARN", { reqs = null, runmode = 1, cmdblock = [{ cmd = "cmd_showmsg", key = "message_talk", name = l[0], text = l[1], uiclose = 2 }] });
+	local msg = { cmd = "cmd_showmsg", key = "message_talk", name = l[0], text = l[1], uiclose = 2 };
+	// Follow the selected line. Yosai can speak in either traveler's place.
+	if( l[1] == WARN.P100 || l[1] == WARN.P101) msg.emo <- "determined";
+	local run = ::RPGMacroEventRunner( st, "RTWARN", { reqs = null, runmode = 1, cmdblock = [msg] });
 	run.update( 1);														//	(as RPGStage.startMacro does)
 	if( run.mode == 2) st.manumacros .. run;
 };
