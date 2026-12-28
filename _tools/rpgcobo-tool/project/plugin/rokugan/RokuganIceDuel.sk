@@ -1,0 +1,366 @@
+// A friendly pair of guards at the treaty city lake. The shelf stays outside
+// the walk mesh. Only the voluntary practice or duel takes Shizue onto it.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local ease=@(t) .5-.5*Math.cos(Math.PI*m.unit(t));
+::RPGStage.rtIceDuel <- null;
+::Rokugan.iceHint <- function(){
+    local n=::rpgvar["G1839"];
+    local text=n==1 ? "Take the father's pledge east to the mother in blue on the shore."
+              :n==2 ? "Take the mother's word west to the farmer in the white headband."
+              :n==3 || n==4 ? "Meet both families at the red pennant on the ice."
+              :n==5 ? "The children now practice together."
+              :"Check the red pennant with Shizue or visit either parent with Rensei.";
+    this.hudNotice(text,6700);
+};
+local spawn=function(st){
+    local kit=st.rtEnvironmentKit;
+    local q={owner=null,team=null,restore=null,focus=null,key="",ms=0.,now=0.,hint=0.,
+        parents=[null,null],kids=[],wood=[],high=false,round=0,clack=null};
+    local add=@(k) kit.add("ice_duel_"..k,0.,0.,0.,1.,0.);
+    m.prop(add("shelf"),43.,2.013,5.,0.,0.);
+    m.prop(add("mark"),43.06,2.013,6.526,0.,0.);
+    local bank=@(k) ::getMotionData(::getResource("/resource/native_environment/"..k..".mot"));
+    q.grip <- bank("ice_duel_grip");
+    q.bow <- add("bow");q.bow.setVisible(false);
+    q.idle <- bank("mitsuhide_brand");
+    foreach(i,id in ["EP615","EP345"]){
+        local b=RPG3DObject.create3DObject({mdlid=id});
+        if(i){
+            // Only this boy wears the short black fringe. Never alter the
+            // source model or give him a second head under the native face.
+            local path="/resource/native_human/side_kitsuneboy_portrait_face";
+            if(b.nativeFace && b.facePath!=path){
+                local face=b.addNativePart(path,null,0);
+                b.nativeBody.removeChild(b.nativeFace);
+                b.nativeFace=face;b.facePath=path;
+                face.setVisible(b.visible);
+            }
+        }
+        b.setFieldNpcScale(i ? .786 : .769);
+        st.scn.addObject(b);
+        b.anime2({id="stand"});
+        if(b["nativeWeapon"])b.nativeWeapon.setVisible(false);
+        q.kids.append(b);
+        q.wood.append(add(i ? "east" : "west"));
+    }
+    st.rtIceDuel=q;
+    return q;
+};
+local place=function(b,x,z,d){
+    m.place(b,x,2.013+(b["fieldSupport"]||0.),z,d);
+};
+local stand=function(q,b,x,z,d){
+    place(b,x,z,d);m.pose(b,q.idle,140.);
+};
+local sword=function(q,i,b,angle,offset,reach){
+    m.pose(b,q.grip,offset+30.*m.unit(reach));
+    local u=m.midhands(b);
+    m.prop(q.wood[i],u.x,u.y,u.z,i ? Math.PI : 0.,angle);
+};
+local child=function(q,i,peace){
+    local b=q.kids[i],s=i ? 1. : -1.;
+    local u=.5+.48*Math.sin(.0024*q.now+i);
+    place(b,43.+s*.726,5.,-s*Math.HPI);
+    sword(q,i,b,peace ? -.58 : .27+.218*u,peace ? 96. : 0.,peace ? 1. : .3*u);
+};
+local watch=function(st,q){
+    local n=::rpgvar["G1839"],lit=st["rtLanternMemorial"];
+    local solemn=lit && lit["owner"] && lit.owner==st.mainevent;
+    foreach(i,b in q.kids)child(q,i,n>=3 || n==i+1 || solemn);
+};
+local close=function(st,q){
+    if(!q.team)return;
+    if(q.clack){q.clack.stop();q.clack=null;}
+    q.bow.setVisible(false);
+    q.restore={party=q.follow,parents=clone q.parents};
+    foreach(i,b in q.parents)if(b && b==m.actor(st,219+i))m.place(b,i ? 44.22 : 41.85,2.,7.09,Math.PI);
+    m.place(st.player3d,q.lead.x,q.lead.y,q.lead.z,q.heading);
+    // Don't copy the off-mesh performance or spectator seats into the
+    // saved follow trail. Only restore a trail from the very same party.
+    local f=::Rokugan.pfol;
+    if(q.trail && f.stage==st && length(f.objs)==length(q.follow)){
+        local same=true;
+        foreach(i,b in f.objs)if(b!=q.follow[i])same=false;
+        if(same)f.trail=q.trail;
+    }
+    q.team=null;q.owner=null;q.focus=null;q.key="";
+    st.resetCamerawork({fade=372,easing=2});
+};
+local cast=function(st,q){
+    local team={key="ice",hero=null,party=[],cast=[],lord=null};
+    hall.cast(st,team);
+    q.team=team;q.owner=st.mainevent;q.round=0;
+    local f=::Rokugan.pfol;
+    q.follow <- f.stage==st ? clone f.objs : [];
+    q.trail <- f.stage==st ? clone f.trail : null;
+    foreach(b in q.parents)if(b)hall.join(st,team,b);
+    foreach(b in team.party)if(b["nativeBody"] && !team.cast.find(@(v)v==b))hall.join(st,team,b);
+    q.lead <- Vector3D(st.player3d.pos);q.heading <- st.player3d.dir;
+    st.mainevent._setstopfunc("rt_ice",@() close(st,q));
+};
+
+local lens=function(st,q,x,y,z,v,p){
+    local b=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[0.,p,0.],
+        dpos=[x-b.x,y-b.y-.9,z-b.z],fade=492,easing=2});
+};
+::Rokugan.iceBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M285" || !st.rtEnvironmentKit || !st.mainevent)return;
+    local q=st.rtIceDuel || spawn(st);
+    if(!q.team)cast(st,q);
+    if(!q["offer"]){
+        local bank=@(k) ::getMotionData(::getResource("/resource/native_environment/"..k..".mot"));
+        q.offer <- bank("dojo_offer");
+        q.walk <- ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    }
+    q.key=k;q.ms=0.;
+    if(k=="relief")q.origin <- Vector3D(42.563,2.,7.712);
+    q.actor <- st.player3d;
+    if(k=="practice" || k=="signal"){
+        // The opening can change with the day. Read the red tip, not a timer.
+        q.high=k=="practice" || ((this.clock.day()+q.round)%2==0);
+        q.round+=1;
+        lens(st,q,43.,2.376,5.,2.74,16.);
+    }else if(k=="west" || k=="east"){
+        if(!::rpgvar["G1839"]){
+            foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+                if(i && p.dataid=="P101" && i<=length(q.follow)){
+                    local b=q.follow[i-1];
+                    if(b && b.visible && b["nativeBody"])q.actor=b;
+                }
+            }
+        }
+        lens(st,q,k=="west" ? 42.47 : 43.58,2.692,6.168,4.3,31.);
+    }else if(k=="yumi"){
+        lens(st,q,42.604,2.906,7.036,2.038,18.);
+    }else if(k=="relief" || k=="retire"){
+        lens(st,q,42.72,2.586,5.384,3.985,35.);
+    }else{
+        lens(st,q,43.,2.656,6.22,5.211,32.);
+    }
+    // The guide enters through the gap next to the pennant. A
+    // trailing companion may otherwise cut straight through the parent.
+    if(k=="east" || k=="west")q.start <- Vector3D(42.713,2.,7.923);
+};
+::Rokugan.iceGuard <- function(high){
+    local q=::rpgstage.rtIceDuel;
+    if(!q || !q.owner)return false;
+    if(q.clack){q.clack.stop();q.clack=null;}
+    q.ms=0.;q.key=high==q.high ? "catch" : "miss";
+    return high==q.high;
+};
+local stride=function(q,b,x,z,X,Z,f,h){
+    local u=m.unit(f),a=X-x,c=Z-z;
+    if(u>=1.){stand(q,b,X,Z,h);return;}
+    if(u<=0. || a*a+c*c<.003){stand(q,b,x,z,h);return;}
+    place(b,x+a*u,z+c*u,Math.atan2(a,c));
+    local k=u*Math.sqrt(a*a+c*c);
+    m.pose(b,q.walk,2153.+32.*(k-Math.floor(k)));
+};
+local respect=function(q,b,x,z,d,t){
+    stand(q,b,x,z,d);
+    m.pose(b,q.offer,160.+37.*(ease(t/483.)-ease((t-810.)/502.)));
+};
+local audience=[[41.23,7.88],[44.876,7.89],[40.502,7.93],[43.562,7.93],[45.511,7.91]];
+local line=function(st,q,a){
+    local i=0,list=clone q.team.party;
+    list.append(st.player3d);
+    foreach(g in list)if(g && g.visible && g!=a && g["nativeBody"]){
+        local c=audience[i%length(audience)];i++;
+        stand(q,g,c[0],c[1],Math.atan2(43.-c[0],5.-c[1]));
+    }
+};
+local truce=function(st,q){
+    local t=q.ms,i=q.key=="east" ? 1 : 0,s=i ? 1. : -1.;
+    local adult=q.parents[i],a=q.actor,p=q.start;
+    local x=i ? 44.22 : 41.85,d=-s*Math.HPI;
+    line(st,q,a);
+    stride(q,a,p.x,p.z,x-1.01*s,7.09,t/695.,-d);
+    if(t>=695.)respect(q,a,x-1.01*s,7.09,-d,t-772.);
+    if(adult)respect(q,adult,x,7.09,d,t-1338.);
+    local b=q.kids[i],u=ease((t-1390.)/770.);
+    place(b,43.+s*.726,5.,d);
+    sword(q,i,b,.27-.85*u,96.,u);
+    child(q,1-i,!!::rpgvar["G1839"]);
+};
+local trade=function(q,t,leave){
+    local kid=q.kids[0],hero=q.team.hero,a=42.274,d=Math.HPI;
+    // The smaller child moves nearer the west rim while Shizue takes
+    // the blue grip. Reverse the positions on a concession or a miss.
+    local u=leave ? (1.-m.unit(t/2210.))*2490. : t;
+    local x=a+.081,z=5.612;
+    if(u<950.)stride(q,hero,q.origin.x,q.origin.z,x,z,u/950.,Math.PI);
+    else if(u<1660.){
+        place(hero,x,z,Math.PI);
+        m.pose(hero,q.offer,80.+37.*ease((u-948.)/355.));
+    }else{
+        local f=m.unit((u-1660.)/785.);
+        place(hero,Math.lerp(x,42.216,f),Math.lerp(z,5.,f),Math.lerp(Math.PI,d,ease(f)));
+        m.pose(hero,q.grip,0.);
+    }
+    if(u<1540.){
+        place(kid,a,5.,d*(1.-ease((u-518.)/468.)));
+        m.pose(kid,q.grip,64.+30.*ease((u-688.)/453.));
+    }else stride(q,kid,a,5.,41.688,5.326,(u-1540.)/576.,1.27);
+    local w=m.midhands(kid),p=m.midhands(hero),v=ease((u-1190.)/273.);
+    m.prop(q.wood[0],Math.lerp(w.x,p.x,v),Math.lerp(w.y,p.y,v),
+        Math.lerp(w.z,p.z,v),0.,.27-.24*(ease((u-483.)/421.)-ease((u-1622.)/584.)));
+    child(q,1,false);
+};
+
+// The tips are aimed at a common point halfway between the two grips.
+// Stepping back on a miss leaves a safe gap even at full extension.
+local contest=function(st,q){
+    local t=q.ms,k=q.key,a=q.team.hero,b=q.kids[1],match=k=="catch",miss=k=="miss";
+    local high=q.high;
+    stand(q,q.kids[0],41.688,5.326,1.27);
+    local tell=high ? 0. : 32.;
+    if(!match && !miss){
+        local u=ease((t-140.)/653.);
+        place(a,42.216,5.,Math.HPI);sword(q,0,a,.245,0.,0.);
+        place(b,43.784,5.,-Math.HPI);
+        sword(q,1,b,Math.lerp(.24,high ? .961 : -.564,u),tell,u);
+        return;
+    }
+    local start=ease(t/497.),end=ease((t-780.)/481.),v=start-end;
+    local lean=ease((t-262.)/315.)-ease((t-684.)/565.);
+    local arm=high!=miss ? 0. : 32.;
+    place(a,42.216+(match ? .124 : -.261)*lean,5.,Math.HPI);
+    place(b,43.784-.104*lean,5.,-Math.HPI);
+    m.pose(a,q.grip,arm+16.*v);
+    m.pose(b,q.grip,tell+30.*(1.-.48*start-.52*end));
+    local x=m.midhands(a),y=m.midhands(b);
+    local gap=.5*(y.x-x.x),target=high ? 2.925 : 2.36;
+    local left=miss ? (high ? -.52 : .85) : Math.atan2(target-x.y,gap);
+    local right=Math.atan2(target-y.y,gap);
+    local turn=Math.lerp(Math.lerp(high ? .961 : -.564,right,start),.24,end);
+    m.prop(q.wood[0],x.x,x.y,x.z,0.,Math.lerp(.245,left,v));
+    m.prop(q.wood[1],y.x,y.y,y.z,Math.PI,turn);
+    if(match && !q.clack && t>=486. && t<=588. && !::isNoSound() && !::soundmanager.pause &&
+       ::soundmanager.sevol>0. && ::conf._resource.snd["SE381"])
+        q.clack=st.scn.sk3dsound.play3DSound("SE381",Matrix().identity().translate(Vector3D(43.,target,5.)));
+};
+local peace=function(st,q){
+    local t=q.ms;
+    local father=q.parents[0],mother=q.parents[1],a=st.player3d;
+    line(st,q,a);
+    if(q.key=="bow"){
+        foreach(i,b in q.kids){
+            local s=i ? 1. : -1.;
+            respect(q,b,43.+s*.726,5.,-s*Math.HPI,t-661.-134.*i);
+            local p=m.joint(b,"handN");
+            m.prop(q.wood[i],p.x,p.y,p.z,i ? Math.PI : 0.,-.27);
+        }
+        stand(q,a,43.,7.67,Math.PI);
+        if(mother)respect(q,mother,44.22,7.09,-Math.HPI,t-407.);
+        if(father){
+            respect(q,father,41.85,7.09,Math.HPI,t-183.);
+            if(t>=1760.)stride(q,father,41.85,7.09,42.21,7.09,(t-1760.)/631.,Math.HPI);
+        }
+        return;
+    }
+    foreach(i,b in q.kids)child(q,i,true);
+    if(mother)stand(q,mother,44.22,7.09,-Math.HPI);
+    if(!father)return;
+    stand(q,father,42.21,7.09,Math.HPI);
+    stride(q,a,43.,7.67,43.,7.09,t/531.,-Math.HPI);
+    local u=ease((t-395.)/661.),v=ease((t-1546.)/582.),pass=ease((t-1032.)/465.);
+    m.pose(father,q.offer,37.*(u-v));
+    if(t>=531.)m.pose(a,q.offer,40.+33.*ease((t-552.)/593.));
+    local x=m.midhands(father),y=m.midhands(a);
+    m.prop(q.bow,Math.lerp(x.x,y.x,pass),Math.lerp(x.y,y.y,pass),Math.lerp(x.z,y.z,pass),.236,-.11);
+};
+local play=function(st,q){
+    local k=q.key;
+    if(k=="west" || k=="east"){truce(st,q);return;}
+    if(k=="bow" || k=="yumi"){peace(st,q);return;}
+    if(k=="lake"){
+        // Start the approach in the clear channel between the pennant
+        // and the western parent, including when Shizue is a companion.
+        line(st,q,q.team.hero);
+        stand(q,q.team.hero,42.563,7.712,Math.PI);
+        watch(st,q);
+        return;
+    }
+    line(st,q,q.team.hero);
+    if(k=="relief" || k=="retire")trade(q,q.ms,k=="retire");
+    else contest(st,q);
+};
+local clean=function(b,moving){
+    if(!b || !b["nativeBody"])return;
+    b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+    b.anime2({id=moving ? "walk" : "stand"});
+};
+
+::RPGStage.rtPreIceDuel <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    // Don't spend one buffered Check twice when a short reply changes
+    // the target to the visitor's paid guard standing behind the parent.
+    local chosen=mapid=="M285" && searchpush && searchdst ? searchdst["event"] : null;
+    rtPreIceDuel(dt);
+    if(mapid!="M285" || !player3d || !rtEnvironmentKit)return;
+    if(chosen && searchpush && (chosen.evid==25 || chosen.evid==219 || chosen.evid==220) &&
+        (chosen["trgdisable"] || chosen["trgcooltime"]))searchpush=0;
+    local q=rtIceDuel || spawn(this);
+    q.now+=Math.min(dt,80.);
+    foreach(i,a in q.parents){
+        local b=m.actor(this,219+i);
+        if(b && b!=a){b.setFieldNpcScale(1.05);q.parents[i]=b;}
+    }
+    if(q.restore){
+        local f=::Rokugan.pfol;
+        if(!mainevent){
+            foreach(i,b in q.restore.parents)if(b && b==q.parents[i])clean(b,false);
+            if(f.stage==this)foreach(i,b in f.objs)
+                if(i<length(q.restore.party) && b==q.restore.party[i])clean(b,f.walking[i]);
+        }
+        q.restore=null;
+    }
+    if(q.owner && q.owner!=mainevent)close(this,q);
+    if(!q.owner){
+        if(!mainevent && q.hint<3460.){
+            q.hint+=Math.min(dt,80.);
+            local n=::rpgvar["G1839"];
+            if(q.hint>=3460. && n && n!=5)::Rokugan.iceHint();
+        }
+        watch(this,q);
+        return;
+    }else{
+        q.ms+=Math.min(dt,80.);
+        play(this,q);
+        if(q.focus && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+    }
+};
+
+// The lantern and the witness at either end have wide Check areas.
+// Prefer an unambiguous facing only between nearby, reachable contacts
+// in this one row. Keep the regular pick for every other interaction.
+import GamepadButtonCode;
+local shore=[207,219,25,220,202];
+::RPGStage.rtBeforeIceSearch <- ::RPGStage.updateSearchTarget;
+::RPGStage.updateSearchTarget <- function(){
+    rtBeforeIceSearch();
+    if(mapid!="M285" || mainevent || !player3d || !searchdst || !searchdst["event"] ||
+        shore.indexOf(searchdst.event.evid)<0)return;
+    local p=player3d.pos;
+    if(p.x<39. || p.x>46.9 || p.z<6.43 || p.z>8.75)return;
+    local d=Vector3D(0.,.75,1.).rotate(player3d.dir,0.,0.);
+    local near=Vector3D(d).scale(.4).add(p);
+    local cylinder=#b3Shape.createCylinder(.8,.75,.8);
+    local best=null,hi=-2.,next=-2.;
+    foreach(b in b3world.contactTest(0,cylinder,near,-1,0x400|0x100).getReferences()){
+        local e=b["event"];
+        if(!e || shore.indexOf(e.evid)<0 || !e.page || e.page["trigger"]!=1 || !e.eventTriggerable())continue;
+        local x=b.gbnd.x-p.x,z=b.gbnd.z-p.z,dist=x*x+z*z;
+        if(dist<.007 || (dist>2.0164 && b!=searchdst))continue;
+        local a=(x*d.x+z*d.z)/Math.sqrt(dist);
+        if(a>hi){next=hi;hi=a;best=b;}
+        else if(a>next)next=a;
+    }
+    if(!best || best==searchdst || hi<.94 || hi-next<.06 || !reachTest(player3d,best))return;
+    searchdst=best;
+    searchpop.setTarget(best);
+    searchpop.setValue("lbl",RichText(`[+4]${buttonicon(BTN_A)}[+0]  ${best.getSearchButtonLabel()}`));
+};

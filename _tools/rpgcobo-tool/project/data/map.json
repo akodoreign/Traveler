@@ -619703,22 +619703,723 @@
       "#25#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP463",
-        "moveaction": "stop",
-        "movespd": 4,
-        "msg": "(Two children face each other on the lake ice with wooden swords: a blood-feud, at nine years old. A duelist's hand or a charming tongue could stop it.)",
-        "name": "*villager-25",
-        "pop": null,
+        "mdlid": "CE000",
+        "name": "*custom-25",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1839",
+                    "op": "==",
+                    "rvar": 5
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.iceHint();",
+                      "desc": "SCRIPT"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1839",
+                          "op": ">=",
+                          "rvar": 3
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.iceBeat(\"bow\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2620
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.iceBeat(\"yumi\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2360
+                          },
+                          {
+                            "cmd": "cmd_itemop",
+                            "op": 0,
+                            "itemid": "W114",
+                            "LV": 1,
+                            "num": 1
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G060",
+                            "op": "+=",
+                            "rvar": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1839",
+                            "op": "=",
+                            "rvar": 5
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hudNotice(\"The families made peace. Received a Rattan Yumi and Honor +2.\",6500);",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.iceBeat(\"lake\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1090
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(Two children face each other on the lake ice with wooden swords: a blood-feud, at nine years old. A duelist's hand or a charming tongue could stop it.)",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "X",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P103\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P101\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_choices",
+                                        "backenable": false,
+                                        "pos": {
+                                          "left": 340,
+                                          "right": 340,
+                                          "y": 380
+                                        },
+                                        "text0": "Duel. Let Shizue take a child's place.",
+                                        "text1": "Charm. Speak to both parents.",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "X",
+                                              "op": "=",
+                                              "rvar": 1
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.iceHint();",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ],
+                                          []
+                                        ],
+                                        "text2": "Leave."
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_choices",
+                                        "backenable": false,
+                                        "pos": {
+                                          "left": 340,
+                                          "right": 340,
+                                          "y": 380
+                                        },
+                                        "text0": "Duel. Let Shizue take a child's place.",
+                                        "text1": "Leave.",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "X",
+                                              "op": "=",
+                                              "rvar": 1
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P101\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_choices",
+                                        "backenable": false,
+                                        "pos": {
+                                          "left": 340,
+                                          "right": 340,
+                                          "y": 380
+                                        },
+                                        "text0": "Charm. Speak to both parents.",
+                                        "text1": "Leave.",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.iceHint();",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.iceHint();",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "X",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Practice. Match the raised blade.",
+                                  "text1": "Duel. Match two guards in a row.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 1
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_compute",
+                                        "lvar": "X",
+                                        "op": "=",
+                                        "rvar": 2
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceBeat(\"relief\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2560
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "X",
+                                      "op": "==",
+                                      "rvar": 1
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.iceBeat(\"practice\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1010
+                                      },
+                                      {
+                                        "cmd": "cmd_choices",
+                                        "backenable": false,
+                                        "pos": {
+                                          "left": 340,
+                                          "right": 340,
+                                          "y": 380
+                                        },
+                                        "text0": "Guard high.",
+                                        "text1": "Guard low.",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "W",
+                                              "op": "=",
+                                              "rvar": true
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "W",
+                                              "op": "=",
+                                              "rvar": false
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "X",
+                                              "op": "=",
+                                              "rvar": 0
+                                            }
+                                          ]
+                                        ],
+                                        "text2": "Step back."
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "X",
+                                            "op": "!=",
+                                            "rvar": 0
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "W = ::Rokugan.iceGuard(W);",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1440
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "W",
+                                                  "op": "==",
+                                                  "rvar": false
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "X",
+                                                    "op": "=",
+                                                    "rvar": 0
+                                                  }
+                                                ],
+                                                []
+                                              ]
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.iceBeat(\"signal\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_wait",
+                                        "time": 1010
+                                      },
+                                      {
+                                        "cmd": "cmd_choices",
+                                        "backenable": false,
+                                        "pos": {
+                                          "left": 340,
+                                          "right": 340,
+                                          "y": 380
+                                        },
+                                        "text0": "Guard high.",
+                                        "text1": "Guard low.",
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "W",
+                                              "op": "=",
+                                              "rvar": true
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "W",
+                                              "op": "=",
+                                              "rvar": false
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "X",
+                                              "op": "=",
+                                              "rvar": 0
+                                            }
+                                          ]
+                                        ],
+                                        "text2": "Step back."
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "X",
+                                            "op": "!=",
+                                            "rvar": 0
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "W = ::Rokugan.iceGuard(W);",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1440
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "W",
+                                                  "op": "==",
+                                                  "rvar": false
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "X",
+                                                    "op": "=",
+                                                    "rvar": 0
+                                                  }
+                                                ],
+                                                []
+                                              ]
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "X",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.iceBeat(\"signal\");",
+                                              "desc": "SCRIPT"
+                                            },
+                                            {
+                                              "cmd": "cmd_wait",
+                                              "time": 1010
+                                            },
+                                            {
+                                              "cmd": "cmd_choices",
+                                              "backenable": false,
+                                              "pos": {
+                                                "left": 340,
+                                                "right": 340,
+                                                "y": 380
+                                              },
+                                              "text0": "Guard high.",
+                                              "text1": "Guard low.",
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "W",
+                                                    "op": "=",
+                                                    "rvar": true
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "W",
+                                                    "op": "=",
+                                                    "rvar": false
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "cmd": "cmd_compute",
+                                                    "lvar": "X",
+                                                    "op": "=",
+                                                    "rvar": 0
+                                                  }
+                                                ]
+                                              ],
+                                              "text2": "Step back."
+                                            },
+                                            {
+                                              "cmd": "cmd_if",
+                                              "reqs": [
+                                                {
+                                                  "lvar": "X",
+                                                  "op": "!=",
+                                                  "rvar": 0
+                                                }
+                                              ],
+                                              "cmdblocks": [
+                                                [
+                                                  {
+                                                    "cmd": "cmd_script",
+                                                    "code": "W = ::Rokugan.iceGuard(W);",
+                                                    "desc": "SCRIPT"
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_wait",
+                                                    "time": 1440
+                                                  },
+                                                  {
+                                                    "cmd": "cmd_if",
+                                                    "reqs": [
+                                                      {
+                                                        "lvar": "W",
+                                                        "op": "==",
+                                                        "rvar": false
+                                                      }
+                                                    ],
+                                                    "cmdblocks": [
+                                                      [
+                                                        {
+                                                          "cmd": "cmd_compute",
+                                                          "lvar": "X",
+                                                          "op": "=",
+                                                          "rvar": 0
+                                                        }
+                                                      ],
+                                                      []
+                                                    ]
+                                                  }
+                                                ],
+                                                []
+                                              ]
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      },
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "X",
+                                            "op": "==",
+                                            "rvar": 2
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_compute",
+                                              "lvar": "G1839",
+                                              "op": "=",
+                                              "rvar": 4
+                                            }
+                                          ],
+                                          []
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceBeat(\"retire\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2260
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "G1839",
+                                      "op": "==",
+                                      "rvar": 4
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.iceHint();",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_if",
+                                        "reqs": [
+                                          {
+                                            "lvar": "X",
+                                            "op": "==",
+                                            "rvar": 1
+                                          }
+                                        ],
+                                        "cmdblocks": [
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.hudNotice(\"A clean block. Check the pennant again to take the challenge.\",6500);",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "cmd": "cmd_script",
+                                              "code": "::Rokugan.hudNotice(\"No one hurt. Check the pennant for another try.\",6500);",
+                                              "desc": "SCRIPT"
+                                            }
+                                          ]
+                                        ]
+                                      }
+                                    ]
+                                  ]
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 1
+          }
+        ],
         "pos": [
           86,
           4,
           14,
           2
         ],
+        "role": "custom",
+        "spawndist": 5,
         "reqs0": null,
-        "role": "villager",
-        "spawndist": 1,
-        "standani": null
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            0.49,
+            1.0,
+            0.43
+          ]
+        },
+        "memo": "ice_duel"
       },
       "#26#": {
         "col": 0,
@@ -625594,6 +626295,340 @@
           ]
         },
         "memo": "guarded_archive"
+      },
+      "#219#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP698",
+        "name": "*custom-219",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1839",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P101\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Charm. Ask the father to call a truce.",
+                            "text1": "Leave.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceBeat(\"west\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2680
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1839",
+                                  "op": "=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.iceHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1839",
+                          "op": "==",
+                          "rvar": 2
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Take the mother's word to him.",
+                            "text1": "Leave.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceBeat(\"west\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2680
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1839",
+                                  "op": "=",
+                                  "rvar": 3
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.iceHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 1
+          }
+        ],
+        "pos": [
+          83.7,
+          4,
+          14.18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "memo": "ice_duel"
+      },
+      "#220#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP338",
+        "name": "*custom-220",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1839",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find(@(p) p && p.dataid==\"P101\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Charm. Ask the mother to accept a truce.",
+                            "text1": "Leave.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceBeat(\"east\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2680
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1839",
+                                  "op": "=",
+                                  "rvar": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.iceHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1839",
+                          "op": "==",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "pos": {
+                              "left": 340,
+                              "right": 340,
+                              "y": 380
+                            },
+                            "text0": "Give her the father's pledge.",
+                            "text1": "Leave.",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceBeat(\"east\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2680
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1839",
+                                  "op": "=",
+                                  "rvar": 3
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.iceHint();",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.iceHint();",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 1
+          }
+        ],
+        "pos": [
+          88.44,
+          4,
+          14.18,
+          2
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": null,
+        "memo": "ice_duel"
       }
     },
     "exitmap": {
