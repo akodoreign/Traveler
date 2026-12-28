@@ -22568,6 +22568,13 @@ def marker_pass(mp):
             if fl=="G624" and found[0]=="M287" and mp["M287"]["event"].get("#10#",{}).get("memo")=="torii_crowd":
                 import torch_claims
                 beats.append(torch_claims.marker())
+            elif fl=="G641" and found[0]=="M287" and mp["M287"]["event"].get("#9#",{}).get("memo")=="consumer_scroll":
+                import consumer_scroll
+                beats.append(consumer_scroll.marker())
+            elif fl=="G628" and found[0]=="M287" and mp["M287"]["event"].get("#87#",{}).get("memo")=="consumer_scroll":
+                # W only reflects a successful inventory operation on this page.
+                beats.append(["M287",round(found[1],2),round(found[2],2),
+                              [r for r in found[3] if r[0]!="W"],"opener"])
             else:
                 beats.append([found[0], round(found[1], 2), round(found[2], 2), found[3], "opener"])
             for c in found[3][1:]:

@@ -1,0 +1,63 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,clock=r.clock;
+local road=r.mkRoad(st.mapid),goal=r.mkGoal(st.mapid,road);
+if(::arguments.indexOf("-rtscrollweak")>=0 && st.mapid=="M287" && !v["G641"]){
+    foreach(a in ::rpgstat.members)if(a){a.HP=1;a.MP=0;}
+}
+local p=st.player3d.pos;
+printf("[CONSUMER] %S %d %.4f %d %d %d %d %d %d %d %d %d %d %d %.2f %.2f %.2f\n",
+       st.mapid,clock.day(),clock.hour(),int(!!st.mainevent),int(v["G1939"]||0),int(!!v["G641"]),int(!!v["G628"]),int(!!v["G629"]),
+       ::rpgstat.countItems("I169",false),int(v["G1227"]||0),int(!!v["G625"]),int(v["G060"]||0),int(!!v["G642"]),
+       int(!!v["G630"]),st.camwork.zoom,p.x,p.z);
+if(goal)printf("[SCROLL-GOAL] %S %.2f %.2f\n",goal[0],goal[1],goal[2]);
+local members="";
+foreach(a in ::rpgstat.members)if(a){
+    members=members .. " " .. a.dataid;
+    foreach(i,e in a.equips)if(e)members=members .. "+" .. i .. "-" .. e.dataid;
+}
+printf("[SCROLL-PARTY] %d %d%S\n",int(v["G293"]||0),int(v["G294"]||0),members);
+if(st.mapid=="M287"){
+    local q=st["rtConsumer"];
+    if(q)printf("[SCROLL-VISIBLE] %d %d %d %d %d %d %d %d %d\n",
+        int(!!r.roadMotion.actor(st,6)),int(!!r.roadMotion.actor(st,7)),int(!!r.roadMotion.actor(st,8)),
+        int(!!r.roadMotion.actor(st,88)),int(q.scroll.visible),int(q.roll.visible),int(q.lid.visible),
+        int(q.latch.visible),int(q.lamp.visible));
+}
+if(!r["scrollSeen"] && ::arguments.indexOf("-rtscrolltrace")>=0){
+    r.scrollSeen <- true;
+    local name=::arguments[::arguments.indexOf("-rtscrolltrace")+1];
+    newthread().start(@(){
+        local seen={};
+        while(1){
+            sleep(33);
+            local s=::rpgstage;
+            if(!s || !s["rtConsumer"])continue;
+            local q=s.rtConsumer,t=q.ms;
+            if(!q.team)continue;
+            foreach(a in [["show",1200],["boast",980],["read",826],["warn",818],["circle",868],
+                           ["fall",1300],["answer",990],["drop",680],["drop",1280],
+                           ["take",1410],["take",1530],["take",1710],["take",2060],["look",970],["keep",470],
+                           ["give",1450],["give",1760],["hide",1210],["lock",340],["lock",1050],["lock",1780]]){
+                if(a[0]!=q.key || t<a[1])continue;
+                local id=a[0]..a[1];
+                if(seen[id])continue;
+                seen[id]<-true;
+                printf("[SCROLL-LOOK] %S %.3f %.3f %d %d %d %d\n",id,t,clock.hour(),int(q.scroll.visible),
+                    int(q.roll.visible),int(q.lid.visible),int(q.latch.visible));
+                local m=r.roadMotion;
+                foreach(n in [0,6,7,8,88,91]){
+                    local b=n==0 ? q.hand : m.actor(s,n);
+                    if(!b || !b["nativeBody"])continue;
+                    local f=m.joint(b,"footN"),h=m.midhands(b);
+                    printf("[SCROLL-BODY] %S %d %.3f %.3f %.3f %.3f %.3f %.3f\n",id,n,
+                           f.y,h.x,h.y,h.z,b.pos.x,b.pos.z);
+                }
+                if(q.key=="take"){
+                    local a=m.joint(q.hand,"handF"),b=m.joint(q.hand,"handN"),p=q.roll.pos;
+                    printf("[SCROLL-GRAB] %S %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f\n",
+                           id,a.x,a.y,a.z,b.x,b.y,b.z,p.x,p.y,p.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..id..".raw");
+            }
+        }
+    });
+}
