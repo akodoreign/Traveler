@@ -140,7 +140,9 @@ import GamepadStateID;
 	//////////////////////////////////////////////////////////////////////////////////////////
 	//	セーブデータ操作
 
+	//	slot: a number, or the name of an autosave ("menu", "5min", "10min"; RokuganAutosave.sk)
 	function _savefile( slot){
+		if( typeof( slot) == SS_STRING) return FileRef( ::savedir, "autosave_" .. slot .. ".bin");
 		return FileRef( ::savedir, sprintf( "save%03d.bin", slot));
 	}
 
@@ -148,7 +150,7 @@ import GamepadStateID;
 	function loadGame( slot, loadfn=null){
 		local f = _savefile( slot);
 		local ns = ObjectInput.decode( f.load());
-		ns.saveslot = slot;
+		ns.saveslot = typeof( slot) == SS_STRING ? getLatestSaveSlot() : slot;	//	(an autosave is not a slot to save over)
 		ns.savetime = f.lastmodified;
 		local bgmid = ns.stagemap[ns.mapid].env["bgmid"];
 		return moveMap({
@@ -208,8 +210,24 @@ import GamepadStateID;
 		return a.sort( @( v) v.saveslot);
 	}
 
+	//	the autosaves there are, newest kind first
+	function listAutosaves(){
+		local a = [];
+		foreach( name in ["menu", "5min", "10min"]){
+			local f = _savefile( name);
+			if( !f.exists()) continue;
+			try{
+				local s = ObjectInput.decode( f.load());
+				s.savetime = f.lastmodified;
+				a .. { name = name, data = s };
+			}catch( ex){ printexception( ex); }
+		}
+		return a;
+	}
+
 	//	セーブデータが何かしらあるか返す
 	function hasAnySaveData(){
+		if( ["menu", "5min", "10min"].find( @( n) _savefile( n).exists())) return true;
 		return !!length( ::savedir.getList( "save???.bin"));
 	}
 

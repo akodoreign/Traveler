@@ -203,6 +203,8 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganColours.sk");		//	exposure, richness and white balance of each map (after the clock)
 	runsk( srcdir .. "/RokuganIconData.sk");	//	a picture for every weapon, item and technique (tools/svg/bake_icons.py)
 	runsk( srcdir .. "/RokuganIcons.sk");
+	runsk( srcdir .. "/RokuganSky.sk");			//	what falls from the sky, by place
+	runsk( srcdir .. "/RokuganAutosave.sk");	//	every five minutes and when the menu closes
 	runsk( srcdir .. "/RokuganBot.sk");			//	test player for tools/playbot.py (only with -rtbot)
 	return true;
 }
