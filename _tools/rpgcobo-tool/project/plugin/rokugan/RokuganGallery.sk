@@ -151,11 +151,22 @@ local member=function(st,id){
     }
     return null;
 };
+local endInk=function(s){
+    if(!s["ink"]) return;
+    if(s.ink.shot) s.ink.shot.stop();
+    s.ink=null;
+};
 ::Rokugan.galleryBrush <- function(){
     local st=::rpgstage,s=st.rtGallery;
     if(!st.mainevent || !s) return;
     local p=st.player3d;
     local a=member(st,"P103") || p;
+    endInk(s);
+    if(st.mapid=="M499" && st.mainevent.evid==13 && s.next==10 && length(s.dabs)==44){
+        local ink={owner=st.mainevent,shot=null};
+        s.ink <- ink;
+        ink.owner._setstopfunc("rt_brush_sound",function(){ if(s.ink==ink) endInk(s); });
+    }
     s.painter=a; s.ms=0.; s.placed <- false;
     st.mainevent.setManualAction(p);
     local x=26.42,z=13.63;
@@ -182,6 +193,8 @@ local member=function(st,id){
 ::RPGStage.rtPreGallery <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
     this.rtPreGallery(dt);
+    if(rtGallery && rtGallery["ink"] &&
+        (mapid!="M499" || !rtEnvironmentKit || rtGallery.ink.owner!=mainevent)) endInk(rtGallery);
     if((mapid!="M499" && mapid!="M511" && mapid!="M512") || !rtEnvironmentKit) return;
     local kit=rtEnvironmentKit,v=::rpgvar;
     if(!rtGallery){
@@ -235,6 +248,7 @@ local member=function(st,id){
     s.ms+=dt;
     local a=s.painter,b=a ? a["nativeBody"] : null;
     local active=s.ms>=618. && s.ms<2590. && !!mainevent && !!b;
+    if(s["ink"] && !active && s.ms>=618.) endInk(s);
     s.brush.setVisible(active);
     if(active){
         // Party follow still updates during an event. Keep Shizue at the silk
@@ -260,6 +274,9 @@ local member=function(st,id){
             local d=s.dabs[s.next-10];
             d.pos(at.x,at.y+gap*.58,14.477);
             d.setVisible(true); d.matdirty=true;
+            // The blank silk is already in place. Skip a missed onset after a frame hitch.
+            if(s.next==10 && s["ink"] && t<14. && !::isNoSound() && !::soundmanager.pause && ::soundmanager.sevol>0.)
+                s.ink.shot=s.works[0].playSound("SE465");
             s.next++;
         }
     }else if(s.painter && (!mainevent || s.ms>=2590.)){
