@@ -68,6 +68,7 @@ import lantern_memorial
 import sober_by_dusk
 import same_dojo
 import guarded_archive
+import ice_duel
 import jade_ceremony
 import wall_return
 import bent_sword
@@ -195,6 +196,7 @@ def apply(maps, gvars):
     sober_by_dusk.apply(maps,gvars)
     same_dojo.apply(maps,gvars)
     guarded_archive.apply(maps,gvars)
+    ice_duel.apply(maps,gvars)
     hoju_study.apply(maps,gvars)
     hoju_history.apply(maps,gvars)
     magonojo.apply(maps,gvars)
