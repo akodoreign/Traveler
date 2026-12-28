@@ -1,5 +1,5 @@
 return {
-modeldata = "m285_phoenix_overland.mdl"
+modeldata = "treaty_snow.mdl"
 bnd = [40.5, 3.7024998664855957, 6.509499549865723, 43.5, 4.0625, 24.509498596191406]
 material = [
   {
