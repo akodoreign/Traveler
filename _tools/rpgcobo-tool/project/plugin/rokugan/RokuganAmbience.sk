@@ -163,6 +163,20 @@ local stableYards = {
 		}
 		return night ? "SE438" : "SE437";
 	}
+	if( mid == "M323" || mid == "M325"){
+		// Two streets of one winter market. The Ink Door reveal moves
+		// Gendo across the same map between the two automatic events.
+		local v = ::rpgvar, scene = st["mainevent"];
+		local id = (scene && (scene instanceof ::RPGStageEventRunner)) ? scene.evid : 0;
+		if( mid == "M323"){
+			if( v && ((v["G751"] && !v["G765"]) || (v["G765"] && !v["G752"]))) return null;
+			if( id == 8 || id == 9 || id == 10) return null;
+		}else{
+			// The three invitations and the glass seller can rewind history.
+			if( id == 3 || id == 4 || id == 5 || id == 7) return null;
+		}
+		return night ? "SE441" : "SE440";
+	}
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the
