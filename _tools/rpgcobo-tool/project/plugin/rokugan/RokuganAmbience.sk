@@ -118,6 +118,13 @@ local craterScene = function( st){
 	local v = ::rpgvar;
 	return id == 3 || id == 4 || (v && v["G952"] && !v["G953"]);
 };
+// The visit sets G977 before the first words. Stay quiet until
+// the exchange ends, including when Miyahana looks out at the hills.
+local cottageVisit = function( st){
+	if( !st || st["mapid"] != "M395") return false;
+	local scene = st["mainevent"];
+	return scene && (scene instanceof ::RPGStageEventRunner) && scene.evid == 3;
+};
 ::Rokugan.ambientCue <- function( st, night){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
@@ -192,6 +199,10 @@ local craterScene = function( st){
 	if( mid == "M386" || mid == "M393"){
 		if( craterScene( st)) return null;
 		return mid == "M386" ? "SE463" : "SE464";
+	}
+	if( mid == "M395"){
+		if( cottageVisit( st)) return null;
+		return night ? "SE467" : "SE466";
 	}
 	if( mid == "M326"){
 		// The audience sets G769 before its first words. The hall door
@@ -291,9 +302,17 @@ local startBed = function( id){
 		ice = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 22.75));
 		if( ice > 0.0 && current && !paused && beds.len() == 1) startBed( "SE462");
 	}
+	// The cup is on the east end of the veranda, five units to silence.
+	local tea = 0.0;
+	if( wanted == "SE466" && st["player3d"] && st.player3d["pos"]){
+		local p = st.player3d.pos, dx = p.x - 31.25, dz = p.z - 8.25;
+		tea = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 21.0));
+		if( tea > 0.0 && current && !paused && beds.len() == 1) startBed( "SE468");
+	}
 	foreach( bed in beds){
 		local p = bed.player, keep = bed.id == wanted || (bed.id == "SE439" && fire > 0.0)
-			|| (bed.id == "SE462" && ice > 0.0);
+			|| (bed.id == "SE462" && ice > 0.0)
+			|| (bed.id == "SE468" && tea > 0.0);
 		if( !p.ssref){
 			if( !keep){ p.stop(); removei; }
 			continue;
@@ -308,8 +327,10 @@ local startBed = function( id){
 		local target = (!keep || paused) ? 0.0 : (speech.hold ? 0.14 : (st["mainevent"] ? 0.53 : 1.0));
 		if( bed.id == "SE439") target *= fire;
 		if( bed.id == "SE462") target *= ice;
+		if( bed.id == "SE468") target *= tea;
 		local attack = paused ? 140.0 : ((keep && speech.hold) ? 90.0 : 620.0);
 		if( !keep && (bed.id == "SE463" || bed.id == "SE464") && craterScene( st)) attack = 90.0;
+		if( !keep && (bed.id == "SE466" || bed.id == "SE467" || bed.id == "SE468") && cottageVisit( st)) attack = 90.0;
 		local step = dt / (target > bed.level ? 1200.0 : attack);
 		bed.level += Math.max( -step, Math.min( step, target - bed.level));
 		p.setVolume( bed.level * bed.gain);
