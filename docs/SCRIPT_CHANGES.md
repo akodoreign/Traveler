@@ -434,7 +434,7 @@ Made before the voice recording. **Bold** is what was added or changed; `tools/a
 - M220 Fishwife: One can't. Four can. Four white ships, my lord: **three brothers and their sister.** The old men say so.
 - M220 Narrator: **Three brothers and their sister,** four white ships, **and charms that** made lies work. (...)
 - M222 Narrator: On the docks, they say **three brothers and a sister. This is the sister.**
-- M225 Ryohei, Rensei: **crews** for "brothers" (four boxes: he speaks for all the pirates there)
+- M225 Ryohei and Rensei speak of the crews. Ryohei asks for safe passage and offers to leave the shrine’s back door open. The narrator introduces him as the eldest, and he gives his own name when he asks to talk terms.
 
 **Seigen and Kiku both travel with the party**; the choice is who fights as the guest (both speak in M203-M205)
 - M202 choice: **Kiku fights beside you. (Seigen guards the palanquin.)** / **Seigen fights beside you. (Kiku guards the palanquin.)**
