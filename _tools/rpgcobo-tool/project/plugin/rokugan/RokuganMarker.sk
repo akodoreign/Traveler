@@ -212,6 +212,8 @@
         if(evening) return evening;
         local study=this.studyRoad(cur,road);
         if(study) return study;
+        local torii=this.toriiGoal(road);
+        if(torii) return torii;
     }
     local rendezvous = this.phoenixGoal( pid, cur, road);
 	if( rendezvous) return rendezvous;

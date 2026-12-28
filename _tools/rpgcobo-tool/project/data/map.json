@@ -1113158,6 +1113158,222 @@
             ],
             "standani": null,
             "trigger": 1
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1937",
+                    "op": "==",
+                    "rvar": 4
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G625",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"front\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1370
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"lower\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 2190
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Silence. A torch lowers. Then another.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.toriiBeat(\"spare\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1180
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Mob Leader",
+                                  "text": "...Leave it. Leave it standing.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.toriiBeat(\"withdraw\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2760
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G625",
+                                  "op": "=",
+                                  "rvar": true
+                                },
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G060",
+                                  "op": "+=",
+                                  "rvar": 1
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "(Honor +1)",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.toriiBeat(\"hurl\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 1510
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.toriiBeat(\"burn\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 3520
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.toriiBeat(\"smoke\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_wait",
+                                  "time": 2570
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The torii burns. Haruki stands in the smoke until it's gone.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ],
+                            "reqs": [
+                              {
+                                "lvar": "G626",
+                                "op": ">=",
+                                "rvar": 2
+                              }
+                            ]
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G624",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1937",
+                      "op": "=",
+                      "rvar": 0
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: back to the guest houses. Rest until night.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 77
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1937",
+                "op": "==",
+                "rvar": 4
+              }
+            ],
+            "standani": null,
+            "trigger": 1,
+            "searchtext": "Face the crowd"
           }
         ],
         "pos": [
@@ -1113168,7 +1113384,8 @@
         ],
         "reqs0": null,
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 1,
+        "memo": "torii_crowd"
       },
       "#11#": {
         "col": 0,
@@ -1113445,6 +1113662,190 @@
             "reqs": null,
             "standani": null,
             "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1937",
+                    "op": "==",
+                    "rvar": 3
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"claim3\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1030
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Claim 3: \"There is no righteousness in disobedience.\"",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"reply3\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1130
+                          },
+                          {
+                            "act": "point",
+                            "cmd": "cmd_showmsg",
+                            "emo": "angry",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "He refused an order to burn people. You'd burn his shrine for it.",
+                            "uiclose": 2,
+                            "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "angry",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "Which of those is the insult to the dead?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G626",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"look\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(A strong answer. Someone in the mob looks at the ground.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"reply3\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1130
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "Perhaps not. But he was brave.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"defy\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(A weak answer.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 401,
+                        "right": 401,
+                        "y": 380
+                      },
+                      "text0": "\"He refused an order to burn people.\"",
+                      "text1": "\"Perhaps not. But he was brave.\""
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1937",
+                      "op": "=",
+                      "rvar": 4
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 426,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1937",
+                "op": "==",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Answer the mob leader"
           }
         ],
         "pos": [
@@ -1113461,7 +1113862,8 @@
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "torii_crowd"
       },
       "#20#": {
         "col": 0,
@@ -1113761,6 +1114163,180 @@
             "reqs": null,
             "standani": null,
             "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1937",
+                    "op": "==",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"claim1\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1030
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Claim 1: \"He disobeyed his lord.\"",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"reply1\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1130
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "determined",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "So did the boy who ran into a burning house to save his sister. Do we burn his memory too?",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G626",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"look\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(A strong answer. Someone in the mob looks at the ground.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"reply1\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1130
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "He had his reasons.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"defy\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(A weak answer.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 247,
+                        "right": 247,
+                        "y": 380
+                      },
+                      "text0": "\"So did the boy who ran into a burning house to save his sister.\"",
+                      "text1": "\"He had his reasons.\""
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1937",
+                      "op": "=",
+                      "rvar": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 424,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1937",
+                "op": "==",
+                "rvar": 1
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Answer the torchbearer"
           }
         ],
         "pos": [
@@ -1113777,7 +1114353,8 @@
           }
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5,
+        "memo": "torii_crowd"
       },
       "#30#": {
         "col": 0,
@@ -1114407,311 +1114984,94 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "A hidden mountain torii honoring Shiba Mitsuhide, a Phoenix Champion branded a traitor centuries ago - he refused an order to burn a village. A mob of grieving envoys and townsfolk with torches.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Mob Leader",
-                      "text": "A shrine to a traitor! At a memorial for our dead! Burn it!",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Isawa Haruki",
-                      "text": "Please. Let me speak.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "The debate: the mob raises three claims. Two strong answers will turn them.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G626",
-                      "op": "=",
-                      "rvar": 0
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Claim 1: \"He disobeyed his lord.\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "determined",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "So did the boy who ran into a burning house to save his sister. Do we burn his memory too?",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G626",
-                            "op": "+=",
-                            "rvar": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(A strong answer. Someone in the mob looks at the ground.)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "He had his reasons.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(A weak answer.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 247,
-                        "right": 247,
-                        "y": 380
-                      },
-                      "text0": "\"So did the boy who ran into a burning house to save his sister.\"",
-                      "text1": "\"He had his reasons.\""
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Claim 2: \"Honoring a traitor insults the loyal dead.\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "The loyal dead would want us at peace.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(A weak answer.)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Shiba Ashimita",
-                            "text": "My grandfather screams at me for every order I've ever obeyed.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "Shiba Ashimita",
-                            "text": "The loyal dead died for something. Ask what.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G626",
-                            "op": "+=",
-                            "rvar": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(A strong answer. Someone in the mob looks at the ground.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 418,
-                        "right": 418,
-                        "y": 380
-                      },
-                      "text0": "\"The loyal dead would want peace.\"",
-                      "text1": "Let Ashimita answer."
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Claim 3: \"There is no righteousness in disobedience.\"",
-                      "uiclose": 2
-                    },
-                    {
-                      "backenable": false,
-                      "cmd": "cmd_choices",
-                      "cmdblocks": [
-                        [
-                          {
-                            "act": "point",
-                            "cmd": "cmd_showmsg",
-                            "emo": "angry",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "He refused an order to burn people. You'd burn his shrine for it.",
-                            "uiclose": 2,
-                            "zoom": true
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "angry",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "Which of those is the insult to the dead?",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_compute",
-                            "lvar": "G626",
-                            "op": "+=",
-                            "rvar": 1
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(A strong answer. Someone in the mob looks at the ground.)",
-                            "uiclose": 2
-                          }
-                        ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "emo": "neutral",
-                            "key": "message_talk",
-                            "name": "Isawa Haruki",
-                            "text": "Perhaps not. But he was brave.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(A weak answer.)",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "pos": {
-                        "left": 401,
-                        "right": 401,
-                        "y": 380
-                      },
-                      "text0": "\"He refused an order to burn people.\"",
-                      "text1": "\"Perhaps not. But he was brave.\""
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Silence. A torch lowers. Then another.",
-                      "uiclose": 2
-                    },
-                    {
                       "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G624",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_compute",
-                            "lvar": "G625",
-                            "op": "=",
-                            "rvar": true
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"approach\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1260
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "A hidden mountain torii honoring Shiba Mitsuhide, a Phoenix Champion branded a traitor centuries ago - he refused an order to burn a village. A mob of grieving envoys and townsfolk with torches.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"shout\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1220
                           },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Mob Leader",
-                            "text": "...Leave it. Leave it standing.",
+                            "text": "A shrine to a traitor! At a memorial for our dead! Burn it!",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"shield\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1680
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "worried",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "Please. Let me speak.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The debate: the mob raises three claims. Two strong answers will turn them.",
                             "uiclose": 2
                           },
                           {
                             "cmd": "cmd_compute",
-                            "lvar": "G060",
-                            "op": "+=",
+                            "lvar": "G626",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1937",
+                            "op": "=",
                             "rvar": 1
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "(Honor +1)",
-                            "uiclose": 2
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 423,
+                            "desc": "Story step"
                           }
                         ],
-                        [
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The torii burns. Haruki stands in the smoke until it's gone.",
-                            "uiclose": 2
-                          }
-                        ]
-                      ],
-                      "reqs": [
-                        {
-                          "lvar": "G626",
-                          "op": ">=",
-                          "rvar": 2
-                        }
+                        []
                       ]
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "lvar": "G624",
-                      "op": "=",
-                      "rvar": true
-                    },
-                    {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: back to the guest houses. Rest until night.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 77
                     }
                   ]
                 ],
@@ -1114726,6 +1115086,84 @@
                     "op": "==",
                     "rvar": true
                   }
+                ]
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G640",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1937",
+                    "op": "==",
+                    "rvar": 0
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G625",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1937",
+                            "op": "=",
+                            "rvar": 4
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 426,
+                            "desc": "Story step"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G626",
+                            "op": "=",
+                            "rvar": 0
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1937",
+                            "op": "=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 423,
+                            "desc": "Story step"
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  []
                 ]
               }
             ],
@@ -1114745,7 +1115183,8 @@
           2
         ],
         "role": "custom",
-        "spawndist": 5
+        "spawndist": 5,
+        "memo": "torii_crowd"
       },
       "#50#": {
         "col": 0,
@@ -1116050,6 +1116489,345 @@
         ],
         "role": "custom",
         "spawndist": 5
+      },
+      "#84#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP494",
+        "name": "*custom-84",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G622",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G624",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1937",
+                    "op": "==",
+                    "rvar": 2
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.toriiBeat(\"claim2\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_wait",
+                      "time": 1030
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Claim 2: \"Honoring a traitor insults the loyal dead.\"",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"reply2\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1130
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "neutral",
+                            "key": "message_talk",
+                            "name": "Isawa Haruki",
+                            "text": "The loyal dead would want us at peace.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"defy\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(A weak answer.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"ashimita\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1130
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Shiba Ashimita",
+                            "text": "My grandfather screams at me for every order I've ever obeyed.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Shiba Ashimita",
+                            "text": "The loyal dead died for something. Ask what.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G626",
+                            "op": "+=",
+                            "rvar": 1
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.toriiBeat(\"look\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 940
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "(A strong answer. Someone in the mob looks at the ground.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 418,
+                        "right": 418,
+                        "y": 380
+                      },
+                      "text0": "\"The loyal dead would want peace.\"",
+                      "text1": "Let Ashimita answer."
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1937",
+                      "op": "=",
+                      "rvar": 3
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 425,
+                      "desc": "Story step"
+                    }
+                  ],
+                  []
+                ]
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1937",
+                "op": "==",
+                "rvar": 2
+              }
+            ],
+            "standani": null,
+            "trigger": 2,
+            "searchtext": "Answer the envoy"
+          }
+        ],
+        "pos": [
+          63,
+          4,
+          15,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G622",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G624",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "memo": "torii_crowd"
+      },
+      "#85#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP1160",
+        "name": "*custom-85",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          49,
+          4,
+          14,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G622",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G624",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "memo": "torii_crowd"
+      },
+      "#86#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP340",
+        "name": "*custom-86",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G622",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G624",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 0
+          }
+        ],
+        "pos": [
+          57,
+          4,
+          10,
+          0
+        ],
+        "role": "custom",
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G622",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G624",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "memo": "torii_crowd"
       }
     },
     "exitmap": {

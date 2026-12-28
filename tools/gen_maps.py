@@ -22449,6 +22449,10 @@ def marker_pass(mp):
             # G617. Do not send him through a closed street door to the desk.
             if mid=="M629" and e.get("memo")=="sadahisa":
                 continue
+            # The gate verdict still produces G624 when the debate fails.
+            # G625 inside the success arm is not a separate story target.
+            if mid=="M287" and e.get("memo")=="torii_crowd" and e.get("name")=="*custom-10":
+                continue
             if mid in ("M519", "M574") and "G1799" in str(pages):
                 if mid=="M519" and e.get("name")=="*custom-17":
                     import isawa_petition
@@ -22561,7 +22565,11 @@ def marker_pass(mp):
             if found:
                 break
         if found:
-            beats.append([found[0], round(found[1], 2), round(found[2], 2), found[3], "opener"])
+            if fl=="G624" and found[0]=="M287" and mp["M287"]["event"].get("#10#",{}).get("memo")=="torii_crowd":
+                import torch_claims
+                beats.append(torch_claims.marker())
+            else:
+                beats.append([found[0], round(found[1], 2), round(found[2], 2), found[3], "opener"])
             for c in found[3][1:]:
                 if c[1] == "==" and c[2] is True and re.fullmatch(r"G\d+", str(c[0])):
                     work.append((c[0], found[0]))
