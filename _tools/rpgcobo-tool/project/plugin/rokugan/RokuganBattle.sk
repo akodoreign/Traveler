@@ -1386,7 +1386,7 @@ snd( atksnd);
 		try{
 			::rpgstage.screenfx.screenEffectOn( { sfxid = "flash0", time = 320, color = 0x322314ff, num = 1 });
 			::rpgstage.screenfx.screenEffectOn( { sfxid = "quake0", time = 440, pow = 4, freq = 27, vert = true });
-			::playSound( "SE111");
+			if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE111");
 			intro = ::Rokugan.showBossTitle( this, boss, ::Rokugan.bossTitleFor( boss));
 			log( "boss intro: %S" % boss.name);
 		}catch( ex){ printexception( ex); }
