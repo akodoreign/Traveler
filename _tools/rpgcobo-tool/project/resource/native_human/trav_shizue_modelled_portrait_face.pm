@@ -41,19 +41,6 @@ material = [
         texture0 = "tex/trav_shizue_modelled_portrait_face_skin_srgb.png"
         texture1 = "tex/trav_shizue_modelled_portrait_face_skin_n.png"
         texture2 = "tex/trav_shizue_modelled_portrait_face_skin_s.png"
-    },
-	{
-        name = "worn"
-        tec = "pbr.basic"
-        mtype = 0
-        basecol = 0xffffffff
-        rough = 1.000000
-        metal = 1.000000
-        mparam = 0xff000000
-        texmap = 0x00020300
-        texture0 = "tex/trav_shizue_modelled_portrait_face_worn_srgb.png"
-        texture1 = "tex/trav_shizue_modelled_portrait_face_worn_n.png"
-        texture2 = "tex/trav_shizue_modelled_portrait_face_worn_s.png"
     }
 ]
 }
