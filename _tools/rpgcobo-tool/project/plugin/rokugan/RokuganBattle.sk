@@ -213,10 +213,12 @@ local log( s){ if( LOG) printf( "[RT] %S\n", s); }
 	}
 
 	//	Boost command: cycle 0..min(BOOST_MAX, VP).
-	function cycleBoost( pc){
+	function cycleBoost( pc, delta=0){
 		local st = state( pc);
 		local cap = Math.min( BOOST_MAX, st.bp);
-		st.boostsel = (cap <= 0) ? 0 : ((st.boostsel + 1) % (cap + 1));
+		// Clicking Void cycles through off. Shoulder buttons stop at either end.
+		st.boostsel = delta ? Math.clamp( st.boostsel + delta, 0, cap) :
+			(cap <= 0 ? 0 : (st.boostsel + 1) % (cap + 1));
 		return st.boostsel;
 	}
 
@@ -732,8 +734,10 @@ local _ebase = ::RPGEnemy.getBaseOptions;
 	}
 
 	//	Returning false keeps the command menu open (like the engine's formation command).
-	function selectSkill( bcmd, pc){
-		local b = ::Rokugan.cycleBoost( pc);
+	function selectSkill( bcmd, pc, delta=0){
+		local before = ::Rokugan.getBoost( pc);
+		local b = ::Rokugan.cycleBoost( pc, delta);
+		if( delta && before == b) return false;
 		::playSound( b ? "SE013" : "SE004");
 		::rpgstage.battle.battleui.bindValue( "inforlbl", b ? "VP %d   Void %d: x%d damage and hit" % (::Rokugan.getBP( pc), b,
 			::Rokugan.voidMul( b)) : "VP %d   Void off" % ::Rokugan.getBP( pc));

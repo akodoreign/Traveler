@@ -974,13 +974,13 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	return this._rt_putCond_terror( condid);
 };
 ::Rokugan._rt_cycle_terror <- ::Rokugan.cycleBoost;
-::Rokugan.cycleBoost <- function( pc){
+::Rokugan.cycleBoost <- function( pc, delta=0){
 	if( pc.hasCondition( "K007")){
 		this.state( pc).boostsel = 0;
 		this.pop( pc, "Too afraid to call the Void", 0xc080ffff);
 		return 0;
 	}
-	return this._rt_cycle_terror( pc);
+	return this._rt_cycle_terror( pc, delta);
 };
 //	Oni no Ianwa (Lion Ch2 b_boss_ianwa): rt_charmer_ally = no attacks of its own; each of its turns it charms one
 //	traveler (80%; 40% if they carry jade: the Jade Tanto or the war fans; never under Death Trance). A charmed
