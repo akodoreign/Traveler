@@ -32,8 +32,11 @@ local double=function(st,q,active){
     if(hide) hide.setVisible(false);
     q.hidden=hide;
 };
+// Both guest houses call teaBeat. Keep Oharu's bowl and seal on their own timeline.
+local guestTea=::Rokugan.teaBeat;
 ::Rokugan.teaBeat <- function(k){
     local st=::rpgstage;
+    if(st && st.mapid=="M306")return guestTea(k);
     if(!st || st.mapid!="M940" || !st.mainevent || !st.rtEnvironmentKit) return;
     local q=st.rtInnTea || make(st);
     if(q.key==""){
