@@ -132,6 +132,15 @@ local stableYards = {
 		if( v && v["G585"] && !v["G484"] && (v["G1888"] || v["G590"])) return null;
 		return night ? "SE430" : "SE429";
 	}
+	if( mid == "M408"){
+		// The wax goes in before the tunnel, then comes out on return.
+		local v = ::rpgvar;
+		if( v && v["G999"]) return null;
+		// The first cook-fire story visits an earlier summer by the river.
+		local scene = st["mainevent"];
+		if( scene && (scene instanceof ::RPGStageEventRunner) && scene.evid == 9 && v && !v["G1673"]) return null;
+		return night ? "SE432" : "SE431";
+	}
 	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
 	if( mid == "M415") return night ? "SE410" : "SE409";
 	// Keep the same pool across the two reaches, then let the
