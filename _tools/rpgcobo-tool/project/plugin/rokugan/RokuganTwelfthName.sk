@@ -224,17 +224,52 @@ local act=function(st,q){
     }
 };
 
+// At the Suitengu market Bunta walks between Heita and the wind-caller.
+// Keep the ordinary pick on a tie, with a blocked view, or outside the stalls.
+import GamepadButtonCode;
+local quayTalk=function(n){return n==31 || n==1700001 || n==1700005;};
+local byStalls=function(p){return p.x>=50. && p.x<=56.5 && p.z>=11. && p.z<=17.5;};
+::RPGStage.rtBeforeQuaySearch <- ::RPGStage.updateSearchTarget;
+::RPGStage.updateSearchTarget <- function(){
+    rtBeforeQuaySearch();
+    if(mapid!="M220" || mainevent || !player3d || !searchdst || !searchdst["event"] ||
+            !quayTalk(searchdst.event.evid) || !byStalls(player3d.pos))return;
+    // Use the same talk volume as the field. Never add a target through a wall.
+    local p=player3d.pos,d=Vector3D(0.,.75,1.).rotate(player3d.dir,0.,0.);
+    local center=Vector3D(d).scale(1.4).add(p);
+    local shape=#b3Shape.createCylinder(1.25,1.,1.25);
+    local best=null,top=-2.,second=-2.,seen=false;
+    foreach(b in b3world.contactTest(0,shape,center,-1,0x400|0x100).getReferences()){
+        local e=b["event"];
+        if(!e || !quayTalk(e.evid) || !b.visible || !e.page || e.page["trigger"]!=2 || !e.eventTriggerable())continue;
+        local x=b.gbnd.x-p.x,z=b.gbnd.z-p.z,len=x*x+z*z;
+        if(len<.007)continue;
+        if(b==searchdst)seen=true;
+        local dot=(x*d.x+z*d.z)/Math.sqrt(len);
+        if(dot>top){second=top;top=dot;best=b;}
+        else if(dot>second)second=dot;
+    }
+    if(!seen || !best || best==searchdst || top<.94 || top-second<.06 || !reachTest(player3d,best))return;
+    searchdst=best;
+    searchpop.setTarget(best);
+    searchpop.setValue("lbl",RichText(`[+4]${buttonicon(BTN_A)}[+0]  ${best.getSearchButtonLabel()}`));
+};
+
 ::RPGStage.rtPrePayBook <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
     local choice=mapid=="M220" && searchpush && searchdst ? searchdst["event"] : null;
+    if(choice && (choice["trgdisable"] || choice["trgcooltime"]))choice=null;
+    local hiring=choice && choice.evid==31 && ::rpgvar["G293"]!=17;
     rtPrePayBook(dt);
-    if(mapid!="M220" || !player3d || !rtEnvironmentKit || !::rpgvar["G1207"] || !::rpgvar["G1221"])return;
-    // The shrine and the wind-caller are close enough to register the same
-    // Check press twice as their prompt yields to a new event (80 ms).
-    if(choice && searchpush && (choice["trgdisable"] || choice["trgcooltime"])){
+    if(mapid!="M220" || !player3d)return;
+    // Consume only a Check that fired. The remaining 80 ms input buffer
+    // must not start a neighbour's conversation, even before the clear.
+    // A successful hire despawns #31 and clears both trigger flags immediately.
+    if(choice && searchpush && (choice["trgdisable"] || choice["trgcooltime"] || (hiring && ::rpgvar["G293"]==17))){
         local n=choice.evid;
-        if((n>=112 && n<=114) || n==31 || (n==26 && ::rpgvar["G1686"]>=1))searchpush=0;
+        if(n==26 || n==31 || (n>=112 && n<=114) || (quayTalk(n) && byStalls(player3d.pos)))searchpush=0;
     }
+    if(!rtEnvironmentKit || !::rpgvar["G1207"] || !::rpgvar["G1221"])return;
     local q=rtPayroll || setup(this);
     if(q.owner && q.owner!=mainevent)release(this,q);
     if(q.restore){

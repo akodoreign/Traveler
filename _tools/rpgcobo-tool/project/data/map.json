@@ -632044,11 +632044,39 @@
                       "val": 100
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Rensei kneels and asks the sea to stay underneath, where it belongs. (MP restored.)",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "desc": "SCRIPT",
+                      "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P101\");"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "Rensei kneels and asks the sea to stay underneath, where it belongs. (MP restored.)",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "You kneel and listen to the waves lap against the quay. (MP restored.)",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
                     }
                   ],
                   []
