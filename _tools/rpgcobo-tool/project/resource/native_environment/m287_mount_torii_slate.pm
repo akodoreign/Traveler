@@ -1,5 +1,5 @@
 return {
-modeldata = "m287_mount_torii_slate.mdl"
+modeldata = "summit_snow.mdl"
 bnd = [28.0, 2.921060085296631, 11.490500450134277, 28.019001007080078, 2.9400601387023926, 11.509499549865723]
 material = [
   {
