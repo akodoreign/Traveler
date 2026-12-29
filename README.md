@@ -13,7 +13,7 @@ Each traveler has four chapters. Finish one road and start another on the same s
 
 > **Downloaded before [1.01](https://github.com/akodoreign/Traveler/releases/tag/v1.01)?** Download the full ZIP once more. The in-game updater skips the new graphics DLLs. Close the game, back up `_tools\rpgcobo-tool\savedata`, then extract the ZIP into a **new folder**. Copy just your savedata folder into the same location there. Confirm that **Continue** loads your save before deleting the old copy. After that, use **Update / Verify** on the title screen.
 
-1. [Download the current Windows build from main](https://github.com/akodoreign/Traveler/archive/refs/heads/main.zip) or use **Code → Download ZIP**. The extracted folder takes about **25 GB**. Leave room for the ZIP as well.
+1. [Download the Windows player ZIP from the latest release](https://github.com/akodoreign/Traveler/releases/latest). Allow about **19 GB** for the extracted game plus space for the ZIP. The [development build](https://github.com/akodoreign/Traveler/archive/refs/heads/main.zip) also includes source art and tools.
 2. Use **Extract All** and open the extracted folder. Keep the launcher beside the `_tools` folder.
 3. Run **`Play Rokugan Traveler.bat`** and choose **New Game**. Togashi Yosai offers a voiced practice session, or you can head straight into the story.
 
