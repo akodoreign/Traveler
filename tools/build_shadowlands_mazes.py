@@ -174,6 +174,15 @@ for mid in MAPS:
     print("   placements", len(row["placements"]), "->", len(keep))
     row["placements"] = keep
     row["terrain"] = name
+    if mid in ("M174", "M175", "M177"):
+        from field_march import create
+        terrain = ENV / (name + ".mdl")
+        group = list(dict.fromkeys(mesh.materials)).index("kaiu_stone")
+        rebuilt, trim = create(mid, terrain.read_bytes(), group)
+        terrain.write_bytes(rebuilt)
+        for key, payload in trim.items():
+            (ENV / key).write_bytes(payload)
+        row["placements"].append(["field_" + mid.lower() + "_ruins", 0., 0., 0., 1., 0.])
 raw = (ENV / "index.json").read_bytes()
 out = json.dumps(index, indent=2, ensure_ascii=b"\\u" in raw).encode("utf-8")
 if raw.endswith(b"\n"):

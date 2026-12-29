@@ -15,7 +15,7 @@ import re
 
 import numpy as np
 
-from borders import castle, paint, pieces, room, world                         # noqa: E402
+from borders import castle, clearance, paint, pieces, room, world                         # noqa: E402
 from borders.land import Land, hollow                                              # noqa: E402
 from borders.mesh import pm, smdl                                          # noqa: E402
 
@@ -132,7 +132,7 @@ def land(m, style, kinds=(), dense=1., extra=(), looks=None):
     row["m"] += [list(p) for p in extra(L)] if callable(extra) else list(extra)
     # The underground market and its two temple galleries have bare rock rims.
     if m not in {"M364", "M365", "M366"}:
-        row["m"] += L.grow(kinds, dense)[:64]
+        row["m"] += clearance.plant(row["m"], L.grow(kinds, dense)[:64], clearance.meshes(g))
     ROWS[m] = row
     return L
 
@@ -275,6 +275,7 @@ def rooms():
     for k, v in LOTS.items():
         put("bdp_lot_" + k, room.lot(v), {"": pictures("crane")})
     shapes = {}
+    historical = {}
     for m in sorted(world._B.files if world._B else ()):
         if m in ROWS or int(m[1:]) in range(490, 495):
             continue
@@ -288,7 +289,10 @@ def rooms():
         if key not in shapes:
             shapes[key] = ["bdh_%d_%d_%d" % (round(w * 10), round(d * 10), len(shapes)), room.frame(w, d, *h, fl, tier, door), {}]
         name, _, looks = shapes[key]
-        looks["_" + c] = pictures(c)
+        if n in (339, 342):
+            historical[m] = key, c
+        else:
+            looks["_" + c] = pictures(c)
         look = "snow" if n in SNOWY else WHOLE.get(c, "earth")
         if n in (164, 165, 161, 162, 163, 160):
             look = "snow"
@@ -310,7 +314,17 @@ def rooms():
         tree = {"snow": "castle_snow_pine_clear_root", "green": "traveler_diorama_maple", "sand": "castle_diorama_matsu"}.get(look, "iuchi_diorama_autumn_maple" if c == "autumn" else "castle_diorama_matsu")
         for x, z in ((x0 - 2.7, z0 + 4.3), (x1 + 2.7, z0 + 4.6), (x0 - 2.5, z1 + .6), (x1 + 2.6, z1 + .8), (x0 - 3.2, z0 - 3.2), (x1 + 3.1, z0 - 3.4)):
             out.append([light(tree), round(x, 2), y, round(z, 2), round(float(rnd.uniform(.72, .95)), 2), round(float(rnd.uniform(0, 6)), 2)])
+        out[-6:] = clearance.plant(out[:-6], out[-6:], ())
         ROWS[m] = {"m": out, "c": 0}
+    # The two historical rooms share dimensions with a west-side
+    # lantern entrance. Their scripts and furnishing use other exits.
+    # Append these distinct plans after all original numeric slots so
+    # house_forge still resolves the original shapes in the same order.
+    for m, (key, c) in historical.items():
+        w, d = key[:2]
+        name = "bdh_%d_%d_%d" % (round(w * 10), round(d * 10), len(shapes))
+        shapes[m] = [name, room.frame(*key, True), {"_" + c: pictures(c)}]
+        ROWS[m]["m"][0][0] = name + "_" + c
     for name, g, looks in shapes.values():
         put(name, g, looks)
 
@@ -487,6 +501,11 @@ def main():
         print(f.__name__)
         f()
     FILES["borders.json"] = json.dumps(ROWS, separators=(",", ":"), sort_keys=True).encode()
+    # Shiro Izumida has its own fitted envelope. Never restore its old plaster border.
+    from field_izumida import edge_files
+    for mid in ("M334", "M335"):
+        FILES.pop("bdr_" + mid + ".mdl", None)
+    FILES.update(edge_files())
     # every picture a model names is there
     own = {"bdr_%s_%s.png" % (k, c) for k in ("roof", "ridge") for c in paint.ROOFS} | {"bdr_gold.png", "bdr_sea.png"}
     lost = {}

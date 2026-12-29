@@ -225,12 +225,26 @@ class ShoreTests(unittest.TestCase):
         self.assertEqual(self.s["#6#"]["page"][1]["reqs"],[d.flag("G400"),d.flag("G412",False)])
 
     def test_screen_press(self):
-        page,empty=self.e["#5#"]["page"]
+        page,empty,delivered=self.e["#5#"]["page"]
         self.assertEqual(page["cmdblock"][1]["itemid"],"I145")
         self.assertEqual(page["cmdblock"][-2:],[
             d.code("::rpgstage.searchpush = 0;"),d.setv("G398")])
         self.assertEqual(empty["reqs"],[d.flag("G398")])
         self.assertEqual(len(empty["cmdblock"]),1)
+        self.assertEqual(empty["cmdblock"][0]["text"],
+                         "The wrecked crate. Empty now; the screen is in the hold.")
+        self.assertEqual(delivered["reqs"],[d.flag("G398"),d.flag("G402"),d.flag("NUM_I145",0)])
+        expected=deepcopy(empty)
+        expected["reqs"]=delivered["reqs"]
+        expected["cmdblock"][0]["text"]="The wrecked crate is empty."
+        self.assertEqual(delivered,expected)
+        for recovered in (False,True):
+            for reported in (False,True):
+                for quantity in (0,1,2):
+                    state=dict(G398=recovered,G402=reported,NUM_I145=quantity)
+                    active=next(p for p in (delivered,empty,page) if all(
+                        c["op"]=="==" and state[c["lvar"]]==c["rvar"] for c in p.get("reqs") or []))
+                    self.assertIs(active,page if not recovered else delivered if reported and not quantity else empty)
 
     def test_generation(self):
         import gen_maps
@@ -243,6 +257,7 @@ class ShoreTests(unittest.TestCase):
         squid_retreat.stage(maps)
         d.stage(maps)
         self.assertEqual(maps,once)
+        self.assertEqual(maps["M225"]["event"]["#5#"]["page"], self.e["#5#"]["page"])
         for m,n,r in (("M225","#3#",d.FLAG),("M227","#4#",d.SENTRY)):
             self.assertEqual(maps[m]["event"][n]["reqs0"],r)
         marker=(PROJ/"plugin/rokugan/RokuganMarkerData.sk").read_text("utf8")

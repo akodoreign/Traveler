@@ -51,6 +51,15 @@ def continuation(mid, tail):
     if (mid == "M337" and len(tail) == 1 and tail[0].get("cmd") == "cmd_showmsg"
             and tail[0].get("text", "").startswith("Three fronts, in any order")):
         return WAR_CAMP
+    # Loading an old save at the third lectern must still resume key 1235.
+    # The reader needs the copy and must still be waiting for rehearsal.
+    if mid == "M233" and len(tail) == 1 and tail[0].get("cmd") == "cmd_if":
+        guard = tail[0]
+        reqs = [{"lvar": k, "op": "==", "rvar": False} for k in ("G426", "G434", "G1207")]
+        reqs.insert(0, {"lvar": "G425", "op": "==", "rvar": True})
+        branches = guard["cmdblocks"]
+        if guard.get("reqs") == reqs and len(branches) == 1 and objective(branches[0]) == 235:
+            return OFFSET + 235
     if mid not in BRANCHES or len(tail) != 1 or tail[0].get("cmd") != "cmd_if":
         return None
     key, flag, value, ids = BRANCHES[mid]

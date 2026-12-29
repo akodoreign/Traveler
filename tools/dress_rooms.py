@@ -24,6 +24,17 @@ import dress_castles as D                                                   # no
 import gen_maps as gm                                                       # noqa: E402
 
 ENV = B.ENV
+def finish_floor(pm):
+    # In the two Crane studies the only accent faces are the two
+    # half-metre blocks on the entry ramp. The old lacquer strips
+    # read as disconnected white bars once the gate was removed.
+    start = pm.index('name = "castle_rs1_crane_accent"')
+    end = pm.index("}", start)
+    floor = pm.index('name = "castle_rs1_crane_floor"')
+    finish = pm[pm.index("texture0 =", floor):pm.index("}", floor)]
+    return pm[:pm.index("texture0 =", start)] + finish + pm[end:]
+
+
 FRAMES = {}                                                                 # map -> (left post, right post, z) in cells
 TOWNS = {"crab": "Hoshi-no-Ichi|Yasuki", "crane": "Pleasant Eaves|Garden Under|Crane Port|Temples of the Sun|Kyuden Doji", "lion": "Hiruto|Shiro Akodo|Honored Treaty|Wounded Lion",
          "phoenix": "Coast Temple|Kamatori|Kyuden Isawa", "scorpion": "Shutai|Kudo|Hisatu Kensu|Bayushi", "dragon": "Zumiki|Shioden|Dragon Mountain|Shiro Kitsuki",
@@ -171,8 +182,16 @@ def room(name, clan, kind, x0, x1, y0, y1, posts, front, wall, seed):
     """x0..x1, y0..y1 = the floor inside the walls in metres (y1 = the back wall's face)"""
     g, rng = B.Geometry(), np.random.default_rng(seed)
     if wall:                                                                # the back wall that was gone
-        B.box(g, x0 - .5, x1 + .5, y1, y1 + .5, .5, 3.0, "shoji", s=2.)
+        # The low window behind Miyako faces the garden. Leave a real
+        # opening in the shoji and a clear landing on the sill for the bird.
+        if name == "room_m218":
+            for left, right, top in ((x0 - .5, 8., 3.), (8., 11., 1.68), (11., x1 + .5, 3.)):
+                B.box(g, left, right, y1, y1 + .5, .5, top, "shoji", s=2.)
+        else:
+            B.box(g, x0 - .5, x1 + .5, y1, y1 + .5, .5, 3.0, "shoji", s=2.)
         for x in np.arange(x0 - .5, x1 + .51, 1.5):
+            if name == "room_m218" and 8. < x < 11.:
+                continue
             B.box(g, x - .12, x + .12, y1 - .04, y1 + .54, .5, 3.02, "dark")
         B.box(g, x0 - .5, x1 + .5, y1 - .05, y1 + .55, 3.0, 3.5, "dark")
         B.box(g, x0 - .5, x1 + .5, y1 - .05, y1, 1., 1.35, "wood")
@@ -247,7 +266,12 @@ def main():
             walls.append(mid)
         pm = Packs.read(base + ".pm").decode("utf8")
         new = base.replace("_ground", "_room")
+        if mid == "M208":
+            from field_court import open_cells
+            cut = open_cells(cut)
         (ENV / (new + ".mdl")).write_bytes(cut)
+        if mid in ("M217", "M218"):
+            pm = finish_floor(pm)
         (ENV / (new + ".pm")).write_text(pm.replace(base + ".mdl", new + ".mdl"), encoding="utf8", newline="")
         row["terrain"] = new
         clan = next((c for c, names in TOWNS.items() if re.search(names, m["name"], re.I)), "ronin")
@@ -261,8 +285,16 @@ def main():
     (ENV / "tex").mkdir(exist_ok=True)
     used = set()
     for n in B.MADE:
-        for ext in (".pm", ".mdl"):
-            shutil.copyfile(B.WORK / ("mini_%s%s" % (n, ext)), ENV / ("mini_%s%s" % (n, ext)))
+        if n == "room_m218":
+            # The packed room has no window and wins over a same-name loose model.
+            # Keep the upgraded material table, binding the rebuilt mesh separately.
+            shutil.copyfile(B.WORK / "mini_room_m218.mdl", ENV / "field_m218_open.mdl")
+            pm = ENV / "mini_room_m218.pm"
+            raw = pm.read_bytes() if pm.exists() else (B.WORK / pm.name).read_bytes()
+            pm.write_bytes(raw.replace(b"mini_room_m218.mdl", b"field_m218_open.mdl"))
+        else:
+            for ext in (".pm", ".mdl"):
+                shutil.copyfile(B.WORK / ("mini_%s%s" % (n, ext)), ENV / ("mini_%s%s" % (n, ext)))
         used |= set(re.findall(r'"tex/([^"]+)"', (ENV / ("mini_%s.pm" % n)).read_text(encoding="utf8")))
     for t in used:
         if (B.WORK / "tex" / t).exists():

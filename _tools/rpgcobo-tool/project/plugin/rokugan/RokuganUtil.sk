@@ -26,4 +26,56 @@
 	//	whether a string holds the substring s (no string find() either)
 	has = function( str, s){ return length( str.split( s)) > 1 || str == s; },
 };
+
+// Shared scene operations: one implementation for the quest renderers. Keep
+// each scene's own pose IDs, motion banks, camera leases and quest state local.
+::RTU.sceneActor <- function(st,n){
+    local e=st.getEvent(n), a=e ? e["rp3d"] : null;
+    return a && a.visible && a["nativeBody"] ? a : null;
+};
+::RTU.sceneWalk <- function(st,n,x,z,ms){
+    local a=n ? ::RTU.sceneActor(st,n) : st.player3d;
+    if(!a || !st.mainevent) return;
+    local dx=x-a.pos.x,dz=z-a.pos.z;
+    local speed=1000.*Math.sqrt(dx*dx+dz*dz)/ms;
+    if(speed<.05) return;
+    local heading=Math.atan2(dx,dz);
+    st.mainevent.setManualAction(a);
+    a.dir=heading;
+    a.matdirty=true;
+    a.anime2({id=speed>=4.5 ? "run" : "walk"});
+    st.mainevent.moveChara({who=n ? st.getEvent(n) : 1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+::RTU.sceneFace <- function(a,d){
+    if(!a) return;
+    a.dir=d;
+    a.matdirty=true;
+};
+::RTU.scenePlace <- function(a,x,y,z,h){
+    a.pos(x,y,z);
+    a.dir=h;
+    a.matdirty=true;
+};
+::RTU.sceneMember <- function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,m in ::rpgstat.members.filter(@(m) m)) if(m.dataid==id){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+::RTU.sceneJoint <- function(a,name){
+    local b=a.nativeBody;
+    return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+::RTU.sceneTurn <- function(a,x,z){
+    if(a) ::RTU.sceneFace(a,Math.atan2(x-a.pos.x,z-a.pos.z));
+};
+::RTU.sceneProp <- function(g,x,y,z,h,b){
+    g.pos(x,y,z);
+    g.rot.setHPB(h,0.,b);
+    g.matdirty=true;
+    g.setVisible(true);
+};
 printf( "Rokugan util loaded\n");

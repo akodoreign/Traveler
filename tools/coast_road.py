@@ -76,7 +76,7 @@ def shading(old, colors, grid):
     return np.rint(result * 255).astype("u1")
 
 
-def rebuild(surface, data):
+def rebuild(surface, data, *, tiered=False):
     if sha256(data).hexdigest() != surface.digest:
         raise ValueError("Inspect the changed coast before rebuilding the path.")
     ch, groups = smdl(data)
@@ -84,12 +84,18 @@ def rebuild(surface, data):
     red = np.all(p[groups[surface.red], 1] == surface.height, axis=1)
     assert red.sum() == 2 * surface.paint
     groups[surface.red] = groups[surface.red][~red]
-    old = np.unique(groups[surface.path])
+    # The Oracle street shares a material with its lower promenade and
+    # underside. Keep those triangles and their original attribute streams.
+    road = groups[surface.path]
+    level = np.all(p[road, 1] == surface.height, axis=1)
+    if not tiered and not np.all(level):
+        raise ValueError("Review the additional levels of this road")
+    old = np.unique(road[level])
     assert np.all(p[old, 1] == surface.height)
     assert all(not len(np.intersect1d(old, t)) for i, t in enumerate(groups) if i != surface.path)
     coords, faces = walkway(surface)
     offset = len(p)
-    groups[surface.path] = faces + offset
+    groups[surface.path] = np.concatenate((road[~level], faces + offset))
     positions = np.column_stack([coords[:, 0], np.full(len(coords), surface.height), coords[:, 1]])
     attrs = {0: positions, 1: [0, 32767, 0], 4: coords / [surface.xsize/2, surface.zsize/2],
              2: shading(p[old][:, [0, 2]], ch[2][old], coords), 8: [32767, 0, 0, -32767]}

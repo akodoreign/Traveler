@@ -20,6 +20,7 @@ class GuestReturns(unittest.TestCase):
         import gen_maps as gm
         maps = json.loads((PROJECT/'data/map.json').read_bytes())
         total = pages = 0
+        seigen = set()
         for mid, area in maps.items():
             for eid, event in area.get('event', {}).items():
                 if 'will answer the Guest call.' not in str(event):
@@ -34,7 +35,7 @@ class GuestReturns(unittest.TestCase):
                         self.assertEqual(cmds[0]['name'],name)
                         # Acting directions are assigned after map generation.
                         cmds[0].pop('emo',None)
-                    self.assertEqual(len(original),2 if n <= 4 else 1)
+                    self.assertEqual(len(original),2 if n <= 5 else 1)
                     first = available[0][0]['text']
                     c = Capture()
                     if n <= 4:
@@ -45,8 +46,19 @@ class GuestReturns(unittest.TestCase):
                             extra = activity['text0'], activity['cmdblocks'][0]
                         gm.guest_npc(c,0,0,n,[],first,available[1][0]['text'],extra=extra)
                     else:
-                        gm.inn_guest(c,0,0,n,first)
+                        near_inn = (mid,eid)==("M205","#13#")
+                        gm.inn_guest(c,0,0,n,first,consume_check=near_inn)
+                        if n == 5:
+                            for block in packaged:
+                                self.assertEqual(block[2:], [gm.script("::rpgstage.searchpush = 0;")] if near_inn else [])
                         self.assertIn({'lvar':'G232','op':'!=','rvar':n},event['reqs0'])
+                    if n == 5:
+                        seigen.add((mid,eid))
+                        self.assertEqual(first.count(", boy."),1)
+                        self.assertEqual(original[1]["reqs"], [gm.flag("G1321",False)])
+                        visitor = deepcopy(packaged[0])
+                        visitor[1]["cmdblocks"][0][0]["text"] = first.replace(", boy.",".")
+                        self.assertEqual(packaged[1], visitor)
                     if n in (7,9):
                         # The party visibility pass copies the event gates onto the first page too.
                         self.assertEqual(original[0]['reqs'],event['reqs0'])
@@ -63,7 +75,9 @@ class GuestReturns(unittest.TestCase):
                         self.assertEqual(len(absent),2 if n in (1,3) else 1)
                     total += 1
                     pages += len(original)
-        self.assertEqual((total,pages),(30,34))
+        self.assertEqual(seigen, {("M202","#17#"),("M205","#13#"),("M220","#19#"),
+                                  ("M221","#5#"),("M228","#11#")})
+        self.assertEqual((total,pages),(30,39))
 
 
 def engine(n):

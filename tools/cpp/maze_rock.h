@@ -116,6 +116,59 @@ static std::string maze(const Mesh& src,const std::string& field,const std::stri
         a.p=a.p+outward*foot;
         a.p.y-=.035f;
     }
+
+    // M458's ash road bends past a 1.5 m high shelf at (42.5, 10.5).
+    // The cutaway can uncover the backs of the uneven strata as detached
+    // shards across the boots. Keep the six wall courses in line between
+    // the foot and the lip. Only the surveyed southwest-facing bend uses
+    // this section. rock_weather.py names each field after its map ID.
+    if (field.substr(field.find_last_of("/\\")+1) == "M458.field") {
+        constexpr int floorY=8, courses=6;
+        constexpr float overhang=.075f;
+        const V3 toe={-overhang,0,overhang};
+        for (auto& a : nodes) {
+            if (!a.base || a.cap || std::abs(a.rest.y-2.019f) > .01f) continue;
+            float t=std::max(std::abs(a.rest.x-42.5f)/4.f,
+                             std::abs(a.rest.z-(.58f*a.rest.x-14.32f))/1.41f);
+            if (t>=1.f) continue;
+            float k=clampf((1.f-t)/.5f,0.f,1.f);
+            k=k*k*(3.f-2.f*k);
+
+            // Centring on immediate neighbours rounds the 0.5 m steps
+            // equally along each side, including the outside corners.
+            V3 offset{};
+            int count=0;
+            for (int j:a.links) if (nodes[j].base) {
+                offset=offset+(nodes[j].rest-a.rest);
+                ++count;
+            }
+            if (!count) continue;
+            V3 lip=a.rest+offset*(.686f/count);
+            V3 foot=lip+toe;
+            int64_t key=(int64_t(std::lround(4*a.rest.x))<<32) | int64_t(std::lround(4*a.rest.z));
+            Node* wall[courses]={&a};
+            int i=1;
+            for (;i<courses;i++) {
+                auto p=ids.find(key|(int64_t(floorY+i)<<16));
+                if (p==ids.end()) break;
+                auto& n=nodes[p->second];
+                if (n.cap || n.pin) break;
+                wall[i]=&n;
+            }
+            if (i!=courses) continue;
+            auto top=ids.find(key|(int64_t(floorY+courses)<<16));
+            if (top==ids.end() || !nodes[top->second].cap || nodes[top->second].pin) continue;
+            V3& shoulder=nodes[top->second].p;
+            shoulder.x+=.65f*k*(lip.x-shoulder.x);
+            shoulder.z+=.65f*k*(lip.z-shoulder.z);
+            for (int j=0;j<courses;j++) {
+                auto& p=wall[j]->p;
+                V3 target=foot+(shoulder-foot)*(float(j)/courses);
+                p.x+=k*(target.x-p.x);
+                p.z+=k*(target.z-p.z);
+            }
+        }
+    }
     norm=normals();
     uint32_t start=(uint32_t)o.v.size();
     for(size_t k=0;k<nodes.size();k++) {

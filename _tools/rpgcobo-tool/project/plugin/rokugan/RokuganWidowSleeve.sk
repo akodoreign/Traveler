@@ -1,0 +1,86 @@
+// The Last Lantern. Only the thank-you at Widow Hana's post uses this gesture.
+local m=::Rokugan.roadMotion;
+::RPGStage.rtWidowPat <- false;
+::RPGStage.rtHana <- null;
+local putBack=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(b in q.cast){
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);
+        m.release(b.a);
+        if(b.a.visible!=b.vis)b.a.setVisible(b.vis);
+        if(b.held)b.a.nativeWeapon.setVisible(true);
+    }
+    local f=::Rokugan.pfol;
+    if(q.trail && f.stage==st)f.trail=q.trail;
+    st.rtWidowPat=false;
+    st.rtHana=null;
+    st.resetCamerawork({fade=320,easing=2});
+};
+local sleeve=function(q){
+    local f=130.*m.unit((q.ms-20.)/1730.);
+    local a=q.hana,b=q.walker;
+    m.place(a,q.x,q.y,q.z,1.57);
+    m.place(b,q.x+.613,q.ground+(b["fieldSupport"]||0.),q.z,-1.57);
+    m.pose(a,q.hands,f);
+    m.pose(b,q.hands,f+135.);
+};
+::Rokugan.widowPat <- function(){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M202" || !st.mainevent || !st.player3d ||
+       !::rpgvar.G2530 || ::rpgvar.G2531 || st.rtHana)return false;
+    local a=m.actor(st,156),b=null;
+    if(!a)return false;
+    this.partyFollow(st);
+    local f=this.pfol;
+    foreach(i,p in ::rpgstat.members.filter(@(p)p))if(p.dataid=="P101"){
+        b=!i?st.player3d:f.stage==st && i<=length(f.objs)?f.objs[i-1]:null;
+        if(!b)return false;
+    }
+    if(!b)b=st.player3d;
+    if(!b.visible || !b["nativeBody"])return false;
+    local q={owner=st.mainevent,ms=0.,x=a.pos.x+.13,y=a.pos.y,z=a.pos.z-.43,ground=a.pos.y-(a["fieldSupport"]||0.),
+        walker=b,hana=a,cast=[],trail=f.stage==st?clone f.trail:null};
+    q.hands<-::getMotionData(::getResource("/resource/native_environment/widow_hana.mot"));
+    if(!q.hands)return false;
+    st.rtHana=q;
+    q.owner._setstopfunc("rt_widow_sleeve",@()putBack(st,q));
+    local store=function(c){
+        local held=!!(c["nativeWeapon"] && c.nativeWeapon.visible);
+        q.cast.append({a=c,p=Vector3D(c.pos),h=c.dir,vis=c.visible,held=held});
+        q.owner.setManualAction(c);
+        if(held)c.nativeWeapon.setVisible(false);
+    };
+    store(a);
+    store(b);
+    local j=0;
+    local stand=function(c){
+        if(!c || !c.visible || c==a || c==b || Math.abs(c.pos.x-q.x)>2.5 || Math.abs(c.pos.z-q.z)>2.8)return;
+        store(c);
+        m.place(c,q.x+1.35+.76*int(j/2),q.ground+(c["fieldSupport"]||0.),q.z-.92+.76*(j%2),-1.23);
+        if(c["nativeBody"])c.anime2({id="stand"});
+        j++;
+    };
+    stand(st.player3d);
+    if(f.stage==st)foreach(c in f.objs)stand(c);
+    sleeve(q);
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=1.78,hpb=[203.,29.,0.],fade=292,easing=2,
+        dpos=[q.x+.306-p.x,q.ground+1.14-p.y-.9,q.z-p.z]});
+    st.rtWidowPat=true;
+    return true;
+};
+::RPGStage.rtBeforeHana <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeHana(dt);
+    if(mapid=="M202"){
+        // Hana keeps the same stature before, during and after the visit.
+        local a=m.actor(this,156);
+        if(a && a["nativeBody"] && a.fieldNpcScale!=1.04)a.setFieldNpcScale(1.04);
+    }
+    local q=rtHana;
+    if(!q || !q.owner)return;
+    if(q.owner!=mainevent){putBack(this,q);return;}
+    q.ms+=dt;
+    if(q.ms<1900.)sleeve(q);
+};

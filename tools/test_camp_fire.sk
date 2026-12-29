@@ -1,0 +1,51 @@
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+s.encinc=0.;
+local name=::arguments.find(@(a)a.startsWith("-rtfires_"));
+local printCrew=function(k){
+    local c="",v=::rpgvar,n=::rpgstat.playermap["P100"],x=::rpgstat.etc["crossGuests"],gear="",h=::rpgstat.etc["craneCamp"];
+    foreach(i,b in ::rpgstat.members)if(b)c+=i..b.dataid;
+    foreach(a in n.equips)gear+=(a?a.dataid:"-").."/";
+    printf("[CAMP] %S %S G%d%d%d%d%d%d%d%d%d%d T%d%d S%d O%d E%d %S X%d N%d/%d/%d/%d/%S Z%d/%d H%S\n",
+        k,::rpgstage.mapid,int(!!v.G377),int(!!v.G351),int(!!v.G352),int(v.G353||0),int(!!v.G380),
+        int(!!v.G354),int(!!v.G355),int(!!v.G357),int(!!v.G381),int(!!v.G358),int(!!v.G1660),int(!!v.G608),
+        int(v.G360||0),int(v.G1227||0),int(v.ERROR||0),c,int(!!(x && x["P100"])),n.LV,n.HP,n.MP,n.TP,gear,
+        int(v.G293||0),int(v.G294||0),h?h.pid:"-");
+};
+printCrew("check");
+local pos=s.player3d.pos,who=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local g=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+local visible=function(n){local a=r.roadMotion.actor(s,n);return int(!!(a&&a.visible));};
+local seen=function(n){return s.mapid=="M214"?visible(n):0;};
+printf("[FIRE] %S %.3f %.3f %.3f D%d U%d B%d A%d V%d%d F%S %.3f %.3f\n",
+    s.mapid,pos.x,pos.y,pos.z,who,int(v.G356||0),int(!!v.G357),int(!!(s["rtCampfire"]&&s.rtCampfire.owner)),
+    seen(135),seen(136),g?g[0].slice(1):"-",g?g[1]:0.,g?g[2]:0.);
+local arg=::arguments.find(@(e)e.startsWith("-rtfires_"));
+if(arg && !r["fireFrames"]){
+    r.fireFrames<-true;
+    local name=arg.slice(3),seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(32);
+            local st=::rpgstage,q=st?st["rtCampfire"]:null;
+            if(!q || !q.owner)continue;
+            foreach(k in [["buckle",740],["buckle",1360],["debate",601],["bank",890],["message",875],
+                           ["read",1060],["yakamo",799],["answer",608]]){
+                local tag=k[0]..k[1];
+                if(q.key!=k[0] || q.ms<k[1] || seen[tag])continue;
+                seen[tag]<-true;
+                printf("[FIRE-CAM] %S C%d B%d P%d N%d\n",tag,int(!!q.crab),int(!!q.standin),
+                    int(q.note.visible),int(!!q.speaker));
+                foreach(person in [q.speaker,q.captain,q.crab])if(person && person["nativeBody"]){
+
+                    printf("[FIRE-FIT] %S",tag);
+                    foreach(slot in ["handF","handN","footF","footN","pelvis"]){
+                        local b=r.roadMotion.joint(person,slot);
+                        printf(" %S %.3f %.3f %.3f",slot,b.x,b.y,b.z);
+                    }
+                    printf("\n");
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+            }
+        }
+    });
+}

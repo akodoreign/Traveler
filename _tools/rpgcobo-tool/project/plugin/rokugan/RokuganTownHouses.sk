@@ -13,8 +13,8 @@ local HOUSES = [
 	["M663", "M241", 42.0, 11.0, 9.0, 4.0, "M921", "lion", "P103"],
 	["M664", "M288", 59.5, 16.5, 8.0, 4.0, "M938", "phoenix", "P104"],
 	["M665", "M315", 39.0, 11.0, 9.5, 4.0, "M945", "mantis", "P102"],
-	["M666", "M349", 30.5, 16.5, 8.0, 4.0, "M953", "scorpion", "P105"],
-	["M667", "M349", 57.5, 16.5, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M666", "M349", 30.5, 19.0, 8.0, 4.0, "M953", "scorpion", "P105"],
+	["M667", "M349", 57.5, 19.0, 8.0, 4.0, "M953", "scorpion", "P105"],
 	["M668", "M349", 17.5, 12.5, 8.0, 4.0, "M953", "scorpion", "P105"],
 	["M669", "M349", 55.0, 12.5, 8.0, 4.0, "M953", "scorpion", "P105"],
 	["M670", "M351", 62.5, 12.5, 8.0, 4.0, "M953", "scorpion", "P105"],
@@ -62,3 +62,19 @@ if( "bordersBuild" in ::Rokugan){
 	};
 }
 printf( "Rokugan homes loaded: %d\n", length( HOUSES));
+// Old outdoor saves may be standing where the two rear houses are now.
+// Leave paths, roofs, arrivals through the doors and scripted travel alone.
+::RPGMain.rtBeforeShutaiLoad <- ::RPGMain.moveMap;
+::RPGMain.moveMap <- function(cmd){
+    local d = cmd["dest"];
+    if(cmd["isload"] && d && d["mapid"] == "M349" && d["pos"]){
+        local p = d.pos;
+        if(p[1] != null && p[1] < 3.2 && p[2] > 20.05 && p[2] < 22.90 &&
+           (Math.abs(p[0] - 30.5) < 2.90 || Math.abs(p[0] - 57.5) < 2.90)){
+            cmd = clone cmd;
+            cmd.dest = clone d;
+            cmd.dest.pos = (p[0], 2.4, 23.50, p[3]);
+        }
+    }
+    return this.rtBeforeShutaiLoad(cmd);
+};

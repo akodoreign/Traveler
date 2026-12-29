@@ -20,6 +20,11 @@ class RokuganEnvironmentKit {
     soupBowl = null;
     kiyoBowl = null;
     cask = null;
+    iuchiCase = null;
+    shrineFooting = null;
+    routeFooting = null;
+    fordCanopies = null;
+    fordReady = false;
     clothFlags = null;
     poolLighting = null;
     lampNight = 0.0;            //  RokuganDayNight.sk: the lanterns are lit after dark
@@ -104,7 +109,8 @@ class RokuganEnvironmentKit {
                 local x=row.blockX+(alongX ? i : 0), z=row.blockZ+(alongX ? 0 : i);
                 cells.append([x,z,gateBitmap.get(x,z)]);
             }
-            portcullises.append([gate,row,null,null,cells,gateBitmap]);
+            local drive=row["windlass"] ? setupWindlass(row) : null;
+            portcullises.append([gate,row,null,null,cells,gateBitmap,drive]);
         }
         foreach(row in def["leafDrift"] || []){
             local leaf=add(row[0],row[1],row[2],row[3],row[4],row[6]);
@@ -122,6 +128,13 @@ class RokuganEnvironmentKit {
             if(key==def["water"]) water = part;
             else {
                 seeThrough(part);
+                if(stage.mapid=="M267" && key=="m267_rs1_ground"){
+                    // Only the two bridge stumps and four plaster tent blocks.
+                    // Keep the original rock, earth, roads, water and river banks.
+                    part.mesh.face[4].m.visiblemask=0;
+                    part.mesh.face[5].m.visiblemask=0;
+                    part.updateSortOffset();
+                }
                 // The old post group has its own material. Keep the crossbeam,
                 // hide only those posts, and leave the terrain and doors intact.
                 local gate = ::Rokugan.MARKET_GATES[stage.mapid];
@@ -183,9 +196,46 @@ class RokuganEnvironmentKit {
                     row=[row[0],54.96,row[2],17.39,row[4],row[5]];
             }
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
+            if(stage.mapid=="M267" && row[0].startsWith("field_ford_camp")){
+                // The old flat shelters let a jump land one metre above the road.
+                // Keep their footprint and fill the space up to the new ridge.
+                if(!fordCanopies) fordCanopies=[];
+                fordCanopies.append({x=row[1],y=row[2]+1.,z=row[3],w=1.985,h=.526,d=1.218,body=null,model=obj,folded=null});
+            }
+            // Some cave rebuilds retained their Check but removed the old
+            // statue and its hull. Other rooms already have a solid footing.
+            if(row[0]=="field_wayside_fortunes" && def["shrineFooting"]){
+                local s=row[4];
+                shrineFooting={x=row[1],y=row[2],z=row[3],w=.674*s,h=.923*s,d=.469*s,body=null,model=obj};
+                obj.setVisible(false);
+            }
+            // Where an old post moves or its stock mesh still shows,
+            // replace its original hull at the exact saved block address.
+            // Pleasant Eaves has the Check but no surviving physical post.
+            if(row[0].startsWith("field_route_") && "routeFooting" in def){
+                local old=def.routeFooting;
+                if(length(old)){
+                    foreach(f in stage.bw.collectFreeBlocks(-1,[])){
+                        if(f.fbtype==3 && f.fbparam==old[0] && f.x==old[1] && f.z==old[2]){
+                            stage.bw.removeFreeBlock(f.fbuid);
+                            break;
+                        }
+                    }
+                }
+                local s=row[4];
+                routeFooting={x=row[1],y=row[2],z=row[3],w=.59*s,h=.964*s,d=.346*s,body=null,model=obj};
+                obj.setVisible(false);
+            }
+            if(row[0]=="field_iuchi_case"){
+                iuchiCase={x=row[1],y=row[2],z=row[3],body=null,model=obj};
+                obj.setVisible(false);
+            }
             if(stage.mapid=="M103" && row[0]=="scorp2_m_soup_bowl" && row[1]==53.5) soupBowl=obj;
             if(stage.mapid=="M103" && row[0]=="scorp2_m_soup_bowl" && row[1]==57.74) kiyoBowl=obj;
-            castShade(obj);
+            // Seam faces and rock interiors are ground. A map-sized shadow
+            // caster here changes how the sun fits the entire scene.
+            if(!row[0].startsWith("field_cutstone_") && !row[0].startsWith("field_seams_") && row[0]!="field_ash_ledges_m460")
+                castShade(obj);
             if(row[0]!="wind_grass" && row[0]!="coast_flowers") seeThrough(obj);
             if(length(row)>6 && row[6]>0.0)
                 vegetation.append([obj,row[5],row[1],row[3],row[6]]);
@@ -415,6 +465,32 @@ class RokuganEnvironmentKit {
         }
     }
 
+    // Gusai's sliding slabs ride on a pair of chain lifts. Use the
+    // actual leaf height, including when loading an already open passage.
+    function setupWindlass(row) {
+        local d=row.windlass, parts=[];
+        foreach(name in ["carrier","weight","lift","fall"])
+            parts.append(seeThrough(add(d.part..name,row.x,row.y,row.z,1.,0.)));
+        foreach(side in [-1.,1.])
+            parts.append(seeThrough(add(d.part.."wheel",row.x,row.y+d.pivot,row.z+side*d.hub,1.,0.)));
+        return parts;
+    }
+
+    function syncWindlass(parts,row,rise) {
+        local d=row.windlass, pitch=d.pitch;
+        // A full link repeats inside the two end plates. The outside
+        // links and iron weights descend as the leaf and clamps rise.
+        local travel=rise-Math.floor(rise/pitch)*pitch;
+        foreach(i,delta in [rise,row.lift-rise,travel,-travel]){
+            parts[i].pos(row.x,row.y+delta,row.z);
+            parts[i].matdirty=true;
+        }
+        foreach(i,side in [-1.,1.]){
+            parts[i+4].rot.setHPB(0.,side*rise/d.radius,0.);
+            parts[i+4].matdirty=true;
+        }
+    }
+
     function syncPortcullises(ms) {
         foreach(entry in portcullises){
             local row=entry[1], portal=stage.getEvent(row.event);
@@ -434,6 +510,7 @@ class RokuganEnvironmentKit {
                     }
                 }else{
                     entry[0].pos(row.x,row.y+entry[2],row.z);
+                    if(entry[6]) syncWindlass(entry[6],row,entry[2]);
                     entry[0].matdirty=true;
                 }
             }
@@ -450,7 +527,60 @@ class RokuganEnvironmentKit {
         }
     }
 
+    // A returning player's saved position can be inside the new post.
+    // Activate the base and the visible prop together when the lane clears.
+    function restoreFooting(c) {
+        if(!c || c.body || !stage.player3d) return;
+        local p=stage.player3d.pos;
+        if(Math.abs(p.x-c.x)>c.w+.44 || Math.abs(p.z-c.z)>c.d+.44 || p.y>c.y+2.*c.h+.41){
+            c.body=b3Body(0.,b3Shape.createBox(c.w,c.h,c.d),
+                Matrix.fromTranslate(c.x,c.y+c.h,c.z),0x800,0x100);
+            stage.b3world.addBody(c.body);
+            c.model.setVisible(true);
+        }
+    }
+
     function update(dt) {
+        if(shrineFooting && !shrineFooting.body) restoreFooting(shrineFooting);
+        if(routeFooting && !routeFooting.body) restoreFooting(routeFooting);
+        if(fordCanopies && !fordReady && stage.player3d){
+            // A player saved atop an old tent can walk down without being
+            // trapped under the new roof. Keep that canvas folded until clear.
+            local p=stage.player3d.pos;
+            fordReady=true;
+            foreach(c in fordCanopies){
+                if(c.body) continue;
+                if(p.y>=c.y && p.y<c.y+1.46 && Math.abs(p.x-c.x)<2.41 && Math.abs(p.z-c.z)<1.64){
+                    if(!c.folded){
+                        c.model.setVisible(false);
+                        c.folded=add("field_ford_furled",c.x,c.y-1.,c.z,1.,0.);
+                        castShade(c.folded);
+                        seeThrough(c.folded);
+                    }
+                    fordReady=false;
+                    continue;
+                }
+                if(c.folded){
+                    c.folded.setVisible(false);
+                    c.model.setVisible(true);
+                }
+                c.body=b3Body(0.,b3Shape.createBox(c.w,c.h,c.d),
+                    Matrix.fromTranslate(c.x,c.y+c.h,c.z),0x800,0x100);
+                stage.b3world.addBody(c.body);
+            }
+        }
+        // Keep the existing Check separate from the solid handle and lid.
+        // An old save can start inside the former open strip by the wall.
+        // Let the player walk away before registering the case on that visit.
+        if(iuchiCase && !iuchiCase.body && stage.player3d){
+            local c=iuchiCase, p=stage.player3d.pos;
+            if(Math.abs(p.x-c.x)>.90 || Math.abs(p.z-c.z)>.74 || p.y>c.y+.945){
+                c.body=b3Body(0.,b3Shape.createBox(.46,.276,.29),
+                    Matrix.fromTranslate(c.x,c.y+.276,c.z),0x800,0x100); // stage / character
+                stage.b3world.addBody(c.body);
+                c.model.setVisible(true);
+            }
+        }
         foreach(seat in patronSeats){
             local event=stage.getEvent(seat[0]);
             local actor=event ? event["rp3d"] : null;

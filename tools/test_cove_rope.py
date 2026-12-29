@@ -13,9 +13,11 @@ import cove_rope as d
 import playbot
 from test_garden_night import OUT, PROJ, SAVE
 
-BASE="G060=12,G300,G301,G321,G345,G346,G347,G369,G371,G385,G386,G388,G389,G1760,G1227=241"
+BASE=("G060=12,G300,G301,G302,G303,G309,G310,G312,G313,G321,G329,G332,G333,G334,G335,G338,G339,G341,"
+      "G343,G344,G345,G346,G347,G351,G352,G354,G355,G357,G358,G361,G362,G369,G371,G377,G378,G379,"
+      "G380,G381,G383,G384,G385,G386,G388,G389,G1242,G1660,G1760,G1227=241")
 TRACE="evalf "+str(Path(__file__).resolve().with_suffix(".sk"))
-CASES=("fall retry hand done repair sail inland back transfer order held other slot absent visit").split()
+CASES=("leave harbor request repeat pair lone fall retry hand done repair sail inland back transfer order held other slot absent visit").split()
 # Optional controls use the original release's save snapshots from these three cases.
 OLD_CASES=("legacy","old","empty")
 
@@ -34,7 +36,19 @@ def route(k):
     coast=["goto 35 14.2 6300","goto 51 14.4 13100","goto 52 22.8 8300","goto 75 22.8 15500"]
     crossing=["goto 75 36.7 12400","hold up 1150","untilmap M495 19500","wait 4870",TRACE]
     inland=["goto 42 14 3700","hold down 1140","untilmap M222 16500","wait 5720",TRACE]
-    repaired="G387,G1761,G1762,G1763,G1764,G1765"
+    repaired="G1761,G1762,G1763,G1764,G1765"
+    if k in ("pair","lone"):
+        steps=["face 88 15","wait 710",TRACE,"hold z 124","until G389 22400","wait 3790",TRACE,
+               "face 88 15","wait 580",TRACE,"hold z 111","wait 2300",TRACE,
+               "goto 88 21.2 4900","goto 37 21.2 33000","goto 37 16.8 4600","face 37 14",
+               "wait 640",TRACE,"hold z 124","untilmap M221 19500","wait 9730",TRACE,
+               "goto 59.8 16.4 4600","face 60 18","wait 680",TRACE,"hold z 124",
+               "untilmap M490 26000","wait 5820",TRACE]
+        return ("M220",88,17.6),steps,("000" if k=="pair" else "100"),True,19.4,"","",[]
+    if k in ("request","repeat"):
+        check=["face 31 14","wait 610",TRACE,"hold z 76","wait 7500",TRACE]
+        if k=="repeat":return load("request",check,answers="0")
+        return new(30.78,17.56,check,"G390,G387")
     if k=="fall":
         return new(75,23.4,["hold down 1220","wait 43400",TRACE],"G387",extras=["leave_cove"])
     if k=="retry":return load("fall",win)
@@ -46,8 +60,17 @@ def route(k):
     if k=="legacy":return load("lost",east+letter)
     if k=="held":return new(75,23.4,east+letter,"G390",extras=["item I144x1"])
     if k=="done":return load("hand",letter)
+    if k in ("leave","harbor"):
+        # The shipwright can meet Chitosa here if the inland ambush was bypassed.
+        # Take her four-person group in a real battle before paying for the repair.
+        boarded=k=="harbor"
+        check=["face 31 14","wait 660",TRACE,"hold z 104","until G392 134000"]
+        if boarded:check+=["untilmap M221 36000"]
+        check+=["wait 7450",TRACE]
+        items="item I575x1,I576x1,I577x1"
+        return new(31,17.3,check,"G1761,G1762,G1763,G1764","0" if boarded else "1",extras=[items])
     if k in ("repair","order"):
-        flags=repaired+(",G390,G391" if k=="order" else "")
+        flags=repaired+(",G387,G390,G391" if k=="order" else "")
         items="item I575x1,I576x1,I577x1"+(",I144x1" if k=="order" else "")
         return new(31,17.3,pay,flags,"1",extras=[items])
     if k=="sail":return load("repair",coast+win)
@@ -68,7 +91,7 @@ def engine(k):
     if save:
         args.append("wicketsave "+path.as_posix()+" 1")
         steps.append(SAVE)
-    v=BASE+(","+flags if flags else "")
+    v=(BASE.split(",G386")[0]+",G1242,G1660" if k in ("pair","lone") else BASE)+(","+flags if flags else "")
     slot=None
     if len(start)==2:
         dest,seed=start
@@ -87,7 +110,7 @@ def engine(k):
     try:
         _,late=playbot._launch(name,mid,x,z,[s.replace("@name",name) for s in steps]+["wait 850"],
                  vars_=v,choice=",".join(answers),lead="P104" if k in ("slot","other","absent","visit")else"P101",lv="82",party=party,
-                 hidden=True,laptop=k in ('fall','other','legacy','sail','done','visit'),quiet=True,fast=True,extra=args,secs=401)
+                 hidden=True,laptop=k in ('pair','lone','repair','leave','harbor','fall','other','legacy','sail','done','visit'),quiet=True,fast=True,extra=args,secs=401)
         assert not late
         if save:
             p=Path(playbot.TOOL)/path
@@ -124,7 +147,17 @@ def verify(k):
         assert "LOADSAVE done" in b and prev[0]==first[0]==where[0]
         assert prev[4:6]==first[4:6] and prev[7]==first[7] and prev[9:]==first[9:],(prev,first)
     assert all(r[5]==first[5] and r[10]==first[10] for r in rows)
-    assert first[4][0]==last[4][0]
+    if k in ("pair","lone"):
+        assert first[0]=="M220" and last[0]=="M490" and "M221" in [r[0]for r in rows]
+        assert " D3 " in b and last[4][5]=="1" and last[7]=="241"
+        assert int(last[4][0])==int(k=="pair")
+        answer=("My ship follows yours, Kakita-sama." if k=="pair" else "Go on, Crane.")
+        assert b.count(answer)==1 and b.index(answer)>b.index("hold,z,111")
+        assert b.count("Ally with me. I bring a second ship")==1
+        assert " D8 " in b and " D13 " in b
+        assert "[ROPE-GOAL] M220 44.000 7.500" in b
+        assert "[ROPE-GOAL] M220 44.000 7.500" not in b.split("[RT] CHOICE",1)[1]
+    else:assert first[4][0]==last[4][0]
     assert "".join(re.findall(r"^\[RT\] CHOICE (\d+):",b,re.M))==choices
     encounter=k in ("fall","retry","sail")
     letter=k in ("hand","legacy","held","transfer","other","slot")
@@ -149,11 +182,26 @@ def verify(k):
     if k in ("done","empty","old"):
         assert last[4]==first[4] and first[4][2]=="1" and first[7]==last[7]
         assert "D87 " not in b and b.count("[ROPE-CAM]")==0
-    if k in ("repair","order"):
+    if k in ("request","repeat"):
+        assert " D1 " in b and last[4][6]=="1" and last[7]=="242"
+        assert b.count("A storm-open seam.")==int(k=="request")
+        assert b.count("The inland path is through the gate")==int(k=="repeat")
+        assert b.count("Keep looking.")==int(k=="repeat")
+    if k in ("repair","order","leave","harbor"):
+        assert last[0]==("M221" if k=="harbor" else "M222")
+        assert last[4][7]=="1"
+        assert b.count("Protection money, if you prefer")==int(k in ("leave","harbor"))
+        # After the tide montage the quay must be visible even if we stay.
+        from PIL import Image
+        with Image.open(path/f"rope_{k}_end.png") as im:
+            w,h=im.size
+            lit=im.crop((w//4,h//4,3*w//4,3*h//4)).convert("L")
+            assert sum(lit.histogram()[20:])>w*h//14
         assert first[4][3]=="0" and last[4][3]=="1"
         assert b.count("The shipwright tests the last seam")==1
         assert "[ROPE-BAG] 0 1 1 1" in b and "[ROPE-BAG] 0 0 0 0" in b
         assert last[7]==("228" if k=="order" else "244")
+        if k=="repair":assert "[ROPE-GOAL] M222 37.500 7.500" in b
     if letter:
         assert first[4][1:3]=="10" and last[4][1:3]=="11" and first[4][3:]==last[4][3:]
         assert last[7]==("228" if k=="transfer" else "245") and " D87 " in b
@@ -222,6 +270,24 @@ class TestMooring(unittest.TestCase):
                 self.assertEqual(fresh[f"#{n}#"],self.e[f"#{n}#"])
             prior=m["M222"]
 
+    def test_padded_cove(self):
+        import gen_maps as g
+        raw = g.cove_fort()[1].ev
+        padded = g.make("M222")[1].ev
+        for n in (1, 2, 3, 5):
+            key = f"#{n}#"
+            mixed = deepcopy(padded)
+            mixed[key]["pos"] = raw[key]["pos"]
+            with self.assertRaises(ValueError):
+                d.retain("M222", mixed, self.room)
+        for n in range(81, 88):
+            with self.assertRaises(ValueError):
+                d.retain("M222", dict(padded, **{f"#{n}#": {}}), self.room)
+        d.retain("M222", padded, self.room)
+        for n in (1, 2, 3, *range(81, 88)):
+            self.assertEqual(padded[f"#{n}#"], self.e[f"#{n}#"])
+        self.assertEqual(padded["#5#"]["pos"], self.e["#5#"]["pos"])
+
     def test_collisions(self):
         import gen_maps as g
         raw=g.cove_fort()[1].ev
@@ -234,9 +300,25 @@ class TestMooring(unittest.TestCase):
             with self.assertRaises(ValueError):
                 d.retain("M222",deepcopy(raw),old)
 
+    def test_shipwright(self):
+        event=deepcopy(self.e["#1#"])
+        d.shipwright(event)
+        self.assertEqual(event,self.e["#1#"])
+        block=event["page"][1]["cmdblock"]
+        self.assertEqual(block[1:3],[d.code("::rpgstage.searchpush = 0;"),d.setv("G1761")])
+        block.pop(1)
+        d.shipwright(event)
+        self.assertEqual(event,self.e["#1#"])
+        block[2]=d.setv("G391")
+        with self.assertRaises(ValueError):
+            d.shipwright(event)
+
     def test_order(self):
         for page in self.e["#1#"]["page"][3:5]:
             cmds=page["cmdblock"]
+            i=cmds.index(d.setv("G392"))-1
+            self.assertEqual(cmds[i-2:i],[dict(cmd="cmd_screenfxoff",sfxbits=7,time=900),d.wait(900)])
+            self.assertTrue(cmds[i]["text"].startswith("The shipwright tests"))
             self.assertIn(d.setv("G392"),cmds)
             self.assertEqual([item["itemid"] for item in cmds if item.get("cmd")=="cmd_itemop"],["I575","I576","I577"])
             self.assertEqual([b[-1]["rvar"] for b in cmds[-2]["cmdblocks"]],[228,244])

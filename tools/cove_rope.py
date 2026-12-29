@@ -17,8 +17,40 @@ def shot(name, ms):
     return [code('::Rokugan.coveRope("' + name + '");'), wait(ms)]
 
 
+def shipwright(event):
+    """Stop a single Check from also opening the new sailing menu."""
+    if event.get("mdlid") != "EP488" or event["pos"] != QUAY[1][1]:
+        raise ValueError("Check the Cove Fort shipwright")
+    opening = event["page"][1]
+    turn = opening["cmdblock"]
+    release = code("::rpgstage.searchpush = 0;")
+    if (opening["reqs"] != [flag("G392", False), flag("G1761", False)]
+            or turn[0].get("name") != "Shipwright"
+            or turn[-1].get("lvar") != "G1227" or turn[-1]["rvar"] != 242
+            or turn[1:-2] not in ([setv("G1761")], [release, setv("G1761")])):
+        raise ValueError("Check the first repair request")
+    if turn[1] != release:
+        turn.insert(1, release)
+    # Go aboard transfers to another map. Not yet stays here, so restore the
+    # quay before the shipwright speaks and either choice becomes available.
+    daylight = [dict(cmd="cmd_screenfxoff", sfxbits=7, time=900), wait(900)]
+    for page in event["page"][3:5]:
+        turn = page["cmdblock"]
+        i = next((j for j, cmd in enumerate(turn) if cmd == setv("G392")), 0) - 1
+        if (i < 2 or not turn[i].get("text", "").startswith("The shipwright tests the last seam")
+                or turn[-1].get("text1") != "Not yet."):
+            raise ValueError("Check the return to daylight after repairing the ship")
+        if turn[i-2:i] == daylight:
+            continue
+        if (turn[i-2].get("cmd") != "cmd_screenfxon" or turn[i-2]["color"] != 255
+                or turn[i-1] != wait(1800)):
+            raise ValueError("Check the repair fade")
+        turn[i:i] = deepcopy(daylight)
+
+
 def stage(maps):
     e = maps["M222"]["event"]
+    shipwright(e["#1#"])
     girl, reach = e["#2#"], e["#3#"]
     branch = reach["page"][0]["cmdblock"][0]
     if "#87#" in e:
@@ -105,7 +137,11 @@ def retain(mid, fresh, previous):
         expected.update({2: ("EP497", [80.75, 4, 12.36, 0]),
                          87: ("CE000", [80.75, 4, 13.44, 0])})
     identify(old, expected)
-    identify(fresh, RAW)
+    # cove_fort() uses local positions. make("M222") has already applied
+    # the map's (26, 4) padding to all four positions before register().
+    # Accept either complete layout. Never accept a mix of the two.
+    padded = fresh.get("#1#", {}).get("pos") == QUAY[1][1]
+    identify(fresh, {n: QUAY[n] for n in RAW} if padded else RAW)
     for i in range(81, 88):
         if f"#{i}#" in fresh:
             raise ValueError(f"Cove Fort #{i} is occupied")
@@ -130,7 +166,7 @@ def retain(mid, fresh, previous):
     # The lookout author owns its commands, including the lone visitor.
     # Keep the position of the fitted tower across both generated variants.
     identify(old, {5: ("CE000", [97, 4, 32, 2])})
-    identify(fresh, {5: ("CE000", [71, 4, 28, 2])})
+    identify(fresh, {5: ("CE000", [97, 4, 32, 2] if padded else [71, 4, 28, 2])})
     for side in (old, fresh):
         if (side["#5#"]["page"][1]["reqs"] != [flag("G408")]
                 or "I272" not in str(side["#5#"]["page"])):

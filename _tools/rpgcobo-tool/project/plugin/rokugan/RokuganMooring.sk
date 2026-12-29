@@ -75,7 +75,7 @@ local actor=function(a,x,z,h,q,f){
 local bare=function(q,a){
     local o=a["nativeOutfit"],b=a["nativeBody"];
     if(!o || !b || q["bare"]==o || a["nativeSkin"]!="side_chihaya")return;
-    q.bare<-o;
+    q.bare<-o;q.sleeve<-null;
     if(length(o.mesh.face)!=8 || length(b.mesh.face)!=5)return;
     local foot=o.mesh.face[2],body=b.mesh.face[0];
     if(foot.m.name!="fixed" || foot.len!=36372 || body.m.name!="c807060_core")return;
@@ -90,6 +90,10 @@ local bare=function(q,a){
         }
         res.flush();res.userdata=rows;
     }
+    local cloth=o.mesh.face[0];
+    if(cloth.len==39147 && cloth.m.name=="main")
+        q.sleeve={cloth=cloth,full={idx=cloth.idx,len=cloth.len,mode=cloth.mode},
+            balance=res.userdata[2],open=false};
     foreach(i,surface in [foot,body]){
         local f=res.userdata[i];
         surface.idx=f.idx;surface.len=f.len;surface.mode=f.mode;
@@ -101,6 +105,11 @@ local frame=function(st,q){
     local a=m.actor(st,2);q.girl=a;
     if(!a)return;
     bare(q,a);
+    if(q["sleeve"] && q.sleeve.open==win){
+        local b=q.sleeve,f=win?b.full:b.balance;
+        b.cloth.idx=f.idx;b.cloth.len=f.len;b.cloth.mode=f.mode;
+        b.open=!win;
+    }
     if(a["nativeWeapon"])a.nativeWeapon.setVisible(false);
     local c=q.captain;
     if(q.owner){

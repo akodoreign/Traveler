@@ -1,0 +1,27 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtcrane_paper_"));
+if(arg && !r["yearFrames"]){
+    r.yearFrames<-true;
+    local name=arg.slice(3),seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(32);
+            local st=::rpgstage,q=st?st["rtMisfiled"]:null;
+            if(!q || !q.owner)continue;
+            foreach(k in [["label",780],["label",1470],["sort",510],["sort",910],["sort",1840]]){
+                local tag=k[0]..k[1];
+                if(q.key!=k[0] || q.ms<k[1] || seen[tag])continue;
+                seen[tag]<-true;
+                printf("[YEAR-CAM] %S %d %d\n",tag,int(!!q.reader),int(q.reader==st.player3d));
+                if(q.reader && q.reader["nativeBody"]){
+                    printf("[YEAR-FIT] %S",tag);
+                    foreach(slot in ["handF","handN","footF","footN","pelvis"]){
+                        local b=r.roadMotion.joint(q.reader,slot);
+                        printf(" %S %.3f %.3f %.3f",slot,b.x,b.y,b.z);
+                    }
+                    printf("\n");
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+            }
+        }
+    });
+}

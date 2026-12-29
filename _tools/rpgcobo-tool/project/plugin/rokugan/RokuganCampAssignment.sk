@@ -1,0 +1,235 @@
+// The assignment belongs to one person. Keep the same player object in the
+// save's playermap so HP, equipment and temporary guest status never reset.
+local slot=function(pid){
+    local p=::rpgstat.playermap[pid];
+    return p?::rpgstat.members.indexOf(p):-1;
+};
+local space=function(){
+    foreach(i,b in ::rpgstat.members)if(!b)return i;
+    return -1;
+};
+local refresh=function(lead,live){
+    ::Rokugan.fitParty();
+    ::Rokugan.partyFlags();
+    if(live && ::rpgstat.members[0]!=lead){
+        local st=::rpgstage;
+        st.changePlayer3D(st.stat.statmap.playermodel);
+    }
+};
+local remember=function(legacy){
+    local e=::rpgstat.etc,v=::rpgvar;
+    if(e["craneCamp"])return e.craneCamp;
+    local pid=slot("P100")>=0?"P100":"P123",i=slot(pid);
+    local a={pid=pid,idx=i,away=false,sub=-1,who="",returned=false};
+    // Old Goro-only chapters physically removed P123. A full formation
+    // borrowing him just for the conversation never had that party slot.
+    if(legacy && i<0 && v.G377 && !v.G1660 && !v.G1363 && ::Rokugan.partyCount()<4){
+        a.idx=space();
+        a.away=a.idx>=0;
+    }
+    e.craneCamp<-a;
+    return a;
+};
+local suspend=function(a,live){
+    if(a.away || a.returned || slot("P101")<0)return;
+    local i=slot(a.pid),m=::rpgstat.members,first=m[0];
+    if(i<0){a.idx=-1;return;}
+    a.idx=i;
+    a.sub=-1;
+    if(i==0){
+        foreach(j,p in m)if(j && p){a.sub=j;a.who=p.dataid;break;}
+        if(a.sub<0)return;
+    }
+    m[i]=null;
+    a.away=true;
+    refresh(first,live);
+};
+local restoreMember=function(a,live){
+    if(!a.away)return true;
+    if(slot(a.pid)>=0){a.away=false;return true;}
+    local m=::rpgstat.members,first=m[0],i=a.idx;
+    if(i==0 && first && a.sub>0 && !m[a.sub] && first.dataid==a.who)m[a.sub]=first;
+    else if(i<0 || i>=length(m) || m[i])i=space();
+    if(i<0)return false;
+    m[i]=::rpgstat.playermap[a.pid];
+    a.away=false;
+    refresh(first,live);
+    return true;
+};
+::Rokugan.craneCompanion <- function(){
+    local a=::rpgstat.etc["craneCamp"];
+    return a?a.pid=="P100":slot("P100")>=0;
+};
+::Rokugan.craneDepart <- function(){
+    suspend(remember(false),true);
+};
+::Rokugan.craneOverflow <- function(){
+    local a=::rpgstat.etc["craneCamp"];
+    return a && a.away && slot(a.pid)<0 && space()<0 && slot("P132")>=0;
+};
+::Rokugan.craneRejoin <- function(){
+    local a=::rpgstat.etc["craneCamp"];
+    if(a && restoreMember(a,true))a.returned=true;
+};
+::Rokugan.craneDawn <- function(){
+    if(!::rpgvar.G382){
+        ::rpgvar.G359=false;
+        ::rpgvar.G360=0;
+    }
+};
+::Rokugan.craneRetry <- function(){
+    this.craneDawn();
+    local a=::rpgstat.etc["craneCamp"];
+    if(a){a.returned=false;suspend(a,true);}
+};
+::Rokugan.craneDone <- function(){
+    local e=::rpgstat.etc;
+    if(e["craneCamp"] && restoreMember(e.craneCamp,true))delete e.craneCamp;
+};
+local arrive=function(mid,live){
+    local v=::rpgvar,e=::rpgstat.etc,a=e["craneCamp"];
+    local past=v.G358 || v.G383 || v.G361 || v.G362 || v.G385 || v.G434 || v.G1207;
+    // Earlier builds marked #7 before the first line at dawn.
+    if(mid!="M210" && !past && v.G381 && v.G357 && !v.G1398)v.G381=false;
+    if(past || v.G353!=1){
+        if(a && restoreMember(a,false))delete e.craneCamp;
+        return;
+    }
+    if(mid=="M210"){
+        if(a)restoreMember(a,false);
+        return;
+    }
+    if(!v.G380 || slot("P101")<0)return;
+    suspend(remember(true),live);
+};
+::RPGStage.rtBeforeCampLaunch <- ::RPGStage.launch;
+::RPGStage.launch <- function(opt=null){
+    if(mapid=="M214" || mapid=="M215" || mapid=="M210"){
+        arrive(mapid,false);
+    }
+    return rtBeforeCampLaunch(opt);
+};
+
+
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtCraneCamp <- null;
+::RPGStage.rtCampChecked <- false;
+local finish=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved){
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);
+        m.release(b.a);
+        if(b.a.visible!=b.vis)b.a.setVisible(b.vis);
+    }
+    if(q.body){
+        q.body.setVisible(false);
+        st.scn.removeObject(q.body);
+        q.body=null;
+    }
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail)f.trail=q.trail;
+    q.owner=null;q.key="";q.reader=null;q.writer=null;
+    st.resetCamerawork({fade=300,easing=2});
+};
+local faceCamp=function(q){
+    local part=q.key=="part",a=q.writer,b=q.reader;
+    if(!a || !b)return;
+    local t=q.ms,x=q.x,z=10.;
+    local d=part?m.unit((t-520.)/1870.):1.-m.unit((t-100.)/1720.);
+    local pose=function(c,X,Z,H){m.place(c,X,q.y+(c["fieldSupport"]||0.),Z,H);};
+    local h=part?m.unit((t-242.)/410.):m.unit((t-1630.)/400.);
+    local hx=part?-1.57-2.02*h:-.44-1.13*h;
+    pose(a,x-.52,z+.17,1.76+.62*d);
+    pose(b,x+.54+1.49*d,z-.03-3.05*d,hx);
+    if(!q.walk && t>=(part?506.:72.)){
+        if(b["nativeBody"])b.anime2({id="walk"});
+        q.walk=true;
+    }
+    if(!part && t>1790. && !q.stop){
+        if(b["nativeBody"])b.anime2({id="stand"});
+        q.stop=true;
+    }
+    local j=0;
+    foreach(c in q.party.cast)if(c!=a && c!=b && c.visible){
+        pose(c,x-1.59-.76*int(j/2),z-.62+1.35*(j%2),1.89);
+        j++;
+    }
+    q.focus=[x+.09+.58*d-(j>4?.66:j>1?.31:0.),q.y+.86,z-1.15*d];
+};
+::Rokugan.craneBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || (st.mapid!="M214" && st.mapid!="M215"))return;
+    if(k=="end"){
+        if(st.rtCraneCamp)finish(st,st.rtCraneCamp);
+        return;
+    }
+    if(!st.mainevent || !st.player3d)return;
+    // A fast advance can reach the parting gesture before the map is
+    // uncovered. Warm approaches have no wipe and start straight away.
+    local wipe=::rootview.findChild("wipe1");
+    // startEvents precedes wipeout, so a completed wipe-in alone is not
+    // a reliable signal. On exit another wipe may replace the first one.
+    if(wipe){
+        for(local i=0;i<120 && ::rootview.findChild("wipe1")==wipe;i++)sleep(16);
+        if(st!=::rpgstage || !st.mainevent || !st.player3d)return;
+    }
+    // The arrival event can start before the first follower update.
+    this.partyFollow(st);
+    local crab=this.craneCompanion()?"P100":"P123",f=this.pfol,hero=st.player3d;
+    local people={key="camp",hero=null,cast=[],party=[],lord=null};
+    local q={key=k,ms=0.,cold=!!wipe,owner=st.mainevent,party=people,reader=null,writer=null,saved=[],trail=null,
+        body=null,x=k=="part"?15.92:27.32,y=hero.pos.y-(hero["fieldSupport"]||0.),focus=null,walk=false,stop=false};
+    st.rtCraneCamp=q;
+    // Keep each equipped field prop in the hand which is gripping it.
+    local held=[];
+    if(hero["nativeWeapon"] && hero.nativeWeapon.visible)held.append(hero);
+    foreach(a in f.objs)if(a && a["nativeWeapon"] && a.nativeWeapon.visible)held.append(a);
+    hall.cast(st,people);
+    if(f.stage==st)q.trail=clone f.trail;
+    foreach(a in people.party)if(a && !people.cast.find(@(v)v==a))hall.join(st,people,a);
+    foreach(a in held)a.nativeWeapon.setVisible(true);
+    foreach(a in people.cast){
+        q.saved.append({a=a,p=Vector3D(a.pos),h=a.dir,vis=a.visible});
+        if(a["nativeBody"])a.anime2({id="stand"});
+    }
+    st.mainevent._setstopfunc("rt_crane_camp",@()finish(st,q));
+    foreach(i,p in ::rpgstat.members.filter(@(p)p)){
+        local c=!i?hero:f.stage==st && i<=length(f.objs)?f.objs[i-1]:null;
+        if(p.dataid=="P101")q.writer=c;
+        if(p.dataid==crab)q.reader=c;
+    }
+    if(!q.writer)return;
+    if(!q.reader){
+        local p=::rpgstat.playermap[crab];
+        q.body=this.createNativeChara(p.data,p);
+        if(!q.body)return;
+        st.scn.addObject(q.body);q.body.rpgobj=p;
+        q.reader=q.body;
+        q.reader.setVisible(true);
+        q.reader.anime2({id="stand"});
+    }
+    faceCamp(q);
+    local a=q.focus,p=hero.pos;
+    st.setCamerawork({type=1,target=0,viewport=4.22,hpb=[k=="part"?-12.:28.,12.,0.],
+        dpos=[a[0]-p.x,a[1]-p.y-.9,a[2]-p.z],fade=300,easing=2});
+};
+::RPGStage.rtBeforeCraneCamp <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    // Direct field loads can apply the saved event flags after launch.
+    if(!rtCampChecked && (mapid=="M214" || mapid=="M215") && !mainevent &&
+            player3d && (::rpgvar.G380 || ::rpgvar.G381) && !::rpgvar.G1398){
+        rtCampChecked=true;
+        arrive(mapid,true);
+    }
+    rtBeforeCraneCamp(dt);
+    local q=rtCraneCamp;
+    if(!q || !q.owner)return;
+    if(q.owner!=mainevent){finish(this,q);return;}
+    q.ms+=dt;
+    faceCamp(q);
+    if(q.focus && player3d && camwork && camwork["toloc"]){
+        local p=player3d.pos,a=q.focus;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};

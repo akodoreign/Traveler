@@ -1516,6 +1516,7 @@ STAGED_FLAGS = (
     ("G1676", "R-05 Lion Ch4: Shizue took Matsu Tadanobu's letters to Hiruto (he is sent home)"),
     ("G1677", "R-05 Lion Ch4: Shizue held Tadanobu's letters over him (his men hold)"),
     ("G1678", "Dragon Ch4: Gendo saw the blue-eyed courtier asking for his notes (Nashiko)"),
+    ("G1679", "Crane Ch4: Gendo deciphered the misfiled box in the Doji archives"),
 )
 
 
@@ -2353,6 +2354,15 @@ def main():
                                    ("G1656", "the Five Rings (Kyuden Isawa)"), ("G1657", "Yabusame (Shiro Iuchi)"),
                                    ("G1658", "a full game of go with Nishi (Shiro Akodo)"))):
         gv[g] = {"defval": False, "name": "Clan game won once: " + what, "type": 1}
+    gv["G1659"] = {"defval": 0, "name": "Crane: farewell at the tide stakes (map, Goro, cup, home)", "type": 2}
+    gv["G1639"] = {"defval": 0, "name": "The six doors: visions still open in the port castle", "type": 2}
+    gv["G1638"] = {"defval": 0, "name": "Academy practice after the bout (1 sunset, 2 lanterns)", "type": 2}
+    gv["G1637"] = {"defval": 0, "name": "Road under the pass (1 walking escort, 2 beside Seigen)", "type": 2}
+    gv["G1636"] = {"defval": 0, "name": "Crane guest room (1 folded letter, 2 oiled blade)", "type": 2}
+    gv["G1635"] = {"defval": 0, "name": "Crane court (1 brazier, 2 corridor, 3 sword stand)", "type": 2}
+    gv["G1634"] = {"defval": 0, "name": "Morishu at dawn (1 cell, 2 yard, 3 on the road)", "type": 2}
+    gv["G1633"] = {"defval": 0, "name": "Kakita: invited upstairs for tea with Sanae", "type": 2}
+    gv["G1632"] = {"defval": 0, "name": "Kakita: Tadaka raised his cup, return to Sanae", "type": 2}
     # 2026-11-28 conversation-gap pass: crossovers and staged scenes (G1660-G1699; G1700-G1749 are the Phoenix trial)
     for g, what in (("G1660", "crossover: Natsuko walked Crane Ch2 with Rensei"),
                     ("G1661", "Phoenix Ch1: Haruki took the Jade Chains on his own road (Lion's road sets G470)")):

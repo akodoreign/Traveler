@@ -1,0 +1,253 @@
+// Original event state, animation IDs and picking stay on the actor. Only the
+// children draw. Unlike a billboard their yaw is fixed to the room.
+local furniture = { EP215 = "archive_lectern", EP220 = "field_andon", EP216 = "archive_register" };
+local Piece = class extends RPG3DPicture {
+    item = null;
+    constructor(id, name){
+        super();
+        setPicture(::rpgres[id]);
+        setPivot(Vector3D(0.0, 0.0, 0.0));
+        item = SK3DObject("/resource/native_environment/" .. name .. ".pm");
+        item.rot.setHPB(Math.PI, 0.0, 0.0);
+        foreach(f in item.mesh.face)
+            f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+        item.updateSortOffset();
+        addChild(item);
+    }
+    function updateSRT(){ srttf.setSRT(pos, scale, rot); }
+    function render(cam, visiblemask){}
+};
+
+// The EP355 event keeps its original collision, check text, animation ID and
+// separate CE000 point light. Never rotate the hearth when the actor faces us.
+local Fire = class extends RPG3DPicture {
+    tongues = null;
+    sparks = null;
+    phase = 0.0;
+    ox = 0.0;
+    oz = 0.0;
+    baseHeight = 0.133;
+    constructor(mid, seed){
+        super();
+        setPicture(::rpgres["EP355"]);
+        // Keep the stock vertical pivot and the physics body high enough
+        // to reach with Check. Children use ground-relative coordinates.
+        phase = Math.mod2(seed * 1.73, 0.0, Math.PI * 10.0);
+        // Tomie's yurt has a fixed stone circle, the forest already has
+        // a kettle over logs. In both cases keep the original scenery.
+        if(mid=="M421"){
+            ox = 0.23; oz = 0.2;
+            baseHeight = 0.176;
+            part("field_kindling", 0.038, true);
+        }else if(mid=="M451"){
+            ox = -0.098;
+            baseHeight = 0.152;
+        }else{
+            part("field_fire_ring", 0.0, true);
+            part("field_kindling", 0.0, true);
+        }
+        tongues = [];
+        for(local i=0; i<3; ++i){
+            local tip = part("field_flame", baseHeight, false);
+            tip.pos.x += i==1 ? -0.123 : i==2 ? 0.115 : 0.0;
+            tip.pos.z += i==1 ? 0.052 : i==2 ? 0.032 : -0.045;
+            tongues.append(tip);
+        }
+        sparks = part("field_embers", baseHeight, false);
+    }
+    function part(id, y, shadow){
+        local obj = SK3DObject("/resource/native_environment/" .. id .. ".pm");
+        obj.pos.x = ox;
+        obj.pos.y = y - pivot.y;
+        obj.pos.z = oz;
+        if(shadow){
+            foreach(f in obj.mesh.face)
+                f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+        }
+        obj.updateSortOffset();
+        addChild(obj);
+        return obj;
+    }
+    function update(dt, parentDirty=true){
+        if(tongues){
+            phase = Math.mod2(phase + dt * 0.001, 0.0, Math.PI * 10.0);
+            foreach(i, tip in tongues){
+                local sway = Math.sin(phase * (8.0+i*1.4) + i*2.1);
+                local flicker = Math.sin(phase*18.8 + i*3.8);
+                local width = 1.02 - i*0.11 - 0.085*sway;
+                local height = (i==0 ? 1.0 : 0.72) + 0.151*sway + 0.063*flicker;
+                tip.scale(width, height, width);
+                tip.rot.setHPB(i*2.41 + 0.36*sway, 0.097*flicker, 0.092*sway);
+                tip.matdirty = true;
+            }
+            local rise = Math.mod2(phase*2.4, 0.0, Math.PI) / Math.PI;
+            local volume = Math.max(0.035, Math.sin(rise*Math.PI));
+            sparks.pos.y = baseHeight - pivot.y + 0.223 + rise * 0.729;
+            sparks.pos.x = ox + 0.163*rise + 0.04*Math.sin(phase*7.2);
+            sparks.pos.z = oz + 0.06*Math.sin(phase*8.4);
+            sparks.scale(volume, volume, volume);
+            sparks.matdirty = true;
+        }
+        return super.update(dt, parentDirty);
+    }
+    function updateSRT(){ srttf.setSRT(pos, scale, Quaternion()); }
+    function render(cam, visiblemask){}
+};
+
+// Move only the rendered children. Some of these events also handle Check,
+// hold saved state or disappear on a story flag. Keep their stock pivot,
+// animation, trigger, collision and origin in the stage event table.
+local decor = {
+    EP174 = "field_powder_cask", EP181 = "field_basin", EP210 = "field_sword_rack",
+    EP211 = "kaiu_garrison_armor_tree", EP212 = "field_sake_cask", EP213 = "field_water_jar",
+    EP214 = "field_pail", EP215 = "field_letter", EP216 = "field_books",
+    EP217 = "field_supper", EP218 = "field_flask", EP219 = "field_stone_box",
+    EP220 = "field_andon", EP353 = "field_eggs", EP358 = "field_river_andon"
+};
+// These already have a native room lamp over each solid doorpost. The old
+// billboard was displaced through the wall to the grass outside. Keep the
+// CE000 light and the two post lamps instead of adding a third one.
+local postPairs = { M290=7, M306=8, M308=8, M313=6, M316=7, M324=6, M327=6,
+                    M400=8, M402=5, M411=10, M412=5 };
+local Dressing = class extends RPG3DPicture {
+    // The shelf and weapon stand remain after the story takes the item.
+    keepsake = null;
+    takenFlag = null;
+    bob = null;
+    phase = 0.0;
+    water = 0.0;
+    constructor(id, mid, n, source){
+        super();
+        setPicture(::rpgres[id]);
+        if((id=="EP220" && (mid in postPairs) && n==postPairs[mid]) ||
+           (id=="EP212" && mid=="M398") || // three vats
+           (id=="EP219" && mid=="M405") || // raw jade seams
+           (id=="EP216" && mid=="M573"))   // scroll stack
+            return;
+        local name = decor[id];
+        local x = source[0], y = source[1], z = source[2];
+        local size = 1.0, yaw = 0.0;
+        if(mid=="M253" && id=="EP216" && n==12){
+            // The original books sat on the floor behind the reading trigger.
+            x=5.0; y=1.58; z=9.47;
+        }else if(mid=="M253" && id=="EP215" && n==13){
+            x=7.0; y=1.58; z=9.47;
+        }else if(id=="EP210"){
+            if(mid=="M406"){
+                // The six tools in the mine dialogue belong beside jade node #8.
+                name="field_mine_picks";
+                x=29.47+(n-89)*0.605; z=14.87; size=0.79;
+            }else if(mid=="M206" && n==14){
+                x=17.37; z=11.18;
+            }else if(mid>="M900"){
+                x+=0.56;
+            }
+        }else if(id=="EP211"){
+            if(mid=="M537") z=11.94;
+            size=0.76;
+            local suit = n==86 ? "kaiu_garrison_armor_gate_indigo" : "kaiu_garrison_armor_watch_blue";
+            place(suit, source, x, y, z, size, yaw);
+        }else if(id=="EP214"){
+            if(mid=="M357") name="field_reeds";
+            if(mid=="M639") name="field_sweepings";
+        }else if(id=="EP215"){
+            if(mid=="M388"){ x=4.83; z=8.62; }
+            if(mid=="M217" && n==7){
+                // A single fitted piece on the old bedding support, by Check #5.
+                name="field_sanae_bureau";
+                x=13.5; y=1.0; z=9.25;
+            }else if(mid=="M207"){
+                x=19.5; z=9.75;
+                place("field_low_stand", source, x, 1.0, z, 1.0, Math.HPI);
+                y=1.58;
+            }
+        }else if(id=="EP216" && mid=="M584"){
+            x=51.38;
+        }else if(id=="EP217" && mid=="M385"){
+            name="field_offering";
+        }else if(id=="EP220"){
+            if(mid=="M253" && n==16){
+                x=11.01; y=1.0; z=9.56;
+                keepsake=place("field_hoju_silk",source,11.82,1.961,10.20,1.0,0.0);
+                takenFlag="G478";
+            }
+            if(mid=="M279" && n==5){
+                keepsake=place("field_west_staff",source,7.0,2.0,10.035,1.0,0.0);
+                takenFlag="G606";
+            }
+            if(keepsake) keepsake.visible=!(::rpgvar && ::rpgvar[takenFlag]);
+            if(mid=="M296" && n==9){ x=3.07; y=1.0; z=7.61; }
+            if(mid=="M147"){ x=33.4; z=13.22; }
+        }else if(id=="EP353" && mid=="M131" && n==6){
+            x=31.42;
+        }else if(id=="EP358"){
+            // Drift in open water. The original three sprites were inside
+            // the hulls at the first and second sets of dock steps.
+            if(n==3){ x=14.29; z=3.54; }
+            if(n==20){ x=32.53; z=3.66; }
+            if(n==22){ x=33.83; z=2.79; }
+            phase=Math.mod2(n*2.731, 0.0, 2.0*Math.PI);
+            bob=place(name, source, x, y, z, 1.0, 0.0);
+            water=bob.pos.y;
+            return;
+        }
+        if(mid=="M455" && n>=10 && n<=13){
+            // The coda has five separate solid risers. Keep the four gaps
+            // walkable and place every dish on a supported surface.
+            x=n==10 ? 11.75 : n==11 ? 6.25 : n==12 ? 15.75 : 9.25;
+            y=1.58; z=7.5;
+            place("field_low_stand", source, x, 1.0, z, 1.0, 0.0);
+            if(n==12){
+                place("field_low_stand", source, 18.25, 1.0, z, 1.0, 0.0);
+                place("field_flask", source, 18.25, y, z, 1.0, 0.0);
+            }
+        }
+        place(name, source, x, y, z, size, yaw);
+    }
+    function place(name, source, x, y, z, size, yaw){
+        local child = SK3DObject("/resource/native_environment/" .. name .. ".pm");
+        child.pos(x-source[0], y-source[1]-pivot.y, z-source[2]);
+        child.rot.setHPB(yaw, 0.0, 0.0);
+        child.scale(size, size, size);
+        foreach(f in child.mesh.face)
+            f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+        child.updateSortOffset();
+        addChild(child);
+        return child;
+    }
+    function update(dt, parentDirty=true){
+        if(keepsake) keepsake.visible=!(::rpgvar && ::rpgvar[takenFlag]);
+        if(bob){
+            phase = Math.mod2(phase + dt * 0.0014, 0.0, Math.PI * 2.0);
+            bob.pos.y = water + 0.011 * Math.sin(phase);
+            bob.rot.setHPB(0.115 * Math.cos(phase), 0.033 * Math.sin(phase), 0.026 * Math.cos(phase));
+            bob.matdirty = true;
+        }
+        return super.update(dt, parentDirty);
+    }
+    function updateSRT(){ srttf.setSRT(pos, scale, Quaternion()); }
+    function render(cam, visiblemask){}
+};
+
+::RPGStageEventRunner._rt_create_piece <- ::RPGStageEventRunner.createEventObject;
+::RPGStageEventRunner.createEventObject <- function(){
+    local model = data["mdlid"];
+    if((stage.mapid=="M232" || stage.mapid=="M233") && model && (model in furniture) &&
+        !data["mdl"] && data["role"]=="custom"){
+        local piece = Piece(model, furniture[model]);
+        // The authored marker behind the north wall has no script. Put only
+        // its visible lantern beside light #14, clear of the stair and chest.
+        if(stage.mapid=="M232" && model=="EP220" && evid==13){
+            piece.item.pos.x = spawnpos[0] - 22.0;
+            piece.item.pos.y = 1.0 - spawnpos[1];
+            piece.item.pos.z = spawnpos[2] - 10.5;
+            piece.item.matdirty = true;
+        }
+        return piece;
+    }
+    if(model=="EP355" && !data["mdl"] && data["role"]=="villager")
+        return Fire(stage.mapid, data["pos"][0]);
+    if(model && (model in decor) && !data["mdl"] && data["role"]=="custom")
+        return Dressing(model, stage.mapid, evid, spawnpos);
+    return _rt_create_piece();
+};

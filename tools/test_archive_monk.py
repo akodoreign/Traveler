@@ -44,7 +44,7 @@ class ArchiveMonk(unittest.TestCase):
         check_pack(self, 132, "fe22624ffaf7d2c8fe99ce9dbb2590a56b749c64aa80845b22b8067380c94c00", ORDER)
 
     def test_shelf(self):
-        enter, repeat = self.witness["page"]
+        enter, repeat = self.witness["page"][:2]
         self.assertEqual((enter["trigger"], repeat["trigger"]), (2, 2))
         self.assertIsNone(enter["reqs"])
         line, menu = enter["cmdblock"]
@@ -68,7 +68,39 @@ class ArchiveMonk(unittest.TestCase):
         (first, opening), (state, reminder) = gm.CENSOR
         self.assertEqual(first, None)
         self.assertEqual(state, self.witness["page"][1]["reqs"])
-        self.assertEqual(keys(opening) + keys(reminder), keys(self.witness))
+        self.assertEqual(keys(opening) + keys(reminder), keys(self.witness["page"][:2]))
+
+    def test_returns(self):
+        from itertools import product
+        pages = self.witness["page"]
+        for active, door, won, copy, played, trial, done, cleared, reserve in product((False, True), repeat=9):
+            state = dict(G1321=active, G418=door, G420=won, G425=copy, G426=played, G429=trial,
+                         G434=done, G1207=cleared, G1160=2 if reserve else 0)
+            selected = next(p for p in reversed(pages) if all(t["op"] == "==" and state[t["lvar"]] == t["rvar"]
+                                                               for t in p["reqs"] or []))
+            self.assertEqual(selected["trigger"], 2)
+            if active and (not door or not any((won, copy, played, trial, done, cleared))):
+                self.assertIs(selected, pages[int(door)])
+            else:
+                prompt, = selected["cmdblock"]
+                self.assertEqual((prompt["cmd"], prompt["name"], prompt["text"]),
+                                 ("cmd_showmsg", "", "(The way down to the sealed stacks is behind the last shelf.)" if door else
+                                  "(Kakita Rensei can ask about the forbidden shelves.)"))
+
+    def test_generated_directions(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import gen_maps as gm
+
+        class H:
+            def __getitem__(self, point):
+                return 9
+        m = SimpleNamespace(mid="M508", hgt=H())
+        ev = gm.Events(m)
+        ev.n = 10
+        with patch.dict(gm.DOOR_EV), patch.object(gm, "fill"):
+            gm.doji_stacks(m, ev)
+        self.assertEqual(ev.ev["#11#"]["page"][2:], self.witness["page"][2:])
 
 
 def native(case, check):

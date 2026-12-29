@@ -1,6 +1,7 @@
 """Losslessly compact selected Traveler asset shards without changing asset names.
 
-Plan is metadata-only. Build verifies the input and output and writes a separate
+Default plan is metadata-only. --deduplicate also reads candidate asset bytes.
+Build verifies the input and output and writes a separate
 generation; it never activates, publishes, or deletes an existing generation.
 Keeping untouched shard names and bytes lets the in-game updater reuse them.
 """
@@ -65,7 +66,75 @@ def compact_plan(index, min_dead_fraction=0.8):
     }
 
 
-def build(generation, output, min_dead_fraction=0.8, progress=None):
+def deduplicate_index(generation, index):
+    """Return a planning index whose duplicate compressed streams share a range.
+
+    The original pack files and index are never changed. Size/CRC merely select
+    candidates; digest and exact byte comparison decide equivalence. A path
+    keeps its own name and raw size/CRC. Existing aliases count only once.
+    """
+    generation = Path(generation)
+    compact_plan(index, 0)  # validate paths, bounds and overlapping ranges
+    groups = defaultdict(lambda: defaultdict(list))
+    unique_ranges = set()
+    used = defaultdict(int)
+    for name, (pack, offset, length, raw_size, crc) in index["entries"].items():
+        loc = (pack, offset, length)
+        groups[(raw_size, crc, length)][loc].append(name)
+        if loc not in unique_ranges:
+            unique_ranges.add(loc)
+            used[pack] += length
+
+    by_pack = defaultdict(list)
+    for key, members in groups.items():
+        if len(members) > 1:
+            for loc in members:
+                by_pack[loc[0]].append((key, loc))
+    exact = defaultdict(list)
+    for pack, rows in sorted(by_pack.items()):
+        data = rt_packs.no_links(generation, Path(pack)).read_bytes()
+        size, sha = index["packs"][pack]
+        if len(data) != size or rt_packs.digest(data) != sha:
+            raise ValueError(f"Duplicate candidate shard checksum mismatch: {pack}")
+        view = memoryview(data)
+        for key, loc in sorted(rows, key=lambda row: row[1][1]):
+            exact[(key, rt_packs.digest(view[loc[1]:loc[1] + loc[2]]))].append(loc)
+        del view, data
+
+    def read(loc):
+        with rt_packs.no_links(generation, Path(loc[0])).open("rb") as stream:
+            stream.seek(loc[1])
+            data = stream.read(loc[2])
+        if len(data) != loc[2]:
+            raise ValueError(f"Short duplicate candidate: {loc[0]}")
+        return data
+
+    entries = {name: list(entry) for name, entry in index["entries"].items()}
+    stats = {"duplicate_groups": 0, "relocated_paths": 0, "duplicate_bytes": 0}
+    for (key, digest), locations in exact.items():
+        if len(locations) < 2:
+            continue
+        # Prefer a densely live shard to make sparse-shard compaction useful.
+        # Tie-breaking by the existing pack and offset is deterministic.
+        canonical = min(locations, key=lambda loc: (
+            -used[loc[0]] / index["packs"][loc[0]][0], loc))
+        payload = read(canonical)
+        if rt_packs.digest(payload) != digest:
+            raise ValueError("Canonical duplicate source changed")
+        stats["duplicate_groups"] += 1
+        for loc in locations:
+            if loc == canonical:
+                continue
+            if read(loc) != payload:
+                raise ValueError("Duplicate digest collision or source changed")
+            stats["duplicate_bytes"] += loc[2]
+            for name in groups[key][loc]:
+                entries[name][:3] = canonical
+                stats["relocated_paths"] += 1
+    return dict(index, entries=entries), stats
+
+
+def build(generation, output, min_dead_fraction=0.8, progress=None, deduplicate=False):
     """Build a verified compact generation into a new, separate output root."""
     generation, output = Path(generation).resolve(), Path(output).resolve()
     if output.exists():
@@ -78,16 +147,25 @@ def build(generation, output, min_dead_fraction=0.8, progress=None):
 
     index, encoded = rt_packs.generation_index(generation)
     plan = compact_plan(index, min_dead_fraction)
-    if not plan["selected_shards"]:
-        raise ValueError("No shards meet the compaction threshold")
     report = progress or (lambda _: None)
+    if not deduplicate and not plan["selected_shards"]:
+        raise ValueError("No shards meet the compaction threshold")
     report("Verifying source generation (all shards and decoded assets)...")
     rt_packs.verify(generation, index)
+    working = index
+    if deduplicate:
+        report("Finding exact duplicate compressed asset streams...")
+        working, stats = deduplicate_index(generation, index)
+        plan = compact_plan(working, min_dead_fraction)
+        plan.update(stats)
+        report(json.dumps(plan, indent=2))
+        if not plan["selected_shards"]:
+            raise ValueError("No shards meet the compaction threshold after deduplication")
     if shutil.disk_usage(output.parent).free < plan["new_bytes"] + rt_packs.LIMIT:
         raise OSError("Not enough free disk space for a separate generation")
 
     selected = {row["pack"] for row in plan["selected_shards"]}
-    entries = {name: list(entry) for name, entry in index["entries"].items()}
+    entries = {name: list(entry) for name, entry in working["entries"].items()}
     packs = {}
     members = defaultdict(list)
     for name, entry in entries.items():
@@ -160,14 +238,22 @@ def main():
                         help="Compact shards at least this fraction unused (default: 0.8)")
     parser.add_argument("--output", type=Path,
                         help="New, separate directory to build; omit for a read-only plan")
+    parser.add_argument("--deduplicate", action="store_true",
+                        help="Alias byte-identical compressed streams by physical range")
     args = parser.parse_args()
-    index, _ = rt_packs.generation_index(args.generation)
-    plan = compact_plan(index, args.min_dead_fraction)
-    print(json.dumps(plan, indent=2), flush=True)
+    if not args.output or not args.deduplicate:
+        index, _ = rt_packs.generation_index(args.generation)
+        stats = {}
+        if args.deduplicate:
+            index, stats = deduplicate_index(args.generation, index)
+        plan = compact_plan(index, args.min_dead_fraction)
+        plan.update(stats)
+        print(json.dumps(plan, indent=2), flush=True)
     if args.output:
         print("Verified compact generation:", build(args.generation, args.output,
                                                     args.min_dead_fraction,
-                                                    progress=lambda msg: print(msg, flush=True)))
+                                                    progress=lambda msg: print(msg, flush=True),
+                                                    deduplicate=args.deduplicate))
 
 
 if __name__ == "__main__":

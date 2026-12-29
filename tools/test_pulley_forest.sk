@@ -1,0 +1,43 @@
+local st=::rpgstage,v=::rpgvar,p=st.player3d.pos;
+local crew="",flags="",r=::Rokugan,q=st["rtCloakForest"];
+foreach(i,a in ::rpgstat.members)if(a)crew+=i..a.dataid.."/"..a.HP.."/"..a.MAXHP..",";
+foreach(g in ["G1321","G338","G307","G308","G328","G309","G310","G311","G336"])flags+=int(!!v[g]);
+local m=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[GROVE] %S %.3f %.3f D%d %S B%d G%S O%d E%d M%d U%d F%S %.2f %.2f\n",
+       st.mapid,p.x,p.z,st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1,
+       crew,r.fBits(),flags,int(v.G1227||0),int(v.ERROR || 0),int(!!st.player3d.visible),
+       int(!!q && !!q.owner),m?m[0].slice(1):"-",m?m[1]:0.,m?m[2]:0.);
+local arg=::arguments.find(@(e)e.startsWith("-rtgrove_"));
+if(!arg || r["rtForestProof"])return;
+r.rtForestProof<-true;
+local name=arg.slice(3),seen={};
+newthread().start(@(){
+    local old="";
+    while(1){
+        sleep(19);
+        local s=::rpgstage,w=::rpgvar,t=s?s["rtCloakForest"]:null;
+        if(!s || !w)continue;
+        local state=s.mapid..":"..int(!!w.G309)..int(!!w.G310)..":"..int(w.RESULT||0);
+        if(state!=old){
+            old=state;
+            printf("[TREES] %S %d%d%d%d R%d\n",s.mapid,int(!!w.G309),int(!!w.G310),int(!!w.G311),int(!!w.G336),int(w.RESULT||0));
+        }
+        if(!t || !t.owner)continue;
+        foreach(k in [["wood",167],["lamps",679],["kiku",416],["listen",475],["cough",385],
+            ["tackle",362],["drop",337],["drop",789],["drop",1384],["earth",324],
+            ["avoid",368],["avoid",1005],["avoid",1727],["fall",185],["fall",456],["fall",1043],
+            ["maiden",522],["blade",382],["bush",239],["bush",812],["twins",518],["twins",856],["twins",1080],["glance",1269],["run",926]]){
+            local tag=k[0]..k[1];
+            if(t.key!=k[0] || t.ms<k[1] || seen[tag])continue;
+            seen[tag]<-true;
+            local actors=[t.hero];
+            foreach(a in t.doubles)actors.append(a);
+            foreach(a in actors){
+                if(!a || !a.visible || !a["nativeBody"])continue;
+                local h=r.roadMotion.joint(a,"head"),l=r.roadMotion.joint(a,"handF");
+                printf("[GROVE-ACT] %S %S H%.3f %.3f %.3f F%.3f %.3f %.3f\n",tag,a.nativeKey,h.x,h.y,h.z,l.x,l.y,l.z);
+            }
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

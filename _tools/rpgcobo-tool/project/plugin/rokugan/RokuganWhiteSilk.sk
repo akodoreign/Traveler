@@ -1,0 +1,274 @@
+// The public sheet has no lettering. The bound manuscript appears only in private.
+local m=::Rokugan.roadMotion;
+::RPGStage.rtSilk <- null;
+local pending=function(){
+    local v=::rpgvar;
+    if(!v.G430 || !v.G439 || !v.G432 || v.G434 || v.G1235 || v.G1207)return 0;
+    local n=int(v.G1635 || 0);
+    return n>=1 && n<=3?n:0;
+};
+local formerTitle=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    local n=pending();
+    if(n && !::rpgvar.G1244 && this.journalPartyHas("P101")){
+        local words=["Join Sanae at the brazier.","Meet Sanae alone by the east screen.",
+                     "Go around the east screen to Rensei's sword stand."];
+        return ["The Play No One Performs",words[n-1]];
+    }
+    return formerTitle.call(this);
+};
+local priorSilkGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local n=pending();
+    local g=priorSilkGoal.call(this,cur,road,storyOnly);
+    if(!g && cur=="M509" && n && !::rpgvar.G1244 && this.journalPartyHas("P101")){
+        this.mkRestBeat=null;
+        return [["M509",24.5,24.25],["M509",31.,19.5],["M509",35.25,24.25]][n-1];
+    }
+    return g;
+};
+local hide=function(o){if(o && o.visible)o.setVisible(false);};
+local position=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local room=function(st){
+    local q={owner=null,key="",ms=0.,focus=null,saved=[],hero=null,pause=null,
+        frames=0,props=[],fire=[],sparks=[],lady=null,double=null};
+    st.rtSilk=q;
+    local take=function(name){
+        local o=st.rtEnvironmentKit.add("court_silk_"..name,0.,0.,0.,.03125,0.);
+        if(o){o.setVisible(false);q.props.append(o);}
+        return o;
+    };
+    q.vessel<-take("brazier");
+    q.blank<-take("sheet");
+    q.volume<-take("play");
+    q.wrap<-take("silk");
+    for(local i=0;i<7;i++)q.fire.append(take("flame"));
+    for(local i=0;i<11;i++)q.sparks.append(take("ember"));
+    q.hand<-::getMotionData(::getResource("/resource/native_environment/court_silk_hand.mot"));
+    return q;
+};
+local hold=function(a,q,scale){
+    if(!a || !a.alive || !a["nativeBody"])return null;
+    if(!q.saved.find(@(b)b.a==a)){
+        q.saved.append({a=a,pos=Vector3D(a.pos),dir=a.dir,visible=a.visible,scale=a.fieldNpcScale,
+             weapon=a["nativeWeapon"] && a.nativeWeapon.visible});
+        a.setFieldNpcScale(scale);
+    }
+    if(a["nativeWeapon"])hide(a.nativeWeapon);
+    return a;
+};
+local end=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(o in q.props)hide(o);
+    foreach(b in q.saved){
+        local a=b.a;
+        if(!a.alive)continue;
+        m.release(a);
+        m.place(a,b.pos.x,b.pos.y,b.pos.z,b.dir);
+        a.setFieldNpcScale(b.scale);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(b.weapon);
+        a.setVisible(b.visible);
+    }
+    q.saved.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        hide(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.pause);
+    if(q.double){hide(q.double);st.scn.removeObject(q.double);}
+    q.double=null;q.lady=null;
+    q.hero=null;q.key="";q.focus=null;
+    st.resetCamerawork({fade=348,easing=2});
+};
+local begin=function(st,q){
+    local r=::Rokugan,p=st.player3d;
+    if(!r.journalPartyHas("P101"))return;
+    q.owner=st.mainevent;
+    q.shown<-p.visible;
+    q.pause=r.pauseStageFollowers(st);
+    st.mainevent._setstopfunc("rt_sanae_court",@()end(st,q));
+
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei"){
+        local c=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(c.data,c);
+        q.hero.rpgobj=c;q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        hide(p);
+    }
+    hold(q.hero,q,1.);
+};
+local waitStep=function(a,x,z,d,walking,y){
+    local l=a.animlayers.layers[0];
+    local action=walking?"walk":"stand";
+    if(!l || l.id!=action){
+        if(l)l.locked=0;
+        a.anime2({id=action});
+    }
+    position(a,x,y,z,d);
+};
+local firelight=function(q,t,amount){
+    local x=24.67,y=5.021,z=24.35;
+    m.prop(q.vessel,x,y,z,0.,0.);
+    foreach(i,f in q.fire){
+        local a=2.3944*i,dt=t*.0086+1.17*i;
+        local r=.062*Math.sqrt(i*1.);
+        local spread=.022+.014*amount;
+        f.scale(spread,.03125*(.32+amount*(.87+.26*Math.sin(dt))),spread);
+        m.prop(f,x+Math.cos(a)*r,y+.326,z+Math.sin(a)*r,a,.12*Math.sin(dt));
+    }
+    foreach(i,o in q.sparks){
+        if(amount<.25)continue;
+        local a=2.3944*i,dt=t*.00148+.147*i;
+        local u=dt-Math.floor(dt);
+        o.scale(.024,.032*(1.-u),.024);
+        m.prop(o,x+(.09+.16*u)*Math.cos(a)+.12*u,y+.41+.64*amount*u,
+               z+(.079+.12*u)*Math.sin(a),a,a);
+    }
+};
+local display=function(q){
+    // Upper grip of the existing paired swords, above the scabbard.
+    m.prop(q.wrap,35.666,5.362,24.389,0.,0.);
+};
+local attend=function(st,q){
+    foreach(o in q.props)hide(o);
+    local n=pending();
+    if(n==1)firelight(q,q.ms,.08);
+    if(n==3 || ::rpgvar.G434)display(q);
+};
+local sanae=function(st,q,n){
+    if(!q.lady || !q.lady.alive){
+        q.lady=m.actor(st,n);
+        if(!q.lady){
+            q.double=::Rokugan.createNativeChara({mdlid="EP305"});
+            q.double.b3body=null;
+            st.scn.addObject(q.double);
+            q.double.anime2({id="stand"});
+            q.lady=q.double;
+        }
+    }
+    local actual=m.actor(st,n);
+    if(actual && actual!=q.lady)hide(hold(actual,q,1.));
+    return hold(q.lady,q,1.);
+};
+local play=function(st,q){
+    local k=q.key,t=q.ms,a=q.hero;
+    if(!a)return;
+    if(st.player3d!=a)hide(st.player3d);
+    hold(a,q,1.);
+    foreach(o in q.props)hide(o);
+    local f=@(u,s=0.) m.unit((t-s)/u);
+    local ease=@(v) v*v*(3.-2.*v);
+    if(k=="screens" || k=="ask"){
+        local b=sanae(st,q,11);
+        position(a,38.10,5.067,21.30,Math.HPI);
+        position(b,38.99,5.021,21.30,-Math.HPI);
+        m.pose(a,q.hand,125.);
+        m.pose(b,q.hand,k=="ask"?132.+28.*ease(f(450.)):132.);
+        q.focus=k=="ask"?[38.90,5.94,21.30,1.47,-46.,13.]:[38.51,5.81,21.30,2.08,12.,27.];
+    }else if(k=="gather" || k=="flame" || k=="ash" || k=="depart"){
+        local b=sanae(st,q,110);
+        local drop=k=="flame"?ease(f(330.,589.)):k=="gather"?0.:1.;
+        local gone=k=="flame"?ease(f(672.,927.)):k=="gather"?0.:1.;
+        local heat=k=="flame"?ease(f(246.,668.))-.61*gone:k=="gather"?.18:.26;
+        firelight(q,t,heat);
+        position(a,25.51,5.021,24.41,-Math.HPI);
+        m.pose(a,q.hand,132.);
+        if(k=="depart"){
+            local u=ease(f(510.)),v=f(1155.,435.);
+            waitStep(b,24.19+v*1.26,24.35-v*1.02,Math.lerp(Math.HPI,2.24,u),v>0. && v<.97,5.021);
+            q.focus=[24.80,5.65,23.83,2.78,172.,22.];
+            return;
+        }
+        position(b,24.19,5.021,24.35,Math.HPI);
+        local bend=k=="flame"?ease(f(639.)):k=="gather"?0.:1.;
+        local rise=k=="flame"?ease(f(489.,993.)):k=="gather"?0.:1.;
+        m.pose(b,q.hand,bend*55.+rise*77.);
+        if(gone<1.){
+            local h=m.midhands(b),size=.03125*(1.-gone*.95);
+            q.blank.scale(size,.03125,size);
+            m.prop(q.blank,Math.lerp(h.x+.052,24.67,drop),Math.lerp(h.y-.008,5.374,drop),
+                 Math.lerp(h.z,24.35,drop),-Math.HPI,.07-.17*drop);
+        }
+        if(k=="gather")q.focus=[25.24,5.72,23.53,3.63,168.,31.];
+        else if(k=="flame")q.focus=[24.53,5.59,24.35,1.41,32.,42.];
+        else q.focus=[24.37,5.79,24.35,1.51,38.,16.];
+    }else if(k=="sleeve" || k=="reply" || k=="why" || k=="finish"){
+        local b=sanae(st,q,111),give=::rpgvar.G429;
+        position(a,30.19,5.021,19.50,Math.HPI);
+        position(b,31.,5.021,19.50,-Math.HPI);
+        local reach=k=="sleeve"?ease(f(615.))-ease(f(470.,1004.)):0.;
+        if(give){
+            local own=k=="sleeve"?ease(f(240.,706.)):1.;
+            m.pose(b,q.hand,132.-reach*30.);
+            m.pose(a,q.hand,134.-reach*32.);
+            local h=m.midhands(a),r=m.midhands(b);
+            m.prop(q.volume,Math.lerp(r.x-.036,h.x+.046,own),Math.lerp(r.y,h.y,own)-.011,
+                   Math.lerp(r.z,h.z,own),-Math.HPI,.018);
+        }else{
+            m.pose(b,q.hand,132.+28.*reach);
+            m.pose(a,q.hand,132.-5.*reach);
+            local h=m.midhands(a);
+            m.prop(q.volume,h.x+.044,h.y-.015,h.z,-Math.HPI,.058);
+        }
+        if(k=="sleeve")q.focus=[30.53,5.76,19.50,1.39,16.,27.];
+        else if(k=="reply")q.focus=[30.96,5.94,19.50,1.20,-42.,12.];
+        else if(k=="why")q.focus=[30.39,5.985,19.50,1.10,23.,17.];
+        else q.focus=[30.59,5.83,19.50,1.73,-4.,17.];
+    }else{
+        display(q);
+        local reach=k=="stand"?0.:k=="bind"?ease(f(1268.)):1.;
+        local letGo=k=="father"?ease(f(613.)):0.;
+        position(a,35.78,5.021,24.02,0.);
+        m.pose(a,q.hand,161.+45.*reach+44.*letGo);
+        if(k=="stand")q.focus=[35.65,5.44,24.22,1.58,143.,33.];
+        else if(k=="bind")q.focus=[35.731,5.366,24.344,.78,137.,39.];
+        else q.focus=[35.75,5.51,24.14,1.17,129.,13.];
+    }
+};
+::Rokugan.courtSilk <- function(k){
+    if(k=="screens"){
+        for(local i=0;i<150;i++){
+            local s=::rpgstage;
+            if(s && s.mapid=="M509" && s.player3d && s.rtEnvironmentKit){
+                local p=s.rtSilk || room(s);
+                if(p.frames>=4 && s.mainevent && !::rootview.findChild("wipe1"))break;
+            }
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || st.mapid!="M509" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtSilk || room(st);
+    if(k=="release"){end(st,q);return;}
+    if(!q.owner)begin(st,q);
+    if(q.owner!=st.mainevent || !q.hero)return;
+    q.key=k;q.ms=0.;
+    play(st,q);
+    local p=st.player3d.pos,d=q.focus;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=322,easing=2});
+};
+::RPGStage.rtBeforeCourtSilk <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeCourtSilk(dt);
+    if(mapid!="M509" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    if(!rtSilk && !pending() && !::rpgvar.G434)return;
+    local q=rtSilk || room(this);
+    q.frames++;
+    if(q.owner && q.owner!=mainevent)end(this,q);
+    q.ms+=dt;
+    if(!q.owner){attend(this,q);return;}
+    play(this,q);
+    if(q.focus && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.focus;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

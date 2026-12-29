@@ -471,6 +471,12 @@
         if( ::rpgvar["G851"] < 2) return !::rpgvar["G850"] ? ["M351", 16.0, 6.0] : ["M352", 10.0, 8.0];
         return ::rpgvar["G1903"] ? ["M353", 7.5, 8.0] : ["M351", 17.0, 8.0];
     }
+    if( pid=="P101" && (cur=="M233" || cur=="M232" || cur=="M508") && ("M555" in road.dist)
+            && ::rpgvar["G1227"]==235 && ::rpgvar["G425"] && !::rpgvar["G426"]
+            && !::rpgvar["G434"] && !::rpgvar["G1207"]) return ["M555",37.0,25.5];
+    if( pid=="P101" && ("M233" in road.dist) && ::rpgvar["G420"]
+            && !::rpgvar["G425"] && !::rpgvar["G426"] && !::rpgvar["G429"]
+            && !::rpgvar["G434"] && !::rpgvar["G1207"]) return ["M233",14.91,8.03];
     if( pid == "P101" && ::rpgvar["G390"] && !::rpgvar["G391"] && ("M222" in road.dist)) return ["M222", 40.375, 7.18];
 	if( pid == "P101" && ::rpgvar["G1760"] && !::rpgvar["G392"] && ("M222" in road.dist)){
 		local targets = this.MK_COVE_REPAIR;
@@ -487,6 +493,9 @@
 		if( (length( b) > 4 && b[4] == "opener") != (pass == 1)) continue;
 		local mp = b[0];
 		if( mp=="M499") continue; // galleryGoal owns the optional repeat visits
+		// Tessai has answered even when Rensei took the ship out alone.
+		if( mp == "M220" && b[1]==44. && b[2]==7.5 && length(b[3]) && b[3][0][0]=="G387" &&
+			::rpgvar["G388"] && ::rpgvar["G389"]) continue;
 		if( pid && (mp in this.MK_PATH) && this.MK_PATH[mp] != pid
 			&& (!(mp in this.MK_SHARED_PATH) || this.MK_SHARED_PATH[mp].indexOf( pid) < 0)) continue;
 		if( !(mp in this.MK_PATH) && !::rpgvar["G1363"]) continue;		//	the finale's maps: only in the finale
@@ -498,6 +507,12 @@
 		if( spec > bs || (spec == bs && d < bd)){ best = b; bs = spec; bd = d; }
 	}
 	}
+    // A party with a different traveler in front can still deliver the letter.
+    // The tracked quest and ordinary destination have first refusal.
+    if(!best && !tid && cur=="M212" && ::rpgvar["G1227"]==25 && ::rpgvar["G377"]
+            && !::rpgvar["G378"] && !::rpgvar["G351"] && !::rpgvar["G362"]
+            && !::rpgvar["G1207"] && ("M219" in road.dist) && this.journalPartyHas("P101"))
+        return ["M219",11.5,5.5];
 	if( !best) return null;
 	local g = [best[0], best[1], best[2]];
 	local rg = this.mkRestGoal( cur, g, road);							//	(a rest: the nearest innkeeper)
@@ -589,6 +604,64 @@
 };
 
 
+// Interior exit boxes can reach through the posts. A door near a corner
+// also has its western post shifted inwards. Point through the opening
+// after choosing the exit, without moving its trigger or the arrival.
+::Rokugan.mkInteriorLane <- function(st, exitRow, nearest, portal=null){
+    if(!exitRow || !st["bw"] || !((exitRow[3]==1.4 && exitRow[4]==0.9) ||
+                                 (exitRow[3]==1.5 && exitRow[4]==1.0))) return nearest;
+    if(!portal) portal=st.getEvent(1);
+    if(!portal || !portal.data || portal.data["role"]!="portal") return nearest;
+    local at=portal.data.pos, dst=portal.data["dest"], grid=st.bw;
+    if(!dst || dst["mapid"]!=exitRow[0] || at[1]!=2 || at[3]!=2 ||
+       at[0]!=exitRow[1]*2.0 || at[2]!=exitRow[2]*2.0) return nearest;
+    local x=int(at[0]), z=int(at[2]);
+    if(x<3 || x+3>=grid.w || z<0 || z>=grid.d || grid.h<=7) return nearest;
+    local left=(grid.blockat(x-1,2,z)&0xffff) ? x-1 : x-3, right=x+3;
+    foreach(column in [left,right]){
+        if(!(grid.blockat(column,2,z)&0xffff) || !(grid.blockat(column,6,z)&0xffff))
+            return nearest;
+    }
+    for(local column=left+1; column<right; column++){
+        if(!(grid.blockat(column,7,z)&0xffff) || !(grid.blockat(column,1,z)&0xffff))
+            return nearest;
+        for(local y=2; y<7; y++) if(grid.blockat(column,y,z)&0xffff) return nearest;
+    }
+    return [(left+1+right)*0.25, (z+0.5)*0.5];
+};
+
+// Contact type 5 only fires once the full player footprint is inside.
+// Match the invisible box to the same opening even with hints disabled.
+// Leave the arrival anchor, depth, gate and event data alone. Ghost
+// bounds are axis aligned for these framed, static exit portals.
+::RPGStageEventRunner._rt_make_exit <- ::RPGStageEventRunner.createEventObject;
+::RPGStageEventRunner.createEventObject <- function(){
+    local obj=this._rt_make_exit();
+    // Gusai's east stair. The old 0.40 m half-depth accepted just 4 cm
+    // of movement after the 0.38 m footprint. Keep its western edge and
+    // extend the far edge to cover a player stopped at the end of the map.
+    if(evid==88 && stage.mapid=="M310" && data["role"]=="portal" &&
+       data["dest"] && data.dest.mapid=="M311" && data.pos[3]==1 &&
+       data["mdl"] && data.mdl["r"] && data.mdl.r[5]==.4){
+        // Local -Z points east for portal direction 1.
+        obj.bnd.z=-.32;
+        obj.bnd.t=.72;
+    }
+    if(evid!=1 || data["role"]!="portal" || !data["dest"] || !data["mdl"] ||
+       data["reqs0"] || data["page"] || !data.mdl["r"] || !("MK_EXITS" in ::Rokugan) ||
+       !(stage.mapid in ::Rokugan.MK_EXITS)) return obj;
+    local r=data.mdl.r, p=data.pos;
+    if(r[0]!=0 || r[2]!=0 || p[3]!=2 || p[1]!=2) return obj;
+    foreach(row in ::Rokugan.MK_EXITS[stage.mapid]){
+        if(row[3]!=r[3] || row[4]!=r[5]) continue;
+        local lane=::Rokugan.mkInteriorLane(stage,row,null,this);
+        if(!lane) continue;
+        obj.bnd.x=lane[0]-p[0]*0.5;
+        break;
+    }
+    return obj;
+};
+
 //	where to float: the goal itself, or the way out toward its map
 ::Rokugan.mkPoint <- function( st, goal, road){
 	local cur = st.mapid;
@@ -596,7 +669,7 @@
 	if( !(goal[0] in road.first)) return null;
 	local hop = road.first[goal[0]];
 	if( !(cur in this.MK_EXITS)) return null;
-	local p = st.player3d.pos, best = null, bd = 999999.0;			//	(no 1e9 literals in this dialect)
+	local p = st.player3d.pos, best = null, selected = null, bd = 999999.0;			//	(no 1e9 literals in this dialect)
     // The north transfer covers the whole edge. The open lane through
     // the village and the trees is the dirt road by the torii.
     if(cur=="M202" && hop=="M203" && ::rpgvar["G303"] && ::rpgvar["G1227"]==17)
@@ -618,9 +691,9 @@
 		//	the nearest point of the exit's box (an edge strip is long: float where the player would cross it)
 		local x = Math.clamp( p.x, e[1] - e[3], e[1] + e[3]), z = Math.clamp( p.z, e[2] - e[4], e[2] + e[4]);
 		local d = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z);
-		if( d < bd){ bd = d; best = [x, z]; }
+		if( d < bd){ bd = d; best = [x, z]; selected = e; }
 	}
-	return best;
+	return this.mkInteriorLane(st,selected,best);
 };
 
 ::Rokugan.mkHide <- function(){

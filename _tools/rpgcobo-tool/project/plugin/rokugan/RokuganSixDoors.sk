@@ -1,0 +1,320 @@
+// Six doors above the tatami. The Checks and their order live on the map.
+// The window remains physically open when the bird passes through it.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtVisions <- null;
+local state=@() int(::rpgvar["G1639"]||0);
+::Rokugan.sixPending <- function(){
+    local v=::rpgvar;
+    return !!v.G358 && (v.G383 || (v.G357 && v.G381)) && !v.G361 && !v.G362 &&
+           !v.G385 && !v.G434 && !v.G1207;
+};
+local room=@(st) st.mapid=="M218";
+local turn=function(q,x,y,z,h=0.,p=0.,b=0.,s=1.){
+    if(!q)return;
+    local show=s>.002;
+    if(show){
+        q.pos(x,y,z);
+        q.scale(.03125*s);
+        q.rot.setHPB(h,p,b);
+        q.matdirty=true;
+    }
+    if(q.visible!=show)q.setVisible(show);
+};
+local figure=function(st,id){
+    local player=id.slice(0,1)=="P"?::rpgstat.playermap[id]:null;
+    local a=player?::Rokugan.createNativeChara(player.data,player) : ::Rokugan.createNativeChara({mdlid=id});
+    if(!a)return null;
+    if(player)a.rpgobj=player;
+    a.b3body=null;
+    st.scn.addObject(a);
+    if(a["nativeWeapon"])a.nativeWeapon.setVisible(false);
+    a.setVisible(false);
+    return a;
+};
+local make=function(st){
+    local add=function(name){
+        local o=st.rtEnvironmentKit.add("luminous_"..name,0.,0.,0.,.03125,0.);
+        o.setVisible(false);return o;
+    };
+    local q={owner=null,key="",time=0.,ms=0.,party=null,captain=null,natsuko=null,standin=null,
+             saved=[],trail=null,frames=[],lights=[],smoke=[],wing=[],focus=null,finished=false};
+    st.rtVisions=q;
+    if(!room(st)){
+        q.entry<-add("arch");
+        q.panel<-add("panel");
+        return q;
+    }
+    q.bed<-::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"));
+    q.seat<-::getMotionData(::getResource("/resource/native_environment/luminous_sill.mot"));
+    q.hands<-::getMotionData(::getResource("/resource/native_environment/crane_command.mot"));
+    for(local i=0;i<6;i++){
+        local j=i<3?2-i:i-3;
+        q.frames.append({x=9.5+(i<3?-1.:1.)*(2.1+1.23*j),z=10.18-.37*j*j,
+            model=add("arch"),a=add("panel"),b=add("panel"),bed=add(i%2?"red":"blue"),
+            child=figure(st,i%2?"EP333":"EP345")});
+    }
+    q.skirt<-add("folds");
+    q.sword<-[];
+    foreach(name in ["eaves_saya","eaves_kakita"]){
+        local obj=st.rtEnvironmentKit.add(name,0.,0.,0.,1.,0.);
+        obj.setVisible(false);q.sword.append(obj);
+    }
+    q.second<-add("red");
+    q.cousin<-figure(st,"EP333");
+    q.home<-[figure(st,"EP304"),figure(st,"EP303")];
+    q.nezumi<-[add("mouse"),add("mouse"),add("mouse")];
+    q.bird<-add("bird");
+    foreach(n in ["left","right"])q.wing.append(add(n));
+    for(local i=0;i<12;i++)q.smoke.append(add("cloud"));
+    for(local i=0;i<30;i++)q.lights.append(add("spark"));
+    return q;
+};
+local start=function(st,q){
+    local r=::Rokugan;
+    r.partyFollow(st);
+    local p={key="sill",hero=null,cast=[],party=[],lord=null};
+    local f=r.pfol;
+    local find=function(id){
+        foreach(i,b in ::rpgstat.members.filter(@(o)o))if(b.dataid==id){
+            if(!i)return st.player3d;
+            if(f.stage==st && i<=length(f.objs))return f.objs[i-1];
+        }
+        return null;
+    };
+    q.captain=find("P101");
+    if(!q.captain)return;
+    local s=state();
+    local paired=s==2 || s==3 || s==4 || s==6;
+    q.natsuko=paired?find("P100"):null;
+    q.party=p;q.owner=st.mainevent;
+    if(f.stage==st)q.trail=clone f.trail;
+    hall.cast(st,p);
+    foreach(a in p.party)if(a && !p.cast.find(@(v)v==a))hall.join(st,p,a);
+    foreach(a in [q.captain,q.natsuko])if(a && !p.cast.find(@(v)v==a))hall.join(st,p,a);
+    foreach(a in p.cast){
+        q.saved.append({a=a,p=Vector3D(a.pos),h=a.dir,vis=a.visible});
+    }
+    if(paired && !q.natsuko){
+        if(!q.standin)q.standin=figure(st,"P100");
+        q.natsuko=q.standin;
+    }
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved){
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);
+        m.release(b.a);
+        if(b.vis!=b.a.visible)b.a.setVisible(b.vis);
+    }
+    if(q.standin)q.standin.setVisible(false);
+    foreach(b in q.sword)b.setVisible(false);
+    if(q.trail && ::Rokugan.pfol.stage==st)::Rokugan.pfol.trail=q.trail;
+    q.saved=[];q.party=null;q.owner=null;q.focus=null;q.key="";q.ms=0.;
+    st.resetCamerawork({fade=270,easing=2});
+};
+local sleeper=function(a,q,x,y,z,f,i){
+    if(!a)return;
+    if(f>.05){
+        local kin=i==7 || i==9;
+        local scale=(kin?.469:.567)*f;
+        if(a.fieldNpcScale!=scale)a.setFieldNpcScale(scale);
+        // The child lies on a pillow just behind the edge of the quilt.
+        m.place(a,x-.035,y+(kin?.263:.339)-.58*scale,z-.03,Math.HPI);
+        m.pose(a,q.bed,2.93+2.87*Math.sin(q.time*.00187+1.43*i));
+    }
+    if(a.visible!=(f>.05))a.setVisible(f>.05);
+};
+local windows=function(q){
+    local t=q.ms,k=q.key,s=state(),wall=k=="wall",cousins=k=="cousins",close=k=="bird";
+    local night=close?1.-m.unit(t/660.):1.;
+    local family=wall && !::rpgvar.G051;
+    local h=q.time*.0019;
+    foreach(i,d in q.frames){
+        local x=d.x,z=d.z,y=1.52+.065*Math.sin(h+.74*i);
+        local u=k=="open"?m.unit((t-i*116.-120.)/820.):night;
+        local shade=(i==2 && (s==2 || s==1 || s==4)) || (i==3 && (s==2 || s==3));
+        if(q.owner && k!="open" && !wall && !cousins)shade=false;
+        local look=(i==2 && cousins) || (i==3 && wall);
+        local r=look?m.unit(t/988.):0.;
+        local vis=k=="open"?m.unit((t-i*116.)/320.):close?1.-m.unit((t-571.)/520.):1.;
+        local hinge=(shade || look?1.47:1.108)*u;
+        turn(d.model,x,y,z,0.,0.,0.,vis);
+        turn(d.a,x-.47*vis,y,z-.225*vis,hinge,0.,0.,vis);
+        turn(d.b,x+.47*vis,y,z-.225*vis,Math.PI-hinge,0.,0.,vis);
+        local f=vis>.89 && u>.17?1.:0.;
+        turn(d.bed,x,y+.064,z,0.,0.,0.,f);
+        if(i==3 && wall){
+            sleeper(d.child,q,x,y,z,0.,i);
+            sleeper(q.home[0],q,x,y,z,family?f:0.,7);
+            turn(q.nezumi[0],x-.259,y+.292,z-.045,0.,0.,0.,family?0.:f);
+        }else sleeper(d.child,q,x,y,z,f,i);
+        if(look){
+            turn(q.second,x,y+.436,z,0.,0.,0.,r);
+            if(wall){
+                sleeper(q.home[1],q,x,y+.372,z,family?r:0.,9);
+                turn(q.nezumi[1],x-.304,y+.655,z-.068,0.,0.,0.,family?0.:r*.715);
+                turn(q.nezumi[2],x-.224,y+.661,z+.043,0.,0.,0.,family?0.:r*.636);
+            }else sleeper(q.cousin,q,x,y+.372,z,r,11);
+            q.focus=[x,y+.481,z];
+        }
+        for(local j=0;j<5;j++){
+            local angle=j*1.257+h*.4;
+            turn(q.lights[5*i+j],x+.52*Math.cos(angle),y+.533+.66*Math.sin(angle),
+                 z-.22-.15*Math.sin(h*.7+j),0.,0.,angle,shade?(.69+.31*Math.sin(3.*h+j))*vis:0.);
+        }
+    }
+    if(!wall && !cousins)q.second.setVisible(false);
+    if(!cousins && q.cousin)q.cousin.setVisible(false);
+    if(!wall)foreach(pair in [q.home,q.nezumi])foreach(a in pair)if(a && a.visible)a.setVisible(false);
+};
+local flight=function(q,mist,t){
+    foreach(i,o in q.smoke){
+        local a=i*.524+t*.002;
+        local grow=m.unit((t-807.-(i%3)*110.)/421.);
+        local size=mist?grow*(1.-m.unit((t-1506.+(i%4)*110.)/560.)):0.;
+        turn(o,9.5+.55*grow*Math.cos(a),2.244+.504*grow*Math.sin(a),10.212+.11*(i%3)+.77*(1.-size),0.,0.,a,1.31*size);
+    }
+    local s=mist?m.unit((t-1380.)/320.)*(1.-m.unit((t-2820.)/196.)):0.;
+    local u=m.unit((t-1490.)/665.),v=m.unit((t-2210.)/820.);
+    local x=9.5+.96*u-.37*v;
+    local y=2.149-.341*u+.109*Math.sin(u*Math.PI)+.562*v;
+    local z=10.327+.475*u+1.483*v;
+    local yaw=1.15*(1.-u);
+    turn(q.bird,x,y,z,yaw,0.,0.,s);
+    foreach(i,o in q.wing)turn(o,x,y+.041,z,yaw,0.,(i?1.:-1.)*(.28+.78*Math.sin(t*.028)*(u<1.||v>0.?1.:.16)),s);
+};
+local view=function(st,q){
+    local k=q.key,t=q.ms,flightNow=k=="bird";
+    local present=state()>0 || q.owner;
+    local e=st.getEvent(3);
+    local a=e && e["rp3d"]?e.rp3d:null;
+    local sitDown=false;
+    if(a){
+        local show=!!(present && (!flightNow || t<1330.) && !q.finished);
+        if(show!=a.visible)a.setVisible(show);
+        if(a["b3body"] && a.b3body.group)a.b3body.setCollisionFilter(0,0);
+        if(show){
+            if(a.fieldNpcScale!=1.06)a.setFieldNpcScale(1.06);
+            local lift=flightNow?m.unit((t-317.)/942.):0.;
+            m.place(a,9.5,1.,10.646-.415*lift,Math.PI);
+            local sit=k=="offer"?58.*m.unit(t/1400.):k=="both" || k=="blade"?58.:
+                k=="laugh"?58.+50.*m.unit(t/1280.):flightNow?108.+71.*lift:0.;
+            m.pose(a,q.seat,sit);
+            turn(q.skirt,9.5,1.772*lift,10.646-.415*lift,0.,0.,0.,1.-lift);
+            sitDown=lift<1.;
+        }
+    }
+    if(!sitDown && q.skirt.visible)q.skirt.setVisible(false);
+    if(!present || q.finished)return;
+    windows(q);
+    flight(q,flightNow,t);
+    if(!q.owner)return;
+    local inspect=k=="wall" || k=="cousins";
+    local joint=k=="both" || k=="blade";
+    local frame=function(o,x,z,h){
+        if(!o)return;
+        m.place(o,x,1.+(o["fieldSupport"]||0.),z,h);
+        if(!o.visible)o.setVisible(true);
+    };
+    local cap=q.captain,n=q.natsuko;
+    if(inspect){
+        frame(cap,k=="wall"?10.626:8.35,9.12,k=="wall"?.87:-.87);
+        frame(n,k=="wall"?10.55:9.1,8.38,k=="wall"?.3:-1.);
+    }else{
+        local advance=k=="blade"?.12*m.unit((t-110.)/461.):0.;
+        frame(cap,n?8.992:9.34,7.989+advance,n?.22:.65);
+        frame(n,10.099+(flightNow?.86*m.unit((t-580.)/690.):0.),8.042,-.24);
+    }
+    local i=0;
+    foreach(b in q.party.cast)if(b!=cap && b!=n && b.visible){
+        frame(b,7.94+.72*(i%5),5.93-.81*int(i/5),0.);
+        i++;
+    }
+    if(joint){
+        local f=m.unit(t/762.);
+        if(k=="blade"){
+            m.pose(cap,q.seat,180.+89.*f);
+            local a=m.joint(cap,"handN"),b=m.joint(cap,"handF");
+            if(a && b){
+                local aim=Math.atan2(a.z-b.z,b.x-a.x);
+                local h=aim+(cap.dir-Math.HPI-aim)*(1.-f);
+                foreach(o in q.sword)m.prop(o,a.x-.01,a.y-.021,a.z,h,.187);
+            }
+        }else m.pose(cap,q.hands,288.+89.*f);
+        if(n)m.pose(n,q.hands,96.+89.*f);
+    }
+    if(!joint){m.release(cap);m.release(n);}
+    if(k!="blade")foreach(o in q.sword)if(o.visible)o.setVisible(false);
+    if(!inspect)q.focus=k=="open"?[9.5,2.01,9.53]:
+        k=="blade"?[9.34,1.651,8.11]:joint?[9.5,1.964,8.18]:[9.5+(flightNow?.77*m.unit((t-1240.)/820.):0.),
+        2.196-(flightNow?.141*m.unit((t-1380.)/680.):0.),10.394];
+};
+::Rokugan.visionBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !room(st) || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtVisions || make(st);
+    if(k=="idle" || k=="end"){
+        if(k=="end")q.finished=true;
+        stop(st,q);return;
+    }
+    if(!q.owner){
+        start(st,q);
+        if(q.owner)st.mainevent._setstopfunc("rt_visions",@()stop(st,q));
+    }
+    if(!q.owner)return;
+    q.key=k;q.ms=0.;
+    view(st,q);
+    local a=q.focus,b=st.player3d.pos,door=k=="cousins" || k=="wall",joint=k=="both" || k=="blade";
+    st.setCamerawork({type=1,target=0,viewport=door?1.524:k=="open"?10.338:k=="blade"?1.677:joint?2.56:k=="bird"?2.23:2.384,
+        hpb=[k=="blade"?-116.:joint?156.:0.,door?6.:joint?16.:k=="open"?8.:3.,0.],
+        dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=k=="open"?465:315,easing=2});
+};
+::RPGStage.rtBeforeSill <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeSill(dt);
+    if((!room(this) && mapid!="M217") || !rtEnvironmentKit)return;
+    local r=::Rokugan;
+    if(!r.sixPending() && !rtVisions)return;
+    local q=rtVisions || make(this);
+    q.time+=dt;
+    if(!room(this)){
+        local u=r.sixPending()?1.:0.;
+        turn(q.entry,7.,1.466+.04*Math.sin(q.time*.002),10.,0.,0.,0.,u);
+        turn(q.panel,6.53,1.466+.04*Math.sin(q.time*.002),9.79,1.34,0.,0.,u);
+        return;
+    }
+    if(q.owner && q.owner!=mainevent)stop(this,q);
+    if(q.owner)q.ms+=dt;
+    view(this,q);
+    if(q.owner && q.focus && player3d && camwork && camwork["toloc"]){
+        local p=player3d.pos,a=q.focus;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};
+local oldWard=::Rokugan.wardObjective;
+local cue=function(st){
+    local s=state();
+    if(st.mapid!="M218")return "Return to Miyako's chamber through the doorway in Sanae's rooms.";
+    if(s==1 || s==4)return "Look through the door on the left, towards the Kakita estate.";
+    if(s==2)return "Look through the two lit doors on either side of Miyako.";
+    if(s==3)return "Look through the right-hand door with Natsuko.";
+    return "Face Miyako at the window.";
+};
+local active=function(r){
+    return r.sixPending() && !::rpgvar.G1244 && r.journalPartyHas("P101");
+};
+::Rokugan.wardObjective <- function(){
+    local v=oldWard.call(this),st=::rpgstage;
+    if(!st || !active(this) || (st.mapid!="M217" && st.mapid!="M211" && st.mapid!="M218"))return v;
+    return ["Six doors",cue(st)];
+};
+local oldGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local v=oldGoal.call(this,cur,road,storyOnly);
+    if(!active(this))return v;
+    if(cur=="M217")return ["M217",7.,10.];
+    if(cur=="M211")return ["M217",7.,10.];
+    if(cur=="M218")return ["M218",state()==3?11.6:state()>=5?9.5:7.4,9.35];
+    return v;
+};

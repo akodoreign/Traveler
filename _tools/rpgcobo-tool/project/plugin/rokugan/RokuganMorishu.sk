@@ -1,0 +1,356 @@
+// The companion from the Academy and the standing ropes are local to this visit.
+local m=::Rokugan.roadMotion;
+::RPGStage.rtGorosoDay <- null;
+local pending=function(){
+    local v=::rpgvar;
+    if(!v.G329 || v.G321 || v.G346 || v.G1207)return 0;
+    if(v.G320)return v.G1634==3?3:0;
+    if(!v.G345)return 0;
+    return v.G319==1 && v.G1634==1?1:v.G319>=2 && v.G1634==2?2:0;
+};
+local routes=["Go to Morishu's cell.","Find Morishu at the north end of the yard.",
+              "Join Lady Sanae at her palanquin on the road east."];
+local earlier=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    local n=pending();
+    if(n && !::rpgvar.G1244 && this.journalPartyHas("P101"))return ["Heaven's Glory",routes[n-1]];
+    return earlier.call(this);
+};
+local oldGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local n=pending(),prior=oldGoal.call(this,cur,road,storyOnly);
+    if(!n || ::rpgvar.G1244 || !this.journalPartyHas("P101"))return prior;
+    local here=[["M208",9.,6.25],["M209",33.,11.],["M201",65.,9.5]][n-1];
+    if(cur==here[0])return here;
+    if(n<3 && cur=="M207")return ["M207",18.,7.];
+    return prior;
+};
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local floorAt=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local init=function(st){
+    local q={owner=null,key="",ms=0.,focus=null,saved=[],hero=null,pause=null,
+            frames=0,props=[],extras={},sealed=null,crew=[],art={},former=null};
+    st.rtGorosoDay=q;
+    local add=function(name){
+        local o=st.rtEnvironmentKit.add("goroso_dawn_"..name,0.,0.,0.,.03125,0.);
+        o.setVisible(false);
+        q.props.append(o);q.art[name]<-o;
+    };
+    if(st.mapid=="M207")add("tray");
+    if(st.mapid=="M208" || st.mapid=="M209"){
+        add("steel");add("cord");add("sword");add("vault");
+    }
+    if(st.mapid=="M207")add("knife");
+    if(st.mapid=="M201" || st.mapid=="M207")add("letter");
+    q.hand<-::getMotionData(::getResource("/resource/native_environment/goroso_dawn_hand.mot"));
+    return q;
+};
+local extra=function(st,q,id){
+    if(!q.extras[id]){
+        local a=::Rokugan.createNativeChara({mdlid=id});
+        a.b3body=null;
+        st.scn.addObject(a);
+        a.anime2({id="stand"});a.setFieldNpcScale(1.);
+        hide(a["nativeWeapon"]);hide(a);
+        q.extras[id]<-a;
+    }
+    return q.extras[id];
+};
+local keep=function(q,a,scale){
+    if(!a || !a.alive || !a["nativeBody"])return null;
+    if(!q.saved.find(@(b)b.a==a)){
+        q.saved.append({a=a,pos=Vector3D(a.pos),dir=a.dir,visible=a.visible,scale=a.fieldNpcScale,
+                        weapon=a["nativeWeapon"] && a.nativeWeapon.visible});
+        a.setFieldNpcScale(scale);
+    }
+    hide(a["nativeWeapon"]);
+    return a;
+};
+local actor=function(st,q,n,id){
+    local real=n?m.actor(st,n):null;
+    if(real)return keep(q,real,1.);
+    return extra(st,q,id);
+};
+local step=function(a,x,y,z,d,walk){
+    local cur=a.animlayers.layers[0],action=walk?"walk":"stand";
+    if(!cur || cur.id!=action){
+        if(cur)cur.locked=0;
+        a.anime2({id=action});
+    }
+    floorAt(a,x,y,z,d);
+};
+local litter=function(st,q,x,y,z,moving,phase){
+    if(!q.sealed){
+        local box=SK3DObject("/resource/native_environment/escort_palanquin.pm");
+        st.scn.addObject(box);q.sealed=box;
+        local curtain=SK3DObject("/resource/native_environment/pass_lining.pm");
+        curtain.scale(.03125);box.addChild(curtain);
+        foreach(i,id in ["EP495","EP379"]){
+            local a=::Rokugan.createNativeChara({mdlid=id});
+            a.b3body=null;a.setFieldNpcScale(1.25);
+            a.pos(0,0,i==0?1.22:-1.22);a.setDir(0);
+            box.addChild(a);hide(a["nativeWeapon"]);
+            local name=i?"rear":"front";
+            local file="/resource/native_chara/escort/palanquin_"..name..".mot";
+            local bank=::getMotionData(::getResource(file));
+            if(!a.animemap["_escort_pace"])a.animemap["_escort_pace"]<-{st=0,en=32,spd=.001,loop=true,replay=false};
+            local layer=a.anime2({id="_escort_pace"});
+            layer.partsmap=bank.partsmap;
+            q.crew.append(layer);
+        }
+    }
+    foreach(l in q.crew)l.frametime=moving?1.+30.*(phase-Math.floor(phase)):0.;
+    m.prop(q.sealed,x,y,z,-Math.HPI,0.);
+};
+local clear=function(st,q){
+    foreach(o in q.props)hide(o);
+    foreach(id,a in q.extras)hide(a);
+    hide(q.sealed);
+};
+local close=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    clear(st,q);
+    foreach(b in q.saved){
+        local a=b.a;
+        if(!a.alive)continue;
+        m.release(a);
+        m.place(a,b.pos.x,b.pos.y,b.pos.z,b.dir);
+        a.setFieldNpcScale(b.scale);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(b.weapon);
+        a.setVisible(b.visible);
+    }
+    q.saved.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        hide(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.pause);
+    q.hero=null;q.key="";q.focus=null;
+    st.resetCamerawork({fade=275,easing=2});
+};
+local begin=function(st,q){
+    local r=::Rokugan,p=st.player3d;
+    if(!r.journalPartyHas("P101"))return;
+    q.owner=st.mainevent;q.shown<-p.visible;
+    q.pause=r.pauseStageFollowers(st);
+    st.mainevent._setstopfunc("rt_morishu",@()close(st,q));
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei"){
+        local c=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(c.data,c);
+        q.hero.rpgobj=c;q.hero.b3body=null;
+        st.scn.addObject(q.hero);q.hero.anime2({id="stand"});
+        hide(p);
+    }
+    keep(q,q.hero,1.);
+};
+local idle=function(st,q){
+    clear(st,q);
+    local v=::rpgvar,n=pending();
+    if(st.mapid=="M207"){
+        if(v.G316 && !v.G329 && !v.G320 && v.G342<=0)m.prop(q.art.tray,20.,1.022,7.,0.,0.);
+        if(v.G316 && !v.G329){
+            local a=extra(st,q,"EP305");
+            floorAt(a,18.,1.024,7.39,-1.87);
+            m.pose(a,q.hand,200.);
+        }
+    }else if(st.mapid=="M201" && n==3){
+        litter(st,q,65.,2.,10.03,false,0.);
+    }else if(st.mapid=="M208" && n==1){
+        m.prop(q.art.vault,9.,1.668,6.70,0.,0.);
+    }
+};
+local grip=function(a){
+    local n=m.joint(a,"handN"),f=m.joint(a,"handF");
+    return [(n.x+f.x)*.5,(n.y+f.y)*.5,(n.z+f.z)*.5];
+};
+local ease=@(x)x*x*(3.-2.*x);
+local perform=function(st,q){
+    local k=q.key,t=q.ms,o=q.art,a=q.hero;
+    local f=@(life,start=0.) m.unit((t-start)/life);
+    clear(st,q);
+    if(st.player3d!=a)hide(st.player3d);
+    keep(q,a,1.);
+    if(st.mapid=="M207"){
+        local b=extra(st,q,"EP305");
+        floorAt(b,19.24,1.021,7.36,-Math.HPI);
+        floorAt(a,18.17,1.021,7.36,Math.HPI);
+        local reach=k=="blade"?ease(f(490.)):k=="gate"?1.-ease(f(432.)):0.;
+        m.pose(a,q.hand,k=="gate"?120.+19.*ease(f(450.)):120.);
+        m.pose(b,q.hand,120.+34.*reach);
+        local h=grip(b);
+        m.prop(o.knife,h[0],h[1]+.032,h[2],Math.HPI,.032);
+        if(k=="blade")q.focus=[18.89,1.68,7.36,.875,9.,37.];
+        else if(k=="gate")q.focus=[18.41,1.92,7.36,1.39,-25.,16.];
+        else if(k=="dawn")q.focus=[18.98,1.92,7.36,1.32,27.,14.];
+        else q.focus=[18.78,1.84,7.36,1.89,9.,27.];
+    }else if(st.mapid=="M201"){
+        local v=::rpgvar.G319==4,u=k=="road"?f(1486.):1.;
+        local x=63.23+1.67*u,z=v?9.25:9.13;
+        litter(st,q,x,2.,10.34,u<.999,t*.00137);
+        if(k=="road")step(a,x+.16,2.,z,Math.HPI,u<.994);
+        else{
+            floorAt(a,x+.16,2.,z,k=="seigen"?-Math.HPI:.44);
+            m.pose(a,q.hand,k=="letter"?201.+31.*ease(f(650.)):120.);
+            if(k=="letter"){
+                local h=grip(a);
+                m.prop(o.letter,h[0],h[1]+.049,h[2],0.,.20);
+            }
+        }
+        local s=extra(st,q,"EP398"),r=extra(st,q,"EP399");
+        if(k=="seigen"){
+            local y=f(863.);
+            step(s,x-1.45+.66*y,2.,z-.04,Math.HPI,y<.97);
+            step(r,x-2.13+.69*y,2.,z+.29,Math.HPI,y<.98);
+        }
+        if(k=="road")q.focus=[x+.05,2.80,9.70,2.88,37.,19.];
+        else if(k=="letter")q.focus=[x+.19,2.89,9.49,1.331,76.,18.];
+        else q.focus=[x-.542,2.83,z+.01,2.16,-5.,19.];
+    }else{
+        local cell=st.mapid=="M208",y=cell?1.021:2.021;
+        local x=cell?9.:33.,z=cell?5.79:9.04;
+        local p=actor(st,q,cell?3:12,"EP472");
+        local left=x-.51,right=x+.51;
+        local prior=k=="bars" || k=="rope" || k=="draw",duel=prior || k=="bow" || k=="better";
+        if(duel){
+            local b=actor(st,q,cell?4:13,"EP307");
+            local bow=k=="bow"?ease(f(419.))-ease(f(370.,556.)):0.;
+            local out=k=="bow"?f(678.,939.):0.;
+            local draw=k=="draw"?ease(f(680.)):prior?0.:1.;
+            local stepIn=k=="rope"?ease(f(855.)):1.;
+            floorAt(a,left-.158,y,z,Math.HPI);
+            m.pose(a,q.hand,k=="bow"?64.+13.*bow:120.+9.*draw);
+            if(out>0){
+                step(b,right+.88*out,y,z-1.04*out,Math.lerp(-Math.HPI,-3.71,ease(f(280.,919.))),true);
+            }else{
+                floorAt(b,right+.61*(1.-stepIn),y,z+.43*(1.-stepIn),-Math.HPI);
+                m.pose(b,q.hand,k=="bow"?64.+55.*f(933.):k=="better"?120.:250.+48.*draw);
+            }
+            if(prior){
+                local h=m.joint(b,"handF");
+                // The guard begins 207 mm from the pommel, and the blade
+                // turns around the grasp, a palm's width behind the guard.
+                local bnk=-.05+.995*draw,head=2.013+.621*draw;
+                local span=.251*Math.cos(bnk);
+                m.prop(draw>.27?o.steel:o.sword,h.x+span*Math.cos(head),
+                       h.y+.013+.251*Math.sin(bnk),h.z-span*Math.sin(head),head,bnk);
+            }
+            floorAt(p,x,y,cell?8.5:10.46,Math.PI);
+            m.pose(p,q.hand,cell?50.:27.+34.*stepIn);
+            if(!cell){
+                local h=grip(p);
+                m.prop(o.cord,h[0],h[1],h[2],Math.HPI,0.);
+            }
+            if(k=="draw")q.focus=[right-.21,y+.895,z,1.692,-29.,18.];
+            else if(k=="better")q.focus=[right-.09,y+.95,z,1.22,-36.,15.];
+            else if(k=="bow")q.focus=[x+.27,y+.72,z-.13,1.94,14.,21.];
+            else if(cell)q.focus=[x,y+.87,z+.62,2.03,11.,28.];
+            else q.focus=[x,y+.88,z+.76,2.46,-12.,23.];
+        }else if(k=="decree"){
+            local b=actor(st,q,9,"EP467"),u=actor(st,q,11,"EP468"),d=actor(st,q,14,"EP305");
+            floorAt(a,x-.73,y,z,Math.HPI);
+            floorAt(p,x+.29,y,z,Math.PI);
+            m.pose(p,q.hand,60.);
+            local h=grip(p);
+            m.prop(o.cord,h[0],h[1],h[2],Math.HPI,0.);
+            floorAt(b,x,y,10.85,Math.PI);
+            floorAt(u,x+1.01,y,10.73,-2.91);
+            floorAt(d,x-1.07,y,10.61,2.51);
+            m.pose(b,q.hand,250.+37.*ease(f(889.)));
+            m.pose(u,q.hand,200.);
+            m.pose(d,q.hand,120.);
+            q.focus=[x,y+.88,10.15,2.31,-3.,23.];
+        }else if(k=="unbind" || k=="sword"){
+            local untie=k=="unbind"?ease(f(410.)):1.;
+            local offer=k=="unbind"?ease(f(841.,450.)):1.;
+            local hold=k=="sword"?ease(f(596.)):0.;
+            local take=k=="sword"?ease(f(248.,570.)):0.;
+            local back=k=="sword"?ease(f(687.,891.)):0.;
+            floorAt(a,left+.107,y,z-.032,Math.HPI);
+            floorAt(p,right-.107,y,z+.032,-Math.HPI);
+            m.pose(a,q.hand,120.+40.*hold-28.*back);
+            m.pose(p,q.hand,120.+40.*offer-40.*back);
+            local hp=grip(p),hr=grip(a);
+            if(untie<.961)m.prop(o.cord,hp[0],hp[1]-.43*untie,hp[2],Math.HPI,0.);
+            if(offer>.008){
+                m.prop(o.sword,Math.lerp(hp[0]-.03,hr[0]+.03,take),Math.lerp(hp[1],hr[1],take)+.014,
+                       Math.lerp(hp[2],hr[2],take),Math.HPI,.0);
+            }
+            q.focus=k=="unbind"?[x+.16,y+.82,z,1.53,19.,25.]:[x,y+.792,z,1.346,-23.,31.];
+        }else if(k=="flight"){
+            local u=f(1620.);
+            floorAt(a,x-.74,y,z,Math.HPI);
+            step(p,x+.41+3.38*u,y,z+.27+.72*u,1.36,true);
+            local h=m.joint(p,"handF");
+            m.prop(o.sword,h.x+.253,h.y+.069,h.z,0.,.21);
+            q.focus=[x+.57+2.34*u,y+.78,z+.36*u,2.58,-10.,20.];
+        }else{
+            local b=actor(st,q,cell?0:14,"EP305");
+            hide(p);
+            local u=k=="box"?ease(f(1180.)):1.;
+            local settle=k=="box"?ease(f(255.,970.)):1.;
+            floorAt(a,left,y,z,Math.HPI);
+            floorAt(b,right,y,z,-Math.HPI);
+            m.pose(a,q.hand,65.+19.*u);
+            m.pose(b,q.hand,k=="quiet"?200.:160.+39.*u);
+            local h=grip(b);
+            m.prop(o.vault,x+.131,y+.647,z,Math.HPI,0.);
+            m.prop(o.sword,Math.lerp(h[0]-.027,x+.131,settle),
+                   Math.lerp(h[1]+.014,y+.718,settle),z,Math.HPI,0.);
+            q.focus=k=="box"?[x+.11,y+.70,z,1.64,26.,32.]:[x-.23,y+.888,z,1.48,31.,14.];
+        }
+    }
+};
+
+
+::Rokugan.morishuBeat <- function(k){
+    if(k=="bars" || k=="rope"){
+        for(local i=0;i<160;i++){
+            local s=::rpgstage;
+            if(s && s.player3d && s.rtEnvironmentKit && !::rootview.findChild("wipe1")){
+                local q=s.rtGorosoDay || init(s);
+                if(q.frames>=5 && s.mainevent)break;
+            }
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtGorosoDay || init(st);
+    if(k=="end"){close(st,q);return;}
+    if(!q.owner)begin(st,q);
+    if(q.owner!=st.mainevent || !q.hero)return;
+    q.key=k;q.ms=0.;
+    perform(st,q);
+    local p=st.player3d.pos,d=q.focus;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=282,easing=2});
+};
+::RPGStage.rtBeforeDuelAtDawn <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeDuelAtDawn(dt);
+    if((mapid!="M207" && mapid!="M208" && mapid!="M209" && mapid!="M201")
+            || !rtEnvironmentKit || !player3d || this["battle"])return;
+    if(!rtGorosoDay){
+        local v=::rpgvar;
+        if(mapid=="M201" && pending()!=3)return;
+        if(mapid=="M207" && (!v.G316 || v.G329))return;
+        if(v.G321 || v.G346 || v.G1207)return;
+    }
+    local q=rtGorosoDay || init(this);
+    q.frames++;
+    if(q.owner && q.owner!=mainevent)close(this,q);
+    q.ms+=dt;
+    if(!q.owner){idle(this,q);return;}
+    perform(this,q);
+    if(q.focus && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.focus;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

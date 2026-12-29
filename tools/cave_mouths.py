@@ -328,10 +328,10 @@ def plan():
     m["M404"] = Map(2., "steppe").cut(72.3, 80.2, 9.9, 17.6, 2.02).without(70, 80, 8, 19).mouth(75.6, 14.2, .85, .95).door("#136#", 76.3, 14.4, 1.6, .7).land("#2#", 71.6, 14.0, 1)
     m["M382"] = Map(3.5, "jade").without(79, 86, 12, 18, "rock_folds").mouth(80.6, 13.4, .7, .95).door("#118#", 81.2, 14.0, 1.6, .8).land("#2#", 78.4, 10.4, 1)
     m["M309"] = Map(2.02, "silk").without(-1, 1, -1, 1, "silk_hill_mouth").mouth(69.4, 12.4, .85, 1.).door("#78#", 70.1, 12.6, 1.6, .7).land("#2#", 66.2, 11.8, 1)
-    m["M315"] = Map(2.02, "tortoise").cut(75.9, 82, 11, 18.5, 2.02, only="cliff").without(74.5, 80, 15, 19, "cairn|lantern").mouth(77.4, 15.2, .8, .95).door("#110#", 78.1, 15.3, 1.6, .7).land("#3#", 74.2, 14.6, 1)
+    m["M315"] = Map(2.02, "tortoise").cut(75.9, 82, 11, 18.5, 2.02, only="cliff").without(74.5, 80, 15, 19, "cairn|lantern").mouth(77.4, 15.2, .8, .95).door("#110#", 78.1, 15.3, 1.6, .7).land("#3#", 74.2, 13.5, 1)
     m["M333"] = Map(2.02, "yr400snow").cut(75.9, 82, 9.5, 16.5, 2.02, only="cliff").without(74.5, 80, 13.5, 18, "cairn|lantern").mouth(77.6, 13.2, .8, .95).door("#79#", 78.3, 13.3, 1.6, .7)
     m["M337"] = Map(2.02, "yr400").cut(71.4, 77, 11, 17, 2.02, only="cliff").without(70, 76, 11, 18, "lantern").mouth(72.0, 14.0, .8, .95).door("#91#", 72.7, 14.1, 1.6, .7).land("#1#", 69.0, 13.4, 1)
-    m["M225"] = Map(5., "isle").mouth(57.0, 13.0, .75, .8, "frame")
+    m["M225"] = Map(5., "isle").mouth(57.0, 13.0, .75, .8, "frame", floor="short")
     m["M102"] = Map(2., "coast").put(inside(), 48.25, 14.6, .86)              # a good arch, but floor and back wall in it shone
     m["M102"].dim = "m102_(tunnel_natural_shade_recessed|egg_continuous_bore_floor)"
     m["M105"] = Map(2., "coast").put(inside(), 48.25, 14.6, .86)             # the same place by night was still old blocks
@@ -347,13 +347,13 @@ def plan():
     m["M397"] = Map(1.5, "clay").south(19.25, 1.25).without(39.05, 45.15, 20.6, 28).mouth(42.25, 21.9, 0., .85, "frame").plug(42.25, 30.6).door("#85#", 42.25, 23.2, 1.5, .6)
     m["M398"] = Map(1.5, "clay").south(30.75, 1.25, kind="dark")
     m["M405"] = Map(1.5, "ochre").south(18.25, 1.25).without(40.35, 46.15, 20.6, 28).mouth(43.25, 21.9, 0., .85, "frame").plug(43.25, 30.6).door("#99#", 43.25, 23.2, 1.5, .6)
-    m["M406"] = Map(1.5, "ochre").south(31.25, 1.25, kind="dark").mouth(43.25, 21.9, 0., .85, "frame").plug(43.25, 30.6).door("#113#", 43.25, 23.2, 3., .6)
+    m["M406"] = Map(1.5, "ochre").south(31.25, 1.25, kind="dark").mouth(43.25, 21.9, 0., .85, "frame").plug(43.25, 30.6).door("#113#", 43.25, 23.2, 3., .6).land("#2#", 42.5, 21.5, 3)
     m["M407"] = Map(1.5, "ochre").south(28.25, 1.25, kind="dark")
     m["M384"] = Map(1.5, "ember").south(18.25, 1.25).without(45.35, 51.15, 19.9, 28).mouth(48.25, 21.9, 0., .85, "frame").plug(48.25, 30.6).door("#88#", 48.25, 23.2, 1.5, .6)
     m["M385"] = Map(1.5, "ember").south(18.25, 1.25, kind="dark").without(42.35, 48.15, 20.6, 28).mouth(45.25, 21.9, 0., .85, "frame").plug(45.25, 30.6).door("#84#", 45.25, 23.2, 1.5, .6)
     m["M130"] = Map(1.55, "nezumi").south(30.75, 1.25).mouth(34.25, 23.9, 0., .85, "frame").plug(34.25, 31.6).door("#89#", 34.25, 25.2, 1.5, .6)
-    m["M131"] = Map(1.55, "nezumi").south(30.75, 1.25, kind="dark").mouth(31.2, 24.6, 0., 1.).door("#94#", 31.2, 26., 1.6, .6)
-    m["M132"] = Map(1.55, "nezumi").south(30.75, 1.25, kind="dark").mouth(31.2, 24.6, 0., 1.).door("#91#", 31.2, 26., 1.6, .6)
+    m["M131"] = Map(1.55, "nezumi").south(30.75, 1.25, kind="dark").mouth(31.2, 24.6, 0., 1.).door("#94#", 31.2, 26., 1.6, .6).land("#2#", 30., 23.5, 3)
+    m["M132"] = Map(1.55, "nezumi").south(30.75, 1.25, kind="dark").mouth(31.2, 24.6, 0., 1.).door("#91#", 31.2, 26., 1.6, .6).land("#2#", 30., 23.5, 3)
     for k in ("M131", "M132"):                                               # rock behind the broad ledge beside it
         m[k].rock("crag", 41.6, 33.6, 1., pi).rock("crag", 50.4, 33.9, 1., pi + .2)
     m["M133"] = Map(1.55, "nezumi").south(29.25, 1.25, kind="dark")
@@ -367,7 +367,7 @@ def plan():
     m["M319"] = Map(1.55, "tide").without(-1, 1, -1, 1, "receiver_vault").cut(12.8, 17., 7.4, 15.6, only="^(rock|arch)$").mouth(14.6, 11.2, W, .85, "frame").cut(48., 52., 9., 17., only="^(rock|arch)$").mouth(51.5, 13.1, E, .95, "frame").door("#2#", 51.2, 13.1, 1.4, .8)
     m["M320"] = Map(1.55, "tide").cut(13.4, 17., 5.6, 13., only="^(rock|arch)$").mouth(14.9, 9.4, W, .9, "frame")
     m["M340"] = Map(1.55, "harbour").mouth(14.4, 11.0, W, 1.1, "frame", lit=WARM).mouth(63.8, 15.4, E, 1.15, "frame", lit=WARM).door("#83#", 64.4, 15.4, 1.8)
-    m["M425"] = Map(1.59, "snake").mouth(69.8, 16.2, E, 1., "frame").door("#85#", 70.4, 16.2).land("#1#", 67.4, 15.8, 1)
+    m["M425"] = Map(1.59, "snake").mouth(69.8, 16.2, E, 1., "frame").door("#85#", 70.4, 16.2).land("#1#", 67., 14.5, 1)
     m["M426"] = Map(1.59, "snake").mouth(14.5, 8.4, W, 1., "frame").mouth(60.8, 10.8, E, 1., "frame").door("#85#", 61.4, 10.8).land("#2#", 58.4, 10.4, 1)
     m["M427"] = Map(1.59, "snake").mouth(14.5, 9.8, W, 1., "frame")
     m["M428"] = Map(1.59, "snake").mouth(14.9, 9.8, W, 1., "frame")

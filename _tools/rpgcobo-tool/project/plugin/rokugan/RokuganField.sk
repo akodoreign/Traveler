@@ -1463,66 +1463,7 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 ::Rokugan.crossLeaveAll <- function(){
 	foreach( pid, _ in clone this.crossGuests()) this.crossLeave( pid);
 };
-// Restore the temporary battle bag before paying challenge prizes.
-::Rokugan.arenaSnapshot <- function( stat){
-	if( stat.etc["arenaInventory"]) throw "Arena inventory snapshot already exists";
-	local bag = { items = stat.items, keyitems = stat.keyitems, weapons = stat.weapons,
-		armors = stat.armors, money = stat.money };
-	stat.etc.arenaInventory <- ObjectInput.decode( ObjectOutput.encode( bag));
-};
-::Rokugan.arenaRestore <- function( stat){
-	local bag = stat.etc["arenaInventory"];
-	if( !bag) throw "Arena inventory snapshot is missing";
-	stat.items = bag.items;
-	stat.keyitems = bag.keyitems;
-	stat.weapons = bag.weapons;
-	stat.armors = bag.armors;
-	stat.money = bag.money;
-	delete stat.etc.arenaInventory;
-};
-::Rokugan.arenaBegin <- function( gids){
-	local stat = ::rpgstat;
-	if( stat.etc["arenaRun"] || stat.etc["arenaInventory"]) throw "Arena challenge already in progress";
-	local groups = ::conf.map["M001"].encount;
-	foreach( gid in gids){
-		if( !groups.find( @( g) g.gid == gid)) throw "Arena encounter missing: %d" % gid;
-	}
-	local flags = ObjectInput.decode( ObjectOutput.encode( stat.gvarmap));
-	this.arenaSnapshot( stat);
-	stat.etc.arenaRun <- { active = true, won = 0, flags = flags, lvupheal = ::conf.setting.lvupheal };
-	::conf.setting.lvupheal = false;
-};
-::Rokugan.arenaActive <- function(){
-	local run = ::rpgstat.etc["arenaRun"];
-	return run && run.active;
-};
-::Rokugan.arenaWon <- function(){
-	local run = ::rpgstat.etc["arenaRun"];
-	if( !run || !run.active) throw "Arena challenge is not active";
-	run.won++;
-};
-::Rokugan.arenaStop <- function(){
-	local run = ::rpgstat.etc["arenaRun"];
-	if( !run) throw "Arena challenge is not active";
-	run.active = false;
-};
-::Rokugan.arenaLastResult <- "";
-::Rokugan.arenaReport <- function( _ = null){ return this.arenaLastResult; };
-::Rokugan.arenaFinish <- function(){
-	local stat = ::rpgstat, run = stat.etc["arenaRun"];
-	if( !run) throw "Arena challenge is not active";
-	if( !stat.etc["arenaInventory"]) throw "Arena inventory snapshot is missing";
-	local won = run.won, prize = won * 500 + 25 * won * (won + 1);
-	stat.gvarmap = run.flags;
-	::conf.setting.lvupheal = run.lvupheal;
-	this.arenaRestore( stat);
-	delete stat.etc.arenaRun;
-	local before = stat.money;
-	stat.addPointID( "N000", prize);
-	this.arenaLastResult = "Supplies restored. %d victories; %d zeni awarded%S." %
-		(won, stat.money - before, stat.money - before < prize ? " (purse limit reached)" : "");
-	printf( "[RT] arena finished: %d wins, %d zeni\n", won, stat.money - before);
-};
+// Arena inventory, rewards and save recovery live in RokuganBossChallenge.sk.
 //	(An interrupted arena challenge is put right by loadGame in RokuganBossChallenge.sk. It stood here a second time, under the same
 //	name for the saved original: every load called itself until the game crashed, versions 172 to 179.)
 //	Whose road this is (2026-11-28). G1662 = the walking traveler's number (100-107). The co-owned chapters ask "whose
@@ -1661,6 +1602,8 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	return null;
 };
 ::Rokugan.resumeScene <- function( st, k, source = null){
+	// Old saves paused at the gate. Its one continuation now lives at Sanae's desk.
+	if( !source && k == 3 && st.mapid == "M228") source = "M507";
 	local key = "::rpgvar[\"G1398\"] = " .. k .. ";";
 	foreach( id, ev in ::conf.map[source || st.mapid].event){
 		foreach( page in ev["page"]){
@@ -2028,14 +1971,18 @@ local hideStageFollowers = function( hold){
 		f.trail .. Vector3D( pl.pos);
 		if( length( f.trail) > 120) f.trail = f.trail.slice( 20);		//	(arrays here have no remove())
 	}
+	// Follower distances increase with slot order. Reuse the same backwards
+	// walk along the trail rather than recomputing its prefix for every actor.
+	// Keep the original distance additions, threshold and oldest-point fallback.
+	local trailI = length( f.trail) - 1, trailAcc = 0.0, trailPrev = pl.pos, trailPoint = null;
 	foreach( k, o in f.objs){
-		local want = this.PFOL_GAP * (k + 1) + escortGap, acc = 0.0, prev = pl.pos, tp = null;
-		for( local i = length( f.trail) - 1; i >= 0; i --){		//	the trail point (k+1) steps back
-			acc += f.trail[i].hypot( prev);
-			prev = f.trail[i];
-			if( acc >= want){ tp = f.trail[i]; break; }
+		local want = this.PFOL_GAP * (k + 1) + escortGap;
+		while( trailI >= 0 && (!trailPoint || !(trailAcc >= want))){
+			trailPoint = f.trail[trailI--];
+			trailAcc += trailPoint.hypot( trailPrev);
+			trailPrev = trailPoint;
 		}
-		if( !tp) tp = f.trail[0];
+		local tp = trailPoint && trailAcc >= want ? trailPoint : f.trail[0];
 		if( convoy){
 			// A trail doubled back around a turn can still re-enter the carrying footprint.
 			local turn = convoy.prevdir;

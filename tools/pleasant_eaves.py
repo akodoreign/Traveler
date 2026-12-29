@@ -41,6 +41,8 @@ def apply(maps, gvars):
         if gvars.setdefault(f"G{n}", row) != row:
             raise ValueError(f"Check Pleasant Eaves flag {n}")
     e = maps["M202"]["event"]
+    # Both fresh and retained streets use the same physical palanquin until the road east.
+    e["#7#"]["reqs0"] = [flag("G302"), flag("G321", False)]
     if "G1853" in str(e["#4#"]):
         if not all(tag in str(e.get(f"#{n}#")) for n,tag in (
                 (3, "G335"), (4, "I140"), (20, "G1856"), (161, "G1856"), (162, "G305"), (163,"G1853"))):
@@ -92,8 +94,6 @@ def apply(maps, gvars):
         page([],ACTIVE+[flag("G1855")],0)]
     for n in (5,6):
         e[f"#{n}#"]["reqs0"] = ACTIVE+[flag("G1854",False)]
-    # The existing transport hook turns #7 into Sanae's actual palanquin.
-    e["#7#"]["reqs0"] = [flag("G302")]
     prop(e,159,[63,4,23,2],"EP305",ACTIVE)
     prop(e,160,[69,4,22,2],"EP398",ACTIVE)
     # The touch volume for the locked box overlaps the headman’s step.

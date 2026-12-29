@@ -54,12 +54,27 @@ class PortReplies(unittest.TestCase):
     def setUpClass(cls):
         cls.port = json.loads((PROJECT / "data/map.json").read_bytes())["M220"]["event"]
         cls.voice = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
+        # The pending messenger page has its own full branch test.
+        import port_dispatch
+        import white_squid_port
+        for number in (2,8):
+            cls.port[f"#{number}#"] = white_squid_port.original(cls.port,number)
+        assert cls.port["#2#"]["page"][-1]["reqs"] == port_dispatch.HERE
+        cls.port["#2#"]["page"].pop()
+        assert cls.port["#2#"]["page"][1]["reqs"].pop() == port_dispatch.flag("G401",False)
 
     def test_original_commands_and_voices(self):
-        # Restore only the original four repeats and the porter's text, then
+        # Restore the offer, the four repeats and the porter's text, then
         # check the entire events including the commission and the bargain.
         generated = g.crane_port()[1].ev
         dock = {i: copy.deepcopy(self.port[f"#{i}#"]) for i in PROOF}
+        # The same button must not advance from the offer into either repeat.
+        opening = dock[8]["page"][0]["cmdblock"]
+        self.assertEqual(opening[3]["cmd"], "cmd_choices")
+        self.assertEqual(opening[5:7], [g.setf("G388"), g.setf("G389")])
+        release = g.script("::rpgstage.searchpush = 0;")
+        self.assertEqual(generated["#8#"]["page"][0]["cmdblock"][4], release)
+        self.assertEqual(opening.pop(4), release)
         for (i, p), signed in HUNT.items():
             page = dock[i]["page"][p]
             self.assertEqual(page, generated[f"#{i}#"]["page"][p])

@@ -62,11 +62,23 @@ class EventVoices(unittest.TestCase):
         for mid, event, count in [("M103", "6", 5), ("M220", "4", 3), ("M304", "12", 5)]:
             pages = maps[mid]["event"][f"#{event}#"]["page"]
             routes = actors.get(mid, {}).get(event, {})
-            self.assertEqual(len(list(dialogue(pages))), count)
+            if mid == "M220":
+                lead, visitor = pages
+                self.assertEqual(visitor["reqs"], [{"lvar": "G1321", "op": "==", "rvar": False}])
+                original, alternate = list(dialogue(lead)), list(dialogue(visitor))
+                self.assertEqual((len(original), len(alternate)), (count, count))
+                self.assertEqual(original[::2], alternate[::2])
+                self.assertNotEqual(original[1], alternate[1])
+            else:
+                self.assertEqual(len(list(dialogue(pages))), count)
             for i, page in enumerate(pages):
                 actor = routes.get(str(i), {}).get("Fishwife")
                 self.assertEqual(actor, hoshi if mid == "M103" else None)
                 for text in dialogue(page):
+                    if mid == "M220" and i == 1 and text == alternate[1]:
+                        self.assertEqual(key("Fishwife", text, npc_id=actor), "743105208")
+                        if "743105208" not in index:
+                            continue
                     entry = tuple(index[key("Fishwife", text, npc_id=actor)])
                     (scoped if actor else others).add(entry)
         self.assertEqual(len(scoped), 5)
@@ -120,14 +132,14 @@ def engine(only=None):
     maps = json.loads((PROJECT / "data/map.json").read_bytes())
     for area, (pos, x, z, lead) in {
         "M101": ("[30.0,3.0,9.5,0.0]", 60, 19, "P100"),
-        "M205": ("[17.0,2.0,10.0,0.0]", 34, 20, "P101"),
+        "M205": ("[23.75,2.0,10.3,0.0]", 47.5, 20.6, "P101"),
     }.items():
         if only and area != only:
             continue
         label = "runner_voice_" + area
         with patch.object(playbot, "start_pos", return_value=pos):
             _, late = playbot.launch(label, area, x, z, ["wait 2300", "evalf " + probe, "wait 1400",
-                "shot " + label, "wait 16000", "pos"], vars_="G054=true,G341=true", lead=lead,
+                "shot " + label, "wait 16000", "pos"], vars_="G054=true,G341=true" + (",G312=true,G311=true" if area == "M205" else ""), lead=lead,
                 lv="6", hidden=True, quiet=True, fast=False, extra=["hear"], secs=90)
         log = (ROOT / "_art/preview/bot" / label / "log.txt").read_text(errors="replace")
         assert not late and "BOT finished" in log and "Exception in thread" not in log

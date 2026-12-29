@@ -1,0 +1,290 @@
+// The gate and tea mat occupy their positions on the deployed village road.
+::RPGStage.rtVillage <- null;
+local m=::Rokugan.roadMotion;
+local conceal=function(a){if(a && a.visible)a.setVisible(false);};
+local init=function(st){
+    local q={owner=null,hero=null,former=[],waiting=null,key="",ms=0.,frames=0,clock=0.,
+        props={},aim=null,shown=true,footpath=[],doubles=[],cast={},named=true,dropped=null};
+    foreach(id,model in {imuro="EP465",sariko="EP466",runner="EP463",seigen="EP398",
+                          one="EP501",two="EP501",three="EP501"}){
+        local a=model=="EP501"?::Rokugan.createFieldHumanoidFoe({mdlid=model}):
+            ::Rokugan.createNativeChara({mdlid=model});
+        if(!a)return null;
+        a.b3body=null;
+        a.anime2({id="stand"});
+        conceal(a);
+        q.doubles.append(a);
+        q.cast[id]<-a;
+    }
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/village_mats.mot"));
+    if(!q.pose)return null;
+    foreach(a in q.doubles)st.scn.addObject(a);
+    local add=function(key,model){
+        local o=st.rtEnvironmentKit.add("village_"..model,0.,0.,0.,.03125,0.);
+        q.props[key]<-o;
+        conceal(o);
+    };
+    foreach(n in ["bo","cup","splash"])add(n,n);
+    foreach(n in ["one","two","three"])add(n,"yari");
+    for(local i=0;i<5;i++)add("piece"..i,"piece"..i);
+    st.rtVillage=q;
+    return q;
+};
+local feet=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local hold=function(q,a){
+    if(!a || !a.alive)return;
+    foreach(x in q.former)if(x.a==a)return;
+    q.former.append({a=a,pos=Vector3D(a.pos),dir=a.dir,scale=a.fieldNpcScale,
+                     shown=a.visible,blade=a["nativeWeapon"] && a.nativeWeapon.visible});
+    a.setFieldNpcScale(1.);
+    conceal(a["nativeWeapon"]);
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(row in q.former){
+        local a=row.a;
+        if(!a.alive)continue;
+        m.release(a);
+        a.setFieldNpcScale(row.scale);
+        m.place(a,row.pos.x,row.pos.y,row.pos.z,row.dir);
+        a.setVisible(row.shown);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(row.blade);
+    }
+    q.former.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        conceal(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.waiting);
+    q.hero=null;q.waiting=null;q.aim=null;q.key="";
+    foreach(n,o in q.props)conceal(o);
+    foreach(o in q.footpath)if(o.alive)o.setVisible(true);
+    q.footpath.resize(0);
+    foreach(o in q.doubles)conceal(o);
+    st.resetCamerawork({fade=245,easing=2});
+};
+local start=function(st,q){
+    local p=st.player3d,r=::Rokugan;
+
+    q.owner=st.mainevent;
+    st.mainevent._setstopfunc("rt_village",@()rest(st,q));
+    q.shown=p.visible;
+    q.waiting=r.pauseStageFollowers(st);
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei" && (r.journalPartyHas("P101") || q.named)){
+        local who=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(who.data,who);
+        q.hero.rpgobj=who;
+        q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        conceal(p);
+    }
+
+
+
+
+    hold(q,q.hero);
+    foreach(b in q.doubles)hold(q,b);
+};
+local smooth=@(x)x*x*(3.-2.*x);
+local figure=function(a,q,x,y,z,h,n){
+    feet(a,x,y,z,h);
+    m.pose(a,q.pose,n);
+    conceal(a["nativeWeapon"]);
+};
+// Use the current post-pose matrices to carry each prop through the step.
+local grip=function(a,part="hand",side=0){
+    local b=a.nativeBody,s=b.scale;
+    local f=b.findBone(part.."F").mat.getTranslation(Vector3D());
+    local n=b.findBone(part.."N").mat.getTranslation(Vector3D());
+    if(side==1)n=f;
+    if(side==-1)f=n;
+    local x=(f.x+n.x)*.5*s.x,z=(f.z+n.z)*.5*s.z;
+    local sn=Math.sin(a.dir),cs=Math.cos(a.dir);
+    return Vector3D(a.pos.x+sn*x-cs*z,a.pos.y+(f.y+n.y)*.5*s.y,a.pos.z+cs*x+sn*z);
+};
+local go=function(a,x,z,h,fast=false){
+    local lay=a.animlayers.layers[0],wanted=fast?"run":"walk";
+    if(!lay || lay.id!=wanted){m.release(a);a.anime2({id=wanted});}
+    feet(a,x,2.018,z,h);
+    conceal(a["nativeWeapon"]);
+};
+local clear=function(q){
+    foreach(o in q.props)conceal(o);
+    foreach(a in q.doubles)conceal(a);
+};
+local level=function(q){
+    local t=q.ms,k=q.key,c=q.cast,a=q.hero;
+    local ask=k=="question" || k=="invite";
+    local f=@(ms,delay=0.)smooth(m.unit((t-delay)/ms));
+    local open=k=="recognized"?f(543.):ask || k=="imuro"?1.:0.;
+    local lower=k=="lower"?f(574.,61.):0.;
+    local aim=k=="spears"?f(667.):k=="lower"?1.:0.;
+    local hand=k=="invite"?f(536.):0.;
+    local arrived=ask?1.:k=="imuro"?f(1171.):0.;
+    figure(a,q,16.419,2.019,9.845,1.354+.173*open,95.+7.*(k=="question"?f(386.):0.));
+    if(!ask){
+        foreach(i,key in ["one","two","three"]){
+            local guard=c[key],pole=q.props[key],side=i==0?-1.:1.;
+            local z=i==2?10.314:10.012+side*(.606+.757*open);
+            local x=i==2?19.57:18.194;
+            if(i==2 && (k=="lower" || k=="imuro")){
+                local u=k=="lower"?m.unit((t-211.)/922.):1.;
+                if(u<1.)go(guard,x+3.786*u,z,1.571,true);
+                continue;
+            }
+            local turn=-1.57-.274*side*(1.-open);
+            figure(guard,q,x,2.019,z,turn,45.*aim*(1.-lower));
+            local p=grip(guard),h=grip(guard,"hand",1),l=grip(guard,"hand",-1);
+            local dx=h.x-l.x,dz=h.z-l.z,dy=h.y-l.y;
+            local drop=k=="imuro" && ::rpgvar.G314 && !::rpgvar.G311?1.:lower*lower;
+            local yaw=Math.atan2(dx,dz)-.21*side*drop;
+            m.prop(pole,p.x-.134*drop,p.y*(1.-drop)+2.049*drop,p.z+.174*side*drop,yaw,0.);
+            pole.rot.setHPB(yaw,-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*(1.-drop),0.);
+            pole.matdirty=true;
+        }
+    }
+    if(ask || k=="imuro"){
+        local x=20.111-2.117*arrived,h=-1.687-.249*hand;
+        if(arrived<.98)go(c.imuro,x,10.167,h);
+        else figure(c.imuro,q,x,2.019,10.167,h,52.+32.*hand);
+        local p=arrived<.98?grip(c.imuro,"upper"):grip(c.imuro);
+        m.prop(q.props.bo,p.x,p.y+(arrived<.98?.026:-.019),p.z,h+1.571,.003);
+    }
+    if(k=="gate")q.aim=[17.646,2.655,10.018,4.657,48.,23.];
+    if(k=="recognized")q.aim=[18.146,3.041,8.866,1.602,154.,6.];
+    if(k=="spears")q.aim=[17.494,2.773,10.019,2.747,-6.,19.];
+    if(k=="lower")q.aim=[18.291+1.142*f(920.),2.473,10.045,3.225,-24.,21.];
+    if(k=="imuro")q.aim=[19.951-2.011*arrived,2.931,10.137,2.547,104.,13.];
+    if(k=="question")q.aim=[16.514,2.974,9.841,1.347,-143.,9.];
+    if(k=="invite")q.aim=[17.898,2.985,10.114,1.982,117.,9.];
+};
+local waiters=function(q){
+    figure(q.cast.imuro,q,24.582,2.042,11.694,-1.974,223.);
+    figure(q.cast.sariko,q,23.097,2.049,11.338,.889,150.);
+    m.prop(q.props.bo,24.961,2.054,11.622,-.041,0.);
+};
+
+local tea=function(q){
+    local k=q.key,t=q.ms,c=q.cast,o=q.props;
+    local f=@(ms,delay=0.)smooth(m.unit((t-delay)/ms));
+    local late=k=="runner" || k=="news" || k=="break";
+    local pace=k=="runner"?m.unit(t/1150.):late?1.:0.;
+    local turn=k=="runner"?f(414.,715.):late?1.:0.;
+    local tremble=1.164*Math.sin(q.clock*.0113);
+    local cup=k=="tea"?150.+31.*f(875.,136.):181.+tremble;
+    if(late)cup=181.+13.*turn;
+    local fall=k=="break"?f(224.,113.):0.;
+    local friend=k=="boast"?f(533.):k=="friend"?1.-f(634.):0.;
+    local wife=k=="wife"?f(618.):late?1.:0.;
+    local turnback=k=="understand"?f(335.):0.;
+    waiters(q);
+    figure(c.imuro,q,24.582,2.042,11.694,-2.142+.438*wife-.734*turn,
+           221.+35.*friend+77.*wife);
+    figure(c.sariko,q,23.097,2.049,11.338,1.623+.692*turn,cup+22.*fall);
+    figure(q.hero,q,23.987,2.026,10.848,.369-1.383*turn,221.+26.*turnback);
+    figure(c.seigen,q,24.826,2.019,10.826,-.407-1.504*turn,221.);
+    if(late){
+        if(pace<.995)go(c.runner,29.561-3.494*pace,10.321,-1.571,true);
+        else figure(c.runner,q,26.067,2.021,10.321,-1.131,
+                    k=="runner"?95.+35.*f(501.,1140.):135.+8.*Math.sin(t*.0091));
+    }
+    local p=grip(c.sariko);
+    if(k!="break" || t<142. || !q.dropped){
+        p.y+=.017;
+        q.dropped=Vector3D(p);
+    }
+    local a=q.dropped;
+    local age=k=="break"?Math.max(0.,t-142.)*.001:0.;
+    local ground=2.071;
+    local impact=Math.sqrt(2.*Math.max(.01,a.y-ground)/9.81);
+    local dt=Math.min(age,impact);
+    local x=a.x+.219*dt,y=a.y-4.905*dt*dt,z=a.z-.348*dt;
+    if(age<impact){
+        m.prop(o.cup,x,y,z,-.24,tremble*.027+dt*1.573);
+    }else{
+        local elapsed=age-impact;
+        m.prop(o.splash,x,ground,z,1.,0.);
+        local size=.03125*(.32+.68*smooth(m.unit(elapsed/.235)));
+        o.splash.scale(size,.03125,size);
+        for(local j=0;j<5;j++){
+            local ang=.049+1.25663*j,duration=.133+.033*j;
+            local u=m.unit(elapsed/duration);
+            local r=(.084+.042*j)*u;
+            local bounce=4.905*duration*duration*u*(1.-u);
+            m.prop(o["piece"..j],x+Math.sin(ang)*r,ground+.013+bounce,z+Math.cos(ang)*r,
+                   .57*j,(.28+.21*j)*u);
+        }
+    }
+    if(k=="tea")q.aim=[23.732,2.446,11.369,2.743,-22.,24.];
+    if(k=="boast")q.aim=[24.587,2.533,11.444,2.023,83.,17.];
+    if(k=="friend")q.aim=[24.559,2.629,11.391,1.851,64.,11.];
+    if(k=="understand")q.aim=[24.212,2.579,11.211,1.557,-109.,12.];
+    if(k=="wife")q.aim=[23.202,2.593,11.239,1.376,-32.,17.];
+    if(k=="runner")q.aim=[29.287-3.232*pace,2.829,10.336,2.361,93.,13.];
+    if(k=="news")q.aim=[25.929,2.867,10.389,1.496,82.,9.];
+    if(k=="break")q.aim=[x,Math.max(y+.033,ground+.085),z,1.012,-24.,28.];
+};
+local act=function(q){
+    clear(q);
+    local k=q.key;
+    if(k=="tea" || k=="boast" || k=="friend" || k=="understand" ||
+        k=="wife" || k=="runner" || k=="news" || k=="break")tea(q);
+    else level(q);
+};
+::Rokugan.greenTeaBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M205" || !st.player3d || !st.mainevent)return;
+    if(k=="end"){if(st.rtVillage)rest(st,st.rtVillage);return;}
+    local q=null;
+    for(local i=0;i<319;i++){
+        q=st.rtVillage;
+        if(q && q.frames>=6 && !::rootview.findChild("wipe1"))break;
+        sleep(16);
+    }
+    if(!q)return;
+    foreach(a in q.doubles)if(!a.alive)return;
+    if(!q.owner)start(st,q);
+    if(!q.hero || q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(q);
+    local p=st.player3d.pos,d=q.aim;
+    if(!d)return;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=195,easing=2});
+    // Let the party's field models finish their first update before
+    // the recognition scene moves to the villagers.
+    if(k=="gate")for(local i=0;i<119 && q.owner && q.key==k && q.ms<517.;i++)sleep(16);
+};
+::RPGStage.rtBeforeVillage <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeVillage(dt);
+    if(mapid!="M205" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtVillage;
+    if(!q && ::rpgvar.G312 && !::rpgvar.G313 && player3d.pos.x<32.)q=init(this);
+    if(!q)return;
+    q.clock+=Math.min(dt,80.);
+    if(q.frames<9){
+        if(dt>166 || ::rootview.findChild("wipe1"))q.frames=0;
+        else q.frames++;
+    }
+    if(!q.owner){
+        clear(q);
+        if(q.frames>3 && ::rpgvar.G341 && (::rpgvar.G311 || ::rpgvar.G314) &&
+           !::rpgvar.G313 && player3d.pos.x<39.)waiters(q);
+        return;
+    }
+    if(q.owner!=mainevent){rest(this,q);return;}
+    q.ms+=Math.min(dt,80.);
+    act(q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

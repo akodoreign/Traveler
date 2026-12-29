@@ -354,7 +354,7 @@ local stage = ::Rokugan.kabukiStage.bindenv( ::Rokugan);
 ::Rokugan.kabukiStage = function( x, z, dir){
 	clearStage();
 	if( !stage( x, z, dir)) return false;
-	local principal = ::rpgstage["player3d"];
+	local principal = ::Rokugan.kabukiPrincipal(true);
 	if( !principal || ::rpgstage["mapid"] != "M555" || principal["nativeKey"] != "trav_rensei") return true;
 	state.stage = ::rpgstage;
 	state.origin = Vector3D( principal.pos);
@@ -380,4 +380,15 @@ local stageEnd = ::Rokugan.kabukiStageEnd.bindenv( ::Rokugan);
 ::Rokugan.kabukiStageEnd = function( x, z, dir){
 	clearStage();
 	stageEnd( x, z, dir);
+};
+
+// A stopped rehearsal leaves the score untouched. Show the actors silently
+// marking the draw and the title, using the stage poses alone.
+::Rokugan.kabukiMarkFinish <- function( ms){
+	if( !state.stage || state.stage != ::rpgstage || !state.principal || !state.origin) return;
+	local last = ms >= 826.0, n = last ? 4 : 3;
+	if( !installSet( n) || !switchScore( n)) return;
+	local t = last ? ms - 826.0 : ms;
+	local start = state.deadline * (last ? 0.031 : 0.72);
+	state.frame = state.leadFrame = Math.clamp( start + t * 0.03, 0., state.deadline);
 };

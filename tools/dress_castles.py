@@ -319,7 +319,10 @@ def main():
         for n in CLANS[clan][3]:
             row = ix.setdefault("M%d" % n, {"placements": []})
             keep = [p for p in row.get("placements", []) if not p[0].startswith("mini_castle_") and p[0] != "castle_paper_andon_hall"]
-            row["placements"] = keep + [["mini_castle_" + clan, 0.0, 0.0, 0.0, 1.0, 0.0]]
+            # Four half-metre cells pad both sides of the original hall plan.
+            # Include them once so the banners meet the partitions and the
+            # carpet crosspiece runs through the centre of the opening.
+            row["placements"] = keep + [["mini_castle_" + clan, 2.0, 0.0, 2.0, 1.0, 0.0]]
     maps = json.loads((ENV.parents[1] / "data/map.json").read_text(encoding="utf8"))
     print(dress_yards(ix, maps), "yards")
     ip.write_text(json.dumps(ix, ensure_ascii=False, indent=2), encoding="utf8", newline="")

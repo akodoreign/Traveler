@@ -122,8 +122,8 @@ FIXES = [
     ("sub", ("M208", "M209"), "- and stood beside him.", "- and had to decide what kind of Crane to be."),
     ("sub", ("M208", "M209"), "Kitsuki Seigen and Matsu Kiku go their own ways. (Their side stories come later.)",
      "Kitsuki Seigen and Matsu Kiku take their leave for now. (Either will answer the Guest call again when you find them on the road.)"),
-    ("before", "M210", "My father's. A copy of one corner.", [("", "She presses a folded scrap of oiled paper into his hand.")]),
-    ("before", "M210", "For the scalding sake.", [("", "He hands her a small porcelain cup, wrapped in white silk.")]),
+    ("before", ("M210", "M212/#84#"), "My father's. A copy of one corner.", [("", "She presses a folded scrap of oiled paper into his hand.")]),
+    ("before", ("M210", "M212/#85#"), "For the scalding sake.", [("", "He hands her a small porcelain cup, wrapped in white silk.")]),
     ("sub", "M509", "refused his father, and drew first blood - and found", "faced his father on the white sand - and found"),
     ("sub", "M248/#4#", "He's impatient now. He'll do something tonight.", "He's here. In this room. The dead have stopped whispering."),
     ("sub", "M252", "guard. I challenge you. First blood.", "Shiba-san. I challenge you. First blood."),
@@ -283,15 +283,9 @@ FIXES = [
     ("dir", "M200", "Kakita Rensei|...Adequate.", {"emo": "sad", "zoom": True}),
     ("dir", "M202", "Kakita Rensei|...Heaven's Glory Reflected in the Soul's Steel.", {"emo": "surprised", "act": "surprise", "zoom": True}),
     ("dir", "M202", "Kakita Rensei|To Kakita Morihoshi's house. To his son.", {"emo": "worried", "zoom": True}),
-    ("before", "M202", "Tripled. In three years.", [
-        ("", "The Lion's rice tax on Pleasant Eaves, in the headman's neat hand, year by year.")]),
     ("dir", "M202", "Kakita Rensei|Tripled. In three years.", {"emo": "surprised", "act": "think"}),
     ("after", "M202", "Tripled. In three years.", [
         ("Kakita Rensei", "No wonder half the village is living in the forest.", "worried")]),
-    # the inro: a letter that exists is not a beat; what it says is
-    ("before", "M203", "A letter to his mother. He never sent it.", [
-        ("", "Folded small inside the inro: \"Mother. I am well. I have friends here, and a wife. Please do not let "
-             "Father send anyone.\"")]),
     ("dir", "M203", "Kakita Rensei|A letter to his mother. He never sent it.", {"emo": "sad", "zoom": True}),
     ("dir", "M203", "Kakita Rensei|How can you tell?", {"emo": "surprised", "act": "think"}),
     ("dir", "M204", "Kakita Rensei|My lady-", {"emo": "surprised", "act": "surprise"}),
@@ -348,12 +342,7 @@ FIXES = [
     ("dir", "M214", "Kakita Rensei|The Lion your general cut down.", {"emo": "determined", "zoom": True}),
     ("dir", "M218", "Kakita Rensei|...Not two women. One.", {"emo": "surprised", "act": "surprise", "zoom": True}),
     ("dir", "M210", "Kakita Rensei|...There was a Scorpion. At Goroso's castle.", {"emo": "surprised", "act": "think"}),
-    # ---- Ch3. The fishwife's clue was never followed: Rensei asks, and the four brothers come out of it
-    ("after", "M220", "They struck Shimo-ura and Kitahama on the same morning. Forty ri apart!", [
-        ("Kakita Rensei", "The same morning? One ship can't sail forty ri before breakfast.", "surprised", A("think")),
-        ("Fishwife", "One can't. Four can. Four white ships, my lord, one for each brother. The old men say so."),
-        ("Fishwife", "And every pirate aboard wears a charm the White Brother painted. That's why the arrows miss."),
-    ]),
+    # ---- Ch3. The Fishwife names the siblings in the port generator.
     ("dir", "M220", "Kakita Rensei|I've never been on a boat.", {"emo": "worried", "act": "scratch"}),
     ("dir", "M221", "Kakita Rensei|Is it supposed to... move like this?", {"emo": "worried", "act": "surprise", "zoom": True}),
     ("dir", "M222", "Kakita Rensei|\"...Matsu Tadanobu.\" A Lion.", {"emo": "surprised", "act": "surprise", "zoom": True}),
@@ -402,22 +391,27 @@ FIXES = [
              "rooms at Garden Under Shadow.)"),
         SANAE_WAITS]),
     ("before", "M217", "The Crane generals hang on Miyako.", [
-        ("Doji Sanae", "So you need me now, do you?!"),
+        # Rensei can have fetched her before going to the Yasuki dinner.
+        IF("G1649", [("Doji Sanae", "So. You need me after all, Rensei-san.")]),
         SANAE_BACK,
         ("Kakita Rensei", "I need you to listen, my lady. Both of them, both sides of the border.", "worried", A("rei")),
     ]),
     ("page", "M217/#6#", [{"lvar": "G1649", "op": "==", "rvar": True}], [
-        ("Doji Sanae", "So you need me now, do you?!"), SANAE_BACK,
-        ("", "Lady Sanae gathers her fan and her scrolls. (She stands in the third row again.)")]),
+        ("Doji Sanae", "So. You need me after all, Rensei-san."), SANAE_BACK,
+        ("", "Lady Sanae gathers her fan and her scrolls. (She stands in the third row again.)"),
+        {"cmd": "cmd_script", "code": "::rpgstage.searchpush = 0;", "desc": "SCRIPT"}]),
     ("after", "M220", "Ship travel unlocked: your ship is moored at the west pier.", [
         ("Doji Sanae", "I'll be in my quarters, Rensei-san. Ships and I disagree. Come and fetch me if you find you "
                        "need me."),
         SANAE_WAITS,
         ("", "(Lady Sanae waits at the Crane port. Talk to her there to bring her along.)")]),
-    ("page", "M220/#3#", [{"lvar": "G1649", "op": "==", "rvar": True}], [
+    ("page", "M220/#3#", [{"lvar": "G1649", "op": "==", "rvar": True},
+                         {"lvar": "G385", "op": "==", "rvar": True},
+                         {"lvar": "G401", "op": "==", "rvar": False}], [
         ("Doji Sanae", "So you need me now, do you?!"), SANAE_BACK,
         ("Doji Sanae", "Very well. I shall be seasick with great dignity."),
-        ("", "Lady Sanae comes aboard. (She stands in the third row again.)")]),
+        ("", "Lady Sanae comes aboard. (She stands in the third row again.)"),
+        {"cmd":"cmd_script","code":"::rpgstage.searchpush = 0;","desc":"SCRIPT"}]),
     ("before", "M220", "Back at port. The Imperial magistrate Otomo Shinken arrives", [
         ("", "Back at port. Lady Sanae is waiting on the pier, which she would deny."), SANAE_BACK]),
 ] + [
@@ -1060,6 +1054,9 @@ def main():
                     continue
                 p = dict(last)
                 p["reqs"] = fx[2]
+                if where == "M217/#6#" and ev.get("reqs0"):
+                    # The custom actor checks its pages. The port later reuses the waiting flag.
+                    p["reqs"] = ev["reqs0"] + p["reqs"]
                 p["cmdblock"] = new
                 ev["page"].append(p)
                 n += 1

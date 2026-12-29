@@ -167,7 +167,7 @@ def balance_tracks():
 
 
 def barefoot():
-    """Two scene-only draw lists. No shared clothes, textures or poses change."""
+    """Scene-only draw lists. No shared clothes, textures or poses change."""
     import struct
     import numpy as np
     from human_fit import Mesh as Skin, read
@@ -183,10 +183,19 @@ def barefoot():
     core=body.faces[0]
     bared=core[body.points[core][:,:,1].min(axis=1)<14.]
     full=np.unique(np.vstack((visible.faces[0],bared)),axis=0)
+    # The two inner sleeve ties span from the belt to her cuffs when the
+    # arms are level. Only suppress their stretched faces during balance.
+    cloth=suit.faces[0]
+    x,y,z=suit.points[cloth].transpose(2,0,1)
+    limb=[n.startswith(("upper","hand","fore")) for n in suit.bones]
+    pull=suit.weights()[:,limb].sum(axis=1)[cloth]
+    loose=((y>66.75)&(y<67.5)&(x<-2.2)&(x>-3.2)&(abs(z)>7.9)&(abs(z)<8.8)&(pull>.1)).any(axis=1)
+    assert len(cloth)==13049 and 32<loose.sum()<128
+
     def draw(rows):
         idx=rows.astype(">u2").tobytes()
         return struct.pack(">4BII",4,0,0,3,len(idx),rows.size)+idx+bytes(4)
-    return bytes([2,1])+draw(pants)+bytes([1])+draw(full)
+    return bytes([3,1])+draw(pants)+bytes([1])+draw(full)+bytes([1])+draw(cloth[~loose])
 
 
 def hawser():
