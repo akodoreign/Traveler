@@ -41,7 +41,7 @@ school rank. if you have other dojos for other members do the same. that way its
 | Haruki | Scholar | Learned (+max MP) / Meditation (MP regen each turn) / Ward (status resist) |
 | Mitsue | Shinobi | Sneak / Light Fingers (steal up) / Ambush (surprise round; back-attack crit) |
 | Tamotsu | Merchant | Haggle (shop prices -10%) / Golden Purse (+money) / Connections (hirelings +1 charge) |
-| Sayo | Herbalist | Forager (items after battle) / Strong Brew (Remedy stronger) / Wave-woman (escape always works) |
+| Sayo | Herbalist | Forager (items after battle) / Strong Brew (Remedy stronger) / Wave-woman (Flee always succeeds in random encounters) |
 
 - Job EXP comes from battles (enemy jxp). Scout's Surprise Round crit bonus grows with job level.
 

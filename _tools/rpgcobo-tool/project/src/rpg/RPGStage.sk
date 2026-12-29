@@ -1,3 +1,4 @@
+//	Modified for the Rokugan Traveler fan project (2026). Original: RPG-Cobo, Apache-2.0.
 import VirtualKeyCode;
 import BlockFlagID;
 import CollisionGroupID;
@@ -644,7 +645,8 @@ class RPGStage
 		foreach( v in a){
 			if( (r-=v.rate) <= 0.0){ g = v; break;}
 		}
-		startMacro( "X003", true, {W=mapid, X=g.gid, Y=false, Z=false});
+		// Only a step roll can allow Flee. Map events can call X003 or reuse the same group.
+		startMacro( "X003", true, {W=mapid, X=g.gid, Y=false, Z=false, rtRoadRoll=true});
 	}
 	
 	//	インタラクション対象を探す。毎フレームやる必要はない。

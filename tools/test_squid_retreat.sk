@@ -10,12 +10,15 @@ printf("[SQUID] %S %.3f %.3f %d%d%d%d%d%d%d%d%d %S %d%d O%d\n",
        int(!!v.G401),int(!!v.G402),int(!!v.G412),int(!!v.G414),int(!!v.G415),
        crew,here(3),here(4),int(v.G1227||0));
 if(::arguments.indexOf("-rtleave_shrine")>=0 && !r["squidEscape"]){
-    // Use Flee itself, including the chance check. Do not set a battle result.
     r.squidEscape<-r.smartCommand;
     r.smartCommand=function(b,pc){
-        if(!b.battledata.escape || !pc.isCommandable())return this.squidEscape(b,pc);
-        printf("[SQUID-ESCAPE] %S %d %d %S\n",pc.name,int(!!b.battledata.escape),
-               int(!!::rpgvar["G1226"]),::conf.skill["S002"].macroid_battle);
-        return SkillCommand(pc,::conf.skill["S002"],[pc]);
+        if(!pc.isCommandable())return this.squidEscape(b,pc);
+        // Preserve the legacy interrupted-fight recovery check without enabling Flee.
+        local flee=pc.getBattleCommandList().find(@(c)c.bcmd["skillid"]=="S002");
+        if(b.battledata.escape || !flee || !flee.cmddef.isDisabled(flee.bcmd,pc))
+            throw "Set fight allows Flee";
+        printf("[SQUID-INTERRUPT] Flee locked\n");
+        b.stopBattle(0);
+        return SkillCommand(pc,::conf.skill.S000,[pc]);
     };
 }

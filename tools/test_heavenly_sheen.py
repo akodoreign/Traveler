@@ -145,7 +145,7 @@ def verify(k):
         assert ("Unbarred, as promised."in b)==(k!="closed")
         assert last[0]==("M227" if k=="cove" else "M225")
     if k in ("promise","late"):assert all(r[6][0]=="0" for r in rows)
-    if k=="bolt":assert "[SQUID-ESCAPE]" in b and "FORCE END................ 0" in b
+    if k=="bolt":assert "[SQUID-INTERRUPT] Flee locked" in b and "skill=Flee macro" not in b and "FORCE END................ 0" in b
     if k in ("first","other","bolt"):
         assert 32.<float(last[1])<34.6 and first[6]==last[6]=="11"
     if k=="instead":assert last[0]=="M226"

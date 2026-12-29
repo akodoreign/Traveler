@@ -2297,7 +2297,7 @@ def main():
                     ("G1223", "the shifting waste: the last move was south"),
                     ("G1224", "dojo kata taught (Hida dojo: Natsuko's Striking as Earth)"),
                     ("G1225", "dojo kata taught (Kakita academy: Rensei's Kakita's First Stance)"),
-                    ("G1226", "this battle: the Wave-woman trait is worn (Flee always works; RokuganJobs.sk)"),
+                    ("G1226", "this battle: the Wave-woman trait is worn (Flee succeeds in random encounters; RokuganJobs.sk)"),
                     ("G1229", "Crab Ch4: the cellar-stair objective shown"),
                     ("G1230", "the finale road-marker objective shown (any path)"),
                     ("G1232", "Winter Court: the Yumi contest won with the bow (mini-game)"),

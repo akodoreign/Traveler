@@ -1,4 +1,4 @@
-"""Escape in both shrine fights, leave through the cave, return and capture Katsuo."""
+"""Interrupt both shrine fights, leave through the cave, return and capture Katsuo."""
 import json
 import re
 import sys
@@ -114,7 +114,7 @@ def verify(k):
     else:
         assert "stat Katsuo the White Brother LV" not in b
     if ret:
-        assert "[SQUID-ESCAPE]" in b and "skill=Flee macro" in b and "FORCE END................ 0" in b
+        assert "[SQUID-INTERRUPT] Flee locked" in b and "skill=Flee macro" not in b and "FORCE END................ 0" in b
         assert last[0]=="M227" and last[5]==first[5] and last[3][3:]=="000000"
         assert 32<float(last[1])<34.60 and abs(float(last[2])-12)<.5
     if k=="completed":assert last[3]=="100111111" and last[5]=="00"
