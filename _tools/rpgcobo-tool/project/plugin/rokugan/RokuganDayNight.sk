@@ -655,14 +655,27 @@ local LOWS = [6.0, 18.0], HALF = 1.5;
 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// A stay always advances the calendar, including a stay before dawn or at 06:00.
-::Rokugan.innMorning <- function(){
+// Use the same cutoff in the menu and when the player accepts.
+::Rokugan.innEveningLabel <- function(){
+	return this.clock.hour() < 18.0 ? "Evening (6 pm today)" : "Evening (6 pm tomorrow)";
+};
+
+::Rokugan.innWake <- function( hour, tomorrow){
 	local c = this.clock;
-	c.setTotal( (c.day() + 1) * 24.0 + 6.0);
+	c.setTotal( (c.day() + (tomorrow ? 1 : 0)) * 24.0 + hour);
 	this.dn.snap = true;
 	c.seen = null;
 	c.check();
 	printf( "[RT] inn wake day %d at %.1f (%S)\n", c.day(), c.hour(), c.name());
+};
+
+// Only a full night counts toward an overnight story objective.
+::Rokugan.innMorning <- function(){
+	this.innWake( 6.0, true);
+};
+
+::Rokugan.innEvening <- function(){
+	this.innWake( 18.0, this.clock.hour() >= 18.0);
 };
 
 printf( "Rokugan day and night loaded: %d maps keep their light, %d their hour, %d lines name one\n", length( ::Rokugan.DN_IN), length( ::Rokugan.DN_FIXED) + length( ::Rokugan.DN_AT), length( ::Rokugan.DN_SCENES));

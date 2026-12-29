@@ -72,8 +72,8 @@ def engine(case):
     elif case == "story":
         flags += ",G021"
     choice, times, heard = {
-        "ordinary": ("1,0", [10000, 29000], [WELCOME, *SERVICE]),
-        "elsewhere": ("1", [4500], []),
+        "ordinary": ("2,0", [10000, 29000], [WELCOME, *SERVICE]),
+        "elsewhere": ("2", [4500], []),
         "story": ("1,1", [9500, 9500], [STORY, STORY]),
         "paid": ("0", [20200], [OPEN, PAID]),
         "short": ("0", [13200], [OPEN, SHORT]),

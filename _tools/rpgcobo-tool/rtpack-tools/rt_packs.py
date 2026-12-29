@@ -4,6 +4,7 @@ The installer deliberately requires an isolated-profile marker; it is not the
 in-game updater and must not be used to migrate an existing installation.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
 import json
@@ -92,7 +93,9 @@ def generation_index(generation):
     return index, encoded
 
 
-def build(project, output, limit=LIMIT, previous=None, overlay=False, remove=()):
+def build(project, output, limit=LIMIT, previous=None, overlay=False, remove=(), append=False):
+    """append: every shard of the previous generation is kept as it is and new bytes go into new shards. Replaced assets
+    leave dead bytes behind, but a player only fetches what is new (a shard is reused when its name and hash agree)."""
     project, output = Path(project).resolve(), Path(output).resolve()
     if limit <= 0 or limit > LIMIT:
         raise ValueError("Pack limit must be between 1 byte and 49 MiB")
@@ -142,19 +145,51 @@ def build(project, output, limit=LIMIT, previous=None, overlay=False, remove=())
         if not selected:
             raise ValueError("No native assets remain")
         groups = {}
-        if old:
+        changed = set()
+        if append and old:
+            for shard, (length, sha) in old["packs"].items():
+                try:
+                    os.link(extended_path(previous / shard), extended_path(staging / shard))
+                except OSError:
+                    shutil.copy2(extended_path(previous / shard), extended_path(staging / shard))
+            for name in sorted(selected):
+                entry, path = old_entries.get(name), paths.get(name)
+                if entry and path:
+                    raw = path.read_bytes()
+                    if len(raw) != entry[3] or signed_crc(raw) != entry[4]:
+                        entry = None
+                if entry:
+                    entries[name] = entry
+                else:
+                    changed.add(name)
+        elif old:
             for name, entry in sorted(old_entries.items(), key=lambda item: (item[1][0], item[1][1])):
                 if name in selected:
                     groups.setdefault(entry[0], []).append(name)
         new_names = sorted(set(paths) - set(old_entries))
-        if groups:
+        if append and old:
+            if not changed:
+                raise ValueError("Nothing new to append")
+            old_entries = {}
+            groups[f"pack{max(int(n[4:9]) for n in old['packs']) + 1:05d}.pak"] = sorted(changed)
+        elif groups:
             groups[sorted(groups)[-1]].extend(new_names)
         else:
             groups["pack00000.pak"] = new_names or sorted(paths)
         next_number = max((int(name[4:9]) for name in (old["packs"] if old else {})), default=-1) + 1
+        next_number += bool(append and old)
         if not old:
             next_number = 1
         deferred = []
+
+        ready = {}
+
+        def press(name):
+            return zlib.compress(paths[name].read_bytes(), 9)
+
+        if append and old:                                  # ahead of time, on several threads
+            with ThreadPoolExecutor(10) as pool:
+                ready.update(zip(sorted(changed), pool.map(press, sorted(changed))))
 
         def write_group(pack, names):
             size, stream = 0, None
@@ -176,7 +211,7 @@ def build(project, output, limit=LIMIT, previous=None, overlay=False, remove=())
                         if raw is None or zlib.decompress(existing) == raw:
                             compressed = existing
                     if compressed is None:
-                        compressed = zlib.compress(raw, 6)
+                        compressed = ready.pop(name, None) or zlib.compress(raw, 6)
                     if len(compressed) > limit:
                         raise ValueError(f"Compressed asset exceeds pack limit: {name}")
                     if size + len(compressed) > limit:
@@ -242,12 +277,13 @@ def verify(folder, index, expected_hashes=None):
     packs = index["packs"]
     if expected_hashes is not None and set(expected_hashes) != set(index["entries"]):
         raise ValueError("Staged native asset paths differ from the pack generation")
+    # Validate and group references first. Read and hash each shard once, then
+    # decode its members directly from that same verified buffer. This avoids
+    # reopening the pack for every asset and a second pass over the packed bytes.
+    by_pack = {name: [] for name in packs}
     for name, (size, sha) in packs.items():
         if not re.fullmatch(r"pack[0-9]{5}\.pak", name) or size <= 0 or size > LIMIT:
             raise ValueError("Invalid pack name or size")
-        data = no_links(folder, Path(name)).read_bytes()
-        if len(data) != size or digest(data) != sha:
-            raise ValueError(f"Pack checksum mismatch: {name}")
     for name, entry in index["entries"].items():
         asset_path(name)
         if len(entry) != 5:
@@ -257,16 +293,20 @@ def verify(folder, index, expected_hashes=None):
             raise ValueError("Invalid entry")
         if offset < 0 or length <= 0 or size < 0 or offset + length > packs[pack][0]:
             raise ValueError("Invalid entry bounds")
-        with (folder / pack).open("rb") as stream:
-            stream.seek(offset)
-            compressed = stream.read(length)
-        decoder = zlib.decompressobj()
-        data = decoder.decompress(compressed, size + 1)
-        if (len(data) != size or not decoder.eof or decoder.unused_data or
-                signed_crc(data) != crc):
-            raise ValueError(f"Asset checksum mismatch: {name}")
-        if expected_hashes is not None and digest(data) != expected_hashes[name]:
-            raise ValueError(f"Staged asset differs from pack: {name}")
+        by_pack[pack].append((name, offset, length, size, crc))
+    for pack, (pack_size, sha) in packs.items():
+        packed = no_links(folder, Path(pack)).read_bytes()
+        if len(packed) != pack_size or digest(packed) != sha:
+            raise ValueError(f"Pack checksum mismatch: {pack}")
+        view = memoryview(packed)
+        for name, offset, length, size, crc in by_pack[pack]:
+            decoder = zlib.decompressobj()
+            data = decoder.decompress(view[offset:offset + length], size + 1)
+            if (len(data) != size or not decoder.eof or decoder.unused_data or
+                    signed_crc(data) != crc):
+                raise ValueError(f"Asset checksum mismatch: {name}")
+            if expected_hashes is not None and digest(data) != expected_hashes[name]:
+                raise ValueError(f"Staged asset differs from pack: {name}")
     identity = json.dumps({"entries": index["entries"], "packs": packs}, sort_keys=True,
                           separators=(",", ":")).encode()
     if generation != "v" + digest(identity)[:24]:

@@ -13418,14 +13418,12 @@ def hospitality_district():
                                    "remembers everything. Poor man."), setf("G888")],
         None, "(politely, to a wooden mask's eternal suspicion) Sake? You won't drink it. Nobody does.",
         done="G888", done_line="Drink, drink. Three hundred years."))
+    import inn_rest
     ev.talk(32, 20, EP_SERVICE["innkeeper"], [
         (None, [masked(), if_([flag("W")],
                               [say("Crimson Blossom maid", "A room, honored guest? It costs nothing here. We never "
                                                            "sleep, but the beds are very good."),
-                               choices(("Rest.", REST + [narrate("(Rested.)"),
-                                                         {"cmd": "cmd_script", "desc": "RT rest quest",
-                                                          "code": "::Rokugan.innRestQuest();"}]),
-                                       ("Not now.", []))],
+                               inn_rest.blossom(choices, REST, narrate("(Rested.)"))],
                               [narrate("(looking straight through her)"), say("Crimson Blossom maid", FACELESS)])])])
     ev.talk(50, 20, SC["zhang"], [(None, [masked(), if_([flag("W")],
                                                         [say("Zhang", "(very drunk) The Pleasant Dream! Best inn in "
