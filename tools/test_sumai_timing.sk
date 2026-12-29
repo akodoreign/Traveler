@@ -7,6 +7,16 @@ newthread().start(function(){
     try{
         g = ::RTSumai(::rootview.findChild("stageui"), "sumai_wall");
         g.done = true; g.aiq = null; g.showPanel(false); g.readInput(); g.calm(true);
+        // Inspect the frame of arrival. The next scene update would conceal an origin flash.
+        local before = length(g.crowd);
+        g.usher();
+        check(length(g.crowd)==before+1, "late spectator joined");
+        local seat = g.crowd[before];
+        foreach(node in [seat.o, seat.o.nativeBody]){
+            local p = node.gmat.getTranslation(Vector3D());
+            check(Math.abs(p.x-g.o0.x-seat.x)<.001 && Math.abs(p.y-g.o0.y-seat.y)<.001 &&
+                  Math.abs(p.z-g.o0.z-seat.z)<.001, "spectator at seat before first draw");
+        }
         local wait = function(t, ms){
             while(skGetTime(t) < ms){ sleep(15); g.soundStep(15); }
         };

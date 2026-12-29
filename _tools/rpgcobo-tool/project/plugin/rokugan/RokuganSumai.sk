@@ -1206,11 +1206,11 @@ class RTSumai extends ::RTStage3D
 		if( !length( coming)) return;
 		local n = irand( length( coming)), e = coming[n], i = e[0], q = e[1];
 		coming = coming.filter( @( v) v != e);
-		local f = null;
-		try{ f = person( CROWD[i]); }catch( ex){}
+		// Spectators can arrive between scene update and draw. Spawn directly in the seat.
+		local f = null, mark = { x = q[0], y = q[2], z = q[1], dir = dirTo( -q[0], -q[1]) };
+		try{ f = person( CROWD[i], null, mark); }catch( ex){}
 		if( !f) return;
-		at( f, q[0], q[2], q[1]); face( f, -q[0], -q[1]);
-		local c = { o = f, x = q[0], y = q[2], z = q[1], row = q[3], ph = frand( 0.0, 6.28), sign = null, st = 0, wait = 0.0, kind = irand( 3) };
+		local c = { o = f, x = mark.x, y = mark.y, z = mark.z, row = q[3], ph = frand( 0.0, 6.28), sign = null, st = 0, wait = 0.0, kind = irand( 3) };
 		seat( c);
 		crowd.append( c);
 		if( q[3] == 3){

@@ -146,15 +146,19 @@ class RTStage3D extends ::RTMini
 		a.rpgobj = p;
 		return arm( a, weapon);
 	}
-	function person( mdlid, weapon = null){
+	function person( mdlid, weapon = null, mark = null){
 		local a = ::Rokugan.createNativeChara( { mdlid = mdlid });
 		if( !a) throw game .. ": no model for " .. mdlid;
-		return arm( a, weapon);
+		return arm( a, weapon, mark);
 	}
-	function arm( a, weapon){
+	function arm( a, weapon, mark = null){
 		try{ if( a["nativeWeapon"]) a.nativeWeapon.setVisible( false); }catch( ex){ printexception( ex); }
 		if( weapon) try{ a.addNativePart( "/resource/native_weapons/" .. weapon); }catch( ex){ printexception( ex); }
-		add( a);
+		// addedToScene builds the first world matrices, including the attached body.
+		if( mark){
+			a.dir = mark.dir;
+			add( a, mark.x, mark.y, mark.z);
+		}else add( a);
 		actors.append( a);
 		return a;
 	}
