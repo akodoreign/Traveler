@@ -1816,6 +1816,8 @@ def main():
     stay[:] = [c for c in stay if c.get("desc") != "RT rest quest"]
     stay.append({"cmd": "cmd_script", "desc": "RT rest quest", "code": "::Rokugan.innRestQuest();"})
     snow_window.hotel(stay)
+    import inn_rest
+    inn_rest.hotel(blk[5])
     # Flee (X004): the Herbalist's Wave-woman trait (G1226, set by RokuganJobs.sk) skips the 50% roll where fleeing
     # is allowed (jobs_data.py J132)
     fl = mc["X004"]["cmdblock"]

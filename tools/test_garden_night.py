@@ -28,7 +28,7 @@ INN=["goto 17 12.61 7900","face 17 15","wait 525","hold z 117"]
 TOWN=["goto 92 25 7900","hold up 614","untilmap M935 34000","wait 2750",TRACE]
 FLAGS=("G585,G604,G615,G616,G617,G618,G619,G620,G621,G1227=72,G586,G590,G591,G1661,G597,G598,"
        "G600,G602,G603,G610,G611,G612,G613,G614,G645")
-CASES="bed street back report tell quiet host empty refused ordinary named done edge".split()
+CASES="bed street back report tell quiet host empty refused evening ordinary named done edge".split()
 
 
 class FirstNight(unittest.TestCase):
@@ -145,7 +145,9 @@ def route(k):
     if k=="empty":
         return room,FLAGS+",G293=7,G294=2","0,1",.01,"P133,P132,P131",INN+RETURN+[TRACE]+POND+[TRACE]+PORCH+HOME,False,None
     if k=="refused":
-        return room,FLAGS,"1",18.5,main,INN+["wait 5300",TRACE],False,None
+        return room,FLAGS,"2",18.5,main,INN+["wait 5300",TRACE],False,None
+    if k=="evening":
+        return room,FLAGS,"1",14.,main,INN+["wait 9300",TRACE],False,None
     if k=="ordinary":
         return room,FLAGS+",G622,G624,G1227=76","0",.02,main,INN+["wait 15900",TRACE],False,None
     if k=="named":
@@ -248,10 +250,10 @@ def verify(k):
     if k in ("report","tell","host","named","empty","done","edge"):
         assert final[0]=="M285" and final[4:10]==["0","0","1",str(int(k not in ("host","empty"))),"1","76"]
         assert int(final[1])==1 and 8.29<=float(final[3])<8.48,final
-    if k in ("refused","ordinary"):
+    if k in ("refused","evening","ordinary"):
         assert final[0]=="M935" and final[4:6]==["0","0"] and final[9]==rows[0][9]
         assert int(final[1])==int(k=="ordinary")
-        assert abs(float(final[3])-(6. if k=="ordinary" else 18.5))<.17
+        assert abs(float(final[3])-{"refused":18.5,"evening":18.,"ordinary":6.}[k])<.17
     for cue,passes in [("Through the window:",["bed","empty","tell","quiet","named"]),
                        ("Hello, little Void.",["back","empty","tell","quiet","named"]),
                        ("Then I'll watch her.",["report","tell","named","edge"]),

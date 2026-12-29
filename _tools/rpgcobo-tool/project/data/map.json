@@ -1405835,14 +1405835,55 @@
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
-                            "name": "",
                             "text": "(Rested.)",
+                            "name": "",
                             "uiclose": 2
                           },
                           {
                             "cmd": "cmd_script",
-                            "code": "::Rokugan.innRestQuest();",
-                            "desc": "RT rest quest"
+                            "desc": "RT rest quest",
+                            "code": "::Rokugan.innRestQuest();"
+                          }
+                        ],
+                        [
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_condop",
+                            "cmdtgt": 11,
+                            "condbits": 1,
+                            "ignoredead": true,
+                            "op": 2,
+                            "showpop": false
+                          },
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_hpmp",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "HP",
+                            "val": 100
+                          },
+                          {
+                            "charaid": "P000",
+                            "cmd": "cmd_hpmp",
+                            "cmdtgt": 11,
+                            "hp1": true,
+                            "op": 1,
+                            "pid": "MP",
+                            "val": 100
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "desc": "RT evening rest",
+                            "code": "::Rokugan.innEvening();"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "(Rested.)",
+                            "name": "",
+                            "uiclose": 2
                           }
                         ],
                         []
@@ -1405852,8 +1405893,9 @@
                         "right": 430,
                         "y": 380
                       },
-                      "text0": "Rest.",
-                      "text1": "Not now."
+                      "text0": "Morning (6 am tomorrow)",
+                      "text1": "${::Rokugan.innEveningLabel()}",
+                      "text2": "Not now."
                     }
                   ],
                   [

@@ -975,10 +975,125 @@
 							"code": "::Rokugan.innRestQuest();"
 						}
 					],
+					[
+						{
+							"cmd": "cmd_showui",
+							"key": "info_money",
+							"op": "hide",
+							"pos": {
+								"right": 100,
+								"top": 100
+							},
+							"uiclose": 1
+						},
+						{
+							"bgmid": "MU022",
+							"cmd": "cmd_bgm",
+							"fadetime": 300,
+							"restore": true
+						},
+						{
+							"cmd": "cmd_screenfxon",
+							"color": 657231871,
+							"num": 1,
+							"sfxid": "color0",
+							"time": 1200
+						},
+						{
+							"cmd": "cmd_wait",
+							"time": 1200
+						},
+						{
+							"cmd": "cmd_screenfxon",
+							"color": 255,
+							"num": 1,
+							"sfxid": "color0",
+							"time": 1600
+						},
+						{
+							"cmd": "cmd_wait",
+							"time": 2000
+						},
+						{
+							"cmd": "cmd_settingget",
+							"pid": "hotelheal",
+							"retvar": "W"
+						},
+						{
+							"cmd": "cmd_if",
+							"cmdblocks": [
+								[
+									{
+										"_var": {
+											"ignoredead": "\tW!=2"
+										},
+										"charaid": "P000",
+										"cmd": "cmd_condop",
+										"cmdtgt": 11,
+										"condbits": 1,
+										"ignoredead": true,
+										"op": 2,
+										"showpop": false
+									}
+								]
+							],
+							"reqs": [
+								{
+									"key": "varcmp",
+									"lvar": "W",
+									"op": "==",
+									"rvar": true
+								}
+							]
+						},
+						{
+							"cmd": "cmd_moneyop",
+							"op": 1,
+							"amount": 0
+						},
+						{
+							"charaid": "P000",
+							"cmd": "cmd_hpmp",
+							"cmdtgt": 11,
+							"hp1": true,
+							"op": 1,
+							"pid": "HP",
+							"val": 100
+						},
+						{
+							"charaid": "P000",
+							"cmd": "cmd_hpmp",
+							"cmdtgt": 11,
+							"hp1": true,
+							"op": 1,
+							"pid": "MP",
+							"val": 100
+						},
+						{
+							"cmd": "cmd_script",
+							"desc": "RT reserve rest",
+							"code": "foreach( p in ::Rokugan.fReserve()){ p.removeCondition( \"K000\"); p.HP = p.MAXHP; p.MP = p.MAXMP; }"
+						},
+						{
+							"cmd": "cmd_script",
+							"desc": "RT evening rest",
+							"code": "::Rokugan.innEvening();"
+						},
+						{
+							"cmd": "cmd_screenfxoff",
+							"sfxbits": 7,
+							"time": 1151
+						},
+						{
+							"cmd": "cmd_wait",
+							"time": 1000
+						}
+					],
 					[]
 				],
-				"text0": "$T.yes",
-				"text1": "$T.no"
+				"text0": "Morning (6 am tomorrow)",
+				"text1": "${::Rokugan.innEveningLabel()}",
+				"text2": "Not now."
 			}
 		],
 		"desc": "宿屋店員に話しかけた時に呼ばれる。",
