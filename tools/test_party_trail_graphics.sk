@@ -1,0 +1,56 @@
+// Native GPU/party trail probe. Run in a disposable 466+ engine profile,
+// fullscreen at the actual display resolution for FSR 2/3. -rttrailmode N
+// selects 1=Native, 2=FSR1 Ultra, 3=FSR1 Quality, 5=FSR2, 6=FSR3, 0=Auto.
+// Call once before walking and at each stop; use existing party_feet probe too.
+local i=::arguments.indexOf("-rttrailmode");
+if(i<0 || i+1>=length(::arguments)) throw "Missing -rttrailmode";
+local mode=int(::arguments[i+1]);
+local options=RPGSystem.ui.menu_config.configtabs[2].list;
+local scale=options.find(@(v)v.pid=="render.sceneScale");
+if(!scale)throw "Missing sceneScale";
+if(!scale.list().find(@(v)v.val==mode)){
+    printf("[TRAIL-GPU] SKIP mode=%d unavailable\n",mode);
+    return;
+}
+if(scale.get()!=mode)scale.set(mode);
+// A temporal provider can initialize asynchronously; record actual submissions,
+// not merely the requested mode. Unsupported modes/fallback are not passes.
+local temporal=::TravelerTemporal, ready=0, countStart=null, accepted=0;
+for(local j=0;j<120;j++){
+    sleep(50);
+    ready=temporal.ready;
+    if((mode==5 || mode==6) && ready==mode-3 && !temporal.blocked){
+        if(countStart==null || temporal.count<countStart)countStart=temporal.count;
+        accepted=temporal.count-countStart;
+        if(accepted>1 && temporal.submitted)break;
+    }else{
+        countStart=null; accepted=0;
+        if(mode!=5 && mode!=6)break;
+    }
+}
+local st=::rpgstage, r=st.view3d.renderer, p=::Rokugan.pfol;
+printf("[TRAIL-GPU] requested=%d effective=%d input=%dx%d output=%dx%d fsr=%S temporal=%d accepted_frames=%d\n",
+       mode,scale.get(),r.rtw,r.rth,r.finalvp[2],r.finalvp[3],""..r.useFSR,ready,accepted);
+if((mode==5 || mode==6) && (ready!=mode-3 || accepted<=0))
+    printf("[TRAIL-GPU] SKIP temporal provider not active (verify fullscreen/capability/fallback)\n");
+if(!st.player3d || p.stage!=st || !length(p.trail) || !length(p.objs))
+    throw "Party trail fixture requires followers";
+local start=st.player3d.pos,gap=::Rokugan.PFOL_GAP,escort=p.convoy ? 3.30 : 0.0;
+local cursor=length(p.trail)-1,acc=0.0,prev=start,point=null,oldCalls=0,newCalls=0;
+foreach(k,o in p.objs){
+    local want=gap*(k+1)+escort,oldAcc=0.0,oldPrev=start,oldPoint=null;
+    for(local j=length(p.trail)-1;j>=0;j--){
+        oldAcc+=p.trail[j].hypot(oldPrev); oldCalls++; oldPrev=p.trail[j];
+        if(oldAcc>=want){oldPoint=p.trail[j];break;}
+    }
+    if(!oldPoint)oldPoint=p.trail[0];
+    while(cursor>=0 && (!point || !(acc>=want))){
+        point=p.trail[cursor--]; acc+=point.hypot(prev);newCalls++;prev=point;
+    }
+    local target=point && acc>=want ? point : p.trail[0];
+    if(target!=oldPoint)throw "Native trail target mismatch";
+    printf("[TRAIL-POS] %d %.4f %.4f %.4f target %.4f %.4f %.4f\n",
+           k,o.pos.x,o.pos.y,o.pos.z,target.x,target.y,target.z);
+}
+printf("[TRAIL-GPU] identical targets mode=%d followers=%d old=%d new=%d\n",
+       mode,length(p.objs),oldCalls,newCalls);
