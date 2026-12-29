@@ -1,0 +1,21 @@
+// Run through the existing native bot in an isolated game profile after mounting
+// a deduplicated pack generation. tmp/frank_dedup_aliases.json is a synthetic
+// list of [resource-relative path A, path B, raw size, signed CRC] from the index.
+local pairs=decodeJSON(FileRef("tmp/frank_dedup_aliases.json").load());
+if(!length(pairs))throw "No alias fixture";
+local n=0;
+foreach(row in pairs){
+    local a=::getResource("/"..row[0]), b=::getResource("/"..row[1]);
+    if(!a || !b || a.path==b.path || !a["node"] || !b["node"])
+        throw "Dedup logical resource names were not preserved";
+    local x=a.node.entry,y=b.node.entry;
+    if(x[0]!=y[0] || x[1]!=y[1] || x[2]!=y[2])
+        throw "Dedup aliases do not share the expected compressed range";
+    local A=a.loadData(),B=b.loadData();
+    A.pos=0; B.pos=0;
+    if(A.size!=row[2] || B.size!=row[2] || (""..A.crc32(0))!=row[3] || (""..B.crc32(0))!=row[3])
+        throw "Dedup native loader raw size/CRC mismatch";
+    n++;
+    printf("[DEDUP-ALIAS] %S %S raw=%d verified\n",row[0],row[1],A.size);
+}
+printf("[DEDUP-ALIAS] done checks=%d failed=0\n",n);
