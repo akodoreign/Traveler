@@ -14,6 +14,11 @@ Boss sprites and banners on this branch are plain placeholders. The art used loc
 and is deliberately not included.
 
 GRAPHICS
+Neural detail adapts Anime4K v4.0 Restore CNN S by bloc97 (2019-2021).
+The embedded weights and shader carry the MIT notice in
+_tools/rpgcobo-tool/project/system/shader/travelerdetail.skfx.
+Source https://github.com/bloc97/Anime4K/blob/master/glsl/Restore/Anime4K_Restore_CNN_S.glsl
+
 The FSR 2 and 3 modes use the AMD FidelityFX Super Resolution runtime.
 See _tools/rpgcobo-tool/addon/AMD-FSR-NOTICE.txt for its license and source.
 The spatial upscaler adapts AMD FidelityFX Super Resolution 1. The shader includes

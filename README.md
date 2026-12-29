@@ -21,6 +21,8 @@ The regular launcher targets **1920×1080** on first launch. If the screen stays
 
 In **Config → Video Setting**, **Auto** at Normal quality measures how long your GPU takes to draw the scene. It can render above screen resolution for smoother edges. When the scene needs upscaling, Auto can use AMD FSR 3, FSR 2 or FSR 1 on supported desktops. **Native** locks 3D to screen resolution. You can switch screen-space reflections on or off separately.
 
+For extra texture detail on a desktop, try **Config → Video Setting → Neural detail → High**. It runs locally on the GPU before the game draws text and menus. It starts **Off** and stays off in laptop mode. Leave it off if fine patterns shimmer or movement slows.
+
 To choose a mode yourself, open **3D upscaling**. **FSR 2 Quality** and **FSR 3 Quality** use earlier frames to reconstruct the scene. If moving characters leave trails, try **Native** or **FSR 1 Ultra Quality**. Laptop mode bypasses the new effects. [Graphics requirements and testing](tools/traveler_fsr/README.md)
 
 See [asset permissions](#credits-and-permissions) for regional restrictions.

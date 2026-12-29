@@ -3,9 +3,9 @@ local reg = SK3DRenderer.PassRegistory;
 
 // Probe the actual rendering context after skCreateScreen. No model-name guesses,
 // OS adapter enumeration or edits to the player's quality presets.
-local ready( name){
+local ready( name, moduleName="travelerfx."){
     try{
-        local tec = skFXFindTechnique( "travelerfx."..name);
+        local tec = skFXFindTechnique( moduleName..name);
         local src = tec?.getShaderSource( 0);
         if( !src) return false;
         local bits = src.getDefineBits();
@@ -28,6 +28,8 @@ local ready( name){
     quality = 0
     scaleMode = 0
     rayMode = 0
+    detailAvailable = false
+    detailMode = 0
 
     start = @( compact){
         laptop = compact;
@@ -41,6 +43,9 @@ local ready( name){
             temporal = autoScale && FileRef("addon/traveler_fsr.dll").exists() &&
                 FileRef("addon/amd_fidelityfx_upscaler_dx12.dll").exists();
             autoRays = rays && desktop && lv >= 32;
+            detailAvailable = desktop && lv >= 31 && ready("detail0","travelerdetail.") &&
+                ready("detail1","travelerdetail.") && ready("detail2","travelerdetail.") &&
+                ready("detail3","travelerdetail.");
         }
         readOptions();
         printf( "[RT GPU] API %d, laptop=%S, FSR1=%S, screen reflections=%S, auto=%S/%S\n",
@@ -50,6 +55,7 @@ local ready( name){
     readOptions = @(){
         quality = ::clientconf.render.quality;
         local scale = ::clientconf.render["sceneScale"] ?? 0;
+        detailMode = detailAvailable && !laptop && ::clientconf.render["neuralDetail"]==1 ? 1 : 0;
         local ray = ::clientconf.render["reflections"] ?? 0;
         scaleMode = [0,1,2,3,4,5,6].contains( scale) ? scale : 0;
         rayMode = [0,1,2].contains( ray) ? ray : 0;
@@ -146,6 +152,15 @@ local ready( name){
         return Math.max( 1.3, float( height)/cap);
     }
 
+    // Neural detail is an explicit choice, independent of the upscaler and preset.
+    useDetail = @( r){
+        if(!detailMode || !detailAvailable || laptop || r.camera!=r.scn.maincamera ||
+                r.finalvp[0] || r.finalvp[1] || r.finalvp[3]<720 || r.rtw<1 || r.rth<1 ||
+                r.rtw>3840 || r.rth>2160) return false;
+        local screen=skGetScreenSize([]);
+        return r.finalvp[2]==screen[0] && r.finalvp[3]==screen[1];
+    }
+
     useRays = @( preset){
         return !laptop && rays && (rayMode == 2 || (rayMode == 0 && autoRays && preset >= 2));
     }
@@ -199,5 +214,40 @@ class reg.TravelerReflections extends reg.DrawImagePass
         wvpReconstructParam( r.camera, m.miscmat0, 0);
         super.performPass( r);
         resolve.performPass( r);
+    }
+}
+
+// Restore fine details in the tone-mapped, deferred main scene before scaling
+// and UI. Two alternating signed textures hold the convolution features.
+// Keep the source separate for the residual and leave the original alpha intact.
+class reg.TravelerDetail
+{
+    layers = null;
+    width = 0;
+    height = 0;
+
+    constructor(r){
+        width=r.rtw; height=r.rth;
+        local a = r.createRenderTarget({w=width,h=height,fmt=SK_RGBA16F});
+        local b = r.createRenderTarget({w=width,h=height,fmt=SK_RGBA16F});
+        local color = r.createRenderTarget({w=width,h=height,fmt=SK_RGBA8});
+        layers = [];
+        foreach(i,t in [a,b,a,color]){
+            local pass = reg.DrawImagePass({tec="travelerdetail.detail"..i});
+            pass.setupPass(r);
+            pass.target=t;
+            if(i) pass.m.tex0=layers[i-1].target;
+            layers .. pass;
+        }
+    }
+
+    function render(r,src){
+        layers[0].m.tex0=src;
+        local resolve=layers[3].m;
+        resolve.tex1=src;
+        resolve.tex2=r.env.gtex1;
+        wvpReconstructParam(r.camera,resolve.miscmat0,0);
+        foreach(pass in layers) pass.performPass(r);
+        return layers[3].target;
     }
 }

@@ -13,6 +13,17 @@ local deferred = r instanceof SK3DRenderer && r.mainpass instanceof SK3DRenderer
 expect( deferred, "test map uses deferred rendering");
 local options = RPGSystem.ui.menu_config.configtabs[2].list;
 local scale = options.find( @( v) v.pid=="render.sceneScale");
+local detail = options.find( @( v) v.pid=="render.neuralDetail");
+expect( detail && detail.list[0].val==0 && detail.list[1].val==1, "Neural detail video control");
+expect( detail.disable()==(!g.detailAvailable || g.laptop), "detail follows shader availability");
+local oldDetail = ::clientconf.render["neuralDetail"];
+detail.set(0);
+expect( detail.get()==0, "detail off");
+if(detail.disable()){
+    detail.set(1);
+    expect( !g.detailMode && !g.useDetail(r), "ignore a saved High option if unavailable");
+    detail.set(0);
+}
 local rays = options.find( @( v) v.pid=="render.reflections");
 expect( scale && rays, "Video controls registered");
 expect( length( scale.list()) == (g.temporal ? 7 : g.fsr ? 5 : 3), "FSR choices follow live shader availability");
@@ -82,6 +93,30 @@ if( g.laptop){
         expect(r.rtw==1920 && r.rth==1080 && !r.useFSR && !r.mainpass.drawpass.fsrpass, "auto native restore");
     }
     checkMode( 1,1,"Native");
+    if(g.detailAvailable && height>=720 && width<=3840 && height<=2160){
+        detail.set(1);
+        sleep(400);
+        local fx = r.mainpass.detailpass;
+        expect( fx && detail.get()==1 && config.neuralDetail==1, "Neural detail on");
+        if(fx){
+            expect( fx.width==r.rtw && fx.height==r.rth && length(fx.layers)==4, "full resolution neural layers");
+            expect( fx.layers[0].target==fx.layers[2].target && fx.layers[0].target!=fx.layers[1].target,
+                "alternating scratch textures");
+            expect( fx.layers[3].target!=fx.layers[0].m.tex0 && fx.layers[3].m.tex1==fx.layers[0].m.tex0,
+                "preserve input for residual");
+            foreach(pass in fx.layers) expect(pass.target!=pass.m.tex0, "no texture feedback");
+        }
+        if(fsr){
+            scale.set(3);
+            sleep(450);
+            local small=r.mainpass.detailpass;
+            expect( small && small.width==r.rtw && small.height==r.rth && small.width<width,
+                "Neural detail follows render resolution");
+        }
+        detail.set(0);
+        sleep(200);
+        expect( !r.mainpass.detailpass && !detail.get(), "release neural layers");
+    }
     if( fsr){
         checkMode( 2,1,"Ultra Quality");
         checkMode( 3,2,"Quality");
@@ -97,4 +132,7 @@ if( g.laptop){
     if( oldRays == null) delete config.reflections; else config.reflections = oldRays;
     g.readOptions();
 }
+if(oldDetail==null) delete ::clientconf.render.neuralDetail;
+else ::clientconf.render.neuralDetail=oldDetail;
+g.readOptions();
 printf( "[RT GPU] done checks=%d failed=%d\n", checks.count, checks.errors);
