@@ -15,17 +15,23 @@ if(!scale.list().find(@(v)v.val==mode)){
 if(scale.get()!=mode)scale.set(mode);
 // A temporal provider can initialize asynchronously; record actual submissions,
 // not merely the requested mode. Unsupported modes/fallback are not passes.
-local submitted=0, ready=0;
+local temporal=::TravelerTemporal, ready=0, countStart=null, accepted=0;
 for(local j=0;j<120;j++){
     sleep(50);
-    if(::TravelerTemporal.submitted)submitted++;
-    ready=::TravelerTemporal.ready;
-    if((mode!=5 && mode!=6) || (submitted>1 && ready==mode-3))break;
+    ready=temporal.ready;
+    if((mode==5 || mode==6) && ready==mode-3 && !temporal.blocked){
+        if(countStart==null || temporal.count<countStart)countStart=temporal.count;
+        accepted=temporal.count-countStart;
+        if(accepted>1 && temporal.submitted)break;
+    }else{
+        countStart=null; accepted=0;
+        if(mode!=5 && mode!=6)break;
+    }
 }
 local st=::rpgstage, r=st.view3d.renderer, p=::Rokugan.pfol;
-printf("[TRAIL-GPU] requested=%d effective=%d input=%dx%d output=%dx%d fsr=%S temporal=%d submissions=%d\n",
-       mode,scale.get(),r.rtw,r.rth,r.finalvp[2],r.finalvp[3],""..r.useFSR,ready,submitted);
-if((mode==5 || mode==6) && (ready!=mode-3 || !submitted))
+printf("[TRAIL-GPU] requested=%d effective=%d input=%dx%d output=%dx%d fsr=%S temporal=%d accepted_frames=%d\n",
+       mode,scale.get(),r.rtw,r.rth,r.finalvp[2],r.finalvp[3],""..r.useFSR,ready,accepted);
+if((mode==5 || mode==6) && (ready!=mode-3 || accepted<=0))
     printf("[TRAIL-GPU] SKIP temporal provider not active (verify fullscreen/capability/fallback)\n");
 if(!st.player3d || p.stage!=st || !length(p.trail) || !length(p.objs))
     throw "Party trail fixture requires followers";
