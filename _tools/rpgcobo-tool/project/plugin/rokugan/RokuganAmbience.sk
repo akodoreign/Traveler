@@ -1,0 +1,354 @@
+import SoundID;
+
+// A muted menu click would keep a silent source running indefinitely.
+// Keep the normal group cancellation and return a finished handle for
+// these one-shots only. Loops and calls with playback options pass through.
+if( !::isNoSound()){
+	local menuShots = { SE000=1, SE001=1, SE002=1, SE003=1, SE004=1, SE005=1, ui_move=1,
+		SE009=1, SE011=1, SE012=1, SE013=1, SE014=1, SE017=1, SE018=1, SE020=1, SE332=1 };
+	local play = ::playSound;
+	::playSound <- function( sid, params=null){
+		local sm = ::soundmanager;
+		if( sm.sevol > 0.0 || params != null || sm.pause || !sid || !(sid in menuShots))
+			return play( sid, params);
+		local shot = sm.getSoundPlayable( sid);
+		if( !shot) return null;
+		sm.muteGroup( shot);
+		shot.stop();
+		return shot;
+	};
+}
+
+// Stereo location recordings are looping effects. Keeping them off the
+// BGM channel lets the score change or duck without rewinding the water.
+local daylightOnly = ::arguments.indexOf( "-rtnodaynight") >= 0;
+// Deliberately list public streets. Keep the daytime cart track
+// out of barracks, guest pavilions and other maps that use the town score.
+local streets = {
+	M098 = 1, M101 = 1, M103 = 1, M151 = 1, M202 = 1, M205 = 1, M210 = 1, M241 = 1,
+	M297 = 1, M343 = 1, M347 = 1, M349 = 1, M351 = 1, M360 = 1, M362 = 1, M369 = 1,
+	M372 = 1, M375 = 1, M379 = 1, M387 = 1, M396 = 1, M416 = 1, M417 = 1, M424 = 1,
+	M438 = 1, M439 = 1
+};
+// Follow the rock chambers across the river cave and deep jade gallery
+// even as the music changes. Keep water out of the cells and palace halls.
+local caverns = {
+	M130 = 1, M131 = 1, M132 = 1, M133 = 1, M181 = 1, M183 = 1, M397 = 1,
+	M398 = 1, M405 = 1, M406 = 1, M407 = 1, M480 = 1, M481 = 1, M482 = 1,
+	M483 = 1, M484 = 1, M485 = 1, M486 = 1, M487 = 1, M488 = 1, M489 = 1
+};
+// The Shadowlands have their own sky and do not use the outdoor clock.
+// Keep the wind on their open roads, clear of the keep and guest rooms.
+local wastes = {
+	M171 = 1, M172 = 1, M173 = 1, M174 = 1, M175 = 1, M176 = 1, M177 = 1,
+	M458 = 1, M459 = 1, M460 = 1, M465 = 1, M466 = 1, M467 = 1, M468 = 1, M469 = 1
+};
+// The lantern and inner gardens, Doji and Isawa's pool courts, and the
+// willow teahouse. Only open water gets these recordings.
+local gardenPonds = {
+	M211 = 1, M281 = 1, M548 = 1, M549 = 1, M550 = 1, M555 = 1,
+	M570 = 1, M571 = 1, M572 = 1, M577 = 1, M588 = 1
+};
+// Breezes and insects in the open stone gardens and the Bayushi maze.
+local pineGardens = {
+	M560 = 1, M566 = 1, M582 = 1, M593 = 1,
+	M604 = 1, M615 = 1, M621 = 1
+};
+// A tray on the veranda and a screen drawn at night. Doji and
+// Isawa have waterside guest pavilions, so keep their pond recordings.
+local guestPavilions = {
+	M539 = 1, M561 = 1, M583 = 1,
+	M594 = 1, M605 = 1, M616 = 1
+};
+// Visitors cross the stone avenue by day. At night the lamps sway.
+// Keep the reception quiet during the siege at Kyuden Hida.
+local entranceReceptions = {
+	M500 = 1, M505 = 1, M510 = 1, M515 = 1,
+	M520 = 1, M525 = 1, M530 = 1, M623 = 1
+};
+// Birds leave the tiled roof over the keep stairs. After dark the
+// timber settles. Keep the stairs quiet during the siege at Hida.
+local keepApproaches = {
+	M541 = 1, M552 = 1, M563 = 1, M574 = 1,
+	M585 = 1, M596 = 1, M607 = 1, M618 = 1
+};
+// Papers and shutters under the open eaves. The sealed library and
+// the archives upstairs have their own interior scores.
+local archiveCourts = {
+	M540 = 1, M551 = 1, M562 = 1, M573 = 1,
+	M584 = 1, M595 = 1, M606 = 1, M617 = 1
+};
+// Practice carries across the dry training yards. The two courts
+// at Doji and Isawa keep their pond ambience.
+local trainingYards = {
+	M537 = 1, M559 = 1, M581 = 1,
+	M592 = 1, M603 = 1, M614 = 1
+};
+// Four planting beds beside the path. Keep Kitsuki and Iuchi
+// on their continuous road recordings through the north gardens.
+local kitchenGardens = {
+	M543 = 1, M554 = 1, M565 = 1,
+	M576 = 1, M587 = 1, M620 = 1
+};
+// The barracks are open yards west of reception. The match at
+// Kyuden Hida still takes over the sound while the ring is active.
+local guardYards = {
+	M535 = 1, M546 = 1, M557 = 1, M568 = 1,
+	M579 = 1, M590 = 1, M601 = 1, M612 = 1
+};
+// Air under the eaves belongs only on the exposed watch terraces.
+local watchTerraces = {
+	M545 = 1, M556 = 1, M567 = 1, M578 = 1,
+	M589 = 1, M600 = 1, M611 = 1, M622 = 1
+};
+// The horses are in the stable yards east of reception.
+local stableYards = {
+	M536 = 1, M547 = 1, M558 = 1, M569 = 1,
+	M580 = 1, M591 = 1, M602 = 1, M613 = 1
+};
+// These two open craters have the same score. Keep the lip quiet
+// from the duel through the ending, and the temple quiet for Hitoro.
+local craterScene = function( st){
+	local mid = st ? st["mapid"] : null;
+	if( mid != "M386" && mid != "M393") return false;
+	local scene = st["mainevent"];
+	local id = (scene && (scene instanceof ::RPGStageEventRunner)) ? scene.evid : null;
+	if( mid == "M393") return id == 2;
+	// G952 is set before the fight and G953 before the final speech.
+	local v = ::rpgvar;
+	return id == 3 || id == 4 || (v && v["G952"] && !v["G953"]);
+};
+// The visit sets G977 before the first words. Stay quiet until
+// the exchange ends, including when Miyahana looks out at the hills.
+local cottageVisit = function( st){
+	if( !st || st["mapid"] != "M395") return false;
+	local scene = st["mainevent"];
+	return scene && (scene instanceof ::RPGStageEventRunner) && scene.evid == 3;
+};
+::Rokugan.ambientCue <- function( st, night){
+	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
+	local mini = this["miniNow"];
+	if( mini && mini["game"] != "photo") return null;
+	local mid = st.mapid, kind = this.dnKind( mid);
+	if( kind == "in" && mid in caverns) return "SE326";
+	if( kind == "in" && mid in wastes) return "SE327";
+	if( kind != "live") return null;
+	// Let Rensei's opening bout and his final kata have the courtyard to themselves.
+	if( mid == "M200"){
+		if( !::rpgvar || !::rpgvar["G301"]) return null;
+		if( st["mainevent"] && (st.mainevent instanceof ::RPGStageEventRunner) && st.mainevent.evid == 6) return null;
+		if( ::rpgvar["G1197"] && ::rpgvar["G1198"] && !::rpgvar["G1200"]) return null;
+		return night ? "SE418" : "SE417";
+	}
+	if( mid == "M228") return night ? "SE420" : "SE419";
+	if( mid == "M255") return night ? "SE422" : "SE421";
+	if( mid == "M213") return night ? "SE426" : "SE425";
+	if( mid == "M288") return night ? "SE428" : "SE427";
+	if( mid == "M252"){
+		// Shrine 23 still has a neutral page while Hoju is alive.
+		// G585 selects Haruki's road. G590 also covers older saves.
+		local v = ::rpgvar;
+		if( v && v["G585"] && !v["G484"] && (v["G1888"] || v["G590"])) return null;
+		return night ? "SE430" : "SE429";
+	}
+	if( mid == "M408"){
+		// The wax goes in before the tunnel, then comes out on return.
+		local v = ::rpgvar;
+		if( v && v["G999"]) return null;
+		// The first cook-fire story visits an earlier summer by the river.
+		local scene = st["mainevent"];
+		if( scene && (scene instanceof ::RPGStageEventRunner) && scene.evid == 9 && v && !v["G1673"]) return null;
+		return night ? "SE432" : "SE431";
+	}
+	if( mid == "M242"){
+		// Ukita calls for stillness until Shizue sees the ghost by the barrel.
+		local v = ::rpgvar, scene = st["mainevent"];
+		if( v && v["G458"] && !v["G448"]) return null;
+		// The final game of Go starts as soon as the party enters.
+		if( v && v["G1197"] && v["G1200"] && !v["G1201"]) return null;
+		if( scene && (scene instanceof ::RPGStageEventRunner)){
+			local id = scene.evid;
+			if( id == 13 || id == 14 || id == 16 || id == 18 || id == 25) return null;
+		}
+		return night ? "SE434" : "SE433";
+	}
+	if( mid == "M418"){
+		// The arrival sets G1045 on its first line. Keep the whole meeting quiet.
+		local v = ::rpgvar, scene = st["mainevent"];
+		if( v && v["G1043"] && !v["G1045"]) return null;
+		if( scene && (scene instanceof ::RPGStageEventRunner)){
+			local id = scene.evid;
+			if( id == 3 || id == 8 || id == 500) return null;
+		}
+		return night ? "SE438" : "SE437";
+	}
+	if( mid == "M323" || mid == "M325"){
+		// Two streets of one winter market. The Ink Door reveal moves
+		// Gendo across the same map between the two automatic events.
+		local v = ::rpgvar, scene = st["mainevent"];
+		local id = (scene && (scene instanceof ::RPGStageEventRunner)) ? scene.evid : 0;
+		if( mid == "M323"){
+			if( v && ((v["G751"] && !v["G765"]) || (v["G765"] && !v["G752"]))) return null;
+			if( id == 8 || id == 9 || id == 10) return null;
+		}else{
+			// The three invitations and the glass seller can rewind history.
+			if( id == 3 || id == 4 || id == 5 || id == 7) return null;
+		}
+		return night ? "SE441" : "SE440";
+	}
+	if( mid == "M386" || mid == "M393"){
+		if( craterScene( st)) return null;
+		return mid == "M386" ? "SE463" : "SE464";
+	}
+	if( mid == "M395"){
+		if( cottageVisit( st)) return null;
+		return night ? "SE467" : "SE466";
+	}
+	if( mid == "M326"){
+		// The audience sets G769 before its first words. The hall door
+		// can rewind history, and the late window is a private memory.
+		local v = ::rpgvar, scene = st["mainevent"];
+		if( v && v["G752"] && !v["G769"]) return null;
+		if( scene && (scene instanceof ::RPGStageEventRunner)){
+			local id = scene.evid;
+			if( id == 3 || id == 5 || id == 9) return null;
+		}
+		return night ? "SE461" : "SE460";
+	}
+	// Cakon has a freshwater wharf west of the market. Both streets share the same score.
+	if( mid == "M415") return night ? "SE410" : "SE409";
+	// Keep the same pool across the two reaches, then let the
+	// heart clearing fall quiet while its music continues.
+	if( mid == "M356" || mid == "M357") return night ? "SE329" : "SE328";
+	local song = st.map["bgmid"];
+	if( song == "MU139") return night ? "SE312" : "SE311";
+	if( song == "MU108") return "SE313";
+	if( song == "MU142") return "SE320";
+	if( mid in this.DN_SNOW) return "SE317";
+	if( mid in gardenPonds) return night ? "SE331" : "SE330";
+	if( mid in pineGardens) return night ? "SE360" : "SE359";
+	// Hida's winter gardens have a frozen pond and cold cedar wind.
+	// Leave them quiet when the siege replaces the everyday scenes.
+	if( mid == "M538" || mid == "M544"){
+		if( ::rpgvar && ::rpgvar["G1644"]) return null;
+		return night ? "SE317" : "SE359";
+	}
+	if( mid in guestPavilions){
+		if( mid == "M539" && ::rpgvar && ::rpgvar["G1644"]) return null;
+		return night ? "SE362" : "SE361";
+	}
+	if( mid in entranceReceptions){
+		if( mid == "M500" && ::rpgvar && ::rpgvar["G1644"]) return null;
+		return night ? "SE364" : "SE363";
+	}
+	if( mid in keepApproaches){
+		if( mid == "M541" && ::rpgvar && ::rpgvar["G1644"]) return null;
+		return night ? "SE366" : "SE365";
+	}
+	if( mid in archiveCourts) return night ? "SE356" : "SE355";
+	if( mid in trainingYards) return night ? "SE358" : "SE357";
+	if( mid in kitchenGardens) return night ? "SE347" : "SE346";
+	if( mid in guardYards) return night ? "SE345" : "SE344";
+	if( mid in watchTerraces) return night ? "SE334" : "SE333";
+	if( mid in stableYards) return night ? "SE336" : "SE335";
+	// The dovecotes settle at dusk. Gochu's bell has no clapper.
+	if( mid == "M374") return night ? "SE412" : "SE411";
+	if( mid in streets || (mid >= "M631" && mid <= "M652"))
+		return night ? "SE315" : "SE316";
+	if( song == "MU102" || song == "MU135" || song == "MU107")
+		return night ? "SE315" : "SE314";
+	return null;
+};
+
+// At most the current recording and the previous one are live. Start
+// loading silently. A cancelled asynchronous decode cannot play later
+// because SoundPlayable.stop() clears its mixer before starting the source.
+local beds = [];
+local speech = { hold = 0 };
+local startBed = function( id){
+	local item = ::conf._resource.snd[id];
+	if( !item) return;
+	local p = ::playSound( id, { gain = 0.0, memcache = 0 });
+	if( !p) return;
+	beds.append( { id = id, player = p, level = 0.0, gain = item.gain, ready = false });
+	printf( "[RT] ambience %S %S\n", id, item.wav);
+};
+::Rokugan.ambientTick <- function( dt){
+	local st = ::rpgstage;
+	local paused = !!::RPGMain["pause"] || ::soundmanager.pause;
+	local wanted = this.ambientCue( st, !daylightOnly && this.clock.isNight());
+	if( ::soundmanager.sevol <= 0.0) wanted = null;
+	// Cover the space between lines and let the last consonant clear.
+	// The last playable can remain assigned after a field remark ends.
+	local voice = this["voiceNow"];
+	speech.hold = (voice && voice.isPlaying()) ? 700 : Math.max( 0, speech.hold - dt);
+	local current = beds.find( @( b) b.id == wanted);
+	if( !current && wanted && !paused && beds.len() < 2) startBed( wanted);
+	// The shrine brazier is event 4. Stay inside its five-unit pool of light.
+	// Share the second bed slot with transitions so a crossing never plays three loops.
+	local fire = 0.0;
+	if( (wanted == "SE437" || wanted == "SE438") && st["player3d"] && st.player3d["pos"]){
+		local p = st.player3d.pos, dx = p.x - 37.0, dz = p.z - 11.0;
+		fire = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 21.0));
+		if( fire > 0.0 && current && !paused && beds.len() == 1) startBed( "SE439");
+	}
+	// Use the same two slots. The palace pond extends from (15,9)
+	// to (27,18). Fade with distance from the nearest bank.
+	local ice = 0.0;
+	if( wanted == "SE461" && st["player3d"] && st.player3d["pos"]){
+		local p = st.player3d.pos;
+		local dx = Math.max( 0.0, Math.abs( p.x - 21.0) - 6.0);
+		local dz = Math.max( 0.0, Math.abs( p.z - 13.5) - 4.5);
+		ice = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 22.75));
+		if( ice > 0.0 && current && !paused && beds.len() == 1) startBed( "SE462");
+	}
+	// The cup is on the east end of the veranda, five units to silence.
+	local tea = 0.0;
+	if( wanted == "SE466" && st["player3d"] && st.player3d["pos"]){
+		local p = st.player3d.pos, dx = p.x - 31.25, dz = p.z - 8.25;
+		tea = Math.max( 0.0, Math.min( 1.0, (25.0 - dx*dx - dz*dz) / 21.0));
+		if( tea > 0.0 && current && !paused && beds.len() == 1) startBed( "SE468");
+	}
+	foreach( bed in beds){
+		local p = bed.player, keep = bed.id == wanted || (bed.id == "SE439" && fire > 0.0)
+			|| (bed.id == "SE462" && ice > 0.0)
+			|| (bed.id == "SE468" && tea > 0.0);
+		if( !p.ssref){
+			if( !keep){ p.stop(); removei; }
+			continue;
+		}
+		local src = p.getSoundSource();
+		if( !src || src.getState() == SK_SND_DONE){ p.stop(); removei; continue; }
+		if( !bed.ready){ src[SK_SND_LOOP] = true; bed.ready = true; }
+		// Wave sources support looping but only streamed music supports pause.
+		// Fade to silence while paused and retain the same recording on resume.
+		// Pull the bed back during events. SoundPlayable.setVolume follows
+		// the live Effects control and does not touch music or speech.
+		local target = (!keep || paused) ? 0.0 : (speech.hold ? 0.14 : (st["mainevent"] ? 0.53 : 1.0));
+		if( bed.id == "SE439") target *= fire;
+		if( bed.id == "SE462") target *= ice;
+		if( bed.id == "SE468") target *= tea;
+		local attack = paused ? 140.0 : ((keep && speech.hold) ? 90.0 : 620.0);
+		if( !keep && (bed.id == "SE463" || bed.id == "SE464") && craterScene( st)) attack = 90.0;
+		if( !keep && (bed.id == "SE466" || bed.id == "SE467" || bed.id == "SE468") && cottageVisit( st)) attack = 90.0;
+		local step = dt / (target > bed.level ? 1200.0 : attack);
+		bed.level += Math.max( -step, Math.min( step, target - bed.level));
+		p.setVolume( bed.level * bed.gain);
+		if( !keep && bed.level <= 0.0){ p.stop(); removei; }
+	}
+};
+// The stage itself stops updating on pause and during map loads. A light
+// audio thread can still finish the outgoing fade or quiet the source.
+if( !::isNoSound()) newthread().start( function(){
+	local last = skGetTime();
+	try{
+		for(;;){
+			sleep( 40);
+			local dt = skGetTime( last); last = skGetTime();
+			::Rokugan.ambientTick( Math.min( 100, dt));
+		}
+	}catch( ex){
+		foreach( b in beds) b.player.stop();
+		printexception( ex);
+	}
+});

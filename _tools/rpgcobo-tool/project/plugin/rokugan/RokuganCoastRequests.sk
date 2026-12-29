@@ -1,0 +1,41 @@
+// These coast errands are still offered in the installed maps, including on
+// old saves. Their numbers and progress flags predate the road scheduler.
+::Rokugan.JOURNAL_QUESTS.append( { id = 271, who = "P100", title = "The Bell Below", open = ["G054"],
+	taken = "G1770", hunted = "G1771", done = "G1772", job = null,
+	offer = "Speak to the Kaiu signal keeper on the Yasuki coast road.",
+	hunt = "Take the east trail to Bellstone Cave. Recover the bronze clapper in the old winch chamber.",
+	back = "Return the bronze clapper to the Kaiu signal keeper on the Yasuki coast road." });
+::Rokugan.JOURNAL_QUESTS.append( { id = 272, who = "P100", title = "Lanterns at Low Tide", open = ["G054"],
+	taken = "G1773", hunted = "G1774", done = "G1775", job = null,
+	offer = "Find Mio the lamp keeper in the Harbor Ward of Hoshi-no-Ichi.",
+	hunt = "Cross Lanternbank Marsh to Tideglass Cavern. Turn the upper sluice by the blue lamp.",
+	step = "G1779", nextHunt = "The sluice is open. Take the sealed oil case from the lower shelf in Tideglass Cavern.",
+	back = "Return the oil to Mio in the Harbor Ward of Hoshi-no-Ichi." });
+::Rokugan.JOURNAL_QUESTS.append( { id = 273, who = "P100", title = "The Ferryman's Ledger", open = ["G054", "G1775"],
+	taken = "G1776", hunted = "G1777", done = "G1778", job = null,
+	offer = "Find Kenta the ferryman in the Harbor Ward of Hoshi-no-Ichi.",
+	hunt = "Climb the high path in Tideglass Cavern. Search the knotted rope on the dry ledge.",
+	back = "Return the ledger to Kenta in the Harbor Ward of Hoshi-no-Ichi." });
+
+::Rokugan.JOURNAL_SIDE.append( { id = 274, who = "P100", title = "Helping the People", open = ["G054", "G1780"], done = "G200",
+	  text = "Take the Hida road west from the Kaiu Wall garrison. Speak to the gate guard in Kyuden Hida castle town." } );
+
+// The old giver pages set 274 on a partial turn-in, but leave the finished
+// individual ID on the last one. Normalize only these saved selections.
+// A player who switches to the main story or another quest stays there.
+::Rokugan.coastTrack <- function(){
+	local v = ::rpgvar, t = int(v["G1244"] || 0);
+	if(t < 271 || t > 274 || !v["G054"]) return;
+	if(v["G1780"]){
+		if(t != 274 && !v["G200"] && v["G1772"] && v["G1775"] && v["G1778"]) v["G1244"] = 274;
+		return;
+	}
+	if(t != 274) return;
+	// Resume work already in the pack before offering another errand.
+	if(v["G1770"] && !v["G1772"]) v["G1244"] = 271;
+	else if(v["G1773"] && !v["G1775"]) v["G1244"] = 272;
+	else if(v["G1775"] && v["G1776"] && !v["G1778"]) v["G1244"] = 273;
+	else if(!v["G1772"]) v["G1244"] = 271;
+	else if(!v["G1775"]) v["G1244"] = 272;
+	else if(!v["G1778"]) v["G1244"] = 273;
+};

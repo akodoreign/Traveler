@@ -71,11 +71,13 @@ class Mesh:
         o += 4
         self.faces = []
         n, o = self.data[o], o + 1
+        self.face_offsets = [o]
         for _ in range(n):
             kind = self.data[o + 3]
             size, length = struct.unpack_from(">ii", self.data, o + 4)
             self.faces.append(np.frombuffer(self.data, TYPES[kind], length, o + 12).reshape(-1, 3))
             o += 12 + size + 4
+            self.face_offsets.append(o)
         o += 4
         n, o = self.data[o], o + 1
         self.bones = []
@@ -84,6 +86,33 @@ class Mesh:
             self.bones.append(self.data[o + 2:o + 2 + size].decode())
             o += 2 + size
         self.bones_end = o
+
+    def under(self, data):
+        """Apply native_human/under/*.tri as wearUnder does. Keep the shared mesh untouched."""
+        if not data or data[0] != len(self.faces):
+            return self
+        o = 1
+        blocks = [self.data[:self.face_offsets[0]]]
+        for start, end in zip(self.face_offsets, self.face_offsets[1:]):
+            kind, o = data[o], o + 1
+            if kind == 2:
+                blocks.append(self.data[start:end])
+            elif kind == 0:
+                blocks.append(self.data[start:start + 4] + bytes(12))
+            elif kind == 1:
+                size, length = struct.unpack_from(">II", data, o + 4)
+                if data[o + 3] not in (3, 7) or length % 3 or size != length * (2 if data[o + 3] == 3 else 4):
+                    raise ValueError("Invalid under-body index buffer")
+                blocks.append(data[o:o + 16 + size])
+                o += 16 + size
+            else:
+                raise ValueError("Unknown under-body surface type")
+        if o != len(data):
+            raise ValueError("Incorrect under-body byte count")
+        result = Mesh(b"".join(blocks + [self.data[self.face_offsets[-1]:]]))
+        if any(len(f) and f.max() >= len(result.stream[POSITION]) for f in result.faces):
+            raise ValueError("Under-body mask belongs to a different mesh")
+        return result
 
     @property
     def points(self):
@@ -226,29 +255,93 @@ def part(path, role, texture=None):
 def hat_fit(face, kind):
     """How the game seats a shared hat on this head, and the face with its hair pressed under it (human_fit_hats.py)."""
     fit = {} if BEFORE else table("native_tailoring/index.json").get("hatFits", {}).get(face, {})
-    return fit.get(kind), fit.get("face") if kind in fit and kind not in ("A143", "A172") else None
+    own = fit.get("faces", {}).get(kind) or fit.get("face")            # a head may have one face for hats and another for helmets
+    return fit.get(kind), own if kind in fit and kind not in ("A143", "A172") else None
 
 
-def person(key, wear=None, foe=False):
+def sewn_choice(record, clan, skin, dye_key=None):
+    """Match RokuganNativeChara.sk sewnChoice and sewnLook for one native skin."""
+    sewn = table("native_tailoring/index.json").get("sewn", {})
+    kinds = sewn.get(record["mesh"])
+    if kinds and record.get("palette") == "A100_road":
+        kinds = sewn.get("A100")
+    wear = (kinds or {}).get(clan) or (kinds or {}).get("ronin")
+    if not wear:
+        return None
+    body = table("native_human/under/index.json").get(skin, "")
+    female = any(s in body for s in ("female", "sayo", "mitsue", "yosai", "grandmother"))
+    looks = wear["f" if female else "m"]
+    who = dye_key or skin or ""
+    code = 7
+    for c in who:
+        code = (code * 31 + ord(c)) & 0x7fffffff
+    look = looks[0 if who.startswith("trav_") else (code >> 3) % len(looks)]
+    model = look[3] if len(look) > 3 else look[0]
+    if exists(f"resource/{TAILOR}{look[0]}.pm") and exists(f"resource/{TAILOR}{model}.mdl"):
+        return look
+    return None
+
+
+def live_outfit(record, clan, body, dye_key=None):
+    """Resolve the renderer's actual garment and skin mask, including clan-specific armour PM files."""
+    skin = body["path"].split("/")[-1]
+    look = sewn_choice(record, clan, skin, dye_key)
+    if look:
+        model = look[3] if len(look) > 3 else look[0]
+        outfit = part(TAILOR + look[0], "outfit")
+        outfit["cloth"] = [f"resource/{TAILOR}cloth/{name}_srgb.png" for name in look[1:3]]
+    else:
+        outfit = tailored_part(record, clan, "outfit")
+        model = outfit["path"].split("/")[-1]
+    if model.startswith("mawashi_"):
+        # The sleeveless top only needs the underarm join.
+        if model == "mawashi_cords_m":
+            return outfit
+        model = "sumai_shoulders"
+    base = table("native_human/under/index.json").get(skin)
+    mask = f"resource/{HUMAN}under/{model}~{base}.tri"
+    if base and exists(mask) and read(mask)[0] == len(mesh(body["path"])[0].faces):
+        body["under"] = mask
+        outfit["cover"] = False
+    return outfit
+
+
+def game_person(key, wear=None, foe=False, dye_key=None):
+    """Runtime outfit variant. Keep person() unchanged for tools which explicitly repair old assets."""
+    return person(key, wear, foe, runtime=True, dye_key=dye_key)
+
+
+def person(key, wear=None, foe=False, *, runtime=False, dye_key=None):
     """The parts the game draws for a character. wear: None (an NPC) or {"body","head","mask","cape","costume"}."""
     human = table("native_human/index.json").get(key)
     if not human:
         return None
-    parts = [part(HUMAN + key, "body")]
+    parts = [part(HUMAN + human.get("skin", key), "body")]
     defaults, clan = tailored("defaults", key), table("native_gear/gear.json")["palettes"].get(key)
-    clan = (defaults or {}).get("clan") or clan or "ronin"
+    if runtime:
+        index = table("native_tailoring/index.json")
+        defaults = index["defaults"].get(key)
+        if defaults and defaults["mesh"][:4] in BANNED:
+            defaults = index["items"][defaults["mesh"][:4]] | {"clan": defaults.get("clan") or "ronin"}
+        clan = (defaults or {}).get("clan") if foe else (wear or {}).get("clan") or clan
+        clan = clan or "ronin"
+    else:
+        clan = (defaults or {}).get("clan") or clan or "ronin"
     outfit, head, hat_face = defaults, None, human.get("hatFace") if foe else None
     fit = None
     ornaments = table("native_ornament/index.json").get(key, [])
     if wear and wear.get("costume"):
         outfit = tailored("costumes", wear["costume"])
-    elif wear and wear.get("body") and wear["body"] != "A100" and (defaults or {}).get("starterItem") != wear["body"]:
-        outfit = tailored("wearerBodyFits", f"{key}:{wear['body']}") or tailored("items", wear["body"])
+    elif wear and wear.get("body") and (runtime or wear["body"] != "A100") and (defaults or {}).get("starterItem") != wear["body"]:
+        item = index["items"].get(wear["body"]) if runtime else tailored("items", wear["body"])
+        outfit = tailored("wearerBodyFits", f"{key}:{wear['body']}") or item
         if key == "side_yosai" and wear["body"] == "A111":
             outfit = None
             parts.append(part("native_chara/side_yosai_outfit", "outfit"))
+    if runtime and outfit and not all(exists(f"resource/{TAILOR}{outfit['mesh']}.{ext}") for ext in ("pm", "mdl")):
+        outfit = None
     if outfit:
-        parts.append(tailored_part(outfit, clan, "outfit"))
+        parts.append(live_outfit(outfit, clan, parts[0], dye_key) if runtime else tailored_part(outfit, clan, "outfit"))
     elif foe and human.get("outfit"):
         parts.append(part(HUMAN + human["outfit"], "outfit"))
     elif not foe and not any(p["role"] == "outfit" for p in parts):
@@ -264,6 +357,7 @@ def person(key, wear=None, foe=False):
     elif wear:
         if wear.get("costumeHead"):
             head = tailored("costumeHeads", wear["costumeHead"])
+            fit = (head or {}).get("fit")
         elif wear.get("head"):
             head = tailored("headFits", f"{key}:{wear['head']}")
             if not head:
@@ -357,20 +451,27 @@ def texture(name):
 def triangles(parts, world, width=1.):
     """Posed triangles with a colour each, for draw()."""
     out = []
-    covered = any(p.get("cover") for p in parts)
+    sumai = any(p["path"].startswith(TAILOR + "mawashi_") for p in parts)
+    covered = not sumai and any(p.get("cover") for p in parts)
     throat = any(p.get("throat") for p in parts)
     for p in parts:
         model, materials = mesh(p["path"])
+        if p.get("under"):
+            model = model.under(read(p["under"]))
         rigid = p["role"] in ("face", "hat", "mask", "weapon") or p["path"].endswith("headband")
         fit = p.get("fit") or (1, 1, 1, 0, 0, 0)
         points = skin(model.points * fit[:3] + fit[3:], model.weights(), model.bones, world, width, rigid)
         for i, (face, material) in enumerate(zip(model.faces, materials)):
             label = material["name"]
+            if sumai and p["role"] == "body" and label == "cece8de_wrap":
+                continue
             if p["role"] == "body" and covered and (label.endswith(("_core", "_wrap")) or
                                                     label.endswith("_throat") and not throat):
                 continue
             color = np.array([(material["color"] >> s & 255) / 255 for s in (24, 16, 8)]) ** (1 / 2.2)
             source = p["texture"] if i == 0 and p.get("texture") else material["texture"]
+            if i < len(p.get("cloth", [])) and exists(p["cloth"][i]):
+                source = p["cloth"][i]
             rgb = np.broadcast_to(color, (len(face), 3))
             if source and UV in model.stream and exists(source):
                 atlas = texture(source)

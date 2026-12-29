@@ -1,0 +1,17 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,poets=0;
+if(st.mapid=="M228" && !("rtPoetTest" in r)){
+    r.rtPoetTest <- true;
+    local arg=::arguments.indexOf("-rtpoetcase"), route=arg>=0?::arguments[arg+1]:"";
+    if(route=="fee") ::rpgstat.money=0;
+    if(route=="hire") ::rpgstat.money=1200;
+    if(route=="repute") v["G416"]=0;
+    if(route=="wit" || route=="stiff"){
+        local succeed=route=="wit";
+        r.roll = function(pct){ return succeed; };
+    }
+}
+foreach(e in st.events) if(e && e["data"] && e.data["mdlid"]=="EP549" && e["rp3d"] && e.rp3d.visible) poets++;
+printf("[POET] %S %S %S %d %d %d\n",st.mapid,
+   r.bustKey("Doji Poet") || "none",r.bustKey("Doji poet") || "none",
+   int(v["G293"]||0),int(v["G294"]||0),poets);
+if(r.bustview && r.bustview.target>0) printf("[POET] visible %S\n",r.bustkey);

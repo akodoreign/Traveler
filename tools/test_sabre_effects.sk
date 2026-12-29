@@ -1,0 +1,193 @@
+// Native probe, disposable M001 2 or 3. -debuglv 20 -rtfast
+// -rt "lead P100;party P101,P102,P105" -rtbot evalf,../../tools/test_sabre_effects.sk
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local dst = b.getChara3D( pc ), src = b.getChara3D( foe ), bank = "/resource/efx/rt/sabre/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local hit = Damage( SkillCommand( foe, ::conf.skill[key], [pc] ), pc );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local art = @( dmg ) r.sabreRoute( dmg, "FX023" );
+local visual = function( hit, target, name ){
+	local before = [hit.dst.HP, hit.dst.MP, hit.src.HP, hit.val, length( hit.cmd.events ), length( hit.ovctx )];
+	local fx = r.impactEffect( target, hit, "FX023" );
+	return typeof( fx ) == SS_TABLE && fx.waittime == ::conf._resource.efx.FX023.waittime &&
+		hit.dst.HP == before[0] && hit.dst.MP == before[1] && hit.src.HP == before[2] && hit.val == before[3] &&
+		length( hit.cmd.events ) == before[4] && length( hit.ovctx ) == before[5] && active( name );
+};
+local names = {
+	S403="draw",
+	S404="stance",
+	S413="captain",
+	S423="heir",
+	S424="master",
+	S431="ancestor",
+	S446="seppun",
+	S450="matsu",
+	S484="ushimo",
+	S485="sentry",
+	S493="cleave",
+	S498="axes",
+	S516="doji",
+	S523="furnace",
+	S532="pinion",
+	S549="dai",
+	S590="current",
+	S599="serpent",
+	S606="frozen",
+	S655="coin"
+};
+sleep( 2750 );
+check( src && src["nativeBody"] && dst && dst["nativeBody"], "native models" );
+foreach( key, name in names ){
+	local hit = probe( key ), sk = hit.skill;
+	check( art( hit ).art == name, key .. " original" );
+	hit.skill = clone sk;
+	check( art( hit ).art == name, key .. " copy" );
+	foreach( field in ["useact","atkact","hitact"] ){
+		hit.skill[field] = clone sk[field];
+		check( !art( hit ), key .. " replacement " .. field );
+		hit.skill[field] = sk[field];
+	}
+	hit.skill.name = "other";
+	check( !art( hit ), key .. " renamed action" );
+	hit.skill = sk;
+	hit.ovctx.hitefx <- "FX023";
+	check( !art( hit ), key .. " contact override" );
+	hit = probe( key );
+	local ordinary = "contact/" .. r.impactKind( "FX023", sk.elembits, DMG_HIT );
+	foreach( ext in [".ptd",".webp"] ){
+		local file = bank .. name .. ext;
+		::getResource = @( f ) f == file ? null : fetch( f );
+		local fallback = !art( hit ) && visual( hit, dst, ordinary ) && !active( "sabre/" .. name );
+		::getResource = fetch;
+		check( fallback && art( hit ).art == name, key .. ext .. " original weapon restored" );
+	}
+	check( visual( hit, dst, "sabre/" .. name ), key .. " native graphic, state and wait" );
+	sleep( 76 );
+}
+sleep( 720 );
+check( !active(), "all particles expired" );
+
+foreach( key in ["S003","S013","S104","S137","S162","S491","S981"] )
+	check( !art( probe( key ) ), key .. " untouched" );
+local test = probe( "S403" );
+foreach( flag in ["skip","heal","miss"] ){
+	test[flag] = true;
+	check( !art( test ), flag .. " veto" );
+	test[flag] = false;
+}
+check( !r.sabreRoute( test, "FX027" ) && !r.sabreRoute( test, "FX418" ), "other effect" );
+test.skill = clone test.skill;
+test.skill.elembits = 16;
+check( !art( test ), "arrow replacement" );
+test = probe( "S403" );
+local visible = dst.visible;
+dst.visible = false;
+check( visual( test, dst, "contact/blade" ) && !active(), "hidden target uses stock contact" );
+dst.visible = visible;
+check( r.impactEffect( { nativeBody=null }, test, "FX023" ) == "FX023", "non-native fallback" );
+foreach( pair in [[DMG_MISS,"contact/miss"],[DMG_SHIELD,"contact/guard"],[DMG_CRITICAL,"sabre/draw"]] ){
+	test.result = pair[0];
+	test.miss = test.result == DMG_MISS;
+	local landed = test.result == DMG_CRITICAL;
+	check( !!art( test ) == landed && visual( test, dst, pair[1] ), pair[1] .. " result" );
+	if( landed ) check( active( "contact/critical" ), "critical accent" );
+	sleep( 717 );
+	check( !active(), "no remaining cut" );
+}
+
+// Keep the original deflection path. An enemy striking itself gets no second draw.
+local returned = probe( "S403" ), mirror = { formbits=1, elembits=0, dmgrate=1., successrate=1., hitact={} };
+local reflected = ::RPGSystem.option["opt_reflect"].action( mirror, "defend", returned, pc );
+check( reflected && returned.skip && !art( returned ) && length( returned.cmd.events ) == 1 &&
+	returned.cmd.events[0].id == "reflect" && returned.cmd.events[0].chr == foe, "reflection queued" );
+local seen = { mode="mirror", count=0, target=foe, key=null, damage=0 };
+::Rokugan._test_sabre_fx <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( actor, hit, id ){
+	local out = this._test_sabre_fx( actor, hit, id );
+	if( !seen.mode ) return out;
+	local clean = hit.result == DMG_HIT || hit.result == DMG_CRITICAL;
+	if( seen.mode == "mirror" ){
+		check( hit.src == foe && hit.dst == foe && !art( hit ) && !active(), "reflected once" );
+	}else{
+		local show = clean && seen.mode != "missing";
+		check( hit.dst == seen.target && !!art( hit ) == show && out.waittime == 200, seen.mode .. " target, art and delay" );
+		check( show ? active( "sabre/" .. names[seen.key] ) : !active(), seen.mode .. " native contact" );
+		if( seen.mode == "missing" ) check( !clean || active( "contact/blade" ), "fallback on the same frame" );
+	}
+	seen.count++;
+	seen.damage = hit.val;
+	return out;
+};
+returned.cmd.applyEvents();
+returned.cmd.waitFor( foe, pc );
+check( seen.count == 1 && !active(), "reflection complete" );
+seen.mode = null;
+
+local mi = r.member( "Mitsue" );
+check( mi, "Mitsue present" );
+r.state( foe ).lastsk <- ::conf.skill["S532"];
+local copy = SkillCommand( mi, ::conf.skill["S505"], [foe] );
+r.onTalent( copy );
+local mimic = Damage( copy, foe );
+mimic.result = DMG_HIT;
+check( copy.skill != ::conf.skill["S532"] && art( mimic ).art == "pinion" &&
+	visual( mimic, src, "sabre/pinion" ), "Many Faces preserves the correct Feather Blade" );
+sleep( 725 );
+seen.mode = "copied"; seen.count = 0; seen.key = "S532";
+copy.exec();
+copy.waitFor( mi, foe );
+check( seen.count == 1, "one copied contact" );
+sleep( 750 );
+
+// Each story opponent has two wait actions left on entry. Submit an ordinary
+// Strike at Natsuko and let skillchange choose the actual art and opponent.
+foreach( pc0 in b.members ) pc0.setLV( 58 );
+local marker = stage.getLocation( "*enemyloc" );
+foreach( i, duel in [["E313","Rensei","S403"],["E347","Rensei","S423"],["E435","Gendo","S484"]] ){
+	local f = RPGEnemy(), point = Vector3D( marker.pos ).add( .7-i*1.4, 0, i == 1 ? -2.5 : 0 );
+	f.setDataID( duel[0] );
+	b.addBattleEnemy( f ).setPosition( (point.x,point.y,point.z,marker.dir) );
+	b.syncEnemyListUI();
+	seen.mode = null; seen.count = 0;
+	seen.target = r.member( duel[1] );
+	seen.target.HP = seen.target.MAXHP;
+	seen.key = duel[2];
+	sleep( 550 );
+	for( local j=0; j<3; j++ ){
+		local cmd = SkillCommand( f, ::conf.skill["S003"], [pc] );
+		cmd.waitFor( f, seen.target );
+		if( j == 2 ) seen.mode = seen.key;
+		cmd.exec();
+		cmd.waitFor( f, seen.target );
+		if( j < 2 ) check( cmd.skill == ::conf.skill["S000"] && !active(), seen.key .. " original focus" );
+		else check( cmd.skill == ::conf.skill[seen.key] && cmd.dsts[0] == seen.target && seen.count == 1 &&
+			seen.target.HP == Math.max( 0, seen.target.MAXHP-seen.damage ), seen.key .. " original draw and damage" );
+	}
+	sleep( 615 );
+	check( !active(), seen.key .. " cleanup" );
+	if( i == 0 ){
+		seen.mode = "missing"; seen.count = 0; seen.key = "S404";
+		seen.target.HP = seen.target.MAXHP;
+		local cmd = SkillCommand( f, ::conf.skill[seen.key], [seen.target] );
+		::getResource = @( path ) path == (bank .. "stance.webp") ? null : fetch( path );
+		cmd.exec();
+		cmd.waitFor( f, seen.target );
+		::getResource = fetch;
+		check( seen.count == 1 && !active() && seen.target.HP == Math.max( 0, seen.target.MAXHP-seen.damage ),
+			"missing texture preserves stance" );
+	}
+}
+::Rokugan.impactEffect = ::Rokugan._test_sabre_fx;
+printf( "[VFX] DONE\n" );

@@ -1,0 +1,243 @@
+// Private native test. Use M001 3 for controlled actions and normal dialogue.
+// Also run M001 97, 96, 98 and M319 1 for the second enemy, both hypnotised
+// groups and a kappa. Repeat with -rt-laptop. Keep the same roster in each.
+// -debuglv 20 -rtfast -rtbot evalf,../../tools/test_reply_effects.sk
+// -rt "lead P102;party P100,P101,P104;var G757=1"
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, foe = b.enemies[0];
+local pc = b.members[0], caster = b.getChara3D( pc ), dst = b.getChara3D( foe );
+local fetch = ::getResource, base = "/resource/efx/rt/", bank = base .. "reply/";
+local hypno = !!foe.data["rt_hypno"], kappa = !!foe.data["rt_kappa"];
+local check = function( ok, tag ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. tag );
+	printf( "[VFX] PASS %S\n", tag );
+};
+local active = function( path ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx &&
+		typeof( o.efx["efx"] ) == SS_STRING && o.efx.efx.indexOf( path ) == 0 );
+};
+local probe = function( pc, key ){
+	local d = Damage( SkillCommand( pc, clone ::conf.skill[key], [foe] ), foe );
+	d.result = DMG_HIT;
+	return d;
+};
+local route = @( d ) r.replyRoute( d, caster, dst );
+local st = { key=null, mode=null, kind=null, nominal=null, delay=null, hits=0, fires=0, cue="", pops="", bark="", delta=0 };
+
+r._testReplyProfile <- r.activeAbilityProfile;
+r.activeAbilityProfile <- function( sk ){
+	if( st.mode == "inactive" ) return null;
+	return this._testReplyProfile( sk );
+};
+
+// Probe with the real active gesture and resolved encounter state at contact.
+local exercise = function( key, kind ){
+	local d = probe( pc, key ), sk = d.skill, ref = ::conf.skill[key];
+	local tag = key .. " " .. kind .. " ";
+	check( !d.rtReply && !route( d ), tag .. "no inherited answer" );
+	r.replyCue( d, kind );
+	check( route( d ) == kind && d.rtReply.target == foe, tag .. "canonical shallow copy" );
+	check( !r.replyRoute( d, dst, caster ) && !r.replyRoute( d, caster, null ) &&
+		!r.replyRoute( d, null, dst ), tag .. "correct actors" );
+	local other = probe( b.members[1], key );
+	r.replyCue( other, kind );
+	check( !other.rtReply && !route( other ), tag .. "different party member" );
+	local mark = d.rtReply;
+	mark.target = pc;
+	check( !route( d ), tag .. "retargeted" );
+	mark.target = foe;
+	mark.answer = key == "S476" ? (hypno ? "discern" : "unbind") : (kappa ? "refuse" : "spill");
+	check( !route( d ), tag .. "wrong response" );
+	mark.answer = kind;
+	foreach( suffix in [".ptd",".webp"] ){
+		local missing = bank .. kind .. suffix;
+		::getResource = @( f ) f == missing ? null : fetch( f );
+		local result = route( d );
+		::getResource = fetch;
+		check( !result && route( d ) == kind, tag .. "missing " .. suffix );
+	}
+	foreach( code in [DMG_MISS,DMG_SHIELD,DMG_CRITICAL] ){
+		d.result = code;
+		check( !!route( d ) == (code == DMG_CRITICAL), tag .. "result " .. code );
+	}
+	d.result = DMG_HIT;
+	foreach( f in ["heal","miss","skip"] ){
+		d[f] = true;
+		check( !route( d ), tag .. "veto " .. f );
+		d[f] = false;
+	}
+	foreach( f in ["skilltype","useact","atkact","hitact","cmdtgt","name",key=="S476"?"rt_interrogate":"rt_bow"] ){
+		sk[f] = f == "name" ? "Unrelated" : null;
+		check( !route( d ), tag .. "different " .. f );
+		sk[f] = ref[f];
+	}
+	sk.elembits = 1;
+	check( !route( d ), tag .. "different element" );
+	sk.elembits = 0;
+	sk.atknum = [2,2];
+	check( !route( d ), tag .. "second hit" );
+	sk.atknum = ref.atknum;
+	d.ovctx.hitefx <- "FX023";
+	check( !route( d ), tag .. "effect override" );
+	delete d.ovctx.hitefx;
+	check( route( d ) == kind, tag .. "fallback ends with the same art" );
+};
+
+r._testReplyPop <- r.pop;
+r.pop <- function( v, text, color=0xffd040ff ){
+	if( st.key && v == foe ){
+		if( text == "SEEN THROUGH" ) st.pops = st.pops .. "I";
+		if( text == "(doesn't bow back)" ) st.pops = st.pops .. "N";
+		if( text == "BOWS BACK" ) st.pops = st.pops .. "B";
+		if( text == "SUKI!" ) st.pops = st.pops .. "S";
+	}
+	return this._testReplyPop( v, text, color );
+};
+r._testReplyBark <- r.bark;
+r.bark <- function( name, v, text ){
+	if( st.key && v == foe && (name == "rope" || name == "bow") ) st.bark = st.bark .. name;
+	return this._testReplyBark( name, v, text );
+};
+r._testReplyCue <- r.replyCue;
+r.replyCue <- function( d, kind ){
+	if( st.key && d.cmd == st.cmd ) st.cue = st.cue .. kind;
+	return this._testReplyCue( d, kind );
+};
+r._testReplyContact <- r.contactIn;
+r.contactIn <- function( actor, least ){
+	local delay = this._testReplyContact( actor, least );
+	if( st.key && actor == caster ){
+		st.nominal = least;
+		st.delay = delay;
+	}
+	return delay;
+};
+r._testReplyFire <- r.arrowFlight;
+r.arrowFlight <- function( actor, d, delay ){
+	local out = this._testReplyFire( actor, d, delay );
+	if( st.key && d.cmd == st.cmd ){
+		st.fires++;
+		local layer = caster.animlayers.layers[0], clip = "_active_ability_" .. st.key;
+		check( actor == caster && d.dst == foe && st.fires == 1 && st.nominal == 100 &&
+			delay == st.delay && !active( bank ), st.tag .. "one original release" );
+		if( st.mode != "inactive" ) check( layer && layer["id"] == clip &&
+			!!active( base .. "ability/" .. st.key ), st.tag .. "original gesture" );
+		printf( "[FIRE] %S %S release=%d delay=%S\n", st.key, st.mode, skGetTime()-st.start, delay );
+	}
+	return out;
+};
+r._testReplyHit <- r.impactEffect;
+r.impactEffect <- function( target, d, id ){
+	local now = skGetTime(), out = this._testReplyHit( target, d, id );
+	if( st.key && d.cmd == st.cmd ){
+		st.hits++;
+		st.delta = d.val;
+		local expected = st.mode == "active" || st.mode == "critical" || st.mode == "natural" && st.kind != "open";
+		local raw = this.impactKind( id, d.skill.elembits, d.result );
+		local prior = active( base .. "contact/" .. raw .. ".ptd" ), mark = active( bank );
+		check( st.hits == 1 && st.fires == 1 && target == dst && d.dst == foe &&
+			d.src == pc && id == "FX023" && out.waittime == 200, st.tag .. "single hit and wait" );
+		check( expected ? (mark && !prior && mark.efx.efx == bank .. st.kind .. ".ptd") :
+			(!mark && !!prior), st.tag .. "one contact" );
+		check( !!active( base .. "contact/critical.ptd" ) == (d.result == DMG_CRITICAL),
+			st.tag .. "critical overlay" );
+		printf( "[HIT] %S %S hit=%d wait=%d val=%d result=%d art=%S\n",
+			st.key, st.mode, now-st.start, out.waittime, d.val, d.result, mark ? st.kind : raw );
+		if( st.mode == "natural" && expected ) exercise( st.key, st.kind );
+	}
+	return out;
+};
+
+local enter = function( cmd, key, kind, mode ){
+	cmd.waitFor( pc, foe );
+	st.cmd <- cmd;
+	st.key = key;
+	st.kind = kind;
+	st.mode = mode;
+	st.nominal = null;
+	st.delay = null;
+	st.tag <- key .. " " .. kind .. " " .. mode .. " ";
+	st.hits = 0;
+	st.fires = 0;
+	st.pops = "";
+	st.cue = "";
+	st.bark = "";
+	st.delta = 0;
+	local dark = bank .. kind .. ".webp";
+	if( mode == "missing" ) ::getResource = @( f ) f == dark ? null : fetch( f );
+	st.start <- skGetTime();
+};
+local leave = function(){
+	::getResource = fetch;
+	st.key = null;
+	st.mode = null;
+	check( st.hits == 1 && st.fires == 1, st.tag .. "count" );
+	sleep( 965 );
+	check( !active( bank ) && !active( base .. "contact/" ) &&
+		!active( base .. "ability/" ), st.tag .. "cleanup" );
+};
+
+sleep( 2210 );
+check( pc.dataid == "P102" && pc.hasSkill( "S476" ) && pc.hasSkill( "S483" ) &&
+	caster.nativeKey == "trav_gendo", "Gendo and both actual commands" );
+foreach( key in ["S003","S013","S104","S122","S400","S478","S537","S577","S615","S645"] ){
+	local d = probe( pc, key );
+	check( !route( d ), key .. " independent contact" );
+}
+
+// Isolate a one-point contact from damage variance. Use a shallow copy
+// and play the engine's normal motion, waits, impacts and damage application.
+if( foe.dataid == "E190" ) foreach( key in ["S476","S483"] ){
+	local kind = key == "S476" ? "discern" : "refuse";
+	local modes = ["active","missing","miss","guard","critical","inactive","silent"];
+	if( key == "S483" ){ modes[0] = "missing"; modes[1] = "active"; }
+	foreach( mode in modes ){
+		local d = probe( pc, key ), cmd = d.cmd, hp = foe.HP, tp = pc.TP, mp = pc.MP;
+		d.critical = mode == "critical";
+		d.shield = mode == "guard";
+		d.miss = mode == "miss";
+		d.result = d.critical ? DMG_CRITICAL : (d.shield ? DMG_SHIELD : (d.miss ? DMG_MISS : DMG_HIT));
+		d.val = d.shield || d.miss ? 0 : 1;
+		enter( cmd, key, kind, mode );
+		if( mode != "silent" ) r.replyCue( d, kind );
+		cmd.act( cmd.skill.useact )?.wait();
+		cmd.attackAction( d );
+		cmd.waitFor( pc, foe );
+		cmd.act( cmd.skill.endact );
+		check( foe.HP == hp-d.val && pc.MP == mp && pc.TP == tp && !foe.escaped &&
+			!r.state( foe ).broken, st.tag .. "prescribed damage only" );
+		leave();
+	}
+}
+
+// Real commands. No marks are injected here. A second bow to an open
+// kappa must leave the previous reply, popup and bark behind entirely.
+foreach( i, key in (hypno ? ["S476"] : kappa ? ["S483","S483"] : ["S476","S483"]) ){
+	local sk = ::conf.skill[key], tp = pc.TP, mp = pc.MP, weapon = pc.getWeapon();
+	local prior = r.state( foe )["known"] || 0, hp = {}, open = !!r.state( foe ).broken;
+	foreach( e in b.enemies ) hp[e] <- e.HP;
+	local cmd = SkillCommand( pc, sk, b.getCommandTargets( pc, foe, sk.cmdtgt, false ) );
+	local kind = key == "S476" ? (hypno ? "unbind" : "discern") :
+		(!kappa ? "refuse" : open ? "open" : "spill");
+	check( !!(i && kappa) == open && length( cmd.dsts ) == 1 && cmd.dsts[0] == foe &&
+		pc.canConsumeForSkill( sk ), key .. " one eligible enemy" );
+	enter( cmd, key, kind, "natural" );
+	cmd.exec();
+	cmd.waitFor( pc, foe );
+	check( st.pops == (key == "S476" ? "I" : open ? "" : kappa ? "BS" : "N") &&
+		st.bark == (hypno ? "rope" : !open && kappa ? "bow" : "") &&
+		st.cue == (open ? "" : kind), st.tag .. "exact reply and notices" );
+	check( cmd.skill.hitact == sk.hitact && pc.getWeapon() == weapon &&
+		tp-pc.TP == (key == "S476" ? 4 : 0) && pc.MP == mp, st.tag .. "unchanged cost" );
+	check( !!foe.escaped == hypno && !!r.state( foe ).broken == kappa &&
+		!!foe.hasCondition( "K030" ) == kappa, st.tag .. "escape and Suki" );
+	check( (r.state( foe )["known"] || 0) == (key == "S476" ? (prior | r.weakbits( foe )) : prior),
+		st.tag .. "revealed weaknesses" );
+	foreach( e in b.enemies )
+		check( e.HP == (e == foe ? hp[e]-st.delta : hp[e]), st.tag .. "damage " .. e.dataid );
+	printf( "[RESULT] %S %S target=%S tp=%d hp=%d escaped=%d broken=%d known=%d K021=%d\n",
+		key,kind,foe.dataid,tp-pc.TP,st.delta,foe.escaped?1:0,r.state( foe ).broken?1:0,
+		r.state( foe )["known"] || 0,foe.hasCondition( "K021" )?1:0 );
+	leave();
+}
+printf( "[VFX] DONE\n" );

@@ -48,6 +48,17 @@ local GAME = "_tools/rpgcobo-tool/";
 
 //	The installed version's file: the game folder's own record (written by the last in-game update) or the repo
 //	root's (a git clone / a downloaded zip), whichever is newer.
+// Retain numeric IDs for earlier builds and manifest comparisons.
+::Rokugan.updRelease <- function(n){
+    if(n<462)return "build "..n;
+    local ordinal=101+n-462;
+    return sprintf("%d.%02d",int(ordinal/100),ordinal%100);
+};
+::Rokugan.updNeedsZip <- function(){
+    return !FileRef("addon/traveler_fsr.dll").exists() ||
+        !FileRef("addon/amd_fidelityfx_upscaler_dx12.dll").exists();
+};
+
 ::Rokugan.updLocalJSON <- function( name){
 	local a = this.updReadJSON( skGetCurrentDir() .. "/rt_" .. (name == "version.json" ? "version.json" : "manifest.json"));
 	local b = this.updReadJSON( skGetCurrentDir() .. "/../../" .. name);
@@ -287,9 +298,14 @@ local GAME = "_tools/rpgcobo-tool/";
 	local ok = 0, bad = [];
 	local active = GAME .. "project/rtpacks/active.json";
 	local hasActive = need.indexOf( active) >= 0;
+	local mb = 0.0, done = 0.0;							//	(MB as floats: a full repair is over 2 GB)
+	foreach( p in need) if( p != active) mb += remote.files[p][1] / 1048576.0;
 	foreach( i, p in need){
 		if( p == active) continue;	// Activate only after every other download succeeds.
-		this.updShow( "Downloading %d / %d: %S" % (i + 1, length( need), p.substring( p.lastIndexOf( "/") + 1)));
+		//	One big file holds the window still for a while, so say how far it is and that it isn't stuck.
+		this.updShow( "Updating: %d%% (%d of %d MB). Please leave this window open, even if it pauses."
+			% (int( done * 100.0 / Math.max( mb, 0.01)), int( done), int( mb + 0.5)));
+		done += remote.files[p][1] / 1048576.0;
 		try{
 			local e = remote.files[p], bb = this.updReusePack( p, e);
 			if( !bb) bb = this.updGet( p);
@@ -333,12 +349,12 @@ local GAME = "_tools/rpgcobo-tool/";
 	}
 	if( !ok){
 		runner.showMessage( { key = "message_talk", name = "", uiclose = 2, text = fast
-			? sprintf( "Already up to date (version %d).", v)
-			: sprintf( "Every game file matches GitHub (version %d).", v) });
+			? sprintf( "Already up to date (%S).", this.updRelease(v))
+			: sprintf( "All update files match GitHub (%S).", this.updRelease(v)) });
 		return;
 	}
 	runner.showMessage( { key = "message_talk", name = "", uiclose = 2, text = sprintf(
-		"%d files updated to version %d. The game must restart to load them.", ok, v) });
+		"%d files updated to %S. Restart the game to load them.", ok, this.updRelease(v)) });
 	local r = runner.showChoices( { backenable = false, cmdblocks = [[], []], text0 = "Close the game now", text1 = "Later" });
 	if( r == 0) skExit( 0);
 };
@@ -348,6 +364,10 @@ local GAME = "_tools/rpgcobo-tool/";
 	this.updStamp = skGetTime() .. "x" .. int( ::rnd.nextf( 0.0, 1000000.0));
 	this.updNoticeHide();
 	local mine = this.updLocalJSON( "version.json");
+    if(this.updNeedsZip()){
+        runner.showMessage({ key="message_talk", name="", uiclose=2,
+            text="For the new graphics modes, back up savedata and download the full Traveler ZIP from GitHub once. Extract to a new folder, copy your saves, then use Update / Verify here for future updates." });
+    }
 	if( !mine){
 		runner.showMessage( { key = "message_talk", name = "", uiclose = 2,
 			text = "This copy doesn't know its version yet. Choose Verify all files once, then Update works." });
@@ -374,7 +394,7 @@ local GAME = "_tools/rpgcobo-tool/";
 	this.updHide();
 	local lv = mine["version"] || 0, rv = theirs["version"] || 0;
 	runner.showMessage( { key = "message_talk", name = "", uiclose = 2, text = sprintf(
-		"Installed: version %d.  On GitHub: version %d.%S", lv, rv, rv > lv ? "  An update is ready." : "") });
+		"Installed %S.  GitHub %S.%S", this.updRelease(lv), this.updRelease(rv), rv > lv ? "  An update is ready." : "") });
 	local r = runner.showChoices( { backenable = true, cmdblocks = [[], [], []],
 		text0 = "Update (fast)", text1 = "Verify all files", text2 = "Back" });
 	if( r != 0 && r != 1) return;
@@ -407,12 +427,14 @@ local GAME = "_tools/rpgcobo-tool/";
 			if( http.statuscode != 200) return;
 			local theirs = decodeJSON( bb.asText()), lv = mine["version"] || 0, rv = theirs["version"] || 0;
 			log( "title check: installed %d, GitHub %d" % (lv, rv));
-			if( rv <= lv || !::rpgstage || ::rpgstage.mapid != "M000" || ::Rokugan.updNotice) return;
+			local zip = ::Rokugan.updNeedsZip();
+			if( (!zip && rv <= lv) || !::rpgstage || ::rpgstage.mapid != "M000" || ::Rokugan.updNotice) return;
 			local root = ::rootview, W = root.bnd.w, Ht = root.bnd.h;
 			local v = SKLabelView( "", FontAttribute( Fonts.get( "ui"), 22, 0xffd84aff, SK_FONT_BOLD));
 			v.enabled = false;
 			v.bnd.set( 40, Ht - 92, W - 80, 30);
-			v.setText( "Update available: version %d (you have %d). Choose Update / Verify on the menu." % (rv, lv));
+			v.setText( zip ? "New graphics need a fresh ZIP. See Update / Verify." :
+                "Update available %S (you have %S). Choose Update / Verify." % (::Rokugan.updRelease(rv), ::Rokugan.updRelease(lv)));
 			root.addChild( v);
 			::Rokugan.updNotice = v;
 		}catch( ex){

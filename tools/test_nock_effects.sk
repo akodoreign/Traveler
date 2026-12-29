@@ -1,0 +1,62 @@
+// Native battle M001 3, -debuglv 20 -rtfast -rtbot evalf,../../tools/test_nock_effects.sk
+// -rt "lead P102;equip P102+0+W104,P100+0+W104;party P100"
+import DamageResultType;
+local stage = ::rpgstage, r = ::Rokugan, b = stage.battle, foe = b.enemies[0];
+local path = "/resource/efx/rt/contact/flight.ptd", fetch = ::getResource;
+local check = function( ok, why ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. why );
+	printf( "[VFX] PASS %S\n", why );
+};
+local flight = function(){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && o.efx["efx"] == path );
+};
+sleep( 2300 );
+local seen = { start=0, end=0, hide=false };
+r._testLoose <- r.arrowFlight;
+r.arrowFlight <- function( actor, dmg, delay ){
+	this._testLoose( actor, dmg, delay );
+	local a = flight(), fitted = dmg.src.dataid == "P102" && dmg.src.getWeapon().dataid == "W104";
+	check( delay == 100 && dmg.dst == foe && !!a == !seen.hide, "ordinary release, 100 ms" );
+	if( a ){
+		local span = a.scale.x * 1.86 * 86 / 128;
+		check( Math.abs( span - (fitted ? .3175 : 1.2497) ) < .001 &&
+			Math.abs( a.scale.y - (fitted ? .365 : 1.0) ) < .001 &&
+			Math.abs( a.timescale - 1.55 ) < .001, "arrow span, thickness and travel rate" );
+	}
+	seen.start++;
+};
+r._testArrive <- r.impactEffect;
+r.impactEffect <- function( actor, dmg, id ){
+	local out = this._testArrive( actor, dmg, id );
+	check( id == "FX027" && actor.rpgobj == foe && out.waittime == 200, "unchanged target and contact" );
+	seen.end++;
+	return out;
+};
+local attack = function( pc, result, hide=false ){
+	local equipment = pc.getWeapon(), sk = pc.getAttackSkill(), cmd = SkillCommand( pc, sk, [foe] );
+	local d = Damage( cmd, foe ), hp = foe.HP, vp = r.state( pc ).bp;
+	d.result = result;
+	d.critical = result == DMG_CRITICAL;
+	d.miss = result == DMG_MISS;
+	d.shield = result == DMG_SHIELD;
+	local loss = d.miss || d.shield ? 0 : 3;
+	d.val = loss;
+	seen.start = seen.end = 0;
+	seen.hide = hide;
+	if( hide ) ::getResource = @( f ) f == path ? null : fetch( f );
+	cmd.attackAction( d );
+	cmd.waitFor( pc, foe );
+	::getResource = fetch;
+	check( seen.start == 1 && seen.end == 1 && !flight() && d.result == result && d.skill == sk &&
+		foe.HP == hp-loss && pc.getWeapon() == equipment && r.state( pc ).bp == vp, "one shot, outcome and cleanup" );
+	sleep( 390 );
+};
+local gendo = b.members[0], other = b.members[1];
+check( gendo.dataid == "P102" && gendo.getWeapon().dataid == "W104" &&
+	other.dataid == "P100" && other.getWeapon().dataid == "W104", "two archers with W104" );
+foreach( result in [DMG_HIT, DMG_MISS, DMG_SHIELD, DMG_CRITICAL] ) attack( gendo, result );
+attack( gendo, DMG_HIT, true );
+attack( other, DMG_HIT );
+r.arrowFlight = r._testLoose;
+r.impactEffect = r._testArrive;
+printf( "[VFX] DONE\n" );

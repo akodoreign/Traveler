@@ -9,7 +9,7 @@
 //	Moves: up half a metre (1 block) walking, 1 m (2 blocks) with a jump (setting jumph; straight on only), down off a
 //	ledge up to 4 m; a gap narrower than a body (one block between two walls) is shut; no squeezing past corners.
 
-::Rokugan.nav <- { map = null, w = 0, d = 0, top = null, fw = 0, fd = 0, ftop = null };
+::Rokugan.nav <- { map = null, w = 0, d = 0, top = null, fw = 0, fd = 0, ftop = null, trunks = null };
 
 //	the grids for the current map (built once per map; a few seconds on the largest maps)
 ::Rokugan.navGrid <- function(){
@@ -33,7 +33,12 @@
 		local bx = cx * 2 + 1, bz = cz * 2 + 1;
 		if( bx < FW && bz < FD) top[cz * W + cx] = ftop[bz * FW + bx];
 	}
-	this.nav = { map = st.mapid, w = W, d = D, top = top, fw = FW, fd = FD, ftop = ftop };
+	//	trees are free blocks, which blockat doesn't see: their trunks are solid all the same (M216, the squirrel
+	//	walking into one again and again)
+	local trunks = [];
+	try{ foreach( fb in bw.collectFreeBlocks( 0xffffffff, [])) if( fb.fbtype == 20) trunks.append( [fb.x, fb.z]); }
+	catch( ex){ printf( "[RT] BOT nav: no tree list: %S\n", "" .. ex); }
+	this.nav = { map = st.mapid, w = W, d = D, top = top, fw = FW, fd = FD, ftop = ftop, trunks = trunks };
 	return this.nav;
 };
 
@@ -104,6 +109,9 @@
 			for( local k = 0; k < 4; k++) block( mx * 2 + k % 2, mz * 2 + k / 2);
 	}
 	local tx = t % W, tz = t / W;
+	foreach( r_ in g.trunks) for( local fz = r_[1] - 2; fz <= r_[1] + 2; fz++) for( local fx = r_[0] - 2; fx <= r_[0] + 2; fx++)
+		if( (Math.abs( fx - sx) > 1 || Math.abs( fz - sz) > 1) && (Math.abs( fx - tx) > 1 || Math.abs( fz - tz) > 1))
+			block( fx, fz);
 	local heap = [], hv = [];											//	a binary heap of cells by estimate
 	local push = function( c, v){
 		heap.append( c); hv.append( v);

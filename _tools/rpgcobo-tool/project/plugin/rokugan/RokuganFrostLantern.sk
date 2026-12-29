@@ -1,0 +1,141 @@
+// The envoys' bench and the paper-lined granite lantern, before and after E05.
+// All dialogue, trial state and progression remain in the three map pages.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtFrost <- null;
+local hinge=function(q,angle){
+    // The front panel hangs on the left pin. The frost faces inward.
+    m.prop(q.paper,18.826,2.765,8.168,angle,0.);
+};
+local stopSleeve=function(q){
+    q.sleeveCue=null;
+    if(q.sleeveSound) q.sleeveSound.stop();
+    q.sleeveSound=null;
+};
+local setup=function(st){
+    local kit=st.rtEnvironmentKit;
+    local add=function(name,x,z,s){
+        local a=kit.add("frost_" .. name,x,2.005,z,s,0.);
+        kit.castShade(a);
+        return a;
+    };
+    local q={key="",ms=0.,party=[],runner=null,g=null,h=null,extras=[],
+             sleeveCue=null,sleeveSound=null,
+             stone=add("stone",19.,8.40,.125),seat=add("seat",20.628,8.39,1.),
+             paper=add("paper",18.826,8.168,.125),supported=false};
+    hinge(q,0.);
+    st.rtFrost=q;
+    return q;
+};
+local support=function(st,q){
+    if(q.supported) return;
+    local p=st.player3d.pos;
+    // Do not enclose a save standing in the once empty garden.
+    if(p.x>18.1 && p.x<21.92 && p.z>7.63 && p.z<8.91) return;
+    local bw=st.bw,bmp=bw.bmp || Bitmap(bw.w,bw.d);
+    for(local x=37;x<=42;x++) bmp.set(x,16,1);
+    bw.bmp=bmp;
+    st.bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+    st.bwcol.ref.setBarriorMap(bmp);
+    q.supported=true;
+};
+local person=function(st,q,pid,model){
+    local f=::Rokugan.pfol;
+    foreach(i,b in ::rpgstat.members.filter(@(p) p)) if(b.dataid==pid){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs) && f.objs[i-1]) return f.objs[i-1];
+    }
+    // Gendo's investigation can begin with a full party. No member is displaced.
+    if(!q[model]){
+        local a=RPG3DObject.create3DObject({mdlid=model});
+        st.scn.addObject(a);
+        a.anime2({id="stand"});
+        if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+        q[model] <- a;
+    }
+    q.extras.append(q[model]);
+    q[model].setVisible(true);
+    return q[model];
+};
+local bank=@(name) ::getMotionData(::getResource("/resource/native_environment/" .. name .. ".mot"));
+local cast=function(st,q){
+    q.low <- bank("ushimo_bedside");
+    q.show <- bank("frost_handle");
+    q.g=person(st,q,"P102","EP202");
+    q.h=person(st,q,"P104","EP204");
+    // The shared actor helper releases motion and camera on stop. Its
+    // lifetime must not depend on the order of the two stop callbacks.
+    local actors={key="lantern",hero=null,lord=null,cast=[],party=[]};
+    hall.cast(st,actors);
+    q.runner=st.mainevent;
+    q.party=actors.party;
+    foreach(a in [q.g,q.h]) if(a!=st.player3d && a!=actors.hero) hall.join(st,actors,a);
+    st.mainevent._setstopfunc("rt_frost_return",@(){
+        stopSleeve(q);
+        hinge(q,0.);
+        foreach(a in q.extras) a.setVisible(false);
+        q.extras=[]; q.party=[]; q.g=null; q.h=null;
+        q.runner=null; q.key=""; q.ms=0.;
+    });
+    local p=st.player3d;
+    // An approach from the stream must not take Haruki through the lantern.
+    local south=p.pos.z<8.40;
+    local x=p==q.g ? 18.258 : south ? 20.01 : p==q.h ? 19.69 : 19.77;
+    local z=p==q.g ? 8.56 : south ? 7.45 : p==q.h ? 9.06 : 9.84;
+    m.walk(st,0,x,z,806.);
+};
+::Rokugan.frostBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M286" || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtFrost || setup(st);
+    if(q.runner!=st.mainevent || q.key=="" || !q.g || !q.h) cast(st,q);
+    stopSleeve(q);
+    q.sleeveCue=k=="open" ? "SE423" : k=="shut" ? "SE424" : null;
+    q.key=k;q.ms=0.;
+    if(k=="bench") hall.frame(st,19.63,8.65,.31,4.12);
+    if(k=="open") hall.frame(st,18.89,8.43,.45,2.79);
+    if(k=="frost") hall.frame(st,18.723,7.977,.30,1.14);
+    if(k=="wick") hall.frame(st,19.06,8.348,.384,2.47);
+    if(k=="answer") hall.frame(st,19.,8.58,.43,3.24);
+    if(k=="shut") hall.frame(st,19.,8.43,.40,2.96);
+};
+local ease=@(v) .5-.5*Math.cos(Math.PI*m.unit(v));
+::RPGStage.rtBeforeFrost <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeFrost(dt);
+    if(rtFrost && rtFrost.runner && (rtFrost.runner!=mainevent || battle || mapid!="M286" || !player3d || !rtEnvironmentKit))
+        stopSleeve(rtFrost);
+    if(mapid!="M286" || !player3d || !rtEnvironmentKit) return;
+    local q=rtFrost || setup(this);
+    support(this,q);
+    if(q.key=="" || !q.g || !q.h) return;
+    local t=q.ms,k=q.key,h=q.h,g=q.g;
+    q.ms+=dt;
+    local open=k=="bench" ? 0. : k=="open" ? ease((t-776.)/669.) :
+        k=="shut" ? 1.-ease(t/565.) : 1.;
+    hinge(q,open*2.92);
+    // The opening reach is silent. Consume the cue even on mute or a skipped swing.
+    if(q.sleeveCue && (k=="shut" || t>=776.)){
+        local cue=q.sleeveCue;
+        q.sleeveCue=null;
+        if(t<(k=="open" ? 1445. : 565.) && !::isNoSound() && !::soundmanager.pause && ::soundmanager.sevol>0.)
+            q.sleeveSound=q.paper.playSound(cue);
+    }
+    if(g!=player3d) m.place(g,18.258,2.4,8.56,0.);
+    if(h!=player3d) m.place(h,19.69,2.4,9.06,0.);
+    local i=0;
+    foreach(a in q.party) if(a!=g && a!=h){
+        m.place(a,17.75-.69*i,2.4,9.62,0.);
+        m.turn(a,19.,8.40);i++;
+    }
+    if(k=="bench" && t<820.) return;
+    if(k=="bench" && t<935.) m.release(player3d);
+    m.turn(g,18.84,8.56);
+    m.turn(h,18.87,8.20);
+    if(k=="bench") return;
+    local reach=k=="open" ? m.unit(t/775.) : k=="shut" ? 1.-m.unit((t-582.)/757.) : 1.;
+    m.pose(g,q.show,49.*reach+29.*open);
+    if(k=="wick" || k=="answer" || k=="shut"){
+        local u=k=="wick" ? ease(t/754.) : k=="shut" ? 1.-ease((t-580.)/708.) : 1.;
+        m.pose(h,q.low,342.-35.*u);
+    }
+};

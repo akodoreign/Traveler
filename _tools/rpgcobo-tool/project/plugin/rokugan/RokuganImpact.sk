@@ -1,0 +1,1888 @@
+// The strike itself. Resolve at hit_normal playback, after movement, while
+// CleanHits still has the attacking bones. All marks die on their own clock.
+import DamageResultType;
+
+local root = "/resource/efx/rt/contact/";
+local physical = {
+	FX023="blow", FX024="hammer", FX027="blade", FX028="blade", FX029="blade",
+	FX033="blow", FX034="blow", FX036="spear", FX037="spear"
+};
+local weapon = { [1]="blade", [2]="spear", [4]="knife", [8]="hammer", [16]="arrow", [32]="staff", [4096]="blow" };
+local weaponMask = 1 | 2 | 4 | 8 | 16 | 32 | 4096;
+
+::Rokugan.impactKind <- function( id, bits, result ){
+	if( !physical[id] ) return null;
+	if( result == DMG_MISS ) return "miss";
+	if( result == DMG_SHIELD ) return "guard";
+	if( result != DMG_HIT && result != DMG_CRITICAL ) return null;
+	if( id == "FX036" || id == "FX037" ) return physical[id];
+	return weapon[bits & weaponMask] || physical[id];
+};
+
+// Move along the viewing ray to clear the torso without shifting the
+// projected point of contact or cutting the stroke at the floor.
+local foreground = function( at, inverse, distance=1.05 ){
+	local eye = inverse.getTranslation( Vector3D() ).sub( at );
+	if( eye.length() > distance + .45 ) at.add( eye.normalize().scale( distance ) );
+	return at;
+};
+
+local mark = function( stage, kind, at, inverse, reverse, size, bank=root ){
+	local path = bank .. kind .. ".ptd";
+	if( !::getResource( path ) ) return false;
+	local fx = SK3DEffect( path );
+	fx.efx = { efx=path };
+	fx.pos( at );
+	fx.rot << inverse.getRotation( Quaternion() );
+	fx.scale( reverse ? -size : size, size, size );
+	stage.scn.addObject( fx );
+	fx.startParticle();
+	return fx;
+};
+
+// Match the condition as well as its stock cue. Leave custom replacements
+// and unregistered or hidden conditions alone. The HUD owns the later icon.
+local statusRoot = "/resource/efx/rt/status/";
+local status = {
+	K001=["FX010","torso"], K002=["FX005","brow"], K003=["FX012","head"],
+	K004=["FX006","head"], K005=["FX013","head"], K006=["FX009","torso"],
+	K021=["FX011","torso"], K023=["FX008","torso"], K029=["FX008","ground"],
+	K030=["FX005","torso"], K051=["FX011","ground"], K052=["FX013","torso"],
+	K054=["FX006","head"], K055=["FX010","torso"], K061=["FX013","ground"],
+	K162=["FX011","ground"], K163=["FX011","ground"], K165=["FX012","brow"],
+	K166=["FX011","torso"], K167=["FX011","brow"], K168=["FX008","torso"]
+};
+
+// Measure spacing on the subject's camera plane. Fighters can be metres
+// apart in the scene and only a few pixels apart in a staggered formation.
+local statusSpacing = function( stage, target, at, chest, inverse, ground, shift=true ){
+	local p = Vector3D( chest ).transform( stage.cam.viewmat );
+	local room = 1.65, offset = Vector3D( 0 );
+	foreach( chr in stage.battle.charas ){
+		if( !chr || chr == target.rpgobj || chr.isDead() ) continue;
+		local actor = stage.battle.getChara3D( chr );
+		if( !actor || !actor["nativeBody"] || !actor.visible ) continue;
+		local q = ::Rokugan.bodyPoint( actor ).transform( stage.cam.viewmat );
+		if( q.z >= -.1 ) continue;
+		local dx = p.x-q.x*p.z/q.z, dy = p.y-q.y*p.z/q.z;
+		local dist = Math.sqrt( dx*dx+dy*dy );
+		room = Math.min( room, dist );
+		if( shift && dist > .01 && dist < 1.0 ){
+			local w = (1.0-dist)/dist;
+			offset.add( dx*w, ground ? 0 : dy*w, 0 );
+		}
+	}
+	if( offset.length() > .22 ) offset.normalize().scale( .22 );
+	if( shift ) at.add( offset.transform0( inverse ) );
+	return Math.clamp( .33+.43*room, .56, 1.0 );
+};
+
+::Rokugan.conditionEffect <- function( target, key, id ){
+	local fallback = { id=id };
+	try{
+		local row = status[key], stage = ::rpgstage;
+		if( !row || row[0] != id || !stage || !stage["battle"] || !target ||
+			!target["nativeBody"] || !target["rpgobj"] || target.rpgobj.isDead() ) return fallback;
+		local original = ::conf._resource.efx[id];
+		if( !original || !::getResource( statusRoot .. key .. ".webp" ) ) return fallback;
+		local chest = this.bodyPoint( target ), at = Vector3D( chest ), site = row[1];
+		if( site == "ground" ){
+			at = Vector3D( target.pos ).add( 0, .32, 0 );
+		}else if( site == "head" || site == "brow" ){
+			if( target.nativeBody.findBone( "head" ) ) at = this.bodyPoint( target, "head" );
+			else at.add( 0, .36, 0 );
+			at.add( 0, site == "head" ? .58 : .07, 0 );
+		}
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local scale = statusSpacing( stage, target, at, chest, inverse, site == "ground" );
+		foreground( at, inverse, 1.37 );
+		if( !mark( stage, key, at, inverse, false, scale, statusRoot ) ) return fallback;
+		return { waittime=original["waittime"] };
+	}catch( ex ){
+		printexception( ex );
+		return fallback;
+	}
+};
+
+// Several spells intentionally share one FX id, even across different
+// elements. Match the skill, including shallow Boost / Trickster copies.
+local kami = {
+	S300=["lotus","bloom"], S301=["current","tide"], S302=["moon","void"],
+	S303=["storm","spark"], S304=["wind","gust"], S305=["rampart","stone"],
+	S306=["ward","void"], S319=["whirlpool","tide"], S322=["inferno","fire"],
+	S335=["breath","fire"], S363=["jade","gem"], S379=["spires","stone"],
+	S389=["rift","void"], S391=["starfall","void"]
+};
+local spellRoot = "/resource/efx/rt/spell/";
+// Open the flower and armor at the waist, and lift the moon above the brow.
+local lift = { lotus=-.34, rampart=-.33, moon=.98, ward=.02 };
+::Rokugan.kamiRoute <- function( key ){
+	local row = kami[key];
+	if( !row ) return null;
+	local path = spellRoot .. row[1];
+	if( !::getResource( spellRoot .. row[0] .. ".ptd" ) || !::getResource( path .. ".ptd" ) ) return null;
+	return { impact=row[0], charge=path .. ".ptd", bolt=path .. "_bolt.ptd" };
+};
+
+// Route by canonical action identity. Several unrelated effects share one
+// resource ID. An override must remain authoritative even for a named spell.
+local elementRoot = "/resource/efx/rt/element/";
+local elements = {
+	S073={ art="ember", hand="fire" },
+	S074={ art="comet", hand="fire" },
+	S076={ art="ice", hand="frost" },
+	S077={ art="snow", hand="frost", quick=true },
+	S138={ art="sunwheel", hand="fire" },
+	S318={ art="chant" },
+	S321={ art="katana" },
+	S323={ art="burst" },
+	S326={ art="orb" },
+	S330={ art="tooth" },
+	S334={ art="heart" },
+	S336={ art="noon" },
+	S339={ art="wall" },
+	S341={ art="rage", hand="fire" },
+	S342={ art="cyclone" },
+	S346={ art="tempest" },
+	S347={ art="yari" },
+	S352={ art="fog", hand="gust" },
+	S356={ art="web", hand="silk" },
+	S357={ art="windmill" },
+	S358={ art="knives", hand="gust" },
+	S361={ art="falcon" },
+	S362={ art="club" },
+	S378={ art="tomb" },
+	S383={ art="fray" },
+	S391={ art="eclipse", hand="void", quick=true }
+};
+local elementPath = function( bank, name ){
+	local path = bank .. name;
+	return ::getResource( path .. ".ptd" ) && ::getResource( path .. ".webp" ) ? path .. ".ptd" : null;
+};
+::Rokugan.elementRoute <- function( dmg, id ){
+	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || ("hitefx" in dmg.ovctx) ||
+		typeof( id ) != SS_STRING || id.indexOf( "FX4" ) != 0 && id.indexOf( "FX04" ) != 0 ) return null;
+	local skill = dmg.skill;
+	if( skill["skilltype"] != "attack" || typeof( skill["hitact"] ) != SS_TABLE ||
+		skill.hitact["id"] != "hit_normal" || skill.hitact["hitefx"] != id ) return null;
+	foreach( key, row in elements ){
+		local ref = ::conf.skill[key];
+		if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+			ref["hitact"] != skill.hitact || ref["useact"] != skill["useact"])) ) continue;
+		local hand = row["hand"], charge = null, bolt = null;
+		if( hand ){
+			charge = elementPath( hand == "frost" || hand == "silk" ? elementRoot : spellRoot, hand );
+			bolt = elementPath( elementRoot, row.art .. "_flight" );
+			if( !charge || !bolt ) return null;
+		}
+		if( !elementPath( elementRoot, row.art ) ) return null;
+		return { impact=row.art, charge=charge, bolt=bolt, quick=row["quick"] };
+	}
+	return null;
+};
+
+// Many medicines, mixed brews and even damaging items use the same FX.
+// Only the canonical callbacks and their shallow copies may replace a cue.
+local remedyRoot = "/resource/efx/rt/recovery/";
+local remedies = {
+	I001="herb", I010="vial", I011="vial", I016="breath", I018="antidote",
+	I019="cleanse", I020="bell", I100="meal", I101="herb", I102="meal",
+	I103="cleanse", I114="cleanse", I115="meal", I125="focus", I126="antidote",
+	I127="tea", I130="purify", I131="vial", I161="vial", I168="focus",
+	I190="vial", I203="meal", I243="meal", I246="meal", I269="meal",
+	I271="purify", I307="herb", I313="vial", I412="herb", I415="vial",
+	I424="tea", I439="meal", I445="focus", I446="focus", I447="vigor",
+	I448="vigor", I460="salt", I461="halo", I587="meal", I588="focus",
+	I589="meal", I590="cleanse", I591="vigor", I592="cleanse", I593="meal",
+	I594="meal", I595="meal", I596="cleanse", I597="focus", I598="cleanse",
+	S035="well", S036="spring", S038="rain", S040="cleanse", S043="wings",
+	S045="guard", S046="guard", S047="chant", S123="command", S127="herb",
+	S131="prayer", S144="ward", S146="scroll", S154="stick", S155="guard",
+	S156="chant", S157="stick", S158="stick", S159="ward", S164="blood",
+	S165="guard", S166="chant", S167="blood", S168="chant", S169="mountain",
+	S175="barricade", S176="tea", S185="purify", S187="prayer", S190="wings",
+	S192="rain", S310="tea", S312="blossom", S314="antidote", S316="spring",
+	S317="well", S392="blossom", S393="rain", S394="soul", S412="command",
+	S416="guard", S425="falcon", S426="falcon", S434="prayer", S439="trance",
+	S442="chant", S445="chant", S448="herb", S452="well", S453="chant",
+	S461="herb", S465="prayer", S467="prayer", S472="blood", S474="surge",
+	S480="bandage", S488="tea", S492="pikes", S495="prayer", S499="hearth",
+	S501="bandage", S504="herb", S525="ward", S526="guard", S527="veil",
+	S529="herb", S538="hearth", S543="chant", S544="meal", S546="guard",
+	S554="herb", S566="veil", S573="vial", S574="tea", S575="cleanse",
+	S576="cleanse", S579="herb", S583="bandage", S594="blossom", S595="blossom",
+	S609="bandage", S616="firebird", S634="trance", S650="barricade", S654="command",
+	S656="falcon", S658="command", S667="guard", S678="mountain", S684="herb",
+	S688="prayer", S799="surge", S950="herb", S951="tea"
+};
+local remedyHands = {
+	well="tide", spring="tide", rain="tide", vial="tide", soul="tide",
+	surge="tide", herb="bloom", blossom="bloom", meal="bloom", bandage="bloom",
+	tea="bloom", breath="gem", salt="gem", cleanse="gem", antidote="gem",
+	purify="gem", stick="gem", trance="void", veil="void", blood="void",
+	guard="stone", barricade="stone", mountain="stone", pikes="stone", firebird="fire",
+	hearth="fire", chant="fire", command="fire", vigor="fire", falcon="gust",
+	wings="spark", halo="spark", bell="spark", prayer="spark", ward="spark",
+	scroll="spark", focus="spark"
+};
+local remedyCasts = {
+	well="gather", spring="gather", rain="gather", cleanse="gather", herb="gather",
+	wings="invoke", prayer="invoke", ward="invoke", scroll="invoke", veil="invoke",
+	chant="rouse", command="rouse", hearth="rouse", guard="temper", barricade="temper",
+	mountain="temper", surge="temper"
+};
+local remedyByName = {};
+::Rokugan.recoveryRoute <- function( skill ){
+	if( !skill || (skill["skilltype"] != "heal" && skill["skilltype"] != "buff") ||
+		typeof( skill["hitact"] ) != SS_TABLE || skill.hitact["id"] != "hit_normal" ) return null;
+	local candidates = remedyByName[skill.name];
+	if( !candidates ){
+		candidates = [];
+		foreach( key, name in remedies ){
+			local ref = key.indexOf( "I" ) == 0 ? ::conf.item[key] : ::conf.skill[key];
+			if( ref && ref.name == skill.name ) candidates.append( [ref, name] );
+		}
+		if( length( candidates ) ) remedyByName[skill.name] <- candidates;
+	}
+	foreach( pair in candidates ){
+		local ref = pair[0], name = pair[1];
+		if( skill != ref && (skill.hitact != ref.hitact || skill["atkact"] != ref["atkact"] ||
+			skill["useact"] != ref["useact"] || skill["skilltype"] != ref.skilltype) ) continue;
+		local hand = elementPath( spellRoot, remedyHands[name] );
+		if( !hand || !elementPath( remedyRoot, name ) ) return null;
+		return { impact=name, charge=hand, prepare=skill.useact["useefx"] == "FX063" };
+	}
+	return null;
+};
+
+local recoveryImpact = function( stage, target, dmg, id, original ){
+	if( dmg.miss || dmg.result == DMG_SKIP || dmg.result == DMG_MISS || dmg.result == DMG_SHIELD ||
+		("hitefx" in dmg.ovctx) || !dmg.skill["hitact"] || dmg.skill.hitact["hitefx"] != id ) return null;
+	local remedy = ::Rokugan.recoveryRoute( dmg.skill );
+	if( !remedy ) return null;
+	// At contact a fallen ally is still lying on the ground. Let the
+	// wings open from that body before the native stand-up animation.
+	local down = dmg.dst.isDead(), chest = ::Rokugan.bodyPoint( target ), at = Vector3D( chest );
+	if( down ) at.add( 0, .28, 0 );
+	else at.add( 0, -.16, 0 );
+	local inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	// For restorative effects measure the gap without pushing paired
+	// ornaments toward the neighbouring face or outside the formation.
+	local room = statusSpacing( stage, target, at, chest, inverse, down, false );
+	local group = dmg["cmd"] && length( dmg.cmd["dsts"] ) > 1;
+	local size = down ? .92 : (group ? Math.min( .65, room*.72 ) : .49+.31*room);
+	if( !mark( stage, remedy.impact, foreground( at, inverse, 1.52 ), inverse,
+		false, size, remedyRoot ) ) return null;
+	return { waittime=original["waittime"] };
+};
+
+// The five Rings and offensive items. Several of the items share the
+// healing FX016. Resolve by canonical hit, use and attack callbacks, never
+// by the stock particle on its own. A condition event has its own clock.
+local ringRoot = "/resource/efx/rt/rings/";
+local ringArts = {
+	tide={
+		S307="exchange", S308="fortune", S309="castle", S311="bond",
+		S313="frost", S315="pool", S320="rise_water"
+	},
+	fire={
+		S324="steel", S325="purity", S327="haste", S328="steps",
+		S329="aura", S331="tail", S332="hunger", S333="mind",
+		S337="ashes", S338="walking", S340="follow", S343="brand",
+		S344="heaven", S345="rise_flame"
+	},
+	gust={
+		S348="slumber", S349="deceive", S350="mirage", S351="vanish",
+		S353="eye", S354="symbol", S355="wall", S359="jizo",
+		S360="rise_air"
+	},
+	stone={
+		S364="stagnation", S365="wheel", S366="will", S367="lamellar",
+		S368="thunder", S369="grasp", S370="roots", S371="tremor",
+		S372="curse", S373="prayer", S374="shelter", S375="crow",
+		S376="emperor", S377="fracture", S380="quake", S381="prison",
+		S382="strength", S384="rise_earth"
+	},
+	void={
+		S385="essence", S386="course", S387="karma", S388="release",
+		S390="suppress", S395="stillness"
+	},
+	item={
+		I104="dust", I128="caltrops", I135="squall", I136="ichor",
+		I146="strip", I150="stone", I156="arrow", I162="obsidian",
+		I170="ink", I175="pearl", I197="shard", I198="smoke",
+		I199="spring", I400="rosary", I409="bomb", I410="jade",
+		I428="torch"
+	}
+};
+local groundArts = {
+	steps=true, walking=true, haste=true, stagnation=true, roots=true, grasp=true,
+	tremor=true, quake=true, caltrops=true, shelter=true, prison=true, repelled=true
+};
+local ringByName = {};
+::Rokugan.ringRoute <- function( skill ){
+	if( !skill || typeof( skill["hitact"] ) != SS_TABLE ||
+		skill.hitact["id"] != "hit_normal" || skill["rt_kata"] ) return null;
+	local type = skill["skilltype"], id = skill.hitact["hitefx"];
+	if( type == "attack" ){
+		if( id != "FX016" ) return null;
+	}else if( (type != "buff" && type != "debuff") || typeof( id ) != SS_STRING ||
+		id.indexOf( "FX4" ) != 0 ) return null;
+	local options = ringByName[skill.name];
+	if( !options ){
+		options = [];
+		foreach( bank, rows in ringArts ) foreach( key, name in rows ){
+			local ref = bank == "item" ? ::conf.item[key] : ::conf.skill[key];
+			if( ref && ref.name == skill.name ) options.append( [ref,name,bank] );
+		}
+		if( length( options ) ) ringByName[skill.name] <- options;
+	}
+	foreach( row in options ){
+		local ref = row[0], name = row[1], family = row[2];
+		if( skill != ref && (skill.hitact != ref.hitact || skill["atkact"] != ref["atkact"] ||
+			skill["useact"] != ref["useact"] || type != ref.skilltype) ) continue;
+		local item = family == "item", charge = item ? null : elementPath( spellRoot, family );
+		if( (!item && !charge) || !elementPath( ringRoot, name ) ) return null;
+		return { impact=name, charge=charge, prepare=false, item=item };
+	}
+	return null;
+};
+
+local ringImpact = function( stage, target, dmg, id, original ){
+	if( dmg.result == DMG_SKIP || ("hitefx" in dmg.ovctx) || !dmg.skill["hitact"] ||
+		dmg.skill.hitact["hitefx"] != id ) return null;
+	local art = ::Rokugan.ringRoute( dmg.skill );
+	if( !art || (art.item && (dmg.heal || dmg.src == dmg.dst)) ) return null;
+	local missed = dmg.miss || dmg.result == DMG_MISS;
+	local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
+	local chest = ::Rokugan.bodyPoint( target ), at = Vector3D( chest ), inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	local actor = stage.battle.getChara3D( dmg.src );
+	local reverse = art.item && actor && Vector3D( at ).sub(
+		::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
+	local name = art.impact;
+	// Prison of Earth queues a single HP removal when its seal takes.
+	// Observe the existing event. Never repeat the spirit or boss tests.
+	if( !kind && name == "prison" ){
+		local events = dmg["cmd"] ? dmg.cmd["events"] : null;
+		local sealed = events && events.find( @( e ) e.id == "pid" && e.chr == dmg.dst &&
+			e["pid"] == "HP" && e["val"] == -dmg.dst.HP );
+		if( !sealed ){
+			name = "repelled";
+			if( !elementPath( ringRoot, name ) ) return null;
+		}
+	}
+	local feet = !kind && groundArts[name], ally = dmg.skill.skilltype == "buff";
+	if( feet ) at = Vector3D( target.pos ).add( 0, .43, 0 );
+	else if( !kind && name.indexOf( "rise_" ) == 0 ) at.add( 0, .28, 0 );
+	else at.add( 0, missed ? .56 : (ally ? -.14 : .04), 0 );
+	local group = dmg["cmd"] && length( dmg.cmd["dsts"] ) > 1;
+	local size = art.item && !kind ? .86 : 1.0;
+	if( !kind && (group || ally) ){
+		local room = statusSpacing( stage, target, at, chest, inverse, !!feet, false );
+		if( ally ) size = group ? Math.min( .67, room*.72 ) : .49+.31*room;
+		else size = Math.min( size, .91*room );
+	}
+	if( !mark( stage, kind || name, foreground( at, inverse, 1.54 ), inverse,
+		reverse, size, kind ? root : ringRoot ) ) return null;
+	return { waittime=original["waittime"] };
+};
+
+// Replace only the particle for the exact use_charge or use_darkcharge
+// animation. All callbacks and native waits remain in their original order.
+local basicCasts = { S073="kindle", S074="kindle", S076="rime", S077="rime" };
+::Rokugan.elementCharge <- function( actor, animation, id ){
+	if( !actor || !actor["nativeBody"] || (id != "FX063" && id != "FX064") ) return id;
+	try{
+		local stage = ::rpgstage, original = ::conf._resource.efx[id];
+		if( !stage || !stage["battle"] || !original ) return id;
+		foreach( key, name in basicCasts ){
+			local ref = ::conf.skill[key];
+			if( !ref || ref.useact.useani != animation || ref.useact.useefx != id ) continue;
+			if( !elementPath( elementRoot, name ) ) return id;
+			local inverse = Matrix();
+			stage.cam.viewmat.invert34u( inverse );
+			local fx = mark( stage, name, foreground( this.bodyPoint( actor ), inverse ), inverse, false, 1.0, elementRoot );
+			if( !fx ) return id;
+			if( original.waittime > 0 ) fx.timescale = 500.0 / original.waittime;
+			return { waittime=original.waittime };
+		}
+		if( id == "FX063" ) foreach( key, name in remedies ){
+			if( !remedyCasts[name] || key.indexOf( "I" ) == 0 ) continue;
+			local ref = ::conf.skill[key];
+			if( !ref || ref.useact["useani"] != animation || ref.useact["useefx"] != id ) continue;
+			if( !elementPath( remedyRoot, remedyCasts[name] ) ) return id;
+			local inverse = Matrix();
+			stage.cam.viewmat.invert34u( inverse );
+			local at = foreground( this.bodyPoint( actor ), inverse );
+			local fx = mark( stage, remedyCasts[name], at, inverse, false, 1.0, remedyRoot );
+			if( !fx ) return id;
+			if( original.waittime > 0 ) fx.timescale = 400.0 / original.waittime;
+			return { waittime=original.waittime };
+		}
+	}catch( ex ){ printexception( ex ); }
+	return id;
+};
+foreach( action in ["use_charge","use_darkcharge"] ){
+	::skillscriptmap[action] = ::skillscriptmap[action].replace( "efx( useefx);",
+		"efx( ::Rokugan.elementCharge( rp3d, this[\"useani\"], useefx ) );" );
+};
+
+// Field volleys share stock FX across arrows, falling stone and spirits.
+// Hired support has timed travel. Enemy attacks arrive together at hit_normal.
+local volleyRoot = "/resource/efx/rt/volley/";
+local volleyArts = {
+	S111={ art="jadebolt", quick=true },
+	S147={ art="collapse", hand="stone", still=true },
+	S173={ art="archer", hand="gust" },
+	S183={ art="gonta", hand="stone" },
+	S184={ art="scouting", hand="gem" },
+	S194={ art="double", hand="gust" },
+	S441={ art="prayer", hand="gem" },
+	S447={ art="cliff" },
+	S455={ art="river" },
+	S457={ art="silence" },
+	S500={ art="centipede", hand="fire" },
+	S521={ art="horse", hand="gust" },
+	S552={ art="outrider", hand="spark" },
+	S601={ art="memory", hand="gust" },
+	S604={ art="dust", hand="gem" },
+	S614={ art="crater", hand="gust" },
+	S617={ art="thunder", hand="spark" },
+	S627={ art="smoke" },
+	S653={ art="boulders" },
+	S662={ art="stones" },
+	S685={ art="legion" },
+	S691={ art="roll" },
+	S693={ art="faces" }
+};
+local volleyGround = {
+	archer=true, scouting=true, cliff=true, collapse=true, gonta=true, boulders=true, stones=true
+};
+// The coastal and cavern encounters share three generic bursts, even
+// when attacks describe earth, lightning or illness. The existing dragon
+// transformation and the concoction gesture keep their own release cues.
+local tideRoot = "/resource/efx/rt/tide/";
+local tideArts = {
+	S027={ art="drain" },
+	S410={ art="swell" },
+	S420={ art="lantern" },
+	S428={ art="oil", hand="fire" },
+	S456={ art="ford" },
+	S460={ art="breath" },
+	S530={ art="flare", scatter=true },
+	S539={ art="rain", hand="tide" },
+	S548={ art="pepper", scatter=true },
+	S551={ art="rollers", hand="tide" },
+	S561={ art="agasha", hand="fire" },
+	S565={ art="powder", hand="spark" },
+	S567={ art="iuchi", hand="tide" },
+	S572={ art="osano", scatter=true },
+	S578={ art="moxa" },
+	S586={ art="hanabi", hand="spark" },
+	S625={ art="cinders", scatter=true },
+	S642={ art="whale" },
+	S672={ art="slide" },
+	S676={ art="quake", scatter=true },
+	S677={ art="curse" },
+	S679={ art="vault", scatter=true },
+	S680={ art="miasma", scatter=true },
+	S686={ art="blackwater" },
+	S692={ art="spring" }
+};
+local tideGround = {
+	oil=true, ford=true, slide=true, quake=true, curse=true, vault=true, spring=true
+};
+// Fear and Shadowlands calls, guest attacks, and two songs applied directly
+// to listeners. Pitch shots arrive via the existing native resin flight.
+local duskRoot = "/resource/efx/rt/dusk/";
+local duskArts = {
+	S141={ art="powder", hand="gust", still=true },
+	S143={ art="takeo", hand="spark" },
+	S150={ art="taint", scatter=true },
+	S161={ art="rattle", scatter=true },
+	S189={ art="twins", hand="fire" },
+	S421={ art="ancestor", scatter=true },
+	S427={ art="poet", hand="gem", still=true },
+	S449={ art="terror", scatter=true },
+	S469={ art="obsidian", scatter=true },
+	S502={ art="stage", hand="void" },
+	S512={ art="harvest" },
+	S518={ art="mercy", scatter=true },
+	S533={ art="howl" },
+	S536={ art="unlock", scatter=true },
+	S542={ art="peace", hand="gust", still=true },
+	S547={ art="shinjo", hand="gust", still=true },
+	S555={ art="hum", song=true },
+	S558={ art="gutter", scatter=true },
+	S564={ art="chant", song=true },
+	S569={ art="regrets", scatter=true },
+	S585={ art="roar" },
+	S588={ art="butcher", hand="stone", still=true },
+	S605={ art="pulse" },
+	S608={ art="lion" },
+	S611={ art="coil" },
+	S621={ art="thief", scatter=true },
+	S622={ art="web" },
+	S628={ art="winter", scatter=true },
+	S630={ art="blood", scatter=true },
+	S632={ art="court", scatter=true },
+	S639={ art="rage", scatter=true },
+	S641={ art="castle", scatter=true },
+	S644={ art="drowned", scatter=true },
+	S646={ art="hiro" },
+	S980={ art="resin", pitch=1 },
+	S982={ art="pitch", pitch=3 }
+};
+local duskGround = { castle=true, drowned=true, taint=true, winter=true };
+::Rokugan.volleyRoute <- function( dmg, id ){
+	local dusk = id == "FX418" || id == "FX485";
+	local tide = id == "FX422" || id == "FX452" || id == "FX437";
+	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || ("hitefx" in dmg.ovctx) ||
+		(!dusk && !tide && id != "FX458" && id != "FX479" && id != "FX463" && id != "FX404") ) return null;
+	local skill = dmg.skill;
+	if( skill["skilltype"] != "attack" || skill["rt_kata"] || (!dusk && skill["rt_pitch_resin"]) ||
+		typeof( skill["hitact"] ) != SS_TABLE || skill.hitact["id"] != "hit_normal" ||
+		skill.hitact["hitefx"] != id ) return null;
+	local arts = dusk ? duskArts : tide ? tideArts : volleyArts;
+	local bank = dusk ? duskRoot : tide ? tideRoot : volleyRoot;
+	local ground = dusk ? duskGround : tide ? tideGround : volleyGround;
+	foreach( key, row in arts ){
+		local ref = ::conf.skill[key];
+		if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+			ref["hitact"] != skill.hitact || ref["useact"] != skill["useact"])) ) continue;
+		if( dusk && (row["pitch"] != skill["rt_pitch_resin"] || row["song"] != skill["rt_hum"]) ) continue;
+		local name = row.art, hand = row["hand"], quick = row["quick"];
+		// Nine Faces at Once belongs to the whole formation. Share the nine
+		// masks in target order, keeping the ordinary miss or guard cue.
+		if( name == "faces" && dmg["cmd"] ){
+			local targets = dmg.cmd["dsts"], count = length( targets );
+			if( count >= 2 && count <= 4 ){
+				local place = targets.indexOf( dmg.dst );
+				if( place >= 0 ) name = "faces%d" % (9/count + (place < 9%count ? 1 : 0));
+			}
+		}
+		local charge = hand ? elementPath( spellRoot, hand ) : null;
+		local travel = quick || (hand && !row["still"]);
+		local bolt = travel ? elementPath( bank, name .. "_flight" ) : null;
+		if( (hand && !charge) || (travel && !bolt) || !elementPath( bank, name ) ) return null;
+		return { impact=name, bank=bank, charge=charge, bolt=bolt, quick=quick,
+			still=row["still"], scatter=row["scatter"], ground=ground[name] };
+	}
+	return null;
+};
+
+
+// The item result and the two Scorpion story outcomes are independent.
+// Receive both, but let the story take visual precedence on the same contact.
+local traceRoot = "/resource/efx/rt/trace/";
+local traceSkills = { S004="purse", S125="sleeve", S580="hook", S122="deduce", S400="evidence" };
+::Damage.rtTheftMark <- false;
+::SkillCommand.rtReadMark <- null;
+local traceName = function( skill ){
+	if( !skill || skill["skilltype"] != "attack" || skill["dmgtype"] ) return null;
+	foreach( key, name in traceSkills ){
+		local ref = ::conf.skill[key];
+		if( ref && (ref == skill || (ref.name == skill.name && ref["useact"] == skill["useact"] &&
+			ref["atkact"] == skill["atkact"] && ref["hitact"] == skill["hitact"])) ) return name;
+	}
+	return null;
+};
+
+// Draw the object out of the pocket, then pull it into the receiver's
+// hand. One particle moves for the duration of the original item notice.
+local carryHome = function( stage, name, at, inverse, receiver ){
+	local battle = stage.battle, actor = battle.getChara3D( receiver );
+	if( !actor || !actor["nativeBody"] || !actor.visible || receiver.isDead() ) return false;
+	local hand = actor.nativeBody.findBone( "handN" ) ? "handN" : "chest";
+	local end = foreground( ::Rokugan.bodyPoint( actor, hand ), inverse, .59 );
+	local delta = Vector3D( end ).sub( at );
+	local reverse = Vector3D( delta ).transform0( stage.cam.viewmat ).x < 0;
+	local fx = mark( stage, name, at, inverse, reverse, 1.0, traceRoot );
+	if( !fx ) return false;
+	local start = skGetTime();
+	stage.subthread( function(){
+		try{
+			while( ::rpgstage == stage && stage.battle == battle && fx.alive && actor.visible ){
+				local t = (skGetTime()-start)/476.0;
+				if( t >= 1.0 ) break;
+				local u = t*t*(3.0-2.0*t);
+				fx.pos( Vector3D( at ).add( Vector3D( delta ).scale( u ) ).add( 0, 2.4*u*(1.0-u), 0 ) );
+				fx.matdirty = true;
+				sleep( 8 );
+			}
+			if( fx.alive ) fx.kill();
+		}catch( ex ){ printexception( ex ); }
+	});
+	return true;
+};
+
+::Rokugan.theftMark <- function( dmg, result, owner=null ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !dmg || dmg.rtTheftMark || dmg.miss || dmg.skip || dmg.heal ||
+			!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
+			dmg.dst.isDead() || dmg.dst.escaped || ("hitefx" in dmg.ovctx) ) return false;
+		local art = traceName( dmg.skill );
+		if( art != "purse" && art != "sleeve" && art != "hook" ) return false;
+		local story = result == "box" || result == "face" || result == "cling";
+		if( story ){
+			if( art != "sleeve" || !dmg.dst.data[result == "box" ? "rt_ritual" : "rt_stolenface"] ) return false;
+		}else if( result != "take" && result != "spent" && result != "denied" && result != "empty" ) return false;
+		local name = result == "take" ? art : result;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible || !elementPath( traceRoot, name ) ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local at = foreground( this.bodyPoint( target ), inverse, 1.34 );
+		if( result == "take" || result == "face" || result == "box" )
+			dmg.rtTheftMark = carryHome( stage, name, at, inverse, owner || dmg.src );
+		else
+			dmg.rtTheftMark = !!mark( stage, name, at, inverse, false, 1.0, traceRoot );
+		return dmg.rtTheftMark;
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// Deduce reads one subject after the notebook closes. Evidence reads each
+// living foe when the game reveals its weaknesses, including a queued move.
+::Rokugan.readMark <- function( cmd, enemy, group ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !cmd || !(cmd.src instanceof ::RPGPlayer) || !(enemy instanceof ::RPGEnemy) ||
+			enemy.isDead() || enemy.escaped ) return false;
+		local name = traceName( cmd.skill );
+		if( name != (group ? "evidence" : "deduce") ) return false;
+		local target = battle.getChara3D( enemy );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local nx = enemy["skill"];
+		target.nativeInquiry = { group=group, next=nx ? "NEXT: " .. nx.name : null, time=skGetTime() };
+		if( group && nx ) name = "forecast";
+		if( !elementPath( traceRoot, name ) ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local chest = this.bodyPoint( target ), at = Vector3D( chest );
+		local scale = statusSpacing( stage, target, at, chest, inverse, false );
+		foreground( at, inverse, 1.35 );
+		if( !mark( stage, name, at, inverse, false, group ? scale : Math.max( .82, scale ), traceRoot ) ) return false;
+		if( !cmd.rtReadMark ) cmd.rtReadMark = {};
+		cmd.rtReadMark[enemy] <- true;
+		return true;
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// A native label bounces for longer than its 300 ms queue slot. Keep the
+// rank-three forecast off the Deduce line, and separate neighboring reads
+// in screen order. Do not reposition another skill's NEXT message.
+local storyLines = {
+	["IRON BOX STOLEN"]=1, ["FACE TAKEN BACK"]=1, ["(it holds on to the face)"]=1,
+	["Crystal hurts it. Everything else just annoys it."]=2,
+	["That isn't yours. I'll give it back to its owner."]=2,
+	["Mine. I always give mine back."]=2
+};
+::Rokugan.traceLayout <- function( actor, text ){
+	local read = actor.nativeInquiry, row = storyLines[text];
+	if( !row && (!read || (text != "DEDUCED" && text != read.next) || skGetTime()-read.time > 1400) ) return null;
+	local b = ::rpgstage["battle"];
+	if( !b || !actor.scn ) return null;
+	local area = actor.scn.ref.bnd, pad = 19+8*length( text );
+	local lo = pad, hi = area.w-pad, y;
+	if( row ) y = area.h * (row == 1 ? .294 : .225);
+	else if( !read.group ) y = area.h * (text == "DEDUCED" ? .303 : .23);
+	else{
+		local here = actor.projectBounds(), center = here.x + (here.w >> 1);
+		local count = 0, rank = 0, left = center, right = center, before = true, widest = pad;
+		foreach( enemy in b.enemies ){
+			if( !enemy || enemy.isDead() || enemy.escaped ) continue;
+			local body = b.getChara3D( enemy );
+			if( !body || !body.visible ) continue;
+			local bounds = body.projectBounds(), x = bounds.x + (bounds.w >> 1);
+			local nx = enemy["skill"];
+			widest = Math.max( widest, 19+8*(nx ? 6+length( nx.name ) : 7) );
+			if( body == actor ) before = false;
+			if( x < center || (before && x == center) ) rank++;
+			left = Math.min( left, x );
+			right = Math.max( right, x );
+			count++;
+		}
+		local split = (count+1) >> 1;
+		if( !split ) return null;
+		local column = Math.max( .5*(left+right), 2*widest+15 );
+		if( rank >= split ) lo = column+pad;
+		else if( count > 1 ) hi = column-pad;
+		y = area.h*(split > 2 ? .303 : .282) + (rank%split-(split-1)*.5)*48;
+	}
+	return function( v ){
+		local r = actor.projectBounds();
+		v.pos( Math.clamp( r.x + (r.w >> 1), lo, hi ), y, 0 );
+	};
+};
+
+// Breath-eater / Void Drain queue their resource line while the HP number
+// still bounces. The long pre-turn and pre-command notices can span three
+// faces. Keep these specific labels clear without moving damage or misses.
+local resourceRows = {
+	["Ijako: It's eating our breath, not our blood!"]=1,
+	["STRIKE FROM THE VOID +1 VP"]=1,
+	["The gentle echo stands between you."]=2,
+	["KITSUKI'S EYES +1 VP"]=2
+};
+for( local i=2; i<=5; i++ ) resourceRows["STAND AGAINST THE WAVES +%d" % i] <- 2;
+// Accept both the legacy drain text and unsigned zero balances.
+local drainEnds = { [" MP  -1 VP"]=true, [" MP  -0 VP"]=true, [" MP  0 VP"]=true };
+::Rokugan.resourceLayout <- function( actor, text, view ){
+	if( typeof( text ) != SS_STRING ) return null;
+	local row = resourceRows[text];
+	if( !row ){
+		if( length( text ) < 10 || (text[0] != '-' && text[0] != '0') ) return null;
+		local n = text.indexOf( " MP" );
+		if( n < 1 || !drainEnds[text.substring( n )] ) return null;
+		if( text[0] == '0' ? n != 1 : n < 2 ) return null;
+		for( local i=1; i<n; i++ ) if( text[i] < '0' || text[i] > '9' ) return null;
+		row = 2;
+	}
+	if( !actor || !actor.scn || !view || !::rpgstage["battle"] ) return null;
+	// The label's widget is only 112 px wide. Measure its laid-out glyphs
+	// once, then follow the speaker horizontally even during camera motion.
+	local area = actor.scn.ref.bnd, label = view.findChild( "dmglbl" );
+	local w = label && label["textbox"] ? label.textbox.bnd.w : 0;
+	local pad = Math.min( area.w*.5, 22 + (w > 0 ? w*.5 : 8*length( text )) );
+	local y = area.h * (row == 1 ? .249 : .333);
+	return function( v ){
+		local r = actor.projectBounds();
+		v.pos( Math.clamp( r.x + (r.w >> 1), pad, area.w-pad ), y, 0 );
+	};
+};
+
+// Keep spoken lines above the heads, clear of the hit numbers. The stock
+// label wraps by word, so the original text and letter motion stay intact.
+::Rokugan.barkLayout <- function( actor, text, view ){
+	if( typeof( text ) != SS_STRING ) return null;
+	local prose = text == "STOP THAT!";
+	if( !prose ){
+		if( length( text ) < 20 || text.indexOf( " " ) < 0 || text.indexOf( "NEXT: " ) == 0 ) return null;
+		local end = text[length( text )-1];
+		if( end != '.' && end != '!' && end != '?' && end != ')' && end != '-' ) return null;
+	}
+	foreach( ch in text ){
+		if( (ch >= 'a' && ch <= 'z') || ch == '.' ){ prose = true; break; }
+	}
+	if( !prose || !actor || !actor.scn || !view || !::rpgstage["battle"] ) return null;
+	local label = view.findChild( "dmglbl" );
+	if( !label || !label["textbox"] ) return null;
+	local parent = actor.scn.ref, area = parent.bnd, box = label.textbox;
+	local width = box.bnd.w, line = box.bnd.h;
+	if( width <= 0 || line <= 0 ) return null;
+	// Reserve extra leading for the 24 px rise of the first letters of line two.
+	local multi = width > area.w*.54, w = Math.min( area.w-68, int( multi ? width*.5+82 : width+20 ) );
+	local fa = clone label.fontattr;
+	fa.linespace = 16;
+	label.setFontAttribute( fa );
+	box.setAttribute( fa );
+	box.wrapmode = 2;
+	local cx = label.pos.x+label.bnd.w*.5, cy = label.pos.y+label.bnd.h*.5;
+	label.setRect( cx-w*.5, cy-48, w, 96 );
+	if( box.bnd.h > line*2+fa.linespace ){
+		w = area.w-68;
+		label.setRect( cx-w*.5, cy-48, w, 96 );
+	}
+	// Two short lines can share a row. Count the occupied height on either
+	// side, including any views created this tick. Each one releases its
+	// space when the native animation removes it.
+	local left = area.h*.225, right = left, mid = area.w*.5;
+	foreach( sibling in parent.children || [] ){
+		if( !sibling.children ) continue;
+		foreach( child in sibling.children ){
+			if( child.name != "dmglbl" || !child["textbox"] || child.textbox.wrapmode != 2 ) continue;
+			local bottom = sibling.pos.y + child.textbox.bnd.h*.5 + 28;
+			if( sibling.pos.x-child.bnd.w*.5 < mid ) left = Math.max( left, bottom );
+			if( sibling.pos.x+child.bnd.w*.5 > mid ) right = Math.max( right, bottom );
+		}
+	}
+	local r = actor.projectBounds(), center = r.x + (r.w >> 1);
+	local pad = w*.5+22, lo = pad, hi = area.w-pad, top = Math.max( left, right );
+	if( pad*2 <= mid ){
+		if( left < right || (left == right && center+pad <= mid) ){ hi = mid-pad; top = left; }
+		else if( right < left || center-pad >= mid ){ lo = mid+pad; top = right; }
+	}
+	local y = top+box.bnd.h*.5;
+	view.pos( Math.clamp( center, lo, hi ), y, 0 );
+	return function( v ){
+		local now = actor.projectBounds();
+		v.pos( Math.clamp( now.x + (now.w >> 1), lo, hi ), y, 0 );
+	};
+};
+
+// The four commands against the true form resolve before the ordinary
+// use animation. The original speech, later contacts and turn rules stand.
+local oathRoot = "/resource/efx/rt/oath/";
+local oathSkills = { S635="bait", S636="voices", S637="stone", S638="hand" };
+
+// Only these lines in this encounter need room for a second speaker, a
+// second thought from Rensei, or a long sentence at the edge of the stage.
+// The native view still handles its letter bounce, lifetime and cleanup.
+local oathRows = {
+	["(with awe, exactly as rehearsed) ...Empress."]=1,
+	["(to himself) I should have kept it, Father."]=2,
+	["(her guard slips)"]=2,
+	["SUKI!"]=2,
+	["Nashiko-"]=1,
+	["-Empress!"]=2,
+	["(two voices: she can't answer both)"]=2,
+	["Here, Empress. A present."]=1,
+	["(she snatches the grey pebble: a jewel, surely)"]=2,
+	["I won't strike you. And so you won't strike me."]=1,
+	["THE IMMOVABLE HAND OF PEACE"]=2
+};
+::Rokugan.oathLayout <- function( actor, text ){
+	local row = oathRows[text];
+	if( !row || !actor || !actor.scn || !this["finBoss"] || !::rpgstage["battle"] ) return null;
+	local boss = this.finBoss( "rt_trueform" );
+	if( !boss || (text == "SUKI!" && actor.rpgobj != boss) ) return null;
+	local area = actor.scn.ref.bnd, pad = 22 + 8 * length( text );
+	return function( v ){
+		local r = actor.projectBounds(), x = r.x + (r.w >> 1);
+		v.pos( Math.clamp( x, pad, area.w - pad ), area.h * .274 + 54 * (row-1), 0 );
+	};
+};
+
+local oathArt = function( skill ){
+	if( !skill || !skill["rt_exploit"] || !skill["rt_guest"] || skill["skilltype"] != "attack" ) return null;
+	foreach( key, tag in oathSkills ){
+		if( tag != skill.rt_exploit ) continue;
+		local ref = ::conf.skill[key];
+		if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+			ref["hitact"] != skill["hitact"] || ref["useact"] != skill["useact"])) ) return null;
+		return tag;
+	}
+	return null;
+};
+
+// Sayo's ordinary pebble takes a shallow arc from her hand to the Empress.
+// The glint is the Empress's illusion and only appears at the catch.
+local throwStone = function( stage, caller, target, point, inverse ){
+	local source = stage.battle.getChara3D( caller ), battle = stage.battle;
+	if( !source || !source["nativeBody"] || !source.visible || !elementPath( oathRoot, "flight" ) ) return false;
+	local origin = ::Rokugan.bodyPoint( source, source.nativeBody.findBone( "handN" ) ? "handN" : "chest" );
+	local finish = Vector3D( point ).add( Vector3D( .54, .03, 0 ).transform0( inverse ) );
+	local delta = Vector3D( finish ).sub( origin );
+	local stone = mark( stage, "flight", origin, inverse, false, 1.0, oathRoot );
+	if( !stone ) return false;
+	local start = skGetTime();
+	stage.subthread( function(){
+		try{
+			while( ::rpgstage == stage && stage.battle == battle && stone.alive ){
+				local t = (skGetTime()-start)/285.0;
+				if( t >= 1.0 ) break;
+				stone.pos( Vector3D( origin ).add( Vector3D( delta ).scale( t ) ).add( 0, 2.2*t*(1.0-t), 0 ) );
+				stone.matdirty = true;
+				sleep( 8 );
+			}
+			if( stone.alive ) stone.kill();
+			if( ::rpgstage == stage && stage.battle == battle && target.visible && !target.rpgobj.isDead() )
+				mark( stage, "stone", finish, inverse, false, 1.0, oathRoot );
+		}catch( ex ){ printexception( ex ); }
+	});
+	return true;
+};
+
+::Rokugan.oathMark <- function( caller, enemy, skill, wasBroken ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !(caller instanceof ::RPGPlayer) || !(enemy instanceof ::RPGEnemy) ||
+			!enemy.data["rt_trueform"] || enemy.isDead() || enemy.escaped ) return false;
+		local name = oathArt( skill );
+		if( name == "bait" ){
+			if( ::rpgvar["G429"] ) name = "slip";
+			else if( wasBroken || !enemy.hasCondition( "K030" ) ) return false;
+		}
+		if( !name || !elementPath( oathRoot, name ) ) return false;
+		local target = battle.getChara3D( enemy );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local at = foreground( this.bodyPoint( target ), inverse, 1.35 );
+		if( name == "stone" ) return throwStone( stage, caller, target, at, inverse );
+		at.add( Vector3D( .085, -.14, 0 ).transform0( inverse ) );
+		return !!mark( stage, name, at, inverse, false, 1.0, oathRoot );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// A native damage label spans about 210 logical pixels, including its
+// outline. Let the two halves of the formation fan out above their own
+// shoulders. Leave a full letter bounce between neighbors in each column.
+// Slots, not conditions, drive placement. The hearing test alone owns K003.
+::Rokugan.songLayout <- function( actor ){
+	local b = ::rpgstage["battle"];
+	if( !b || !actor || !actor.scn ) return null;
+	local rank = -1, row = [];
+	foreach( member in b.members ){
+		if( !member ) continue;
+		local body = b.getChara3D( member );
+		if( !body ) continue;
+		if( body == actor ) rank = length( row );
+		row.append( body );
+	}
+	local n = length( row );
+	if( rank < 0 || n < 2 ) return null;
+	local split = (n+1) >> 1, right = rank >= split;
+	local first = right ? split : 0, last = right ? n-1 : split-1;
+	local lead = row[0], tail = row[n-1], area = actor.scn.ref.bnd;
+	local dx = (right ? 117 : -117) + (right ? rank-first : rank-last) * 22;
+	local dy = (right ? 23 : 0) - (last-rank) * 50;
+	local pad = 117 + (split-1) * 22 + 120;
+	return function( v ){
+		local r = lead.projectBounds(), top = r.y + r.h * .16 - 23;
+		local left = r.x + (r.w >> 1);
+		r = tail.projectBounds();
+		local center = (left + r.x + (r.w >> 1)) * .5;
+		// Clamp the entire block before placing any row, even when a camera
+		// pans toward the edge. A per-label clamp can stack neighbors again.
+		local x = Math.clamp( center, pad, area.w - pad );
+		local y = Math.clamp( top, 144 + (split-1)*50, area.h - 242 );
+		v.pos( x + dx, y + dy, 0 );
+	};
+};
+
+// Hum and Chant are replaced by Wait in the hearing check. Only its
+// accepted listeners should see the sound close around them. Never start a
+// second condition or schedule a wait for this direct, non-hit callback.
+::Rokugan.songMark <- function( listener, skill ){
+	try{
+		local stage = ::rpgstage, battle = stage ? stage["battle"] : null;
+		if( !battle || !listener || listener.isDead() || !listener.hasCondition( "K003" ) ||
+			!skill || !skill["rt_hum"] ) return false;
+		local name = null;
+		foreach( key in ["S555", "S564"] ){
+			local ref = ::conf.skill[key];
+			if( !ref || (ref != skill && (ref.name != skill.name || ref["atkact"] != skill["atkact"] ||
+				ref["hitact"] != skill["hitact"] || ref["useact"] != skill["useact"])) ) continue;
+			name = duskArts[key].art;
+			break;
+		}
+		local actor = battle.getChara3D( listener );
+		if( !name || !actor || !actor["nativeBody"] || !actor.visible || !elementPath( duskRoot, name ) ) return false;
+		local chest = this.bodyPoint( actor ), at = Vector3D( chest ).add( 0, -.19, 0 ), inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local room = statusSpacing( stage, actor, at, chest, inverse, false );
+		return !!mark( stage, name, foreground( at, inverse, 1.48 ), inverse, false, Math.min( .56, room ), duskRoot );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+local spellImpact = function( stage, target, dmg, id, original ){
+	local skill = dmg.skill;
+	if( dmg.result == DMG_SKIP || ("hitefx" in dmg.ovctx) ) return id;
+	local element = ::Rokugan.elementRoute( dmg, id ) || ::Rokugan.volleyRoute( dmg, id );
+	local name = element ? element.impact : null;
+	if( !element ) foreach( key, row in kami ){
+		local ref = ::conf.skill[key];
+		if( !ref || id != ref.hitact.hitefx || (skill != ref && (ref.name != skill.name ||
+			ref["useact"] != skill["useact"] || ref["atkact"] != skill["atkact"])) ) continue;
+		name = row[0];
+		break;
+	}
+	if( !name ) return id;
+	local at = ::Rokugan.bodyPoint( target ), inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	local actor = stage.battle.getChara3D( dmg.src );
+	local reverse = actor && actor != target && Vector3D( at ).sub(
+		::Rokugan.bodyPoint( actor ) ).transform0( stage.cam.viewmat ).x > 0;
+	local missed = dmg.miss || dmg.result == DMG_MISS;
+	local kind = missed ? "miss" : (dmg.result == DMG_SHIELD ? "guard" : null);
+	local volley = element && (element["bank"] == volleyRoot || element["bank"] == tideRoot || element["bank"] == duskRoot);
+	local ground = volley && element["ground"];
+	if( missed ) at.add( 0, .56, 0 );
+	if( !kind ){
+		if( ground ) at = Vector3D( target.pos ).add( 0, .43, 0 );
+		else at.add( 0, volley ? .08 : (lift[name] || .24), 0 );
+		if( name == "ward" ) at.add( Vector3D( 1,0,0 ).transform0( inverse ).scale(
+			dmg.dst instanceof ::RPGPlayer ? -.61 : .61 ) );
+	}
+	local size = kind || dmg.critical ? 1.0 : .94;
+	// A spell can erupt across a whole formation in one frame. Share the
+	// camera-plane separation already used for simultaneous conditions.
+	if( element && !kind && dmg["cmd"] && length( dmg.cmd["dsts"] ) > 1 ){
+		// Stagger the silhouette of falling debris and lightning across the
+		// rank. Keep directional attacks pointing along the actual trajectory.
+		if( element["scatter"] && dmg.cmd.dsts.indexOf( dmg.dst ) % 2 == 1 ) reverse = !reverse;
+		local room = statusSpacing( stage, target, at, ::Rokugan.bodyPoint( target ), inverse, !!ground );
+		size *= Math.min( volley && dmg.dst instanceof ::RPGPlayer ? .64 : .85, room );
+	}
+	local bank = kind ? root : element ? (element["bank"] || elementRoot) : spellRoot;
+	local atFront = foreground( Vector3D( at ), inverse, kind ? 1.05 : 1.82 );
+	local finish = @() mark( stage, kind || name, atFront, inverse, reverse, size, bank );
+	// Stock Ice II and Void Bolt have no attack clip. Fit their trace into
+	// hit_normal's existing pre-reaction delay. Never hold up the command.
+	local flight = !kind && element && element.quick && actor && ::Rokugan.shortSpellFlight(
+		stage, actor, at, inverse, element.bolt, skill.hitact["hitdelay"], finish );
+	if( !flight && !finish() ) return id;
+	return { waittime=original["waittime"] };
+};
+
+// Kata are translated into renamed weapon skills or a no-strike Wait.
+// Keep the selected ID. Several schools teach forms with the same name.
+local kataRoot = "/resource/efx/rt/kata/";
+local kataArts = {
+	stone={
+		S740="stamp", S742="shell", S743="wall", S744="shards",
+		S745="quake", S768="undercut", S773="basalt", S778="heart",
+		S782="coil", S785="fault", S793="centipede"
+	},
+	gust={
+		S741="gust", S746="draw", S748="falcon", S749="wheel",
+		S750="crane", S753="heaven", S766="feint", S771="snare",
+		S775="swift", S786="rush", S798="pinions"
+	},
+	spark={
+		S747="dawn", S754="thunder", S755="scissors", S787="comet"
+	},
+	gem={
+		S751="pierce", S752="truth", S757="breath", S769="rend"
+	},
+	jade={
+		S756="brother"
+	},
+	tide={
+		S758="breakers", S759="river", S760="stream", S772="sweep",
+		S779="ebb", S780="part", S784="surf", S796="mirror"
+	},
+	fire={
+		S761="sear", S762="wildfire", S763="roar", S765="vengeance",
+		S774="torch", S783="cinder", S791="tiger", S794="phoenix",
+		S795="sun"
+	},
+	moon={
+		S764="winter", S789="freeze"
+	},
+	void={
+		S767="barbed", S770="blind", S776="night", S777="self",
+		S781="sky_dragon", S788="karma", S790="voidfist", S792="raven",
+		S797="infinity"
+	}
+};
+::Rokugan.kataRoute <- function( cmd, dmg ){
+	local pair = cmd["rtAbilitySelection"], skill = cmd.skill;
+	if( !pair || !skill || !(cmd.src instanceof ::RPGPlayer) ) return null;
+	local key = pair[0], ref = pair[2];
+	if( !ref || ref != ::conf.skill[key] || !ref["rt_kata"] || skill.name != ref.name ||
+		skill["rt_kata"] || skill["rt_spear_throw"] || skill["rt_pitch_resin"] ) return null;
+	local stance = ref["rt_knostrike"];
+	if( stance ){
+		if( dmg || skill["skilltype"] != "noop" || skill["useact"] != ::conf.skill.S000.useact ) return null;
+	}else{
+		if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || dmg.cmd != cmd ||
+			dmg.skill != skill || skill["skilltype"] != "attack" || ("hitefx" in dmg.ovctx) ||
+			typeof( skill["hitact"] ) != SS_TABLE || skill.hitact["id"] != "hit_normal" ||
+			!physical[skill.hitact["hitefx"]] ) return null;
+		local base = cmd.src.getAttackSkill();
+		if( !base || skill["useact"] != base["useact"] || skill["atkact"] != base["atkact"] ||
+			skill.hitact != base["hitact"] ) return null;
+	}
+	foreach( family, forms in kataArts ){
+		local name = forms[key];
+		if( !name ) continue;
+		local hand = elementPath( spellRoot, family );
+		if( !hand || !elementPath( kataRoot, name ) ) return null;
+		return { impact=name, charge=hand, stance=stance, skill=skill };
+	}
+	return null;
+};
+
+::Rokugan.kataStance <- function( stage, caster, art ){
+	local inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	local chest = this.bodyPoint( caster ), at = Vector3D( chest );
+	local room = statusSpacing( stage, caster, at, chest, inverse, false );
+	return mark( stage, art.impact, foreground( at, inverse ),
+		inverse, false, room, kataRoot );
+};
+
+// Distinct forms which used to share the sword and punch callbacks. The
+// gesture and the resolving hit consult the same route. A shallow copy keeps
+// all three callback identities. Kata, overrides and scripted throws do not.
+local formRoot = "/resource/efx/rt/technique/";
+local forms = {
+	S011={ impact="cleave", charge="steel" },
+	S020={ impact="rake" },
+	S106={ impact="toss", charge="clay", travel=true },
+	S121={ impact="draw", charge="gold" },
+	S126={ impact="coins", charge="gold", travel=true },
+	S132={ impact="sand", charge="clay", travel=true },
+	S139={ impact="granite", charge="clay" },
+	S140={ impact="venom", charge="bile" },
+	S142={ impact="stars", charge="steel", travel=true },
+	S148={ impact="smash", charge="flame" },
+	S172={ impact="granite", charge="clay" },
+	S177={ impact="net", charge="tide", travel=true },
+	S182={ impact="fang" },
+	S402={ impact="bite" },
+	S481={ impact="daisho", charge="tide" },
+	S482={ impact="chain", charge="steel" },
+	S489={ impact="needle", charge="gold" },
+	S506={ impact="storm", charge="arc" },
+	S507={ impact="kama", charge="steel" },
+	S584={ impact="roots", charge="bile", travel=true },
+	S589={ impact="rake" },
+	S597={ impact="shadow" },
+	S607={ impact="lion", charge="flame" },
+	S623={ impact="shadow" },
+	S631={ impact="thorn" },
+	S690={ impact="rake" },
+	S983={ impact="pole" }
+};
+local formPath = function( name ){
+	local path = formRoot .. name;
+	return ::getResource( path .. ".webp" ) && ::getResource( path .. ".ptd" ) ? path .. ".ptd" : null;
+};
+::Rokugan.techniqueRoute <- function( dmg, id ){
+	if( !dmg || dmg.skip || dmg.heal || dmg.src == dmg.dst || (id != "FX023" && id != "FX027") ||
+		("hitefx" in dmg.ovctx) ) return null;
+	local skill = dmg.skill;
+	if( skill["skilltype"] != "attack" || skill["rt_kata"] || skill["rt_spear_throw"] ||
+		skill["rt_pitch_resin"] || !skill["hitact"] || skill.hitact["id"] != "hit_normal" ||
+		skill.hitact["hitefx"] != id ) return null;
+	foreach( key, row in forms ){
+		local ref = ::conf.skill[key];
+		if( !ref || (skill != ref && (skill.name != ref.name || skill.hitact != ref["hitact"] ||
+			skill["useact"] != ref["useact"] || skill["atkact"] != ref["atkact"])) ) continue;
+		local charge = row["charge"] ? formPath( row.charge ) : null;
+		local bolt = row["travel"] ? formPath( row.impact .. "_flight" ) : null;
+		if( !formPath( row.impact ) || (row["charge"] && !charge) ||
+			(row["travel"] && !bolt) ) return null;
+		return { impact=row.impact, charge=charge, bolt=bolt };
+	}
+	return null;
+};
+
+// During a held gesture place the small contracting spark against the near
+// surface of the opponent. On small creatures the centre is behind the hat.
+::Rokugan.techniquePoint <- function( stage, actor, target ){
+	local inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	return foreground( this.strikePoint( actor, target ), inverse );
+};
+
+// One travelling catchlight. Follow the blade end in its moving bone's
+// coordinates, then let it decay while the much faster edge carries through.
+::Rokugan.traceEdge <- function( run, row, rest ){
+	local serial = run.serial, stage = run.stage, body = run.body;
+	if( run["litSwing"] == serial ) return;
+	run.litSwing <- serial;
+	stage.subthread( function(){
+		try{
+			local end = skGetTime() + rest;
+			if( rest > 145 ) sleep( rest - 145 );
+			local alive = @() ::rpgstage == stage && stage["battle"] == run.battle &&
+				run.serial == serial && run.busy && run.actor.nativeBody == body;
+			if( !alive() || skGetTime() >= end ) return;
+			local bone = body.findBone( row.bone );
+			if( !bone ) return;
+			local tip = row.a[1] > row.b[1] ? row.a : row.b;
+			local point = Vector3D( tip[0], tip[1], tip[2] ).transform( bone.invbindpose );
+			local world = @() Vector3D( point ).transform( bone.mat ).transform( body.gmat );
+			local inverse = Matrix();
+			stage.cam.viewmat.invert34u( inverse );
+			local catchlight = mark( stage, "glint", world(), inverse, false, 1.0 );
+			while( catchlight && catchlight.alive && alive() && skGetTime() < end ){
+				catchlight.pos( world() );
+				catchlight.matdirty = true;
+				sleep( 12 );
+			}
+		}catch( ex ){ printexception( ex ); }
+	});
+};
+
+// Yumi's ordinary attack has a 100 ms release interval and no projectile.
+// Occupy that existing interval. Abilities which already travel keep theirs.
+::Rokugan.arrowFlight <- function( actor, dmg, delay ){
+	if( !dmg || dmg.skip || !(dmg.skill["elembits"] & 16) || delay < 45 ||
+		actor["nativeWeaponKind"] != "yumi" || dmg.src == dmg.dst ) return;
+	local stage = ::rpgstage, battle = stage["battle"];
+	if( !battle ) return;
+	try{
+		local target = battle.getChara3D( dmg.dst ), body = actor["nativeBody"];
+		// The hired archer's own shot already arrived. This receipt lives
+		// on just this hit, never on the bow, the target or the party.
+		local shot = dmg["rtCallArt"];
+		if( shot && shot["archer"] && shot.skill == dmg.skill && shot.callTarget == target &&
+			actor.rpgobj == dmg.src && !dmg.miss &&
+			(dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL) ) return;
+		local hand = body ? body.findBone( "handF" ) : null;
+		if( !target || !hand ) return;
+		local start = hand.mat.getTranslation( Vector3D() ).transform( body.gmat );
+		local finish = this.bodyPoint( target );
+		if( dmg.miss ) finish.add( 0, .61, 0 );
+		local delta = Vector3D( finish ).sub( start );
+		if( delta.length() < 1.3 ) return;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		// Gendo's W104 nocked arrow spans .3175 world units. The flight
+		// sprite's solid shaft and tip span 86 / 128 of a 1.86-unit quad.
+		local fitted = actor["nativeKey"] == "trav_gendo" && actor["nativeWeaponPath"] == "W104";
+		local arrow = mark( stage, "flight", start, inverse, false, fitted ? .254 : 1.0 );
+		if( !arrow ) return;
+		if( fitted ) arrow.scale.y = .365;  // Keep the shaft just over one pixel at 960x540.
+		local aim = Vector3D( delta ).transform0( stage.cam.viewmat );
+		arrow.rot.synthesize( Quaternion().setHPB( 0, 0, Math.atan2( -aim.y, -aim.x ) ) );
+		arrow.timescale = 155.0 / delay;
+		local begin = skGetTime();
+		stage.subthread( function(){
+			while( ::rpgstage == stage && stage["battle"] == battle && arrow.alive ){
+				local t = (skGetTime()-begin) / float( delay );
+				if( t >= 1.0 ) break;
+				arrow.pos( Vector3D( start ).add( Vector3D( delta ).scale( t ) ).add( 0, .38*t*(1.0-t), 0 ) );
+				arrow.matdirty = true;
+				sleep( 8 );
+			}
+			if( arrow.alive ) arrow.kill();
+		});
+	}catch( ex ){ printexception( ex ); }
+};
+
+// The beetle's pitch is already in flight before hit_normal. The jaw
+// closes here only on a landed hit. The status check is independent.
+local wildRoot = "/resource/efx/rt/wild/";
+local wildArts = {
+	S162={ art="wolf" },
+	S179={ art="peck", anchor="head" },
+	S181={ art="tusks" },
+	S490={ art="wasp" },
+	S514={ art="python", anchor="wrap" },
+	S515={ art="sting" },
+	S591={ art="baffle", anchor="head" },
+	S624={ art="cocoon", anchor="wrap" },
+	S643={ art="orochi", anchor="wrap" },
+	S659={ art="rider", anchor="hoof" },
+	S665={ art="bat" },
+	S666={ art="pincer" },
+	S668={ art="earth", anchor="earth" },
+	S669={ art="roll" },
+	S670={ art="tiger" },
+	S675={ art="grubs", anchor="wrap" },
+	S683={ art="ravager" },
+	S687={ art="shell" },
+	S694={ art="red", anchor="hoof" },
+	S981={ art="mandibles", anchor="wrap", pitch=2 }
+};
+::Rokugan.wildRoute <- function( dmg, id ){
+	if( id != "FX023" || !dmg || dmg.skip || dmg.miss || dmg.heal || dmg.src == dmg.dst ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
+	local skill = dmg.skill;
+	if( !skill || !skill["enemyuse"] || skill["skilltype"] != "attack" || skill["rt_kata"] ||
+		skill["rt_spear_throw"] || !skill["hitact"] || skill.hitact["id"] != "hit_normal" ||
+		skill.hitact["hitefx"] != id ) return null;
+	foreach( key, row in wildArts ){
+		local ref = ::conf.skill[key];
+		// A copied attack keeps its contact. An unrelated skill with the same
+		// name or a replacement callback keeps the ordinary weapon effect.
+		if( !ref || (skill != ref && (skill.name != ref.name || skill.hitact != ref["hitact"] ||
+			skill["useact"] != ref["useact"] || skill["atkact"] != ref["atkact"])) ) continue;
+		if( row["pitch"] != skill["rt_pitch_resin"] || !elementPath( wildRoot, row.art ) ) return null;
+		return row;
+	}
+	return null;
+};
+
+// Hostile magic carried by normal attacks. A bane describes the strike,
+// never the success of a later condition, soul drain or caster HP cost.
+local baneRoot = "/resource/efx/rt/bane/";
+local baneArts = {
+	S130={ art="forget", anchor="head", cast="ofuda_cast" },
+	S133={ art="breath", anchor="throat", cast="smoke_cast" },
+	S134={ art="veil", anchor="head" },
+	S135={ art="shriek", anchor="head", cast="sound_cast" },
+	S136={ art="wail", anchor="chest", cast="water_cast" },
+	S151={ art="poppy", anchor="head", cast="pollen_cast" },
+	S180={ art="lure", anchor="chest", cast="ember_cast" },
+	S414={ art="bloodink", anchor="chest", cast="scarlet_cast" },
+	S417={ art="paper", anchor="strike" },
+	S418={ art="splash", anchor="head", cast="ink_cast" },
+	S422={ art="shelf", anchor="chest", cast="ofuda_cast" },
+	S435={ art="bolt", anchor="chest", cast="scarlet_cast" },
+	S436={ art="eater", anchor="throat", cast="crimson_cast" },
+	S438={ art="dread", anchor="throat" },
+	S462={ art="sacrifice", anchor="chest", cast="crimson_cast" },
+	S468={ art="fever", anchor="strike" },
+	S473={ art="eclipse", anchor="chest", cast="void_cast" },
+	S496={ art="living", anchor="chest", cast="ink_cast" },
+	S508={ art="leech", anchor="chest", cast="scarlet_cast" },
+	S509={ art="vapour", anchor="head", cast="poison_cast" },
+	S510={ art="choke", anchor="throat", cast="smoke_cast" },
+	S511={ art="box", anchor="chest", cast="ember_cast" },
+	S513={ art="mask", anchor="head", cast="face_cast" }
+};
+::Rokugan.baneRoute <- function( dmg, id ){
+	if( id != "FX023" || !dmg || dmg.skip || dmg.heal || dmg.miss || dmg.src == dmg.dst ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
+	local sk = dmg.skill;
+	if( !sk || !sk["enemyuse"] || sk["skilltype"] != "attack" || sk["rt_kata"] ||
+		sk["rt_spear_throw"] || sk["rt_pitch_resin"] || ((sk["elembits"] | 0) & 16) ||
+		!sk["atkact"] || !sk["hitact"] ||
+		sk["atkact"]["id"] != "atk_normal" || sk["hitact"]["id"] != "hit_normal" ||
+		sk.hitact["hitefx"] != id ) return null;
+	foreach( key, row in baneArts ){
+		local ref = ::conf.skill[key];
+		if( !ref || (sk != ref && (sk.name != ref.name || sk["useact"] != ref["useact"] ||
+			sk["atkact"] != ref["atkact"] || sk.hitact != ref["hitact"])) ) continue;
+		if( !elementPath( baneRoot, row.art ) || (row["cast"] && !elementPath( baneRoot, row.cast )) ) return null;
+		return row;
+	}
+	return null;
+};
+
+local hostilePoint = function( actor, target, row ){
+	if( row.anchor == "strike" ) return ::Rokugan.strikePoint( actor, target );
+	if( row.anchor == "ankle" ) return Vector3D( target.pos ).add( 0, .28, 0 );
+	local at = ::Rokugan.bodyPoint( target );
+	if( row.anchor == "chest" ) return at;
+	local head = target.nativeBody.findBone( "head" ) ? ::Rokugan.bodyPoint( target, "head" ) :
+		Vector3D( at ).add( 0, .36, 0 );
+	return row.anchor == "head" ? head : at.add( head.sub( at ).scale( .6 ) );
+};
+
+// Use only the existing release interval. A copied move approaches in melee,
+// a reflected hit is self-targeted, and a shield or dodge owns its own cue.
+::Rokugan.baneFlight <- function( actor, dmg, delay ){
+	if( !dmg || !(dmg.src instanceof ::RPGEnemy) || !(dmg.dst instanceof ::RPGPlayer) ||
+		!actor || !actor["nativeBody"] || !actor.visible || !delay || delay != 100 ) return false;
+	try{
+		local row = this.baneRoute( dmg, "FX023" );
+		if( !row || !row["cast"] ) return false;
+		local stage = ::rpgstage, battle = stage["battle"];
+		if( !battle || actor != battle.getChara3D( dmg.src ) ) return false;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		return this.shortSpellFlight( stage, actor, hostilePoint( actor, target, row ), inverse,
+			baneRoot .. row.cast .. ".ptd", delay, @() null );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// Draws and cleaves use the existing attack motion and target. Kakita's
+// two draws, the two opening stances and both Feather Blades share names.
+// Their hit callbacks retain identity through a shallow skill copy.
+local sabreRoot = "/resource/efx/rt/sabre/";
+local sabreArts = {
+	S403={ art="draw" },
+	S404={ art="stance" },
+	S413={ art="captain" },
+	S423={ art="heir" },
+	S424={ art="master" },
+	S431={ art="ancestor" },
+	S446={ art="seppun" },
+	S450={ art="matsu" },
+	S484={ art="ushimo" },
+	S485={ art="sentry" },
+	S493={ art="cleave" },
+	S498={ art="axes" },
+	S516={ art="doji" },
+	S523={ art="furnace" },
+	S532={ art="pinion" },
+	S549={ art="dai" },
+	S590={ art="current" },
+	S599={ art="serpent" },
+	S606={ art="frozen" },
+	S655={ art="coin" }
+};
+local hostileArt = function( dmg, id, bank, arts, index, allowBowBit=false ){
+	if( id != "FX023" || !dmg || dmg.skip || dmg.heal || dmg.miss || dmg.src == dmg.dst ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ) return null;
+	local sk = dmg.skill;
+	if( !sk || !sk["enemyuse"] || sk["skilltype"] != "attack" || sk["rt_kata"] ||
+		sk["rt_spear_throw"] || sk["rt_pitch_resin"] || (!allowBowBit && ((sk["elembits"] | 0) & 16)) ||
+		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
+		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != id ) return null;
+	// Build the lookup once per loaded skill table, outside the draw loop.
+	if( index.source != ::conf.skill ){
+		index.byHit = {};
+		foreach( key, row in arts ){
+			local ref = ::conf.skill[key];
+			if( ref && ref["hitact"] ) index.byHit[ref.hitact] <- key;
+		}
+		index.source = ::conf.skill;
+	}
+	local key = index.byHit[sk.hitact];
+	if( !key ) return null;
+	local ref = ::conf.skill[key], row = arts[key];
+	if( !ref || sk.name != ref.name || sk["useact"] != ref["useact"] || sk["atkact"] != ref["atkact"] ||
+		sk.hitact != ref["hitact"] || !elementPath( bank, row.art ) ) return null;
+	return row;
+};
+
+local sabreIndex = { source=null, byHit={} };
+::Rokugan.sabreRoute <- function( dmg, id ){
+	return hostileArt( dmg, id, sabreRoot, sabreArts, sabreIndex );
+};
+
+// The command owns the rhythm of consecutive contacts. Bounce Chain can
+// revisit the same ally or pick a new one without starting a new command.
+::SkillCommand.rtPressureBeat <- 0;
+local pressureRoot = "/resource/efx/rt/pressure/";
+local pressureArts = {
+	S137={ art="wall" },
+	S149={ art="faces", rhythm=true },
+	S152={ art="grip", anchor="body" },
+	S153={ art="nightmare", anchor="low" },
+	S160={ art="cage", anchor="body", rhythm=true },
+	S408={ art="cliff" },
+	S411={ art="oar", rhythm=true },
+	S415={ art="flail", rhythm=true, link="links", finish="staff" },
+	S463={ art="paint" },
+	S470={ art="tumble", anchor="body" },
+	S517={ art="palm" },
+	S531={ art="squeeze", anchor="body" },
+	S593={ art="cane" },
+	S620={ art="ram" },
+	S648={ art="hunger" },
+	S649={ art="heel", anchor="low" },
+	S651={ art="banner" },
+	S652={ art="sake" },
+	S663={ art="mob", anchor="body" },
+	S664={ art="froth", rhythm=true, link="froth2", finish="froth3" },
+	S671={ art="boulder", anchor="body", cast="hurled" }
+};
+local pressureIndex = { source=null, byHit={} };
+::Rokugan.pressureRoute <- function( dmg, id ){
+	local row = hostileArt( dmg, id, pressureRoot, pressureArts, pressureIndex );
+	if( !row || (row["cast"] && !elementPath( pressureRoot, row.cast )) ||
+		(row["link"] && (!elementPath( pressureRoot, row.link ) || !elementPath( pressureRoot, row.finish ))) ) return null;
+	return row;
+};
+
+// Only the actual throw travels. Reflections, copies that close the distance,
+// short hops, dodges and shields keep their existing actions and result cues.
+::Rokugan.boulderFlight <- function( actor, dmg, delay ){
+	if( !dmg || !(dmg.src instanceof ::RPGEnemy) || !(dmg.dst instanceof ::RPGPlayer) ||
+		!actor || !actor["nativeBody"] || !actor.visible || !delay || delay != 100 ) return false;
+	try{
+		local row = this.pressureRoute( dmg, "FX023" );
+		if( !row || !row["cast"] ) return false;
+		local stage = ::rpgstage, battle = stage["battle"];
+		if( !battle || actor != battle.getChara3D( dmg.src ) ) return false;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		return this.shortSpellFlight( stage, actor, this.bodyPoint( target ), inverse,
+			pressureRoot .. row.cast .. ".ptd", delay, @() null );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// Swings and lunges already cover the distance. Only the ranged enemy
+// skills marked "cast" use a flight, never the formation yari.
+local reachRoot = "/resource/efx/rt/reach/";
+local reachArts = {
+	S407={ art="grapple", anchor="strike", bits=0 },
+	S491={ art="lead", anchor="chest", bits=16, cast="shot" },
+	S592={ art="bamboo", anchor="chest", bits=2, cast="shaft" },
+	S598={ art="line", anchor="strike", bits=2 },
+	S610={ art="pearl", anchor="strike", bits=130 },
+	S612={ art="needle", anchor="chest", bits=4, cast="pin" },
+	S647={ art="sand", anchor="head", bits=0, cast="grit" },
+	S657={ art="silk", anchor="strike", bits=0 },
+	S660={ art="fork", anchor="strike", bits=0 },
+	S661={ art="gaff", anchor="strike", bits=0 },
+
+	// Elemental contact and grapples. S571 shares its name with the
+	// friendly S301. Keep the two distinct by their native hit actions.
+	S409={ art="eel", anchor="chest", bits=0 },
+	S419={ art="tongue", anchor="neck", bits=0 },
+	S471={ art="shadowbo", anchor="strike", bits=128 },
+	S486={ art="undertow", anchor="ankle", bits=128 },
+	S524={ art="drown", anchor="chest", bits=128 },
+	S535={ art="lash", anchor="strike", bits=0 },
+	S571={ art="clearbo", anchor="strike", bits=128 },
+	S619={ art="torch", anchor="strike", bits=64 },
+	S673={ art="locks", anchor="neck", bits=0, cast="tress" },
+	S674={ art="famished", anchor="chest", bits=0, cast="wisp" },
+
+	// Only the shadow's mask approaches in melee. The wax gesture
+	// leaves the outcome and its message to the existing battle hook.
+	S534={ art="coal", anchor="head", bits=0, cast="flung" },
+	S556={ art="pluck", anchor="neck", bits=0, cast="fingers", wax=true },
+	S557={ art="ironpick", anchor="chest", bits=0, cast="mattock" },
+	S570={ art="salt", anchor="chest", bits=128, cast="tear" },
+	S626={ art="veil", anchor="head", bits=0, cast="fan" },
+	S629={ art="starless", anchor="chest", bits=0, cast="grasp" },
+	S640={ art="crest", anchor="chest", bits=0, cast="letter" },
+	S681={ art="guise", anchor="neck", bits=0 },
+	S682={ art="reckoning", anchor="chest", bits=0, cast="debt" }
+};
+local reachIndex = { source=null, byHit={} };
+::Rokugan.reachRoute <- function( dmg, id, actor=null ){
+	local row = hostileArt( dmg, id, reachRoot, reachArts, reachIndex, true );
+	if( !row || (dmg.skill["elembits"] | 0) != row.bits ) return null;
+	if( !!row["wax"] != !!dmg.skill["rt_pullwax"] ) return null;
+	// Musket volleys share the bow bit. Leave an actual yumi and its
+	// travelling arrow entirely on the ordinary bow path.
+	if( row.bits == 16 && actor && actor["nativeWeaponKind"] == "yumi" ) return null;
+	if( row["cast"] && !elementPath( reachRoot, row.cast ) ) return null;
+	return row;
+};
+
+::Rokugan.reachFlight <- function( actor, dmg, delay ){
+	if( !dmg || !(dmg.src instanceof ::RPGEnemy) || !(dmg.dst instanceof ::RPGPlayer) ||
+		!actor || !actor["nativeBody"] || !actor.visible || !delay || delay != 100 ) return false;
+	try{
+		local row = this.reachRoute( dmg, "FX023", actor );
+		if( !row || !row["cast"] ) return false;
+		local stage = ::rpgstage, battle = stage["battle"];
+		if( !battle || actor != battle.getChara3D( dmg.src ) ) return false;
+		local target = battle.getChara3D( dmg.dst );
+		if( !target || !target["nativeBody"] || !target.visible ) return false;
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		return this.shortSpellFlight( stage, actor, hostilePoint( actor, target, row ), inverse,
+			reachRoot .. row.cast .. ".ptd", delay, @() null );
+	}catch( ex ){ printexception( ex ); }
+	return false;
+};
+
+// A Support call leaves its helper in the back row. The caller's existing
+// gesture and projectile use the same art as this one resolved contact.
+// A raw attack or a protected critical never arms the contact.
+local callRoot = "/resource/efx/rt/caller/";
+local callArts = {
+	S145={ art="letter", bits=0 },
+	S174={ art="earth", bits=512, travel=360 },
+	S429={ art="ancestor", bits=1024, travel=350 },
+	S458={ art="cupped", bits=64, travel=286 },
+	S478={ art="recall", bits=0 },
+	S559={ art="karasu", bits=2048, travel=347 },
+	S596={ art="blood", bits=4096 }
+};
+// These seven blades have no projectile. Only the Guide and Hikaru make
+// more than one contact during a single Support command.
+local edgeArts = {
+	S188={ art="hunger", bits=1, shape="lastCut" },
+	S430={ art="cover", bits=1, shape="wardCut" },
+	S522={ art="soot", bits=4, shape="shadowCut" },
+	S540={ art="guide", bits=1, shape="twoSwords", follow=["wakizashi"] },
+	S600={ art="laces", bits=1, shape="laces" },
+	S602={ art="cyclone", bits=1, shape="endlessStrike", follow=["updraft","crosswind","spiral"] },
+	S633={ art="heirloom", bits=2052, shape="fathersTanto" }
+};
+// Hired thrusts reuse the caller's release and the configured travel time.
+// The two Mirumoto pickets share one visual source. Each keeps
+// its own skill ID, hireling number and damage formula.
+local pikeArts = {
+	S191={ art="boarding", bits=2, shape="boardingPike", travel=320 },
+	S433={ art="rank", bits=2, shape="spearLine", travel=320 },
+	S444={ art="stray", bits=2, shape="crookedSpear", travel=315 },
+	S454={ art="matsu", bits=2, shape="matsuSpur", travel=320 },
+	S487={ art="diver", bits=2, shape="harpoon", travel=350 },
+	S494={ art="pinion", bits=2, shape="cranePike", travel=322 },
+	S528={ art="picket", bits=2, shape="picket", travel=320 },
+	S553={ art="picket", bits=2, shape="picket", travel=320, asset="S528" },
+	S568={ art="sergeant", bits=2, shape="sergeantThrust", travel=335 }
+};
+// The gesture and its small echo use the existing support clock. Only
+// the landed hit plays the full swing, including the low sweeps.
+local staffArts = {
+	S401={ art="kiku", bits=32, shape="battleJoy" },
+	S459={ art="oak", bits=32, shape="staffSweep" },
+	S464={ art="porter", bits=32, shape="porterSweep" },
+	S466={ art="temple", bits=32, shape="templeStaff" },
+	S475={ art="gate", bits=32, shape="gatePost" },
+	S479={ art="novice", bits=32, shape="noviceStaff" },
+	S503={ art="broom", bits=32, shape="sweptClean" },
+	S560={ art="wake", bits=32, shape="wakeStaff" }
+};
+// The Kaiu roller is the only moving prop. Its optional condition
+// still has its own effect, after the single resolved hammer contact.
+local heavyArts = {
+	S178={ art="wall", bits=8, shape="impact" },
+	S186={ art="drum", bits=8, shape="roller", travel=310 },
+	S406={ art="fists", bits=4096, shape="trollStone" }
+};
+// One bow sign and one flight per animated shot. Daikyu draws once
+// and resolves each of its two shots on the command's own target.
+local quiverArts = {
+	S193={ art="daikyu", bits=16, shape="daikyu", travel=450, second="afterwing" },
+	S443={ art="hunter", bits=16, shape="hunterArrow", travel=350 },
+	S587={ art="ferry", bits=16, shape="ferryShot", travel=394 },
+	S603={ art="bear", bits=16, shape="bearArrow", travel=420 },
+	S613={ art="crater", bits=16, shape="craterArrow", travel=402 },
+	S618={ art="greenstone", bits=2064, shape="hidaJade", travel=425 }
+};
+::Damage.rtCallArt <- null;
+::Rokugan.callRoute <- function( cmd, dmg, profile, caster, target ){
+	if( !profile || !cmd ) return null;
+	local key = profile[0], row = callArts[key] || edgeArts[key] || pikeArts[key] || staffArts[key] || heavyArts[key] || quiverArts[key];
+	if( !row || !dmg || dmg.cmd != cmd || dmg.skip || dmg.heal || dmg.miss ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
+		!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
+		dmg.src != cmd.src || dmg.dst.escaped || dmg.dst.isDead() ||
+		!caster || !caster["nativeBody"] || !caster.visible || caster.rpgobj != dmg.src ||
+		!target || !target["nativeBody"] || !target.visible || target.rpgobj != dmg.dst ) return null;
+	local sk = dmg.skill, ref = ::conf.skill[key], motion = profile[1];
+	if( !ref || !sk || sk != cmd.skill || ref != profile[2] || !motion ||
+		motion["bank"] != "support" || motion["phase"] != "attack" || motion["movement"] != "gesture" ||
+		motion["travel"] != row["travel"] || sk["skilltype"] != "attack" ||
+		sk["rt_kata"] || sk["rt_exploit"] || sk["rt_spear_throw"] || sk["rt_pitch_resin"] ||
+		sk["rt_guest"] != ref["rt_guest"] || sk["rt_gnum"] != ref["rt_gnum"] ||
+		sk["rt_hire"] != ref["rt_hire"] || sk["rt_interrogate"] != ref["rt_interrogate"] ||
+		sk["rt_jade_raise"] != ref["rt_jade_raise"] ||
+		sk["useact"] != ref["useact"] || sk["atkact"] != ref["atkact"] || sk["hitact"] != ref["hitact"] ||
+		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
+		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != "FX023" ) return null;
+
+	// Two raises change both name and element. Use only the command's
+	// actual choice. The guest limit and hireling counters stay untouched.
+	local jade = key == "S174" && sk["rt_jade_raise"] && sk.name == "Earth Becomes Jade";
+	if( (sk.name != ref.name && !jade) || sk["elembits"] != (jade ? (row.bits | 2048) : row.bits) ) return null;
+	if( row["shape"] && (motion["shape"] != row.shape || sk["atknum"] != ref["atknum"]) ) return null;
+	if( (pikeArts[key] || staffArts[key] || heavyArts[key] || quiverArts[key]) && motion["asset"] != row["asset"] ) return null;
+	local name = jade ? "raised" : row.art, hand = elementPath( callRoot, name .. "_hand" );
+	local bolt = row["travel"] ? elementPath( callRoot, name .. "_flight" ) : null;
+	if( !hand || !elementPath( callRoot, name ) || (row["travel"] && !bolt) ) return null;
+	if( row["second"] ){
+		if( !elementPath( callRoot, row.second ) ) return null;
+		if( cmd.rtDaikyuDrawn ) name = row.second;
+	}
+	local follow = row["follow"], step = follow ? cmd.rtEdgeStep : 0;
+	if( follow ){
+		// The first hand sign describes the whole sequence. If one cut
+		// is missing, keep the original presentation from the outset.
+		if( step > length( follow ) ) return null;
+		foreach( next in follow ) if( !elementPath( callRoot, next ) ) return null;
+		if( step > 0 ) name = follow[step-1];
+	}
+	return { impact=name, charge=hand, bolt=bolt, skill=sk, callTarget=target,
+		step=step, chain=!!follow, staff=!!staffArts[key], heavy=!!heavyArts[key], archer=!!quiverArts[key] };
+};
+
+// Palm and Spark travel on the real attack layer. Sayo's mortar already
+// owns the use action, so Hanabi needs only its resolved point of impact.
+local kilnRoot = "/resource/efx/rt/kiln/";
+local kilnArts = {
+	S537={ art="palm", gesture="push", travel=280 },
+	S615={ art="spark", gesture="pinch", travel=240 },
+	S577={ art="hanabi", recipe=true }
+};
+::Damage.rtKilnArt <- null;
+::Rokugan.kilnRoute <- function( cmd, dmg, profile, caster, target ){
+	if( !cmd || !dmg || !profile || dmg.cmd != cmd || dmg.skip || dmg.heal || dmg.miss ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
+		!(dmg.src instanceof ::RPGPlayer) || !(dmg.dst instanceof ::RPGEnemy) ||
+		dmg.src != cmd.src || dmg.dst.escaped || dmg.dst.isDead() ||
+		!caster || !caster["nativeBody"] || !caster.visible || caster.rpgobj != dmg.src ||
+		!target || !target["nativeBody"] || !target.visible || target.rpgobj != dmg.dst ) return null;
+	local key = profile[0], motion = profile[1], row = kilnArts[key], sk = dmg.skill;
+	if( !row || !motion || !sk || sk != cmd.skill ) return null;
+	local ref = ::conf.skill[key];
+	if( !ref || ref != profile[2] || sk.name != ref.name || sk["skilltype"] != "attack" ||
+		sk["elembits"] != 64 || sk["atknum"] != ref["atknum"] || sk["rt_recipe"] != ref["rt_recipe"] ||
+		sk["rt_usekey"] != ref["rt_usekey"] || sk["rt_uses"] != ref["rt_uses"] ||
+		sk["useact"] != ref["useact"] || sk["atkact"] != ref["atkact"] || sk["hitact"] != ref["hitact"] ||
+		!sk["atkact"] || sk.atkact["id"] != "atk_normal" || !sk["hitact"] ||
+		sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != "FX023" ||
+		motion["element"] != "fire" || motion["shape"] != row.art || motion["asset"] ) return null;
+	local hand = null, bolt = null;
+	if( row["recipe"] ){
+		if( dmg.src.dataid != "P107" || !sk["rt_recipe"] || motion["phase"] != "use" ||
+			motion["bank"] != "support" || motion["travel"] ) return null;
+	}else{
+		if( motion["phase"] != "attack" || motion["gesture"] != row.gesture ||
+			motion["travel"] != row.travel ) return null;
+		hand = elementPath( kilnRoot, row.art .. "_hand" );
+		bolt = elementPath( kilnRoot, row.art .. "_flight" );
+		if( !hand || !bolt ) return null;
+	}
+	if( !elementPath( kilnRoot, row.art ) ) return null;
+	return { impact=row.art, charge=hand, bolt=bolt, skill=sk, callTarget=target };
+};
+
+// Remember the reply chosen by the encounter. A bow can deal zero or one
+// point either way, and a kappa that was already open does not bow twice.
+local replyRoot = "/resource/efx/rt/reply/";
+local replies = {
+	S476={ flag="rt_interrogate", shape="iris", style="accuse" },
+	S483={ flag="rt_bow", shape="crescent", style="bow" }
+};
+::Damage.rtReply <- null;
+::Rokugan.replyCue <- function( dmg, answer ){
+	if( dmg instanceof ::Damage && dmg.src instanceof ::RPGPlayer && dmg.src.dataid == "P102" )
+		dmg.rtReply = { answer=answer, skill=dmg.skill, target=dmg.dst };
+};
+
+::Rokugan.replyRoute <- function( dmg, actor, target ){
+	local cue = dmg["rtReply"], sk = dmg.skill, enemy = dmg.dst;
+	if( !cue || !sk || cue.skill != sk || cue.target != enemy || !dmg.cmd || dmg.cmd.skill != sk ||
+		dmg.cmd.src != dmg.src || dmg.src.dataid != "P102" || dmg.skip || dmg.heal || dmg.miss ||
+		(dmg.result != DMG_HIT && dmg.result != DMG_CRITICAL) || ("hitefx" in dmg.ovctx) ||
+		!actor || !actor.visible || !actor["nativeBody"] || actor.rpgobj != dmg.src ||
+		!target || !target.visible || !target["nativeBody"] || target.rpgobj != enemy ||
+		!(enemy instanceof ::RPGEnemy) || enemy.isDead() ) return null;
+	local profile = this.activeAbilityProfile( sk );
+	if( !profile ) return null;
+	local key = profile[0], row = profile[1], ref = profile[2], move = replies[key];
+	if( !move || !row || !ref || ref != ::conf.skill[key] || sk.name != ref.name ||
+		!sk[move.flag] || sk["skilltype"] != "attack" || sk["elembits"] != 0 ||
+		sk["atknum"] != ref["atknum"] || sk["cmdtgt"] != 1 || sk["useact"] != ref["useact"] ||
+		sk["atkact"] != ref["atkact"] || sk["hitact"] != ref["hitact"] ||
+		!sk["hitact"] || sk.hitact["id"] != "hit_normal" || sk.hitact["hitefx"] != "FX023" ||
+		row["bank"] != "school" || row["phase"] != "attack" || row["shape"] != move.shape ||
+		row["style"] != move.style || row["travel"] || row["asset"] ) return null;
+	local layer = actor.animlayers.layers[0], clip = "_active_ability_" .. key;
+	if( !layer || (layer["id"] != clip && layer["id"] != clip .. "_void") ) return null;
+	local kind = cue.answer;
+	if( key == "S476" ){
+		if( !!enemy.escaped != !!enemy.data["rt_hypno"] ||
+			kind != (enemy.escaped ? "unbind" : "discern") ) return null;
+	}else{
+		if( enemy.escaped || kind != (enemy.data["rt_kappa"] ? "spill" : "refuse") ) return null;
+		if( kind == "spill" && (!this.states[enemy] || !this.states[enemy].broken) ) return null;
+	}
+	return elementPath( replyRoot, kind ) ? kind : null;
+};
+
+// Return the same wait to ManualMoveAction. Do not edit a skill, a Damage,
+// an override table or the shared resource. A missing file uses the old FX.
+::Rokugan.impactEffect <- function( target, dmg, id ){
+	if( !dmg || dmg.skip ) return id;
+	local attack = !dmg.heal && dmg.src != dmg.dst && dmg.skill["skilltype"] == "attack";
+	local stage = ::rpgstage, battle = stage["battle"];
+	if( !battle || !target["nativeBody"] ) return id;
+	try{
+		local st = this.states[dmg.dst];
+		if( attack && st && st["shieldSplinters"] && st.broken && !dmg.miss ){
+			st.shieldSplinters = false;
+			local camera = Matrix();
+			stage.cam.viewmat.invert34u( camera );
+			mark( stage, "shatter", foreground( this.bodyPoint( target ), camera ), camera, false, 1.0 );
+		}
+		if( typeof( id ) != SS_STRING ) return id;
+		local original = ::conf._resource.efx[id];
+		if( !original ) return id;
+		if( (attack && id == "FX016") || (id.indexOf( "FX4" ) == 0 &&
+			(dmg.skill["skilltype"] == "buff" || dmg.skill["skilltype"] == "debuff")) ){
+			local effect = ringImpact( stage, target, dmg, id, original );
+			if( effect ) return effect;
+		}
+		if( !attack && (dmg.skill["skilltype"] == "heal" || dmg.skill["skilltype"] == "buff") ){
+			local effect = recoveryImpact( stage, target, dmg, id, original );
+			if( effect ) return effect;
+		}
+		if( !physical[id] ) return id.indexOf( "FX4" ) == 0 || id.indexOf( "FX04" ) == 0 ?
+			spellImpact( stage, target, dmg, id, original ) : id;
+		if( !attack ) return id;
+		local actor = battle.getChara3D( dmg.src );
+		if( !actor ) return id;
+		local bits = dmg.skill["elembits"] | 0;
+		local kind = this.impactKind( id, bits, dmg.result );
+		if( !kind ) return id;
+		local landed = kind != "guard" && kind != "miss";
+		local kata = landed && dmg["cmd"] ? dmg.cmd["rtKataArt"] : null;
+		if( kata && (kata.stance || kata.skill != dmg.skill || ("hitefx" in dmg.ovctx) ||
+			dmg.skill.hitact["hitefx"] != id) ) kata = null;
+		local call = landed && !kata && id == "FX023" ? dmg["rtCallArt"] : null;
+		if( call && (call.skill != dmg.skill || call.callTarget != target || !target.visible ||
+			dmg.dst.escaped || ("hitefx" in dmg.ovctx)) ) call = null;
+		local kiln = null;
+		if( landed && !kata && !call && id == "FX023" ){
+			kiln = dmg["rtKilnArt"];
+			if( !kiln && dmg.skill["rt_recipe"] && ::conf.skill["S577"] &&
+				dmg.skill["hitact"] == ::conf.skill.S577["hitact"] )
+				kiln = this.kilnRoute( dmg.cmd, dmg, this.activeAbilityProfile( dmg.skill ), actor, target );
+			if( kiln && (kiln.skill != dmg.skill || kiln.callTarget != target || !target.visible ||
+				dmg.dst.escaped || ("hitefx" in dmg.ovctx)) ) kiln = null;
+		}
+		local form = kata || call || kiln || (landed ? this.techniqueRoute( dmg, id ) : null);
+		local wild = landed && !form && target.visible ? this.wildRoute( dmg, id ) : null;
+		local bane = landed && !form && !wild && target.visible ? this.baneRoute( dmg, id ) : null;
+		local sabre = landed && !form && !wild && !bane && target.visible ? this.sabreRoute( dmg, id ) : null;
+		local press = landed && !form && !wild && !bane && !sabre && target.visible ? this.pressureRoute( dmg, id ) : null;
+		local reach = landed && !form && !wild && !bane && !sabre && !press && target.visible ? this.reachRoute( dmg, id, actor ) : null;
+		local reply = landed && !form && id == "FX023" && dmg["rtReply"] ?
+			this.replyRoute( dmg, actor, target ) : null;
+		local backhand = false;
+		local at = this.strikePoint( actor, target );
+		local bank = kiln ? kilnRoot : (call ? callRoot : (kata ? kataRoot : (form ? formRoot : root)));
+		if( reply ){
+			kind = reply;
+			bank = replyRoot;
+			at = this.bodyPoint( target );
+		}else if( form ){
+			kind = form.impact;
+			if( kind == "toss" || kind == "roots" || (call && kind == "drum") ) at = Vector3D( target.pos ).add( 0,.38,0 );
+			if( kind == "sand" ) at = target.nativeBody.findBone( "head" ) ?
+				this.bodyPoint( target, "head" ) : this.bodyPoint( target ).add( 0,.36,0 );
+		}else if( wild ){
+			kind = wild.art;
+			bank = wildRoot;
+			local anchor = wild["anchor"];
+			if( anchor == "wrap" ) at = this.bodyPoint( target );
+			if( anchor == "head" ) at = target.nativeBody.findBone( "head" ) ?
+				this.bodyPoint( target, "head" ) : this.bodyPoint( target ).add( 0,.32,0 );
+			if( anchor == "earth" || anchor == "hoof" )
+				at = Vector3D( target.pos ).add( 0, anchor == "earth" ? .41 : .69, 0 );
+		}else if( bane ){
+			kind = bane.art;
+			bank = baneRoot;
+			at = hostilePoint( actor, target, bane );
+		}else if( sabre ){
+			kind = sabre.art;
+			bank = sabreRoot;
+		}else if( press ){
+			kind = press.art;
+			bank = pressureRoot;
+			if( press["anchor"] == "body" ) at = this.bodyPoint( target );
+			if( press["anchor"] == "low" ) at = Vector3D( target.pos ).add( 0,.56,0 );
+			if( press["rhythm"] && dmg["cmd"] instanceof ::SkillCommand ){
+				local beat = dmg.cmd.rtPressureBeat++;
+				backhand = beat % 2 == 1;
+				if( press["link"] && beat > 0 ) kind = beat == 1 ? press.link : press.finish;
+			}
+		}else if( reach ){
+			kind = reach.art;
+			bank = reachRoot;
+			at = hostilePoint( actor, target, reach );
+		}
+		local incoming = Vector3D( at ).sub( this.bodyPoint( actor ) ).transform0( stage.cam.viewmat );
+		local reverse = incoming.x > .0;
+		if( backhand ) reverse = !reverse;
+		local critical = dmg.result == DMG_CRITICAL;
+		if( kind == "miss" ) at.add( 0, .56, 0 );
+		local inverse = Matrix();
+		stage.cam.viewmat.invert34u( inverse );
+		local size = critical ? 1.13 : 1.0;
+		if( wild || bane || sabre || press || reach || call || kiln || reply ){
+			// Stay on the real point of contact. A ranged snare can drift a
+			// little away from a bystander, without moving the biting actor.
+			local shift = kind == "mandibles" || kind == "grubs" || (bane && !!bane["cast"]);
+			local room = statusSpacing( stage, target, at, this.bodyPoint( target ), inverse, false, shift );
+			// Leave an adjacent face clear when the camera compresses the rank.
+			size = (bane ? Math.clamp( 1.2*room-.2, .655, 1.0 ) : Math.max( .73, room )) * (critical ? 1.07 : 1.0);
+		}
+		// Clear the overhanging fists and shoulders of the giant Oni
+		// without shifting the point of impact on the screen.
+		local lift = press && (kind == "tumble" || kind == "ram");
+		// The lowest firework stars and returning strokes can enter the
+		// ground on small targets. Keep their projected size steady.
+		if( reply || kiln || (call && (call.chain || call.staff || call.heavy || call.archer)) ){
+			lift = true;
+			size *= .91;
+		}
+		foreground( at, inverse, lift ? 2.27 : 1.05 );
+		if( !mark( stage, kind, at, inverse, reverse, size, bank ) ) return id;
+		if( critical ) mark( stage, "critical", at, inverse, reverse, 1.0 );
+		if( !call && (bits & 2048) && (critical || dmg.result == DMG_HIT) ) mark( stage, "jade", at, inverse, reverse, 1.0 );
+		return { waittime=original["waittime"] };
+	}catch( ex ){
+		printexception( ex );
+		return id;
+	}
+};
+
+// Keep the native hit script's critical, sound, waits and reaction intact.
+::skillscriptmap.hit_normal <- ::skillscriptmap.hit_normal.replace(
+	"efx( hitefx);", "efx( ::Rokugan.impactEffect( rp3d, this[\"dmg\"], hitefx ));" );

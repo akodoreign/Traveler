@@ -1,0 +1,169 @@
+// Disposable M511 field testplay, lead P103. The bot command is
+// wait,2100|evalf,../../tools/test_table_effects.sk relative to rpgcobo.exe.
+local root = ::rootview.findChild( "stageui"), checks = { n = 0 };
+local check = function( ok, what){
+	if( !ok) throw Exception( "VFX TEST FAIL " .. what);
+	printf( "[VFX] PASS %S\n", what); checks.n++;
+};
+local count = function( v, row = -1, seen = false){
+	local n = 0;
+	foreach( a in v.pool) if( a.ms && (row < 0 || a.row == row) && (!seen || a.v.visible)) n++;
+	return n;
+};
+local quiet = function( v){
+	foreach( a in v.pool) if( a.ms || a.v.visible || a.ring) return false;
+	return true;
+};
+local enter = function( g){
+	g.aiq = null; g.hard = true; g.showPanel( false); g.chosen( 0); g.readInput();
+	check( !g.err && quiet( g.tableFX), g.game .. " opens clear");
+	return g.tableFX;
+};
+local close = function( g){
+	g.done = true; g.close();
+	check( !g.err && !::Rokugan.miniNow && !length( g.views), "field restored after " .. g.game);
+};
+local g = ::RTMemory3D( root), v = enter( g);
+check( length( v.pool) == 10 && !v.available( "missing_table") && !v.available( "tag"), "fixed pool and sheet validation");
+foreach( row, name in ["turn", "match", "mismatch", "wet", "spill", "seal", "evidence", "doubt",
+	"earth", "water", "fire", "air", "void", "black", "white", "basalt", "shell", "blocked"]){
+	// The script VM divides integers differently. Deliberately exercise integer deltas and delays.
+	local a = v.mark( name, 0, 0.1, 0, 0.45, 480, 0);
+	for( local i = 0; i < 12; i++){
+		v.step( g, i ? 40 : 1);
+		if( !a.v.visible || a.row != row || a.frame != i) throw Exception( "VFX TEST FAIL cell " .. name .. " " .. i);
+	}
+	v.step( g, 39);
+	check( quiet( v), "12 cells and cleanup for " .. name);
+}
+local views = length( g.views);
+for( local i = 0; i < 60; i++) v.mark( "turn", 0, 0, 0, 0.6, 700);
+v.step( g, 16);
+check( length( g.views) == views && count( v, 0, true) == 10, "bounded under repeated marks");
+v.step( g, 3000); check( quiet( v), "long frame cleans up");
+v.mark( "turn", 800, 0, 0, 0.45, 300); v.mark( "earth", 0, 100, -100, 0.45, 300);
+v.step( g, 20);
+check( !count( v, -1, true), "offscreen and behind camera culled");
+v.reset();
+local a = v.mark( "void", 0, 0, 0, 0.5, 400, 37.5, 1, 1, null, true);
+v.step( g, 37); check( !a.v.visible, "fractional delay");
+v.step( g, 0.75); check( a.v.visible && a.frame == 9, "reverse begins short of blank cell");
+v.step( g, 240); check( a.frame == 3, "reverse contracts");
+v.step( g, 160); check( quiet( v), "reverse cleanup");
+
+g.st = 3000; g.step( 16);
+local same = -1, other = -1;
+foreach( i, c in g.cards) if( i){ if( c.id == g.cards[0].id) same = i; else other = i; }
+g.flip( 0);
+check( g.state == "play" && count( v) == 1 && count( v, 0) && !g.portraits[1][2].visible, "first turn gives no hint");
+g.flip( other); g.step( 80);
+check( count( v, 2, true) == 4 && g.peek == 1020, "top corners and mismatch timer");
+g.step( 89);
+check( count( v, 2, true) == 8 && g.portraits[1][2].visible, "both portraits framed");
+g.step( 930); check( quiet( v) && g.misses == 0 && g.peek == 1, "paint clears before cards close");
+g.step( 1); check( g.misses == 1 && !g.cards[0].up, "mismatch lasts 1100 ms");
+g.flip( 0); g.flip( same); g.step( 140);
+check( count( v, 1, true) == 8 && g.matched == 1 && g.streak == 1 && g.revealMs == 810, "match and reveal");
+g.flip( g.cur); check( !count( v, 1) && count( v, 0), "next comparison clears corners");
+g.askQuit(); check( quiet( v) && g.pon, "quit panel removes cues");
+close( g);
+
+g = ::RTInk3D( root); v = enter( g);
+g.replay = true; g.seq = [1,0,1,2]; g.sx = -1; g.sz = 0; g.newRound(); g.state = "play";
+g.hit.right = true; g.step( 16); g.hit.right = false;
+g.hit.up = true; g.step( 169); g.hit.up = false;
+check( !count( v) && g.queue == 0 && g.at_ == 1, "stroke accepts queued input before ink blooms");
+g.step( 1); check( count( v, 3) && !g.mv, "ink lands on 170 ms");
+g.step( 16); check( g.queue == null && g.at_ == 2, "one queued stroke");
+g.step( 180); g.hit.down = true; g.step( 16); g.hit.down = false;
+check( g.replay && g.lives == 1 && count( v, 4), "slip charges one life");
+g.st = 1101; g.step( 16); check( quiet( v) && g.state == "show" && g.seq[2] == 1, "same design repeats cleanly");
+g.state = "play"; g.at_ = length( g.seq); g.step( 16);
+check( count( v, 5) && g.design == 1 && g.state == "pause", "seal during existing pause");
+v.step( g, 970); check( quiet( v), "seal gone before next design");
+close( g);
+
+g = ::RTKitsuki3D( root); v = enter( g);
+local ans = ::Rokugan.KITSUKI_CASES[g.order[g.idx]][3];
+g.sel = (ans+1)%4; g.answer(); g.step( 244);
+check( g.sel == ans && g.wrong == 1 && count( v, 7, true) && !count( v, 6, true), "wrong choice first");
+g.step( 182); check( !count( v, 7) && count( v, 6, true), "correct clue follows");
+g.st = 601; g.hit.fire = true; g.step( 16); g.hit.fire = false;
+check( quiet( v) && g.idx == 1 && g.state == "play", "early advance clears old clue");
+g.st = 15000; g.step( 16);
+check( !count( v, 7) && count( v, 6) && g.timedOut == 1 && g.wrong == 2, "timeout blames no item");
+g.st = 3201; g.step( 16); g.sel = ::Rokugan.KITSUKI_CASES[g.order[g.idx]][3]; g.answer(); g.step( 1);
+check( count( v, 6, true) && !count( v, 7) && g.right == 1, "correct clue appears immediately");
+close( g);
+
+g = ::RTRings3D( root); v = enter( g);
+g.on = [true,true,true,true,true]; g.forecast = null; g.sel = 4;
+g.hit.fire = true; g.step( 16); g.hit.fire = false; g.step( 35);
+check( !g.on[4] && !g.on[3] && !g.on[0] && count( v) == 3 && count( v, -1, true) == 1,
+	"selected ring closes before its two neighbours");
+g.hit.fire = true; g.step( 23); g.hit.fire = false; g.step( 50);
+check( g.state == "pause" && g.moves == 2 && count( v) == 5 && count( v, -1, true) == 1, "rapid reverse reuses affected rings");
+g.step( 84); check( count( v, -1, true) == 3, "balance second wave");
+g.step( 134); check( count( v, -1, true) == 5, "balance final wave");
+g.step( 846); check( quiet( v) && g.state == "pause", "five rings clear within existing pause");
+views = length( g.views);
+local elements = ["earth", "water", "fire", "air", "void"];
+for( local i = 0; i < 2400; i++){
+	if( !(i%7)) foreach( k, r in g.rings) v.mark( elements[k], r.x, 0.54, r.z, 2.14, 615, k*32, 0.8, 1.0, r, (i%2) != 0);
+	g.turnPieces( 16); v.step( g, 16);
+}
+check( length( g.views) == views && count( v) == 5, "2400 frames of ring reversals stay bounded");
+g.newTrial(); check( quiet( v), "new trial releases all ring anchors");
+close( g);
+
+g = ::RTGo3D( root); v = enter( g);
+local original = ::rnd, expected = 0, actual = 0;
+try{
+	::rnd = Random( 601); g.burst( "mini_bit_straw", 0, 0.3, 0, 5, 0.9, 2.2);
+	expected = ::rnd.nextf( 0.0, 1.0); g.stageStep( 1400);
+	::rnd = Random( 601); g.tableBurst( "mini_bit_straw", 0, 0.3, 0, 5, 0.9, 2.2);
+	actual = ::rnd.nextf( 0.0, 1.0); g.stageStep( 1400);
+}catch( ex){ ::rnd = original; throw ex; }
+::rnd = original;
+check( expected == actual && length( g.bits) == 5, "same debris pool and random draws");
+g.playMove( 40, 1); g.step( 199);
+check( !count( v) && g.drop[40] < 1, "unmarked while falling");
+g.step( 1); check( count( v, 13) && g.drop[40] == 1, "black lands at 200 ms");
+g.cur = 40; g.hit.fire = true; g.step( 17); g.step( 17); g.hit.fire = false;
+check( count( v, 17) == 1 && g.moveNo == 1 && g.bd[40] == 1, "repeated occupied point uses one stop mark");
+g.hit.back = true; g.step( 16); g.hit.back = false;
+check( quiet( v) && g.state == "askpass", "pass panel clears effects");
+g.showPanel( false); g.hard = false; g.newGame();
+for( local row = 3; row <= 5; row++){
+	for( local col = 2; col <= 5; col++) g.bd[row*9+col] = 2;
+	g.bd[row*9+1] = g.bd[row*9+6] = 1;
+}
+for( local col = 2; col <= 5; col++) g.bd[2*9+col] = g.bd[6*9+col] = 1;
+g.bd[42] = 0; g.cur = 42; g.showStones(); g.playMove( 42, 1);
+check( g.capB == 12 && !g.bd[29] && !g.bd[50] && count( v, 16) == 8, "twelve-stone capture uses eight marks");
+g.step( 200); g.step( 16);
+check( count( v, 13, true) == 1 && count( v, 16, true) == 8, "stone landing remains visible during large capture");
+g.step( 600); check( quiet( v), "goban clears");
+g.ko = 41; g.cur = 41; g.hit.fire = true; g.step( 16); g.hit.fire = false;
+check( g.ko == 41 && g.moveNo == 1 && count( v, 17) == 1, "ko remains blocked");
+close( g);
+
+local lookup = ::Rokugan.miniArt;
+try{
+	::Rokugan.miniArt = function( name){
+		if( name == "table_motion") return ::Rokugan.miniSpriteWhite();
+		return lookup( name);
+	};
+	g = ::RTGo3D( root);
+}catch( ex){ ::Rokugan.miniArt = lookup; throw ex; }
+::Rokugan.miniArt = lookup;
+v = enter( g); g.bd[1] = 2; g.bd[2] = g.bd[10] = 1; g.playMove( 0, 1); g.step( 236);
+check( !length( v.pool) && g.capB == 1 && g.bd[0] == 1 && length( g.bits) == 3, "missing art retains original capture");
+close( g);
+
+foreach( klass in [::RTMemory, ::RTInk, ::RTKitsuki, ::RTRings, ::RTGo]){
+	g = klass( root); g.aiq = null; g.showPanel( false); g.chosen( 0); g.readInput(); g.step( 17);
+	check( !("tableFX" in g) && !g.done, "flat fallback independent for " .. g.game);
+	close( g);
+}
+printf( "[TABLEFX] PASS %d checks\n[VFX] DONE\n", checks.n);

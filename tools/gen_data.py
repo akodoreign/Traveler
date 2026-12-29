@@ -520,7 +520,7 @@ def crab_items(it):
                                        "and you measure yourself against the ideal samurai. (Key item)"),
             ("I141", "Pleasant Eaves Tax Ledger", "Lord Goroso's taxes on the village, year by year. They have tripled."),
             ("I142", "Morishu's Inro", "A letter inside, to his mother. Never sent."),
-            ("I143", "Tide Chart", "The harbour master's chart: the land-bridge is open at low tide, dawn and dusk."),
+            ("I143", "Tide Chart", "The harbour master's chart: the land-bridge is open at low tide, dawn and dusk (the hours of the Hare and the Rooster)."),
             # Crane Ch3 (production/crane-ch3.md)
             ("I144", "Tadanobu's Letters", "From Chihaya's sash: a Lion patron pays the White Squid to bleed the Crane "
                                            "coast. Signed Matsu Tadanobu."),
@@ -958,13 +958,13 @@ def bestiary_drops(e, it):
     rows["Goblin in a Hat"] = ("I",) + rows.get("Goblin", ("I", "Goblin Knife", "Shiny Trinket"))[1:]
     done = 0
     for eid, x in e.items():
-        if not isinstance(x, dict) or x.get("name") not in rows or eid in ("E106", "E120", "E121", "E190"):
+        if not isinstance(x, dict) or x.get("name") not in rows or eid in ("E106", "E120", "E121", "E122", "E190"):
             continue
         tier, drop, steal = rows[x["name"]]
         x["item0"] = {"issteal": False, "itemid": item_for(drop, tier), "rate": 50.0}
         x["item1"] = {"issteal": True, "itemid": item_for(steal, tier), "rate": 100.0}
         done += 1
-    for eid in ("E120", "E121", "E190"):                   # Gonta's bout, Ryozo, the training dummy: no loot
+    for eid in ("E120", "E121", "E122", "E190"):                   # Sumai, Ryozo, the training dummy: no loot
         if eid in e:
             e[eid]["item0"]["itemid"] = e[eid]["item1"]["itemid"] = None
     return done
@@ -1306,6 +1306,40 @@ def crab_armor(ar):
         ar[aid]["rt_look"] = look
 
 
+# In Kudo a traveler can afford a ritual edge even on a 60-zeni budget.
+# Keep the physical motion of Mitsue's knife and Rui's sickle, but give
+# regular attacks *only* Crystal. The engine adds all selected EDRs.
+KUDO_ARMS = (
+    ("W162", "S112", "W102", "Crystal Tanto", 14, 30,
+     "A shrine knife with a pale crystal edge. Its normal strike cuts through a Kansen's defenses. (Crystal)"),
+    ("W163", "S113", "W146", "Crystal Kama", 17, 45,
+     "A hook of river crystal set in a plumwood handle. Its normal strike harms spirits. (Crystal)"),
+)
+
+
+def kudo_equipment(records, kind):
+    for wid, sid, original, name, power, price, desc in KUDO_ARMS:
+        if kind == "weapon":
+            weapon = copy.deepcopy(records[original])
+            weapon.update(name=name, skillid=sid, PATK=power, price=price, desc=desc)
+            records[wid] = weapon
+        elif kind == "skill":
+            strike = copy.deepcopy(records["S102"])
+            strike.update(name=name + " Strike", elembits=B["Crystal"], desc=desc)
+            records[sid] = strike
+    if kind == "enemy":
+        for enemy, drop, chance in (("E456", "W162", 12.0), ("E457", "W163", 15.0)):
+            slot = records[enemy]["item0"]
+            assert not slot["issteal"] and slot["itemid"] in (None, drop)
+            slot.update(itemid=drop, rate=chance)
+    if kind == "store":
+        for rid in ("R144", "R148"):
+            goods = records[rid]["items"]
+            for index, (wid, *_) in enumerate(KUDO_ARMS, 1):
+                if not any(g["dataid"] == wid for g in goods):
+                    goods.insert(index, dict(dataid=wid, price=None, reqfail=0, reqs=None))
+
+
 def crab_stores(st):
     def store(rid, name, items):
         # (user 2026-11-14: wake-up items) any shop with field medicine also sells Smelling Salts (25%); one with the
@@ -1419,8 +1453,8 @@ def crab_stores(st):
     store("R116", "Daidoji Armoury (Crane T2)", ["W110", "W102", "A109", "A110", "W114"])
     store("R117", "Garden Under Shadow Fish Market", ["I101", "I125", "I131", "I126", "I018"])
     store("R115", "Pleasant Eaves Peddler (Lion goods)", ["W101", "W100", "W102", "A101", "I100", "I018"])
-    store("R114", "Kyuden Hida Arms (T4)", ["W158", "W127", "W128", "W125", "W126", "A116", "A115", "I130", "I131", "I104"])
-    store("R113", "Wall Quartermaster (T3)", ["A115", "I130", "W120", "W122", "W123", "A112", "I131", "I104", "I128"])
+    store("R114", "Kyuden Hida Arms (T4)", ["W158", "W127", "W128", "W117", "W125", "W126", "A116", "A115", "I130", "I131", "I104"])
+    store("R113", "Wall Quartermaster (T3)", ["A115", "I130", "W117", "W120", "W122", "W123", "A112", "I131", "I104", "I128"])
     for rid, extra in (("R102", ["A170"]), ("R162", ["A170"]), ("R156", ["A170"]), ("R138", ["A170"]),
                        ("R100", ["A172"]), ("R126", ["A172"]), ("R128", ["A172"]),
                        ("R123", ["A171"]), ("R144", ["A171"])):          # the head items you can see
@@ -1749,6 +1783,8 @@ def main():
     mc = load("macro")                                    # English for the template's service scripts
     mc["X014"]["cmdblock"][:] = [c for c in mc["X014"]["cmdblock"] if c.get("desc") != "RT free inn"]   # (re-added
                                                           # below: the paths in MACRO_TEXT count without it)
+    import snow_window
+    snow_window.restore_hotel(mc["X014"]["cmdblock"][4]["cmdblocks"][0])
     for mid, path, text in MACRO_TEXT:
         node = mc[mid]
         keys = path.replace("]", "").replace("[", ".").split(".")
@@ -1779,6 +1815,7 @@ def main():
     charges[0].update(free_charge)
     stay[:] = [c for c in stay if c.get("desc") != "RT rest quest"]
     stay.append({"cmd": "cmd_script", "desc": "RT rest quest", "code": "::Rokugan.innRestQuest();"})
+    snow_window.hotel(stay)
     # Flee (X004): the Herbalist's Wave-woman trait (G1226, set by RokuganJobs.sk) skips the 50% roll where fleeing
     # is allowed (jobs_data.py J132)
     fl = mc["X004"]["cmdblock"]
@@ -1803,6 +1840,7 @@ def main():
                     ("G051", "nezumi_friends"), ("G052", "seppun_tanto_taken"), ("G053", "S09 done"),
                     ("G054", "S10 chapter complete"), ("G056", "C2 Tremor wall chest"),
                     ("G057", "S06 cave 1 entry"), ("G058", "S06 cave 2 entry"),
+                    ("G1756", "S06 Natsuko recognised Ryozo's armour"),
                     *[("G%03d" % (30 + i), "Hoshi townsfolk talked: " + n) for i, n in enumerate(TOWNSFOLK)]):
         gv[gid] = {"defval": False, "name": nm, "type": 1}
     gv["G019"] = {"defval": 0, "name": "Hoshi townsfolk talked (count; 3 opens the quarry)", "type": 2}
@@ -2259,7 +2297,7 @@ def main():
                     ("G1223", "the shifting waste: the last move was south"),
                     ("G1224", "dojo kata taught (Hida dojo: Natsuko's Striking as Earth)"),
                     ("G1225", "dojo kata taught (Kakita academy: Rensei's Kakita's First Stance)"),
-                    ("G1226", "this battle: the Wave-woman trait is worn (Flee always works; RokuganJobs.sk)"),
+                    ("G1226", "this battle: the Wave-woman trait is worn (Flee succeeds in random encounters; RokuganJobs.sk)"),
                     ("G1229", "Crab Ch4: the cellar-stair objective shown"),
                     ("G1230", "the finale road-marker objective shown (any path)"),
                     ("G1232", "Winter Court: the Yumi contest won with the bow (mini-game)"),
@@ -2441,6 +2479,7 @@ def main():
     save("armor", ar)
     st = load("store")
     crab_stores(st)
+    kudo_equipment(st, "store")
     save("store", st)
 
     # ---- skill.json
@@ -3349,6 +3388,8 @@ def main():
                "eqtypebits": 2047, "rt_uses": 1, "rt_usekey": "ember", "rt_noauto": True})
     s["S615"] = sp
     rk = copy.deepcopy(s["S300"])
+    # S300 retargets a fallen ally. Keep the charm's own healing formula and use Raise's targeting.
+    rk["flags"] = s["S043"]["flags"]
     rk.update({"name": "Ember: Rekindle", "desc": "The ember charm breathes on someone who has gone cold. Once a battle "
                "(shared with Spark). (Revive one ally, a quarter of their HP)", "cmdtgt": 8, "remconds": 1,
                "atkform": "dst.MAXHP*0.25", "addlist": True, "enemyuse": False, "consume": [0, 0],
@@ -3588,6 +3629,9 @@ def main():
     s["S646"] = copy.deepcopy(s["S588"])
     s["S646"]["rt_uses"] = 3
     s["S646"]["desc"] = "Hiro sweeps the field with his no-dachi. (all enemies; three uses)"
+    import kisada
+    kisada.attack(s)
+    kudo_equipment(s, "skill")
     save("skill", s)
 
     # ---- weapon.json  (eqtype: 1 dagger, 2 sword, 3 spear, 5 staff, 6 bow, 7 hammer)
@@ -3724,6 +3768,8 @@ def main():
         if wid in ("W116", "W117", "W123", "W128"):
             x["price"] = int(atk * 10 * 1.25)
         w[wid] = x
+    kisada.equip(w)
+    kudo_equipment(w, "weapon")
     save("weapon", w)
 
     # ---- enemy.json (Crab Ch1 foes)
@@ -3768,12 +3814,13 @@ def main():
                                   dict(e["E106"]["ai"][0]["cmds"][0], skillid="S130", rate=40)]
     e["E106"]["item0"].update({"itemid": "A105", "rate": 100.0})          # Nezumi Bone Charm
     e["E106"]["item1"].update({"itemid": "I114", "rate": 100.0})          # steal: Painted Egg
-    enemy("E121", "Seppun Ryozo", "EP348", 7, 260, 11, 9, 9, 4, ["Katana", "Water"],
+    # Group 900 mutates E121 for sumai bouts. Keep the altar opponent separate.
+    enemy("E122", "Seppun Ryozo", "EP348", 7, 260, 11, 9, 9, 4, ["Katana", "Water"],
           "An Imperial guardsman painting eggs in the dark. His Egg Rite works because they believe.", exp=60,
           money=0)
-    e["E121"]["ai"][0]["cmds"] = [dict(e["E121"]["ai"][0]["cmds"][0], rate=40),
-                                  dict(e["E121"]["ai"][0]["cmds"][0], skillid="S131", rate=60)]
-    e["E121"]["item0"]["itemid"] = e["E121"]["item1"]["itemid"] = None
+    e["E122"]["ai"][0]["cmds"] = [dict(e["E122"]["ai"][0]["cmds"][0], rate=40),
+                                  dict(e["E122"]["ai"][0]["cmds"][0], skillid="S131", rate=60)]
+    e["E122"]["item0"]["itemid"] = e["E122"]["item1"]["itemid"] = None
     # Gonta of the Hidden Ones: the S04 Sumai bout (b_hidden_ones_sumai). Only bare-handed throws break him.
     enemy("E120", "Gonta", "EP342", 5, 300, 17, 10, 7, 3, ["Unarmed"],
           "A mountain of a ronin. Doesn't talk to Crab dogs. Wrestles them.", exp=40, money=0)
@@ -3816,7 +3863,7 @@ def main():
     for eid, lv, hpx, vs in (("E100", 2, 0.8, "avg"), ("E107", 2, 0.5, "avg"), ("E105", 2, 0.7, "avg"),
                              ("E104", 4, 0.5, "crab"), ("E103", 5, 0.8, "crab"), ("E102", 5, 0.9, "crab"),
                              ("E109", 5, 1.2, "avg"), ("E108", 5, 0.5, "avg"), ("E106", 7, 7.0, "crab"),
-                             ("E121", 7, 3.0, "crab")):
+                             ("E121", 7, 3.0, "crab"), ("E122", 7, 3.0, "crab")):
         x, f = e[eid], foe_stats(lv, hpx, vs=vs)
         HPX[eid] = (hpx, 1.0)
         old = foe_stats(x["LV"], 1.0)
@@ -5114,7 +5161,7 @@ def main():
             m *= 1 + n
             n *= 0.91
         return int(v)
-    BOSS_EXP = {"E527": 8, "E526": 3, "E523": 3, "E518": 8, "E519": 3, "E517": 2, "E513": 8, "E512": 2, "E508": 2, "E506": 6, "E505": 3, "E491": 8, "E490": 2, "E486": 8, "E487": 3, "E488": 3, "E478": 6, "E477": 3, "E471": 8, "E470": 3, "E460": 8, "E455": 3, "E448": 8, "E447": 3, "E440": 8, "E435": 8, "E423": 2, "E414": 8, "E415": 8, "E416": 8, "E417": 8, "E409": 8, "E410": 8, "E408": 3, "E402": 8, "E399": 8, "E395": 3, "E388": 8, "E389": 3, "E375": 8, "E374": 3, "E365": 8, "E363": 2, "E358": 6, "E360": 6, "E349": 3, "E346": 4, "E347": 8, "E327": 4, "E328": 4, "E331": 3, "E330": 8, "E315": 2, "E313": 5, "E106": 5, "E121": 3, "E235": 6, "E236": 3, "E245": 2, "E247": 6, "E248": 1, "E253": 2, "E255": 6, "E256": 3}
+    BOSS_EXP = {"E527": 8, "E526": 3, "E523": 3, "E518": 8, "E519": 3, "E517": 2, "E513": 8, "E512": 2, "E508": 2, "E506": 6, "E505": 3, "E491": 8, "E490": 2, "E486": 8, "E487": 3, "E488": 3, "E478": 6, "E477": 3, "E471": 8, "E470": 3, "E460": 8, "E455": 3, "E448": 8, "E447": 3, "E440": 8, "E435": 8, "E423": 2, "E414": 8, "E415": 8, "E416": 8, "E417": 8, "E409": 8, "E410": 8, "E408": 3, "E402": 8, "E399": 8, "E395": 3, "E388": 8, "E389": 3, "E375": 8, "E374": 3, "E365": 8, "E363": 2, "E358": 6, "E360": 6, "E349": 3, "E346": 4, "E347": 8, "E327": 4, "E328": 4, "E331": 3, "E330": 8, "E315": 2, "E313": 5, "E106": 5, "E121": 3, "E122": 3, "E235": 6, "E236": 3, "E245": 2, "E247": 6, "E248": 1, "E253": 2, "E255": 6, "E256": 3}
     BOSS_EXP.update({"E571": 3, "E575": 6, "E583": 6, "E585": 6, "E586": 8, "E590": 4, "E606": 8, "E607": 12})   # the finale: wave leaders, Nashiko
     for eid, x in e.items():
         if not ("E100" <= eid < "E999") or not isinstance(x, dict) or not x.get("LV") or x.get("rt_watcher"):
@@ -5156,12 +5203,18 @@ def main():
         if ani.get("id") == "magic1":                    # back to magic1 on sheets without it
             ani["id"] = "item"
     _costumes.materials(itm)
+    # The magic formula subtracts MDEF after evaluating the item's flat
+    # attack. Keep the blessed water and crystal counters at their listed
+    # power before elemental rates, even against high-level spirits.
+    for iid in ("I199", "I197", "I400"):
+        itm[iid]["atkform"] += "+dst.MDEF"
     save("item", itm)
     import gen_sidecast as _sc                         # side-cast characters fought as enemies face the party
     _foe = {_sc.epid(i): _sc.foe_epid(i) for i in range(len(_sc.CAST))}
     for x in e.values():
         if isinstance(x, dict) and x.get("mdlid") in _foe:
             x["mdlid"] = _foe[x["mdlid"]]
+    kudo_equipment(e, "enemy")  # include drops in the post-chapter rematches
     # Levelling ladders (tools/ladders.py; gen_maps apply_ladders writes the list): the chapter's own foes at a higher
     # level, scaled from the base foe's final stats by the level curve (foe_stats), exp ~ level^2, money ~ level.
     lad_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_ladder_foes.json")
@@ -5205,6 +5258,8 @@ def main():
     # share it) holding the revealed weakness bits; plugin RokuganJobs.sk loads / stores it.
     names = {x["name"] for x in e.values() if isinstance(x, dict) and x.get("name")}
     # Keep existing weakness-memory IDs when a reserved slot becomes a playable foe.
+    # Append Ryozo after the reserved foes without renumbering learned weaknesses.
+    reserved_species["Seppun Ryozo"] = None
     names.difference_update(reserved_species)
     names.update(name for name in reserved_species.values() if name)
     names = [*sorted(names), *reserved_species]
@@ -5218,6 +5273,7 @@ def main():
         del gv2[k]
     for nm, v in species_var.items():
         gv2[v] = {"defval": 0, "name": "weakness memory: %s (revealed weakness bits)" % nm, "type": 2}
+    kisada.variables(gv2)
     save("gvar", gv2)
     for x in e.values():                                # job EXP (jobs_data.py): the same from every foe
         if isinstance(x, dict) and "jxp" in x:
@@ -5231,6 +5287,7 @@ def main():
     import foe_tuning                                   # health and attack from watched fights: last word on both
     print("foe abilities: %d, tuned: %d" % (
         foe_abilities.apply(e, foe_abilities.random_foes(load_built("map"))), foe_tuning.apply(e)))
+    kisada.tag(e)
     save("enemy", e)
     print("bestiary drops:", n_drops, "enemies")
 
@@ -5432,7 +5489,7 @@ def main():
                           (8, "b_cave_beetles", ["E103", "E103", "E103"]),
                           (9, "b_cave_nezumi_b", ["E102", "E102", "E102"]),
                           (10, "b_boss_grasping_paw", ["E102", "E106", "E102"]),
-                          (11, "b_boss_grasping_paw_ryozo", ["E102", "E106", "E121"])):
+                          (11, "b_boss_grasping_paw_ryozo", ["E102", "E106", "E122"])):
         g = copy.deepcopy(groups[0])
         spots = [(-1.5, -0.25), (0.6, -0.2), (-0.4, 1.4)]
         g.update({"name": "Egg Caves (%s)" % nm, "rate": 0, "gid": gid, "mapid": "M813",
@@ -5635,7 +5692,8 @@ def main():
                                 (173, "b_superboss_orochi", "M809", ["E607"]),
                                 # Crane Ch4 S03: she charges the rehearsal stage (gen_maps NASHIKO_STAGE)
                                 (174, "b_boss_nashiko_stage", "M832", ["E952"]),
-                                (175, "b_ss_hiro_well_guardian", "M886", ["E960"])):
+                                (175, "b_ss_hiro_well_guardian", "M886", ["E960"]),
+                                (176, "b_kisada_watch", "M814", ["E589", "E588", "E589"])):
         g = copy.deepcopy(groups[0])
         spots = ([(-0.6, 1.2), (-2.6, -0.8)] if gid == 14 else
                  [(-0.6, 0.2), (-1.2, 1.7), (-2.6, -0.8), (-2.8, 1.4)] if gid == 21 else
@@ -5652,7 +5710,7 @@ def main():
                    124: [("E491", -2.4, 0.3), ("E490", -1.2, -1.5), ("E490", -1.2, 1.9), ("E492", -0.2, -0.5),
                          ("E492", -0.2, 1.0)],                         # Naohida, his guerrillas, the powder kegs
                    10: [("E106", -2.3, 0.7), ("E102", -0.4, -0.7), ("E102", -0.6, 0.8)],
-                   11: [("E106", -2.3, 0.7), ("E102", -0.4, -0.7), ("E121", -0.6, 0.8)],
+                   11: [("E106", -2.3, 0.7), ("E102", -0.4, -0.7), ("E122", -0.6, 0.8)],
                    14: [("E235", -0.5, -0.6), ("E234", -2.4, 0.8)],
                    20: [("E245", -2.3, 0.6), ("E241", -0.4, -0.7)],
                    21: [("E247", -2.2, 0.8), ("E248", -1.2, 1.6), ("E246", -0.3, -0.9), ("E246", -0.5, 0.7)],

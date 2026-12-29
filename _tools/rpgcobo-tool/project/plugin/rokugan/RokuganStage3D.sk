@@ -3,21 +3,24 @@
 //	with real characters, horses and props, its own camera, and the HUD on top; close() puts everything back.
 //	- class RTStage3D extends RTMini: open( cfg) / add / prop / person / steed / view / project / ray / burst / play.
 //	- ::Rokugan.createNativeSteed( coat) (RokuganNativeChara.sk): a riding horse, "bay" | "gold" | "dun".
-//	Models: tools/build_mini3d.py, tools/blender/mini_horse.py. Moves: tools/blender/mini_moves.py -> native_chara/mini.mot.
+//	Models: tools/build_mini3d.py, tools/blender/mini_horse.py. Moves: tools/blender/cook_moves.py -> native_chara/mini2.mot.
 local log( s){ printf( "[RT] %S\n", s); }
 local fabs = @( v) v < 0 ? -v : v;
 local frand = @( a, b) ::rnd.nextf( a, b);
 local PI = 3.14159265;
 local ENV = "/resource/native_environment/";
-local BANK = "/resource/native_chara/mini.mot";
+local BANK = "/resource/native_chara/mini2.mot";
 
-//	(frame ranges printed by mini_moves.py)
+//	(frame ranges printed by cook_moves.py)
 ::Rokugan.MINI3D_CLIPS <- {
 	ride_stand = [0, 59, true], ride_canter = [60, 77, true], ride_gallop = [78, 91, true], ride_whip = [92, 106, false],
 	ride_ready = [107, 120, true], ride_aim = [121, 134, true], ride_loose = [135, 149, false], ride_cheer = [150, 167, true],
 	ride_jump = [168, 198, false], ride_rear = [199, 247, false], yumi_ready = [248, 287, true], yumi_draw = [288, 300, false],
 	yumi_aim = [301, 340, true], yumi_loose = [341, 357, false], sit_table = [358, 417, true], place_stone = [418, 444, false],
-	brush = [445, 471, false], ponder = [472, 521, true], touch = [522, 548, false] };
+	brush = [445, 471, false], ponder = [472, 521, true], touch = [522, 548, false],
+	pound_up = [549, 588, true], pound_hit = [589, 605, false], pound_tug = [606, 636, false], chop = [637, 647, false], stir_loop = [648, 671, true],
+	fan_loop = [672, 685, true], pour_hold = [686, 715, true], panic = [716, 752, false], cheer_sit = [753, 798, false],
+	ride_approach = [799, 812, true], ride_past = [813, 826, true] };		//	(tools/blender/cook_moves.py: Sayo's kitchen)
 local MOT = { m = null };
 ::Rokugan.mini3dMotion <- function(){				//	RokuganNativeChara.sk anime2
 	if( !MOT.m){
@@ -195,6 +198,8 @@ class RTStage3D extends ::RTMini
 	}
 
 	//	little pieces that fly apart
+	// Games with a modeled surface can let debris bounce and settle on it.
+	function bitSurface( name, x, z){ return null; }
 	function burst( name, x, y, z, n = 8, v = 2.4, up = 2.6){
 		for( local i = 0; i < n; i++){
 			local b = null;
@@ -226,8 +231,20 @@ class RTStage3D extends ::RTMini
 		local s = dt / 1000.0;
 		foreach( b in bits){
 			if( !b.on) continue;
-			b.t -= dt; b.vy -= 7.5 * s; b.x += b.vx * s; b.y = Math.max( 0.13, b.y + b.vy * s); b.z += b.vz * s;
+			local previousY = b.y;
+			b.t -= dt; b.vy -= 7.5 * s; b.x += b.vx * s; b.y += b.vy * s; b.z += b.vz * s;
 			if( b.t <= 0.0){ b.on = false; b.o.setVisible( false); continue; }
+			local ground = bitSurface( b.name, b.x, b.z);
+			if( ground == null) b.y = Math.max( 0.13, b.y);
+			else if( b.y <= ground && b.vy < 0.0){
+				// Keep the particle in its slot until the original timer expires.
+				b.y = ground;
+				if( previousY > ground && b.vy < -1.15){
+					b.vy *= -0.18; b.vx *= 0.34; b.vz *= 0.34; b.r *= 0.23;
+				}else{
+					b.vy = 0.0; b.vx = 0.0; b.vz = 0.0; b.r = 0.0;
+				}
+			}
 			b.o.rot.setHPB( b.r * b.t * 0.002, b.r * b.t * 0.001, b.r * b.t * 0.003);
 			at( b.o, b.x, b.y, b.z);
 		}

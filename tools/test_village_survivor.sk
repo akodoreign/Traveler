@@ -1,0 +1,31 @@
+// Testplay only. Exercise the normal X012 follower handler with the loaded event.
+local s=::rpgstage, r=::Rokugan, v=::rpgvar;
+local i=::arguments.indexOf("-rtsurvivorcase"), route=i<0?"": ::arguments[i+1];
+local present=function(id) {
+    local e=s.getEvent(id);
+    return e && e["rp3d"] && e.rp3d.visible ? 1:0;
+};
+local follow=s.events.find(@(e) e.data["moveaction"]=="rt_follow" && e.data["reqs0"] &&
+    e.data.reqs0.find(@(q) q.lvar=="G293" && q.op=="==" && q.rvar==35));
+if(!("survivorTest" in r)){
+    r.survivorTest <- true;
+    ::rpgstat.money=0;
+    if(route=="spent"){
+        v["G294"]=0;
+        r.hireCheck(s);
+    }
+    if(route=="follower" || route=="away"){
+        newthread().start(function(){
+            s.mainevent=follow;
+            follow.runCommandBlock(::conf.macro.X012.cmdblock, {W=follow.data.msg, X=0, Y=0, Z=0});
+            if(s.mainevent==follow) s.mainevent=null;
+            printf("[SURVIVOR] follower closed\n");
+        });
+    }
+}
+printf("[SURVIVOR] %S %d %d %d %d %d %d %d\n", s.mapid,
+    v["G663"]?1:0, int(v["G293"]||0), int(v["G294"]||0), int(::rpgstat.money),
+    s.mapid=="M288"?present(14):0, s.mapid=="M288"?present(20):0,
+    follow && follow["rp3d"] && follow.rp3d.visible ? 1:0);
+if(r.bustview && r.bustview.target>0) printf("[SURVIVOR] visible %S\n",r.bustkey);
+flushStdOut();

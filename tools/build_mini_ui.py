@@ -294,7 +294,96 @@ def faces():
     print(len(list(dst.glob("*.webp"))), "card faces,", sum(q.stat().st_size for q in dst.glob("*.webp")) // 1024, "KB")
 
 
+def duel_lights():
+    """Soft radial falloff and a four-point spark, tinted by each mask at runtime."""
+    n = px(84)
+    y, x = np.mgrid[-1:1:n*1j, -1:1:n*1j]
+    for name, light in (("glow", np.maximum(0, 1 - np.hypot(x, y)) ** 2),
+                        ("star", np.maximum(0, 1 - np.sqrt(abs(x)) - np.sqrt(abs(y))) ** .65)):
+        save("duel_" + name, flat(Image.fromarray((255 * light).astype("uint8")), (255, 255, 255)))
+
+
+def duel_crests():
+    """Radial strokes around the target. Leave room for the face and timing cue."""
+    # Each point is (radius, sideways offset) along one stroke of the wheel.
+    shapes = {
+        "metal": (12, "#83d6ff", [(25, 0), (50, -7), (107, -4), (60, 4)]),
+        "wood": (9, "#93e25f", [(25, 1), (43, -12), (68, -14), (94, -4), (77, -1), (62, 9), (47, 9)]),
+        "fire": (10, "#ff632b", [(22, 0), (46, -17), (65, -14), (88, -25), (78, -9), (59, -1),
+                                   (82, 3), (103, -4), (82, 14), (54, 15)]),
+        "water": (7, "#3ebfff", [(24, 0), (34, -17), (57, -25), (76, -19), (90, -3), (90, 14), (80, 26),
+                                    (66, 27), (56, 16), (63, 5), (72, 4), (68, 13), (73, 17), (79, 9),
+                                    (75, -3), (61, -9), (42, -4)]),
+        "earth": (8, "#ffad45", [(25, 0), (64, -18), (93, -2), (68, 13)]),
+        "stone": (11, "#b3a6f9", [(32, 2), (48, -14), (82, -9), (89, 3), (74, 14), (49, 9)]),
+        "silk": (8, "#ff82c1", [(24, 0), (43, -14), (68, -17), (88, -6), (100, 12), (86, 3),
+                                  (64, -1), (50, 6), (77, 8), (91, 24), (67, 18), (48, 19)]),
+    }
+    for name, (count, color, shape) in shapes.items():
+        im = Image.new("RGBA", (px(224),) * 2)
+        pen = ImageDraw.Draw(im)
+        for i in range(count):
+            a = 2 * pi * i / count + .24
+            scale = 1 - .21 * (i % 2)
+
+            def point(r, v):
+                return (px(112 + scale * (r*cos(a) - v*sin(a))),
+                        px(112 + scale * (r*sin(a) + v*cos(a))))
+
+            pts = [point(r, v) for r, v in shape]
+            pen.polygon(pts, color)
+            pen.line(pts + pts[:1], "#251932", width=px(2.3), joint="curve")
+            pen.line(pts[:4], "#ffedb5", width=px(1.15), joint="curve")
+            pen.polygon([point(28, 0), point(53, -6), point(75, -5), point(49, 0)], "#fffadd")
+            for r, v, size in [(98, -16, 2.1), (104, -13, 1.1), (89, -22, 1.4)]:
+                x, y = point(r, v)
+                b = px(size)
+                pen.ellipse((x-b, y-b, x+b, y+b), "#ffe8a0")
+        save("duel_" + name, im)
+
+
+def mask_badges():
+    """Round duel emblems. Use the game's material colours with a different silhouette per element."""
+    import json
+    palette = json.loads((OUT.parents[1] / "sadane/sadane.json").read_bytes())["colour"]
+    # Coordinates on a 64-unit circle. Faceted metal, leaf, flame, drop, furrows, crag and a silk knot.
+    shapes = {
+        "Metal": [(14, 23, 23, 16, 42, 16, 50, 23, 32, 49)],
+        "Wood": [(17, 44, 16, 34, 18, 26, 24, 21, 32, 19, 47, 14, 46, 29, 43, 37, 37, 43, 29, 46)],
+        "Fire": [(31, 50, 22, 47, 16, 40, 16, 32, 21, 24, 23, 31, 29, 22, 28, 11,
+                  38, 19, 41, 29, 45, 22, 49, 34, 47, 42, 41, 48)],
+        "Water": [(32, 11, 45, 30, 47, 37, 44, 44, 39, 49, 32, 51, 25, 49, 20, 44, 17, 37, 19, 30)],
+        "Earth": [(12, 29, 32, 17, 52, 29, 32, 36), (15, 34, 32, 40, 49, 34, 49, 39, 32, 46, 15, 39)],
+        "Stone": [(12, 44, 23, 25, 28, 32, 37, 15, 52, 44)],
+        "Silk": [(15, 21, 24, 21, 32, 29, 40, 21, 49, 21, 47, 37, 38, 35, 44, 47,
+                  37, 45, 32, 35, 27, 45, 20, 47, 26, 35, 17, 37)],
+    }
+    cuts = {
+        "Metal": [(17, 24, 47, 24, 32, 28), (25, 24, 33, 44, 30, 25)],
+        "Wood": [(14, 46, 41, 21, 20, 47)],
+        "Fire": [(26, 49, 25, 43, 34, 30, 33, 37, 39, 41, 37, 48, 32, 50)],
+        "Water": [(22, 34, 25, 38, 31, 42, 37, 44, 31, 46, 25, 43, 22, 39)],
+        "Earth": [(22, 28, 32, 22, 42, 28, 32, 26)],
+        "Stone": [(37, 24, 36, 35, 42, 40), (23, 32, 20, 40, 27, 37)],
+        "Silk": [(21, 25, 28, 31, 21, 31), (43, 25, 36, 31, 43, 31)],
+    }
+    for element, rgb in palette.items():
+        size = px(64)
+        im = Image.new("RGBA", (size, size))
+        draw = ImageDraw.Draw(im)
+        base = tuple(int(v * .34) for v in rgb)
+        for radius, color in [(32, BOT), (30, GOLD), (28, base), (25, tuple(rgb)), (24, base)]:
+            draw.ellipse((px(32-radius), px(32-radius), px(32+radius)-1, px(32+radius)-1), fill=color)
+        for paths, color in [(shapes[element], tuple(int(164 + v * .35) for v in rgb)), (cuts[element], base)]:
+            for poly in paths:
+                draw.polygon([px(v) for v in poly], fill=color)
+        save("mask_" + element.lower(), im)
+
+
 if __name__ == "__main__":
+    mask_badges()
+    duel_lights()
+    duel_crests()
     faces()
     ims = [panel(), ribbon(), bar(), chip(), button("btn", 0), button("btn_on", 1)]
     for n, w, h in (("key_s", 38, 38), ("key_m", 78, 38), ("key_l", 170, 50)):

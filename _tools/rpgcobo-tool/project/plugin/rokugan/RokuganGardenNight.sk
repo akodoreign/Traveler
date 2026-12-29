@@ -1,0 +1,236 @@
+// The snow garden before the trial. G1768 is set only at the end of each walk.
+// Guests who accepted the inn's offer first wake at midnight. Dawn follows the choice.
+local hall=::Rokugan.hallActors,m=::Rokugan.roadMotion;
+local pending=function(){
+    local v=::rpgvar;
+    return v && v["G621"] && !v["G622"] && !v["G1730"];
+};
+::Rokugan.snowBooking <- function(){
+    if(this.studyBooking()) return true;
+    local st=::rpgstage,v=::rpgvar;
+    if(!st || !pending() || v["G1768"] || !this.mkIsRest()) return false;
+    local keep=v["G1244"];
+    v["G1244"]=0;
+    local due=false;
+    try{
+        this.mkRestBeat=null;
+        this.mkGoal(st.mapid,this.mkRoad(st.mapid));
+        local b=this.mkRestBeat;
+        due=b && b[0]=="M286" && b[1]==23. && b[2]==8.5;
+    }catch(ex){printexception(ex);}
+    v["G1244"]=keep;
+    return !!due;
+};
+::Rokugan.snowStay <- function(){
+    if(this.studyStay()) return true;
+    local v=::rpgvar;
+    if(!v["G1769"] || !pending() || v["G1768"]) return false;
+    // A stay costs exactly one night, also on a check-in at 00:01.
+    local c=this.clock;
+    c.setTotal((c.day()+1)*24.);
+    this.dn.snap=true;
+    c.seen=null; c.check();
+    printf("[RT] inn rest: midnight in the snow garden on day %d\n",c.day());
+    newthread().start(@() ::Rokugan.innRestRun(["M286",23.,8.5]));
+    return true;
+};
+::Rokugan.snowRoad <- function(cur,road){
+    local v=::rpgvar;
+    if(!pending() || !v["G1768"]) return null;
+    if(cur=="M286") return v["G1768"]==1 ? [cur,23.,8.5] : [cur,20.,13.];
+    if(cur=="M285" || ("M285" in road.dist)) return ["M285",43.5,14.];
+    return null;
+};
+::RPGStage.rtNorthWing <- null;
+local shutter=function(q,v){
+    foreach(i,a in q.shutters) m.prop(a,20.+(i==0 ? -1. : 1.)*(.395+.793*v),2.009,14.42,0.,0.);
+};
+local house=function(st){
+    local kit=st.rtEnvironmentKit;
+    local add=function(k,x,z){
+        local g=kit.add("snow_window_" .. k,x,2.007,z,1.,0.);
+        kit.castShade(g); return g;
+    };
+    local q={key="",runner=null,ms=0.,actor=null,hero=null,team=null,hidden=[],
+             wing=add("wing",20.,14.5),shutters=[add("screen",20.,14.42),add("screen",20.,14.42)],
+             steps=[],solid=false,host=null};
+    for(local i=0;i<11;i++){
+        local g=add("steps",0.,0.); g.setVisible(false); q.steps.append(g);
+    }
+    shutter(q,pending() && ::rpgvar["G1768"] ? 1. : 0.);
+    q.eyes <- kit.add("snow_window_eyes",0.,0.,0.,.013085,0.);
+    q.eyes.setVisible(false);
+    q.offer <- ::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"));
+    q.fold <- ::getMotionData(::getResource("/resource/native_environment/snow_window_shiver.mot"));
+    st.rtNorthWing=q;
+    return q;
+};
+local support=function(st,q){
+    if(q.solid) return;
+    local p=st.player3d.pos;
+    // The previous recovery build allowed free walking through the footprint.
+    if(p.x>17. && p.x<23. && p.z>13.99 && p.z<17.34) return;
+    local bw=st.bw,bmp=bw.bmp || Bitmap(bw.w,bw.d);
+    // The open left door always lets Haruki walk out, including on an interrupted visit.
+    for(local z=29;z<34;z++) for(local x=35;x<45;x++){
+        if(x==35 || x==44 || z==33 || (z==29 && x>=38)) bmp.set(x,z,1);
+    }
+    bw.bmp=bmp;
+    st.bwcol.ref.setBarriorMap(Bitmap(bw.w,bw.d));
+    st.bwcol.ref.setBarriorMap(bmp);
+    q.solid=true;
+};
+local bring=function(st,q){
+    local group={key="window",hero=null,lord=null,cast=[],party=[]};
+    hall.cast(st,group);
+    q.team=group;
+    q.hero=st.player3d;
+    local f=::Rokugan.pfol;
+    if(f.stage==st){
+        foreach(i,p in ::rpgstat.members.filter(@(p) p)) if(p.dataid=="P104" && i>0 &&
+                i<=length(f.objs) && f.objs[i-1]) q.hero=f.objs[i-1];
+    }
+    foreach(a in [q.hero,m.actor(st,2),m.actor(st,80)]) if(a && !group.cast.find(@(b) b==a))
+        hall.join(st,group,a);
+    q.runner=st.mainevent;
+    st.mainevent._setstopfunc("rt_garden_stop",@(){
+        foreach(a in q.hidden) a.setVisible(true);
+        if(q.host) q.host.setVisible(false);
+        if(q.actor && pending() && (::rpgvar["G1768"]||0)<2){
+            m.place(q.actor,23.,2.,7.,Math.PI);
+            q.actor.setVisible(true);
+        }
+        q.eyes.setVisible(false);
+        q.hidden=[]; q.key=""; q.actor=null; q.hero=null;
+        q.team=null; q.runner=null; q.ms=0.;
+        shutter(q,pending() && ::rpgvar["G1768"] ? 1. : 0.);
+    });
+    // Haruki went out alone. No change to the roster, formation or follower count.
+    foreach(a in [st.player3d]) if(a!=q.hero && a.visible){ q.hidden.append(a); a.setVisible(false); }
+    foreach(a in group.party) if(a!=q.hero && a.visible){ q.hidden.append(a); a.setVisible(false); }
+};
+local ease=@(v) .5-.5*Math.cos(Math.PI*m.unit(v));
+local route=function(u){
+    // Clear the white camellia by the court exhibit, then make for the open door.
+    local a=m.unit(u*3.25), b=m.unit((u-.306)/.691);
+    return [23.-.34*a-4.1*b,7.+2.56*a+4.58*b,-.13-.60*ease((u-.219)*5.)];
+};
+local home=function(q,t){
+    local a=q.actor;
+    if(!a) return;
+    local u=m.unit(t/3140.);
+    local r=route(u);
+    m.place(a,r[0],2.,r[1],r[2]);
+    if(u>=1.) a.setVisible(false);
+};
+local view={
+    window=[20.,14.27,.46,2.92],pond=[23.,7.1,.4,4.4],out=[19.16,14.22,.48,5.65],
+    turn=[22.57,7.57,.39,3.98],glass=[23.,7.01,.48,1.15],shock=[22.42,7.64,.42,3.77],
+    toy=[23.,7.15,.26,2.31],blink=[23.,7.07,.24,2.95],cold=[22.735,7.4,.44,3.58],
+    home=[21.10,9.72,.41,9.6],porch=[20.,13.32,.47,5.52],tell=[19.94,13.24,.50,3.50],
+    quiet=[19.88,13.22,.52,4.27],dawn=[19.78,13.43,.40,6.83],host=[19.37,13.41,.42,4.35]
+};
+::Rokugan.snowBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M286" || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtNorthWing || house(st);
+    if(q.runner!=st.mainevent || q.key=="") bring(st,q);
+    q.key=k; q.ms=0.;
+    local h=q.hero;
+    if(k=="window"){
+        ::Rokugan.clock.turnTo(0.,true);
+        q.actor=m.actor(st,2);
+        m.place(h,20.,2.4,14.718,Math.PI);
+        shutter(q,0.);
+    }
+    if(k=="pond") q.actor=m.actor(st,2);
+    if(k=="home" && q.actor) m.release(q.actor);
+    if(k=="turn"){
+        q.actor=m.actor(st,2);
+        // Field actors stand at floor height. Only the player collider has a 0.4 m offset.
+        if(q.actor) m.place(q.actor,23.,2.,7.,Math.PI);
+        if(h==st.player3d) m.walk(st,0,22.29,7.21,780.);
+        else m.place(h,22.29,2.4,7.21,0.);
+    }
+    if(k=="home" && q.actor) q.actor.anime2({id="walk"});
+    if(k=="porch"){
+        if(h==st.player3d) m.walk(st,0,19.23,12.99,784.);
+        else m.place(h,19.23,2.4,12.99,0.);
+    }
+    if(k=="dawn") m.release(h);
+    if(k=="host"){
+        if(!q.host){
+            q.host=RPG3DObject.create3DObject({mdlid="EP339"});
+            st.scn.addObject(q.host); q.host.anime2({id="stand"});
+        }
+        q.host.setVisible(true);
+        m.place(q.host,18.53,2.023,13.65,2.49);
+    }
+    if(k=="out") h.anime2({id="walk"});
+    local v=view[k];
+    local p=st.player3d.pos,zoom=k=="glass" || k=="toy" || k=="blink";
+    local heading=zoom ? 71. : 0.,pitch=zoom ? 15. : k=="window" ? 10. : 29.;
+    local off=Vector3D(v[0]-p.x,v[2],v[1]-p.z).rotate(heading*Math.DTOR,0.,0.);
+    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[heading,pitch,0.],dpos=[off.x,off.y,off.z],fade=510,easing=2});
+};
+::RPGStage.rtBeforeNorthWing <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeNorthWing(dt);
+    if(mapid!="M286" || !player3d || !rtEnvironmentKit) return;
+    local q=rtNorthWing || house(this);
+    support(this,q);
+    local v=::rpgvar,step=int(v["G1768"]||0),k=q.key,t=q.ms;
+    local snow=pending();
+    foreach(i,a in q.steps){
+        local u=(i+.5)/11.;
+        if(snow && (step>1 || (k=="home" && t>u*3140.))){
+            local r=route(u);
+            m.prop(a,r[0],2.02,r[1],r[2],0.);
+        }
+        else a.setVisible(false);
+    }
+    if(!q.runner || !q.hero){
+        if(snow && step<=1) m.face(m.actor(this,2),Math.PI);
+        return;
+    }
+    q.ms+=dt;
+    if(camwork && camwork["toloc"]){
+        local target=view[k];
+        camwork.toloc(target[0],2.90+target[2],target[1]);
+    }
+    local h=q.hero,a=q.actor;
+    foreach(b in q.hidden) if(b.visible) b.setVisible(false);
+    if(k=="window") shutter(q,ease((t-175.)/890.));
+    if(k=="out"){
+        local u=m.unit(t/697.),w=m.unit((t-697.)/865.);
+        m.place(h,20.-1.455*u,2.4,14.718-1.243*w,-Math.PI*.5*(1.+ease((t-548.)/328.)));
+        if(t<1560.) return;
+        if(t<1680.){
+            m.release(h);
+            if(h!=player3d) m.place(player3d,h.pos.x,2.4,h.pos.z,Math.PI);
+        }
+        m.turn(h,23.,7.01);
+    }
+    if(k=="turn" && a) m.face(a,Math.PI+1.27*ease((t-160.)/1089.));
+    if(k=="home"){home(q,t); if(a)m.turn(h,a.pos.x,a.pos.z); return;}
+    if(a && (k=="turn" || k=="glass" || k=="shock" || k=="toy" || k=="blink" || k=="cold")){
+        if(t>=780. || k!="turn")m.turn(h,a.pos.x,a.pos.z);
+        if(k!="turn")m.turn(a,h.pos.x,h.pos.z);
+        if(k!="blink" && k!="cold"){
+            m.pose(a,q.fold,0.);
+            local point=m.joint(a,"head");
+            m.prop(q.eyes,point.x,point.y,point.z,a.dir,0.);
+        }else q.eyes.setVisible(false);
+        if(k=="blink" || k=="cold"){
+            local u=k=="cold" ? 1. : ease((t-300.)/810.);
+            m.pose(a,q.fold,k=="cold" ? 78. : Math.min(78.,t/23.));
+            m.face(a,a.dir+.041*u*Math.sin(t/57.));
+        }
+    }
+    if(k=="porch" && t>789. || k=="tell" || k=="quiet" || k=="dawn" || k=="host"){
+        local monk=m.actor(this,80);
+        m.turn(h,k=="host" ? 18.53 : 20.,13.65);
+        if(monk) m.turn(monk,h.pos.x,h.pos.z);
+        if(k=="tell" || k=="quiet") m.pose(h,q.offer,473.+29.*m.unit(t/1450.));
+    }
+};

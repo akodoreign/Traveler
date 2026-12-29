@@ -1,0 +1,229 @@
+// Native probe, disposable M001 2 or 3. -debuglv 20 -rtfast
+// -rt "lead P100;party P104,P105,P107" -rtbot evalf,../../tools/test_bane_effects.sk
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local dst = b.getChara3D( pc ), src = b.getChara3D( foe ), bank = "/resource/efx/rt/bane/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local hit = Damage( SkillCommand( foe, ::conf.skill[key], [pc] ), pc );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local art = @( dmg ) r.baneRoute( dmg, "FX023" );
+local fly = @( dmg ) r.baneFlight( src, dmg, 100 );
+local visual = function( hit, target, name ){
+	local before = [hit.dst.HP, hit.dst.MP, hit.src.HP, hit.val, length( hit.cmd.events ), length( hit.ovctx )];
+	local fx = r.impactEffect( target, hit, "FX023" );
+	return typeof( fx ) == SS_TABLE && fx.waittime == ::conf._resource.efx.FX023.waittime &&
+		hit.dst.HP == before[0] && hit.dst.MP == before[1] && hit.src.HP == before[2] && hit.val == before[3] &&
+		length( hit.cmd.events ) == before[4] && length( hit.ovctx ) == before[5] && active( name );
+};
+local names = {
+	S130=["forget", "ofuda_cast"],
+	S133=["breath", "smoke_cast"],
+	S134=["veil", null],
+	S135=["shriek", "sound_cast"],
+	S136=["wail", "water_cast"],
+	S151=["poppy", "pollen_cast"],
+	S180=["lure", "ember_cast"],
+	S414=["bloodink", "scarlet_cast"],
+	S417=["paper", null],
+	S418=["splash", "ink_cast"],
+	S422=["shelf", "ofuda_cast"],
+	S435=["bolt", "scarlet_cast"],
+	S436=["eater", "crimson_cast"],
+	S438=["dread", null],
+	S462=["sacrifice", "crimson_cast"],
+	S468=["fever", null],
+	S473=["eclipse", "void_cast"],
+	S496=["living", "ink_cast"],
+	S508=["leech", "scarlet_cast"],
+	S509=["vapour", "poison_cast"],
+	S510=["choke", "smoke_cast"],
+	S511=["box", "ember_cast"],
+	S513=["mask", "face_cast"]
+};
+sleep( 2800 );
+check( src && dst && src["nativeBody"] && dst["nativeBody"], "native models" );
+foreach( key, pair in names ){
+	local dmg = probe( key ), sk = dmg.skill, name = pair[0], shot = pair[1];
+	check( art( dmg ).art == name && (art( dmg )["cast"] || null) == shot, key .. " canonical route" );
+	dmg.skill = clone sk;
+	check( art( dmg ).art == name, key .. " shallow copy" );
+	foreach( field in ["useact", "atkact", "hitact"] ){
+		dmg.skill[field] = clone sk[field];
+		check( !art( dmg ) && !fly( dmg ), key .. " replaced " .. field );
+		dmg.skill[field] = sk[field];
+	}
+	dmg.skill.name = "Unrelated";
+	check( !art( dmg ) && !fly( dmg ), key .. " no borrowed callbacks" );
+	dmg.skill = sk;
+	dmg.ovctx.hitefx <- "FX023";
+	check( !art( dmg ) && !fly( dmg ), key .. " override" );
+	dmg = probe( key );
+	foreach( part in pair ){
+		if( !part ) continue;
+		foreach( ext in [".webp", ".ptd"] ){
+			local missing = bank .. part .. ext;
+			::getResource = @( f ) f == missing ? null : fetch( f );
+			local ordinary = !art( dmg ) && !fly( dmg ) && visual( dmg, dst, "contact/blow" ) && !active( "bane/" .. name );
+			::getResource = fetch;
+			check( ordinary && art( dmg ).art == name, key .. " fallback " .. part .. ext );
+		}
+	}
+	sleep( 67 );
+	local start = skGetTime(), started = fly( dmg );
+	if( shot ){
+		local bolt = active( "bane/" .. shot );
+		check( started && bolt, key .. " flight" );
+		local goal = r.bodyPoint( dst );
+		local distance = Vector3D( bolt.pos ).sub( goal ).length();
+		local closest = distance;
+		while( skGetTime()-start < 212 && bolt.alive ){
+			sleep( 4 );
+			closest = Math.min( closest, Vector3D( bolt.pos ).sub( goal ).length() );
+		}
+		printf( "[TRAVEL] %S %.2f -> %.2f after %d ms\n", key, distance, closest, skGetTime()-start );
+		check( closest < distance*.85, key .. " forward travel" );
+		check( !bolt.alive && !active( "bane/" .. shot ), key .. " flight expired" );
+	}else{
+		check( !started, key .. " no flight in melee" );
+	}
+	check( visual( dmg, dst, "bane/" .. name ), key .. " native hit, wait and state" );
+	sleep( 94 );
+}
+sleep( 748 );
+check( !active(), "all art cleared" );
+
+foreach( key in ["S003","S013","S137","S303","S491","S981"] )
+	check( !art( probe( key ) ) && !fly( probe( key ) ), key .. " other route" );
+local hit = probe( "S130" );
+foreach( field in ["skip", "heal", "miss"] ){
+	hit[field] = true;
+	check( !fly( hit ) && !art( hit ), field .. " veto" );
+	hit[field] = false;
+}
+check( !r.baneFlight( dst, hit, 100 ) && !r.baneFlight( src, hit, 0 ) &&
+	!r.baneFlight( src, hit, 250 ), "invalid actor or replacement delay" );
+hit.skill = clone hit.skill;
+hit.skill.elembits = 16;
+check( !art( hit ) && !fly( hit ), "preserve arrows" );
+foreach( pair in [[DMG_MISS,"contact/miss"],[DMG_SHIELD,"contact/guard"],[DMG_CRITICAL,"bane/forget"]] ){
+	hit = probe( "S130" );
+	hit.result = pair[0];
+	hit.miss = hit.result == DMG_MISS;
+	local landed = hit.result == DMG_CRITICAL;
+	check( !!art( hit ) == landed && !!fly( hit ) == landed, pair[1] .. " launch" );
+	sleep( 139 );
+	check( visual( hit, dst, pair[1] ), pair[1] .. " result" );
+	if( landed ) check( active( "contact/critical" ), "critical accent" );
+	sleep( 744 );
+}
+
+// Exercise the actual option. It vetoes the original and schedules one
+// hitAction on the caster. That separate event must not launch a second bolt.
+local returned = probe( "S130" ), mirror = { formbits=1, elembits=0, dmgrate=1., successrate=1., hitact={} };
+local reflected = ::RPGSystem.option["opt_reflect"].action( mirror, "defend", returned, pc );
+check( reflected && returned.skip && !art( returned ) && !fly( returned ) && length( returned.cmd.events ) == 1 &&
+	returned.cmd.events[0].id == "reflect" && returned.cmd.events[0].chr == foe, "native reflection defers to sender" );
+local seen = { reflected=0, copies=0, launches=0, statuses=0, contact=0, mode="", hidden=false };
+::Rokugan._test_bane_flight <- ::Rokugan.baneFlight;
+::Rokugan.baneFlight <- function( actor, dmg, delay ){
+	local fired = this._test_bane_flight( actor, dmg, delay );
+	if( fired ) seen.launches++;
+	return fired;
+};
+::Rokugan._test_bane_fx <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( actor, dmg, id ){
+	local result = this._test_bane_fx( actor, dmg, id );
+	if( seen.mode == "mirror" ){
+		check( dmg.src == foe && dmg.dst == foe && !art( dmg ) && !active(), "return has no duplicate art" );
+		seen.reflected++;
+	}
+	if( seen.mode == "copied" ){
+		check( dmg.dst == foe && !seen.launches, "copied target and approach" );
+		seen.copies++;
+	}
+	if( seen.mode == "cast" ){
+		local clean = dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL;
+		check( dmg.dst == pc && seen.launches == (clean && !seen.hidden ? 1 : 0), "release count and target" );
+		check( result.waittime == 200 && !!active( "bane/forget" ) == (clean && !seen.hidden), "no extra contact" );
+		if( clean && seen.hidden ) check( active( "contact/blow" ), "missing flight restores generic hit" );
+		seen.contact++;
+	}
+	return result;
+};
+seen.mode = "mirror";
+returned.cmd.applyEvents();
+returned.cmd.waitFor( foe, pc );
+check( seen.reflected == 1 && !seen.launches && !active(), "one reflection completed" );
+seen.mode = "";
+sleep( 513 );
+
+// Copy the shaman's move through the talent. It keeps the contact, never the flight.
+local mi = r.member( "Mitsue" );
+check( mi, "Mitsue present" );
+r.state( foe ).lastsk <- ::conf.skill["S130"];
+local copy = SkillCommand( mi, ::conf.skill["S505"], [foe] );
+r.onTalent( copy );
+local mimic = Damage( copy, foe );
+mimic.result = DMG_HIT;
+check( copy.skill != ::conf.skill["S130"] && art( mimic ).art == "forget" &&
+	!r.baneFlight( b.getChara3D( mi ), mimic, 100 ) && visual( mimic, src, "bane/forget" ), "Many Faces copied contact" );
+sleep( 746 );
+seen.mode = "copied";
+copy.exec();
+copy.waitFor( mi, foe );
+check( seen.copies == 1 && !seen.launches, "copied command single contact" );
+sleep( 741 );
+
+local marker = stage.getLocation( "*enemyloc" ), q = marker.pos;
+local shaman = RPGEnemy();
+shaman.setDataID( "E106" );
+b.addBattleEnemy( shaman ).setPosition( (q.x+.64, q.y, q.z-.22, marker.dir) );
+b.syncEnemyListUI();
+pc.setLV( 47 );
+sleep( 763 );
+::Rokugan._test_bane_status <- ::Rokugan.conditionEffect;
+::Rokugan.conditionEffect <- function( actor, key, id ){
+	if( seen.mode == "cast" && key == "K003" ){
+		check( actor.rpgobj == pc && seen.contact == 1 && !active(), "earlier impact clears before silence" );
+		seen.statuses++;
+	}
+	local result = this._test_bane_status( actor, key, id );
+	if( seen.mode == "cast" && key == "K003" )
+		check( result.waittime == ::conf._resource.efx[id].waittime && active( "status/K003" ), "original silence delay" );
+	return result;
+};
+seen.mode = "cast";
+foreach( hide in [false,true] ){
+	seen.hidden = hide;
+	seen.statuses = 0;
+	for( local trial=0; trial<9 && !seen.statuses; trial++ ){
+		if( pc.hasCondition( "K003" ) ) pc.removeCondition( "K003" );
+		seen.contact=0;
+		seen.launches=0;
+		pc.HP=pc.MAXHP;
+		local sk = ::conf.skill["S130"], cmd = SkillCommand( shaman, sk, b.getCommandTargets( shaman, pc, sk.cmdtgt, false ) );
+		cmd.waitFor( shaman, pc );
+		if( hide ) ::getResource = @( f ) f == (bank .. "ofuda_cast.webp") ? null : fetch( f );
+		cmd.exec();
+		cmd.waitFor( shaman, pc );
+		::getResource = fetch;
+		check( seen.contact == 1 && !active(), "resolved once and expired" );
+		sleep( 481 );
+	}
+	check( seen.statuses == 1 && pc.hasCondition( "K003" ), hide ? "silence survives missing asset" : "silence applied" );
+}
+::Rokugan.conditionEffect = ::Rokugan._test_bane_status;
+::Rokugan.impactEffect = ::Rokugan._test_bane_fx;
+::Rokugan.baneFlight = ::Rokugan._test_bane_flight;
+printf( "[VFX] DONE\n" );

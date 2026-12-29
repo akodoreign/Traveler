@@ -219,9 +219,13 @@ def shrine(m, x, z):
     fb(m, x + 8, z + 1, 2, LAMP_STREET)
 
 
-def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None):
+def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None, *, absent=None, consume_check=False):
     """The shrine's step (in front of a shrine(m, x, z)): Pray cleanses Taint (memory counters-known-and-available),
-    Meditate restores MP. extra = more (label, cmds) choices."""
+    Meditate restores MP. extra = more (label, cmds) choices. Optional absent = (party id, alternate text)."""
+    reflection = [narrate(meditate + " (MP restored.)")]
+    if absent:
+        pid, fallback = absent
+        reflection = [in_party(pid), if_([flag("W")], reflection, [narrate(fallback + " (MP restored.)")])]
     ev.talk(x + 3, z - 1, "CE000", [(None, [
         narrate(intro),
         choices(("Pray. (Cleanse Taint)", [script("W = ::Rokugan.cleanseTaint();"),
@@ -231,8 +235,9 @@ def shrine_rites(ev, x, z, intro, meditate, extra=(), reqs=None):
                                                [narrate("The water stays clear. There is nothing in you for it to "
                                                         "take.")])]),
                 ("Meditate. (Restore MP)", [{"charaid": "P000", "cmd": "cmd_hpmp", "cmdtgt": 11, "hp1": True,
-                                             "op": 1, "pid": "MP", "val": 100}, narrate(meditate + " (MP restored.)")]),
-                *extra, ("Leave.", []))])], trigger=1, reqs=reqs)
+                                             "op": 1, "pid": "MP", "val": 100}, *reflection]),
+                *extra, ("Leave.", [])),
+        *([script("::rpgstage.searchpush = 0;")] if consume_check else [])])], trigger=1, reqs=reqs)
 
 
 def item_named(name):
@@ -284,9 +289,10 @@ class Events:
         return self._add({"role": "portal", "pos": self.pos(x, z, d), "back": False, "remap": True, "wipe": 2,
                           "dest": {"mapid": dest_map, "evid": dest_ev}, "mdl": {"r": [0, 1.0, 0, 1.0, 1.0, 0.5]}})
 
-    def scene(self, x, z, flag, cmds, after=None, touch=False):
+    def scene(self, x, z, flag, cmds, after=None, touch=False, *, mark_on_start=True):
         """Autorun cutscene that plays once (guarded by global flag; optionally only after another flag)."""
-        block = [{"cmd": "cmd_compute", "lvar": flag, "op": "=", "rvar": True}] + cmds
+        # Battles can fail or be interrupted. Let those callers set the flag at victory.
+        block = [setf(flag)] + cmds if mark_on_start else cmds
         page = {"ani": {"id": "stand"}, "trigger": 5 if touch else 6, "memo": "", "moveaction": "stop", "movespd": 4,
                 "pararun": False, "reqs": None, "standani": None,
                 "cmdblock": [{"cmd": "cmd_if", "reqs": [{"lvar": flag, "op": "==", "rvar": False}] +
@@ -1151,7 +1157,9 @@ def road_coast(mid="M102", night=False):
                 reqs=ESCORT)
     ev.egg_cave_entry = ev.talk(CAVE[0] + 2, CAVE[1] - 2, "CE000", [
         (None, [narrate("A cave mouth in the cliff. It stinks of rotten eggs."),
-                say("Natsuko", "Not my business. I'm on leave.")]),
+                if_([flag("G013", False), flag("G1821", False), flag("G1822", False)],
+                    [sayd("Natsuko", "Not my business. I'm on leave.", "neutral")],
+                    [sayd("Natsuko", "Rotten eggs. And not a single fresh one in town.", "neutral")])]),
         ([flag("G024")], cave_enter())], trigger=1)
     ev.scene(CAVE[0] + 2, CAVE[1] - 6, "G051", [if_([flag("G048")], S09_DAWN)] + S09_NEZUMI +
              got("A104", "Squeak's Charm") + [narrate("Objective: Hoshi-no-Ichi. Someone is waiting at the tea "
@@ -1253,10 +1261,10 @@ def hoshi_town():
     ev.talk(22, 22, EP["veteran"], with_sumai(
         townsperson("Wall veteran", "Wall veteran", "I was on the Wall forty years. Now I'm on the sake."),
         "Wall veteran", 55,
-        [say("Wall veteran", "Hah! Hah-hah! Forty years and a little Hiruma puts me on my back."),
+        [say("Wall veteran", "Ha! Ha! How'd you get under my guard, Hiruma?"),
          say("Wall veteran", "Here. My old jade. It kept the Taint off me on the Wall. Might as well keep it off "
                              "you.")] + got("A106", "the Old Jade Bead") + [setf("G062")],
-        "Ha! Forty years on the Wall, girl. I'm made of stone and sake.", done="G062"))
+        "Ha! Not this time, girl. I'm made of stone and sake.", done="G062"))
     ev.npc(60, 12, EP["ferryman"], "Isle of Silk. A hundred zeni. The captain bites.")
     ev.talk(84, 30, EP["taneo"], townsperson("Hida Taneo", "Taneo", "Drop soup. Ha!"))
     ev.chest(52, 11, "A102", 1)                                             # under the pier: a Jingasa (storyboard)
@@ -1279,10 +1287,17 @@ def hoshi_town():
            "load.", reqs=[flag("G012")])
     ev.scene(86, 27, "G013", S03B, after="G012", touch=True)          # walking past the noodle stall
     DOOR_EV[("M103", "quarry")] = ev.portal(29, 68, "M104", 1, d=0)
-    ev.talk(29, 63, "CE000", [(None, [if_([{"lvar": "G019", "op": "<", "rvar": 3}], [
-        say("Natsuko", "The old quarry trail. Kiyo said the Hidden Ones camp up there."),
-        say("Natsuko", "...Better ask around town first. Walking into a camp blind is how scouts become stories."),
-        step_back(0, -2.5)])])], trigger=5)
+    # Hearing the argument is not the same as asking Kiyo about the Hidden Ones.
+    # Earlier saves can already be past the quarry without the three rumour flags.
+    warn = [{"lvar": "G019", "op": "<", "rvar": 3}, flag("G014", False), flag("G024", False), flag("G054", False)]
+    lead = if_([flag("G013")], [
+        sayd("Natsuko", "The old quarry trail. Kiyo said the Hidden Ones camp up there.", "neutral"),
+        sayd("Natsuko", "...Better ask around town first. Walking into a camp blind is how scouts become stories.",
+             "neutral")],
+        [if_([flag("G1821", False), flag("G1822", False)],
+             [sayd("Natsuko", "I came here for a hot meal. The quarry can wait.", "neutral")],
+             [sayd("Natsuko", "I'd better see what's going on at that noodle stall.", "neutral")])])
+    ev.talk(29, 63, "CE000", [(None, [if_(warn, [lead, step_back(0, -2.5)])])], trigger=5)
     return m, ev
 
 
@@ -1302,7 +1317,7 @@ S04_WIN = after_line(script_scene("crab-ch1", "S04", start_at="[IF Sumai won]"),
                                                                         "Apparently.")]
 
 
-def sumai_bout():
+def sumai_gonta():
     """Natsuko's Sumai with Gonta (b_hidden_ones_sumai): bare hands vs. M001 group 6; a loss recovers and returns
     to the choice; after two losses Gonta lets her win (production S04)."""
     return [script('::Rokugan.sumaiBegin( "P100"); ::Rokugan.soloBegin( "P100");'),   # (user: solo + hireling)
@@ -1333,7 +1348,7 @@ def WALL_LOST():
 
 def gonta_menu():
     return [choices(
-        ("Sumai with him.", sumai_bout()),
+        ("Sumai with him.", sumai_gonta()),
         ("Look around the camp first.", [say("Gonta", "Look all you like. Nothing here worth stealing.")]),
         ("Leave.", [setf("G016"), setf("G021"),
                     narrate("Natsuko walks back up the trail. Behind her, the guards start down the ridge."),
@@ -1501,9 +1516,54 @@ S06 = "S06"
 S06_C1 = script_scene("crab-ch1", S06, start_at="(Cave 1:", stop_at="(Interaction:")
 S06_C1_ITEMS = script_scene("crab-ch1", S06, start_at="SQUEAK: Big-man say: shiny", stop_at="[BATTLE b_cave_nezumi_a]")
 S06_C1_FIGHT = script_scene("crab-ch1", S06, start_at="NEZUMI WARRIOR:", stop_at="(Cave 2:")
+S06_C1_FIGHT[0]["emo"] = "determined"
 S06_C2 = script_scene("crab-ch1", S06, start_at="(Cave 2:", stop_at="[BATTLE b_cave_beetles]")
-S06_C3 = script_scene("crab-ch1", S06, start_at="(Cave 3:", stop_at="NATSUKO: (quietly) Satomi's nephew.")
-S06_C3_SATOMI = [say("Natsuko", "Satomi's nephew."), say("Natsuko", "Ryozo. You're Seppun Ryozo.")]
+
+
+def inspect_guard_armour():
+    stand, shine, nephew, his = script_scene("crab-ch1", S06, start_at="(Cave 3:", stop_at="[END]")
+    for line in (shine, nephew, his):
+        line["emo"] = "surprised"
+    label = [script('::Rokugan.eggClue("armour");'), {"cmd": "cmd_wait", "time": 2000},
+             script("::Rokugan.closeEggClue();")]
+    # G045 can mean only that the scout has entered the altar room. G1840
+    # marks their actual meeting. Older saves may have only the outcome flags.
+    scout = [flag("G1320")] + [flag(f, False) for f in ("G1840", "G1842", "G048", "G049", "G050")]
+    ready = scout + [flag("G017"), flag("G1756", False)]
+    # G043 records the inspection even if Satomi hasn't confided in the scout.
+    first = [stand, *label, if_(scout, [shine]), setf("G043")]
+    again = [if_(ready, label, [narrate("Seppun colours, polished every day.")])]
+    return [if_([flag("G043")], again, first), if_(ready, [nephew, his, setf("G1756")])]
+
+
+def with_squeak(lines):
+    # EP351 trails the scout until the roof falls. P122 replaces that
+    # follower whenever he's in the party, including on a later road.
+    return [script('W = ::rpgvar["G1342"] || (::rpgvar["G024"] && !::rpgvar["G049"]);'),
+            if_([flag("W")], lines)]
+
+
+def tremor_wall():
+    # G632 is the field spell learned in the treaty archive. Party flags
+    # cover both rows. G056 alone owns this chest, including on old saves.
+    open_chest = [
+        {"cmd": "cmd_snd", "sndid": "SE111", "who": 0, "ch": 0, "vol": 85},
+        {"cmd": "cmd_wait", "time": 360},
+        {"cmd": "cmd_itemop", "itemid": "I104", "num": 2, "op": 0, "LV": 1},
+        {"cmd": "cmd_itemop", "itemid": "W102", "num": 1, "op": 0, "LV": 1},
+        setf("G056"),
+        {"cmd": "cmd_wait", "time": 850},
+        {"cmd": "cmd_snd", "sndid": "SE102", "who": 0, "ch": 0, "vol": 90},
+        narrate("(Found Jade Dust x2 and a Kozuka in the chest.)")]
+    known = if_([flag("G1324")], [
+        choices(("Have Haruki cast Tremor.", open_chest), ("Leave the wall alone.", []))],
+        [narrate("(Bring Isawa Haruki here to cast Tremor.)")])
+    unknown = if_([flag("G1320")], [
+        sayd("Natsuko", "A strong enough earth spell would bring that down. I don't have one.", "neutral")],
+        [narrate("(An earth spell could break through here.)")])
+    return [(None, [narrate("The rock here is cracked through. Something is hollow behind it."),
+                    if_([flag("G632")], [known], [unknown])]),
+            ([flag("G056")], [narrate("The chest in the broken wall is empty.")])]
 
 
 def egg_cave_1():
@@ -1518,16 +1578,20 @@ def egg_cave_1():
                                        "wipe": 1, "remap": True}])], trigger=5)   # event 1: out to the Coast Road
     ev.portal(42, 42, "M131", 1, d=0)                                      # event 2: on to cave 2
     squeak_follows(ev, 35, 3)
-    ev.scene(35, 7, "G057", S06_C1, touch=True)
+    nests, recognition = S06_C1
+    ev.scene(35, 7, "G057", [nests, if_([flag("G013")], [recognition])], touch=True)
+    shiny, *banter = S06_C1_ITEMS
     ev.talk(37, 16, "CE000", [(None, [narrate("Stolen things laid out in careful circles: mirrors, fans, a carved "
                                               "fish, a hairpin.")] + got("I110", "the Kite Mirror") +
-                               got("I111", "the Wooden Fish") + got("I112", "the Pearl Hairpin") + S06_C1_ITEMS +
+                               got("I111", "the Wooden Fish") + got("I112", "the Pearl Hairpin") +
+                               with_squeak([shiny, if_([flag("G1320")], banter)]) +
                                [setf("G040")]),
                               ([flag("G040")], [narrate("Empty circles in the dust.")])], trigger=1)
     ev.prop(37, 16, EP["painted"], reqs=[flag("G040", False)])
     ev.chest(12, 21, "I100", 2)
     ev.chest(47, 17, "I113", 1)
-    cave_fight(ev, 39, 26, "G041", 7, S06_C1_FIGHT,
+    accusation, *joke = S06_C1_FIGHT
+    cave_fight(ev, 39, 26, "G041", 7, with_squeak([accusation, if_([flag("G1320")], joke)]),
                [(40, 30, EP["nezumi"]), (44, 31, EP["nezumi"]), (38, 32, EP["nezumi"])])
     return m, ev
 
@@ -1545,13 +1609,12 @@ def egg_cave_2():
     squeak_follows(ev, 35, 3)
     for x, z in ((24, 15), (28, 21), (36, 14), (38, 21), (22, 19)):
         ev.prop(x, z, EP["painted"])
-    ev.scene(33, 9, "G058", S06_C2, touch=True)
-    ev.talk(17, 22, "CE000", [(None, [narrate("The rock here is cracked through. Something is hollow behind it."),
-                                      say("Natsuko", "A strong enough earth spell would bring that down. I don't "
-                                                     "have one.")])], trigger=1)
+    baskets, marks, painted = S06_C2
+    ev.scene(33, 9, "G058", [baskets, if_([flag("G1320")], [marks]), *with_squeak([painted])], touch=True)
+    ev.talk(17, 22, "CE000", tremor_wall(), trigger=1)
     ev.chest(58, 18, "I103", 2)
     ev.chest(62, 17, "N000", 150)
-    cave_fight(ev, 33, 27, "G042", 8, [say("Squeak", "Bugs! Big-big bugs! Scout hit hard-hard!")],
+    cave_fight(ev, 33, 27, "G042", 8, with_squeak([say("Squeak", "Bugs! Big-big bugs! Scout hit hard-hard!")]),
                [(33, 31, EP["beetle"]), (37, 32, EP["beetle"]), (30, 33, EP["beetle"])])
     return m, ev
 
@@ -1569,11 +1632,13 @@ def egg_cave_3():
     ev.portal(35, 1, "M131", 2, d=2)
     ev.portal(35, 42, "M133", 1, d=0)
     squeak_follows(ev, 35, 3)
-    ev.talk(36, 18, "CE000", [(None, S06_C3 + [if_([flag("G017")], S06_C3_SATOMI), setf("G043")]),
-                              ([flag("G043")], [narrate("Seppun colours, polished every day.")])], trigger=1)
+    ev.talk(36, 18, "CE000", [(None, inspect_guard_armour())], trigger=1)
     ev.chest(56, 25, "A103", 1)                                            # Ryozo's kit: the lacquer box
     ev.chest(59, 23, "N000", 300)
-    cave_fight(ev, 35, 26, "G044", 9, [say("Nezumi warrior", "Crab go back! Big-man busy!")],
+    # A player may pass this patrol and double back after meeting Ryozo.
+    painting = [flag(g, False) for g in ("G1840", "G1842", "G048", "G049", "G050")]
+    warning = sayd("Nezumi Warrior", "Crab go back! Big-man busy!", "determined")
+    cave_fight(ev, 35, 26, "G044", 9, [if_(painting, [warning])],
                [(34, 29, EP["nezumi"]), (38, 30, EP["nezumi"]), (31, 30, EP["nezumi"])])
     save_shrine(m, ev, 42, 34)
     return m, ev
@@ -1608,8 +1673,7 @@ S10 = script_scene("crab-ch1", "S10") + [
 def ryo_round(n):
     """One "Reach Ryozo" attempt (up to 3; production S07). G048 = ryo_a and ryo_b."""
     ok = script("G048 = G046 && G047;")
-    aunt = ("Your aunt is in town.", [say("Natsuko", "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for "
-                                             "you.")] + RYO_A)
+    aunt = ("Your aunt is in town.", [say("Natsuko", "Your aunt Satomi's in town. She's scared for you.")] + RYO_A)
     clean = ("They'll die for you.", [say("Natsuko", "These nezumi will die for you. Is that clean?")] + RYO_B)
     food = ("You rob the hungry.", [say("Natsuko", "You've been stealing from starving people.")] + RYO_C)
     step = [setf("G055", 1, "+="), if_([flag("G017")], [choices(aunt, clean, food)], [choices(clean, food)]), ok]
@@ -1693,14 +1757,15 @@ def ch2(sid, **kw):
 
 
 def join(pid, name, lines, lv=18):
-    """A short-term companion joins (at least `lv`, or the party leader's level if higher). Togashi Yosai steps out to
-    wait at the inns while a story companion travels (user: he travels only when no other companion does)."""
-    return lines + YOSAI_STEPS_OUT + [{"cmd": "cmd_memberop", "playerid": pid, "op": 0, "slot": -1},
-                    # (tester 2026-11-12: the one-line "local p = ..., n = ...find( @( v) ...); ... ? :" did not compile -
-                    # "end of statement expected" - so a joining companion was never levelled or healed)
-                    # (user 2026-11-12: "starting with non full hp/mp/tp just joined companions is not cool")
-                    script('::Rokugan.joinReady( "%s", %d);' % (pid, lv)),
-                    narrate("%s joins the party." % name)]
+    """Only prepare and announce a new companion if a normal party slot is available."""
+    # Crossovers may intentionally exceed the ordinary cap. Leave the formation
+    # (including Yosai) alone and keep the quest continuation outside this branch.
+    check = script('W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && '
+                   '::rpgstat.members.indexOf( ::rpgstat.playermap["%s"]) < 0;' % pid)
+    return lines + [check, if_([flag("W")], [
+        {"cmd": "cmd_memberop", "playerid": pid, "op": 0, "slot": -1},
+        script('::Rokugan.joinReady( "%s", %d);' % (pid, lv)),
+        narrate("%s joins the party." % name)])]
 
 
 # where each path first meets him (its Ch1 inn): Crab the garrison barracks, Crane Pleasant Eaves, Lion Hiruto's
@@ -1742,24 +1807,28 @@ def yosai_inn(ev, x, z, mid):
                    'if( n && p.LV < n.LV) p.setLV( n.LV);'),
             setf("G608"), narrate("Togashi Yosai joins the party. (Dragon's Breath, Arrowroot; his tattoos heal him a "
                                   "little every turn.)")]
-    ask = [alone, if_([flag("W")], [choices(("Travel with me.", [say("Yosai", "Excellent. If I die, tell them I was "
-                                                                              "taller.")] + come),
-                                            ("Not now.", [say("Yosai", "I'll be here. Probably. Statistically.")]))],
-                      [say("Yosai", "You've already got company. I'll keep the bench warm. Benches love me.")])]
-    meet = [say("Yosai", "A traveler! Togashi Yosai. I hunt men who skin monks, and the Fortunes hunt me. We're all "
-                         "very busy."),
-            say("Yosai", "I've got tattoos that breathe fire and tattoos that steal wounds, and none of them do my "
-                         "taxes."),
-            say("Yosai", "Somewhere a woman is writing two letters at once. Nobody ever reads the second one. Strange "
-                         "times."),
+    ask = [alone, if_([flag("W")], [choices(("Travel with me.", [sayd("Yosai", "Excellent. If I die, tell them I was "
+                                                                              "taller.", "happy")] + come),
+                                            ("Not now.", [sayd("Yosai", "I'll be here. Probably. Unless the bench gets up first.", "happy")]))],
+                      [sayd("Yosai", "You've already got company. I'll keep the bench warm. Benches love me.", "happy")])]
+    meet = [sayd("Yosai", "A traveler! Togashi Yosai. I hunt men who skin monks, and the Fortunes hunt me. We're all "
+                          "very busy.", "happy"),
+            sayd("Yosai", "I've got tattoos that breathe fire and tattoos that steal wounds, and none of them do my "
+                          "taxes.", "happy"),
+            sayd("Yosai", "Somewhere a woman is writing two letters at once. Nobody ever reads the second one. Strange "
+                          "times.", "neutral"),
             setf("G607")] + ask
     first = [(None, meet)] if mid in YOSAI_MEET else [(None, [])]
     line = YOSAI_SAYS.get(mid, YOSAI_ANY[sum(map(ord, mid)) % len(YOSAI_ANY)])
     # (user 2026-11-15: "he likes to show up at inns while in party") G608 can be stale (a path start clears it, the
     # Dragon story adds him without it): also hide him while P132 is actually in the party (RokuganParty G1220 + 132)
-    return ev.talk(x, z, SC["yosai"], first + [([flag("G607")], [say("Yosai", line)] + ask)],
-            reqs=([flag("G608", False), flag("G1352", False)] if mid in YOSAI_MEET else
-                  [flag("G607"), flag("G608", False), flag("G759", False), flag("G1352", False)]))
+    # Each page can activate independently. Recheck the party and story absence on both,
+    # including the repeat conversation after meeting him by a different inn.
+    available = [flag("G608", False), flag("G759", False), flag("G1352", False)]
+    repeat_reqs = [flag("G607"), *available]
+    first_reqs = available if mid in YOSAI_MEET else repeat_reqs
+    mood = "neutral" if mid in ("M111", "M415") else None
+    return ev.talk(x, z, SC["yosai"], first + [(repeat_reqs, [sayd("Yosai", line, mood)] + ask)], reqs=first_reqs)
 
 
 # Duels are one on one: Togashi Yosai steps aside for any duel group (enemies with rt_duel / rt_firstblood, read from
@@ -1835,7 +1904,8 @@ def ferry_out():
     """(the sea maps, near the end) The Tortoise Island ferry: out onto the Mantis isles at the Isle of Silk's pier."""
     if "M492" not in SEA_MAPS:
         mantis_sea()
-    return [narrate("The ferryman pushes off. \"You steer, magistrate-sama. I'll complain.\""),
+    return [{"cmd": "cmd_snd", "sndid": "SE310", "who": 0, "ch": 0, "vol": 100},
+            narrate("The ferryman pushes off. \"You steer, magistrate-sama. I'll complain.\""),
             go("M492", *SEA_MAPS["M492"]["M304"])]
 
 
@@ -2022,6 +2092,11 @@ def interior_doorway(m, event):
     radius[4] = max(radius[4], 1.5)
 
 
+# The five clan keeps use raised tatami in their native meshes. Their carpets
+# are decorative, so the collision layer needs a solid deck beneath them.
+KEEP_DAIS = frozenset(f"M{first + level}" for first in (501, 506, 511, 516, 526) for level in range(4))
+
+
 def castle_floor(mid, name, w, d, layout, up=None, down=None, wall=PLASTER, extra=None):
     """A cut-away castle floor like interior() (tatami, plaster, dark wood): event 1 = the way down (the front door
     on 1F), event 2 = the way up (a stair at the back right). up / down = (map, event id)."""
@@ -2063,7 +2138,7 @@ def castle_floor(mid, name, w, d, layout, up=None, down=None, wall=PLASTER, extr
         elif kind == "screen":
             fill(m, x, 2, z, it[3], 3, 1, SHOJI)
         elif kind == "dais":
-            fill(m, x, 2, z, it[3], 1, it[4], TATAMI)
+            fill(m, x, 2, z, it[3], 1, it[4], PLANK if m.mid in KEEP_DAIS else TATAMI)
         elif furnish(m, kind, x, z, it[3] if len(it) > 3 else 0, 1):
             pass
         else:
@@ -2237,18 +2312,20 @@ def guest_join(n):
                                           "and they don't come again.)" % name)]
 
 
+from guest_returns import guest_return
+
+
 def guest_npc(ev, x, z, n, story, again, current, d=2, extra=None):
-    """The guest before (side-story icon, the story) and after (ask them along again; their line while current).
-    extra: one more (label, cmds) option after they've joined (Takeo: race the yard again)."""
+    """Keep the side activity available even after the guest has left for good."""
     key, name, f = GUESTS[n]
     ev.talk(x, z, SCI[key], [(None, story)], reqs=[flag(f, False)], d=d)
-    more = [extra] if extra else []
+    more = ([extra] if extra else []) + [("Not now.", [])]
+    other = [choices(*more)] if extra else []
+    ask = ("Ask %s to come along." % name,
+           [setf("G232", n), narrate("%s will answer the Guest call." % name)])
     ev.talk(x, z, SC[key], [
-        (None, [say(name, again), choices(*([("Ask %s to come along." % name,
-                                              [setf("G232", n), narrate("%s will answer the Guest call." % name)])] +
-                                            more + [("Not now.", [])]))]),
-        ([{"lvar": "G232", "op": "==", "rvar": n}], [say(name, current)] +
-         ([choices(*(more + [("Not now.", [])]))] if extra else []))], reqs=[flag(f)], d=d)
+        (None, guest_return(n, [say(name, again), choices(ask, *more)], other)),
+        ([flag("G232", n)], guest_return(n, [say(name, current)] + other, other))], reqs=[flag(f)], d=d)
 
 
 TAKEO_FIGHT = [
@@ -2375,19 +2452,19 @@ GORO_SS2 = [
         narrate("The tower top. Kenzo meets the troll head-on, and Father's perfect sword rings off its skull and "
                 "shatters."),
         say("Hiruma Kenzo", "Father's sword...!"),
-        say("Hiruma Natsuko", "Goro. Now."),
+        say("Hiruma Natsuko", "Goro, now!"),
         dict(battle("M001", 25), losefunc=1),
         leave("P123"),
         if_([WON], [
             narrate("Goro finishes the troll with the bent sword. It goes over the parapet and doesn't get up."),
-            say("Hiruma Kenzo", "...How did that thing survive?"),
+            say("Hiruma Kenzo", "My sword broke. How is yours still in one piece?"),
             say("Hiruma Goro", "It's bent. Bent things know how to take a hit."),
-            say("Hiruma Goro", "(quietly, to Natsuko) There. Just now. Did you feel it? Somebody old, and proud."),
-            say("Hiruma Natsuko", "I felt the Wall stop shaking. Same thing, on the Wall."),
+            say("Hiruma Goro", "(quietly, to Natsuko) Did you feel that? Just like before. I think my ancestor's proud of me."),
+            say("Hiruma Natsuko", "I felt the Wall stop shaking. I'm proud of you too."),
             say("Hiruma Goro", "Courage isn't having the best sword. It's using the one you've got."),
             setf("G292"),                                                   # (STORY_SKILLS: G292 -> S172)
             narrate("Hiruma Goro's Troll-Breaker is now swung with the bent katana: 3 uses, and it ignores armour.")],
-            [say("Hiruma Goro", "(hauling Natsuko up) It's still up there. So are we. Again, Hiruma?")])]),
+            [say("Hiruma Goro", "(hauling Natsuko up) It's still up there. Give me another shot at it, Hiruma.")])]),
             ("Not now.", [say("Hiruma Goro", "Go on, then. I'll stay down here. I'm good at that.")]))]
 
 
@@ -2452,11 +2529,13 @@ KEIYOMI_RIBBON = [
     say("Ide Keiyomi", "Ha! Then take this. It's from the Tunnel of Quiescent Flame - my grandmother's ribbon, from "
                        "the Burning Sands."),
     say("Ide Keiyomi", "Wear it somewhere they hate.")] + got("I123", "the Unicorn Dance Ribbon") + [setf("G231")]
+OSHITO_MEMORY = ("Six children, and not one of them dances like Keiyomi did. "
+                 "She'd have laughed at me for saying so.")
 OSHITO_RIBBON = [
     narrate("Hiruma Natsuko holds out Ide Keiyomi's ribbon."),
-    say("Shinjo O-Shito", "...That's Ide Keiyomi's. The Burning Sands dance."),
-    say("Shinjo O-Shito", "Her grandmother will want it back. I'll carry it to the Ide myself, and they'll know a Crab "
-                          "brought it out of this castle."),
+    sayd("Shinjo O-Shito", "...That's Ide Keiyomi's. The Burning Sands dance.", "sad"),
+    sayd("Shinjo O-Shito", "Her grandmother will want it back. I'll take it to her myself. I'll make sure the Ide "
+                           "know a Crab brought it out of this castle.", "determined"),
     {"cmd": "cmd_itemop", "itemid": "I123", "op": 1, "num": 1, "LV": 1}] + honor(1) + [setf("G228")]
 
 
@@ -2491,10 +2570,11 @@ def hida_garden(m, ev):
                                   [setf("G206")]),
                                  ([flag("G206")], [say("Isawa Akiko", "Don't ask about the exploding Togashi!")])])
     ev.talk(33, 21, SC["oshito"], [
-        (None, [say("Shinjo O-Shito", "Mother of six. I've seen worse than court. Not much worse.")]),
+        # Players who missed Keiyomi's ribbon still hear O-Shito remember her after the shrine.
+        (None, [if_([flag("G210")], [sayd("Shinjo O-Shito", OSHITO_MEMORY, "sad")], [
+            sayd("Shinjo O-Shito", "I've raised six children. I've seen worse than court. Not much worse.", "happy")])]),
         ([flag("G210"), {"lvar": "NUM_I123", "op": ">=", "rvar": 1}, flag("G228", False)], OSHITO_RIBBON),
-        ([flag("G228")], [say("Shinjo O-Shito", "Six children, and not one of them dances like that. She'd "
-                                                "have laughed at me for saying so.")])])
+        ([flag("G228")], [sayd("Shinjo O-Shito", OSHITO_MEMORY, "sad")])])
     guest_npc(ev, 7, 21, 4, SAKURA_SS, "Need a spear that knows when to say no, Hiruma?", "I'm here, Hiruma.")
 
 
@@ -2657,11 +2737,9 @@ S01 = ch2("S01") + got("I120", "the Blue Flare") + [setf("G217")] + join("P123",
 S04_HEAD = ch2("S04", stop_at="> CHOICE")
 ACC_MUTSUYE = ("Isawa Mutsuye.", [setf("G211", 1)] + ch2("S04", start_at="      SHIBA NOBORU",
                                                         stop_at="      [BATTLE") +
-               [narrate("A duel. Natsuko steps out alone."), leave("P123"), leave("P124"), leave("P120"),
-                dict(battle("M001", 15), losefunc=1),
-                {"cmd": "cmd_memberop", "playerid": "P123", "op": 0, "slot": -1},
-                {"cmd": "cmd_memberop", "playerid": "P124", "op": 0, "slot": -1},
-                if_([flag("G208")], [{"cmd": "cmd_memberop", "playerid": "P120", "op": 0, "slot": -1}]),
+               # Keep the actual formation. Rebuilding it by name displaced Sachiko when Yosai was present.
+               [narrate("A duel. Natsuko steps out alone."), script('::Rokugan.soloBegin( "P100");'),
+                dict(battle("M001", 15), losefunc=1), script('::Rokugan.soloEnd();'),
                 narrate("Win or lose, Isawa Mutsuye is confined to her rooms.")])
 ACC_SHIGERU = ("Yogo Shigeru.", [setf("G211", 2)] + ch2("S04", start_at="      (Shigeru is dragged",
                                                        stop_at="  - [IF wall_mud_clue"))
@@ -2689,7 +2767,7 @@ def hida_audience(m, ev):
     is about stand in the hall while it is due: the hearing of S04 has the bride, her friend, the accused and the
     Phoenix duellist in the room, not just two voices."""
     y = int(m.hgt[50, 48])
-    fill(m, 38, y + 1, 48, 20, 1, 5, TATAMI)                               # the dais
+    fill(m, 38, y + 1, 48, 20, 1, 5, PLANK)                               # the dais
     fill(m, 41, y + 1, 56, 14, 3, 1, SHOJI)                                # the painted screen behind the Champion
     k = ev.npc(48, 51, SC["kisada"], "...", d=2)
     ev.ev["#%d#" % k]["pos"][1] += 1                                      # standing on the dais
@@ -3065,7 +3143,8 @@ def configure_silk_dock_exits(events):
 
 
 def mark_exits(m, ev):
-    """Map edges (user, 2026-11-07: "last edge of any map if it connects to another map should transition to that
+    """(2026-12-23: tools/road_blocks.py runs last and replaces the barrels made here.)
+    Map edges (user, 2026-11-07: "last edge of any map if it connects to another map should transition to that
     next map, going both ways ... if you need to block a map use things like stacks of barrels and boxes and a samurai
     saying something like roads closed for now"). Runs before pad(), in builder coordinates:
     - finds every exit on the builder's edge (a portal, or a touch trigger that moves you to another map);
@@ -3581,11 +3660,20 @@ DOOR_EV = {}          # (outer map, room) -> event id, filled when the outer map
 
 
 def office():
+    # The cart may still be on the road when Natsuko returns to the Wall.
+    # Only the arrival at the market confirms G012. G054 ends the leave order.
+    orders = [
+        (None, [sayd("Hida Tomoe", "Still in one piece? Good. See that you stay that way.", "happy")]),
+        (ESCORT + [flag("G054", False)],
+         [sayd("Hida Tomoe", "Leave means leave, Hiruma. The cart won't wait.", "determined")]),
+        ([flag("G011"), flag("G012"), flag("G054", False)],
+         [sayd("Hida Tomoe", "The cart made it, Hiruma. Now take that leave.", "worried")]),
+    ]
     return interior("M110", "Garrison - Tomoe's office", 16, 8, [          # (user: the desk swallowed the player
         ("counter", 8, 5), ("shelf", 2, 9), ("shelf", 14, 9), ("candle", 5, 7), ("candle", 12, 7),   # and Tomoe:
         ("lowchest", 2, 4), ("box", 14, 4), ("tatami", 7, 1)],               # bigger room, desk back, Tomoe behind it)
         ("M101", DOOR_EV[("M101", "office")]),
-        npcs=[(9, 7, EP["tomoe"], "npc", "Leave means leave, Hiruma. The cart won't wait.")],
+        npcs=[(9, 7, EP["tomoe"], "talk", orders)],
         scenes=[((8, 2), "G011", S02, "G010")])
 
 
@@ -3634,7 +3722,7 @@ def night_road_start():
 
 
 # (user 2026-11-24: "set his price to always be 0") inns are free: the night's scene, no coin taken
-S05_INN = [say("Innkeeper", "Back again? Your room's waiting - no charge for the Wall's own. Quiet tonight, at least."),
+S05_INN = [sayd("Innkeeper", "I've got a room for you. No charge for the Wall's own. Should be quiet tonight.", "happy"),
            choices(("Stay the night.", [setf("G022")] + DARK +
                     REST + S05_NIGHT + [
                         narrate("Objective: follow the nezumi."),
@@ -3652,12 +3740,12 @@ def hoshi_inn():
         npcs=[(6, 5, EP_SERVICE["innkeeper"], "talk", [
             (None, [setf("W", 10), {"cmd": "cmd_macro", "macroid": "X014", "retvar": None}]),
             ([{"lvar": "G061", "op": "<=", "rvar": 0}], [
-                say("Innkeeper", "You're the one wrestling half the town. People talk, you know."),
+                sayd("Innkeeper", "You're the one wrestling half the town. People talk, you know.", "neutral"),
                 choices(("Make amends (100 zeni).", [if_([{"lvar": "MONEY", "op": ">=", "rvar": 100}], [
                     {"cmd": "cmd_moneyop", "op": 1, "amount": 100}, setf("G061", 3),
-                    say("Innkeeper", "I'll stand a round for the ones you threw, and say you're sorry. Are you?"),
+                    sayd("Innkeeper", "That'll buy them a round. I'll tell them you're sorry. You are sorry, aren't you?", "happy"),
                     say("Natsuko", "...Mostly."), narrate("(Hoshi-no-Ichi will hear you out again.)")],
-                    [say("Innkeeper", "A round for half the town costs more than you've got, Crab.")])]),
+                    [sayd("Innkeeper", "A round for half the town costs more than you've got, Crab.", "neutral")])]),
                     ("A room for the night.", [setf("W", 10), {"cmd": "cmd_macro", "macroid": "X014",
                                                                 "retvar": None}]),
                     ("Leave.", []))]),
@@ -3703,7 +3791,7 @@ def magistrate():
         ("M103", DOOR_EV[("M103", "magistrate")]),
         npcs=[(9, 6, EP["kanbe"], "talk", with_sumai(
             townsperson("Yasuki Kanbe", "Kanbe", "The Hidden Ones did it. Case closed. Lunch."), "Yasuki Kanbe", 0,
-            [], "", refuse="Wrestle? Me? I'm a magistrate! Guards! ...Lunch!"))])
+            [], "", refuse="Wrestle? Me? I'm a magistrate! Guards? ...Lunch!"))])
 
 
 def storehouse():
@@ -3951,11 +4039,12 @@ S01_CH3 = [
     say("Sachiko", "The sentries let him. He's their daimyo. What could they do?")] + \
     ch3("S01", start_at="(KAIU TAKAKANA arrives") + \
     got("I130", "Jade Pouch", 5) + [
-    say("Kaiu Takakana", "And buy a jade finger from the quartermaster if you have the zeni. Wear it out there. The "
-                         "Taint can't take hold of anyone who wears jade."),
+    say("Kaiu Takakana", "One more thing. If you've got the zeni, buy a Jade Finger from the quartermaster. "
+                         "Wear it, and the Taint can't touch you."),
     narrate("(Taint: Shadowlands ground can Taint you, lowering max HP. A Jade Pouch or a Hiruma waystone cleanses "
             "it. A Jade Finger accessory stops it entirely. The quartermaster by the gate sells both.)"),
-                                    {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]
+    # Commit the tunnel entrance before the player saves. G1665 already prevents a replay.
+    setf("G240"), {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]
 GUARD_HOME = [narrate("Behind them, the broken guard steps through the gate, wrapped in Natsuko's cloak. A sentry "
                       "looks at him, and drops his spear."),
               say("Sentry", "...Uncle?")]
@@ -3978,7 +4067,7 @@ def ch3_gate(m, ev):
             say("Sachiko", "He's still up at the women's shrine, Hiruma. Go on.")] + DARK + [go("M147", 40, 6)]),
         ([flag("G240")], [say("Sachiko", "Bring him back, Hiruma. Bring yourself back, too.")])],
         reqs=[flag("G255", False)])
-    ev.scene(16, 40, "G1665", S01_CH3 + [setf("G240")], after="G1664")       # S-01: back from the shrine
+    ev.scene(16, 40, "G1665", S01_CH3, after="G1664")       # S-01: back from the shrine
     ev.clerk(20, 39, EP_SERVICE["quartermaster"], "R113")
     ev.talk(23, 39, SC["townguard"], [                                     # storyboard crab-ch3: the blueprint trade
         (None, [say("Kaiu smith", "Bring me a Kaiu blueprint some day and I'll forge it for nothing. Honor of the "
@@ -4020,12 +4109,17 @@ def trap_tunnels():
     ev.chest(55, 17, "I131", 2)
     ev.prop(78, 13, EP["squeak"], reqs=[flag("G051"), flag("G241", False)], d=1)
     for x, z, k in ((78, 13, "gonta"), (79, 17, "hidden1"), (77, 18, "hidden2")):
-        ev.prop(x, z, EP[k], reqs=[flag("G015"), flag("G051", False), flag("G241", False)], d=1)
+        reqs = [flag("G015"), flag("G051", False), flag("G241", False)]
+        if k == "gonta":
+            # A hired Gonta already walks beside the scout. His two friends still wait here.
+            reqs.append({"lvar": "G293", "op": "!=", "rvar": 7})
+        ev.prop(x, z, EP[k], reqs=reqs, d=1)
+    # G241 dismisses the waiting figures. Keep the Hidden Ones on screen through Gonta's reply.
     ev.scene(74, 15, "G241", [
-        if_([flag("G051")], S02_SQUEAK + join("P122", "Squeak", [], lv=22) + [setf("G256")],
-            [if_([flag("G015")], S02_GONTA + join("P125", "Gonta", [], lv=22) + [setf("G257")],
-                 [narrate("The far mouth of the tunnels. Nobody waits for her. That's fine. It usually is.")])])],
-        touch=True)
+        if_([flag("G051")], [setf("G241")] + S02_SQUEAK + join("P122", "Squeak", [], lv=22) + [setf("G256")],
+            [if_([flag("G015")], S02_GONTA + [setf("G241")] + join("P125", "Gonta", [], lv=22) + [setf("G257")],
+                 [setf("G241"), narrate("The far mouth of the tunnels. Nobody waits for her. That's fine. It usually is.")])])],
+        touch=True, mark_on_start=False)
     ev.talk(87, 15, "CE000", [(None, PONR)], trigger=5)
     return m, ev
 
@@ -4760,6 +4854,7 @@ def spot(mdl):
     return script('::Rokugan.spotlight( "%s");' % mdl)
 
 
+# (the lesson with Togashi Yosai is asked for in front of these lines: tools/build_tutorial.py puts it into map.json)
 PROLOGUE = [
     narrate("Rokugan, the Emerald Empire. Eight travelers, eight roads. All eight are open to you now."),
     spot("EP200"), narrate("Hiruma Natsuko (Crab), a scout on the Kaiu Wall."),
@@ -4878,11 +4973,16 @@ def kakita_academy():
                                               "in fresh ink."),
                                       narrate("An old sensei is sweeping the floor. \"Last in the row. Then you have "
                                               "the most to learn. Stand. Draw. Slower.\""),
+                                      script("::rpgstage.searchpush = 0;"),
                                       setf("G1225"),             # (STORY_SKILLS: G1225 -> S746)
                                       narrate("Rensei learns the Kakita kata Kakita's First Stance. (Battle: School. "
                                               "Strike, and hold the duelist's stance: +critical hits all battle.)")]),
                               ([flag("G1225")], [narrate("The dojo. Rensei's name is on the graduates' board: last in "
-                                                         "the row, in fresh ink.")])], trigger=1)
+                                                         "the row, in fresh ink.")]),
+                              ([flag("G1321", False), flag("G1225", False)], [
+                                  narrate("The dojo. Rensei's name is on the graduates' board: last in the row, "
+                                          "in fresh ink."),
+                                  narrate("(Bring Rensei to the dojo for a lesson.)")])], trigger=1)
     ev.npc(20, 20, SC["senior_student"], "Adequate, he said. My father says worse to me every morning.",
            reqs=[flag("G301")])
     ev.prop(58, 13, "EP356", msg="Lady Doji Sanae's palanquin. Plain lacquer: the Keeper of the House Honor travels "
@@ -5012,9 +5112,22 @@ def inn_guest(ev, x, z, n, line, path="G303"):
     """G-1: the guest who isn't travelling waits at the inn; talk to swap. (path: the flag that opens the guest roster
     on that traveler's path: G303 = Crane Ch1 S03.)"""
     key, name, f = GUESTS[n]
-    ev.talk(x, z, SC[key], [(None, [say(name, line), choices(
+    offer = [say(name, line), choices(
         ("Ask %s to come along." % name, [setf("G232", n), narrate("%s will answer the Guest call." % name)]),
-        ("Not now.", []))])], reqs=[flag(f), flag(path), {"lvar": "G232", "op": "!=", "rvar": n}])
+        ("Not now.", []))]
+    ev.talk(x, z, SC[key], [(None, guest_return(n, offer))],
+            reqs=[flag(f), flag(path), {"lvar": "G232", "op": "!=", "rvar": n}])
+
+
+def make_amends(standing, price, present, away):
+    """Anyone can buy a round on Rensei's behalf. Only show him if he is here."""
+    # The standing change replaces this event page. Consume the triggering
+    # Check so it cannot also read the idle room in the same interaction.
+    paid = [script("::rpgstage.searchpush = 0;"), {"cmd": "cmd_moneyop", "op": 1, "amount": price},
+            setf(standing, 3), in_party("P101"),
+            if_([flag("W")], [narrate(present)], [narrate(away)])]
+    order = if_([{"lvar": "MONEY", "op": ">=", "rvar": price}], paid, [narrate("Not enough coin.")])
+    return choices((f"Buy the room a round. ({price} zeni: make amends)", [order]), ("Leave.", []))
 
 
 def pleasant_eaves():
@@ -5071,13 +5184,11 @@ def pleasant_eaves():
     ev.talk(7, 20, "CE000", [(None, [narrate("The inn's common room. One room. One futon. Crane eat last.")]),
                              ([{"lvar": "G330", "op": "<=", "rvar": 0}], [
                                  narrate("The village talks about the Crane with the speeches."),
-                                 choices(("Buy the room a round. (50 zeni: make amends)",
-                                          [if_([{"lvar": "MONEY", "op": ">=", "rvar": 50}],
-                                               [{"cmd": "cmd_moneyop", "op": 1, "amount": 50}, setf("G330", 3),
-                                                narrate("Rensei pays for the sake and drinks none of it. By the "
-                                                        "second jar the village has forgiven him.")],
-                                               [narrate("Not enough coin.")])]),
-                                         ("Leave.", []))])], trigger=1)
+                                 make_amends("G330", 50,
+                                     "Rensei pays for the sake and drinks none of it. By the second jar the "
+                                     "village has forgiven him.",
+                                     "You pay for the sake in Rensei's name. By the second jar the village has "
+                                     "forgiven him.")])], trigger=1)
     inn_guest(ev, 12, 19, 5, "The forest won't solve itself, boy. Call me when you want to think.")
     inn_guest(ev, 14, 19, 6, "I'm trying not to hit anyone. It's going well. Need me?")
     ev.chest(20, 23, "I018", 2)                                            # behind the inn: the woodpile
@@ -5089,7 +5200,8 @@ def pleasant_eaves():
                                 setf("G324"), say("Rensei", "Tripled. In three years.")]),
                               ([flag("G324")], [narrate("An empty lacquer box.")])], trigger=1)
     shrine_rites(ev, 84, 24, "The village shrine. Someone has left a rice ball for the Green Ronin.",
-                 "Rensei kneels on the mud-stained step. For a moment nobody is grading him.")
+                 "Rensei kneels on the mud-stained step. For a moment nobody is grading him.",
+                 absent=("P101", "You kneel on the mud-stained step. For a moment all is still."))
     return m, ev
 
 
@@ -5275,11 +5387,17 @@ def green_ronin_village():
     inn_guest(ev, 77, 19, 5, "The village kept a cup for me. Kind of them. Call me when you want to think, boy.")
     inn_guest(ev, 79, 19, 6, "These people are kinder than my family. Need me?")
     shrine_rites(ev, 56, 21, "The village shrine, small and well swept. The offerings are for the Green Ronin.",
-                 "Rensei kneels. Somewhere a child is laughing at a chicken.")
+                 "Rensei kneels. Somewhere a child is laughing at a chicken.",
+                 absent=("P101", "You kneel. Somewhere a child is laughing at a chicken."), consume_check=True)
     # S-09 (after Crane Ch1): Sariko behind the shrine, under the old cedar
     ev.talk(62, 19, SC["sariko"], [(None, S09_SARIKO),
                                    ([flag("G1670")], [say("Sariko", "Come back in the rice season, Kakita-san. The "
-                                                                    "cedar's best then.")])],
+                                                                    "cedar's best then.")]),
+                                   ([flag("G1321", False)], [
+                                       if_([flag("G1670")],
+                                           [say("Sariko", "Come back in the rice season. The cedar's best then.")],
+                                           [sayd("Sariko", "If you see young Kakita Rensei, send him my way, would you? "
+                                                 "I'll be here, under the cedar.", "worried")])])],
             reqs=[flag("G321")])
     ev.prop(63, 21, DECOR_EP["candle"], reqs=[flag("G321")], d=0)
     return m, ev
@@ -5412,7 +5530,8 @@ MORISHU_LETTER = [
                                    "checked. - M."),
     sayd("Rensei", "...He spelled my school wrong. Kakita with the old character.", "worried", "think", True),
     say("Sariko", "He was the last one who learned it the old way. He said you'd notice."),
-    sayd("Rensei", "(bowing to the mat, then to her) I noticed, Sariko-san.", "worried", "rei_full", True)]
+    # The named emote follows Rensei. A parenthesized bow also moves the party leader, whoever it is.
+    sayd("Rensei", "I noticed, Sariko-san.", "worried", "rei_full", True)]
 S09_SARIKO = [
     if_([{"lvar": "G319", "op": "<=", "rvar": 2}], [
         narrate("Behind the village shrine, under the old cedar: a low mound, and a plank of cedar with a name cut "
@@ -5440,7 +5559,7 @@ S09_SARIKO = [
              sayd("Rensei", "He looks... well.", "happy", None, True),
              say("Sariko", "He looks tired. That's well, for him. He wanted you to have this. He made me promise.")])]),
     narrate("Sariko holds out a small black inro, lacquered with a single white crane, its cord worn grey."),
-    ] + MORISHU_LETTER + [setf("G1670")]
+    ] + MORISHU_LETTER + [script("::rpgstage.searchpush = 0;"), setf("G1670")]
 S09 =[if_([route(4)], S09_DUEL, [if_([route(3)], S09_FLEES, S09_DIES)])] + DARK + S09_ROAD
 
 
@@ -5481,7 +5600,18 @@ def castle_yard():
     ev.prop(40, 18, SC["morishu"], reqs=[flag("G320", False)], d=0)
     ev.prop(44, 16, SC["yasurugi"], reqs=[flag("G320", False)], d=3)
     ev.prop(36, 22, SC["sanae"], d=1)
-    yard = [if_([route(4)], S08_DUEL + [DUEL_RULE], S08_YARD + [if_([route(2)], S08_LAW)] + S08_DRAW)] +         boss_yasurugi(31)
+    # Only the opening narration has crowd movement. Release it on an early advance,
+    # before the order to draw. Group 6 is dedicated. stopSound looks up a float key.
+    def entrance(sid, lines):
+        start = script('if (!::isNoSound() && !::Rokugan.rtfast && ::soundmanager.sevol > 0. && '
+                       '!::rpgvar.G320 && (::rpgvar.G319 == 2 || ::rpgvar.G319 == 3 || ::rpgvar.G319 == 4)) '
+                       f'::playSound("{sid}", {{muteg=6.}});')
+        end = script('local s = ::isNoSound() ? null : ::soundmanager.muteg[6.]; '
+                     f'if (s && s.id == "{sid}") ::stopSound(6);')
+        return [start, lines[0], end] + lines[1:]
+
+    yard = [if_([route(4)], entrance("SE436", S08_DUEL) + [DUEL_RULE],
+                entrance("SE435", S08_YARD) + [if_([route(2)], S08_LAW)] + S08_DRAW)] + boss_yasurugi(31)
     ev.scene(40, 10, "G345", yard, after="G329")
     return m, ev
 
@@ -5644,9 +5774,11 @@ def garden_port():
     ev.talk(90, 19, EP_SERVICE["merchant"], [(None, [
         say("Harbour master", "The land-bridge? Low tide only. Take a chart, Kakita-sama: it'll save you a soaking.")] +
         got("I143", "a Tide Chart") + [setf("G363")]), ([flag("G363")], [
-            say("Harbour master", "Low tide at dawn and dusk. The chart says so, and the chart is never wrong.")])])
+            say("Harbour master", "Low tide at dawn and dusk. The chart says so, and the chart is never wrong."),
+            narrate("On the chart: low water at the hour of the Hare, about dawn, and at the hour of the Rooster, about dusk.")])])
     shrine_rites(ev, 70, 28, "Suitengu's shrine. Shells and dried fish on the offering step: sailors' prayers.",
-                 "Rensei kneels and listens to the tide come in and go out.")
+                 "Rensei kneels and listens to the tide come in and go out.",
+                 absent=("P101", "You kneel and listen to the tide come in and go out."))
     ev.scene(98, 16, "G384", globals().get("S07_CR2", []), after="G361")      # S07 (defined further down)
     return m, ev
 
@@ -5752,17 +5884,9 @@ S02_HALL = (cr2("S02", start_at="(The Crab hall at Yasuki Yashiki.", stop_at="[I
 
 # ---- M212 the tidal land-bridge (storyboard F-4: low tide only; the Tide Chart). Danger 20-25 (border row)
 def tide_gate(here):
-    """A bridgehead: the first one you step onto asks you to wait for low tide; the far one lets you off."""
-    wait = [if_([flag("G363")],
-                [narrate("The Tide Chart says low water within the hour. Rensei waits on the bridgehead.")],
-                [narrate("Nobody here knows the tides. Rensei waits on the bridgehead until the sand shows. (A Tide "
-                         "Chart, from the Garden Under Shadow harbour master, would say when.)")])] + DARK + [
-        narrate("Low tide. The causeway is dry."), setf("G376")]
-    return [(None, [narrate("The causeway to the %s is under water." % here),
-                    choices(("Wait for low tide.", wait), ("Not now.", [step_back(0, 0)]))]),
-            ([flag("G376")], [])]                       # (tester 2026-11-11: this page used to clear G376 - stood on
-                                                        # after waiting, the bridgehead flipped pages and re-fired for
-                                                        # ever: wait, dry, under water, wait... The shore clears it now.)
+    """A bridgehead of the dry causeway. (2026-12-24: the tide goes by the clock, RokuganDayNight.sk: whoever stands here
+    came at low water, so nobody is asked any more; the question is on the drowned causeway, tide_submerged.)"""
+    return [(None, []), ([flag("G376")], [])]
 
 
 def tide_ashore():
@@ -5787,13 +5911,15 @@ def tide_submerged():
     for x, shore, landing, retreat in ((6,"Crab",6,-1.5),(113,"Crane",113,1.5)):
         enter = go("M212",landing,16)
         ev.talk(x,16,"CE000",[(None,[
-            narrate("The causeway to the %s side is under water." % shore),
-            choices(("Wait for low tide.",[
-                if_([flag("G363")],
-                    [narrate("The Tide Chart says low water within the hour. Rensei waits on the bridgehead.")],
-                    [narrate("Rensei waits on the bridgehead until the sand shows.")]),
-                setf("G376"),enter,
-            ]),("Not now.",[step_back(retreat,0)])),
+            {"cmd": "cmd_script", "desc": "RT the tide of the hour", "code": "W = ::Rokugan.tideLow();"},
+            if_([{"lvar": "W", "op": "==", "rvar": False}],[
+                narrate("The causeway to the %s side is under water." % shore),
+                choices(("Wait for low tide.",[
+                    if_([flag("G363")],[],[narrate("Rensei waits on the bridgehead until the sand shows.")]),
+                    {"cmd": "cmd_script", "desc": "RT wait for the tide", "code": "::Rokugan.tideWait( this);"},
+                ]),("Not now.",[step_back(retreat,0),{"cmd": "cmd_ret"}])),
+            ]),
+            setf("G376"),enter,
         ])],trigger=5)
     return m,ev
 
@@ -5849,7 +5975,8 @@ def yasuki_yashiki():
            reqs=[flag("G351")])
     ev.npc(66, 12, SC["masakazu"], "We raided an Asahina estate on her word. On her word.", reqs=[flag("G351")])
     shrine_rites(ev, 78, 22, "The Kuni shrine: jade bowls, and a smell of burnt paper.",
-                 "Rensei kneels. The Kuni chant somewhere behind the screens, very low.")
+                 "Rensei kneels. The Kuni chant somewhere behind the screens, very low.",
+                 absent=("P101", "You kneel. The Kuni chant softly behind the screens."))
     ev.talk(92, 9, "CE000", [(None, [narrate("The Yasuki warehouse. A side door, unlatched.")] +
                                   got("I104", "Jade Dust", 4) + [{"cmd": "cmd_moneyop", "op": 0, "amount": 500},
                                                                    narrate("Got 500 zeni."), setf("G366")]),
@@ -6130,13 +6257,29 @@ def crane_port():
     if ("M216", "port") not in DOOR_EV:
         crane_coast_road()
     ev.portal(108, 16, "M216", DOOR_EV[("M216", "port")], d=3)              # event 1: the coast road
+    # G1321 follows the travelling party, including the rear row. G401 marks
+    # the living prisoner and G402 records the audience with Sanae.
+    # A nearby pilgrim or a travelling hire can take the same Check twice.
+    finish_reply = script("::rpgstage.searchpush = 0;")
+
+    def quay_reply(who, hunt, delivered, other):
+        return [if_([flag("G1321"), flag("G401"), flag("G402")],
+                    [say(who, delivered)],
+                    [if_([flag("G1321"), flag("G400", False), flag("G401", False), flag("G402", False)],
+                         [say(who, hunt)], [say(who, other)])]), finish_reply]
+
+    outside = "Lady Sanae's quarters. Please wait outside."
     ev.talk(10, 20, SC["servant"], [
-        (None, [say("Doji servant", "Lady Sanae's quarters. She is not receiving, Kakita-sama.")]),
+        (None, [if_([flag("G1321")],
+                    [say("Doji servant", "Lady Sanae's quarters. She is not receiving, Kakita-sama.")],
+                    [say("Doji servant", outside)]), finish_reply]),
         ([flag("G362"), flag("G385", False)], [
             say("Doji servant", "Kakita-sama. Lady Sanae has been asking for you since dawn. She is... smiling."),
             narrate("CHAPTER 3 - The White Squid. (Recommended level 30)"),
             choices(("Go in.", S01_CR3), ("Not yet.", []))]),
-        ([flag("G385")], [say("Doji servant", "My lady expects a head, Kakita-sama. A wrapped one, ideally.")])])
+        ([flag("G385")], quay_reply(
+            "Doji servant", "My lady expects a head, Kakita-sama. A wrapped one, ideally.",
+            "You brought Katsuo back alive, Kakita-sama. No need for the wrapping, then.", outside))])
     ev.talk(13, 20, SC["sanae"], [(None, [
         say("Sanae", "The pirate captain's head, Rensei-san. The Emperor's winter palace is cold, and his patience "
                           "is short.")])], reqs=[flag("G385"), flag("G402", False)])
@@ -6150,12 +6293,16 @@ def crane_port():
         ev.talk(x, 11, SC[key], [(None, [say(who, line)])], reqs=[flag("G385")])
     ev.talk(62, 11, SC["tessai"], [
         (None, S02_TESSAI),
-        ([flag("G388"), flag("G387")], [say("Yasuki Tessai", "My ship follows yours, Kakita-sama. Loot first, "
-                                                             "compliments after.")]),
-        ([flag("G388"), flag("G387", False)], [say("Yasuki Tessai", "Go on, Crane. I'll be here, counting what you "
-                                                                    "didn't bring back.")])],
+        ([flag("G388"), flag("G387")], quay_reply(
+            "Yasuki Tessai", "My ship follows yours, Kakita-sama. Loot first, compliments after.",
+            "Loot first, compliments after. You run a fine ship, Kakita-sama.",
+            "Captain Kakita took my offer. A man who knows a bargain.")),
+        ([flag("G388"), flag("G387", False)], quay_reply(
+            "Yasuki Tessai", "Go on, Crane. I'll be here, counting what you didn't bring back.",
+            "You brought Katsuo back alive? I'd have charged him for the passage.",
+            "Kakita turned me down. Saved me a ship, at least."))],
         reqs=[flag("G385")])
-    ev.npc(92, 11, SC["porter"], "Mind your back, Kakita-sama. These crates don't care about rank.")
+    ev.npc(92, 11, SC["porter"], "Mind your back. These crates don't care about rank.")
     ev.npc(48, 20, SC["sailor"], "The Squid's crews wear paper charms. My sword went round one like water round a "
                                  "rock. Arrows, though. Or a good wind.", reqs=[flag("G385")])
     ev.npc(70, 20, SC["courtier"], "Lady Sanae is furious, they say. Furious is when she smiles.")
@@ -6185,13 +6332,11 @@ def crane_port():
     ev.talk(54, 20, "CE000", [(None, [narrate("The inn's common room smells of fish and tar.")]),
                               ([{"lvar": "G404", "op": "<=", "rvar": 0}], [
                                   narrate("The port talks about the Crane with the speeches."),
-                                  choices(("Buy the room a round. (80 zeni: make amends)",
-                                           [if_([{"lvar": "MONEY", "op": ">=", "rvar": 80}],
-                                                [{"cmd": "cmd_moneyop", "op": 1, "amount": 80}, setf("G404", 3),
-                                                 narrate("Rensei buys the sailors' sake and toasts the sea. The "
-                                                         "sea does not answer; the sailors do.")],
-                                                [narrate("Not enough coin.")])]),
-                                          ("Leave.", []))])], trigger=1)
+                                  make_amends("G404", 80,
+                                      "Rensei buys the sailors' sake and toasts the sea. The sea does not "
+                                      "answer; the sailors do.",
+                                      "You buy the sailors a round in Rensei's name. Someone raises a cup to "
+                                      "him. Someone else starts a speech.")])], trigger=1)
     inn_guest(ev, 60, 20, 5, "A port full of pirates' rumours. Call me when you want to think, boy.")
     inn_guest(ev, 62, 20, 6, "Pirates! Finally, people I'm allowed to hit. Need me?")
     inn_guest(ev, 64, 20, 7, "Boats. Hm. I'll hold the rail. Need me?")
@@ -6200,7 +6345,8 @@ def crane_port():
     ev.chest(92, 20, item_named("Pearl"), 2)                                # beside the customs house: a split crate
     ev.chest(95, 20, "W132", 1)                                             # the Tsuruchi arrow-crate
     shrine_rites(ev, 76, 30, "Suitengu's shrine. Rope, shells and a paper boat on the offering step.",
-                 "Rensei kneels and asks the sea to stay underneath, where it belongs.")
+                 "Rensei kneels and asks the sea to stay underneath, where it belongs.",
+                 absent=("P101", "You kneel and listen to the waves lap against the quay."))
     ev.talk(104, 17, "CE000", [(None, [narrate("A road-stone: \"The Crane coast road. Garden Under Shadow to the "
                                                "south.\"")])], trigger=1)
     if "_s09_port" in globals():
@@ -6355,9 +6501,12 @@ def cove_fort():
     ev.talk(71, 28, "CE000", [
         (None, [narrate("The lookout. The ladder rungs were cut away; somebody up there didn't want visitors."),
                 choices(("Climb the posts. (Athletics)", [
-                    narrate("Rensei goes up hand over hand, very carefully, the way Kakita do everything. On the "
-                            "platform: a pirate's stash.")] + got(item_named("Pirate Charm"), "Pirate Charm", 2) +
-                    [setf("G408")]), ("Leave it.", []))]),
+                    if_([flag("G1321")],
+                        [narrate("Rensei goes up hand over hand, very carefully, the way Kakita do everything. "
+                                 "On the platform: a pirate's stash.")],
+                        [narrate("You haul yourself up the posts. A pirate's stash lies on the platform.")])] +
+                    got(item_named("Pirate Charm"), "Pirate Charm", 2) +
+                    [script("::rpgstage.searchpush = 0;"), setf("G408")]), ("Leave it.", []))]),
         ([flag("G408")], [narrate("The lookout. Nothing left on the platform but gull feathers.")])], trigger=1)
     ev.talk(8, 16, "CE000", [(None, [narrate("Bootprints in the sand, and drag marks: a white ship has beached here "
                                              "before. (Danger 30-33)")])], trigger=1)
@@ -6415,7 +6564,8 @@ def temples_of_sun():
     ev.clerk(56, 19, EP_SERVICE["jadeclerk"], "R122")
     ev.inn(74, 19, EP_SERVICE["innkeeper"], 60)
     shrine_rites(ev, 14, 28, "The sun shrine. A mirror on the altar, polished until it hurts to look at.",
-                 "Rensei kneels in the light and lets it warm the salt out of his bones.")
+                 "Rensei kneels in the light and lets it warm the salt out of his bones.",
+                 absent=("P101", "You kneel in the sunlight and feel the salt dry on your skin."))
     ev.talk(18, 26, "CE000", [(None, [narrate("An offering box sealed with a sun-ward. Only a blessing would open "
                                               "it.")])], trigger=1)
     ev.npc(49, 16, SC["courtier"], "The Asahina never draw a sword. They don't need to. Everyone listens to them.")
@@ -6450,14 +6600,14 @@ def storm_sea():
 
 # ---- M225 the Isle of the Heavenly Sheen (S06: Ryohei's offer; the Emperor's screen; the hidden cove = back door)
 S06_CR3 = cr3("S06", stop_at="> CHOICE") + [choices(
-    ("Accept.", [say("Rensei", "Go. Take your brothers. Leave Katsuo to me."),
+    ("Grant safe passage.", [say("Rensei", "Go. Take your brothers. Leave Katsuo to me."),
                  say("Ryohei", "You're a strange Crane. I'll tell my children about you."),
                  narrate("Ryohei the Eldest walks back down the beach under his white flag. His directions are good: "
                          "the shrine's back door is in the hidden cove, behind the rocks."), setf("G397")]),
-    ("Refuse.", [say("Rensei", "You've had your brothers raid forty villages. No."),
+    ("Refuse him.", [say("Rensei", "You've had your brothers raid forty villages. No."),
                  say("Ryohei", "...I thought you'd say that. You have that face."),
                  narrate("Ryohei unwinds his nunchaku and walks up the cliff path, toward the shrine.")])),
-    setf("G396"), narrate("Objective: the White Squid shrine, up the cliff path.")]
+    setf("G396"), narrate("Objective: Reach the White Squid shrine.")]
 
 
 def heavenly_sheen_isle():
@@ -6501,8 +6651,10 @@ TESSAI_CHEST = [narrate("A pirates' loot chest, iron-bound. Yasuki Tessai's men 
 
 
 def tessai_chest(ev, x, z, f, loot):
+    # The opening Check must finish before the empty page becomes active.
+    opened = [script("::rpgstage.searchpush = 0;"), setf(f)]
     ev.talk(x, z, "CV036", [
-        (None, [if_([flag("G387")], TESSAI_CHEST + [setf(f)], loot + [setf(f)])]),
+        (None, [if_([flag("G387")], TESSAI_CHEST + opened, loot + opened)]),
         ([flag(f)], [narrate("An empty loot chest.")])], trigger=1)
 
 
@@ -6522,10 +6674,15 @@ def squid_shrine_1():
     ev.scene(9, 22, "G399", S07_CR3)
     ev.scene(50, 15, "G409", [narrate("At the tide-pool's edge the water glows white, then goes dark. Whatever is "
                                       "down there is listening.")], touch=True)
-    ev.prop(31, 22, SC["tessai"], reqs=[flag("G387")], d=0)
-    ev.talk(31, 22, SC["tessai"], [(None, [say("Yasuki Tessai", "My cook's knives! Those are my cook's knives!"),
-                                           say("Yasuki Tessai", "These two chests are mine, Kakita-sama. We agreed.")])],
-            reqs=[flag("G387")])
+    # Leave #5 unused. Its stationary double stood inside Tessai at #6.
+    # Keep the two chests at #7 and #8, including for earlier saves.
+    ev.n += 1
+    ev.talk(31, 22, SC["tessai"], [(None, [
+        say("Yasuki Tessai", "My cook's knives! Those are my cook's knives!"),
+        if_([flag("G1321")],
+            [say("Yasuki Tessai", "These two chests are mine, Kakita-sama. We agreed.")],
+            [say("Yasuki Tessai", "Those two chests are mine. Ask Captain Kakita.")])])],
+        reqs=[flag("G387")])
     tessai_chest(ev, 26, 26, "G410", got("W121", "a Fine Katana"))
     tessai_chest(ev, 33, 26, "G411", [{"cmd": "cmd_moneyop", "op": 0, "amount": 1500}, narrate("Got 1500 zeni.")])
     ev.chest(28, 17, "I131", 2)
@@ -6669,22 +6826,35 @@ def kyuden_doji():
     ev.talk(65, 18, "CE000", [(None, [narrate("The inn's common room. Even the sake cups match.")]),
                               ([{"lvar": "G416", "op": "<=", "rvar": 0}], [
                                   narrate("The castle town talks about the Kakita with the speeches."),
-                                  choices(("Buy the room a round. (150 zeni: make amends)",
-                                           [if_([{"lvar": "MONEY", "op": ">=", "rvar": 150}],
-                                                [{"cmd": "cmd_moneyop", "op": 1, "amount": 150}, setf("G416", 3),
-                                                 narrate("Rensei buys the good sake, and the town decides he is "
-                                                         "a Crane after all.")],
-                                                [narrate("Not enough coin.")])]),
-                                          ("Leave.", []))])], trigger=1)
+                                  make_amends("G416", 150,
+                                      "Rensei buys the good sake, and the town decides he is a Crane after all.",
+                                      "You buy the good sake in Rensei's name. The town decides he is a Crane "
+                                      "after all.")])], trigger=1)
     inn_guest(ev, 71, 18, 5, "A Doji castle and a forbidden play. Call me when you want to think, boy.")
     inn_guest(ev, 73, 18, 6, "Nobody here hits anyone. It's horrible. Need me?")
     inn_guest(ev, 75, 18, 7, "Everything's so clean. I keep my hands in my sleeves. Need me?")
     # path-action targets (storyboard): their own travelers aren't here yet, so they just talk
     ev.npc(30, 16, SC["censorclerk"], "Shelf nine? Never heard of it. Nobody has. That's the point of shelf nine.",
            reqs=[flag("G417")])
-    ev.npc(23, 16, SC["smithboy"], "The master makes Excellent katana. I make tea. One day, Kakita-sama.")
+
+    def greeting(x, z, model, captain, visitor, reqs=None):
+        # Retain the stock villager's turn, message and timing via X012.
+        # A page's own conditions replace the role's defaults. Repeat the
+        # duelist's gate for visitors so he cannot appear before the tea.
+        n = ev.npc(x, z, model, captain, reqs=reqs)
+        actor = ev.ev[f"#{n}#"]
+        actor["visitor"] = visitor
+        actor["page"] = [
+            {"trigger": 2, "wvarmap": {"W": field},
+             "cmdblock": [{"cmd": "cmd_macro", "macroid": "X012", "retvar": None}]}
+            for field in ("msg", "visitor")]
+        actor["page"][1]["reqs"] = (reqs or []) + [flag("G1321", False)]
+
+    greeting(23, 16, SC["smithboy"], "The master makes Excellent katana. I make tea. One day, Kakita-sama.",
+             "The master makes Excellent katana. I make tea. One day we'll trade places.")
     ev.npc(96, 17, SC["asahina"], "Amaterasu's light reaches every shelf of the archive, they say. Except one.")
-    ev.npc(60, 29, SC["craneguard"], "A duel, Kakita-sama? Not with me. I've seen your father's.", reqs=[flag("G417")])
+    greeting(60, 29, SC["craneguard"], "A duel, Kakita-sama? Not with me. I've seen your father's.",
+             "A duel? Ask a Kakita. I like my sleeves the length they are.", reqs=[flag("G417")])
     ev.npc(83, 18, SC["drunkactor"], "A play! A real play, at night! ...Shh. I never said that.", reqs=[flag("G417")])
     ev.npc(86, 16, SC["actor_a"], "We're rehearsing nothing, Kakita-sama. Nothing at all.", reqs=[flag("G426"),
                                                                                                    flag("G434", False)])
@@ -6692,7 +6862,8 @@ def kyuden_doji():
     ev.chest(14, 30, "I125", 3)
     ev.chest(16, 30, "I148", 1)
     shrine_rites(ev, 91, 20, "Amaterasu's shrine. A bronze mirror, and a priest who polishes it with his sleeve.",
-                 "Rensei kneels. In the mirror his left foot is very still.")
+                 "Rensei kneels. In the mirror his left foot is very still.",
+                 absent=("P101", "You kneel before the polished bronze mirror."))
     ev.talk(104, 17, "CE000", [(None, [narrate("A road-stone: \"Kyuden Doji. The Kakita Academy and its dueling "
                                                "ground, east.\"")])], trigger=1)
     return m, ev
@@ -6864,7 +7035,7 @@ def doji_door(key):
 
 def doji_court(m, ev):
     """4F, the audience hall as the court: Lady Sanae on the dais, the courtiers, S06 when the duel is done."""
-    ev.prop(48, 50, SC["sanae"], reqs=[flag("G430"), flag("G432", False)], d=0)
+    ev.prop(48, 50, SC["sanae"], reqs=[flag("G430"), flag("G432", False)], d=2)
     for x, z in ((40, 42), (44, 40), (52, 40), (56, 42)):
         ev.prop(x, z, SC["courtier"], d=0, reqs=[flag("G434", False)])
     ev.scene(DOJI_COURT[0], DOJI_COURT[1], "G439", S06_CR4, after="G430")
@@ -7165,7 +7336,8 @@ RAID = join("P127", "Akodo Gusai", [], lv=1) + join("P128", "Lion rider", [], lv
             "Think three moves ahead."),
     battle("M001", 48), leave("P127"), leave("P128")]
 S01_CL1 = cl1("S01", battles={"b_warehouse_raid": RAID}) + [setf("G443"), setf("G442"), SAVE_CHOICE,
-                                                            narrate("A week later.")] + DARK + [go("M242", 30, 6)]
+                                                            narrate("A week later."),
+                                                            script('::Rokugan.clock.setTotal(::Rokugan.clock.total() + 7. * 24.); ::Rokugan.dn.snap = true; ::Rokugan.clock.check();')] + DARK + [go("M242", 30, 6)]
 
 
 def magonojo_river():
@@ -7268,8 +7440,10 @@ def hiruto_courtyard():
     GHOST = [say("Peasant ghost", "Hojiki! Hojiki killed me! The Lion killed me!"),
              if_(IJAKO_MET, [choices((MASK_RITE, [
                  say("Ijako", "Look in the water, Shizue. No face."),
-                 say("Shizue", "A ghost that lies. Then it isn't a peasant.")] +
-                 clue(2, "The ghost that accuses Hojiki casts no reflection: a lie.") + [setf("G458", False)]),
+                 say("Shizue", "A ghost that lies. Then it isn't a peasant."),
+                 # The fourth clue can save in the middle of the escalation.
+                 setf("G458", False)] +
+                 clue(2, "The ghost that accuses Hojiki casts no reflection: a lie.")),
                  ("Leave it.", []))],
                 [narrate("(Only someone who walks with the dead could see what this ghost really is.)")])]
     ev.prop(35, 13, "EP438", reqs=[flag("G458"), flag("G448", False)], d=0)        # the ghost (a pale wisp)
@@ -7879,12 +8053,12 @@ PAINT = [narrate("The court gathers around blank silk in Shiro Akodo’s Central
                  ("Nishi-sama's go stones, mid-game.", [setf("G492", 4), say("Nishi", "...That's not tranquil at all. "
                                                                                      "It's lovely.")])),
          narrate("Kaiu Yutaka shows his painting: a Wall battle; below it a mother bird feeding chicks in a nest."),
-         say("Yutaka", "The Wall is the noise. The nest is what the noise is for."),
-         say("Shizue", "Then your painting isn't of the Wall at all."), say("Yutaka", "Don't tell the judges.")]
+         sayd("Yutaka", "The Wall is the noise. The nest is what the noise is for.", "determined"),
+         say("Shizue", "Then your painting isn't of the Wall at all."), sayd("Yutaka", "Don't tell the judges.", "happy")]
 BRACKET_END_WIN = [setf("G494", 1), narrate("Prize: a miniature jade-bladed tanto."),
-                   say("Yutaka", "You moved me. Nobody moves me.")]
+                   sayd("Yutaka", "You moved me. Nobody moves me.", "surprised")]
 BRACKET_END_LOSE = [narrate("Prize: still awarded, \"for spirit\": the jade tanto."),
-                    say("Yutaka", "You made me move my left foot. Take it.")]
+                    sayd("Yutaka", "For spirit, Shizue-san. You earned it.", "happy")]
 BOUT_WON = [{"lvar": MINI_RES, "op": "==", "rvar": 1}]
 
 
@@ -7910,7 +8084,7 @@ BEAT1 = PAINT + BRACKET + [setf("G491"), SAVE_CHOICE]
 BEAT2 = cl2("S04", stop_at="> CHOICE") + [choices(
     ("\"Matsu Joruri at Sorrow's Path.\"", [narrate("(Glory +1. Toturi glances up.)")]),
     ("\"My uncle's quietest victory.\"", [narrate("Akodo Nishi smiles.")]),
-    ("\"The day my cousin started a war.\"", [narrate("A hush. Honest. (Honor +1)")]))] + got(
+    ("\"The day my cousin started a war.\"", [setf("G060", 1, "+="), narrate("A hush. Honest. (Honor +1)")]))] + got(
     "I156", "a Jade Flesh-cutter Arrow") + [setf("G496"), setf("G495")]
 BEAT3 = cl2("S05", stop_at="> DEBATE") + [choices(
     ("\"Whose honor was it at Sorrow's Path, when both armies called themselves righteous?\"", []),
@@ -7922,7 +8096,7 @@ BEAT3 = cl2("S05", stop_at="> DEBATE") + [choices(
     say("Kafu", "Rewrapping. The hilt was worn."),
     narrate("Objective: the swordsmith's shed, in the castle town."), setf("G498")]
 DANCE = [narrate("The dance. Who will Shizue partner?"), choices(
-    ("Kaiu Yutaka.", [say("Yutaka", "I dance like a wall."), say("Shizue", "Then I'll dance like a siege.")]),
+    ("Kaiu Yutaka.", [sayd("Yutaka", "I dance like a wall.", "neutral"), say("Shizue", "Then I'll dance like a siege.")]),
     ("Daidoji Atsuko.", [say("Atsuko", "A Lion asking a Crane spy to dance. They'll talk."), say("Shizue", "Let "
                                                                                                      "them.")]),
     ("Moto Benjiro.", [say("Benjiro", "No one ever asks me."), narrate("He dances surprisingly well.")]))] + \
@@ -8083,7 +8257,7 @@ ATSUKO_CELL = [say("Atsuko", "I'll tell you exactly one true thing, Lion, becaus
                say("Atsuko", "Both are true. Only one is a crime your Champion can prove."),
                choices(("\"I promise nothing.\"", [setf("G505", 0)]),
                        ("\"I'll clear you of the theft. Only the theft.\"", [setf("G505", 1)]),
-                       ("\"I'll get you free.\"", [setf("G505", 2), narrate("(Honor -1)")])),
+                       ("\"I'll get you free.\"", [setf("G505", 2)] + honor(-1))),
                setf("G506"), narrate("Objective: Moto Benjiro, in the stables."), SAVE_CHOICE]
 
 
@@ -8191,8 +8365,9 @@ def lion_stables(m, ev):
 
 def lion_garden(m, ev):
     """The courtyard garden: Kaiu Yutaka and Kaiu Mami at their paper and paint; Akodo Kafu, before and after."""
-    ev.npc(40, 20, SC["yutaka"], "I paint the Wall. With birds in it.")
-    ev.npc(44, 22, SC["mami"], "Watch - this paper crane is the Kaiu Wall. This one is your castle. Now it's on fire.")
+    # The artists work beside the targets, clear of the foreground standards and the south path.
+    ev.npc(28, 22, SC["yutaka"], "I paint the Wall. With birds in it.")
+    ev.npc(34, 19, SC["mami"], "Watch - this paper crane is the Kaiu Wall. This one is your castle. Now it's on fire.")
     ev.talk(52, 24, SC["kafu"], [(None, [say("Kafu", "Court is a battlefield with better tea.")])],
             reqs=[flag("G498", False)])
     ev.talk(52, 24, SC["kafu_nosword"], [(None, [say("Kafu", "My sword? Rewrapping. The hilt was worn.")])],
@@ -8357,7 +8532,8 @@ def burned_bridge_village():
     ev.talk(63, 11, "CE000", [(None, [narrate("The bandit's toll box, heavy with the refugees' zeni.")]),
                               ([flag("G520"), flag("G524", False)], [
                                   narrate("The bandit's toll box: 1,500 zeni of the refugees' money."),
-                                  choices(("Give it back to the refugees.", [narrate("The widow cries. (Honor +2)"),
+                                  choices(("Give it back to the refugees.", [setf("G060", 2, "+="),
+                                                                            narrate("The widow cries. (Honor +2)"),
                                                                             setf("G524")]),
                                           ("Keep it.", [{"cmd": "cmd_moneyop", "op": 0, "amount": 1500},
                                                         narrate("Got 1,500 zeni."), setf("G524")]))]),
@@ -8492,7 +8668,8 @@ def hermitage():
     ev.talk(42, 13, "CE000", [(None, [narrate("Shogen's woodpile, and behind it a jar of plum wine.")]),
                               ([flag("G541", False), flag("G533")], [
                                   narrate("A jar of plum wine behind the woodpile."),
-                                  choices(("Take it.", [narrate("Shogen notices. He laughs so hard he has to sit "
+                                  choices(("Take it.", [setf("G060", 1, "-="),
+                                                         narrate("Shogen notices. He laughs so hard he has to sit "
                                                                 "down. (Honor -1)")] +
                                            got("I125", "Shogen's Plum Wine") + [setf("G541")]),
                                           ("Leave it.", []))])], trigger=1)
@@ -8784,8 +8961,11 @@ def lion_camp_night():
             reqs=[flag("G581"), flag("G561", False), flag("G1674", False), flag("G585", False)])
     ev.talk(36, 12, SC["lionsergeant"], [                                   # R-05 Matsu Tadanobu (his letters)
         (None, [say("Matsu Tadanobu", "This is a general's tent, Akodo. Bring me a reason or a messenger.")]),
-        ([flag("G555"), flag("G1676", False), flag("G1677", False)], R05_TADANOBU),
-        ([flag("G1677")], [say("Matsu Tadanobu", "My men will hold. Don't come here again.")])],
+        # Explicit pages replace reqs0. The meeting at the ford alone does
+        # not supply the letters. Keep a completed choice in older saves.
+        ([flag("G391"), flag("G561", False), flag("G555"), flag("G1676", False), flag("G1677", False)], R05_TADANOBU),
+        ([flag("G1677"), flag("G561", False), flag("G1676", False)],
+         [say("Matsu Tadanobu", "My men will hold. Don't come here again.")])],
         reqs=[flag("G391"), flag("G561", False), flag("G1676", False)])
     return m, ev
 
@@ -9473,10 +9653,14 @@ def treaty_city():
     ev.talk(52, 25, "CE000", [(None, [narrate("The scholars' house floor.")]),
                               ([flag("G619"), flag("G620", False)], FLOOR),
                               ([flag("G620")], [narrate("The loose board, put back.")])], trigger=1)
-    ev.talk(64, 24, "CE000", [(None, [narrate("The guest houses.")]),
+    # Koharu stands clear of the public inn door until Gendo needs her as a witness.
+    ev.talk(61, 24, SC["mitsue_maid"], [(None, [narrate("The guest houses.")]),
                               ([flag("G617"), flag("G618", False)], MURDER),
                               ([flag("G621"), flag("G622", False)], MIDNIGHT),
-                              ([flag("G624"), flag("G627", False)], NIGHTFALL)], trigger=1)
+                              ([flag("G624"), flag("G627", False)], NIGHTFALL)],
+            reqs=[flag("G617"), flag("G627", False), flag("G1730", False)])
+    import treaty_wicket
+    treaty_wicket.guest_house(ev.ev)
     ev.inn(68, 24, EP_SERVICE["innkeeper"], 80)
     ev.prop(40, 16, SC["keiki"], d=2)
     ev.talk(40, 17, "CE000", [(None, [say("Keiki", "A week of ritual, Haruki-san. Grief spoken properly.")]),
@@ -9523,7 +9707,7 @@ def treaty_city():
 # ---- M286 the snow garden at midnight (S04)
 S04_PHX2 = [dict(c, name="Mieko (???)") if c.get("name") == "Isawa Mieko" and ("Void" in c.get("text", "") or
                                                                        "toy" in c.get("text", "")) else c
-            for c in cp2("S04", stop_at="> CHOICE")] + [setf("G622"), choices(
+            for c in cp2("S04", stop_at="> CHOICE")] + [setf("G622"), setf("G639"), choices(
     ("Tell Keiki.", [setf("G623"), say("Keiki", "Then I'll watch her. Quietly. You did right, Haruki-san.")]),
     ("Say nothing.", [narrate("Haruki carries it alone. It's his fault she's two people. It's his job to fix it.")])),
     narrate("Morning. Objective: the traitor's torii, up the mountain path. The envoys are angry about it.")] + DARK + \
@@ -9539,7 +9723,11 @@ def snow_garden():
     ev = Events(m)
     ev.portal(2, 12, "M285", 1, d=1)                                        # event 1: the town
     ev.prop(20, 10, SC["mieko"], reqs=[flag("G622", False)], d=2)
-    ev.scene(20, 13, "G639", S04_PHX2, after=[flag("G621")])
+    # The road and the guest house both check G622. Older saves with only
+    # the scene-start marker G639 still need to be able to finish the night.
+    ev.scene(20, 13, "G622", S04_PHX2, after=[flag("G621")], mark_on_start=False)
+    import treaty_wicket
+    treaty_wicket.garden(ev.ev)
     return m, ev
 
 
@@ -9700,6 +9888,18 @@ S04_PHX3 = cp3("S04", stop_at="[SAVE]") + [
     setf("G664"), SAVE_CHOICE, narrate("Objective: the Isawa Mori, east past the fever villages.")]
 
 
+def survivor_welcome():
+    """One refugee at the tents. After the blessing her free offer takes over."""
+    who = "Village Survivor"
+    offer = ("Bless her: walk her to the shrine.", [
+        narrate("Bless (Haruki's path action): he walks her to the shrine of the five rings, "
+                "and she prays for the first time in days."),
+        sayd(who, "I'll go back with you. I know the road. Call on me.", "determined"),
+        setf("G663")])
+    return [sayd(who, "My village is burning up and they say it's dirt. Will you come? Will anyone?", "worried"),
+            choices(offer, ("Not now.", []))]
+
+
 def kyuden_isawa():
     m = MapSpec("M288", "Kyuden Isawa", 110, 44, base=GRASS, y=3)
     m.rect(0, 14, 110, 5, ROAD, 3)
@@ -9737,15 +9937,8 @@ def kyuden_isawa():
     ev.npc(80, 17, SC["clerk"], "(A Council clerk.) Master Rujo will hear petitions after the eclipse rites. Which will "
                                 "be never.")
     ev.npc(66, 17, SC["servant"], "(An old Master's servant.) My master sent his family north. I'm not supposed to say.")
-    ev.talk(70, 17, SC["widow"], [(None, [say("Refugee", "My village is burning up and they say it's dirt. Will you "
-                                                         "come? Will anyone?"),
-                                          choices(("Bless her: walk her to the shrine.", [
-                                              narrate("Bless (Haruki's path action): he walks her to the shrine of "
-                                                      "the five rings, and she prays for the first time in days."),
-                                              say("Refugee", "I'll go back with you. I know the road. Call on me."),
-                                              setf("G663")]), ("Not now.", []))]),
-                                  ([flag("G663")], [say("Refugee", "My village is the first on the road. Goemon's "
-                                                                   "wife is very ill.")])], reqs=[flag("G651")])
+    ev.talk(70, 17, SC["widow"], [(None, survivor_welcome())],
+            reqs=[flag("G651"), flag("G663", False), {"lvar": "G293", "op": "!=", "rvar": 35}])
     ev.npc(30, 17, SC["keiki"], "(An Asako monk with a cart of tea.) Rejuvenating tea for the healers. One cup each; "
                                 "there isn't enough.")
     ev.npc(86, 17, SC["matsuduel"], "(A Lion envoy.) The Lion say the Phoenix brewed this fever. Prove them wrong, "
@@ -9940,7 +10133,8 @@ def mieko_estate():
         ev.talk(x, z, "CE000", [(None, [narrate("(A memory, like a reflection in old water.)"), narrate(txt),
                                         setf(f)])], trigger=1)
     ev.prop(29, 15, SC["mieko"], reqs=[flag("G669", False)], d=2)
-    ev.scene(29, 13, "G669", MIEKO_MID, touch=True, after=[flag("G665")])
+    # MIEKO_MID opens the cellar after battle and the optional scroll choice.
+    ev.scene(29, 13, "G669", MIEKO_MID, touch=True, after=[flag("G665")], mark_on_start=False)
     ev.talk(40, 17, "CE000", [(None, [narrate("Mieko's childhood room, through a broken screen. A go stone on the "
                                               "floor.")] + got("I176", "a Child's Go Stone") + [setf("G679")]),
                               ([flag("G679")], [narrate("An empty child's room.")])], trigger=1)
@@ -9979,7 +10173,7 @@ S07_PHX3 = cp3("S07", stop_at="[SPELL") + got("I174", "a Scroll: Dreamwalker") +
             "door he'd opened at eight, and learned that joining a soul needs a giver."),
     narrate("(Rank 3 waits at level 41.)"),
     leave("P131"), say("Ashimita", "My grandfather says you did well. He's never said that about anyone."),
-    setf("G673"), narrate("Next: Howl. The coast road leaves Kyuden Isawa to the north. (Recommended level 41)")]
+    setf("G673"), narrate("Next: Howl. Take the south road from Kyuden Isawa to the coast. (Recommended level 41)")]
 
 
 def isawa_door(key):
@@ -9992,9 +10186,9 @@ def isawa_door(key):
 
 def isawa_council(m, ev):
     """4F, the audience hall: the Council of Elemental Masters in the masks of the five elements; S03."""
-    ev.prop(48, 50, SC["rujo"], reqs=[flag("G662", False)], d=0)
-    for x in (38, 43, 53, 58):
-        ev.prop(x, 50, SC["acolyte"], reqs=[flag("G662", False)], d=0)
+    ev.prop(48, 50, SC["rujo"], reqs=[flag("G662", False)], d=2)
+    for x in (39, 43, 54, 57):  # both ends inside the mat, clear of Nobumasa
+        ev.prop(x, 50, SC["acolyte"], reqs=[flag("G662", False)], d=2)
     ev.prop(40, 42, SC["clerk"], d=0)
     ev.scene(ISAWA_COUNCIL[0], ISAWA_COUNCIL[1], "G662", S03_PHX3, after=[flag("G660")])
 
@@ -10046,7 +10240,7 @@ S01_PHX4 = [narrate("CHAPTER 4 - Howl. (Recommended level 41)")] + cp4("S01", st
     say("Hayato", "The Emerald Magistrates owe you a report with your name in it. They'll settle for me instead."),
     say("Hayato", "I'll walk you up the cliffs. Try not to fall off them. I'd have to write that down.")] + \
     join("P133", "Doji Hayato", [], lv=41) + [setf("G683"), SAVE_CHOICE,
-                                              narrate("Objective: the red torii on the cliffs, by the cliff path north.")]
+                                              narrate("Objective: take the east cliff path from the coast temple town to the red torii.")]
 SAILOR = [narrate("Bless (Haruki's path action): guide someone, living or dead, a little way."),
           say("Haruki", "Show me where you're going, sailor. I'll walk with you."),
           narrate("The drowned sailor walks out along the jetty and points down into the water: a box, lashed to a "
@@ -10279,7 +10473,7 @@ def battle_torii():
 S06_PHX4 = cp4("S06", stop_at="[ITEM") + got("I177", "\"Against the Bloodspeakers\"") + [
     narrate("\"Howl\" - complete."),
     narrate("Haruki walked through the night he broke Mieko, met both halves of her, and gave up part of his own Void "
-            "to make her whole. She doesn't forgive him - yet. She does want to help hunt the Bride of Fu Leng."),
+            "to make her whole. Whether she forgives him is hers to decide. She does want to help hunt the Bride of Fu Leng."),
     leave("P133"), say("Hayato", "My report will say \"the Isawa\" again. You'll like it.")] + []   # TRIAL_OPEN below
 
 
@@ -10359,6 +10553,12 @@ AFTER_TRIAL = [
          "rei")] + cross_leave("P102", note="(Kitsuki Gendo walks back toward Dragon lands.)") + [
     setf("G698"), narrate("The Phoenix path is complete."),
     narrate("Objective: the road-marker in the coast temple town - the end of Haruki's road.")]
+def court_retry(message):
+    # The hearing's fallback parks the opening until the player checks either sign.
+    return if_([flag("G1730"), flag("G1733"), flag("G1732", False)],
+               [narrate(message), setf("G1733", False)])
+
+
 COURT_SCENE = [
     setf("G1732"),
     narrate("The Council court of Kyuden Isawa. White gravel, raked into lines no one may step on, under a pale "
@@ -10370,8 +10570,8 @@ COURT_SCENE = [
     sayd("Haruki", "...Five lanterns. One, two, three, four, five.", "worried", "think")] + \
     mini_game("trial", TRIAL_WON, TRIAL_LOST, TRIAL_FALLBACK) + [
         if_([{"lvar": MINI_RES, "op": "!=", "rvar": 0}], AFTER_TRIAL, [
-            narrate("The court could not convene. Please try entering again."),
-            setf("G1732", False), setf("G1733", False), go("M574", 16, 44),
+            narrate("The trial could not start. Your investigation remains open. Examine the court sign before trying again."),
+            setf("G1732", False), go("M574", 16, 44),
         ])]
 
 
@@ -10403,7 +10603,8 @@ def isawa_council_court():
     ev.ev["#%d#" % gendo].update({"spawndist": 5, "memo": "court-actor"})
     ev.scene(gx, gz + 3, "G1733", [go("M653", *COURT["defense"])] + COURT_SCENE, after=[flag("G1730")])
     ev.talk(gx + 3, gz + 1, "CE000", [(None, [narrate("The Council court. White gravel, raked; nobody walks on it "
-                                                      "without being called.")])], trigger=1)
+                                                      "without being called."),
+        court_retry("The court will hear the case again.")])], trigger=1)
     return m, ev
 
 
@@ -10411,7 +10612,10 @@ def isawa_keep_approach(m, ev):
     """M574 (Kyuden Isawa's keep approach): the gate west to the Council court, once the trial is called."""
     n = DOOR_EV[("M574", "court")] = ev.portal(14, 46, "M653", 1, d=3)
     ev.ev["#%d#" % n]["reqs0"] = [flag("G1731")]
-    ev.talk(16, 44, "CE000", [(None, [narrate("A plain cedar gate in the west wall: the Council court.")])], trigger=1)
+    ev.talk(16, 44, "CE000", [(None, [
+        narrate("A plain cedar gate in the west wall: the Council court."),
+        court_retry("The court is ready to hear the case again. Enter the gate when you want to retry."),
+    ])], trigger=1)
 
 
 CASTLE_STORY["M574"] = isawa_keep_approach
@@ -11974,7 +12178,7 @@ def kitsuki_hall():
 
 def kitsuki_court(m, ev):
     """4F, the audience hall: Lord Kitsuki Yasu on the dais; Dragon Ch4's homecoming (S06) once Gendo is home."""
-    ev.prop(48, 50, SC["yasu"], d=0)
+    ev.prop(48, 50, SC["yasu"], d=2)
     for x, z in ((40, 42), (56, 42)):
         ev.prop(x, z, SC["clerk"], d=0)
     ev.scene(KITSUKI_COURT[0], KITSUKI_COURT[1], "G821", YASU_DGN4, after=[flag("G830")])
@@ -12061,13 +12265,13 @@ MITSUE_MSG = "Mitsue"
 
 
 def eavesdrop(name, chance, info, tried, after=(), fail="...Do you mind? Go and pour tea somewhere else.",
-              lose_honor=True):
+              lose_honor=True, fail_emo=None):
     """Mitsue's path action (rules/skills.md: chance, her Stealth; production S01 tutorial): listen in. One try per
     target (`tried`); a failure is seen, and in town costs Honor. Guaranteed listens do not roll."""
     return ("Eavesdrop (%d%%)" % chance, [
         setf(tried), setf("W") if chance == 100 else script("W = ::Rokugan.roll( %d);" % chance),
         if_([flag("W")], [narrate("Eavesdrop: " + info)] + list(after),
-            [narrate("The talk stops. Eyes turn to the servant who is standing much too close."), say(name, fail)] +
+            [narrate("The talk stops. Eyes turn to the servant who is standing much too close."), sayd(name, fail, fail_emo)] +
             (honor(-1) if lose_honor else []))])
 
 
@@ -12168,22 +12372,22 @@ MEMORIAL_SOSHI = [
                               "were scandalous.\" And, carelessly: \"A Miya caravan of relics from the ruins of the "
                               "old capital stopped here. Two nights. It went south.\" (Rumour 1)", "G834",
                               [setf("G833", 1, "+=")]), ("Leave them.", []))]),
-    ([flag("G834")], [say("Soshi courtier", "(to the other, delighted) She was listening. Good. Now it will "
-                                            "travel.")])]
+    ([flag("G834")], [sayd("Soshi courtier", "(to the other, delighted) She was listening. Good. Now it will "
+                                             "travel.", "happy")])]
 MEMORIAL_MANTIS = [
     (None, [narrate("A Mantis envoy at the dinner pavilion, explaining to a Yogo why he missed the caravan."),
             choices(eavesdrop("Mantis envoy", 80, "\"Bandits on the River of Gold, worse every month. And "
                               "another band, fighting them. Nobody knows whose.\" (Rumour 2)", "G835",
-                              [setf("G833", 1, "+=")]), ("Leave him.", []))]),
-    ([flag("G835")], [say("Mantis envoy", "More tea. And less of the girl who brings it.")])]
+                              [setf("G833", 1, "+=")], fail_emo="angry"), ("Leave him.", []))]),
+    ([flag("G835")], [sayd("Mantis envoy", "More tea. And less of the girl who brings it.", "determined")])]
 MEMORIAL_PALE = [
     (None, [narrate("A pale Bayushi courtier who hasn't touched her food, talking low to her cousin."),
             choices(eavesdrop("Bayushi courtier", 65, "\"Two nights I dreamed of blood. A heart beating. Both "
                               "nights the caravan stayed here.\" Her cousin goes still: \"...So did I. The same "
                               "two nights.\" (Rumour 3)", "G836", [setf("G833", 1, "+=")],
-                              fail="(she sets down her chopsticks) Some of us are in mourning, girl."),
+                              fail="(she sets down her chopsticks) Some of us are in mourning, girl.", fail_emo="sad"),
                     ("Leave her.", []))]),
-    ([flag("G836")], [say("Bayushi courtier", "I'm not hungry. I haven't been hungry since the caravan.")])]
+    ([flag("G836")], [sayd("Bayushi courtier", "I'm not hungry. I haven't been hungry since the caravan.", "worried")])]
 
 
 def memorial_garden():
@@ -12512,8 +12716,8 @@ S05_SCP1 = [narrate("Night. Rui's runner finds Mitsue at a run."),
             say("Hana", "The governor - he's gone! He walked into the river! He didn't sink!"),
             say("Mitsue", "Which way?"),
             say("Hana", "West! Into the woods - the woods are changing!"),
-            say("Rui", "(taking up her kama) I'm coming. The Mantis are coming. (beat) That's me. I'm the Mantis."),
-            say("Mitsue", "Then the Mantis can hold a lantern.")]
+            sayd("Rui", "(taking up her kama) You're not going alone. I'm coming with you.", "determined"),
+            say("Mitsue", "Good. Grab a lantern.")]
 S05_JOIN = join("P136", "Yoritomo Rui", [], lv=5) + [
     setf("G865"), setf("G853"), narrate("(Yoritomo Rui: Storm Heart, an Air blow; Kama Flurry.)"),
     narrate("Objective: the river crossing, west of the docks.")]
@@ -12668,16 +12872,12 @@ RUI_MEET = [narrate("A small house set up like a war room. Scrolls on every tabl
             say("Rui", "Whoever you are, we're closed! Quarantine! Pneumonia! Come back next season!"),
             narrate("Mitsue holds out her yoriki papers. The young Mantis reads the chop, and all at once looks very "
                     "tired and very young."),
-            say("Rui", "Okame's yoriki. Then you outrank me, and I'm still in charge. Yoritomo Rui. Junior yoriki to "
-                       "the town magistrate, who is sick. So is everyone above me. So I'm the magistracy."),
-            say("Rui", "Eleven days ago: the magistrate and three seniors, and the river-men at the port. Ten days "
-                       "ago: the Miya caravan robbed in the middle of town. A Crane banner, a broken sword, two stone "
-                       "Fortunes, an iron box. All of it back on the riverbank next morning. All but the box."),
-            say("Rui", "(lower) The Kitsune governor changed a week ago. And the Suzume 'assassin'... nobody in "
-                       "Kudo's underworld heard a whisper of him. Nobody."),
+            sayd("Rui", "You're Okame's yoriki? Then you outrank me. I'm Yoritomo Rui. I'm only a junior yoriki, but right now I'm in charge.", "neutral"),
+            sayd("Rui", "Eleven days ago, the magistrate fell ill. So did all three of my seniors and the boatmen down at the port.", "worried"),
+            sayd("Rui", "(lower) The Kitsune governor started acting strangely a week ago. And that so-called Suzume assassin? No one in Kudo's underworld has ever heard of him.", "worried"),
             narrate("A boy, barely past gempukku, whispers to her and pins another flag. Its first word is "
                     "\"murder\"."),
-            say("Rui", "Look at the map if you like. I have to go and be the magistracy."),
+            sayd("Rui", "Take a look at the map. I've got a murder to see to.", "worried"),
             narrate("Objective: learn what the suspects hide (Eavesdrop; the docks; the Kitsune Hall), and find out "
                     "what the governor is.")]
 
@@ -12691,8 +12891,7 @@ def mantis_guest_house():
             (None, [narrate("The map of Kudo. Two dozen flags. And now that Mitsue looks: nearly everyone who 'fled' "
                             "lived in the Suzume district by the river. Nobody at the Mantis had noticed.")])],
             trigger=1)
-        ev.talk(10, 6, "CE000", [(None, [say("Rui", "If you're going to ask me something, ask it fast. I'm the "
-                                                     "magistracy.")])], reqs=[flag("G853", False)])
+        ev.talk(10, 6, "CE000", [(None, [sayd("Rui", "Make it quick, will you? I've got a town to run.", "determined")])], reqs=[flag("G853", False)])
     return castle_floor("M353", "Kudo - the Mantis guest house", 20, 8, [("table", 9, 5), ("candle", 3, 2),
                                                                         ("doc", 12, 5)],
                         down=("M351", 3), wall=WOOD, extra=extra)
@@ -12735,7 +12934,7 @@ def dreaming_carp():
 
 # ---- M355 the river crossing (night; S05: b_kommei_brood)
 S05_BROOD = [narrate("At the crossing the \"governor\" waits on the water, grinning, its face slipping."),
-             say("Rui", "That's - that's Kitsune Hyobe. That's not Kitsune Hyobe."),
+             sayd("Rui", "Kitsune Hyobe? Wait. That's his face, but... that's not him.", "surprised"),
              battle("M001", 111),
              narrate("It dissolves into river mud. Something is left in the mud: a Kitsune charm-box."),
              say("Hana", "(wading after them, shaking) Something is calling. I can hear it. It's calling me."),
@@ -12768,7 +12967,7 @@ S06_BARGE = [narrate("A drifting barge, tangled in the reeds. Gulls and ravens o
                      "share after a battle."),
              narrate("Under a cloth: the Mantis magistrate, Yoritomo Meiji, and his seniors. And the real Kitsune "
                      "governor, dead for weeks. All of them bloodless."),
-             if_([flag("G865")], [say("Rui", "(very quietly) Meiji-sama. You were sick. You were only sick.")]),
+             if_([flag("G865")], [sayd("Rui", "(very quietly) Meiji-sama. You were sick. You were only sick.", "hurt")]),
              say("Hana", "(falling to her knees) ...My lord. It was never you. All spring, it was never you."),
              say("Mitsue", "(covering them again, gently) Then he didn't fail you. Something wore him."),
              choices(("Burn the barge. The dead shouldn't drift.",
@@ -13355,57 +13554,96 @@ def mask_market_cave(m):
     m.blk[open_] = STONEW
 
 
+def market_offer(key, speaker, invitation, victory, reward, first, buy=None):
+    """The first story mask is a gift. Jade has a separate paid route and never advances the collapse."""
+    duel = [script('::Rokugan.sadaneMerchant( this, "%s", "%s");' % (FULL_NAMES.get(speaker, speaker), key)),
+            if_([flag("W", 1)], [say(speaker, victory)] + reward,
+                [say(speaker, "I'll keep it here for your next visit.")])]
+    options = [("Challenge for the %s Mask." % key.title(), duel)]
+    if buy:
+        options.append(buy)
+    else:
+        offers = {
+            "iron": "Iron, cedar, ink or silk. The four of us will give you one mask between us. Win the rest in duels.",
+            "cedar": "One free mask in this market, sama. Iron, cedar, ink or silk. Choose mine and you must play for the others.",
+            "ink": "Four gifts to choose from. Iron, cedar, ink and silk. Only one is free. The other three must be won.",
+            "silk": "Take your time. We give you just one of the four for free. Iron, cedar, ink or silk. After that, we play.",
+        }
+        first = [say(speaker, offers[key]),
+                 choices(("Choose the %s Mask for free." % key.title(), first),
+                         ("Look at the other masks.", []))]
+    options.append(("Leave.", []))
+    return [if_([{"lvar": "G883", "op": ">=", "rvar": 1}],
+                [say(speaker, invitation), choices(*options)], first)]
+
+
 def merchant_district():
     m = MapSpec("M364", "Kamen no Toshi - the Merchant District (under the streets)", 108, 44, base=STONEW, y=3)
     mask_market_cave(m)
     ev = Events(m)
     ev.portal(4, 22, "M362", 3, d=1)                                        # event 1: the ladder up to the hatch
     ev.scene(56, 20, "G899", COLLAPSE, after=[{"lvar": "G883", "op": ">=", "rvar": 2}])
+    reward = mask_vendor("A145", "Iron Mask", "G884")
+    first = [narrate("The forge. A hulking Crab in a scorched steel mask sets down a blade and lets it cool."),
+            say("Naname", "I forged the first masks. I'd rather not forge more."),
+            narrate("He puts a sheet of iron in the fire anyway, without asking."),
+            say("Naname", "Here. Please don't keep it on long.")] + reward
     ev.talk(28, 29, SC["naname"], [
-        (None, [narrate("The forge. A hulking Crab in a scorched steel mask sets down a blade and lets it cool."),
-                say("Naname", "I forged the first masks. I'd rather not forge more."),
-                narrate("He puts a sheet of iron in the fire anyway, without asking."),
-                say("Naname", "Here. Please don't keep it on long.")] + mask_vendor("A145", "Iron Mask", "G884")),
+        (None, market_offer("iron", "Naname",
+                            "Not one dent in this iron at the Bayushi Garden tournament. Think you can leave a mark?",
+                            "There. Just below the eye. You earned it.", reward, first)),
         ([flag("G884")], [masked(), if_([flag("W")],
                                         [say("Naname", "Giseiki and I made the first ones together. He'd want you to "
                                                        "know that the masks were never meant to be kept.")],
                                         [say("Naname", "Put it back on, or take it off for good. Halfway is "
                                                        "worst.")])])])
+    reward = mask_vendor("A146", "Cedar Mask", "G885")
+    first = [narrate("The Badger carver, Ichiro Itami, a stone mask worn smooth. He pulls a box of carved masks from "
+                    "under the table and refuses money with one raised hand."),
+            if_([flag("G881")], [say("Itami", "You surround yourself with questionable company, sama. You are "
+                                              "welcome to my wares. Please don't trouble me again.")],
+                [say("Itami", "Wood is light in the heat. Take it.")])] + reward
     ev.talk(44, 21, SC["itami"], [
-        (None, [narrate("The Badger carver, Ichiro Itami, a stone mask worn smooth. He pulls a box of carved masks from "
-                        "under the table and refuses money with one raised hand."),
-                if_([flag("G881")], [say("Itami", "You surround yourself with questionable company, sama. You are "
-                                                  "welcome to my wares. Please don't trouble me again.")],
-                    [say("Itami", "Wood is light in the heat. Take it.")])] +
-         mask_vendor("A146", "Cedar Mask", "G885")),
+        (None, market_offer("cedar", "Itami",
+                            "They laughed when I took cedar to the Bayushi Garden tournament. By sundown they were asking for my chisel. Care to try it?",
+                            "A clean cut. Take the cedar.", reward, first)),
         ([flag("G885")], [say("Itami", "(smiling; the smile never reaches the mask) I know nothing, sama.")])])
+    reward = mask_vendor("A147", "Ink Mask", "G886") + [setf("G902")]
+    first = [narrate("A Dragon monk with no mask: his face is a tattoo of a stone wall. Jars of ink all round him."),
+            say("Sumi", "You seek Master Giseiki?"),
+            say("Mitsue", "(holding up the red-and-black mask) ...I'm not wearing him."),
+            say("Sumi", "He's on the face of the one who wears him. (smiling) Yet."),
+            say("Sumi", "A mask that washes off. Mostly. Sit still.")] + reward
     ev.talk(53, 21, SC["sumi"], [
-        (None, [narrate("A Dragon monk with no mask: his face is a tattoo of a stone wall. Jars of ink all round him."),
-                say("Sumi", "You seek Master Giseiki?"),
-                say("Mitsue", "(holding up the red-and-black mask) ...I'm not wearing him."),
-                say("Sumi", "He's on the face of the one who wears him. (smiling) Yet."),
-                say("Sumi", "A mask that washes off. Mostly. Sit still.")] +
-         mask_vendor("A147", "Ink Mask", "G886") + [setf("G902")]),
+        (None, market_offer("ink", "Sumi",
+                            "I kept the score at the Bayushi Garden tournament. There's room on my wrist for one more name.",
+                            "Hold still. I'll put your victory beside mine.", reward, first)),
         ([flag("G886")], [say("Sumi", "Ink is water. Water is patient. Be patient, Shosuro.")])])
+    reward = mask_vendor("A148", "Silk Mask", "G887")
+    first = [say("Shiruko", "Silks, dyes, perfumes. And faces, for those who've mislaid theirs."),
+            say("Shiruko", "A Crane magistrate bought a kimono from me three days ago. Alone. It brought out her "
+                           "eyes."),
+            say("Shiruko", "Silk. Soft. Fears nothing but stone, and stone fears it.")] + reward
     ev.talk(62, 21, SC["shiruko"], [
-        (None, [say("Shiruko", "Silks, dyes, perfumes. And faces, for those who've mislaid theirs."),
-                say("Shiruko", "A Crane magistrate bought a kimono from me three days ago. Alone. It brought out her "
-                               "eyes."),
-                say("Shiruko", "Silk. Soft. Fears nothing but stone, and stone fears it.")] +
-         mask_vendor("A148", "Silk Mask", "G887")),
+        (None, market_offer("silk", "Shiruko",
+                            "At the Bayushi Garden tournament, a single whisper carried across the pond. Shall we see how far yours travels?",
+                            "Even the fish heard that one. The silk is yours.", reward, first)),
         ([flag("G887")], [say("Shiruko", "The temple gatekeeper is stone. He'll bow to silk. They always do.")])])
-    ev.talk(71, 21, SC["kasamashi"], [
-        (None, [say("Kasamashi", "Jade! Genuine jade! (lowering his voice) Except mine. Mine's real. That's why I "
-                                 "still remember my name."),
-                choices(("Buy his real jade mask. (2500 zeni)",
+    buy = ("Buy his real jade mask. (2500 zeni)",
                          [if_([{"lvar": "MONEY", "op": ">=", "rvar": 2500}],
                               [{"cmd": "cmd_moneyop", "op": 1, "amount": 2500},
                                say("Kasamashi", "You'll forget your name, then."),
                                say("Mitsue", "I have several."),
                                say("Kasamashi", "(laughing behind a glass mask) Scorpion!")] +
                               got("A149", "Jade Mask") + [setf("G901")],
-                              [say("Kasamashi", "Real jade costs real money, sama.")])]),
-                        ("Leave him.", []))]),
+                              [say("Kasamashi", "Real jade costs real money, sama.")])])
+    ev.talk(71, 21, SC["kasamashi"], [
+        (None, [say("Kasamashi", "Jade! Genuine jade! (lowering his voice) Except mine. Mine's real. That's why I "
+                                 "still remember my name.")] +
+         market_offer("jade", "Kasamashi",
+                      "I won this jade at the Bayushi Garden tournament. You can buy it, or you can make me regret that boast.",
+                      "A wager is a wager. Mind the glass. I mean, the jade.",
+                      got("A149", "Jade Mask") + [setf("G901")], [choices(buy, ("Leave him.", []))], buy)),
         ([flag("G901")], [say("Kasamashi", "Glass! Genuine glass! ...What? It's honest glass.")])])
     ev.npc(80, 18, SC["hagane"], "Fine art by the finest Crane artisans. Not trinkets, like that Yasuki fishmonger "
                                  "over there.")
@@ -14133,20 +14371,20 @@ def shioden():
 # ---- M374 Yotomo bell hill (S02: Gochu and the clapperless bell)
 GOCHU = [narrate("Under a bell frame on the hill above Yotomo, a starving miner, very still. In his hand: a ceramic bell "
                  "the size of a baby's fist. It has no clapper."),
-         say("Gochu", "(miserable) Five koku, lady. Five koku to shake it when she's alone."),
-         say("Gochu", "It doesn't even ring. I thought it was a joke."),
+         sayd("Gochu", "(miserable) Five koku, lady. Five koku to shake it when she's alone.", "worried"),
+         sayd("Gochu", "It doesn't even ring. I thought it was a joke.", "hurt"),
          say("Rin", "(gently) Then let's tell the joke back to whoever's laughing."),
          choices(("Give him money for his family in the camp. (500 zeni)",
                   [if_([{"lvar": "MONEY", "op": ">=", "rvar": 500}],
                        [{"cmd": "cmd_moneyop", "op": 1, "amount": 500},
-                        say("Gochu", "(staring at the coins) ...My daughter will eat tonight."), setf("G928"),
-                        say("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. "
-                                     "There's four more of us with bells. The signal's for men on the ridge.")],
-                       [say("Gochu", "(flinching) Please, lords...")])]),
+                        sayd("Gochu", "(staring at the coins) ...My daughter will eat tonight.", "happy"), setf("G928"),
+                        sayd("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. "
+                                     "There's four more of us with bells. The signal's for men on the ridge.", "determined")],
+                       [sayd("Gochu", "(flinching) Please, lords...", "worried")])]),
                  ("Eavesdrop on him and his friends later.", [
                      narrate("That evening, by the mine huts: \"An Iuchi. Rich. Amulets. Four more of us with bells. "
                              "The men on the ridge watch for them.\"")])),
-         say("Gochu", "They want her. Something about her blood."),
+         sayd("Gochu", "They want her. Something about her blood.", "worried"),
          say("Rin", "(going pale) ...My grandmother was Seppun."),
          say("Mitsue", "Imperial blood."),
          say("Rin", "(quietly) A drop. Enough to be useful to someone, apparently.")] + \
@@ -14154,29 +14392,29 @@ GOCHU = [narrate("Under a bell frame on the hill above Yotomo, a starving miner,
     setf("G927"), narrate("Objective: the hunters' trail runs east, to Perfume Petal Blossom, the flower village.")]
 
 
-GOCHU_TELLS = [say("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. There's "
-                            "four more of us with bells. The signal's for men on the ridge.")]
+GOCHU_TELLS = [sayd("Gochu", "It was an Iuchi. Rich. Silk and good boots, and a meishodo amulet on his wrist. There's "
+                            "four more of us with bells. The signal's for men on the ridge.", "determined")]
 GOCHU_U2 = [narrate("Under a bell frame on the hill above Yotomo, a starving miner, very still. In his hand: a ceramic "
                     "bell the size of a baby's fist. It has no clapper."),
-            say("Gochu", "(miserable) Five koku, lady. Five koku to swing it when you're alone."),
-            say("Gochu", "It doesn't even ring. I thought it was a joke."),
+            sayd("Gochu", "(miserable) Five koku, lady. Five koku to swing it when you're alone.", "worried"),
+            sayd("Gochu", "It doesn't even ring. I thought it was a joke.", "hurt"),
             say("Rin", "(gently) Then let's tell the joke back to whoever's laughing."),
             if_([flag("G970")],
                 [say("Tamotsu", "Your family's in the camp? (handing over the last of his rice) Here. Now tell me who "
                                 "paid."),
-                 say("Gochu", "(staring at him) ...You're the one who fed the camp. In autumn. My daughter ate your "
-                              "rice."),
+                 sayd("Gochu", "(staring at him) ...You're the one who fed the camp. In autumn. My daughter ate your "
+                              "rice.", "surprised"),
                  setf("G928")] + GOCHU_TELLS,
                 [choices(("Barter: rice for his family in the camp, for the payer's name. (300 zeni)",
                           barter(300, [say("Tamotsu", "Your family's in the camp? (handing over a sack from the rice "
                                                       "merchant) Here. Now tell me who paid."),
-                                       say("Gochu", "(clutching the sack) ...My daughter will eat tonight."),
+                                       sayd("Gochu", "(clutching the sack) ...My daughter will eat tonight.", "happy"),
                                        setf("G928")] + GOCHU_TELLS,
-                                 [say("Gochu", "(flinching) Please, lord. I've nothing to sell you but the bell.")])),
+                                 [sayd("Gochu", "(flinching) Please, lord. I've nothing to sell you but the bell.", "worried")])),
                          ("Leave him the bell and watch the ridge.", [
                              narrate("That evening, from the dovecotes: Gochu's friends, whispering. \"An Iuchi. "
                                      "Rich. Amulets. The men on the ridge watch for the bells.\"")]))]),
-            say("Gochu", "They want her. Something about her blood."),
+            sayd("Gochu", "They want her. Something about her blood.", "worried"),
             say("Rin", "(going pale) ...My grandmother was Seppun."),
             say("Tamotsu", "Imperial blood."),
             say("Rin", "(quietly) A drop. Enough to be useful to someone, apparently.")] +     got("I403", "The Clapperless Bell") + [
@@ -15866,7 +16104,7 @@ GRAVES = [narrate("The jade mines. Silent for months. The miners didn't leave.")
           if_([flag("G970")],
               [narrate("Behind the Dragon column, a crowd of thin people with carrying-poles: refugees from the camps "
                        "Tamotsu fed in autumn."),
-               say("Gochu", "We'll carry the carts, Ide-sama. You carry the fight."),
+               sayd("Gochu", "We'll carry the carts, Ide-sama. You carry the fight.", "determined"),
                narrate("(The porters carry the carts: every raw-jade node is yours.)")],
               [narrate("(The Dragon porters will load some of the raw jade straight onto the carts.)")]),
           narrate("Raw jade lies everywhere in the galleries. Thrown, it burns the dead. The risen dead feel no fear; "
@@ -16046,14 +16284,14 @@ S01_UNI4 = [narrate("CHAPTER 4 - Regret."),
             say("Tamotsu", "Good. Understanding yourself is overrated. (handing him a knife) Here. It's jade. Bring "
                            "it.")] + \
     guest_join(13) + [
-    narrate("(Naohida: Powder Charge, once a battle - Fire across the whole enemy line. Iuchi Karasu walks with you "
-            "too, but writes rather than fights: Naohida answers the Guest call now.)"),
+    narrate("(Naohida's Powder Charge hits all enemies with Fire. He can answer three calls in all. "
+            "Iuchi Karasu still travels with you and sends notes.)"),
     if_([flag("G930")], [narrate("Soshi Nihime arrives on a borrowed horse, veiled, determined."),
                          say("Nihime", "I'm coming in. He'll listen to me, once. For one breath.")]),
     say("Karasu", "(deadpan, already rolling wax between his fingers) The tunnel, then. It sings louder than the "
                   "castle. Bring spare wax. Bring a great deal of spare wax."),
     setf("G1022"), SAVE_CHOICE,
-    narrate("Objective: the wind tunnel, north, up to Shiro Iuchi's gate. (The quartermaster sells Spare Wax: in "
+    narrate("Objective: Follow the camp road east to the wind tunnel, then on to Shiro Iuchi's gate. (The quartermaster sells Spare Wax: in "
             "battle, it puts an ally's wax back in.)")]
 # R-42 (2026-11-28 gap pass): the night of the truce, at a Mirumoto cook-fire; Tamotsu and Naohida as boys (G1673)
 R42_CAMPFIRE = [
@@ -16126,7 +16364,7 @@ def siege_camp():
         fb(m, x, 20, 2, LAMP_TORCH)
     ev = Events(m)
     ev.portal(1, 16, "M404", 1, d=1)                                        # event 1: back to the Mirumoto camp
-    ev.talk(108, 16, "CE000", [(None, [narrate("The wind tunnel, north. Not before the army is ready."),
+    ev.talk(108, 16, "CE000", [(None, [narrate("The army isn't ready to enter the wind tunnel yet."),
                                        step_back(-2.0, 0)]), ([flag("G1022")], TUNNEL_GO)], trigger=5)
     ev.scene(8, 15, "G1022", S01_UNI4, after=[flag("G1010")])
     ev.prop(64, 19, SC["hiroichi"], d=2)
@@ -16723,7 +16961,7 @@ S04_RON1 = [narrate("The village outside the walls: wicker and thatch huts on a 
             say("Sayo", "And I'm going to spoil its appetite."),
             narrate("A long look. Then Hiro stands, and he is enormous."),
             say("Hiro", "...I'll carry the sword.")] + guest_join(14) + [
-    narrate("(Hiro: No-dachi Sweep, twice a battle - every enemy in reach.)"),
+    narrate("(Hiro's No-dachi Sweep hits all enemies. He starts with six calls in all.)"),
     narrate("The eta show her the trail it drags its prey along: across the rice paddies, toward the big canal. Dried "
             "blood on the grass."),
     setf("G1045"), SAVE_CHOICE,
@@ -16940,8 +17178,9 @@ def battle_hut_inside():
 
 BATTLE_SPECS.update({"M883": battle_cakon_street, "M884": battle_canal_log, "M885": battle_paddies,
                      "M886": battle_hut_dusk, "M887": battle_hut_inside})
-YOSAI_MEET.add("M416")
-YOSAI_SAYS.update({"M416": "A tiger eats the slowest. The slowest believe it's because they're slow. The tiger "
+# Cakon has its inn at the docks, west of the market.
+YOSAI_MEET.add("M415")
+YOSAI_SAYS.update({"M415": "A tiger eats the slowest. The slowest believe it's because they're slow. The tiger "
                            "believes nothing. It's just hungry."})
 MAPS_LION.update({"M414": memory_riverbank, "M415": cakon_docks, "M416": cakon_market, "M417": cakon_alley,
                   "M418": eta_village, "M419": canal_bridge, "M420": paddy_edge, "M421": tomie_hut,
@@ -17302,7 +17541,7 @@ def floating_flowers():
     ev.npc(95, 21, SC["miko"], "The river gives and the river takes. Mostly it takes boots.")
     shrine_rites(ev, 96, 25, "The river shrine. Paper fish hang from the eaves, turning in the wind.",
                  "Sayo sits with the river for a while.")
-    ev.chest(61, 2, "N000", 600)                                            # c: the jetty crate
+    ev.chest(54, 8, "N000", 600)                                            # c: the jetty crate
     ev.talk(3, 18, "CE000", [(None, [narrate("The road north, toward the Lion hills and a mountain still white to the "
                                              "shoulders."),
                                      choices(("Take it. (Chapter 3: The Village of the Wounded Lion - Recommended "
@@ -17599,7 +17838,7 @@ def wounded_lion_road():
                                                              flag("G1096", False)], trigger=5)
     save_shrine(m, ev, 68, 20)                                              # the frozen shrine
     ev.chest(58, 11, "I131", 1)                                             # c
-    ev.chest(92, 27, "I288", 1)                                             # c*: an empty snow-bear den
+    ev.chest(89, 26, "I288", 1)                                             # c*: an empty snow-bear den
     return m, ev
 
 
@@ -18366,7 +18605,7 @@ def eta_quarter_oracle():
     ev.talk(26, 19, SC["umebaa"], [(None, [say("Ume-baa", "(puffing her pipe) Fire's just an old man shouting. "
                                                           "You've dealt with those.")])], reqs=[flag("G1138")])
     ev.talk(44, 19, SC["akari"], [(None, [say("Akari", "(quietly) It's still saying my name. Louder at night.")]),
-                                  ([flag("G1143")], RACE_START)], reqs=[flag("G1138"), flag("G1145", False)])
+                                  ([flag("G1143"), flag("G1154", False)], RACE_START)], reqs=[flag("G1138"), flag("G1145", False)])
     ev.npc(62, 18, SC["fumi"], "The well's the only good water in the quarter. The town won't share theirs.")
     ev.talk(80, 15, "CE000", [(None, WELL_LANE), ([flag("G1140")], [narrate("The well. The water is clear again.")])],
             reqs=[flag("G1138")], trigger=1)
@@ -18711,15 +18950,13 @@ REST_ALL = REST + [script("foreach( p in ::Rokugan.fReserve()){ p.removeConditio
 # ---- The eight travelers gather before taking to the roads together.
 JOURNEY_GATHER = [
     script("::Rokugan.fJoinAll();"),
-    say("Yosai", "Thank you for coming. I brought you together because Rokugan needs steady hands in more than one place."),
-    say("Yosai", "Trouble is spreading. Help where you can, before greater events overtake us all."),
+    sayd("Yosai", "You came. All eight of you. Thank you.", "happy"),
+    sayd("Yosai", "There's trouble in five places at once. I can manage one. On a good day.", "worried"),
     say("Natsuko", "Then we travel together. Tell us where to begin."),
-    say("Yosai", "The Shrine of Osano-Wo on the Plains of Thunder, Shiro Hiruma beyond the Wall, and the dark water "
-                 "where the Orochi waits. There are people in need closer to home as well: Hiro in the eta village, "
-                 "and a question at the High House of Light."),
-    say("Yosai", "Take the roads in the order you choose. Rest when you need to. Come back for each other."),
-    narrate("The eight travel together now: two parties of four. Swap them at an inn or a save shrine."),
-    narrate("${::Rokugan.fSummary()}"),
+    sayd("Yosai", "There's the Shrine of Osano-Wo on the Plains of Thunder. Shiro Hiruma's beyond the Wall. And the Orochi waits off the Crane coast.", "determined"),
+    sayd("Yosai", "Then there's Hiro in the eta village. And I have a question of my own for the Kami at the High House of Light.", "neutral"),
+    sayd("Yosai", "Take the roads in the order you choose. Rest when you need to. Come back for each other.", "neutral"),
+    narrate("${::Rokugan.fSummary( true)}"),
 ]
 HIRO_OFFER = [
     say("Hiro", "Sayo. The tiger is loud tonight. I don't want to hurt anyone. I only want to bury people kindly."),
@@ -19973,6 +20210,14 @@ def coda_props(f):
     return [flag("G1197"), flag(nxt, False)]
 
 
+def road_marker_turn(action):
+    # Kage's prop is local to the road coda. Reacquire both actors on each beat, even on a skip.
+    return script('local st=::rpgstage; if(st && st.mapid=="M140" && st.player3d){ '
+                  'local scout=st.player3d; foreach(ev in st.events){ '
+                  f'if(!ev || !ev["data"] || ev.data["mdlid"]!="{SC["kage"]}") continue; '
+                  'local lord=ev["rp3d"]; if(lord && lord.visible){ ' + action + ' } break; } }')
+
+
 CODA = {
     "G1198": [narrate("The Hida road, the morning after. Hiruma Natsuko walks beside Hiruma Kage on the first mile of "
                       "her father's road."),
@@ -19980,8 +20225,15 @@ CODA = {
               if_([flag("G285")], [say("Hiruma Kage", "You told me the truth about the wedding. Nobody else would "
                                                       "have.")],
                   [say("Hiruma Kage", "I never thanked you properly. For the Shadowlands.")]),
+              # The road continues west. She follows his gaze, then answers the promise from Chapter 4.
+              road_marker_turn("lord.dir = -Math.PI * 0.5;"),
+              {"cmd": "cmd_wait", "time": 320},
+              road_marker_turn("scout.dir = -Math.PI * 0.5;"),
+              {"cmd": "cmd_wait", "time": 460},
               say("Natsuko", "Someday."),
-              narrate("A beat."),
+              road_marker_turn("if(scout.pos.x!=lord.pos.x || scout.pos.z!=lord.pos.z){ "
+                               "scout.dir=::aimdir(scout.pos,lord.pos); lord.dir=::aimdir(lord.pos,scout.pos); }"),
+              {"cmd": "cmd_wait", "time": 760},
               say("Natsuko", "Not by dying."),
               narrate("She turns back toward the Wall."),
               shot([flag("G051")], "Squeak and Stich'Kik trot behind her, arguing about eggs.")],
@@ -20169,10 +20421,14 @@ RSET.update({"M456": "rt_otosan_festival_night"})
 # (those replay Natsuko's chapter in a save that never walked it): a road-marker at the Shrine of Osano-Wo (after the
 # clear, G1207) -> M457 the Kaiu Wall's Shinomen gate (the T5 smith, a waystone) -> M458-M460 the deep road, Lv 61-68
 # -> Hiruma Castle (P2, not built). Taint tiles as in Crab Ch3; the battle backdrop is the Shadowlands' (M817).
-PG_ROAD = [narrate("A Crab rider at the shrine gate, mud to the knees: the Kaiu Wall has opened its Shinomen gate. "
-                   "The Hida are sending scouts into the deep Shadowlands, past anywhere on the maps."),
-           narrate("(The post-game: the deep Shadowlands, Lv 61+. Recommended level 61.)"),
-           choices(("Ride south to the Wall. (Three days)", DARK + [go("M457", 6, 15)]), ("Not now.", []))]
+def shrine_rider(*, postgame):
+    # The regional journey can open this ride before the ending.
+    notice = ("(The post-game: the deep Shadowlands, Lv 61+. Recommended level 61.)" if postgame else
+              "(The deep Shadowlands. Recommended level 61.)")
+    return [narrate("A Crab rider at the shrine gate, mud to the knees: the Kaiu Wall has opened its Shinomen gate. "
+                    "The Hida are sending scouts into the deep Shadowlands, past anywhere on the maps."),
+            narrate(notice),
+            choices(("Ride south to the Wall. (Three days)", DARK + [go("M457", 6, 15)]), ("Not now.", []))]
 
 
 def wall_shinomen_gate():
@@ -20725,7 +20981,7 @@ def deep_road_3():
 def shrine_pg_marker(builder):
     def b(*a, **k):
         m, ev = builder(*a, **k)
-        ev.talk(75, 13, SC["townguard"], [(None, PG_ROAD)], reqs=[flag("G1207")])
+        ev.talk(75, 13, SC["townguard"], [(None, shrine_rider(postgame=True))], reqs=[flag("G1207")])
         return m, ev
     return b
 
@@ -21615,6 +21871,11 @@ MUSIC_RULES = [
 ]
 
 
+# Sound variations for the Kaiu garrison and the five court gardens.
+MUSIC_OVERRIDE.update(dict.fromkeys(("M101", "M110", "M111", "M112", "M113"), "watch"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M143", "M211", "M281", "M345", "M391"), "garden"))
+
+
 def music_for(sp):
     import gen_music as _mu
     if sp.mid in MUSIC_OVERRIDE:
@@ -22086,7 +22347,8 @@ _TEMP_FLAGS = {"G609"}
 # (map, the beat's own flag) -> extra conditions. (2026-11-23, the marker chaser on the Dragon road: the new house's
 # arrival scene on Tortoise Island (M316, G768) was due from the chapter's start, so the marker sent Gendo to the
 # Ferryman long before he has the Tortoise token; the ferry runs only once the guest house gives it, G727)
-BEAT_GATES = {("M316", "G768"): [["G727", "==", True]]}
+BEAT_GATES = {("M316", "G768"): [["G727", "==", True]],
+              ("M286", "G622"): [["G1730", "==", False]]}
 
 
 def _first_flag_set(block, conds):
@@ -22149,9 +22411,27 @@ def _cmd_ifs(cmds, hit, needle):
 
 
 def _move_ifs(cmds, dest):
-    """The ifs wrapped round the first map move to DEST (see _cmd_ifs)."""
-    return _cmd_ifs(cmds, lambda c: c.get("cmd") == "cmd_mapmove" and (c.get("dest") or {}).get("mapid") == dest,
-                    '"%s"' % dest)
+    """A branch that changes only the conversation cannot lock a common exit.
+
+    Keep the original first-route policy for gates with different requirements.
+    Drop a condition only when both arms offer the same destination with
+    identical remaining conditions, as at the entrance to the glade.
+    """
+    for c in cmds or []:
+        if not isinstance(c, dict):
+            continue
+        if c.get("cmd") == "cmd_mapmove" and (c.get("dest") or {}).get("mapid") == dest:
+            return []
+        blocks = c.get("cmdblocks") or []
+        for i, block in enumerate(blocks):
+            inner = _move_ifs(block, dest)
+            if inner is None:
+                continue
+            if c.get("cmd") == "cmd_if" and i == 0:
+                if len(blocks) != 2 or _move_ifs(blocks[1], dest) != inner:
+                    return list(c.get("reqs") or []) + inner
+            return inner
+    return None
 
 
 def marker_pass(mp):
@@ -22188,6 +22468,20 @@ def marker_pass(mp):
             pages = e.get("page") or []
             trig = {pg.get("trigger") for pg in pages}
             x, z = e["pos"][0] / 2.0, e["pos"][2] / 2.0
+            # The overnight objective still sends Haruki to a real inn.
+            # The porch returns him to the street after the episode. Treat it
+            # as a story transition, never as a second exit to the highway.
+            if mid=="M286" and e.get("memo")=="snow_window":
+                if e.get("name")=="*custom-3":
+                    beats.append([mid,x,z,[["G622","==",False],["G621","==",True]]])
+                continue
+            # Both transfers of Howl's sea-cliff cutaway return to the
+            # same lantern. Neither is a usable door on the road network.
+            if mid in ("M297","M302") and "G1857" in js:
+                if mid=="M297" and e.get("name")=="*custom-17":
+                    import camellia_dawn
+                    beats.extend(camellia_dawn.markers())
+                continue
             ds = dests(e) - {mid}
             if ds and "pathBegin" not in js and "pathFinale" not in js:
                 links.setdefault(mid, set()).update(ds)
@@ -22235,6 +22529,29 @@ def marker_pass(mp):
                         # plain door too, so no gate) a story move's exit carries its page's conditions (6th item)
                         exits.setdefault(mid, []).append([dm, round(x, 2), round(z, 2), round(hx, 2), round(hz, 2)] +
                                                          ([own[dm]] if own.get(dm) else []))
+                # Two visits share one cedar door. The ordinary pass above
+                # records the later investigation. Keep the earlier visit
+                # as its own alternative, without weakening that evidence gate.
+                if mid=="M935" and e.get("memo")=="envoy_house" and "M628" in ds:
+                    for pg in pages:
+                        if pg.get("memo")!="lantern_memorial":
+                            continue
+                        allowed=[[a["lvar"],a["op"],a["rvar"]] for a in pg["reqs"]]
+                        gates["M935>M628"].append(allowed)
+                        exits[mid].append(["M628",x,z,hx,hz,allowed])
+            # Sadahisa's prior booking remains the next actionable beat on
+            # G617. Do not send him through a closed street door to the desk.
+            if mid=="M629" and e.get("memo")=="sadahisa":
+                continue
+            # The gate verdict still produces G624 when the debate fails.
+            # G625 inside the success arm is not a separate story target.
+            if mid=="M287" and e.get("memo")=="torii_crowd" and e.get("name")=="*custom-10":
+                continue
+            if mid in ("M519", "M574") and "G1799" in str(pages):
+                if mid=="M519" and e.get("name")=="*custom-17":
+                    import isawa_petition
+                    beats.extend(isawa_petition.markers())
+                continue
             # (user 2026-11-14: "the quest marker should move over to the NPC you have to talk to about tagging along,
             # then back to the ship guy") a talk that hands out the next objective is a beat too: due while its page's
             # conditions hold and the first flag it sets is still unset
@@ -22265,7 +22582,17 @@ def marker_pass(mp):
                     if reqs and reqs[0].get("op") == "==" and reqs[0].get("rvar") is False and sets_guard:
                         beats.append([mid, round(x, 2), round(z, 2),
                                       [[r_.get("lvar"), r_.get("op"), r_.get("rvar")] for r_ in reqs]])
+    if "M629" in mp and "M285>M629" in gates:
+        import sadahisa
+        sadahisa.marker_rows(gates,beats)
+    for b in beats:                                # (2026-12-23) the breach on the avenue is the siege's (its event shows on
+        if b[0] == "M500" and b[3] and b[3][0][0] == "G273":    # G1644): without this the marker led there before the wedding
+            b[3].append(["G271", "==", True])
     for b in beats:                                # arrival scenes behind a gate the map data can't see
+        # Sayo can spare the retainers (G1069) or drive them away (G1070).
+        # Both complete the storm. Don't keep marking the inn on the latter path.
+        if b[0] == "M424" and b[3] and b[3][0][0] == "G1069":
+            b[3][0][0] = "G1068"
         for extra in BEAT_GATES.get((b[0], b[3][0][0]) if b[3] else None, ()):
             if extra not in b[3]:
                 b[3].append(list(extra))
@@ -22276,6 +22603,16 @@ def marker_pass(mp):
     # shrine and candle hall talks, G593 -> G590 -> ..., no "Objective:" line in them) the same for every flag a beat
     # or a shut door needs: the event that sets it is a fallback beat, and so on down the chain it needs in turn
     have_flags = {b[3][0][0] for b in beats if b[3]}
+    # These are the three arrangements of one case. Its location is
+    # already explicit below and its temporary time check (W) is local.
+    have_flags.update(("G1792", "G1793", "G1794"))
+    # A counter opener would expose the local W variable on the compass.
+    if "G1795" in str(mp.get("M511",{}).get("event",{}).get("#11#")):
+        have_flags.add("G495")
+    if "G1796" in str(mp.get("M511",{}).get("event",{}).get("#11#")):
+        have_flags.update(("G498","G499"))
+    if "G1798" in str(mp.get("M511",{}).get("event",{}).get("#17#")):
+        have_flags.add("G497")
     work = []
     for gk, alts in sorted(gates.items()):
         for conds in alts or []:
@@ -22322,7 +22659,18 @@ def marker_pass(mp):
             if found:
                 break
         if found:
-            beats.append([found[0], round(found[1], 2), round(found[2], 2), found[3], "opener"])
+            if fl=="G624" and found[0]=="M287" and mp["M287"]["event"].get("#10#",{}).get("memo")=="torii_crowd":
+                import torch_claims
+                beats.append(torch_claims.marker())
+            elif fl=="G641" and found[0]=="M287" and mp["M287"]["event"].get("#9#",{}).get("memo")=="consumer_scroll":
+                import consumer_scroll
+                beats.append(consumer_scroll.marker())
+            elif fl=="G628" and found[0]=="M287" and mp["M287"]["event"].get("#87#",{}).get("memo")=="consumer_scroll":
+                # W only reflects a successful inventory operation on this page.
+                beats.append(["M287",round(found[1],2),round(found[2],2),
+                              [r for r in found[3] if r[0]!="W"],"opener"])
+            else:
+                beats.append([found[0], round(found[1], 2), round(found[2], 2), found[3], "opener"])
             for c in found[3][1:]:
                 if c[1] == "==" and c[2] is True and re.fullmatch(r"G\d+", str(c[0])):
                     work.append((c[0], found[0]))
@@ -22441,7 +22789,7 @@ def marker_pass(mp):
     # Kudo's investigation talks do not announce a new objective, but must be finished before the next scene.
     investigating = [["G845", "==", True], ["G876", "==", True], ["G853", "==", False]]
     for mid, done, extra in (
-            ("M352", "G849", []),
+            ("M352", "G1900" if "G1900" in str(mp.get("M352")) else "G849", []),
             ("M351", "G850", [["G849", "==", True], ["G851", "<", 2]]),
             ("M352", "G852", [["G849", "==", True], ["G851", "<", 2]])):
         if mid not in mp:
@@ -22455,10 +22803,12 @@ def marker_pass(mp):
     # them is a talk, not a once-scene, so no marker led there: point at the mask-sellers' row until she has two
     # (G883 >= 2 then starts the collapse scene there).
     if "M364" in mp:
-        spot = find("M364", '"lvar": "G885", "op": "=", "rvar": true')
-        if spot is None:
-            raise RuntimeError("Missing the Merchant District mask seller (G885)")
-        beats.append(spot + [[["G883", "<", 2], ["G882", "==", True]]])
+        # (one entry a seller: each sells once, so the marker moves on along the row)
+        for sold in ("G885", "G886", "G887"):
+            spot = find("M364", '"lvar": "%s", "op": "=", "rvar": true' % sold)
+            if spot is None:
+                raise RuntimeError("Missing the Merchant District mask seller (%s)" % sold)
+            beats.append(spot + [[[sold, "==", False], ["G883", "<", 2], ["G882", "==", True]]])
     # (2026-11-22, Kyuden Hida in the roamable castle) the four court threads S01 sends you to are required; the
     # optional talks nearer the gate (the Sumai ring) must not win: each thread is due from S01 (G201) until done
     # (2026-11-22, Crab Ch4's siege night in the real keep) the stalk's encounters are talks, not once-scenes: point at
@@ -22479,9 +22829,35 @@ def marker_pass(mp):
                             (LION["barracks"], "G506", "G504"), (LION["stables"], "G507", "G506"),
                             ("M255", "G500", "G498")):
         if mid in mp:
+            if done == "G495" and find(mid, '"G1795"'):
+                import history_dinner
+                beats.extend(history_dinner.markers())
+                if find(mid, '"G1798"'):
+                    import sorrow_banner
+                    beats[:] = [b for b in beats if not (b[0]==mid and b[3] and b[3][0][0]=="G497")]
+                    beats.extend(sorrow_banner.markers())
+                continue
+            if done == "G498" and find(mid, '"G1796"'):
+                import bushido_debate
+                # Replace the inferred G498 objective on the swordless page.
+                beats[:] = [b for b in beats if not (b[0]=="M560" and b[3] and b[3][0][0]=="G498")]
+                beats.extend(bushido_debate.markers())
+                continue
+            if done == "G503" and find(mid, '"G1789"'):
+                import seal_dance
+                beats.extend(seal_dance.markers())
+                continue
             spot = find(mid, '"lvar": "%s", "op": "=", "rvar": true' % done)
             if spot is None:
                 raise RuntimeError("Missing the Lion Ch2 talk that sets %s on %s" % (done, mid))
+            if done == "G491" and find(mid, '"G1788"'):
+                # After the gallery the hostess opens the bracket. Follow
+                # its persisted result to the carpet and then the high seats.
+                hall = [[done, "==", False], [need, "==", True]]
+                beats.append(find(mid, 'sumai_bard') + [hall + [["G1788", "==", 0]]])
+                beats.append(find(mid, '"itemid": "W137"') + [hall + [["G1788", ">", 0], ["G1788", "<", 5]]])
+                beats.append(spot + [hall + [["G1788", "==", 5]]])
+                continue
             beats.append(spot + [[[done, "==", False], [need, "==", True]]])
     # (2026-11-23, Scorpion Ch1 in the roamable Kyuden Bayushi) the memorial's three marked conversations are talks:
     # point at each until heard (S01 G832 started, the incense not yet out G837)
@@ -22541,6 +22917,9 @@ def marker_pass(mp):
     ):
         if mid not in mp:
             continue
+        rows_ = [row for row in exits.get(mid, []) if row[0] == before[0]]
+        if rows_ and all(row[:5] != before for row in rows_):                # (tools/cave_mouths.py moved the way into its new opening)
+            continue
         matches = [row for row in exits.get(mid, []) if row[:5] == before]
         if len(matches) != 1:
             raise ValueError(f"{mid} Gusai marker changed")
@@ -22582,7 +22961,8 @@ def marker_pass(mp):
                     '::Rokugan.MK_GATES["M491>M464"].append([["G1207","==",true]]);\n')
         # (user 2026-12-12: the compass turns purple when the objective is in a building - RokuganCompass.cpInterior)
         # every interior map: the INTERIORS rooms, the embedded ROOM_OFS rooms and the generated service interiors
-        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT) if k in mp)
+        inner = sorted(k for k in set(INTERIORS) | set(ROOM_OFS) | set(AUTO_INTERIOR_PARENT)
+                       | {"M373", "M478", "M479", "M496", "M497"} if k in mp)
         # its own file (plugin.sk loads it after this one), so an older build rewriting this file can't drop it
         with open(os.path.join(PROJ, "plugin", "rokugan", "RokuganCompassData.sk"), "w", encoding="utf-8",
                      newline="\n") as cf:
@@ -22995,10 +23375,48 @@ def clear_doorways(specs, events):
     print("doorways: %d people moved off doors (%s)" % (len(moved), ", ".join(moved[:12]) + (" ..." if len(moved) > 12 else "")))
 
 
+def _pair_ward_returns(maps, rebuilt):
+    """Resolve both ends against the maps actually being installed.
+
+    Making a ward calls make(town) for planning. That temporary town can
+    have a new landing number even though the installed town is unchanged.
+    """
+    def returns(events, town):
+        return [e["dest"] for e in events.values()
+                if e.get("role") == "portal" and e["dest"]["mapid"] == town]
+
+    for town, (region, index) in _REGION_BY_SOURCE.items():
+        ward = region["mid"]
+        if town not in rebuilt and ward not in rebuilt:
+            continue
+        if town in rebuilt:
+            entry = region["entry"][index]
+            town_events = rebuilt[town].ev
+        else:
+            town_events = maps[town]["event"]
+            old = {d["evid"] for d in returns(maps.get(ward, {}).get("event", {}), town)}
+            if len(old) > 1:
+                raise ValueError(f"Conflicting landings from {ward} to {town}")
+            entry = next(iter(old)) if old else region["entry"][index]
+        target = town_events.get(f"#{entry}#", {})
+        if not (target.get("role") == "portal" and target["dest"]["mapid"] == ward
+                or any(p.get("memo") == "landing" for p in target.get("page", ()))):
+            raise ValueError(f"Missing landing from {ward} to {town} event {entry}")
+        if ward in rebuilt or ward in maps:
+            ward_events = rebuilt[ward].ev if ward in rebuilt else maps[ward]["event"]
+            links = returns(ward_events, town)
+            if not links:
+                raise ValueError(f"Missing return from {ward} to {town}")
+            for link in links:
+                link["evid"] = entry
+
+
 def register(specs, events):
+    import stage_quests
     clear_doorways(specs, events)
     mpath = os.path.join(PROJ, "data", "map.json")
     mp = json.load(open(mpath, encoding="utf-8"))
+    _pair_ward_returns(mp, events)
     base = mp["M001"]
     for sp in specs:
         if sp.mid in BATTLE_SPECS:
@@ -23047,13 +23465,24 @@ def register(specs, events):
                 g.update(row[3] if len(row) > 3 else {})                    # rt_if / rt_ifnot (plugin RokuganField)
                 groups.append(g)
             e["encount"], e["encntrate"] = groups, ENC_RATES.get(sp.mid, ENC_RATE)
+        stage_quests.retain_coast(sp.mid, e["event"], previous)
         mp[sp.mid] = e
     ladder_hint_pass(mp)
     chapter_end_pass(mp)
     objective_pass(mp)
     journal_pass(mp)
     route_pass()
+    # Staging can add a save followed by a transfer (the governor's stair).
+    # Include those new pages in both continuation passes on a fresh build.
+    # Keep the garden pickup and guests' visit conditions on rebuilt maps.
+    import castle_after
+    castle_after.guard_visits(mp)
+    stage_quests.register(mp, PROJ)
     resume_pass(mp)
+    import checkpoint_objectives
+    checkpoint_objectives.apply(mp)
+    import kisada
+    kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five
@@ -23165,16 +23594,14 @@ SIDE_QUESTS = [
     # (key, road, title, giver map, x, z, sprite, giver name, opens (flags), hunt map, battle gids, offer, hunt text,
     #  reminder, thanks, reward zeni, job unlocked (or None))
     ("sq_salt", "P100", "Salt and Goblins", "M103", 48, 26, "h_yojimbo", "Hida yojimbo", [],
-     "M102", [1], "Goblins keep hitting the salt carts on the Coast Road. Nobody's paid me to stop them. You look "
-     "like nobody's paid you either.",
+     "M102", [1], "Goblins hit another salt cart on the Coast Road. See this bruise? Feel like giving them one to match?",
      "Goblins burst out of the rocks by the road, waving salt sacks like trophies.",
-     "The Coast Road, west of town. The goblins come to you.", "That's the salt road quiet. Here. Hida pay.", 300, None),
+     "The Coast Road, west of town. The goblins come to you.", "The salt carts got through. Here's your pay.", 300, None),
     ("sq_nest", "P100", "The Tide-Crab Nest", "M103", 48, 26, "h_yojimbo", "Hida yojimbo", ["sq_salt"],
-     "M102", [2, 2], "The crabs nest under the same road. Two broods. A yojimbo learns to stand in front of the "
-     "cart, not behind it. Clear them and I'll teach you how.",
+     "M102", [2, 2], "Now I've got two broods of tide crabs under that same road. Clear them out and I'll teach you how to guard a caravan.",
      "The sand heaves. Tide crabs, a whole brood - and a second one behind it.",
      "The Coast Road again: the tide-crab nest.",
-     "You stood in front of the cart. That's the whole job. The rest is breathing.", 500, "J020"),
+     "First lesson. Put yourself between the cart and trouble. You'd be surprised how many get that wrong.", 500, "J020"),
     ("sq_letters", "P101", "Lost Letters", "M210", 30, 16, "courtier", "Daidoji courtier", ["G346"],
      "M216", [1], "A border patrol took my courier's satchel on the coast road. The letters are poems. Very "
      "compromising poems. Discreetly, Kakita-sama.",
@@ -23284,6 +23711,16 @@ FQ_OPEN = "G1040"                                                          # Ron
 FQ_SETTINGS = {}                                                         # castle errands are shared by all roads
 
 
+def _castle_pickup_sound(key, commands):
+    settings = FQ_SETTINGS.get(key, {})
+    if not settings.get("castle"):
+        return
+    sounds = {"doc": "SE376", "bottle": "SE377", "crates": "SE337", "book": "SE378"}
+    sid = sounds.get(settings.get("prop"))
+    if sid and not any(cmd.get("cmd") == "cmd_snd" for cmd in commands):
+        commands.insert(0, {"cmd": "cmd_snd", "sndid": sid, "who": 2, "ch": 0, "vol": 100})
+
+
 def fetch_events(ev, mid):
     """Givers and the places their things are found (builder coordinates; before pad)."""
     for k, q in enumerate(FETCH_QUESTS):
@@ -23323,6 +23760,7 @@ def fetch_events(ev, mid):
                                       narrate("Picked up %s. Added to Key Items." % itemname), setf(got_),
                                                         narrate("Back to %s." % _the(gname))])],
                              reqs=[flag(taken), flag(got_, False)], trigger=1)
+            _castle_pickup_sound(key, ev.ev["#%d#" % pickup]["page"][0]["cmdblock"])
             _dilate_event_trigger(ev, pickup)
 
 
@@ -23337,6 +23775,20 @@ def _the(g):
     if g not in GIVER_ROLES and len(words) <= 2 and all(w[:1].isupper() for w in words):
         return g
     return "the " + g
+
+
+# Keep brief Journal reminders separate from a speaker giving directions.
+SQ_SPOKEN_REMINDERS = {"sq_nest": "Head west along the Coast Road. Watch the sand for movement."}
+
+
+def hunt_commands(hmap, gids, hunted, hunt, title, giver):
+    """Each win unlocks the next fight. Only a win in the last fight unlocks the reward."""
+    if not gids:
+        raise ValueError("No encounters for " + title)
+    commands = [setf(hunted), narrate("Side quest: %s - done here. Back to %s." % (title, _the(giver)))]
+    for gid in reversed(gids):
+        commands = [battle(hmap, gid), if_([flag("RESULT", 1)], commands)]
+    return [narrate(hunt)] + commands
 
 
 def side_quest_events(m, ev, mid):
@@ -23366,7 +23818,7 @@ def side_quest_events(m, ev, mid):
                                      narrate("Side quest taken: %s. (%s) The Journal "
                                                                    "tracks it." % (title, remind))]),
                           ("\"Not now.\"", []))]),
-                ([flag(taken), flag(hunted, False)], [say(gname, remind)]),
+                ([flag(taken), flag(hunted, False)], [say(gname, SQ_SPOKEN_REMINDERS.get(key, remind))]),
                 ([flag(hunted), flag(done, False)],
                  [say(gname, thanks), setf(done)] + reward + [narrate("Side quest done: %s." % title)]),
                 ([flag(done)], [say(gname, "The road's quieter for it.")])]
@@ -23375,16 +23827,8 @@ def side_quest_events(m, ev, mid):
         key, road, title, gmap, x, z, spr, gname, opens, hmap, gids, offer, hunt, remind, thanks, zeni, job = q
         taken, hunted, done = SQ_FLAGS[key]
         if mid == hmap:
-            fights = []
-            for gid in gids:
-                fights += [battle(hmap, gid)]
-            # the once-flag is set first (scene); a lost or fled fight clears it so the quarry comes again
-            ev.scene(6 + 2 * (k % 4), 16, hunted, [narrate(hunt)] + fights[:1] + [
-                if_([{"lvar": "RESULT", "op": "==", "rvar": 1}],
-                    fights[1:] + [if_([{"lvar": "RESULT", "op": "==", "rvar": 1}],
-                                      [narrate("Side quest: %s - done here. Back to %s." % (title, _the(gname)))],
-                                      [setf(hunted, False)])],
-                    [setf(hunted, False)])], after=[flag(taken)])
+            ev.scene(6 + 2 * (k % 4), 16, hunted, hunt_commands(hmap, gids, hunted, hunt, title, gname),
+                     after=[flag(taken)], mark_on_start=False)
 
 
 def chapter_end_pass(mp):
@@ -23491,6 +23935,8 @@ def objective_pass(mp):
         i = t.find("Objective:")
         if i >= 0:
             s = t[i + len("Objective:"):].strip()
+            if s.endswith(")") and s.count("(") < s.count(")"):     # "(Objective: ...)" inside a line
+                s = s[:-1].rstrip()
             return (s[:1].upper() + s[1:]) or None, lv
         if t.startswith("Next:"):
             return _re.sub(r"\s*\(Recommended level \d+\)", "", t[len("Next:"):]).strip(), lv
@@ -23635,14 +24081,56 @@ def hire_join(h):
                                                                                    h["home"]))]
 
 
+def survivor_offer(h):
+    # Keep Join and Leave at their existing indices. There is no payment or refusal.
+    joined = hire_join(h)
+    joined[-2]["emo"] = "determined"
+    clue = sayd(h["name"], "My village is the first on the road. Goemon's wife is very ill.", "sad")
+    return [sayd(h["name"], h["hello"], "happy"),
+            choices(("Walk together. (Free, 3 uses)", joined), ("Leave.", []), ("Which village is yours?", [clue]))]
+
+
+# Six greetings are addressed to the Kakita in person. The others stand
+# on their own. Preserve those three and the paid replies in either company.
+_CRANE_SERVICE = {
+    11: "The old woman offers a prayer for everyone on the road.",
+    12: "The ronin is looking for work. One sword, three cuts.",
+    13: "The twins hire out their lanterns. In the dark, eyes follow the light.",
+    14: "A Daidoji marine offers the use of a boarding pike.",
+    15: "The priest offers Suitengu's blessing against wounds and poison.",
+    18: "The poet's verses are sharp enough to make a swordsman doubt his arm.",
+}
+
+
+def hire_without_rensei(h, offer):
+    """Cash contracts remain open. Only Rensei can put his reputation at stake."""
+    page = copy.deepcopy(offer)
+    if h["n"] in _CRANE_SERVICE:
+        page[0] = narrate(_CRANE_SERVICE[h["n"]])
+    menu = page[1]
+    # Keep Hire and Leave at the usual positions. Show what to do in
+    # place of the Charm roll, without touching money, standing or W.
+    menu["text1"] = "Charm (requires Rensei)."
+    menu["cmdblocks"][1] = [narrate("Bring Kakita Rensei to try Charm.")]
+    paid, poor = menu["cmdblocks"][0][0]["cmdblocks"]
+    poor[:] = [narrate("You don't have the %d zeni for the fee." % h["price"])]
+    paid[-1] = narrate("%s hired. (Support in battle: %d uses, then home to %s.)"
+                       % (h["name"], h["charges"], h["home"]))
+    return page
+
+
 def hire_npc(ev, x, z, h):
-    """The hire spot: shown whenever this hireling isn't the one following Natsuko."""
+    """The hire spot is hidden while this hireling is travelling with you."""
     name, lead = h["name"], h.get("leader", "Natsuko")
+    if h["n"] == 35:
+        ev.talk(x, z, SC[h["key"]], [(None, survivor_offer(h))],
+                reqs=[{"lvar": "G293", "op": "!=", "rvar": 35}] + [flag(f, v) for f, v in h["reqs"]])
+        return
     pay = [if_([{"lvar": "MONEY", "op": ">=", "rvar": h["price"]}],
                [{"cmd": "cmd_moneyop", "op": 1, "amount": h["price"]}] + hire_join(h),
-               [say(name, "Coin first, %s-sama." % FULL_NAMES[lead].split()[0] if lead in FULL_NAMES
+               [say(name, h.get("pay_line") or ("Coin first, %s-sama." % FULL_NAMES[lead].split()[0] if lead in FULL_NAMES
                      else "Coin first. Even heroes pay up front." if lead.startswith("the ")
-                     else "Coin first, %s. Ronin pay up front." % lead)])]
+                     else "Coin first, %s. Ronin pay up front." % lead))])]
     opts = [("Hire (%d zeni, %d uses)." % (h["price"], h["charges"]), pay)]
     if h.get("free_item"):                                       # Gonta: the Hidden Ones' Thanks pays once
         opts.insert(0, ("Call in the debt. (Free)", [
@@ -23654,7 +24142,7 @@ def hire_npc(ev, x, z, h):
         town = h["home"].replace("the ", "").split(" inn")[0]
         opts.append(("Charm to recruit (%d%%)." % h["charm"], [if_(
             [{"lvar": h["town"], "op": "<=", "rvar": 0}],
-            [say(name, "Everybody's heard about the Crane with the speeches. No."),
+            [say(name, h.get("refuse_charm", "Everybody's heard about the Crane with the speeches. No.")),
              narrate("(%s has had enough. Make amends at the inn.)" % town)],
             [say("Rensei", h["charm_line"]),
              script("W = ::Rokugan.roll( %d);" % h["charm"]),
@@ -23662,15 +24150,20 @@ def hire_npc(ev, x, z, h):
                  [say(name, h["taunt"]), setf(h["town"], 1, "-="),
                   narrate("(%s thinks a little less of the stiff young Crane.)" % town)])])]))
     elif h["sumai"]:
-        won = [narrate("Natsuko takes the belt, drops her hips, and throws."), say(name, "...Fair's fair. I'll come.")] + hire_join(h)
+        won = [narrate("Natsuko takes the belt, drops her hips, and throws."), say(name, h.get("sumai_won", "...Fair's fair. I'll come."))] + hire_join(h)
         lost = [narrate("Natsuko goes for the belt and ends up in the dust."), say(name, h["taunt"])] + honor(-1)
-        ask = say("Natsuko", "Wrestle me. If I win, you come for nothing.")
+        ask = say("Natsuko", "Wrestle me. If I win, you'll come along for free.")
         opts.append(("Sumai match to recruit.", [ask] + sumai_match(name, SC[h["key"]], h["sumai"], won, lost)))
         opts.append(("Quick throw to recruit (%d%%)." % h["sumai"], [ask, script("W = ::Rokugan.roll( %d);" % h["sumai"]), if_([flag("W")], won, lost)]))
     elif h.get("leader", "Natsuko") == "Natsuko":
         opts.append(("Sumai to recruit.", [say("Natsuko", "Wrestle me."), say(name, h["refuse"])]))
     opts.append(("Leave.", []))
-    ev.talk(x, z, SC[h["key"]], [(None, [say(name, h["hello"]), choices(*opts)])],
+    offer = [say(name, h["hello"]), choices(*opts)]
+    pages = [(None, offer)]
+    if lead == "Rensei" and h.get("charm"):
+        # G1321 follows P101 in every occupied slot, including the back row.
+        pages.append(([flag("G1321", False)], hire_without_rensei(h, offer)))
+    ev.talk(x, z, SC[h["key"]], pages,
             reqs=[{"lvar": "G293", "op": "!=", "rvar": h["n"]}] + [flag(f, v) for f, v in h.get("reqs", [])])
 
 
@@ -23686,16 +24179,21 @@ def party_npc_pass(ev):
     """(user 2026-11-14: "make sure NPCs do not spawn while they are already in the party") A map NPC drawn with a
     player character's model (villagers and non-scene custom events) stays away while that character is in the party
     (flag G1220 + number, plugin RokuganParty partyFlags). Gate every NPC page so page-specific conditions cannot
-    override it. Hireling followers (G293) and scenes are left alone."""
+    override it. Gonta can be both hired and in the party. Only the party member should appear in that case."""
     if not _PARTY_MDL:
         pl = json.load(open(os.path.join(PROJ, "data", "player.json"), encoding="utf-8"))
         for pid, p in pl.items():
             if isinstance(p, dict) and p.get("mdlid") and re.fullmatch(r"P1[0-4]\d", pid) and int(pid[1:]) <= 141:
                 _PARTY_MDL.setdefault(p["mdlid"], pid)
         _PARTY_MDL.setdefault("-", None)
+    twins = []
     for e in ev.ev.values():
         pid = _PARTY_MDL.get(e.get("mdlid"))
-        if not pid or e.get("memo") in ("barricade", "court-actor") or "G293" in json.dumps(e.get("reqs0")):
+        if not pid or e.get("memo") in ("barricade", "court-actor"):
+            continue
+        # Most hires use shared models. Only Gonta's contract belongs to P125.
+        hires = [r for r in e.get("reqs0") or [] if r.get("lvar") == "G293"]
+        if hires and not (pid == "P125" and len(hires) == 1 and hires[0].get("rvar") == 7):
             continue
         role, pages = e.get("role"), e.get("page") or []
         if role != "villager" and not (role == "custom" and pages and
@@ -23714,6 +24212,23 @@ def party_npc_pass(ev):
             if not any(r.get("lvar") == f for r in page_reqs):
                 page_reqs.append(flag(f, False))
             pg["reqs"] = page_reqs
+        if any(s in json.dumps([pg.get("cmdblock") for pg in pages]) for s in ('"G1227"', "CHAPTER")):
+            twins.append(party_twin(e, f))
+    for t in twins:
+        ev.n += 1
+        t["name"] = "*custom-%d" % ev.n
+        ev.ev["#%d#" % ev.n] = t
+
+
+def party_twin(e, f):
+    """(2026-12-23) A story scene must still run while the character who stands for it is in the party (a chapter could
+    not start with Hida Sachiko along): the same scene on an unseen spot, due only then."""
+    t = copy.deepcopy(e)
+    t["mdlid"] = "CE000"
+    t["reqs0"] = [r for r in t.get("reqs0") or [] if r.get("lvar") != f] + [flag(f)]
+    for pg in t.get("page") or []:
+        pg["reqs"] = [r for r in pg.get("reqs") or [] if r.get("lvar") != f] + [flag(f)]
+    return t
 
 
 def cave_mounds(m, ev):
@@ -24012,23 +24527,27 @@ def _labyrinth_closed(castle, a, b):
     return False
 
 
+def bayushi_guard(done, keep):
+    escort = ("Escort me to the castle.",
+              [say("Bayushi guard", "As you wish. Stay close. Don't count the turns."),
+               setf(done), go(keep, 48, 24)])
+    walk = ("Walk the Labyrinth.", [say("Bayushi guard", "North, then. Mind the corners. They move when you blink.")])
+    leave = ("I'll stay here.", [])
+    return [say("Bayushi guard", "You'll need a mask to walk the garden. The tournament players may challenge you "
+                                 "at every turn. I can escort you straight to the castle if you prefer."),
+            script("W = ::Rokugan.hasGardenMask();"),
+            if_([flag("W")], [choices(walk, escort, leave)],
+                [say("Bayushi guard", "Soshi Kagero can get you started here at reception."),
+                 choices(("I'll look for a mask.", []), escort)])]
+
+
 def labyrinth_yard(castle, col, row, m, ev):
     lab = LABYRINTH.get(castle["name"])
     if not lab:
         return
     if (col, row) == (1, 0):                                # reception: the guard who knows the household way
         done = lab["done"]
-        ev.talk(54, 58, SC["gatekeeper"], [
-            (None, [say("Bayushi guard", "The Labyrinth is Kaiu's gift to our founder. Our guests find it "
-                                         "amusing. Some find the keep."),
-                    say("Bayushi guard", "The masked ones in there will want a game of you. It is only a game."),
-                    choices(("Walk the Labyrinth.", [say("Bayushi guard", "North, then. Mind the corners: "
-                                                                          "they are not where they look.")]),
-                            ("Take the household way to the keep.",
-                             [say("Bayushi guard", "As you wish. Stay close. Don't count the turns."), setf(done),
-                              go(castle["grounds"][1, 2], 48, 24)]))]),
-            ([flag(done)], [say("Bayushi guard", "The household way is open to you now. North garden, then the "
-                                                 "keep approach.")])])
+        ev.talk(54, 58, SC["gatekeeper"], [(None, bayushi_guard(done, castle["grounds"][1, 2]))])
         return
     if (col, row) == (1, 2):                                # the keep approach: reaching it opens the household way
         ev.scene(48, 26, lab["done"], [narrate("The last hedge gives way to the keep stair. Behind you, a "
@@ -24134,6 +24653,9 @@ def labyrinth_yard(castle, col, row, m, ev):
             if o["t"] == "fill":
                 raised[max(o["z"], 0):o["z"] + o["d"], max(o["x"], 0):o["x"] + o["w"]] = True
     hedge &= ~raised                                          # never plant on buildings
+    # Three hedge ends pinched the memorial path to a single half-metre block.
+    if m.mid == "M586":
+        hedge[6:8, [27, 33, 39]] = False
     m.blk[hedge] = LABYRINTH_HEDGE
     m.hgt[hedge] = base + 5
     m.labyrinth = True                                        # (renderers: draw LABYRINTH_HEDGE as hedge)
@@ -24223,6 +24745,19 @@ def clan_castle_floor(castle, level):
         if m.mid in CASTLE_STORY:                                          # the chapter's story, staged here
             CASTLE_STORY[m.mid](m, ev)
         siege_hook(castle, m, ev)                                          # (Crab Ch4: Kyuden Hida's siege night)
+        if m.mid in KEEP_DAIS:
+            # ev.pos() uses the hall floor, one block below this platform.
+            # Restrict this to stationary cast members. Do not move triggers.
+            _, x, z, w, d = layout[0]
+            if m.mid == "M504":  # Kisada's audience hall has an extra front row.
+                z -= 1
+                d += 1
+            for event in ev.ev.values():
+                if not (event.get("mdlid") or "").startswith("EP") or event.get("moveaction") not in (None, "stop"):
+                    continue
+                pos = event["pos"]
+                if pos[1] == 10 and x <= pos[0] < x + w and z <= pos[2] < z + d:
+                    pos[1] = 11
 
     return castle_floor(ids[level + 1], "%s - %s" % (castle["name"], labels[level]), 94, 61,
                         layout, up=up, down=down, wall=castle["indoor_wall"], extra=extra)
@@ -24677,6 +25212,7 @@ JOURNAL_SIDE_MARKERS = {
     8: {"map": "M101", "model": "EP1170", "taken": "G1617", "choice": "Go down with Michio and Goro."},
     9: {"map": "M444", "model": "EP1171", "taken": "G1618", "choice": "Ride out with him."},
     10: {"map": "M463", "model": "EP196", "taken": "G1217", "choice": None},
+    16: {"map": "M504", "model": "EP300", "taken": "G1870", "choice": "Take the watch."},
 }
 
 
@@ -24727,8 +25263,10 @@ def migrate_journal_quest_acceptance(mp):
             continue
         events = (mp.get(spec["map"]) or {}).get("event") or {}
         found = False
-        for event in events.values():
-            if not isinstance(event, dict) or event.get("mdlid") != spec["model"]:
+        for eid, event in events.items():
+            # Michio still owns the marker. His hunt is accepted at Mai's map.
+            at_map = sid == 8 and eid == "#192#" and "G1986" in str(event)
+            if not isinstance(event, dict) or (event.get("mdlid") != spec["model"] and not at_map):
                 continue
             for commands in _choice_commands(event, spec["choice"]):
                 found = True
@@ -24874,6 +25412,7 @@ def migrate_fetch_quest_items(mp):
             raise RuntimeError("Persisted pickup event not found for %s" % key)
         page = next(page for page in pickup.get("page", []) if setf(found) in page.get("cmdblock", []))
         commands = page["cmdblock"]
+        _castle_pickup_sound(key, commands)
         found_at = commands.index(setf(found))
         give = {"cmd": "cmd_itemop", "itemid": itemid, "op": 0, "num": 1, "LV": 1}
         if give not in commands:
@@ -25192,6 +25731,14 @@ def _register_expansion_maps():
 
 
 _register_expansion_maps()
+# Keep the fishing ports together after the new wards have their default music.
+MUSIC_OVERRIDE.update(dict.fromkeys(("M220", "M304", "M630", "M633", "M634", "M750", "M753"), "skiff"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M254", "M269", "M270", "M283", "M284", "M422", "M431", "M432", "M433", "M473"), "snowlight"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M542", "M553", "M564", "M575", "M586", "M597", "M608", "M619"), "vermilion"))
+# Third-floor archives and strategy halls only. The sealed stacks keep their own music.
+MUSIC_OVERRIDE.update(dict.fromkeys(("M503", "M508", "M513", "M518", "M523", "M528", "M533", "M626"), "archive"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M278", "M279", "M280"), "silent_stair"))
+MUSIC_OVERRIDE.update(dict.fromkeys(("M461", "M462", "M184", "M185", "M186"), "fathers_map"))
 
 
 KUDO_ROOM_LAYOUTS = {
@@ -26849,6 +27396,10 @@ def rebuild_nezumi_armour(m, ev):
 def rebuild_nezumi_altar(m, ev):
     if (m.w, m.d) != (154, 82) or m.hgt[36,107] != 2:
         raise ValueError("The altar Egg Cave baseline changed; review its expansion")
+    # The expanded room cuts through the old wall. Match the visible south
+    # tunnel between the M132 border and the altar in both directions.
+    m.hgt[15:18, 56:61] = 2
+    m.blk[15:18, 56:61] = CAVE_FLOOR
     old_width = m.w
     m.w += 62
     m.hgt = np.pad(m.hgt, ((0, 0), (0, m.w-old_width)), constant_values=16)
@@ -28465,7 +29016,7 @@ def make(i):
             ev.talk(52, 25, SC["townguard"], [(None, road)], reqs=[flag("G1801")])
             ev.talk(52, 25, SC["townguard"], [(None, road)], reqs=[flag("G1207"), flag("G1801", False)])
         elif i == "M418":
-            ev.talk(72, 23, SC["hiro"], [
+            ev.talk(69, 21, SC["hiro"], [
                 (None, HIRO_OFFER),
                 ([flag("G1802")], [say("Hiro", "I'll meet you at the old well near Tomie's hut.")]),
                 ([flag("G1803")], [say("Hiro", "It's still quiet. Thank you.")]),
@@ -28476,7 +29027,7 @@ def make(i):
                 ([flag("G1803")], [say("Hiro", "The water is clean. So am I.")]),
             ], reqs=[flag("G1801"), flag("G1802")])
         elif i == "M445":
-            ev.talk(101, 17, SC["townguard"], [(None, PG_ROAD)],
+            ev.talk(101, 17, SC["townguard"], [(None, shrine_rider(postgame=False))],
                     reqs=[flag("G1801"), flag("G1207", False)])
             ev.talk(107, 17, SC["sailor"], [(None, OROCHI_SHIP)],
                     reqs=[flag("G1801"), flag("G1207", False)])
@@ -28505,11 +29056,26 @@ _HF = os.path.join(HERE, "hidden_finds.json")
 HIDDEN_FINDS = json.load(open(_HF, encoding="utf-8")) if os.path.exists(_HF) else {}
 
 
+HIDDEN_FIND_SOUNDS = {
+    "behind a crate": "SE349",
+    "under a loose stone": "SE350",
+    "on the back of a shelf": "SE351",
+    "between the sacks": "SE352",
+    "inside a barrel": "SE353",
+    "in an old jar": "SE354",
+}
+
+
 def hidden_finds(i, ev):
     for f in HIDDEN_FINDS[i]:
         where = f["where"]
+        sound = HIDDEN_FIND_SOUNDS.get(where)
+        first = [{"cmd": "cmd_snd", "sndid": sound, "who": 2, "ch": 0, "vol": 100}] if sound else []
+        first.append(narrate("Something is tucked %s." % where))
+        first.extend(got(f["item"], f["label"], f["num"]))
+        first.append(setf(f["flag"]))
         ev.talk(f["x"], f["z"], "CE000", [
-            (None, [narrate("Something is tucked %s." % where)] + got(f["item"], f["label"], f["num"]) + [setf(f["flag"])]),
+            (None, first),
             ([flag(f["flag"])], [narrate("Nothing else %s." % where.replace("a ", "the ", 1))]),
         ], trigger=1)
 
@@ -28729,6 +29295,50 @@ def carve_environment_cave(m):
 
 
 DEBUG_MAPS = {"M090", "M091", "M092", "M094"}                             # probes and catalogs: build by name only
+
+
+_CW = os.path.join(HERE, "_cave_walls.json")                               # cells under the rock of tools/cave_mouths.py,
+_make_open = make                                                          # and ("M337 open") the ways through the openings
+
+
+# Local corrections in final block coordinates after border padding and roadway passes.
+_CHEST_FOOTINGS = {
+    "M131": ("#12#", [89, 3, 20], [92, 3, 19]),
+    "M254": ("#4#", [68, 3, 15], [68, 4, 12]),
+    "M318": ("#80#", [59, 3, 46], [59, 3, 30]),
+    "M384": ("#12#", [88, 3, 16], [85, 3, 19]),
+    "M387": ("#11#", [54, 4, 30], [64, 4, 27]),
+    "M425": ("#84#", [78, 3, 44], [70, 3, 42]),
+    "M428": ("#85#", [45, 3, 40], [51, 3, 40]),
+    "M430": ("#21#", [30, 4, 36], [23, 4, 35]),
+    "M432": ("#9#", [96, 5, 16], [94, 5, 19]),
+}
+
+
+def make(i):
+    r = _make_open(i)
+    if i == "M357":
+        # Keep the trail clear and leave the four loose Miya shards intact.
+        # This map also has a seamstress (#115) and a roadblock (#116)
+        # installed after registration. Keep all three save keys stable.
+        ev = r[1]
+        if ev.n > 116:
+            raise ValueError("Check west marsh chest key #117#")
+        ev.n = 116
+        ev.chest(54, 22, "W162")
+    if i in _CHEST_FOOTINGS:
+        key, original, fitted = _CHEST_FOOTINGS[i]
+        e = r[1].ev[key]
+        if e.get("role") != "itemchest" or e.get("mdlid") != "CV036" or e["pos"][:3] not in (original, fitted):
+            raise ValueError(f"Check chest location on {i} {key}")
+        e["pos"][:3] = fitted
+    if os.path.exists(_CW):
+        cw, m = json.load(open(_CW, encoding="utf-8")), r[0]
+        known = set(map(tuple, m.walls))
+        m.walls.extend(tuple(q) for q in cw.get(i, []) if tuple(q) not in known)
+        way = set(map(tuple, cw.get(i + " open", [])))                     # (an old tree there is not drawn, but solid)
+        m.objs[:] = [o for o in m.objs if o.get("fbtype") != 20 or o["fbparam"] > 3 or (o["x"], o["z"]) not in way]
+    return r
 
 
 def register_all():

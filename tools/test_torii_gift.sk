@@ -1,0 +1,57 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local cast="";
+foreach(n in (st.mapid=="M302" ? [2,79] : st.mapid=="M300" ? [3] : st.mapid=="M301" ? [6] : [136])){
+    local a=r.roadMotion.actor(st,n);
+    cast=cast .. (a ? "1" : "0");
+    if(a) printf("[TORII-ACTOR] %d %.2f %.2f %.2f\n",n,a.pos.x,a.pos.y,a.pos.z);
+}
+printf("[TORII] %S %d %d %d %d %d %d %d %d %d %d %d %S %.2f %.2f %.2f %.2f %.2f %d -%S\n",
+       st.mapid,int(v["G691"]||0),int(!!v["G694"]),int(!!v["G704"]),int(!!v["G695"]),
+       int(!!v["G705"]),int(!!v["G696"]),int(v["G697"]||0),int(!!v["G1866"]),
+       int(!!v["G1867"]),::rpgstat.countItems("I177",false),int(v["G1227"]||0),
+       goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,
+       p.x,p.z,r.clock.total(),int(v["G293"]||0),cast);
+if(st.searchdst && st.searchdst["event"] && st.searchdst.event["data"])
+    printf("[TORII-CHECK] %S\n",st.searchdst.event.data.name);
+printf("[TORII-JOURNAL] %S\n",r.journalMainText());
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[TORII-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rttoriisave");
+r.toriiVisits <- int(r["toriiVisits"]||0)+1;
+if(save>=0 && r.toriiVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[TORII-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rttoriitrace");
+if(trace<0 || r["toriiTracing"]) return;
+r.toriiTracing <- true;
+local prefix="tmp/rt_shot/bot_torii_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(1){
+        sleep(27);
+        local here=::rpgstage;
+        if(!here || !here["rtTorii"]) continue;
+        local q=here.rtTorii;
+
+        foreach(a in [["child",1110],["release",761],["door",660],["storm",860],
+              ["spike",950],["fall",761],["fall",1410],["fallen",841],["staff",1170],["staff",2710],
+              ["kneel",990],["offer",865],["join",1220],["join",2990],["join",4400],["hands",1230]]){
+            local id=a[0] .. a[1];
+            if(q.key!=a[0] || q.ms<a[1] || shots[id]) continue;
+            shots[id] <- true;
+            printf("[TORII-BEAT] %S %d %d %d %d %.3f %.3f\n",id,int(q.ms),int(q.hero==here.player3d),
+                int(!!r.roadMotion.actor(here,79)),int(!!(q["staff"] && q.staff.visible)),
+                q.lord?q.lord.pos.y:0.,q.hero?q.hero.pos.y:0.);
+            r.rtshot(prefix .. id .. ".raw");
+        }
+    }
+});

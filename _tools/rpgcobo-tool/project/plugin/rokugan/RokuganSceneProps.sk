@@ -1,0 +1,1545 @@
+// Story props belong to this stage and this portrait. A change of disguise or
+// loading a game upstairs rebuilds the carry pose from the quest flags.
+::RPGStage.rtSupper <- null;
+::RPGStage.rtStorySet <- null;
+::RPGStage.rtStoryPropsUpdate <- ::RPGStage.updateStageBody;
+
+// The two panels of Noburo's street clothes are grey. Keep his usual
+// body, face, normal maps and walk. Reapply only when his actor is rebuilt.
+::RPGStage.rtNoburo <- null;
+local greyRobe = function(st){
+    local ev = st.getEvent(6), a = ev ? ev["rp3d"] : null;
+    if(!a || st.rtNoburo == a || a["nativeKey"] != "side_noburo" ||
+       !a["nativeOutfit"] || a.nativeTailoring != "A124") return;
+    st.rtNoburo = a;
+    local cloth = a.nativeOutfit.mesh.face;
+    foreach(i, key in ["ronin_4", "ronind_4"]){
+        local res = ::getResource("/resource/native_tailoring/cloth/" .. key .. "_srgb.png");
+        if(res && i < length(cloth)) cloth[i].m.tex0 = ::getTexture(res);
+    }
+};
+
+local motion = function(){
+    return ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+};
+local carry = function(actor, show, slot, model = "h_tray_fish"){
+    if(slot && (!show || slot.actor != actor)){
+        if(slot.tray) slot.tray.setVisible(false);
+        slot.actor.animemap = slot.normal;
+        local previous = slot.actor.animlayers.layers[0];
+        if(previous) previous.id = "_put_plate";
+        slot.actor.anime2({id="stand"});
+        return null;
+    }
+    if(!show || !actor || !actor["nativeBody"]) return null;
+    if(!slot){
+        local tray = model ? actor.addNativePart("/resource/town/" .. model, null, 0) : null;
+        if(tray) foreach(m in tray.getMaterials()) m.mtype = 0;
+        slot = {actor=actor, tray=tray, normal=actor.animemap, mot=motion()};
+        // Replace just this figure's walking and resting actions. The player's
+        // normal movement code still chooses the action and controls speed.
+        actor.animemap = clone actor.animemap;
+        foreach(id in ["stand","stand_f","stand_b","walk","run"]){
+            local action = model ? "t_carry" : "t_load";
+            local c = ::Rokugan.TOWN_CLIPS[id == "walk" || id == "run" ? action : action .. "_stand"];
+            actor.animemap[id] <- {st=c[0], en=c[1], loop=true, spd=30.0, replay=false};
+        }
+        local active = actor.animlayers.layers[0];
+        if(active) active.id = "_take_plate";
+        actor.anime2({id="stand"});
+    }
+    local layer = actor.animlayers.layers[0];
+    local posed = layer && ["stand","stand_f","stand_b","walk","run"].contains(layer.id);
+    if(posed) layer.partsmap = slot.mot.partsmap;
+    if(slot.tray) slot.tray.setVisible(posed && actor.visible);
+    return slot;
+};
+
+::Rokugan.sceneAction <- function(id, key){
+    local ev = id ? ::rpgstage.getEvent(id) : null;
+    local a = !id ? ::rpgstage.player3d : (ev ? ev["rp3d"] : null);
+    if(!a) return;
+    if(key in this.TOWN_CLIPS){
+        local c=this.TOWN_CLIPS[key];
+        a.animemap[key] <- {st=c[0], en=c[1], spd=30.0, loop=false, replay=true};
+        local layer = a.anime2({id=key});
+        if(layer) layer.partsmap=motion().partsmap;
+    }else a.anime2({id=key});
+};
+
+// A replacement hire is already paid for. Give the outgoing follower the
+// existing farewell line, then let their own collision-aware walk take them
+// off the trail. No new flags or map transfers, and never wait for arrival.
+local farewellLane = function(a, player){
+    local p = a.pos, dx = p.x-player.pos.x, dz = p.z-player.pos.z;
+    local back = dx*dx+dz*dz < .09 ? player.dir+Math.PI : Math.atan2(dx,dz);
+    foreach(turn in [0.,.78,-.78,1.57,-1.57]){
+        local x = Math.sin(back+turn), z = Math.cos(back+turn), clear = true;
+        for(local i=1; i<=8; i++){
+            local y = ::Rokugan.floorAt(a,p.x+x*.25*i,p.z+z*.25*i,p.y+.6,-1.2);
+            if(y == null || Math.abs(y-p.y) > .2){ clear = false; break; }
+        }
+        if(clear) return Vector3D(p.x+x*2.,p.y,p.z+z*2.);
+    }
+    return null;
+};
+
+::Rokugan.hireFarewell <- function(leave){
+    local st = ::rpgstage, n = ::rpgvar["G293"];
+    if(!st || !st.player3d || !n) return;
+    try{
+        foreach(ev in st.events){
+            local d = ev ? ev["data"] : null;
+            if(!d || d["moveaction"] != "rt_follow" || !d["reqs0"]) continue;
+            local req = d.reqs0.find(@(v) v.lvar == "G293" && v.op == "==" && v.rvar == n);
+            local a = req ? ev["rp3d"] : null;
+            if(!a || !a.visible || !a.mainaction || !a["scn"]) continue;
+            local f = a.mainaction, p = st.player3d;
+            if(!leave){
+                f.resetAction();
+                f.moving = false;
+                a.dir = Math.atan2(p.pos.x-a.pos.x,p.pos.z-a.pos.z);
+                a.matdirty = true;
+                f.setAni("rei");
+                return;
+            }
+            local q = farewellLane(a,p);
+            if(!q){ f.setAni("stand"); return; }
+            local ox = a.pos.x, oz = a.pos.z;
+            a.dir = Math.atan2(q.x-ox,q.z-oz);
+            a.matdirty = true;
+            f.setAni("walk");
+            f.mvfunc = a.walkTo({target=q,spd=2.4})(16.);
+            if(f.mvfunc) sleep(850);
+            f.resetAction();
+            f.setAni("stand");
+            local dx = a.pos.x-ox, dz = a.pos.z-oz;
+            printf("[RT] hireling %d farewell %.2f m\n",n,Math.sqrt(dx*dx+dz*dz));
+            return;
+        }
+    }catch(ex){ printf("[RT] hire farewell skipped %S\n","" .. ex); }
+};
+
+// The hinge is 0.512 up, 0.30 behind the box centre in source model units.
+// Only the moving lid rotates. A saved game at the pillow opens on the same pose.
+local dreamingCarp = function(st, dt){
+    local v = ::rpgvar, kit = st.rtEnvironmentKit;
+    local show = v["G859"] && !v["G861"] && !v["G877"] && !v["G1946"];
+    if(!show && !st.rtStorySet) return;
+    local open = v["G1942"] && !v["G1943"], target = open ? 1.40 : 0.0;
+    if(!st.rtStorySet){
+        st.rtStorySet = {
+            box = kit.add("kudo_iron_chest",0.,0.,0.,0.245,0.),
+            lid = kit.add("kudo_iron_lid",0.,0.,0.,0.245,0.),
+            paper = kit.add("mini_bit_paper",0.,0.,0.,1.55,0.2),
+            angle = target
+        };
+        kit.castShade(st.rtStorySet.box);
+        kit.castShade(st.rtStorySet.lid);
+    }
+    local s = st.rtStorySet;
+    s.box.setVisible(show);
+    s.lid.setVisible(show);
+    s.paper.setVisible(show && (v["G1944"] || v["G1945"]));
+    if(!show) return;
+    local bed = v["G1942"] && !v["G1944"] && !v["G1945"];
+    local x = bed ? 11.32 : 8.86, y = bed ? 1.245 : 1.54, z = bed ? 10.95 : 9.51;
+    s.box.pos(x,y,z);
+    s.lid.pos(x,y+0.125,z+0.074);
+    s.angle = kit.hingeAngle(s.angle,target,dt);
+    s.lid.rot.setHPB(0.,s.angle,0.);
+    s.box.matdirty = true;
+    s.lid.matdirty = true;
+    if(v["G1945"]){
+        s.paper.pos(7.79,1.56,9.45);
+    }else if(v["G1944"]){
+        local ev = st.getEvent(194), a = ev ? ev["rp3d"] : null;
+        if(a) s.paper.pos(a.pos.x+0.24,a.pos.y+0.64,a.pos.z);
+        else s.paper.setVisible(false);
+    }
+    s.paper.matdirty = true;
+};
+
+// The loose tatami slides onto its neighbour. Loading inside after discovery
+// (including a save from before this room existed) starts with the stair open.
+local office = function(st, dt){
+    local kit = st.rtEnvironmentKit, v = ::rpgvar;
+    local aside = v["G1963"] || v["G1071"];
+    local target = (v["G1964"] || v["G1071"]) ? 1.0 : 0.0;
+    if(!st.rtStorySet){
+        st.rtStorySet = {
+            mat = kit.add("hoshi_tea_mat",9.5,1.03,8.5,1.34,0.),
+            hatch = kit.add("scorp2_cellar_hatch",9.5,1.032,8.5,.88,3.142),
+            table = kit.add("hoshi_tea_table",aside ? 12.4 : 9.5,aside ? 1.05 : 1.11,8.65,1.06,aside ? .39 : 0.0),
+            slide = target
+        };
+        kit.castShade(st.rtStorySet.table);
+    }
+    local s = st.rtStorySet;
+    s.slide = kit.hingeAngle(s.slide,target,dt*.42);
+    s.mat.pos(9.5-1.31*s.slide,1.03+.09*Math.min(1.,s.slide*5.),8.5);
+    s.mat.matdirty = true;
+    s.hatch.setVisible(s.slide >= .86);
+};
+
+local willowTea = function(st, dt){
+    local v = ::rpgvar, kit = st.rtEnvironmentKit;
+    local target = v["G1975"] ? 1.0 : 0.;
+    if(!st.rtStorySet){
+        local tray = SK3DObject("/resource/town/h_tray_buns.pm");
+        tray.scale(.024);
+        tray.pos(5.5,1.55,7.27);
+        st.scn.addObject(tray);
+        st.rtStorySet = {
+            tray = tray,
+            papers = kit.add("willow_papers",9.53,2.253,10.23,1.,.12),
+            parcel = kit.add("willow_parcel",7.5,1.664,9.72,1.,0.),
+            slide = target
+        };
+        kit.castShade(tray);
+        kit.castShade(st.rtStorySet.parcel);
+    }
+    local s = st.rtStorySet;
+    s.papers.setVisible(!v["G1974"] && !v["G838"]);
+    s.tray.setVisible(!v["G1978"]);
+    s.parcel.setVisible(v["G1975"] && !v["G838"] && v["G833"] >= 1);
+    s.slide = kit.hingeAngle(s.slide,target,dt*.37);
+    s.parcel.pos(7.5,1.664,9.74-.62*s.slide);
+    s.parcel.matdirty = true;
+};
+
+local willowGarden = function(st){
+    local kit = st.rtEnvironmentKit;
+    if(!st.rtStorySet){
+        st.rtStorySet = {};
+        foreach(p in [[47.8,26.99,.91,.21],[53.1,27.02,.96,1.74]]){
+            local tree = kit.add("scorp2_v_shutai_ward_willow",p[0],1.985,p[1],p[2],p[3]);
+            kit.castShade(tree);
+        }
+        local gate = kit.add("scorp2_v_kamen_street_gateway",54.5,2.015,5.25,.94,0.);
+        kit.castShade(gate);
+        foreach(x in [52.35,56.65])
+            kit.castShade(kit.add("scorp2_v_castle_kaiu_lantern",x,2.0,5.75,.85,0.));
+    }
+};
+
+::RPGStage.rtMatch <- null;
+::RPGStage.rtCup <- null;
+::Rokugan.flowersDrink <- function(id){
+    local st = ::rpgstage;
+    if(st.rtCup){
+        st.rtCup.part.setVisible(false);
+        this.sceneAction(st.rtCup.who,"stand");
+        st.rtCup = null;
+    }
+    if(!id) return;
+    local ev = st.getEvent(id), a = ev ? ev["rp3d"] : null;
+    if(!a || !a["nativeBody"]) return;
+    local cup = a.addNativePart("/resource/town/h_cup",null,0);
+    foreach(m in cup.getMaterials()) m.mtype = 0;
+    st.rtCup = {who=id,part=cup};
+    this.sceneAction(id,"t_drink");
+};
+
+local matchmaker = function(st, dt){
+    local kit = st.rtEnvironmentKit, v = ::rpgvar, jetty = v["G1981"];
+    if(!st.rtMatch){
+        st.rtMatch = {
+            hat = kit.add("flowers_oyuki_kasa",0.,0.,0.,1.,0.),
+            net = kit.add("tortoise_prop_net",68.36,2.11,7.1,.84,-1.10),
+            kettle = kit.add("scorp2_m_scorpion_willow_tea_service",68.85,2.61,12.24,1.1,.05),
+            served = v["G1082"] || v["G1984"] ? 1.0 : 0.0,
+            mending = 0.
+        };
+        kit.castShade(st.rtMatch.hat);
+        kit.castShade(st.rtMatch.net);
+        kit.castShade(kit.add("hoshi_tea_table",68.86,2.11,12.25,1.,0.));
+    }
+    local s = st.rtMatch;
+    s.net.setVisible(jetty);
+    s.kettle.setVisible(!v["G1080"]);
+    local ev = st.getEvent(jetty ? 192 : 15), a = ev ? ev["rp3d"] : null;
+    s.hat.setVisible(a && a.visible && !!a["nativeBody"]);
+    if(!a || !a.visible || !a["nativeBody"]) return;
+    if(v["G1982"] && !v["G1082"] && (v["G1983"] || st.mainevent == st.getEvent(191))){
+        local man = st.getEvent(191), k = man ? man["rp3d"] : null;
+        if(k && k.visible){
+            a.dir = Math.atan2(k.pos.x-a.pos.x,k.pos.z-a.pos.z);
+            k.dir = Math.atan2(a.pos.x-k.pos.x,a.pos.z-k.pos.z);
+            a.matdirty = k.matdirty = true;
+        }
+    } else if(jetty && !v["G1983"] && !st.mainevent){
+        s.mending -= dt;
+        if(s.mending <= 0.){
+            a.dir = Math.PI * .5;
+            a.matdirty = true;
+            ::Rokugan.sceneAction(192, "t_sew");
+            s.mending = 1700.;
+        }
+    }
+    local b = a.nativeBody;
+    local joint = function(name){ return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat); };
+    local h = joint("head"), hand = joint("handF");
+    if(v["G1984"]) s.served = Math.min(1.,s.served+dt*.00095);
+    local t = s.served, wave = Math.sin(t*Math.PI);
+    // Her left hand catches the brim. Keep the crown clear of her sleeve.
+    s.hat.pos(h.x+(hand.x-h.x-.29)*t-.36*wave, h.y+.17+(hand.y-h.y-.36)*t+.34*wave,
+              h.z+(hand.z-h.z)*t-.12*t);
+    s.hat.rot.setHPB(0.,-1.3*t,0.);
+    s.hat.matdirty = true;
+};
+
+// Only the quest flags persist. Rebuild the carried child, borrowed kasa and
+// resting poses when the party returns from a fight or reloads on the road.
+::RPGStage.rtWard <- null;
+// The promise is for one day measured from the original offer. Detours,
+// saves and crossing midnight all count towards the two watches.
+::Rokugan.wardWatch <- function(hours, advance){
+    local memory=::rpgstat.gvarmap, c=this.clock;
+    if(!("RTFEVER" in memory)) memory["RTFEVER"] <- c.total();
+    local target=memory["RTFEVER"]+hours;
+    if(c.total()>=target) return true;
+    if(!advance) return false;
+    c.setTotal(target);
+    this.dn.snap=true;
+    c.check();
+    return true;
+};
+local wardActor = function(st,id){
+    local ev=st.getEvent(id), a=ev ? ev["rp3d"] : null;
+    return a && a.visible && a["nativeBody"] ? a : null;
+};
+local wardPose = function(actor, key){
+    local c = ::Rokugan.TOWN_CLIPS[key];
+    actor.animemap = clone actor.animemap;
+    actor.animemap[key] <- {st=c[0], en=c[1], spd=30., loop=true, replay=false};
+    local layer=actor.anime2({id=key});
+    if(layer) layer.partsmap=motion().partsmap;
+};
+local feverWard = function(st,dt){
+    local v=::rpgvar, ward=st.mapid=="M290", kit=st.rtEnvironmentKit;
+    if(!st.rtWard) st.rtWard={ child=null, load=null, hat=null, mat=null, rested={}, scaled=null,
+                               layDown=null, staff=null };
+    local s=st.rtWard, carryHana=v["G1990"] && !v["G653"];
+    if(st.mapid=="M289"){
+        local hana=wardActor(st,6);
+        if(hana && s.scaled!=hana){ hana.setFieldNpcScale(.67); s.scaled=hana; }
+    }
+    local parent=st.player3d, party=::Rokugan.pfol;
+    if(carryHana && party.stage==st){
+        local mem=::rpgstat.members.filter(@(m) m);
+        foreach(i,m in mem) if(i && m.dataid=="P104" && i<=length(party.objs)) parent=party.objs[i-1];
+    }
+    s.load=carry(parent,carryHana,s.load,null);
+    if(s.staff && (!carryHana || !parent || s.staff!=parent["nativeWeapon"])){
+        s.staff.setVisible(true);
+        s.staff=null;
+    }
+    if(carryHana && parent && parent["nativeBody"]){
+        if(parent["nativeWeapon"] && (s.staff || parent.nativeWeapon.visible)){
+            s.staff=parent.nativeWeapon;
+            s.staff.setVisible(false);
+        }
+        if(!s.child){
+            s.child=RPG3DObject.create3DObject({mdlid="EP541"});
+            st.scn.addObject(s.child);
+            s.child.setFieldNpcScale(.67);
+            wardPose(s.child,"t_squat");
+        }
+        local b=parent.nativeBody, h=b.findBone("head").mat.getTranslation(Vector3D()).transform(b.gmat);
+        local q=Vector3D(0.,-.49,-.32).rotate(parent.dir,0.,0.).add(h);
+        if(ward && s.layDown!=null){
+            local t=Math.min(1.,s.layDown+dt/800.);
+            s.layDown=t;
+            q.x+=(5.-q.x)*t-.34*Math.sin(t*Math.PI);
+            q.z+=(9.-q.z)*t;
+            q.y+=(1.54-q.y)*t+.27*Math.sin(t*Math.PI);
+        }
+        s.child.pos(q.x,q.y,q.z);
+        s.child.dir=parent.dir;
+        s.child.matdirty=true;
+        s.child.setVisible(parent.visible);
+    }else if(s.child) s.child.setVisible(false);
+    if(ward && v["G1992"] && !s.mat){
+        s.mat=kit.add("hoshi_tea_mat",12.,1.04,9.,1.,0.);
+        kit.castShade(s.mat);
+    }
+    local lion=v["G1992"] && !v["G657"] ? wardActor(st,202) : null;
+    // This party variant uses the rider's existing figure, never a second
+    // body with the same face beside the ferry or in the ward.
+    if(!lion && v["G1348"] && v["G1992"] && !v["G657"] && party.stage==st){
+        local mem=::rpgstat.members.filter(@(m) m);
+        foreach(i,m in mem) if(m.dataid=="P128" && i<=length(party.objs))
+            lion=i ? party.objs[i-1] : st.player3d;
+        if(lion && (!lion.visible || !lion["nativeBody"])) lion=null;
+    }
+    if(lion){
+        if(!s.hat){
+            s.hat=kit.add("flowers_oyuki_kasa",0.,0.,0.,1.05,0.);
+            kit.castShade(s.hat);
+        }
+        local b=lion.nativeBody, h=b.findBone("head").mat.getTranslation(Vector3D()).transform(b.gmat);
+        s.hat.pos(h.x,h.y+.18,h.z);
+        s.hat.matdirty=true;
+        s.hat.setVisible(true);
+    }else if(s.hat) s.hat.setVisible(false);
+    if(!ward) return;
+    foreach(id in [210,211,212,215,216,218]){
+        local a=wardActor(st,id);
+        if(!a) continue;
+        if(s.rested[id]!=a){
+            s.rested[id] <- a;
+            if(id==210) a.setFieldNpcScale(.67);
+            a.nativeBody.pos.y += id==212 ? .09 : .54;
+            a.nativeBody.matdirty=true;
+            wardPose(a,id==218 ? "t_squat" : "t_doze");
+        }
+    }
+};
+
+// The Kommei encounter has already returned Kage to the field. While
+// the gate is open, put him and the rescued veteran in the two free lanes.
+::RPGStage.rtWall <- null;
+::RPGStage.rtWallDispatch <- false;
+::RPGStage.rtWallMessenger <- null;
+local wallJoint = function(a,id){
+    local b=a.nativeBody;
+    return b.findBone(id).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+::Rokugan.wallOffer <- function(out){
+    local st=::rpgstage, k=wardActor(st,194), player=st.player3d;
+    if(!k || !player) return;
+    local dx=player.pos.x-k.pos.x, dz=player.pos.z-k.pos.z;
+    if(dx*dx+dz*dz>.01){
+        k.dir=Math.atan2(dx,dz);
+        player.dir=Math.atan2(-dx,-dz);
+        k.matdirty=player.matdirty=true;
+    }
+    wardPose(k,out ? "t_carry_stand" : "t_lamp_stand");
+};
+local gateReturn = function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    // The male courier wears Crab armour and a black topknot. Both parts
+    // fit the existing male template. Never restyle either hireling.
+    local runner=wardActor(st,v["G255"] ? (v["G1929"] ? 201 : 200) : 195);
+    if(runner && runner.nativeKey=="side_h_archer"){
+        if(runner!=st.rtWallMessenger){
+            local head=runner.addNativePart("/resource/native_human/side_craneguard_modelled_portrait_face",null,0);
+            runner.nativeBody.removeChild(runner.nativeFace);
+            runner.nativeFace=head;
+            st.rtWallMessenger=runner;
+        }
+        if(runner["nativeWeapon"]) runner.nativeWeapon.setVisible(false);
+        if(runner["nativeHead"]) runner.nativeHead.setVisible(false);
+    }
+    // When Ryoichi is travelling in the party, his normal stand-in is an
+    // invisible event. Keep the actual speaker on that same interaction.
+    if(v["G1341"] && v["G255"] && !v["G270"] && !v["G1929"] && !st.rtWallDispatch){
+        local courier=wardActor(st,200);
+        if(courier){
+            courier.pos.x=23.;
+            courier.pos.z=18.;
+            courier.matdirty=true;
+        }
+    }
+    if(!v["G254"] || (v["G255"] && !st.rtWall)) return;
+    if(!st.rtWall){
+        local tube=kit.add("kaiu_map_tube",0.,0.,0.,1.,0.);
+        local yari=kit.add("kaiu_fallen_yari",0.,0.,0.,1.,0.);
+        local coat=v["G248"] ? kit.add("kaiu_scout_cloak",0.,0.,0.,1.,0.) : null;
+        kit.castShade(tube);
+        kit.castShade(yari);
+        if(coat) kit.castShade(coat);
+        st.rtWall={tube=tube,yari=yari,coat=coat,k=null,sentry=null,ready=false,
+                   offer=0.,drop=v["G1930"] ? 1. : 0.,footX=21.8,footZ=19.8};
+    }
+    local s=st.rtWall;
+    if(v["G255"]){
+        s.tube.setVisible(false);
+        s.yari.setVisible(false);
+        if(s.coat) s.coat.setVisible(false);
+        st.rtWall=null;
+        return;
+    }
+    local k=wardActor(st,194), veteran=wardActor(st,197), guard=wardActor(st,198);
+    if(!v["G1927"] && !v["G1932"]){
+        if(k){ k.pos.z=22.3; k.matdirty=true; }
+        if(veteran){ veteran.pos.z=24.25; veteran.matdirty=true; }
+    }
+    if(s.coat){
+        s.coat.setVisible(!!veteran);
+        if(veteran){
+            local h=wallJoint(veteran,"head");
+            s.coat.pos(h.x,h.y-.06,h.z);
+            s.coat.rot.setHPB(veteran.dir,0.,0.);
+            s.coat.matdirty=true;
+        }
+    }
+    s.yari.setVisible(!!guard);
+    if(guard){
+        if(guard!=s.sentry){
+            s.sentry=guard;
+            if(guard["nativeWeapon"]) guard.nativeWeapon.setVisible(false);
+            if(!v["G1930"]) wardPose(guard,"t_spear_stand");
+        }
+        if(!v["G1930"]){
+            local h=wallJoint(guard,"handN");
+            s.footX=h.x;
+            s.footZ=h.z;
+        }else{
+            s.drop=Math.min(1.,s.drop+dt/706.);
+        }
+        local angle=s.drop*s.drop*1.57079;
+        s.yari.pos(s.footX,1.551,s.footZ);
+        s.yari.rot.setHPB(-.36,0.,-angle);
+        s.yari.matdirty=true;
+    }
+    s.tube.setVisible(!!k && v["G1927"]);
+    if(!k) return;
+    if(k!=s.k){
+        s.k=k;
+        s.ready=false;
+        if(k["nativeWeapon"]) k.nativeWeapon.setVisible(false);
+    }
+    if(!v["G1927"]) return;
+    if(!s.ready){
+        wardPose(k,"t_lamp_stand");
+        s.ready=true;
+    }
+    local a=wallJoint(k,"handN"), b=wallJoint(k,"handF");
+    s.offer=Math.max(0.,Math.min(1.,s.offer+(v["G1931"] ? 1. : -1.)*dt/456.));
+    local t=s.offer*.5;
+    s.tube.pos(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t+.035,a.z+(b.z-a.z)*t);
+    s.tube.rot.setHPB(k.dir,0.,-.22-1.35*s.offer);
+    s.tube.matdirty=true;
+};
+
+// The two brothers use the same steel. Only Goro's blade has a lasting bend.
+// The registry's ordinary weapon and the battle equipment remain untouched.
+::RPGStage.rtSword <- null;
+::Rokugan.swordBeat <- function(key){
+    local st=::rpgstage, s=st.rtSword;
+    if(!s) return;
+    s.beat=key;
+    s.elapsed=0.;
+    local audible=!::isNoSound() && ::soundmanager.sevol>0.0;
+    if(audible && key=="horn" && ::conf._resource.snd["SE340"]){
+        local stair=st.getEvent(1), origin=stair ? stair["rp3d"] : null;
+        if(origin) origin.playSound("SE340"); else ::playSound("SE340");
+    }
+    if(audible && key=="dust") ::playSound("SE111");
+    if(audible && (key=="charge" || key=="finish")) ::playSound("SE263");
+    if(key=="break"){
+        if(audible) ::playSound("SE127");
+        s.broken=true;
+        ::Rokugan.sceneAction(212,"damage");
+    }
+    if(key=="fall"){
+        // Leave room for Goro to walk back to his post after the swing.
+        local pl=st.player3d.pos;
+        if(st.mainevent && Math.abs(pl.x-19.)<.88 && Math.abs(pl.z-7.)<1.2){
+            st.mainevent.moveChara({who=1, movetype="walk", pos=[18.-pl.x,6.8-pl.z],
+                dirbase=0, movespd=2.6, wait=false, playani=true, rot=[90.,0.,0.]});
+        }
+        if(audible) ::playSound("SE205");
+        ::Rokugan.sceneAction(212,"damage");
+    }
+    if(key=="help") ::Rokugan.sceneAction(210,"rei");
+    if(key=="pride") ::Rokugan.sceneAction(210,"nod");
+};
+local swordField = function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit, top=st.mapid=="M100";
+    local open=!v["G292"] && ((v["G255"] && !v["G270"]) || v["G286"]);
+    local g=null, k=null, t=null;
+    if(open && top && v["G1616"]){
+        g=wardActor(st,210);
+        k=wardActor(st,211);
+        t=wardActor(st,212);
+    }
+    if(open && !top && !v["G1616"] && !v["G1989"]){
+        k=wardActor(st,202);
+        // A raw garrison and the fitted version number the posts differently.
+        if(k) foreach(id in [16,17,18]){
+            local actor=wardActor(st,id);
+            if(actor && actor.nativeKey=="side_goro"){ g=actor; break; }
+        }
+    }
+    if(!st.rtSword){
+        if(!g && !k) return;
+        local props={}, dust=[];
+        foreach(name in ["whole","bent","hilt","shard"]){
+            local p=kit.add("hiruma_" .. name,0.,0.,0.,1.,0.);
+            kit.castShade(p);
+            props[name] <- p;
+        }
+        if(!top) for(local i=0;i<24;i++)
+            dust.append(kit.add("mini_stone_white",0.,0.,0.,.14,0.));
+        st.rtSword={blades=props,dust=dust,age=0.,elapsed=0.,beat="",g=null,k=null,
+                    broken=top && !v["G1908"]};
+    }
+    local s=st.rtSword;
+    s.age+=dt;
+    s.elapsed+=dt;
+    if(!top && !st.mainevent) s.beat="";
+    foreach(i,d in s.dust){
+        local u=(s.elapsed-(i%7)*56.)/840.;
+        d.setVisible(s.beat=="dust" && u>=0. && u<1.);
+        if(!d.visible) continue;
+        d.pos(25.+(i%9)*.5+.29*u*Math.sin(i*4.1),4.59-2.94*u*u,15.5+.36*Math.sin(i));
+        d.scale(.044+.027*(i%5));
+        d.matdirty=true;
+    }
+    if(!top && g && s.beat!="rise"){
+        local playing=g.animlayers.layers[0];
+        if(!playing || playing.id!="t_squat") wardPose(g,"t_squat");
+    }
+    s.g=g;
+    s.k=k;
+    foreach(name,p in s.blades) p.setVisible(false);
+    if(!g && !k) return;
+    if(top && s.beat=="fall" && v["G1909"] && g){
+        // They turn to one another once Goro has stepped back from the edge.
+        local pl=st.player3d;
+        g.dir=Math.atan2(pl.pos.x-g.pos.x,pl.pos.z-g.pos.z);
+        pl.dir=g.dir+Math.PI;
+        g.matdirty=pl.matdirty=true;
+        s.beat="";
+    }
+    local ready=top && !v["G1909"];
+    foreach(n,a in [g,k]){
+        if(!a || !a["nativeBody"]) continue;
+        // A page switch after a manual walk can leave the actor without
+        // an idle layer. Hold the brothers on the parapet until G292.
+        if(top && !st.mainevent && !a.animlayers.layers[0]) a.anime2({id="stand"});
+        if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+        local blade=s.blades[n==0 ? "bent" : s.broken ? "hilt" : "whole"];
+        local h=wallJoint(a,"handN");
+        blade.pos(h.x,h.y,h.z);
+        blade.setVisible(true);
+        if(!top && n==0 && s.beat!="rise"){
+            local f=wallJoint(a,"handF");
+            local roll=.36*Math.sin(s.age*.0028);
+            blade.rot.setHPB(Math.atan2(f.x-h.x,f.z-h.z)-Math.HPI,roll,-1.47+roll*.25);
+        }else{
+            local move=(n==1 && s.beat=="charge") || (n==0 && s.beat=="finish");
+            local hit=(n==1 && s.beat=="break") || (n==0 && s.beat=="fall");
+            local back=n==0 ? .53 : -.29;
+            local pitch=move ? -.41+1.69*Math.max(0.,Math.min(1.,(s.elapsed-620.)/244.)) :
+                hit ? 1.39*Math.max(0.,1.-s.elapsed/690.) : ready ? .44 : -.93;
+            blade.rot.setHPB((move || hit) ? back : a.dir,pitch,n==0 ? -.45 : .35);
+        }
+        blade.matdirty=true;
+    }
+    if(!top) return;
+    if(s.broken){
+        local p=s.blades.shard, u=s.beat=="break" ? Math.min(1.,s.elapsed/710.) : 1.;
+        p.setVisible(true);
+        p.pos(21.6+1.14*u,10.04-1.52*u+2.21*u*(1.-u),9.28-1.25*u);
+        p.rot.setHPB(.76,0.,1.57+9.42*(1.-u));
+        p.matdirty=true;
+    }
+    if(t && s.beat=="fall"){
+        local u=Math.min(1.,s.elapsed/1510.);
+        t.pos.x=21.5+.74*u;
+        t.pos.z=9.5+5.8*u;
+        t.pos.y=8.5+8.7*u-12.2*u*u;
+        t.matdirty=true;
+        if(u>=1.) t.setVisible(false);
+    }
+};
+
+::RPGStage.rtHunt <- null;
+local huntYard = function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    local open=v["G286"] && v["G233"] && v["G234"] && v["G235"] && v["G236"] && !v["G1213"];
+    if(!st.rtHunt){
+        if(!open) return;
+        local props=[];
+        foreach(x in [15.5,17.0]){
+            props.append(kit.add("hoshi_tea_table",x,1.52,12.0,1.05,0.0));
+            props.append(kit.add("castle_scroll_stack",x-.29,2.05,12.15,.57,.12));
+        }
+        local letters=kit.add("willow_papers",17.,2.05,11.87,1.3,.02);
+        local map=kit.add("willow_papers",15.5,2.05,11.87,1.4,-.16);
+        props.append(letters);
+        props.append(map);
+        foreach(p in props) kit.castShade(p);
+        st.rtHunt={props=props,letters=letters,map=map,paper=0.,a=0.,b=0.,open=true};
+    }
+    local s=st.rtHunt;
+    if(s.open!=open){
+        foreach(p in s.props) p.setVisible(open);
+        s.open=open;
+    }
+    if(!open) return;
+    s.a=kit.hingeAngle(s.a,s.paper==1.0?.86:0.,dt);
+    s.b=kit.hingeAngle(s.b,s.paper==2.0?.86:0.,dt);
+    foreach(i,p in [s.letters,s.map]){
+        local f=i?s.b:s.a;
+        p.rot.setHPB(i?-.16:.02,-f,0.);
+        p.pos(i?15.5:17.,2.05+f*.32,11.87-f*.27);
+        p.matdirty=true;
+    }
+};
+local huntNest = function(st,dt){
+    local kit=st.rtEnvironmentKit;
+    if(!st.rtHunt){
+        local silk=[
+            kit.add("fever_mori_webbed_log",30.05,1.51,9.56,1.14,.08),
+            kit.add("fever_mori_webs",30.1,1.55,10.65,2.18,-.1),
+            kit.add("shadowlands_oni_bones",29.9,1.53,9.84,1.83,.22)
+        ], flame=[], sparks=[];
+        foreach(p in silk) kit.castShade(p);
+        foreach(i,a in [[29.35,9.63],[29.61,10.15],[29.95,9.9],[30.2,10.42],[30.15,9.43],
+                        [29.7,9.52],[30.58,9.98],[29.96,10.29],[30.5,9.49]]){
+            flame.append(kit.add("hunt_silk_fire",a[0],1.53,a[1],.01,i*.91));
+            sparks.append(kit.add("hunt_silk_fire",a[0],1.53,a[1],.01,i*.72));
+        }
+        local light=Light();
+        light.ch=1;
+        light.type=2;
+        light.k1=.62;
+        light.color=0xff7628ff;
+        light.power=0.;
+        light.spotout=-1.;
+        light.spotsharp=1.;
+        light.setMatrix(Matrix().translate(29.7,2.49,9.93));
+        st.scn.addLight(light);
+        st.rtHunt={silk=silk,flame=flame,sparks=sparks,light=light,lamps={},elapsed=0.};
+    }
+    local s=st.rtHunt;
+    foreach(n in [4,5]){
+        local a=wardActor(st,n);
+        if(!a || s.lamps[n]==a) continue;
+        s.lamps[n] <- a;
+        if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+        local lamp=a.addNativePart("/resource/town/h_lamp",null,0);
+        foreach(m in lamp.getMaterials()) m.mtype=0;
+        wardPose(a,"t_lamp_stand");
+    }
+    local lit=::rpgvar["G1969"];
+    if(lit){
+        s.elapsed+=dt;
+        local f=Math.max(.03,1.-s.elapsed/3350.);
+        local glow=Math.max(0.,Math.min(1.,Math.min(s.elapsed/710.,(3940.-s.elapsed)/1600.)));
+        s.light.power=glow*(1.96+.24*Math.sin(s.elapsed*.021));
+        foreach(i,p in s.silk){
+            p.scale([1.14,2.18,1.83][i]*f);
+            p.setVisible(s.elapsed<3400.);
+            p.matdirty=true;
+        }
+    }
+    foreach(i,p in s.flame){
+        local a=s.elapsed-i*61., spark=s.sparks[i];
+        p.setVisible(lit && a>0. && a<3250.);
+        spark.setVisible(lit && a>170. && a<3450.);
+        if(!lit) continue;
+        local size=Math.max(.01,Math.min(1.,Math.min(a/540.,(3250.-a)/1060.)));
+        p.scale(size*(1.25+.27*Math.sin(a*.018+i)+.24*Math.sin(i*5.1)));
+        p.rot.setHPB(i*.91,.17*Math.sin(a*.022+i),.09*Math.sin(a*.012));
+        p.matdirty=true;
+        local rise=((a+678.)%970.)/970.;
+        spark.pos(29.86+.62*Math.sin(i*4.)+.15*Math.sin(a*.013),2.04+rise*1.42,9.85+.43*Math.cos(i*2.));
+        spark.scale(.092*size*(1.-rise));
+        spark.matdirty=true;
+    }
+};
+
+// The audience and the guest house share the two original interiors.
+// Props and animation are transient. The quest flags also rebuild the
+// dropped bowl and Oharu's condition after a trip outside or a reload.
+::RPGStage.rtTea <- null;
+::Rokugan.teaBeat <- function(beat){
+    local s=::rpgstage.rtTea;
+    if(!s) return;
+    s.beat=beat;
+    s.age=0.;
+    if(beat=="cough") this.sceneAction(3,"t_greet");
+};
+local guestHouse=function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    if(st.mapid=="M305"){
+        if(!st.rtTea){
+            foreach(x in [6.,9.,12.])
+                kit.add("tortoise_prop_net",x,2.,10.3,1.2,0.);
+            foreach(i,id in ["iron","bronze"])
+                kit.add("mini_mask_" .. id,7.5+i*3.,2.92,10.1,.4,0.);
+            st.rtTea={kama=[kit.add("gusai_kama",0.,0.,0.,1.,0.),
+                            kit.add("gusai_kama",0.,0.,0.,1.,0.)]};
+        }
+        foreach(id in [184,185]){
+            local guard=wardActor(st,id), sickle=st.rtTea.kama[id-184];
+            sickle.setVisible(!!guard);
+            if(!guard) continue;
+            if(guard["nativeWeapon"]) guard.nativeWeapon.setVisible(false);
+            local h=wallJoint(guard,"handN");
+            sickle.pos(h.x,h.y,h.z);
+            sickle.rot.setHPB(.2,0.,.6);
+            sickle.matdirty=true;
+        }
+        return;
+    }
+    if(!v["G710"]) return;
+    // Legacy saves made with "Rest and save." before the existing
+    // objective changed. Limit this to the old predecessor and this room.
+    if(v["G711"] && !v["G712"] && v["G1227"]==193) v["G1227"]=86;
+    if(!st.rtTea){
+        local table=kit.add("hoshi_tea_table",8.1,1.02,8.83,.92,0.);
+        kit.castShade(table);
+        kit.add("scorp2_m_hoshi_tea_kettle",7.83,1.42,8.86,.92,0.);
+        if(v["G726"]){
+            kit.add("hoshi_tea_cushion",9.5,1.51,8.89,1.23,0.);
+            kit.add("hoshi_tea_cushion",9.51,1.635,8.94,1.19,-.12);
+        }
+        st.rtTea={beat="", age=0., hand=null, twice=false,
+            bowl=kit.add("scorp2_m_hoshi_tea_bowl",8.56,1.42,8.76,1.,0.),
+            seal=kit.add("mini_errand_silk_seal",0.,0.,0.,.2,0.)};
+    }
+    local s=st.rtTea, a=wardActor(st,3), g=st.player3d;
+    local active=!v["G711"];
+    s.age+=dt;
+    if(!st.mainevent) s.beat="";
+    s.bowl.setVisible(active && !v["G1915"]);
+    s.seal.setVisible(false);
+    if(!a) return;
+    if(s.beat=="cough" && !s.twice && s.age>515.){
+        s.twice=true;
+        ::Rokugan.sceneAction(3,"t_greet");
+    }
+    if(s.beat!="sip" && s.beat!="cough"){
+        local listening=v["G726"] && !v["G1933"] && !v["G727"];
+        local key=listening || (active && !v["G1913"] && s.beat!="drop") ? "t_squat" : "t_doze";
+        local l=a.animlayers.layers[0];
+        if(!l || l.id!=key) wardPose(a,key);
+    }
+    if(!active) return;
+    if(s.beat=="seal" && g && g["nativeBody"]){
+        local from=wallJoint(a,"handF"), to=wallJoint(g,"handN");
+        local t=Math.min(1.,s.age/980.);
+        s.seal.setVisible(!v["G1916"]);
+        s.seal.pos(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t+.28*Math.sin(t*Math.PI),
+                   from.z+(to.z-from.z)*t);
+        s.seal.matdirty=true;
+    }
+    if(!s.bowl.visible) return;
+    local x=8.,y=1.11,z=7.5,b=1.58;
+    if(!v["G1913"]){
+        if(s.beat=="sip" || s.beat=="cough"){
+            local h=wallJoint(a,"handN"), head=wallJoint(a,"head");
+            local t=s.beat=="cough" ? 1. : Math.min(1.,s.age/420.);
+            x=8.56+(h.x-8.56)*t;
+            y=1.42+(Math.min(h.y,head.y-.13)-1.42)*t;
+            z=8.76+(Math.min(h.z,head.z-.18)-8.76)*t;
+            s.hand=[x,y,z];
+            b=.1;
+        }else if(s.beat=="drop" && s.hand){
+            local t=Math.min(1.,s.age/620.);
+            x+=(s.hand[0]-x)*(1.-t);
+            y+=(s.hand[1]-y)*(1.-t*t)+.1*Math.sin(t*Math.PI);
+            z+=(s.hand[2]-z)*(1.-t);
+            b*=t;
+        }else{
+            x=8.56; y=1.42; z=8.76; b=0.;
+        }
+    }else if((s.beat=="sniff" || s.beat=="lower") && g && g["nativeBody"]){
+        local h=wallJoint(g,"head");
+        local t=s.beat=="sniff" ? Math.min(1.,s.age/810.) : 1.-Math.min(1.,s.age/540.);
+        x+=(h.x+.24*Math.sin(g.dir)-x)*t;
+        y+=(h.y-.1-y)*t;
+        z+=(h.z+.24*Math.cos(g.dir)-z)*t;
+        b*=1.-t;
+    }
+    s.bowl.pos(x,y,z);
+    s.bowl.rot.setHPB(0.,0.,b);
+    s.bowl.matdirty=true;
+};
+
+// Gendo's payment and the crossing belong to the following morning,
+// including when he reports before dawn or spends a day off the island.
+::Rokugan.silkReady <- function(){
+    local c=this.clock;
+    return c.day()>=::rpgvar["G1934"] && c.hour()>=6.0 && c.hour()<12.0;
+};
+::Rokugan.silkMorning <- function(){
+    local c=this.clock, due=::rpgvar["G1934"]*24.0+8.3;
+    c.setTotal(Math.max(due,c.total()+c.until(8.3)));
+    this.dn.snap=true;
+    c.check();
+};
+::RPGStage.rtSilk <- null;
+::Rokugan.silkBeat <- function(key){
+    local s=::rpgstage.rtSilk;
+    if(!s) return;
+    s.beat=key;
+    s.age=0.;
+};
+::Rokugan.silkStep <- function(step){
+    local st=::rpgstage, run=st.mainevent, a=st.player3d;
+    if(!run || !a) return;
+    // Stop at the clear west edge of the pier. Cross the gunwale and
+    // return to this same safe footing before giving control back.
+    local dest=step=="board" ? [22.38,2.08,3.42] :
+               step=="fare" ? [23.54,2.4,7.57] : [23.46,2.4,3.93];
+    local x=dest[0]-a.pos.x, y=dest[1]-a.pos.y, z=dest[2]-a.pos.z;
+    local speed=Math.sqrt(x*x+y*y+z*z)/(step=="edge" || step=="fare" ? .61 : .81);
+    if(speed<.02) return;
+    run.setManualAction(a);
+    a.dir=Math.atan2(x,z);
+    a.matdirty=true;
+    a.anime2({id="walk"});
+    local finish=step=="board" ? .98 : step=="fare" ? -1.64 : a.dir;
+    run.moveChara({who=1, pos=[x,y,z], movespd=speed, dirbase=0, movetype="obj",
+                   rot=[finish/Math.DTOR,0.,0.], easing=0, wait=false});
+};
+local silkPier=function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    if(!v["G1933"]) return;
+    if(!st.rtSilk){
+        local boat=kit.add("phx_coast_sampan",22.38,1.43,2.85,.94,Math.HPI);
+        kit.castShade(boat);
+        st.rtSilk={boat=boat,beat="",age=0.,stowed=[],
+            purse=kit.add("scorp2_m_hoshi_salt_sack",0.,0.,0.,.49,0.)};
+    }
+    local s=st.rtSilk, g=st.player3d, f=wardActor(st,17);
+    local officer=wardActor(st,183);
+    if(officer && g){
+        officer.dir=Math.atan2(g.pos.x-officer.pos.x,g.pos.z-officer.pos.z);
+        officer.matdirty=true;
+    }
+    s.age+=dt;
+    if(!st.mainevent) s.beat="";
+    s.purse.setVisible(s.beat=="pay" && f && g && !!g["nativeBody"]);
+    if(!s.purse.visible){
+        foreach(part in s.stowed) part.setVisible(true);
+        s.stowed=[];
+        return;
+    }
+    // Clear the space between their hands for the purse. Keep the
+    // traveler's equipped weapon and restore it at the end of the beat.
+    foreach(a in [g,f]){
+        local part=a["nativeWeapon"];
+        if(part && part.visible){
+            if(s.stowed.indexOf(part)<0) s.stowed.append(part);
+            part.setVisible(false);
+        }
+    }
+    f.dir=Math.atan2(g.pos.x-f.pos.x,g.pos.z-f.pos.z);
+    f.matdirty=true;
+    local hand=wallJoint(g,"handN"), other=wallJoint(f,"handF");
+    local t=Math.min(1.,Math.max(0.,(s.age-210.)/760.));
+    s.purse.pos(hand.x+(other.x-hand.x)*t,
+                hand.y+(other.y-hand.y)*t-.14+.1*Math.sin(t*Math.PI),
+                hand.z+(other.z-hand.z)*t);
+    s.purse.matdirty=true;
+};
+
+// The shroud remains under Muika's hand. The raised covering and the
+// monk's place in the party are reconstructed from the saved field state.
+::RPGStage.rtDump <- null;
+// The material starts moving at the command. Keep the next line clear and
+// never retrigger while the cloth or stones wait for the reader.
+local dumpFoley=function(st,s,key){
+    if(s["foley"]) s.foley.close();
+    local who=st.mainevent, lift=key=="lift";
+    if(!who || who.evid!=(lift ? 183 : 184) || (!lift && key!="earth" && key!="cry")) return;
+    if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    local origin=lift ? s.tarp : s.stones[0];
+    local shot=origin.playSound(lift ? "SE457" : key=="earth" ? "SE458" : "SE459");
+    if(!shot) return;
+    local close=function(){
+        shot.stop();
+        if(s.foley && s.foley.shot==shot) s.foley=null;
+    };
+    s.foley <- {owner=who,shot=shot,close=close};
+    who._setstopfunc("rt_dump_foley",close);
+};
+::Rokugan.dumpBeat <- function(key){
+    local s=::rpgstage.rtDump;
+    if(!s) return;
+    s.beat=key;
+    s.age=0.;
+    dumpFoley(::rpgstage,s,key);
+};
+local dumpField=function(st,dt){
+    local kit=st.rtEnvironmentKit, v=::rpgvar;
+    if(!st.rtDump){
+        local shroud=kit.add("gusai_shroud",21.25,2.51,13.,1.,0.);
+        local tarp=kit.add("gusai_tarp",21.25,2.5,13.,1.,0.);
+        kit.castShade(tarp);
+        kit.castShade(shroud);
+        local debris=[], pots=["scorp2_m_cakon_fish_basket","cakon_thatch_bundle",
+                              "scorp2_m_hoshi_salt_sack","cakon_staved_barrel",
+                              "scorp2_m_hoshi_tea_bowl"];
+        foreach(i,pos in [[19.8,9.5],[20.45,10.1],[21.,9.4],[21.85,9.86],[20.95,10.45],
+                          [25.35,8.3],[25.88,8.14],[26.4,7.3],[27.21,7.37],[25.74,8.6],
+                          [31.7,9.85],[32.29,9.74],[32.7,9.44],[31.22,9.57],[32.66,10.18]]){
+            local h=::Rokugan.floorAt(st.player3d,pos[0],pos[1],5.,-4.);
+            if(h==null) continue;
+            local p=kit.add(pots[i%5],pos[0],h-.42,pos[1],i%5==4 ? 1. : .84,i*.61);
+            p.rot.setHPB(i*.61,-.09,.22*Math.sin(i));
+            p.matdirty=true;
+            kit.castShade(p);
+        }
+        for(local i=0;i<23;i++)
+            debris.append(kit.add(i%3==0?"mini_stone_white":"mini_stone_black",0.,0.,0.,.88+i%4*.44,0.));
+        local top=::Rokugan.floorAt(st.player3d,26.5,8.,5.,-3.);
+        st.rtDump={tarp=tarp,shroud=shroud,stones=debris,beat="",age=0.,
+            hilltop=top!=null ? top : 4.4,
+            fruit=kit.add("gusai_persimmon",0.,0.,0.,1.,0.)};
+    }
+    local s=st.rtDump;
+    if(s["foley"] && s.foley.owner!=st.mainevent) s.foley.close();
+    if(!st.mainevent) s.beat="";
+    s.age+=dt;
+    local t=v["G1807"] && !v["G712"] ? 1. : s.beat=="lift" ? Math.min(1.,s.age/845.) : 0.;
+    s.tarp.pos(21.25,2.5+.31*Math.sin(t*Math.PI),13.+.35*t);
+    s.tarp.scale(1.,1.-.29*t,1.-.79*t);
+    s.tarp.matdirty=true;
+    local quake=s.beat=="earth" || s.beat=="cry";
+    foreach(i,part in s.stones){
+        local step=(s.age-37.*(i%9))/820.;
+        local power=quake && step>0. && step<1. ? Math.sin(step*Math.PI) : 0.;
+        local angle=i*2.4, x=24.5+Math.sin(angle)*(.32+.16*(i%6)), z=11.+Math.cos(angle)*.63;
+        part.pos(x+.08*power,2.025+power*(s.beat=="cry" ? .94 : .43),z);
+        part.rot.setHPB(angle,power*3.,power*angle);
+        part.matdirty=true;
+    }
+    local a=wardActor(st,2), party=::Rokugan.pfol;
+    // If the inn recruit is already following Gendo, use that one actor.
+    // A formation with Yosai in the lead keeps control of his own figure.
+    if(!a && v["G1352"] && !v["G712"] && v["G1808"] && party.stage==st){
+        local mem=::rpgstat.members.filter(@(m) m);
+        foreach(i,m in mem) if(m.dataid=="P132" && i<=length(party.objs)){
+            a=i ? party.objs[i-1] : st.player3d;
+            if(!a || !a["nativeBody"] || !a.visible || (!i && !st.mainevent)){
+                a=null;
+                break;
+            }
+            if(i){
+                a.pos(26.5,s.hilltop,8.);
+                a.dir=0.;
+                a.matdirty=true;
+            }
+        }
+    }
+    s.fruit.setVisible(false);
+    if(!a || v["G712"]) return;
+    local eating=s.beat=="bite" && !v["G1809"];
+    local key=v["G1809"] ? "stand" : eating ? "t_drink" : "t_squat";
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=key){
+        if(key=="stand") a.anime2({id=key});
+        else wardPose(a,key);
+    }
+    if(s.beat=="bite" && a!=st.player3d){
+        a.dir=Math.atan2(st.player3d.pos.x-a.pos.x,st.player3d.pos.z-a.pos.z);
+        a.matdirty=true;
+    }
+    if(v["G1809"]) return;
+    local h=wallJoint(a,"handN"), head=wallJoint(a,"head");
+    s.fruit.setVisible(true);
+    s.fruit.pos(h.x,Math.min(h.y+.04,head.y-.07),h.z-.045);
+    s.fruit.matdirty=true;
+};
+
+::RPGStage.rtKumpei <- null;
+::Rokugan.faceKumpei <- function(){
+    local st=::rpgstage, a=st.player3d, run=st.mainevent;
+    if(!a || !run) return;
+    // Keep the pigment in view and clear the artisan’s route to the door.
+    local dx=8.54-a.pos.x, dz=7.35-a.pos.z;
+    local speed=Math.sqrt(dx*dx+dz*dz)/.61;
+    if(speed<.02) return;
+    a.dir=Math.atan2(dx,dz);
+    a.matdirty=true;
+    run.setManualAction(a);
+    a.anime2({id="walk"});
+    run.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[-58.,0.,0.],easing=0,wait=false});
+};
+::Rokugan.boathouseBeat <- function(key){
+    local s=::rpgstage.rtKumpei;
+    if(!s) return;
+    s.beat=key;
+    this.sceneAction(3,"t_greet");
+};
+local boatRoom=function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    if(!st.rtKumpei){
+        foreach(p in [["tortoise_prop_net",6.16,1.,8.88,.92,.16],
+                      ["phx_coast_net_rack",8.78,1.,8.9,.86,-.2],
+                      ["cakon_staved_barrel",5.04,1.,8.98,.94,.5],
+                      ["scorp2_m_cakon_fish_basket",4.75,1.,8.49,.7,.6],
+                      ["hoshi_tea_table",10.35,1.,8.53,1.,0.],
+                      ["castle_scroll_stack",9.81,1.494,8.65,.9,.06],
+                      ["willow_papers",10.05,1.495,8.33,1.12,.1],
+                      ["scorp2_m_hoshi_case_bundle",10.89,1.494,8.44,1.79,.04]])
+            kit.castShade(kit.add(p[0],p[1],p[2],p[3],p[4],p[5]));
+        st.rtKumpei={beat="",paint=kit.add("gusai_blue",10.88,1.716,8.42,2.9,0.),
+                     hand=kit.add("gusai_blue",0.,0.,0.,.81,0.)};
+    }
+    local s=st.rtKumpei, a=wardActor(st,3);
+    s.paint.setVisible(!v["G736"]);
+    if(!st.mainevent) s.beat="";
+    s.hand.setVisible(false);
+    local monk=wardActor(st,188);
+    if(monk){
+        monk.dir=Math.atan2(st.player3d.pos.x-monk.pos.x,st.player3d.pos.z-monk.pos.z);
+        monk.matdirty=true;
+    }
+    if(!a || v["G1818"] || v["G723"] || v["G724"] || v["G725"]) return;
+    a.dir=Math.atan2(st.player3d.pos.x-a.pos.x,st.player3d.pos.z-a.pos.z);
+    a.matdirty=true;
+    if(s.beat=="hands"){
+        local h=wallJoint(a,"handN");
+        s.hand.pos(h.x,h.y+.04,h.z-.04);
+        s.hand.matdirty=true;
+        s.hand.setVisible(true);
+    }
+    if(!v["G1816"] && !st.mainevent){
+        local l=a.animlayers.layers[0];
+        if(!l || l.id!="t_squat") wardPose(a,"t_squat");
+    }
+};
+
+// The shoreline is below the walkable street. Only the fleeing actor
+// crosses the rocks. Gendo watches from the same safe ledge throughout.
+::Rokugan.kumpeiBoard <- function(on){
+    local st=::rpgstage, ev=st.getEvent(186), a=ev ? ev["rp3d"] : null;
+    if(!a || !st.mainevent) return;
+    local dest=on ? [61.1,1.74,3.91] : [60.6,1.58,4.94];
+    local dx=dest[0]-a.pos.x, dy=dest[1]-a.pos.y, dz=dest[2]-a.pos.z;
+    local spd=Math.sqrt(dx*dx+dy*dy+dz*dz)/(on ? .74 : 1.1);
+    if(spd<.02) return;
+    a.dir=Math.atan2(dx,dz);
+    a.matdirty=true;
+    st.mainevent.setManualAction(a);
+    a.anime2({id="walk"});
+    st.mainevent.moveChara({who=ev,pos=[dx,dy,dz],movespd=spd,dirbase=0,
+        movetype="obj",rot=[on ? 90. : a.dir/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+::Rokugan.kumpeiCastOff <- function(){
+    local s=::rpgstage.rtKumpei;
+    if(s) s.age=0.;
+};
+local kumpeiShore=function(st,dt){
+    local v=::rpgvar, kit=st.rtEnvironmentKit;
+    if(!v["G1819"] || v["G723"]){
+        if(st.rtKumpei) st.rtKumpei.boat.setVisible(false);
+        return;
+    }
+    if(!st.rtKumpei){
+        local boat=kit.add("phx_coast_sampan",61.1,1.43,3.91,.94,0.);
+        kit.castShade(boat);
+        st.rtKumpei={boat=boat,age=-1.};
+    }
+    local s=st.rtKumpei;
+    if(s.age<0.) return;
+    s.age+=dt;
+    local t=Math.min(1.,s.age/3070.), u=t*t*(2.-t);
+    local x=61.1+u*13.2, y=1.43+.032*Math.sin(t*15.), z=3.91-u*.47;
+    s.boat.pos(x,y,z);
+    s.boat.matdirty=true;
+    local a=wardActor(st,186);
+    if(a){
+        a.pos(x,y+.31,z);
+        a.dir=Math.HPI;
+        a.matdirty=true;
+    }
+};
+
+// The end of each road is a searchable event. Use its fitted position so
+// the object, the prompt and the objective still agree after a map rebuild.
+local roadEnds = {
+    M151 = [89, "G286"], M509 = [106, "G434"], M529 = [103, "G830"],
+    M273 = [94, "G573"], M297 = [95, "G698"], M379 = [97, "G953"],
+    M413 = [83, "G1031"], M438 = [102, "G1154"]
+};
+local roadEnd = function(st, gate){
+    if(!::rpgvar[gate[1]]) return;
+    local ev = st.map.event[gate[0]];
+    if(!ev) return;
+    local kit = st.rtEnvironmentKit, p = ev.pos;
+    local x = p[0]*.5, y = p[1]*.5, z = p[2]*.5;
+    if(st.mapid == "M509" || st.mapid == "M529"){
+        local desk = kit.add("hoshi_tea_table", x-.14,y+.012,z+.08,.76,0.);
+        kit.castShade(desk);
+        st.rtStorySet = kit.add("willow_papers", x-.39,y+.39,z+.08,1.12,-.14);
+    }else{
+        st.rtStorySet = kit.add("scorp2_m_ojatara_stone_waypost", x-.39,y,z+.04,1.34,0.);
+        kit.castShade(st.rtStorySet);
+    }
+};
+
+// The optional customers at the stall keep their normal conversation pages.
+// Only these two actors use the seated motion, and only on this map.
+::RPGStage.rtSoup <- null;
+local scenePose=function(a,bank,frame,id="rt_soup_stall",last=185){
+    if(!a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=0,en=last,spd=.001,loop=true,replay=false};
+    }
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id) layer=a.anime2({id=id});
+    if(layer){
+        layer.partsmap=bank.partsmap;
+        layer.animating=false;
+        layer.frametime=frame;
+        layer.weight=1.;
+        a.animlayers.layers[1]=null;
+        local m=a.nativeBody;
+        a.animlayers.integrateBonePoses(m.bones,m.gmat,true);
+        a.updateTravelerWidth();
+        a.animating=m.animating=true;
+        if(a.nativeOutfit) a.nativeOutfit.animating=true;
+        if(a.nativeFace) a.nativeFace.animating=true;
+    }
+};
+::Rokugan.soupBeat <- function(key){
+    local st=::rpgstage, s=st.rtSoup, player=st.player3d;
+    if(!s) return;
+    s.beat=key;
+    s.age=0.;
+    if(key=="rise"){
+        s.paid=true;
+        local a=wardActor(st,10);
+        if(a) a.anime2({id="stand"});
+    }
+    if(key=="left"){
+        local a=wardActor(st,10);
+        if(a){
+            a.anime2({id="stand"});
+            a.dir=-Math.HPI;
+            a.matdirty=true;
+        }
+    }
+    if(key=="approach" || key=="return"){
+        local seat=key=="approach";
+        if(!seat && s.weapon){
+            s.weapon.setVisible(true);
+            s.weapon=null;
+        }
+        local x=seat ? 54.36 : 55.23, z=seat ? 16.52 : 15.46;
+        local dx=x-player.pos.x,dz=z-player.pos.z;
+        local speed=Math.sqrt(dx*dx+dz*dz)/.66;
+        if(speed<.01) return;
+        st.mainevent.setManualAction(player);
+        player.dir=Math.atan2(dx,dz);
+        player.matdirty=true;
+        player.anime2({id="walk"});
+        st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+            movetype="obj",rot=[seat ? -168. : 44.,0.,0.],easing=0,wait=false});
+    }
+};
+// Kiyo's item return uses the small end of the counter by the soup pot.
+// The event owns inventory. This only borrows the nearer of the two bowls.
+::RPGStage.rtPearl <- null;
+local releasePearl=function(st){
+    local s=st.rtPearl;
+    if(!s || !s.active) return;
+    s.active=false;
+    s.restore=true;
+    s.pin.setVisible(false);
+    if(s.bowl){
+        s.bowl.pos(57.74,2.899,17.74);
+        s.bowl.matdirty=true;
+        s.bowl.setVisible(true);
+    }
+    if(s.weapon) s.weapon.setVisible(true);
+    local k=wardActor(st,4);
+    if(k){
+        k.pos(s.kx,s.ky,s.kz);
+        k.dir=s.dir;
+        k.anime2({id="stand_f"});
+        k.matdirty=true;
+    }
+    st.resetCamerawork({fade=460,easing=2});
+};
+::Rokugan.pearlBeat <- function(key){
+    local st=::rpgstage, k=wardActor(st,4), p=st.player3d, kit=st.rtEnvironmentKit;
+    if(!st.mainevent || !kit || !p || !p["nativeBody"] || !k) return;
+    if(!st.rtPearl){
+        if(key!="approach") return;
+        st.rtPearl={active=false, restore=false, pin=kit.add("kiyo_pearl_pin",57.55,2.91,17.83,1.,.52),
+            bowl=kit.kiyoBowl, weapon=null, beat="",age=0.,kx=k.pos.x,ky=k.pos.y,kz=k.pos.z,dir=k.dir};
+        st.rtPearl.pin.setVisible(false);
+    }
+    local s=st.rtPearl;
+    s.beat=key;
+    s.age=0.;
+    if(key=="approach"){
+        s.active=true;
+        s.weapon=p["nativeWeapon"] && p.nativeWeapon.visible ? p.nativeWeapon : null;
+        if(s.weapon) s.weapon.setVisible(false);
+        st.mainevent._setstopfunc("rt_pearl",@() releasePearl(st));
+        st.mainevent.setManualAction(p);
+        local dx=58.04-p.pos.x, dz=17.13-p.pos.z;
+        local speed=Math.sqrt(dx*dx+dz*dz)/.86;
+        if(speed>.03){
+            p.dir=Math.atan2(dx,dz);
+            p.matdirty=true;
+            p.anime2({id="walk"});
+            st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+                movetype="obj",rot=[-19.,0.,0.],easing=0,wait=false});
+        }
+        ::Rokugan.sceneWalk(4,57.27,17.82,.76);
+        st.setCamerawork({type=1,target=0,dzoom=11.9,dpos=[.86,.12,.47],fade=850,easing=2});
+    }else if(key=="place"){
+        k.dir=1.67; p.dir=-1.22;
+        k.matdirty=p.matdirty=true;
+        k.anime2({id="stand_f"});
+        wardPose(p,"t_carry_stand");
+    }else if(key=="take"){
+        wardPose(k,"t_carry_stand");
+        p.anime2({id="stand"});
+    }else if(key=="serve"){
+        k.dir=2.05; k.matdirty=true;
+        wardPose(p,"t_carry_stand");
+    }else if(key=="home"){
+        k.anime2({id="stand_f"});
+        ::Rokugan.sceneWalk(4,s.kx,s.kz,.76);
+    }else if(key=="end"){
+        p.anime2({id="stand"});
+        releasePearl(st);
+    }
+};
+local pearlExchange=function(st,dt){
+    local s=st.rtPearl;
+    if(!s) return;
+    if(!s.active){
+        // The item switch changes Kiyo's event page after the walk ends.
+        // Re-arm her idle once the runner has released the manual actions.
+        if(s.restore && !st.mainevent){
+            local a=wardActor(st,4);
+            if(a && !a.manuaction){
+                s.restore=false;
+                if(!a.animlayers.layers[0]) a.anime2({id="stand_f"});
+            }
+        }
+        return;
+    }
+    local k=wardActor(st,4), p=st.player3d;
+    if(!st.mainevent || !k || !p || !p["nativeBody"]){releasePearl(st);return;}
+    s.age+=dt;
+    local key=s.beat, pin=s.pin, b=s.bowl;
+    if(key=="approach") return;
+    local received=key=="take", serving=key=="serve" || key=="home";
+    local t=Math.clamp(s.age/(serving ? 1060. : 670.),0.,1.);
+    t=t*t*(3.-2.*t);
+    pin.setVisible(!serving && (!received || t<1.));
+    if(!serving){
+        local h=wallJoint(received ? k : p,received ? "handN" : "handF");
+        local w=received ? t : 1.-t;
+        pin.pos(57.69+(h.x-57.69)*w,2.925+(h.y-2.925)*w+.09*Math.sin(t*Math.PI),
+                17.56+(h.z-17.56)*w);
+        pin.matdirty=true;
+    }else if(b){
+        local l=wallJoint(p,"handN"), r=wallJoint(p,"handF");
+        local a=wallJoint(k,"handN"), c=wallJoint(k,"handF");
+        local u=key=="home" ? 1. : Math.clamp((t-.32)/.68,0.,1.);
+        local v=Math.min(1.,t/.32)*(1.-u);
+        local w=1.-v-u;
+        b.pos(57.74*w+(a.x+c.x)*.5*v+(l.x+r.x)*.5*u,
+              2.899*w+((a.y+c.y)*.5+.035)*v+(l.y+r.y)*.5*u+.09*Math.sin(u*Math.PI),
+              17.74*w+(a.z+c.z)*.5*v+(l.z+r.z)*.5*u);
+        b.matdirty=true;
+    }
+};
+
+local noodleStall=function(st,dt){
+    pearlExchange(st,dt);
+    local kit=st.rtEnvironmentKit, v=::rpgvar;
+    if(!st.rtSoup){
+        local paid=v["G1822"] && !v["G013"];
+        st.rtSoup={beat="",age=0.,weapon=null,paid=paid,
+            bank=::getMotionData(::getResource("/resource/native_environment/taneo_soup.mot")),
+            coins=kit.add("hoshi_table_coins",53.75,2.66,16.16,.93,0.)};
+    }
+    local s=st.rtSoup, a=wardActor(st,10), b=kit.soupBowl, p=st.player3d;
+    if(!st.mainevent) s.beat="";
+    s.age+=dt;
+    local key=s.beat;
+    local seated=key!="" && key!="approach" && key!="return";
+    if(seated && p && p["nativeBody"]){
+        scenePose(p,s.bank,185.);
+        if(!s.weapon && p["nativeWeapon"] && p.nativeWeapon.visible){
+            s.weapon=p.nativeWeapon;
+            s.weapon.setVisible(false);
+        }
+    }else if(s.weapon){
+        s.weapon.setVisible(true);
+        s.weapon=null;
+    }
+    s.coins.setVisible(s.paid || (key=="pay" && s.age>=570.));
+    if(!a) return;
+    if(s.paid){
+        // Re-entry between paying and asking Kiyo must not put him back in
+        // his seat. His usual town rumour is available after that exchange.
+        if(key=="" && !v["G013"]){
+            a.pos(52.4,2.,14.35);
+            a.dir=-Math.HPI;
+            a.matdirty=true;
+        }
+        return;
+    }
+    local f=0.;
+    if(key=="drink") f=Math.min(116.,s.age*.03);
+    else if(key=="laugh") f=Math.min(149.,116.+s.age*.03);
+    else if(key=="pay") f=Math.min(184.,149.+s.age*.03);
+    scenePose(a,s.bank,f);
+    if(a["nativeWeapon"] && a.nativeWeapon.visible) a.nativeWeapon.setVisible(false);
+    if(b){
+        local u=Math.clamp((f-24.)/29.,0.,1.) * Math.clamp((100.-f)/29.,0.,1.);
+        u=u*u*(3.-2.*u);
+        local h=wallJoint(a,"head");
+        b.pos(53.5,2.65+(h.y-2.75)*u,16.18+(h.z-.14-16.18)*u);
+        b.rot.setHPB(.07,-.39*u,0.);
+        b.matdirty=true;
+    }
+};
+
+// A removable wooden top and a wax strip on the real cask by the cellar lamp.
+::RPGStage.rtCellar <- null;
+local restoreCask=function(st){
+    local s=st.rtCellar;
+    if(!s || !s.active) return;
+    s.active=false;
+    local a=s.cask;
+    a.seal.setVisible(false);
+    a.lid.pos(a.x,a.y,a.z);
+    a.lid.rot.setHPB(a.yaw,0.,0.);
+    a.lid.matdirty=true;
+    if(s.weapon) s.weapon.setVisible(true);
+    st.resetCamerawork({fade=480,easing=2});
+};
+local cellarWalk=function(st,p,x,z,duration,face){
+    local dx=x-p.pos.x, dz=z-p.pos.z;
+    local speed=Math.sqrt(dx*dx+dz*dz)/duration;
+    if(speed<.04) return;
+    p.dir=Math.atan2(dx,dz);
+    p.matdirty=true;
+    p.anime2({id="walk"});
+    st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[face/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+::Rokugan.cellarBeat <- function(beat){
+    local st=::rpgstage, p=st.player3d, kit=st.rtEnvironmentKit;
+    if(!kit || !kit.cask || !st.mainevent || !p || !p["nativeBody"]) return;
+    local a=kit.cask;
+    if(beat=="near"){
+        local w=p["nativeWeapon"];
+        st.rtCellar={active=true,cask=a,weapon=w && w.visible ? w : null,
+                     bank=::getMotionData(::getResource("/resource/native_environment/hida_reach.mot")),
+                     x=p.pos.x,z=p.pos.z,dir=p.dir,age=0.,beat=""};
+        if(st.rtCellar.weapon) w.setVisible(false);
+        st.mainevent._setstopfunc("rt_cellar",@() restoreCask(st));
+        st.mainevent.setManualAction(p);
+        local s0=p.pos.x,z0=p.pos.z;
+        cellarWalk(st,p,a.x-.513,a.z+.17,1.,1.89);
+        st.setCamerawork({type=1,target=0,dzoom=11.94,dpos=[a.x-.18-s0,.38,a.z+.06-z0],fade=1050,easing=2});
+    }
+    local s=st.rtCellar;
+    if(!s || !s.active) return;
+    s.beat=beat;
+    s.age=0.;
+    if(beat=="break"){
+        p.dir=1.89; p.matdirty=true;
+        scenePose(p,s.bank,0.,"rt_cellar_lift",56);
+    }else if(beat=="back"){
+        cellarWalk(st,p,s.x,s.z,1.,s.dir);
+        st.resetCamerawork({fade=940,easing=2});
+    }else if(beat=="end"){
+        p.anime2({id="stand"});
+        restoreCask(st);
+    }
+};
+// The event can wait on each line. Trigger on the motion crossing a
+// contact, so neither a held pose nor unmuting replays the sound.
+local caskSound=function(a,sid){
+    if(::isNoSound() || ::soundmanager.pause || ::soundmanager.sevol<=0.) return;
+    a.lid.playSound(sid);
+};
+local cellarLid=function(st,dt){
+    local s=st.rtCellar;
+    if(!s || !s.active) return;
+    if(!st.mainevent){restoreCask(st);return;}
+    local a=s.cask, k=s.beat;
+    local before=s.age;
+    s.age+=dt;
+    if(k=="near" && s.age>=1030. && st.player3d.animlayers.layers[0] && st.player3d.animlayers.layers[0].id=="walk")
+        st.player3d.anime2({id="stand"});
+    if(k=="break"){
+        scenePose(st.player3d,s.bank,Math.min(20.,s.age/29.),"rt_cellar_lift",56);
+        if(s.age>=532.){
+            a.seal.setVisible(false);
+            if(before<532.) caskSound(a,"SE367");
+        }
+    }
+    if(k!="lift" && k!="lower") return;
+    local t=k=="lift" ? s.age/1180. : 1.-s.age/1580.;
+    t=Math.clamp(t,0.,1.);
+    scenePose(st.player3d,s.bank,20.+36.*t,"rt_cellar_lift",56);
+    t=t*t*(3.-2.*t);
+    local drift=t*t;
+    a.lid.pos(a.x-.18*t,a.y+.40*t+.077*Math.sin(t*Math.PI),a.z+.06*t);
+    a.lid.rot.setHPB(a.yaw+.14*drift,.24*drift,.055*drift);
+    a.lid.matdirty=true;
+    if(k=="lift" && before<52. && s.age>=52.) caskSound(a,"SE368");
+    // The short hand rub precedes the lid touching the rim at 1580 ms.
+    if(k=="lower" && before<1430. && s.age>=1430.) caskSound(a,"SE369");
+};
+
+::RPGStage.updateStageBody <- function(dt){
+    this.rtStoryPropsUpdate(dt);
+    if(!rtEnvironmentKit) return;
+    if(!rtStorySet && mapid in roadEnds) roadEnd(this, roadEnds[mapid]);
+    if(mapid=="M153") cellarLid(this,dt);
+    if(mapid=="M103") noodleStall(this,dt);
+    if(mapid=="M305" || mapid=="M306") guestHouse(this,dt);
+    if(mapid=="M304") silkPier(this,dt);
+    if(mapid=="M307") dumpField(this,dt);
+    if(mapid=="M313") boatRoom(this,dt);
+    if(mapid=="M304") kumpeiShore(this,dt);
+    if(mapid=="M100" || mapid=="M101") swordField(this,dt);
+    if(mapid == "M101"){
+        gateReturn(this,dt);
+        huntYard(this,dt);
+    }
+    if(mapid == "M498") huntNest(this,dt);
+    if(mapid == "M349") greyRobe(this);
+    if(mapid == "M354") dreamingCarp(this, dt);
+    if(mapid == "M496") office(this, dt);
+    if(mapid == "M424") matchmaker(this, dt);
+    if(mapid == "M288" || mapid == "M289" || mapid == "M290" || mapid == "M291") feverWard(this, dt);
+    if(mapid == "M497" || mapid == "M588"){
+        if(mapid == "M497") willowTea(this,dt);
+        else willowGarden(this);
+        local p = ::rpgstat.playermap["P105"];
+        local show = ::rpgvar["G1978"] && !::rpgvar["G839"] && p && ::Rokugan.disguise(p) == "maid";
+        rtSupper = carry(player3d, show, rtSupper, "h_tray_buns");
+    }
+    if(mapid == "M424" && ::rpgvar["G1962"] && !::rpgvar["G1071"] && !rtStorySet)
+        // The fitted road lies at 2.096 m, above the stock walkable plane.
+        rtStorySet = rtEnvironmentKit.add("flowers_street_prints",0.,2.111,0.,1.,0.);
+    if(mapid == "M349" && !rtStorySet){
+        rtStorySet = rtEnvironmentKit.add("snake_den_harbour_stair",50.62,2.015,12.33,0.73,0.);
+        rtEnvironmentKit.castShade(rtStorySet);
+    }
+    if(mapid == "M940" && !rtStorySet){
+        rtStorySet = rtEnvironmentKit.add("hoshi_tea_table",5.4,1.08,4.85,0.65,0.0);
+        rtEnvironmentKit.castShade(rtStorySet);
+    }
+    if(mapid == "M353" && !rtStorySet && ::rpgvar["G1906"]){
+        rtStorySet = rtEnvironmentKit.add("mini_bit_paper",4.93,1.91,9.24,0.8,0.2);
+    }
+    if(mapid == "M352" || mapid == "M373"){
+        if(mapid == "M352" && !rtStorySet){
+            rtStorySet = rtEnvironmentKit.add("snake_den_harbour_stair",13.16,1.07,8.72,0.86,1.571);
+            rtEnvironmentKit.castShade(rtStorySet);
+        }
+        local owns = ::rpgvar["G1901"] && !::rpgvar["G1902"] && !::rpgvar["G849"];
+        local servant = mapid == "M352" ? getEvent(7) : null;
+        local actor = owns ? player3d : (servant ? servant["rp3d"] : null);
+        rtSupper = carry(actor, !::rpgvar["G849"] && !::rpgvar["G1902"], rtSupper);
+    }
+};

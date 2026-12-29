@@ -1,0 +1,11 @@
+// Replay the four post-battle commands only. No inventory, save, battle or objective commands.
+local stage = ::rpgstage, ev = ::rpgstage.getEvent(4);
+local victory = ev.pagelist[0].cmdblock[0].cmdblocks[0];
+local lines = [victory[7], victory[8], victory[9], victory[10]];
+newthread().start(function(){
+    stage.mainevent = ev;
+    ev.runCommandBlock(lines, {});
+    if(stage.mainevent == ev) stage.mainevent = null;
+    printf("[ASHIMOSHI] complete %S %d\n", stage.mapid, ::rpgvar["G601"] ? 1 : 0);
+    flushStdOut();
+});

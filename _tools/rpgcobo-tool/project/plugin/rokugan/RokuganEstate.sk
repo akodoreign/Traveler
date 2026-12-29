@@ -1,0 +1,235 @@
+// The two halves of White Gravel. Quest state and the credit for each
+// decision stay on the original map pages. Only the garden gate leads out.
+local m=::Rokugan.roadMotion, hall=::Rokugan.hallActors;
+::RPGStageEventRunner.rtBeforeEstateSave <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    // Old saves kept both the crystal and its Check point behind the screens.
+    if(stage.mapid=="M301" && !es["act"] && es["spawnpos"] && (evid==4 || evid==5)){
+        local p=es.spawnpos;
+        if(Math.abs(p[0]-37.)<.02 && Math.abs(p[2]-(evid==4 ? 9. : 9.5))<.02){
+            es=clone es;
+            es.spawnpos=null;
+        }
+    }
+    this.rtBeforeEstateSave(es);
+};
+
+::RPGStage.rtEstate <- null;
+::RPGStage.rtEstatePending <- null;
+local build=function(st){
+    local q={key="",ms=0.,t=0.,hero=null,lord=null,cast=[],party=[],girl=null,
+             opening=false,pairFrames=0,dark=false,centre=0.};
+    st.rtEstate=q;
+    local add=function(k){
+        local g=st.rtEnvironmentKit.add(k,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        return g;
+    };
+    q.pose <- ::getMotionData(::getResource("/resource/native_environment/torii_offer.mot"));
+    q.give <- ::getMotionData(::getResource("/resource/native_environment/camellia_offer.mot"));
+    q.offer <- ::getMotionData(::getResource("/resource/native_environment/estate_note.mot"));
+    q.place <- ::getMotionData(::getResource("/resource/native_environment/torii_place.mot"));
+    q.split <- [add("estate_left"),add("estate_right")];
+    q.left <- add("estate_seat"); q.right <- add("estate_right");
+    q.stone <- add("torii_stone"); q.black <- add("torii_glass");
+    q.lamp <- add("camellia_lantern");
+    q.wrap <- add("camellia_blanket"); q.stem <- add("estate_flowers");
+    q.bowl <- add("estate_bowl"); q.scroll <- add("estate_warning");
+    q.slip <- add("hoju_slip"); q.note <- add("hoju_open_note");
+    return q;
+};
+
+local play=function(st,q){
+    local hold=::Rokugan.pauseStageFollowers(st);
+    q.opening=true; q.pairFrames=0;
+    st.player3d.setVisible(false);
+    q.girl=RPG3DObject.create3DObject({mdlid="EP541"});
+    st.scn.addObject(q.girl);
+    q.girl.setFieldNpcScale(1.16);
+    st.mainevent._setstopfunc("rt_estate_game",@(){
+        q.key=""; q.opening=false;
+        q.girl.setVisible(false);
+        foreach(g in q.split) g.setVisible(false);
+        q.stone.setVisible(false);
+        st.player3d.setVisible(true);
+        ::Rokugan.resumeStageFollowers(hold);
+        st.resetCamerawork({fade=380,easing=2});
+    });
+};
+local greet=function(st,q,dark){
+    q.dark=dark;
+    q.centre=dark ? 35.98 : 19.03;
+    hall.cast(st,q);
+    q.hero=st.player3d;
+    local f=::Rokugan.pfol;
+    if(f.stage==st){
+        local team=::rpgstat.members.filter(@(p) p);
+        foreach(i,a in f.objs) if(a && a.visible && i+1<length(team) && team[i+1].dataid=="P104"){
+            q.hero=a;
+            hall.join(st,q,a);
+        }
+    }
+    q.lord=m.actor(st,dark ? 4 : 2);
+    hall.join(st,q,q.lord);
+    m.walk(st,0,q.centre+(q.hero==st.player3d ? 0. : dark ? -1.08 : 1.08),dark ? 10.5 : 9.23,753.);
+    st.mainevent._setstopfunc("rt_estate_paper",@(){
+        q.slip.setVisible(false); q.note.setVisible(false); q.scroll.setVisible(false);
+    });
+};
+local game=function(st,q){
+    local k=q.key,u=k=="rift" ? m.unit(q.ms/1260.) : 0.;
+    local active=k=="play" || k=="tug" || k=="capture" || (k=="rift" && u<1.);
+    q.girl.setVisible(active);
+    if(!active){
+        foreach(g in q.split) g.setVisible(false);
+        q.stone.setVisible(false);
+        return;
+    }
+    local a=m.actor(st,6),b=q.girl;
+    if(!a) return;
+    local take=k=="capture" ? m.unit(q.ms/770.) : k=="rift" ? 1. : 0.;
+    local tug=k=="tug" ? m.unit(q.ms/611.) : take;
+    if(st.rtTorii) st.rtTorii.glass.setVisible(false);
+    if(b["nativeWeapon"]) b.nativeWeapon.setVisible(false);
+    m.face(a,-Math.HPI); m.pose(a,q.place,26.*(1.-take));
+    if(take>.99) m.pose(a,q.offer,26.*(k=="rift" ? 1. : m.unit((q.ms-750.)/180.)));
+    m.place(b,26.44,2.095,9.11,Math.HPI);
+    m.pose(b,q.offer,26.*(1.-Math.abs(tug*2.-1.)));
+    local p=m.midhands(a);
+    m.prop(q.stone,Math.lerp(27.35,p.x,take),Math.lerp(2.27,p.y,take),
+           Math.lerp(9.11,p.z,take),0.,0.);
+    foreach(i,g in q.split){
+        local d=i==0 ? -1. : 1.;
+        g.scale(.61*(1.-u*u*u));
+        m.prop(g,27.23+d*.112*u,2.105+.062*Math.sin(u*Math.PI),9.11+d*.85*u,d*.53*u,-d*.16*u);
+    }
+};
+
+local cue=function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || st.mapid!="M301") return;
+    if(!st.rtEnvironmentKit){ st.rtEstatePending=k; return; }
+    local q=st.rtEstate || build(st);
+    if(k=="play" || (k=="tug" && !q.opening)) play(st,q);
+    if(k=="bloom" || k=="ashes") greet(st,q,k=="ashes");
+    q.key=k; q.ms=0.;
+    if(k=="tug") hall.frame(st,27.23,9.11,-.15,2.51);
+    if(k=="capture") hall.frame(st,27.23,9.11,-.19,2.4);
+    if(k=="rift") hall.frame(st,27.23,9.11,-.08,3.61);
+    if(k=="garden") hall.frame(st,18.08,8.95,.25,3.98);
+    if(k=="ash") hall.frame(st,37.,10.5,.18,3.65);
+    if(k=="bridge") hall.frame(st,27.89,9.06,.15,3.58);
+    if(k=="gate") hall.frame(st,22.,10.96,.12,4.82);
+    if(k=="bloom" || k=="ashes") hall.frame(st,q.dark ? 36.48 : 18.51,q.dark ? 10.5 : 9.1,.2,4.39);
+    if(k=="note" || k=="warning" || k=="read")
+        hall.frame(st,q.dark ? 36.67 : 18.5,q.dark ? 10.5 : 9.11,q.dark ? -.02 : .32,
+                   k=="read" ? (q.dark ? 2.52 : 2.21) : 2.77);
+};
+
+// Only the event thread waits. A cold map may deliver the first camera
+// frame before the child and board have joined the rendered scene.
+::Rokugan.estateBeat <- function(k){
+    local st=::rpgstage;
+    cue(k);
+    if(k!="play" || !st || st.mapid!="M301") return;
+    local start=skGetTime();
+    while(st==::rpgstage && st.mainevent && skGetTime(start)<2500){
+        local q=st.rtEstate;
+        if(q && q.pairFrames>=2) break;
+        sleep(16);
+    }
+};
+
+local gardens=function(st,q){
+    local a=m.actor(st,2),b=m.actor(st,4);
+    local v=::rpgvar;
+    if(v["G690"] && v["G689"] && v["G702"] && !v["G694"] && !v["G695"] && !v["G696"])
+        m.prop(q.lamp,22.,2.02,11.55,0.,0.);
+    else q.lamp.setVisible(false);
+    m.prop(q.bowl,18.27,2.02,8.62,.32,0.);
+    q.left.scale(1.37,1.,1.37); q.right.scale(1.37,1.,1.37);
+    m.prop(q.left,37.21,2.02,10.5,0.,0.);
+    m.prop(q.right,37.49,2.02,10.31,-.28,0.);
+    if(a){
+        if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+        local listen=q.lord==a;
+        local bend=listen ? 1. : .5+.5*Math.sin(q.t*.002);
+        m.face(a,listen ? 1.37 : 2.31);
+        m.pose(a,q.give,listen ? 72. : 32.*bend);
+        local s=m.joint(a,"spine");
+        m.prop(q.wrap,s.x,s.y,s.z,a.dir,0.);
+        if(!listen){
+            local h=m.joint(a,"handF");
+            m.prop(q.stem,h.x,h.y,h.z,a.dir,.22);
+        }else m.prop(q.stem,18.23,2.42,8.71,.1,0.);
+    }
+    if(b){
+        if(b["nativeWeapon"]) b.nativeWeapon.setVisible(false);
+        m.place(b,37.,2.24,10.5,-Math.HPI);
+        m.pose(b,q.pose,q.lord==b ? 88. : 76.+10.*Math.sin(q.t*.0015));
+        if(q.lord==b) q.black.setVisible(false);
+        else {
+            local p=m.midhands(b);
+            m.prop(q.black,p.x,p.y,p.z,q.t*.0016,0.);
+        }
+    }
+};
+
+local show=function(st,q){
+    local a=q.lord,h=q.hero,dark=q.dark,k=q.key,t=q.ms;
+    local z=dark ? 10.5 : 9.23,d=dark ? 1. : -1.;
+    local greet=k=="bloom" || k=="ashes";
+    if(!h["nativeBody"] || !a) return;
+    if(greet && t<770.) return;
+    if(h!=st.player3d){
+        m.place(h,q.centre,st.player3d.pos.y,z,d*Math.HPI);
+        m.turn(st.player3d,a.pos.x,a.pos.z);
+        m.release(st.player3d);
+    }
+    local j=0;
+    foreach(p in q.party) if(p!=h){
+        m.place(p,q.centre-d*(1.17+j%3*.93),st.player3d.pos.y,z+.93+.82*int(j/3),d*Math.HPI);
+        m.release(p);
+        j++;
+    }
+    m.turn(h,a.pos.x,a.pos.z);
+    local keep=k=="keep",read=k=="read";
+    local offer=greet ? 0. : read ? 1. : keep ? 1.-m.unit((t-462.)/610.) : m.unit(t/900.);
+    if(dark && greet) m.pose(h,q.pose,155.+21.*m.unit((t-770.)/433.));
+    else if(dark) m.pose(h,q.offer,26.*offer);
+    else m.pose(h,q.give,32.*offer);
+    if(greet) return;
+    local u=read ? m.unit(t/792.) : keep ? 1.-m.unit(t/411.) : 0.;
+    local g=m.midhands(h),b=m.midhands(a);
+    local x=Math.lerp(g.x,b.x,.69*u),y=Math.lerp(g.y,b.y,.69*u)+.036,zp=Math.lerp(g.z,b.z,.69*u);
+    if(dark){
+        local open=u>.25;
+        q.slip.setVisible(!open); q.note.setVisible(open);
+        local paper=open ? q.note : q.slip;
+        paper.scale((.35+.65*offer)*(open ? u : 1.));
+        m.prop(paper,x,y,zp,0.,0.);
+    }else{
+        q.scroll.scale(.22+.78*offer,1.,1.);
+        m.prop(q.scroll,x,y,zp,0.,0.);
+    }
+};
+
+::RPGStage.rtBeforeEstate <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeEstate(dt);
+    if(mapid!="M301" || !rtEnvironmentKit || !player3d) return;
+    local q=rtEstate || build(this);
+    if(rtEstatePending){ cue(rtEstatePending); rtEstatePending=null; }
+    q.ms+=dt; q.t+=dt;
+    if(q.key!="" && view3d) view3d.renderer.env.worldpos=Vector3D(0.,0.,0.);
+    gardens(this,q);
+    if(q.opening){
+        game(this,q);
+        if(q.key=="play" && q.pairFrames<2){
+            q.ms=0.;
+            if(q.girl.visible && q.split[0].visible && ++q.pairFrames==2)
+                hall.frame(this,27.23,9.11,.04,3.27);
+        }
+    }
+    if(q.hero) show(this,q);
+};

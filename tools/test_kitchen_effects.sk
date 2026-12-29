@@ -1,0 +1,158 @@
+// Run in disposable M511 field testplay, lead P103.
+// Bot command wait,2100|evalf,../../tools/test_kitchen_effects.sk
+local root = ::rootview.findChild( "stageui"), checks = { n = 0 };
+local check = function( ok, what){
+	if( !ok) throw Exception( "VFX TEST FAIL " .. what);
+	printf( "[VFX] PASS %S\n", what); checks.n++;
+};
+local count = function( cards, row = -1, visible = false){
+	local n = 0;
+	foreach( a in cards) if( a.ms && (row < 0 || a.row == row) && (!visible || a.v.visible)) n++;
+	return n;
+};
+local quiet = function( v){
+	foreach( cards in [v.pool, v.bubbles, v.vapour]) foreach( a in cards) if( a.ms || a.v.visible) return false;
+	return true;
+};
+local close = function( g){
+	g.done = true; g.close();
+	check( !g.err && !::Rokugan.miniNow && !length( g.views), "kitchen closes cleanly");
+};
+local setup = function( g){
+	g.aiq = null; g.hard = true; g.vi = 1;
+	g.showPanel( false); g.readInput();
+	g.steps = g.K.steps[2]; g.total = 103; g.si = -1;
+	return g.kitchenFX;
+};
+local start = function( g, index){
+	g.clearFood(); g.gag = null; g.slips = 0; g.combo = 0; g.si = index-1; g.nextStep();
+	g.st = 1049; g.step( 16);
+	check( g.state == "ready" && quiet( g.kitchenFX), "clear countdown for " .. g.kind);
+	g.st = 1050; g.step( 1);
+	check( g.state == "play" && g.st == 0, "start after 1050 ms for " .. g.kind);
+};
+local g = ::RTCooking( root, "oracle"), v = setup( g);
+check( v.ready && length( v.pool) == 8 && length( v.bubbles) == 8 && length( v.vapour) == 10,
+	"bounded contact, bubble and steam pools");
+foreach( row, name in ["cut","spring","fire","boil","stir","pound","fold","paw","flip","slap","pour","spill","serve","dash","streak","steam","bubble"]){
+	local a = v.mark( name, 0, 0.5, 0, 0.5, 480, 1, 1, 0, row%2 ? -1 : 1);
+	for( local i = 0; i < 12; i++){
+		v.step( g, i ? 40 : 1);
+		if( !a.v.visible || a.row != row || a.frame != i) throw Exception( "VFX TEST FAIL cell " .. name .. " " .. i);
+	}
+	v.step( g, 39);
+	check( quiet( v), "integer clock, 12 cells and cleanup for " .. name);
+}
+local views = length( g.views);
+for( local n = 0; n < 110; n++) v.mark( "cut", 0, 0.5, 0, 0.40, 460, 1, 1, 17.25);
+v.step( g, 17); check( !count( v.pool, -1, true), "fractional delay retained");
+v.step( g, 0.5); check( count( v.pool, 0, true) == 8 && length( g.views) == views, "rapid marks stay bounded");
+v.step( g, 1000); check( quiet( v), "long frame clears marks");
+v.mark( "cut", 200, 1, 0, 0.2, 330); v.mark( "cut", 0, 0.1, -120, 0.2, 330);
+v.mark( "slap", -240, 0, null, 180, 320); v.step( g, 16);
+check( !count( v.pool, -1, true), "world and HUD culling"); v.reset();
+
+start( g, 0);
+g.S.x = g.S.mk[0]-0.001; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.combo == 1 && g.perfects == 1 && g.S.done[0] && count( v.pool, 0), "perfect slice");
+g.step( 14); check( !count( v.pool, 0, true), "brief blade anticipation");
+g.step( 1); check( count( v.pool, 0, true), "edge shines on descent");
+g.S.x = g.S.mk[1]+0.02; g.combo = 9; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.combo == 10 && g.perfects == 1 && count( v.pool, 14) == 2, "good cut continues combo");
+local active = 0;
+foreach( p in g.pops) if( (p.size == 32 || p.size == 26) && p.t > 0) active++;
+check( active == 3, "single grade with two shadow layers");
+g.S.x = -0.38; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.slips == 1 && !g.combo && g.S.hop > 0 && count( v.pool, 1), "missed cut and hop");
+g.endStep(); g.step( 16);
+check( count( v.pool, 13) == 1, "runaway speed lines");
+g.st = 950; g.step( 1); check( g.state == "between", "original 950 ms escape window");
+g.st = 951; g.step( 1); check( g.state == "ready" && quiet( v), "escape clears on next ingredient");
+
+start( g, 2);
+g.S.h = 0.665; g.S.v = 0.0; g.S.pT = 2600; g.S.push = 0.0; g.S.t = 999;
+g.step( 1);
+check( g.combo == 1 && g.S.n == 1 && count( v.pool, 2) && g.gauge.on, "gold heat keeps gauge");
+check( count( v.bubbles, 16, true) == 8 && !g.O.bub[0].o["visible"], "eight surface bubbles replace opaque models");
+g.step( 20); check( count( v.vapour, 15, true) == 1 && !g.steams[0].o["visible"], "native steam timer drives one wisp");
+g.S.h = 1.0; g.S.t = 0; g.step( 1);
+check( g.slips == 1 && g.S.n == 2 && g.soot == 700 && count( v.pool, 3) == 1, "single boil-over");
+g.S.h = 0.15; g.step( 16); check( !count( v.bubbles), "cool pot has no bubbles");
+g.S.h = 0.65; g.S.v = 0; g.S.pT = 100000; g.S.t = -100000; g.S.push = 0; views = length( g.views);
+for( local i = 0; i < 2400; i++) g.step( 16);
+check( length( g.views) == views && !count( v.pool) && count( v.vapour) <= 10 && count( v.bubbles) == 8,
+	"2400 simmer frames use the same pool");
+g.S.h = 0.1; g.step( 1500);
+check( quiet( v), "cooling after long frame clears steam");
+
+start( g, 3);
+g.S.hold = true; g.S.tip = 1.0; g.S.v = g.S.c; g.step( 16);
+check( g.combo == 1 && g.S.n == 1 && g.S.rest == 620 && count( v.pool, 10), "gold pour");
+g.step( 619); check( g.S.rest == 1 && quiet( v), "pour settles before next input");
+g.step( 1); g.S.hold = true; g.S.v = 1.0; g.step( 16);
+check( g.slips == 1 && g.S.n == 2 && count( v.pool, 11), "overflow");
+g.step( 36); check( count( v.pool, 11, true), "splash after initial shake");
+
+start( g, 4);
+g.S.t = -1; g.hit.up = true; g.step( 1); g.hit.up = false;
+check( g.combo == 1 && g.S.n == 1 && count( v.pool, 4) && g.beatv.ring.visible, "stir on first beat");
+g.S.t = 370-1; g.hit.down = true; g.step( 1); g.hit.down = false;
+check( g.slips == 1 && g.S.n == 2 && count( v.pool, 3), "wrong direction and one slip");
+start( g, 5);
+local beat = function( n, dir){
+	g.S.t = n*g.S.P-1; g.hit[dir] = true; g.step( 1); g.hit[dir] = false;
+};
+beat( 0, "left");
+check( g.S.hitT == 239 && g.combo == 1 && count( v.pool, 5), "mallet starts its existing 240 ms motion");
+v.step( g, 57); check( !count( v.pool, 5, true), "no flour during lift");
+v.step( g, 1); check( count( v.pool, 5, true), "flour follows mallet");
+beat( 1, "right");
+check( g.S.foldT == 259 && g.combo == 2 && count( v.pool, 6), "rabbit folds dough");
+beat( 2, "right"); check( g.slips == 1 && g.S.stuck > 0 && count( v.pool, 1), "stuck mallet");
+beat( 3, "left"); check( g.slips == 2 && g.rab.hurt > 0 && count( v.pool, 7), "sore paw");
+check( g.beatv.cap.visible && g.beatv.ring.visible && g.beatv.nx[2][0].visible, "beat controls still visible");
+start( g, 6);
+g.S.sel = 1; g.S.sk[1].c = 1.1; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.combo == 1 && g.S.sk[1].side == 1 && count( v.pool, 8), "single turn");
+local pos = v.score( g, g.project( 1.05, 0.84, 0), 32);
+check( pos[0] < g.W*0.3 && g.barv[1][0].visible, "verdict sits clear of the skewer bars");
+g.S.sel = 2; g.S.sk[2].c = 0.1; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.slips == 1 && g.slapped == 1 && !g.gag.hit, "fish starts flying");
+g.step( 619); check( !g.gag.hit && !count( v.pool, 9), "no early slap");
+g.step( 1); check( g.gag.hit && count( v.pool, 9), "fish connects at 620 ms");
+g.step( 495); check( !count( v.pool, 9) && g.gag.hit, "impact fades before fish drops");
+g.step( 810); check( !g.gag, "flyer clears");
+g.serve(); g.step( 289);
+check( g.state == "dish" && !count( v.pool, 12, true), "food visible before garnish");
+g.step( 1); check( count( v.pool, 12, true) == 2, "paired garnish");
+g.st = 2400; g.step( 1700);
+check( !count( v.pool, 12) && g.state == "dish", "original 2400 ms display");
+g.st = 2401; g.step( 1); check( quiet( v) && g.state == "won" && g.pon, "clean victory panel");
+close( g);
+
+g = ::RTCooking( root, "oracle"); v = setup( g); start( g, 0);
+g.slips = 6; g.S.x = -0.38; g.hit.fire = true; g.step( 1); g.hit.fire = false;
+check( g.slips == 7 && g.state == "mess" && count( v.pool, 3), "failed dish replaces active cues");
+g.st = 1901; g.step( 16);
+check( count( v.pool, 13) == 1 && v.score( g, [1,1], 32)[1] > 265, "departing dish leaves speech clear");
+g.st = 3401; g.step( 1500); check( g.state == "lost" && g.pon && quiet( v), "clean retry panel");
+close( g);
+
+local lookup = ::Rokugan.miniArt;
+foreach( substitute in ["white","tag"]){
+	try{
+		::Rokugan.miniArt = function( name){
+			if( name == "kitchen_motion") return substitute == "white" ? ::Rokugan.miniSpriteWhite() : lookup( substitute);
+			return lookup( name);
+		};
+		g = ::RTCooking( root, "oracle");
+	}catch( ex){ ::Rokugan.miniArt = lookup; throw ex; }
+	::Rokugan.miniArt = lookup;
+	v = setup( g); start( g, 2);
+	check( !v.ready && !length( v.pool) && !length( v.bubbles) && !length( v.vapour), "no blank sprites on fallback " .. substitute);
+	g.S.h = 0.665; g.S.v = 0.0; g.S.pT = 2600; g.S.push = 0.0; g.S.t = 999; g.step( 1); g.step( 17);
+	check( g.combo == 1 && g.O.bub[0].o["visible"] && g.steams[0].o["visible"] && length( g.bits) == 3,
+		"original steam, bubbles, debris and judgement retained");
+	close( g);
+}
+printf( "[KITCHENFX] PASS %d checks\n[VFX] DONE\n", checks.n);

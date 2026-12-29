@@ -145,6 +145,28 @@ class PackTests(unittest.TestCase):
         self.assertNotIn("resource/native_test/a.mdl", third_index["entries"])
         self.assertEqual(second_index["packs"]["pack00001.pak"], third_index["packs"]["pack00001.pak"])
 
+    def test_append_keeps_old_shards_and_reads_new_bytes(self):
+        first = rt_packs.build(self.project, self.output, limit=300)
+        before = json.loads((first / "active.json").read_bytes())
+        overlay = self.root / "overlay" / "resource" / "native_test"
+        overlay.mkdir(parents=True)
+        (overlay / "a.mdl").write_bytes(b"replacement geometry" * 9)
+        (overlay / "b.png").write_bytes((self.assets / "b.png").read_bytes())       # unchanged: stays where it is
+        for k in range(6):
+            (overlay / f"n{k}.png").write_bytes(os.urandom(120))
+        second = rt_packs.build(self.root / "overlay", self.output, limit=300, previous=first, overlay=True, append=True)
+        index = json.loads((second / "active.json").read_bytes())
+        for shard, spec in before["packs"].items():
+            self.assertEqual(index["packs"][shard], spec)
+        self.assertEqual(index["entries"]["resource/native_test/b.png"], before["entries"]["resource/native_test/b.png"])
+        self.assertGreater(len(index["packs"]), len(before["packs"]) + 1)
+        found = self.root / "found"
+        rt_packs.extract(second, found, sorted(index["entries"]))
+        for name in ("a.mdl", "n0.png", "n5.png"):
+            self.assertEqual((found / "resource/native_test" / name).read_bytes(), (overlay / name).read_bytes())
+        with self.assertRaises(ValueError):
+            rt_packs.build(self.root / "overlay", self.output, previous=second, overlay=True, append=True)
+
     def test_sparse_overlay_add_change_and_explicit_remove(self):
         first = rt_packs.build(self.project, self.output, limit=300)
         overlay = self.root / "overlay" / "resource" / "native_test"

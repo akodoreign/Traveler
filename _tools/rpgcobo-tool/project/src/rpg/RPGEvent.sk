@@ -733,6 +733,8 @@ class RPGEventRunner
 	//	バトル開始。バトルマップに移動し、バトルが終了したらこのイベントをそのまま続行する。（敗北時は別）
 	//	バトル処理のstagerunnerを同時に走らせる以外はマップ間の移動と同じ。あと移動方法がバトル用。
 	function enterBattle( cmd){
+		// Keep the origin on this invocation, never on the shared command or encounter.
+		if( wvar && wvar["rtRoadRoll"]) cmd = { ...cmd, rtRoadRoll=true };
 		local doneptr = ::RPGMain.enterBattle( cmd);
 		//	doneptrは戦闘が終わるまで待つ。callbackで戦闘終了、このマップに戻ってくるまで。
 		while( !(~doneptr)){
@@ -943,6 +945,9 @@ class RPGEventRunner
 	
 	//	効果音の再生
 	function playSound( cmd){
+		// cmd_snd is a one-shot. At zero gain a native wave source can keep
+		// running past its last sample, so skip starting it while Effects is muted.
+		if( ::isNoSound() || ::soundmanager.sevol <= 0.0) return;
 		local p = getWho3D( cmd["who"]);
 		if( p){
 			p.playSound( cmd.sndid);

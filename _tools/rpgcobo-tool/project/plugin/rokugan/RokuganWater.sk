@@ -1,0 +1,78 @@
+// The water sheet and the extensions outside the playable map share a clock,
+// the neighbouring painted frames, ripples and a map of the actual shoreline.
+runsk( dirname( callee().getSourceName()) .. "/RokuganWaterData.sk");
+local fx = null;
+if( ::arguments.indexOf( "-rtstillwater") < 0){
+	try{
+		local code = skFXCompile( ::getResource( "/plugin/rokugan/wave.skfx").loadData(), "wave.skfx");
+		skFXRegisterModule( "wave", code);
+		fx = skFXFindTechnique( "wave.basic");
+	}catch( ex){ printexception( ex); }
+}
+local waters = {
+	//       speed, slope, foam, colour from depth
+	sea   = [1.00, 0.105, 1.00, 0.38],
+	storm = [1.55, 0.170, 1.42, 0.12],
+	river = [0.82, 0.072, 0.56, 0.12],
+	pond  = [0.46, 0.045, 0.10, 0.04],
+	paddy = [0.32, 0.031, 0.06, 0.03]
+};
+local path = "/resource/native_environment/tex/";
+
+class RTWaves {
+	materials = null;
+	table = null;
+	ripple = null;
+	shore = null;
+	frames = null;
+	period = 0.0;
+	last = -1;
+	constructor( id, row, images, seconds){
+		local shape = waters[row.kind], box = row.rect;
+		materials = [];
+		table = Matrix();
+		table[0] = box[0]; table[1] = box[1]; table[2] = 1.0 / box[2]; table[3] = 1.0 / box[3];
+		foreach( i, v in shape) table[4+i] = v;
+		// The original tide sheets repeat a short, strongly striped sequence.
+		// At the two inlet quays the frame instead spans a single shore, with pinned edges.
+		table[8] = id == "M212" || id == "M236" ? 1.0 : 0.0;
+		table[9] = id == "M755" || id == "M760" ? 1.0 : 0.0;
+		frames = images; period = seconds;
+		ripple = ::getTexture( path .. "nw_ripple.png");
+		shore = ::getTexture( path .. "nw_" .. id .. ".webp");
+	}
+	function bind( obj){
+		local m = obj.mesh.face[0].m;
+		m.uvmat = table;
+		m.tex2 = ripple; m.tex3 = shore;
+		m.tex0 = frames[0]; m.tex1 = frames[1 % length(frames)];
+		m.tec = fx;
+		materials.append( m);
+		last = -1;
+	}
+	function update( seconds){
+		local f = seconds * length(frames) / period, i = int(f);
+		table[12] = seconds;
+		table[13] = f - i;
+		if( i == last) return;
+		last = i;
+		foreach( m in materials){
+			m.tex0 = frames[i % length(frames)];
+			m.tex1 = frames[(i+1) % length(frames)];
+		}
+	}
+}
+
+local Wave = RTWaves;
+::Rokugan.makeWaves <- function( id, obj, frames, period){
+	local row = this.WATERS[id];
+	if( !fx || !row || !row["rect"] || !length(frames) || !(row.kind in waters)) return null;
+	try{
+		if( !::getResource( path .. "nw_" .. id .. ".webp") || !::getResource( path .. "nw_ripple.png")) return null;
+		local w = Wave( id, row, frames, period);
+		w.bind( obj);
+		printf( "[RT] waves %S %S, %d frames\n", id, row.kind, length(frames));
+		return w;
+	}catch( ex){ printexception( ex); }
+	return null;
+};

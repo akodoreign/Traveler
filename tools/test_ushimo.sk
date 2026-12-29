@@ -1,0 +1,56 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="",level="";
+st.encinc=0.;
+foreach(k in ["G1860","G1861","G1862","G1863","G1864","G773","G775","G793","G1354","G787"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m){
+    team=team .. "-" .. m.dataid;
+    level=level .. "-" .. m.LV;
+}
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+r.ushimoVisit <- int(r["ushimoVisit"]||0)+1;
+local people="";
+if(st.mapid=="M327") foreach(n in [3,4,80,81]){
+    local e=st.getEvent(n);
+    if(e && e["rp3d"] && e.rp3d.visible)
+        printf("[EP] %d %.2f %.2f %.2f %S %S %S\n",n,e.rp3d.pos.x,e.rp3d.pos.y,e.rp3d.pos.z,
+            e["page"] ? e.page["trigger"] : "none", e.eventTriggerable(), st.searchdst==e.rp3d);
+    people=people .. (e && e["rp3d"] && e.rp3d.visible ? "1" : "0");
+}
+printf("[USHIMO] %S %S %d %S %.1f %.1f %d %d %S %S %d %d %.3f %.1f %.1f /%S\n",st.mapid,flags,
+    int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,::rpgstat.money,
+    int(v["G748"]||0),team,level,int(v["G293"]||0),int(v["G294"]||0),r.clock.total(),p.x,p.z,people);
+local save=::arguments.indexOf("-rtushimosave");
+if(save>=0 && !r["ushimoSave"] && v[::arguments[save+1]] && r.ushimoVisit==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.ushimoSave <- true;
+    printf("[USHIMO-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtushimotrace");
+if(trace>=0 && ::arguments[trace+1]=="recruit" && !r["madeRoom"] && st.mapid=="M323"){
+    // Only this isolated full-party fixture clears a slot, outside the house.
+    local slots=::rpgstat.members;
+    foreach(i,m in slots) if(m && m.dataid=="P123"){ slots[i]=null; break; }
+    r.partyFlags();
+    r.madeRoom <- true;
+}
+if(trace>=0 && !r["ushimoWatch"]){
+    r.ushimoWatch <- true;
+    newthread().start(@(){
+        local shots={},prefix="tmp/rt_shot/bot_ushimo_" .. ::arguments[trace+1] .. "_";
+        local times={enter=1140.,listen=860.,bow=730.,leave=1166.,take=1070.,sniff=836.,count=1630.,
+                     measure=1150.,show=1040.,sip=1178.,vigil=1550.,["sleep"]=1380.,quiet=895.,rise=1080.};
+        for(local i=0;i<3400;i++){
+            sleep(34);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M327" || !st["rtSickbed"]) continue;
+            local k=st.rtSickbed.key;
+            if(!times[k] || shots[k] || st.rtSickbed.ms<times[k]) continue;
+            shots[k] <- true;
+            printf("[BEAT] %S %.2f\n",k,st.rtSickbed.ms);
+            r.rtshot(prefix .. k .. ".raw");
+        }
+    });
+}

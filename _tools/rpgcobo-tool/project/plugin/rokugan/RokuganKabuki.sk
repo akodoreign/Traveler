@@ -60,11 +60,13 @@ local KABUKI_MOT = { m = null };
 	if( s) rp.pos( s.x, s.y, s.z);
 	rp.setDir( dir);
 	rp.matdirty = true;
+	::rpgstage.setCamerawork( { dzoom = 3.2, dhpb = [0, -4, 0], fade = 700 });
 	::Rokugan.kabukiAnim( "kabuki_idle");
 	return true;
 };
 ::Rokugan.kabukiStageEnd <- function( x, z, dir){
 	::Rokugan.kabukiRelease();
+	if( ::rpgstage) ::rpgstage.setCamerawork( { fade = 600 });
 	local rp = ::rpgstage ? ::rpgstage["player3d"] : null;
 	if( !rp) return;
 	local s = ::Rokugan.nearestFloor( rp, x, z);
@@ -73,21 +75,7 @@ local KABUKI_MOT = { m = null };
 	rp.matdirty = true;
 };
 
-local ARROW_UP = [[26, 2, 12, 6], [20, 8, 24, 6], [14, 14, 36, 6], [8, 20, 48, 6], [2, 26, 60, 6], [22, 32, 20, 28]];
-local arrowRects = function( lane){
-	local out = [];
-	foreach( r in ARROW_UP){
-		local x = r[0], y = r[1], w = r[2], h = r[3];
-		switch( lane){
-		case 0: out.append( [y, x, h, w]); break;
-		case 1: out.append( [x, 64 - y - h, w, h]); break;
-		case 2: out.append( [x, y, w, h]); break;
-		case 3: out.append( [64 - y - h, x, h, w]); break;
-		}
-	}
-	return out;
-};
-local ARROWS = [arrowRects( 0), arrowRects( 1), arrowRects( 2), arrowRects( 3)];
+local kabukiArt = @( kind, k) ::Rokugan.danceArt( kind .. "_k_" .. ["left", "down", "up", "right"][k]);	//	(tools/build_dance_art.py)
 local KEYS = ["left", "down", "up", "right"];
 local MOVES = ["turn", "stamp", "mie", "draw"];
 local MOVE_LABEL = ["Turn", "Stamp", "Mie", "Draw"];
@@ -127,8 +115,8 @@ local grantKabukiCostume = function( run){
 
 class RTKabuki extends ::RTMini
 {
-	hard = false; chart = null; notes = null; next = 0; songMs = 0.0; started = false; waitMs = 0.0; bgm = null;
-	oldBgm = null; speed = 0.4; perfWin = 80.0; goodWin = 150.0; recY = 96.0; laneX = null; LW = 72.0; recs = null;
+	feel = null; stageFX = null; callPlate = null; hard = false; chart = null; notes = null; next = 0; songMs = 0.0; started = false; waitMs = 0.0; bgm = null;
+	oldBgm = null; speed = 0.4; perfWin = 80.0; goodWin = 150.0; recY = 96.0; laneX = null; LW = 60.0; threads = null; recs = null;
 	flash = null; ljudge = null; lcombo = null; lcall = null; lreact = null; combo = 0; best = 0; nPerf = 0; nGood = 0;
 	nMiss = 0; missRun = 0; lastMove = 0.0; lastMiss = -9999.0; grade = 0; scores = null; resumeState = null;
 	endT = 0.0; meter = null; lmeter = null; act = 1; stopped = false; stageScore = false;
@@ -146,44 +134,49 @@ class RTKabuki extends ::RTMini
 		notes = []; flash = []; recs = []; laneX = []; lreact = []; scores = [0, 0, 0];
 		chart = ::Rokugan.DANCE_CHARTS[kind];
 		foreach( p in chart.notes) notes.append( { t = p[0] + 0.0, lane = p[1], done = false, views = null });
-		local total = 4 * LW + 3 * 10.0, x0 = W - total - 56.0;
-		rect( x0 - 14, 0, total + 28, H, 0x120a0888);
-		rect( x0 - 14, 0, 2, H, 0xd9692a88);
-		rect( x0 + total + 12, 0, 2, H, 0xd9692a88);
+		local total = 4 * LW + 3 * 8.0, x0 = W - total - 28.0;
+		local veil = ::SKImageView( ::Rokugan.danceArt( "veil"));	//	(threads of light, as in RokuganDance.sk)
+		veil.enabled = false; veil.setRect( x0 - 90, recY - 150, total + 180, 330);
+		root.addChild( veil); views.append( veil);
+		veil = ::SKImageView( ::Rokugan.danceArt( "veil"));
+		veil.enabled = false; veil.setRect( x0 - 270, recY - 90, 300, 190);
+		root.addChild( veil); views.append( veil);
+		stageFX = ::RTStageEffects( this);
+		threads = [];
 		for( local k = 0; k < 4; k++){
-			local x = x0 + k * (LW + 10.0);
+			local x = x0 + k * (LW + 8.0);
 			laneX.append( x);
-			local rr = [];
-			foreach( q in ARROWS[k]) rr.append( rect( x + 4 + q[0], recY - 32 + q[1], q[2], q[3], 0xf4f0e640));
-			recs.append( rr);
+			local silk = ::SKImageView( ::Rokugan.danceArt( "thread")), v = ::SKImageView( kabukiArt( "mark", k));
+			silk.enabled = false; silk.setRect( x + LW * 0.5 - 12, recY, 24, H - recY); silk.setColor( (LANE_COL[k] & 0xffffff00) | 150);
+			threads.append( silk);
+			v.enabled = false; v.setRect( x, recY - LW * 0.5, LW, LW);
+			foreach( q in [silk, v]){ root.addChild( q); views.append( q); }
+			recs.append( v);
 			local l = label( x - 6, recY + 34, LW + 12, 22, 16, 0xf4e2b0ff, 1);
 			l.setText( MOVE_LABEL[k]);
 			flash.append( 0.0);
 		}
-		ljudge = label( x0 - 14, recY + 70, total + 28, 40, 30, 0xf4e2b0ff, 1);
-		lcombo = label( x0 - 14, recY + 108, total + 28, 30, 22, 0xd9c9a0ff, 1);
-		lcall = label( 0, 262, x0 - 20, 60, 44, 0xffe08aff, 1);			//	(below the judges and the meter)		//	the audience's call, over the stage
+		feel = RTDanceFeel( this, x0, ACT_SHORT[act] .. (hard ? "   /   Hard" : "   /   Easy"), notes[length( notes) - 1].t + 900.0);
+		ljudge = label( x0 - 188, recY - 65, 168, 40, 28, 0xf4e2b0ff, 1);
+		lcombo = label( x0 - 188, recY - 28, 168, 30, 20, 0xfff4d8ff, 1);
+		// The audience calls from the gap between judges and timing guide.
+		callPlate = plate( 430, 31, 326, 54); callPlate.setVisible( false);
+		lcall = label( 430, 35, 326, 46, 29, 0xffe08aff, 1);
 		foreach( i, nm in JUDGES){								//	the judges: bust, name, their live reaction
 			local x = 24.0 + i * 128.0, y = 16.0;
 			plate( x - 3, y - 3, 118, 136);
-			local key = ("bustKey" in ::Rokugan) ? ::Rokugan.bustKey( nm) : null;
-			local tex = key ? ::Rokugan.bustTexture( "/resource/bust/" .. key .. "/neutral.png") : null;
-			if( tex){
-				local sc = Math.min( 112.0 / tex.width, 130.0 / tex.height);
-				local img = ::SKImageView( Sprite( tex));
-				img.sp.blend = SK_PMAMIX; img.enabled = false;
-				img.setRect( x + (112 - tex.width * sc) / 2, y, tex.width * sc, tex.height * sc);
-				root.addChild( img); views.append( img);
-			}
-			local n = label( x - 3, y + 134, 118, 22, 16, 0xf4e2b0ff, 1);
+			feel.addJudge( this, x, y, ["sanae", "uji", "yasurugi"][i]);
+			rect( x - 5, y + 135, 122, 23, 0x11162bda);
+			local n = label( x - 5, y + 135, 122, 22, 14, 0xf4e2b0ff, 1);
 			n.setText( nm);
 			local rl = label( x - 3, y + 156, 118, 24, 17, 0xf4f0e6ff, 1);
 			rl.setText( "");
 			lreact.append( rl);
 		}
+		rect( 22, 221, 378, 26, 0x11162bc8);
 		art( "track", 22, 204, 378, 18);
 		meter = art( "fill", 26, 208, 1, 10);
-		lmeter = label( 24, 222, 374, 24, 16, 0xd9c9a0ff, 0);
+		lmeter = label( 30, 222, 362, 24, 16, 0xffedc9ff, 0);
 		//	(user: "you may need to write the play ... so the narations can be done at the right spots") the play's
 		//	lines (docs/story/production/crane-ch4-play.md), shown over the stage as the music reaches them
 		caps = ("lines" in chart) ? chart.lines : [];
@@ -192,14 +185,20 @@ class RTKabuki extends ::RTMini
 		lcap = [label( 40, H - 156, x0 - 90, 30, 22, 0xf4f0e6ff, 0), label( 40, H - 124, x0 - 90, 30, 22, 0xf4f0e6ff, 0)];
 		showCaption( null);
 		buildPanel();
+		feel.help = ::RPGMain.buttonhelp( null);
 		state = "intro";
 		if( act == 1) showPanel( true, "The Empress of Nothing", [
-			"Four acts. Arrows rise up the lanes: Turn, Stamp, Mie, Draw.",
+			"Four acts. Four moves. Turn, Stamp, Mie, Draw.",
 			"Mie fall on the tsuke's crack; stamp with the great drum.",
 			hard ? "Hard: every note of the shamisen." : "Easy: one move on the beat. (The best run needs Hard.)",
-			(haspad ? "D-pad or stick plays the lanes. " : "") .. ctl( "stop") .. " stops the run-through."], ["Begin"]);
-		else showPanel( true, ACTS[act], ["", "Act %d of 4." % act, "Meet each arrow as it reaches the top.", ""], ["Begin"]);
+			""], ["Begin"]);
+		else showPanel( true, ACTS[act], ["", "Act %d of 4." % act, "", ""], ["Begin"]);
+		refreshHints();
 		shot( "intro");
+	}
+	function refreshHints(){
+		if( !feel || state != "intro") return;
+		plines[3].setText( feel.instructions( this) .. "   " .. feel.stopKey( this) .. " stops.");
 	}
 	function fabs( v){ return v < 0 ? -v : v; }
 	function showCaption( c){
@@ -228,7 +227,7 @@ class RTKabuki extends ::RTMini
 		try{ oldBgm = ::getBGMID(); }catch( ex){ oldBgm = null; }
 		try{ bgm = ::playBGMID( chart.mu); }catch( ex){ printexception( ex); bgm = null; }
 		songMs = 0.0; started = false; waitMs = 0.0;
-		stageScore = ("kabukiPerform" in ::Rokugan) && ::Rokugan.kabukiPerform( act, 0.0);
+		stageScore = ("kabukiPerform" in ::Rokugan) && ::Rokugan.kabukiPerform( act, 0.0, feel);
 		if( !stageScore) ::Rokugan.kabukiAnim( "kabuki_idle");
 		log( "kabuki: act %d %S, %d arrows (%S)" % [act, hard ? "hard" : "easy", length( notes), aiMode() || "player"]);
 	}
@@ -236,30 +235,24 @@ class RTKabuki extends ::RTMini
 		try{ if( bgm) return bgm.tell() * 1000.0 / 44100.0; }catch( ex){}
 		return 0.0;
 	}
-	function clock( dt){
-		if( !started){
-			local t = tellMs();
-			waitMs += dt;
-			if( t > 0.0 || waitMs > 1500.0){ started = true; songMs = t; }
-			return;
-		}
-		songMs += dt;
-		local t = tellMs();
-		if( t > 0.0 && fabs( t - songMs) > 25.0) songMs += (t - songMs) * (fabs( t - songMs) > 400.0 ? 1.0 : 0.15);
-	}
 	function react( i, text){ if( i < length( lreact)) lreact[i].setText( text); }
+	function callout( text){ callPlate.setVisible( text != ""); lcall.setText( text); }
 	function judge( n, dt){
 		n.done = true;
 		dropViews( n);
 		if( fabs( dt) <= perfWin){ nPerf++; ljudge.setText( "Perfect"); ljudge.setColor( 0xffe08aff); }
 		else{ nGood++; ljudge.setText( "Good"); ljudge.setColor( 0xb8d0a0ff); }
+		feel.showHit( songMs, songMs - n.t, goodWin, fabs( dt) <= perfWin);
 		combo++; missRun = 0;
 		if( combo > best) best = combo;
 		if( combo == 10 || combo == 25 || combo == 50){
-			lcall.setText( CALLS[combo == 10 ? 0 : combo == 25 ? 1 : 2]);
-			foreach( i, v in lreact) react( i, combo == 10 ? "Hm!" : "Yes!");
+			callout( CALLS[combo == 10 ? 0 : combo == 25 ? 1 : 2]);
+			react( 0, "Quite.");
+			react( 1, combo == 10 ? "Steady!" : "Dead on!");
+			react( 2, "Indeed.");
 		}
 		flash[n.lane] = 160.0;
+		stageFX.hit( this, n, fabs( dt) <= perfWin);
 		if( stageScore) return;
 		local gap = 520.0;
 		for( local k = next; k < length( notes); k++) if( !notes[k].done && notes[k].t > n.t + 1.0){ gap = notes[k].t - n.t; break; }
@@ -270,8 +263,11 @@ class RTKabuki extends ::RTMini
 		n.done = true;
 		dropViews( n);
 		nMiss++; combo = 0; missRun++;
+		stageFX.lane( this, n.lane, "miss");
+		feel.clearHit();
+		if( stageScore) feel.falter( n.lane, false);
 		ljudge.setText( "Miss"); ljudge.setColor( 0xd8443cff);
-		lcall.setText( "");
+		callout( "");
 		if( missRun == 4) foreach( i, v in lreact) react( i, "...");
 		if( !stageScore && songMs - lastMiss > 700.0){ ::Rokugan.kabukiAnim( "kabuki_falter", 1.3); lastMove = songMs; }
 		lastMiss = songMs;
@@ -291,32 +287,29 @@ class RTKabuki extends ::RTMini
 			if( d <= goodWin && d < bestD){ bestN = n; bestD = d; }
 		}
 		if( bestN) judge( bestN, bestN.t - songMs);
+		else if( stageScore){
+			// A stray key during a rest should not disturb the dancer.
+			for( local k = next; k < length( notes); k++){
+				local n = notes[k];
+				if( n.t - songMs > goodWin) break;
+				if( !n.done && fabs( n.t - songMs) <= goodWin){ feel.falter( lane, true); break; }
+			}
+		}
 	}
 	function drawNotes(){
-		for( local k = next; k < length( notes); k++){
-			local n = notes[k];
-			local y = recY - 32 + (n.t - songMs) * speed;
-			if( y > H + 40) break;
-			if( n.done) continue;
-			local x = laneX[n.lane] + 4;
-			if( !n.views){
-				n.views = [];
-				foreach( q in ARROWS[n.lane]){
-					local v = ::SKImageView( ::Rokugan.miniSpriteWhite());
-					v.enabled = false; v.setColor( LANE_COL[n.lane]);
-					root.addChild( v);
-					n.views.append( v);
-				}
-			}
-			foreach( i, q in ARROWS[n.lane]) n.views[i].setRect( x + q[0], y + q[1], q[2], q[3]);
+		feel.drawNotes( this, LANE_COL);
+		foreach( k, v in recs){											//	the marks swell when a step lands
+			local z = LW * (1.0 + 0.08 * flash[k] / 160.0), cx = laneX[k] + LW * 0.5;
+			v.setRect( cx - z * 0.5, recY - z * 0.5, z, z);
+			threads[k].setColor( (feel.colour( k, LANE_COL) & 0xffffff00) | int( 195.0 + 24.0 * Math.clamp( flash[k] / 160.0, 0.0, 1.0)));
 		}
-		while( next < length( notes) && notes[next].done) next++;
-		foreach( k, rr in recs) foreach( v in rr) v.setColor( flash[k] > 0.0 ? LANE_COL[k] : 0xf4f0e640);
 		local tot = nPerf + nGood + nMiss;
 		local acc = tot ? (nPerf * 2.0 + nGood) / (2.0 * tot) : 1.0;
 		meter.setRect( 26, 208, Math.max( 1.0, 370.0 * acc), 10);
 		lmeter.setText( "Presence %d%%" % [int( acc * 100.0 + 0.5)]);
-		lcombo.setText( combo >= 4 ? "%d in a row" % [combo] : "");
+		feel.liveScores( this, tot);
+		feel.draw( songMs, tot, length( notes));
+		lcombo.setText( combo >= 2 ? "%d chain" % [combo] : "");
 	}
 	function aiStep( dt){
 		local m = aiMode();
@@ -330,6 +323,8 @@ class RTKabuki extends ::RTMini
 		}
 	}
 	function step( dt){
+		feel.controls( this);
+		stageFX.step( this, dt);
 		foreach( k, f in flash) flash[k] = Math.max( 0.0, f - dt);
 		if( state == "set_change"){
 			if( hit.back){ askQuit(); return; }
@@ -338,9 +333,9 @@ class RTKabuki extends ::RTMini
 		}
 		if( state == "play"){
 			if( hit.back){ askQuit(); return; }
-			clock( dt);
+			feel.clock( this, dt);
 			if( !started) return;
-			stageScore = ("kabukiPerform" in ::Rokugan) && ::Rokugan.kabukiPerform( act, songMs);
+			stageScore = ("kabukiPerform" in ::Rokugan) && ::Rokugan.kabukiPerform( act, songMs, feel);
 			aiStep( dt);
 			while( capIdx < length( caps) && caps[capIdx][0] <= songMs){ showCaption( caps[capIdx]); capIdx++; }
 			if( capT > 0.0){ capT -= dt; if( capT <= 0.0) showCaption( null); }
@@ -367,6 +362,7 @@ class RTKabuki extends ::RTMini
 			"Stopping now counts as the scene falling apart.", ""], ["Keep going", "Stop"]);
 	}
 	function finish( quit){
+		feel.clearHit();
 		state = "ending"; endT = 1800.0;
 		stopped = quit;
 		if( quit && ("kabukiScoreRelease" in ::Rokugan)){
@@ -385,7 +381,8 @@ class RTKabuki extends ::RTMini
 			grade = quit ? 0 : 1;
 			try{ if( bgm) bgm.fadeout( 1200); }catch( ex){}
 			if( !stageScore) ::Rokugan.kabukiAnim( quit ? "kabuki_falter" : "kabuki_mie");
-			lcall.setText( "");
+			stageFX.finale( this, !quit);
+			callout( "");
 			shot( "end");
 			return;
 		}
@@ -394,14 +391,15 @@ class RTKabuki extends ::RTMini
 		local acc = (nPerf * 2.0 + nGood) / (2.0 * tot);
 		grade = quit ? 0 : acc >= 0.90 ? 3 : acc >= 0.75 ? 2 : acc >= 0.55 ? 1 : 0;
 		if( !hard && grade > 2) grade = 2;
-		local base = acc * 10.0;
-		scores = [Math.clamp( int( base + 0.5), 0, 10), Math.clamp( int( base * 0.6 + 4.0 * best / tot + 0.5), 0, 10),
-			Math.clamp( int( 10.0 * nPerf / tot + 0.5), 0, 10)];
+		scores = feel.marks( true, nPerf, nGood, best, tot);
+		feel.verdict( scores);
 		log( "kabuki: over - perfect %d good %d miss %d, best %d, acc %.2f, grade %S" % [nPerf, nGood, nMiss, best, acc,
 			GRADES[grade]]);
 		try{ if( bgm) bgm.fadeout( 1500); }catch( ex){}
 		if( !stageScore) ::Rokugan.kabukiAnim( grade >= 1 ? "kabuki_grand_mie" : "kabuki_falter");
-		lcall.setText( grade >= 2 ? CALLS[grade == 3 ? 1 : 0] : "");
+		stageFX.finale( this, grade >= 1);
+		callout( grade >= 2 ? CALLS[grade == 3 ? 1 : 0] : "");
+		feel.clearHit();
 		ljudge.setText( "");
 		shot( "end");
 	}
@@ -452,6 +450,9 @@ class RTKabuki extends ::RTMini
 		}
 	}
 	function close(){
+		if( ::Rokugan.miniNow == this) ::Rokugan.miniNow = null;
+		if( feel) ::RPGMain.buttonhelp( feel.help);
+		if( fakepad){ fakepad = false; ::gpui.gpdevice = null; }
 		foreach( n in notes) dropViews( n);
 		try{ if( bgm) bgm.fadeout( 300); }catch( ex){}
 		try{ if( oldBgm) ::fadeBGMID( oldBgm, 800); }catch( ex){ printexception( ex); }

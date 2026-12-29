@@ -51,142 +51,154 @@ MASKS = {
     "iron": dict(name="Iron Mask", type="Metal", base=[55, 55, 60, 35], src="story A145", item="A145", barbs=[
         B(1, "Plain Speaking", 35, 100, None, "I'll say it plainly, since no one else will: your poem was long."),
         B(1, "Hammered Smile", 0, 100, "poise-", "What a brave choice of colours. Truly. Brave."),
-        B(6, "Cold Quench", 55, 95, None, "You've cooled since winter court, I hear. So has every room you walk "
-                                          "into."),
-        B(11, "Anvil Silence", 70, 95, None, "(a long, ringing silence, exactly where the compliment should be)"),
-        B(16, "Kaiu Fire", 90, 90, None, "The Kaiu test a blade by striking it. Yours bent on the first word.")]),
+        B(4, "Anvil Pause", 16, 82, "stun",
+          "The smith asked for a moment of silence. How finely it suits you."),
+        B(11, "Anvil Silence", 70, 86, None, "(a long, ringing silence, exactly where the compliment should be)"),
+        B(16, "Kaiu Fire", 90, 73, None, "The Kaiu test a blade by striking it. Yours bent on the first word.")]),
     "bronze": dict(name="Bronze Mask", type="Metal", base=[50, 50, 55, 40], src="common", barbs=[
         B(1, "Polished Remark", 30, 100, None, "Your fan is lovely. It must be the one your mother carried."),
         B(1, "Green with Age", 0, 100, "timing-", "Is that the new style? It was new when my grandfather wore it."),
-        B(6, "Bell Tone", 50, 95, None, "Everyone heard what you said to the Crane. Everyone. Even the Crane."),
-        B(11, "Tarnish", 70, 95, None, "I polished my opinion of you for an hour. It still came out dull."),
-        B(16, "Temple Bell at Dawn", 85, 90, None, "Like the temple bell, you are loud, early, and nobody asked.")]),
+        B(4, "First Chime", 32, 98, "quick",
+          "The first stroke of the bell, and already your toast is overlong."),
+        B(11, "Tarnish", 70, 86, None, "I polished my opinion of you for an hour. It still came out dull."),
+        B(16, "Temple Bell at Dawn", 85, 77, None, "Like the temple bell, you are loud, early, and nobody asked.")]),
     "oni": dict(name="Oni Mask", type="Metal", base=[60, 65, 50, 40], src="rival", barbs=[
         B(1, "Horned Grin", 40, 100, None, "Smile wider. It helps hide the rest of your face."),
         B(1, "Iron Club", 0, 100, "wit+", "(the mask laughs, once, like a club on a drum)"),
-        B(6, "Demon's Courtesy", 60, 95, None, "Even an oni says please before it eats. You didn't, at dinner."),
-        B(11, "Torn Gate", 75, 90, None, "I came through your defences like rice paper. Because they were."),
-        B(16, "Ogre's Table Manners", 95, 85, None, "My lord the oni sends his regards. He says your manners remind "
+        B(4, "Iron Tribute", 36, 94, "drain",
+          "How generous. Your finest steel will make a splendid nail for my club."),
+        B(11, "Torn Gate", 75, 83, None, "I came through your defences like rice paper. Because they were."),
+        B(16, "Ogre's Table Manners", 95, 70, None, "My lord the oni sends his regards. He says your manners remind "
                                                     "him of home.")]),
     # ------------------------------------------------------------------------------------------------ Wood
     "cedar": dict(name="Cedar Mask", type="Wood", base=[55, 50, 55, 40], src="story A146", item="A146", barbs=[
         B(1, "Sap and Splinter", 35, 100, None, "Your verse had such a strong root. Pity about everything that grew "
                                                 "from it."),
         B(1, "Fragrant Pause", 0, 100, "heal", "(she breathes in the cedar and lets the insult pass through her)"),
-        B(6, "Deep Roots", 55, 95, None, "My family has sat in these halls for six hundred years. Remind me how long "
-                                         "yours has?"),
+        B(4, "Grafted Branch", 36, 94, "drain",
+          "Your family tree looks healthier already. The best branch has taken root in mine."),
         B(11, "Knot in the Grain", 0, 100, "poise-", "Something's caught in your story. Just there. A knot. Shall I "
                                                      "pull it?"),
-        B(16, "Felled Cedar", 90, 90, None, "The tallest cedar falls loudest. Do keep standing. We're all "
+        B(16, "Felled Cedar", 90, 73, None, "The tallest cedar falls loudest. Do keep standing. We're all "
                                             "listening.")]),
     "willow": dict(name="Willow Mask", type="Wood", base=[50, 45, 50, 50], src="common", barbs=[
         B(1, "Bending Agreement", 30, 100, None, "Oh, you're quite right. Quite right. Everyone says so, behind "
                                                  "you."),
         B(1, "Weeping Branch", 0, 100, "timing-", "(she sighs, very gently, at nothing in particular)"),
-        B(6, "River-Bank Gossip", 50, 95, None, "The ferrymen talk about you. They say you tip like a Crab."),
-        B(11, "Supple Retort", 70, 95, None, "I bend. You break. That is the whole difference between us."),
-        B(16, "Willow in the Storm", 85, 90, None, "I've weathered worse winds than you. Hotter ones, too.")]),
+        B(4, "First Bud", 32, 98, "quick",
+          "Even the willow has put out a thought before you this spring."),
+        B(11, "Supple Retort", 70, 86, None, "I bend. You break. That is the whole difference between us."),
+        B(16, "Willow in the Storm", 85, 77, None, "I've weathered worse winds than you. Hotter ones, too.")]),
     "tengu": dict(name="Tengu Mask", type="Wood", base=[50, 60, 45, 60], src="rival", barbs=[
         B(1, "Long Nose", 40, 100, None, "I'd look down on you, but first I'd have to find you."),
         B(1, "Feather Flick", 0, 100, "wit+", "(she flicks an imaginary feather from her sleeve, unhurried)"),
-        B(6, "Mountain Lesson", 60, 95, None, "The tengu taught the first swordsmen. Someone should teach you to "
-                                              "sit."),
-        B(11, "Crow's Cackle", 75, 90, None, "Ha! You thought that was clever. How sweet. How mortal."),
-        B(16, "Sermon from the Peak", 95, 85, None, "From up here your ambitions look like ants. Very busy ants.")]),
+        B(4, "Crow's Verdict", 16, 82, "stun",
+          "The cedar has given the floor to a crow. The court prefers its diction."),
+        B(11, "Crow's Cackle", 75, 83, None, "Ha! You thought that was clever. How sweet. How mortal."),
+        B(16, "Sermon from the Peak", 95, 70, None, "From up here your ambitions look like ants. Very busy ants.")]),
     "munashii": dict(name="Munashii's Mask", type="Wood", base=[65, 45, 65, 35], src="story A151", item="A151",
                      barbs=[
         B(1, "Empty Bowl", 35, 100, None, "You've filled your speech with so much. Was any of it yours?"),
         B(1, "Still Breath", 0, 100, "heal", "(the plain mask says nothing, and the nothing steadies her)"),
-        B(6, "Whose Face?", 55, 95, None, "Forgive me. Which of your faces am I speaking to today?"),
+        B(4, "Hollow Reed", 36, 94, "drain",
+          "Your wisdom fills this hollow reed. How easily I can draw it out."),
         B(11, "Unchosen", 0, 100, "poise-", "You don't have to choose, you know. You can simply stop pretending."),
-        B(16, "Silent Self", 90, 90, None, "(the plain wooden face regards them, and they hear every unkind thing "
+        B(16, "Silent Self", 90, 73, None, "(the plain wooden face regards them, and they hear every unkind thing "
                                            "they ever thought of themselves)")]),
     # ------------------------------------------------------------------------------------------------ Fire
     "lacquer": dict(name="Fire-Lacquer Mask", type="Fire", base=[45, 60, 40, 55], src="common", barbs=[
         B(1, "Hot Lacquer", 35, 100, None, "Red suits you. It hides the blushing."),
         B(1, "Gloss", 0, 100, "wit+", "(her laugh is bright and sticky as fresh lacquer)"),
-        B(6, "Burnt Offering", 55, 95, None, "A gift for the Champion? How thoughtful. He'll give it to his "
-                                             "servants."),
-        B(11, "Seven Coats", 70, 95, None, "Seven coats of lacquer, and I can still see straight through you."),
-        B(16, "Crack in the Kiln", 88, 90, None, "Some pots crack in the kiln. It isn't shameful. It's only what "
+        B(4, "First Spark", 32, 98, "quick",
+          "Before you read your poem, may I borrow it to light the lamps?"),
+        B(11, "Seven Coats", 70, 86, None, "Seven coats of lacquer, and I can still see straight through you."),
+        B(16, "Crack in the Kiln", 88, 75, None, "Some pots crack in the kiln. It isn't shameful. It's only what "
                                                  "they were.")]),
     "hannya": dict(name="Hannya Mask", type="Fire", base=[50, 70, 40, 55], src="rival", barbs=[
         B(1, "Jealous Glance", 40, 100, None, "What a handsome escort. Does he know he's yours yet?"),
         B(1, "Smouldering", 0, 100, "timing-", "(the painted eyes follow them, slow and patient)"),
-        B(6, "Letters", 60, 95, None, "Your husband writes beautiful letters. To several people."),
-        B(11, "Horns Behind the Smile", 75, 90, None, "Smile, darling. The horns only come out when you frown."),
-        B(16, "The Bell at Dojo-ji", 95, 85, None, "The bell at Dojo-ji is still warm, they say. Someone should "
+        B(4, "Ashen Reply", 16, 82, "stun",
+          "I kept your love letters by the fire. Shall we wait for the ashes to answer?"),
+        B(11, "Horns Behind the Smile", 75, 83, None, "Smile, darling. The horns only come out when you frown."),
+        B(16, "The Bell at Dojo-ji", 95, 70, None, "The bell at Dojo-ji is still warm, they say. Someone should "
                                                    "have kept his promises.")]),
     "giseiki": dict(name="Giseiki's Mask", type="Fire", base=[55, 65, 50, 50], src="story A150", item="A150", barbs=[
         B(1, "Apologetic Truth", 40, 100, None, "I'm so sorry. Someone should have told you, and it seems it has to "
                                                 "be me."),
         B(1, "Warm Like Skin", 0, 100, "heal", "(Giseiki murmurs something kind inside the mask, and she steadies)"),
-        B(6, "The Maker's Regret", 60, 95, None, "I made a mask like your face once. I broke it. I hope you don't "
-                                                 "mind my saying."),
+        B(4, "Borrowed Flame", 36, 94, "drain",
+          "Such a bright pupil. One touch of my wick and all that light is mine."),
         B(11, "Hungry", 0, 100, "poise-", "Some masks are fuller than others. Yours seems... hungry."),
-        B(16, "Red and Black", 95, 85, None, "Three hundred years in a mask teaches patience. You, sama, have "
+        B(16, "Red and Black", 95, 70, None, "Three hundred years in a mask teaches patience. You, sama, have "
                                              "exhausted it.")]),
     # ------------------------------------------------------------------------------------------------ Water
     "ink": dict(name="Ink Mask", type="Water", base=[50, 55, 45, 50], src="story A147", item="A147", barbs=[
         B(1, "Blotted Line", 35, 100, None, "Lovely brushwork in your letter. Was the blot on purpose? It's the best "
                                             "part."),
         B(1, "Washes Off", 0, 100, "heal", "(the ink runs a little, then sets again)"),
-        B(6, "Ink Stone", 55, 95, None, "Your name will be in the histories. In a footnote. In a small brush."),
+        B(4, "Wet Signature", 32, 98, "quick",
+          "Your denial arrived before the ink dried on your promise. Admirable speed."),
         B(11, "Tattooed Wall", 0, 100, "poise-", "A Togashi drew a wall on his face. You would need a castle."),
-        B(16, "Last Stroke", 90, 90, None, "Every scroll ends somewhere. I think we've reached yours.")]),
+        B(16, "Last Stroke", 90, 73, None, "Every scroll ends somewhere. I think we've reached yours.")]),
     "rain": dict(name="Rain Mask", type="Water", base=[50, 45, 50, 50], src="common", barbs=[
         B(1, "Drizzle", 30, 100, None, "Ah. You've arrived. Like the rainy season: expected, endured."),
         B(1, "Grey Sky", 0, 100, "timing-", "(she says nothing at all, and the conversation clouds over)"),
-        B(6, "Puddle Deep", 50, 95, None, "Such depth. Ankle-deep, I'd say. Perhaps shin."),
-        B(11, "Leaking Roof", 70, 95, None, "Your secrets drip, my lord. We can all hear them in the night."),
-        B(16, "Monsoon", 85, 90, None, "I'd hoped you would pass, like weather. Yet here you remain.")]),
+        B(4, "Rain Delay", 16, 82, "stun",
+          "A drop on the roof. Hush. I should like to hear how it finishes."),
+        B(11, "Leaking Roof", 70, 86, None, "Your secrets drip, my lord. We can all hear them in the night."),
+        B(16, "Monsoon", 85, 77, None, "I'd hoped you would pass, like weather. Yet here you remain.")]),
     "noh": dict(name="Noh Ghost Mask", type="Water", base=[55, 60, 50, 50], src="rival", barbs=[
         B(1, "Ghost's Whisper", 40, 100, None, "Your grandfather sat in that seat. He said it fit him better."),
         B(1, "Pale Stare", 0, 100, "wit+", "(the white face turns, slowly, and does not blink, because it cannot)"),
-        B(6, "Lingering", 60, 95, None, "Some guests stay long after the party. Most of them are dead. You're the "
-                                        "exception."),
-        B(11, "Restless Water", 75, 90, None, "I can't rest while your verse goes unanswered. No one can. It's that "
+        B(4, "Ebb Tide", 36, 94, "drain",
+          "The tide has carried your applause across the water. How sweet it sounds from here."),
+        B(11, "Restless Water", 75, 83, None, "I can't rest while your verse goes unanswered. No one can. It's that "
                                               "bad."),
-        B(16, "The Drowned Act", 95, 85, None, "In the last act, the ghost gets the best lines. Here are mine.")]),
+        B(16, "The Drowned Act", 95, 70, None, "In the last act, the ghost gets the best lines. Here are mine.")]),
     # ------------------------------------------------------------------------------------------------ Earth
     "clay": dict(name="Clay Mask", type="Earth", base=[60, 45, 55, 40], src="common", barbs=[
         B(1, "Unfired", 35, 100, None, "So soft. You'll set, in time. Most do."),
         B(1, "Wet Hands", 0, 100, "poise-", "(she smooths her sleeve slowly, as if shaping something that isn't her "
                                             "sleeve)"),
-        B(6, "Potter's Wheel", 55, 95, None, "You keep turning and turning, and nothing takes shape."),
-        B(11, "Cracked Glaze", 70, 95, None, "Beautiful outside. One knock, and we'll know what's inside."),
-        B(16, "Return to Earth", 88, 90, None, "We all go back to the earth eventually. You seem keen to start "
+        B(4, "Sealed in Clay", 16, 82, "stun",
+          "I pressed your answer into clay. We shall hear it when the kiln cools."),
+        B(11, "Cracked Glaze", 70, 86, None, "Beautiful outside. One knock, and we'll know what's inside."),
+        B(16, "Return to Earth", 88, 75, None, "We all go back to the earth eventually. You seem keen to start "
                                                "early.")]),
     "jade": dict(name="Jade Mask", type="Earth", base=[60, 55, 60, 40], src="story A149", item="A149", barbs=[
         B(1, "Clear Green", 40, 100, None, "How pure your intentions are. I can see right through them."),
         B(1, "Untainted", 0, 100, "heal", "(the jade cools against her skin; nothing they say can stick)"),
-        B(6, "Remember Your Name", 60, 95, None, "I remember my name. Do you remember what yours used to mean?"),
+        B(4, "Jade Dividend", 36, 94, "drain",
+          "Your gift of jade has cleared my debts. How unfortunate about yours."),
         B(11, "Clean Finger", 0, 100, "poise-", "(she points, once, with one clean finger, at the stain on their "
                                                 "sleeve)"),
-        B(16, "Weighed in Jade", 95, 85, None, "Jade weighs a soul. Yours tipped the scale the wrong way, I'm "
+        B(16, "Weighed in Jade", 95, 70, None, "Jade weighs a soul. Yours tipped the scale the wrong way, I'm "
                                                "afraid.")]),
     "fox": dict(name="Fox Mask", type="Earth", base=[50, 60, 45, 60], src="rival", barbs=[
         B(1, "Rice-Field Wink", 40, 100, None, "A fine harvest of compliments you brought. All chaff, but a fine "
                                                "harvest."),
         B(1, "Nine Tails", 0, 100, "timing-", "(a fox's yip of laughter, from somewhere just behind her)"),
-        B(6, "Kitsune's Bargain", 60, 95, None, "I'll trade you a better poem for your worse one. No? Pity."),
-        B(11, "Borrowed Shape", 75, 90, None, "I've worn many faces. None as forgettable as yours."),
-        B(16, "Inari's Rice", 95, 85, None, "The fox steals only from the proud. Look how fat I've grown "
+        B(4, "First Furrow", 32, 98, "quick",
+          "While you chose a field, I planted it. Your share is the view."),
+        B(11, "Borrowed Shape", 75, 83, None, "I've worn many faces. None as forgettable as yours."),
+        B(16, "Inari's Rice", 95, 70, None, "The fox steals only from the proud. Look how fat I've grown "
                                             "tonight.")]),
     # ------------------------------------------------------------------------------------------------ Stone
     "stone": dict(name="Stone Mask", type="Stone", base=[65, 45, 70, 25], src="common", barbs=[
         B(1, "Stone Face", 35, 100, None, "(an expression of perfect, carved disinterest)"),
         B(1, "Weathered", 0, 100, "wit+", "(she simply waits, the way a stone waits for the rain to finish)"),
-        B(6, "Millstone", 55, 95, None, "You grind on, my lord. Grind, grind, grind. And the flour is always grey."),
+        B(4, "Stone Still", 16, 82, "stun",
+          "Hold that pose. The mason has nearly finished your most eloquent likeness."),
         B(11, "Garden Rock", 0, 100, "poise-", "Raked gravel goes round a stone. Everyone goes round you, too."),
-        B(16, "Kaiu Wall", 88, 90, None, "Shout at a wall all you like. The Wall has heard worse. From the "
+        B(16, "Kaiu Wall", 88, 75, None, "Shout at a wall all you like. The Wall has heard worse. From the "
                                          "Shadowlands.")]),
     "komainu": dict(name="Komainu Mask", type="Stone", base=[65, 55, 65, 35], src="rival", barbs=[
         B(1, "Open Mouth", 40, 100, None, "Ah. You may enter. The servants' door is to the left."),
         B(1, "Closed Mouth", 0, 100, "wit+", "(the guardian's stone mouth shuts with a satisfied click)"),
-        B(6, "Guardian's Ledger", 60, 95, None, "Your name isn't on the list. It isn't on any list, is it?"),
-        B(11, "Paw on the Ball", 75, 90, None, "I keep the world under one paw. You I keep under a claw."),
-        B(16, "Temple Gate", 95, 85, None, "Every shrine has two guardians: one to welcome, one to judge. I'm not "
+        B(4, "Stone Sentinel", 32, 98, "quick",
+          "The stone lion greeted me first. Were you detained by the steps?"),
+        B(11, "Paw on the Ball", 75, 83, None, "I keep the world under one paw. You I keep under a claw."),
+        B(16, "Temple Gate", 95, 70, None, "Every shrine has two guardians: one to welcome, one to judge. I'm not "
                                            "the one who welcomes.")]),
     # ------------------------------------------------------------------------------------------------ Silk
     "shosuro": dict(name="Shosuro Half-Mask", type="Silk", base=[50, 55, 45, 55], src="start", barbs=[
@@ -194,28 +206,29 @@ MASKS = {
                                             "told."),
         B(1, "Half a Smile", 0, 100, "poise-", "(she smiles with exactly half her face; the other half is "
                                                "listening)"),
-        B(6, "Rehearsal", 55, 95, None, "I rehearsed this conversation last night. You were wittier in rehearsal."),
+        B(4, "Knotted Tongue", 16, 82, "stun",
+          "A single knot in a silk cord. Do take your time finding the other end."),
         B(11, "Untied Cord", 0, 100, "timing-", "Your obi has come loose. No, don't look. It's far too late to "
                                                 "look."),
-        B(16, "The Many Faces", 90, 90, None, "I could be anyone. Tonight I'm the one who remembers everything you "
+        B(16, "The Many Faces", 90, 73, None, "I could be anyone. Tonight I'm the one who remembers everything you "
                                               "said.")]),
     "silk": dict(name="Silk Mask", type="Silk", base=[45, 55, 40, 65], src="story A148", item="A148", barbs=[
         B(1, "Soft as Breath", 35, 100, None, "How brave, to wear cotton to court. It must be so... breathable."),
         B(1, "Smooth Fold", 0, 100, "wit+", "(her sleeve falls into a perfect fold, as if it had rehearsed)"),
-        B(6, "Weaver's Count", 55, 95, None, "My robe has nine hundred threads to the inch. Your argument has "
-                                             "three."),
-        B(11, "Silk over Steel", 70, 95, None, "Silk wraps a blade, my lord. Wouldn't you like to know whose?"),
-        B(16, "Imperial Bolt", 90, 90, None, "This silk was a gift from the Empress. Yours was a gift too, I'm "
+        B(4, "Flying Shuttle", 32, 98, "quick",
+          "My shuttle has crossed the loom twice since you drew breath."),
+        B(11, "Silk over Steel", 70, 86, None, "Silk wraps a blade, my lord. Wouldn't you like to know whose?"),
+        B(16, "Imperial Bolt", 90, 73, None, "This silk was a gift from the Empress. Yours was a gift too, I'm "
                                              "sure. From someone.")]),
     "koomote": dict(name="Ko-omote Mask", type="Silk", base=[50, 60, 45, 60], src="rival", barbs=[
         B(1, "Innocent Question", 40, 100, None, "Forgive me, I'm new to court. Is it the custom to say that out "
                                                  "loud?"),
         B(1, "Downcast Eyes", 0, 100, "heal", "(the young girl's face tilts down, and the room forgives her "
                                               "everything)"),
-        B(6, "Blossom Fall", 60, 95, None, "Blossoms are lovely because they don't stay. You've stayed quite a "
-                                           "while."),
+        B(4, "Borrowed Sleeve", 36, 94, "drain",
+          "Your silk sleeve caught my tears. I feel quite restored. How the dye runs."),
         B(11, "Maiden's Fan", 0, 100, "poise-", "(a giggle behind her fan, and the giggle is entirely about them)"),
-        B(16, "Moon on the Water", 95, 85, None, "You reach for me like the moon in a pond. Mind your sleeves. It's "
+        B(16, "Moon on the Water", 95, 70, None, "You reach for me like the moon in a pond. Mind your sleeves. It's "
                                                  "deep.")]),
 }
 
@@ -388,10 +401,11 @@ def write_doc():
     L = ["# The Game of Masks (Kyuden Bayushi)", "",
          "Generated by `tools/gen_sadane.py` (the one source; plugin `RokuganSadane.sk` reads "
          "`resource/sadane/sadane.json`). Do not edit by hand.", "",
-         "An optional side game on Shosuro Mitsue's path, open after Scorpion Ch1. Masks are the players: each has a "
-         "material, a level and the barbs (sadane pokes) it knows; more barbs as it levels. Duels are played in the "
-         "castle in a 3/4 view from behind Mitsue: **Barb** (the equipped mask's list), **Swap** (another mask from "
-         "the sleeve; it costs the turn), **Withdraw** (strangers only).", "",
+         "Mitsue can start with Soshi Kagero at reception or choose one free mask in the underground market. "
+         "She can win the others in duels. Jade can also be purchased for 2,500 zeni. A mask grants access to the "
+         "garden maze. The guard can escort visitors directly to the keep.", "",
+         "Choose **Barb** to speak or **Swap** to spend the turn changing masks. Merchants and strangers also "
+         "allow withdrawal. The theater hosts Bayushi Kyoko. Other duels use the ring of the local district.", "",
          "## Rules", "",
          "- **Composure** is a mask's health; at 0 it *loses face* and can't play until restored (tea from Soshi "
          "Kagero in the Entrance reception, or the guest pavilion's tea tray). Losing a duel restores every mask; "
@@ -399,8 +413,12 @@ def write_doc():
          "- **Wit** drives a barb, **Poise** turns it aside, **Timing** decides who speaks first.",
          "- **Effects**: *poise-* lowers the target's Poise a step, *timing-* its Timing, *wit+* raises the wearer's "
          "Wit, *heal* restores a third of the wearer's composure. Steps go to +/-3 (x1.25 / x0.8 each).",
-         "- **Experience** goes to the mask that wins the exchange (half to masks that played earlier in the duel). "
-         "Max level %d. A level that matches a barb's level teaches it." % RULES["maxlevel"],
+         "- **Stun** steals the next action. The target can act once before another stun takes hold. "
+         "**Quick** moves beat ordinary barbs. A swap still goes first. **Drain** restores half the composure taken.",
+         "- **Accuracy** is shown before each attack. Basic strikes and the Last Word always land.",
+         "- **Experience** awards 6 plus 5 per opposing mask level on defeat. Earlier participants still standing "
+         "receive half. Levels 1 to 3 need 6, 8 and 11 XP respectively. From level 4 the cost is 10 + 2 * (level - 2)^2. "
+         "Surplus carries over until level %d." % RULES["maxlevel"],
          "- **Sleeve**: %d masks are carried into a duel; the rest wait on the mask stand (guest pavilion)." %
          RULES["sleeve"],
          "- **Random duels**: walking the castle, a masked stranger sometimes steps out. Their masks are commons; "
@@ -420,9 +438,9 @@ def write_doc():
         b = m["base"]
         L += ["### %s (%s)" % (m["name"], m["type"]), "",
               "Composure %d, Wit %d, Poise %d, Timing %d. From: %s." % (b[0], b[1], b[2], b[3], m["src"]), "",
-              "| Lv | Barb | Power | Effect | Line |", "|---|---|---|---|---|"]
+              "| Lv | Barb | Power | Hit | Effect | Line |", "|---|---|---|---|---|---|"]
         for x in m["barbs"]:
-            L.append("| %d | %s | %s | %s | %s |" % (x["lv"], x["name"], x["power"] or "-", x["fx"] or "-",
+            L.append("| %d | %s | %s | %d%% | %s | %s |" % (x["lv"], x["name"], x["power"] or "-", x["acc"], x["fx"] or "-",
                                                      x["line"].replace("|", "/")))
         L.append("")
     L += ["## Rivals", "", "| Where | Rival | Masks | Prize |", "|---|---|---|---|"]

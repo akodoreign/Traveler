@@ -37,6 +37,7 @@ local wardShapes = { shingles=true, tiles=true, bars=true, enclosure=true, cresc
 };
 
 ::SkillCommand.rtAbilitySelection <- null;
+::SkillCommand.rtKataArt <- null;
 ::Rokugan._rt_activeAbilityPre <- ::Rokugan.onPreCommand;
 ::Rokugan.onPreCommand <- function( command ){
 	local original = command.src instanceof ::RPGPlayer && command.skill ?
@@ -45,6 +46,7 @@ local wardShapes = { shingles=true, tiles=true, bars=true, enclosure=true, cresc
 	// Kata become clones of the weapon strike or a no-strike Wait carrying the same name.
 	// Copy becomes the foe's last skill with its own callbacks and target selection.
 	command.rtAbilitySelection = null;
+	command.rtKataArt = null;
 	if( original && command.skill && command.skill != ::conf.skill["S000"] &&
 		((original[2]["rt_kata"] && original[2].name == command.skill.name) ||
 		 original[0] == "S505" || (original[2]["rt_jade_raise"] && command.skill["rt_jade_raise"])) )
@@ -52,12 +54,23 @@ local wardShapes = { shingles=true, tiles=true, bars=true, enclosure=true, cresc
 };
 
 local onStage = @( stage, battle ) ::rpgstage == stage && stage["battle"] == battle;
-local pointOn = @( actor ) Vector3D( 0, Math.clamp( actor.bnd.y, .35, 2.3 ), 0 ).transform( actor.gmat );
+local pointOn = @( actor ) ::Rokugan.bodyPoint( actor );
 
-local gesturePoint = function( actor ){
+local gesturePoint = function( actor, art=null ){
 	local body = actor["nativeBody"];
 	local bone = body ? body.findBone( farHand[actor.nativeDefeatFamily] ? "handF" : "handN" ) : null;
-	return bone ? bone.mat.getTranslation( Vector3D() ).transform( body.gmat ) : pointOn( actor );
+	local at = bone ? bone.mat.getTranslation( Vector3D() ).transform( body.gmat ) : pointOn( actor );
+	// A support gesture sometimes crosses the face. Keep the mark just
+	// beyond that hand along the line of the cast, including at release.
+	if( art && art["callTarget"] ){
+		local out = Vector3D( art.callTarget.pos ).sub( actor.pos ).scale( 1, 0, 1 );
+		if( out.length() > 1.0 ){
+			out.normalize();
+			local reach = Vector3D( at ).sub( pointOn( actor ) ).dot( out );
+			if( reach < .67 ) at.add( out.scale( .67-reach ) );
+		}
+	}
+	return at;
 };
 
 local makeMark = function( stage, path, at, size ){
@@ -128,30 +141,69 @@ local curvePoint = function( origin, target, side, shape, t ){
 	return p.add( Vector3D( side ).scale( sway ) ).add( 0, lift, 0 );
 };
 
-local launch = function( stage, battle, caster, target, dmg, id, row, boost ){
-	local source = gesturePoint( caster );
+// The sapper drops a studded roller from the hand. Sample just beyond
+// its rim to climb short steps before the axle reaches the lip.
+local rollerPoint = function( bw, source, dest, caster, target, radius, t ){
+	local delta = Vector3D( dest ).sub( source );
+	local p = Vector3D( source ).add( Vector3D( delta ).scale( t ) );
+	local floor = caster.pos.y + (target.pos.y - caster.pos.y)*t;
+	local high = floor;
+	delta.y = 0;
+	if( delta.length() > .01 && bw ){
+		delta.normalize().scale( .37*radius );
+		for( local i = -2; i <= 2; i++ ){
+			local x = int( 2*(p.x + i*delta.x) ), z = int( 2*(p.z + i*delta.z) );
+			if( x < 0 || z < 0 || x >= bw.w || z >= bw.d ) continue;
+			local h = bw.getFloorY( x, z )*.5;
+			if( Math.abs( i ) == 2 ) h = (floor+h)*.5;
+			high = Math.max( high, h );
+		}
+	}
+	local drop = Math.min( 1.0, t/.28 );
+	local rebound = Math.max( 0.0, (t-.28)/.72 );
+	local axle = high + .416*radius;
+	p.y = axle + Math.max( .0, source.y-axle )*(1.0-drop*drop)
+		+ .13*(1.0-rebound)*Math.abs( Math.sin( rebound*2*Math.PI ) );
+	return p;
+};
+
+local launch = function( stage, battle, caster, target, dmg, id, row, boost, spell ){
+	local source = gesturePoint( caster, spell );
 	local dest = pointOn( target );
 	local inverse = Matrix();
 	stage.cam.viewmat.invert34u( inverse );
 	local side = Vector3D( 1, 0, 0 ).transform0( inverse ).scale( 1, 0, 1 ).normalize();
 	if( dmg.miss ) dest.add( Vector3D( side ).scale( .46 ) ).add( 0, .46, 0 );
-	local path = markRoot .. id .. ".ptd";
-	local radius = row.mark * boost;
+	local path = spell ? spell.bolt : markRoot .. id .. ".ptd";
+	local radius = spell ? Math.min( boost, 1.19 ) : row.mark * boost;
+	local roller = id == "S186" && spell && spell["heavy"] && spell.callTarget == target && spell.impact == "drum";
 	local moving = makeMark( stage, path, source, radius );
-	local start = skGetTime(), next = 0.0;
-	local duration = row.travel;
+	local start = skGetTime();
+	// JSON travel times are integers. Integer division would hold the mark
+	// at the hand until the last tick and skip the entire flight.
+	local duration = float( row.travel );
 	try{
+		if( spell ){
+			// A single directional bolt with its own wake. Leave no copies
+			// behind and reserve the large burst for the resolved hit.
+			local aim = Vector3D( dest ).sub( source ).transform0( stage.cam.viewmat );
+			if( roller ) aim.y = .0;
+			moving.rot << inverse.getRotation( Quaternion() );
+			moving.rot.synthesize( Quaternion().setHPB( 0, 0, Math.atan2( -aim.y, -aim.x ) ) );
+			moving.timescale = 495.0 / duration;
+		}else{
+			// The other ability marks all have 1100 ms lifetimes. Bring
+			// their opening motion into view even on a 200 ms throw.
+			moving.timescale = 480.0 / duration;
+		}
 		while( onStage( stage, battle ) ){
 			local elapsed = skGetTime()-start;
 			local t = Math.clamp( elapsed/duration, 0.0, 1.0 );
-			local point = curvePoint( source, dest, side, row.shape, t );
+			local point = roller ? rollerPoint( stage.bw, source, dest, caster, target, radius, t ) :
+				curvePoint( source, dest, side, row.shape, t );
 			moving.pos( point );
 			moving.matdirty = true;
 			if( t >= 1.0 ) break;
-			if( elapsed >= next ){
-				makeMark( stage, path, point, radius*(.59-.25*t) );
-				next = elapsed + 64.0;
-			}
 			sleep( 16 );
 		}
 	}catch( ex ){
@@ -159,7 +211,7 @@ local launch = function( stage, battle, caster, target, dmg, id, row, boost ){
 		throw ex;
 	}
 	if( moving.alive ) moving.kill();
-	if( onStage( stage, battle ) && !dmg.miss ){
+	if( !spell && onStage( stage, battle ) && !dmg.miss ){
 		makeMark( stage, path, dest, radius*1.22 );
 		if( boost > 1.0 && ::getResource( markRoot .. "void_echo.ptd" ) )
 			makeMark( stage, markRoot .. "void_echo.ptd", dest, radius*1.65 );
@@ -215,10 +267,11 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local where = pointOn( target );
 	local origin = pointOn( actor );
 	local across = Vector3D( where ).sub( origin ).scale( 1,0,1 );
+	where = ::Rokugan.strikePoint( actor, target );
 	if( across.length() > .05 ) across.normalize();
 	local path = markRoot .. id .. ".ptd";
 	if( dmg.miss ) where.add( 0, .48, 0 );
-	local accent = Vector3D( where ).sub( Vector3D( across ).scale( .27 ) );
+	local accent = Vector3D( where );
 	makeMark( stage, path, accent, radius );
 	switch( row["style"] ){
 		case "pounce":
@@ -229,7 +282,7 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 		case "crosscut":
 		case "wheel":
 		case "feint":
-			makeMark( stage, path, Vector3D( accent ).add( Vector3D( across ).scale( .61 ) ), radius*.71 );
+			makeMark( stage, path, Vector3D( accent ).add( Vector3D( across ).scale( .30 ) ), radius*.71 );
 			break;
 		case "hammer":
 		case "sweep":
@@ -243,6 +296,8 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 
 ::SkillCommand.rtAbilityOrdinary <- null;
 ::SkillCommand.rtAbilityVoid <- null;
+::SkillCommand.rtEdgeStep <- 0;
+::SkillCommand.rtDaikyuDrawn <- false;
 ::SkillCommand._rt_activeAbilityAct <- ::SkillCommand.act;
 ::SkillCommand.act <- function( func, ctx=null ){
 	if( !(src instanceof ::RPGPlayer) || !skill || (ctx && ctx["chr"] != src) )
@@ -270,6 +325,34 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 	local path = markRoot .. asset .. ".ptd";
 	if( !caster || !caster["nativeBody"] || !caster["manuaction"] || !::getResource( path ) )
 		return this._rt_activeAbilityAct( func, ctx );
+	// Only arm a kata here, after signature and protected clip checks. The
+	// corresponding hit_normal uses the same route, even on a repeat cut.
+	local kata = rtAbilitySelection && profile[2]["rt_kata"] && !row["travel"] ?
+		::Rokugan.kataRoute( this, dmg ) : null;
+	local form = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
+		::Rokugan.techniqueRoute( dmg, skill.hitact["hitefx"] ) : null;
+	if( form && (!form.charge || (row["travel"] && !form.bolt)) ) form = null;
+	if( kata && isAttack ) form = kata;
+	local call = !form && isAttack && row["bank"] == "support" ?
+		::Rokugan.callRoute( this, dmg, profile, caster, target ) : null;
+	if( call ) form = call;
+	local kiln = !form && isAttack && (id == "S537" || id == "S615") ?
+		::Rokugan.kilnRoute( this, dmg, profile, caster, target ) : null;
+	if( kiln ) form = kiln;
+	local element = isAttack && typeof( skill["hitact"] ) == SS_TABLE ?
+		(::Rokugan.elementRoute( dmg, skill.hitact["hitefx"] ) ||
+		 ::Rokugan.volleyRoute( dmg, skill.hitact["hitefx"] )) : null;
+	// Gonta's learned Landslide stays on the enemy. Suppress the duplicate
+	// stamp during its release and leave the resolved hit in charge.
+	if( element && element["still"] ) form = element;
+	local remedy = !isAttack && !row["travel"] ?
+		(::Rokugan.recoveryRoute( skill ) || ::Rokugan.ringRoute( skill )) : null;
+	local spell = kata || form || element || remedy || ::Rokugan.kamiRoute( id );
+	// The receipt or the read already gave the result. Keep the same hand
+	// motion and release beat without announcing a second prize or clue.
+	local reads = this["rtReadMark"];
+	local resolved = (dmg && dmg["rtTheftMark"]) || (reads && (!isAttack || (dmg && reads[dmg.dst])));
+	if( spell && row["travel"] && !::getResource( spell.bolt ) ) spell = null;
 
 	local boostRank = skill["rt_vcrit"];
 	local isVoid = (isAttack ? (!dmg.miss && dmg.critical) : true) &&
@@ -283,36 +366,80 @@ local strikeMark = function( stage, id, row, actor, target, dmg, strength ){
 		native = length( script ) ? compilestring_c( script, script ) : null;
 		context = { ...func, ...ctx };
 	}
+	rtKataArt = kata;
 	if( isVoid ) rtAbilityVoid = id;
 	else rtAbilityOrdinary = id;
 	return this._rt_activeAbilityAct( function(){
-		local layer = null;
+		local layer = null, charge = null;
 		try{
 			layer = once ? playMotion( rp3d, id, row, isVoid ) : null;
+			// A later cut has no gesture of its own. Only continue an
+			// already animated sequence on this same Support command.
+			local chained = call && !once && (call.step > 0 || (id == "S193" && call.archer && dmg.cmd.rtDaikyuDrawn));
 			if( layer ){
 				layer.locked = @() layer.animating;
 				anilyr = layer;
 			}
-			local release = skGetTime() + (layer ? (row.beats[2]+(isVoid && row["void"] ? .07 : .0))*1000 : 0);
-			if( layer && onStage( stage, battle ) ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
-			while( skGetTime() < release && onStage( stage, battle ) ) sleep( 16 );
+			local beat = layer ? (row.beats[2]+(isVoid && row["void"] ? .07 : .0))*1000 : 0;
+			if( layer && isAttack && !row["travel"] ) beat = ::Rokugan.contactIn( rp3d, beat );
+			local release = skGetTime() + beat;
+			if( layer && onStage( stage, battle ) ){
+				if( spell ) charge = makeMark( stage, spell.charge, gesturePoint( rp3d, spell ), strength );
+				else if( !resolved ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*.48*strength );
+			}
+			while( skGetTime() < release && onStage( stage, battle ) ){
+				if( charge && charge.alive ){
+					charge.pos( gesturePoint( rp3d, spell ) );
+					charge.matdirty = true;
+				}
+				sleep( 16 );
+			}
+			if( charge && charge.alive ) charge.kill();
 			if( onStage( stage, battle ) ){
 				if( isAttack && target ){
-					if( row["travel"] ) launch( stage, battle, rp3d, target, dmg, asset, row, strength );
-					else strikeMark( stage, asset, row, rp3d, target, dmg, strength );
-				}else if( !isAttack ){
+					if( row["travel"] ){
+						local plain = (call || kiln) && !layer && !chained;
+						launch( stage, battle, rp3d, target, dmg, asset, row, strength, plain ? null : spell );
+						// The second Daikyu shot has its own flight and hit, even if
+						// the first shot missed. Never start another gesture here.
+						if( id == "S193" && layer ) dmg.cmd.rtDaikyuDrawn = true;
+					}else if( (!form || (call && !layer && !chained)) && !resolved ) strikeMark( stage, asset, row, rp3d, target, dmg, strength );
+					if( (row["travel"] || form) && spell && layer && !dmg.miss && onStage( stage, battle ) ){
+						// A quick blade or shot arrives before the gesture finishes.
+						// Keep a small moving spark there until hit_normal resolves.
+						local hold = (row.finish-row.start)*1000.0/30.0 - beat - (row["travel"] || 0);
+						if( hold > 120 ){
+							local at = form ? ::Rokugan.techniquePoint( stage, rp3d, target ) : pointOn( target ).add( 0,.46,0 );
+							local spark = makeMark( stage, spell.charge, at, kiln ? .46 : (form ? .78 : .67) );
+							spark.timescale = 763.0/(hold+40);
+						}
+					}
+				}else if( kata && kata.stance ){
+					// A no-strike kiho grants the caster a stance. Its selected
+					// target can still be an enemy left over from the school menu.
+					::Rokugan.kataStance( stage, rp3d, kata );
+				}else if( !isAttack && !resolved && !(remedy && remedy.prepare) ){
 					local placed = false;
 					foreach( member in (selected || []) ){
 						local recipient = battle.getChara3D( member );
 						if( !recipient ) continue;
-						placeOnTarget( stage, asset, row, recipient, strength );
+						if( spell ){
+							local seed = makeMark( stage, spell.charge, pointOn( recipient ), strength*(remedy ? .51 : .78) );
+							seed.timescale = 1.85;
+						}else placeOnTarget( stage, asset, row, recipient, strength );
 						placed = true;
 					}
 					if( !placed ) makeMark( stage, path, gesturePoint( rp3d ), row.mark*strength );
 				}
 			}
+			if( kiln && layer && spell == kiln && onStage( stage, battle ) ) dmg.rtKilnArt = kiln;
+			if( call && (layer || chained) && (!call.archer || spell == call) && onStage( stage, battle ) ){
+				dmg.rtCallArt = call;
+				if( call.chain ) dmg.cmd.rtEdgeStep = call.step+1;
+			}
 			printf( "ABILITY PRESENT %S %S %S\n" % (id, row.phase, isVoid ? "void" : "ordinary") );
 		}catch( ex ){
+			if( charge && charge.alive ) charge.kill();
 			printf( "ABILITY PRESENT fallback %S %S\n" % (id, ex) );
 			if( layer ) layer.locked = 0;
 		}

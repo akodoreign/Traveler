@@ -1,0 +1,53 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local a=r.roadMotion.actor(st,2),b=r.roadMotion.actor(st,4),c=r.roadMotion.actor(st,6);
+if(st.mapid=="M301" && b) printf("[ESTATE-SEAT] %.3f %.3f %.3f\n",b.pos.x,b.pos.y,b.pos.z);
+printf("[ESTATE] %S %d %d %d %d %d %d %d %d %d %d %d %d %d %d %S %.2f %.2f %.2f %.2f %.2f %.2f %.2f %d\n",
+       st.mapid,int(v["G691"]||0),int(!!v["G692"]),int(!!v["G693"]),int(!!v["G694"]),
+       int(!!v["G702"]),int(!!v["G587"]),int(!!v["G629"]),int(!!v["G670"]),int(!!v["G679"]),
+       ::rpgstat.countItems("I167",false),::rpgstat.countItems("I169",false),int(v["G293"]||0),
+       int(v["G294"]||0),int(v["G1227"]||0),goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,
+       p.x,p.z,r.clock.total(),a?a.pos.x:0.,b?b.pos.z:0.,int(!!c));
+if(st.searchdst && st.searchdst["event"] && st.searchdst.event["data"])
+    printf("[ESTATE-CHECK] %S\n",st.searchdst.event.data.name);
+printf("[ESTATE-JOURNAL] %S\n",r.journalMainText());
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[ESTATE-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtestatesave");
+r.estateVisits <- int(r["estateVisits"]||0)+1;
+if(save>=0 && r.estateVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[ESTATE-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtestatetrace");
+if(trace<0 || r["estateTracing"]) return;
+r.estateTracing <- true;
+local prefix="tmp/rt_shot/bot_estate_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(1){
+        sleep(27);
+        local here=::rpgstage;
+        if(!here || !here["rtEstate"]) continue;
+        local q=here.rtEstate;
+
+        foreach(shot in [["play",836],["tug",335],["capture",730],["rift",595],["garden",912],
+                ["ash",1090],["bridge",682],["gate",693],["bloom",1120],["ashes",1150],
+                ["note",1180],["warning",1170],["read",1240],["keep",849]]){
+            local id=(q.lord && q.dark ? "dark_" : "") .. shot[0] .. shot[1];
+            if(q.key!=shot[0] || q.ms<shot[1] || shots[id]) continue;
+            shots[id] <- true;
+            printf("[ESTATE-BEAT] %S %d %d %d %d %d %d %d\n",id,int(q.ms),int(q.hero==here.player3d),
+                   int(q.note.visible),int(q.slip.visible),int(q.scroll.visible),
+                   int(!!(q.girl && q.girl.visible)),int(q.split[0].visible));
+            r.rtshot(prefix .. id .. ".raw");
+        }
+    }
+});

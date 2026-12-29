@@ -61,8 +61,8 @@ HIRUMA RYOICHI: Your father's map got wet.
 NATSUKO: (too quickly) It's oiled. It's fine.
 NATSUKO: It's been through worse than rain.
 HIRUMA RYOICHI: You still look at it every night.
-HIRUMA RYOICHI: Thirty years of Hiruma died looking for that road home, Natsuko.
-NATSUKO: Then the thirty-first should at least look at the map first.
+HIRUMA RYOICHI: Your father spent thirty years on that map, Natsuko. Fifteen generations before him died looking.
+NATSUKO: He gave it thirty years. I can give it a few minutes every night.
 (Beat. The rain eases.)
 NATSUKO: (quietly) Go to sleep, Ryoichi. I've got the watch.
 HIRUMA RYOICHI: You always have the watch.
@@ -94,14 +94,14 @@ HIDA TOMOE: Nobody does, on the Wall. Go and find out.
 MAP: `hoshi_town` (day) · TRIGGER: arrive with the cart
 NARRATION: Hoshi-no-Ichi. A Yasuki market town where salt, fish and gossip change hands every hour.
 (The cart pulls in. Merchants mob it.)
-CART DRIVER: Rice! Is there rice?
-MERCHANT: Is there any *egg*?
+CART DRIVER: Back up! Let me unload the cart!
+MERCHANT: Please tell me you've got eggs.
 CART DRIVER: Eggs? I brought pickled radish.
 MERCHANT: (wailing) Radish!
 NATSUKO: (aside) …Rest. Right.
 (Inside the noodle stall: a big Crab bushi, red-faced, glares at his bowl.)
 ANGRY CRAB BUSHI: Egg-drop soup!
-KIYO: Y-yes, my lord!
+KIYO: Yes, my lord!
 ANGRY CRAB BUSHI: Where. Is. The. EGG.
 KIYO: There isn't an egg in the whole town, my lord! I swear it!
 ANGRY CRAB BUSHI: Then what am I drinking?!
@@ -110,7 +110,7 @@ NATSUKO: Drop soup.
 ANGRY CRAB BUSHI: …What?
 NATSUKO: No egg. Just the drop. Very pure. Very Crab.
 NATSUKO: Drink it and let the girl go.
-(Long pause. He drinks. He starts to laugh, a big helpless laugh.)
+(He drinks. He starts to laugh, a big helpless laugh.)
 ANGRY CRAB BUSHI: Drop soup! Ha! You're from the Wall.
 NATSUKO: Is it that obvious?
 ANGRY CRAB BUSHI: Nobody else would talk to me like that.
@@ -225,7 +225,7 @@ MAP: `egg_caves_1–3` · TRIGGER: enter cave
 "The cave is unstable. **Big attacks** (area skills, Boosted multi-hits) fill the **Rumble** meter.
 When it's full — **cave-in!** Everyone takes damage, enemies too."
 (Cave 1: nests of straw; stolen fans and mirrors laid out in careful circles.)
-NATSUKO: Mirrors. Fans. Kiyo's town has been decorating a cave.
+NATSUKO: Mirrors. Fans. Just like Kiyo said. So this is where they went.
 (Interaction: the stolen-thing circles → [ITEM +Kite Mirror] [ITEM +Wooden Fish] [ITEM +Pearl Hairpin]. Return them in
 Hoshi-no-Ichi after the chapter: the kite child, Gonta's boy [IF hidden_ones_cleared], Kiyo.)
 SQUEAK: Big-man say: shiny things help magic.
@@ -241,10 +241,11 @@ NATSUKO: (lifting one) These marks… they look like a child drew a nightmare.
 SQUEAK: Big-man paint. Every night. Paint-paint-paint.
 [BATTLE b_cave_beetles]
 (Cave 3: polished Imperial armour on a driftwood stand.)
-NATSUKO: Seppun colours. An Imperial guard's armour… polished every day.
-[IF talked_satomi]
+[INSPECT Seppun guard armour]
+NATSUKO: Look at that shine. Someone's been polishing it down here.
+[IF talked_satomi AND not yet met Ryozo, including a later visit back to the stand]
 NATSUKO: (quietly) Satomi's nephew.
-NATSUKO: Ryozo. You're Seppun Ryozo.
+NATSUKO: This must be his.
 [END]
 [BATTLE b_cave_nezumi_b]
 [SAVE] (before the altar)
@@ -255,8 +256,9 @@ MAP: `egg_caves_altar` · TRIGGER: enter altar cave
 enormous care: SEPPUN RYOZO.)
 SEPPUN RYOZO: (not looking up) Another one, Squeak? Did you bring me the fresh ones?
 SQUEAK: (small) Brought scout.
+[If Natsuko has not identified the armour, show the name stitched on his cuff while he paints.]
 SEPPUN RYOZO: (looking up, radiant) A Crab! Wonderful! Come, come — you'll understand. Your people fight darkness!
-NATSUKO: My people fight goblins. What are you doing, Ryozo?
+NATSUKO: We fight goblins. What are you doing with those eggs, Ryozo?
 SEPPUN RYOZO: You know my name! Then you know I was a guardsman of the Emperor himself.
 SEPPUN RYOZO: And I learned the secret the shugenja hide. (holding up an egg) Magic without blood.
 SEPPUN RYOZO: The life inside the shell is the offering. No blood. No sin. A clean sorcery!
@@ -266,7 +268,7 @@ SEPPUN RYOZO: (beaming) Of course it works!
 NATSUKO: What happened when you tried it?
 SEPPUN RYOZO: (long pause) …The eggs must be fresher.
 > CHOICE "Reach Ryozo" (pick until success or 3 tries)
-  - [IF talked_satomi] "Your aunt Satomi is in Hoshi-no-Ichi. She's frightened for you." → [SET ryo_a]
+  - [IF talked_satomi] "Your aunt Satomi's in town. She's scared for you." → [SET ryo_a]
       SEPPUN RYOZO: Aunt Satomi? (the brush trembles) She… she's here? She came?
   - "These nezumi will die for you. Is that clean?" → [SET ryo_b]
       (The young nezumi look up at him. He looks at them. For a moment, he sees them.)
@@ -276,7 +278,7 @@ SEPPUN RYOZO: (long pause) …The eggs must be fresher.
 [IF ryo_a AND ryo_b]
 SEPPUN RYOZO: (setting the egg down very carefully) …It never worked. Not once. I knew.
 SEPPUN RYOZO: I just couldn't stop painting. If I stopped, I'd have to go home a failure.
-NATSUKO: (kneeling to his level) My whole family's failed to go home for fifteen generations, Ryozo.
+NATSUKO: (kneeling to his level) My family's been trying to get home for fifteen generations.
 NATSUKO: You get up and try again. That's all there is.
 SEPPUN RYOZO: (tears) …Will you take me to her?
 NATSUKO: Yes.
@@ -355,12 +357,12 @@ NATSUKO: I rested.
 HIDA SACHIKO: You've got a black eye.
 NATSUKO: I rested hard.
 (A RUNNER in Kaiu colours waits at the gate, a sealed letter in his hand.)
-RUNNER: Hiruma Natsuko? The karo of Kyuden Hida, Kaiu Takakana, summons you.
+RUNNER: Hiruma Natsuko? A summons from Kaiu Takakana, the karo of Kyuden Hida.
 HIDA SACHIKO: Kyuden Hida! The Champion's castle! What did you *do*?
 NATSUKO: I went on leave.
 HIDA SACHIKO: (to the sky) Fortunes help us. Never let her rest again.
 NATSUKO: (reading the letter; quietly) He wants a Hiruma nobody at court would notice.
-NATSUKO: (folding it away, smiling a little) Well. That's me.
+NATSUKO: (folding it away, smiling a little) Oh... Huh. That would be me.
 [CHAPTER COMPLETE]
 
 ### Chapter complete card

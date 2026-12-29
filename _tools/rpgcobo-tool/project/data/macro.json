@@ -931,11 +931,38 @@
 							"time": 1000
 						},
 						{
-							"cmd": "cmd_showmsg",
-							"key": "message_talk",
-							"name": "",
-							"text": "Good morning! Safe travels - and do come back.",
-							"uiclose": 2
+							"cmd": "cmd_script",
+							"code": "W = ::Rokugan.snowBooking();",
+							"desc": "SCRIPT"
+						},
+						{
+							"cmd": "cmd_if",
+							"reqs": [
+								{
+									"lvar": "W",
+									"op": "==",
+									"rvar": true
+								}
+							],
+							"cmdblocks": [
+								[
+									{
+										"cmd": "cmd_compute",
+										"lvar": "G1769",
+										"op": "=",
+										"rvar": true
+									}
+								],
+								[
+									{
+										"cmd": "cmd_showmsg",
+										"key": "message_talk",
+										"name": "",
+										"text": "Good morning! Safe travels - and do come back.",
+										"uiclose": 2
+									}
+								]
+							]
 						},
 						{
 							"cmd": "cmd_script",

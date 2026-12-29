@@ -1,0 +1,3 @@
+local r=::Rokugan;
+printf("[EXHIBIT] %S %S\n",::rpgstage.mapid, r.bustKey("Court judge") || "none");
+if(r.bustview && r.bustview.target>0) printf("[EXHIBIT] visible %S\n",r.bustkey);

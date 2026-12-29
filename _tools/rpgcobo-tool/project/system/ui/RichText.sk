@@ -71,7 +71,8 @@ class RichText
 		//	定期的に解放して無駄を無くす。
 		local s = decodeESC( intext);
 		if( lbl.usetemplate && s.contains( "$")){
-			local fn = ::compiletemplate_c( s);
+			//	(the template is built with sprintf: a plain percent sign, "+15%)", threw "invalid format" on the equip and shop screens)
+			local fn = ::compiletemplate_c( s.replace( "%", "%%"));
 			try{
 				s = fn();
 			}catch( ex){

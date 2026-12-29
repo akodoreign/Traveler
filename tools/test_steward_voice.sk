@@ -1,0 +1,12 @@
+// Testplay only. Run the real event and messages but supply a deterministic
+// losing bout so no controller input or engine speed can change the result.
+local r = ::Rokugan;
+if( ::arguments.indexOf( "-rtstewardchamp") >= 0 ){
+	r.mawashiGive( "A211");
+	r.mawashiGive( "A218");
+}else if( ::arguments.indexOf( "-rtstewardloss") >= 0 ){
+	r.miniGame = function( id ){
+		printf( "[STEWARD-LOSS] %S\n", id);
+		return 2;
+	};
+}

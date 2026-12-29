@@ -54,6 +54,8 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganIdeSong.sk");
 	runsk( srcdir .. "/RokuganRanks.sk");		//	Insight Ranks 2-5 at Lv 15/30/45/60 (docs/rules/progression-v2.md)
 	runsk( srcdir .. "/RokuganJobs.sk");		//	jobs and traits (progression-v2.md section 3)
+	runsk( srcdir .. "/RokuganCleanHits.sk");	//	melee runs in and really reaches (before all other attackAction wrappers; tools/weapon_tips.py)
+	runsk( srcdir .. "/RokuganImpact.sk");
 	runsk( srcdir .. "/RokuganSchoolSpecial.sk");
 	runsk( srcdir .. "/RokuganTattooDragon.sk");
 	runsk( srcdir .. "/RokuganVoidCrit.sk");	//	Void criticals (bust cut-in + party gift), companion school ranks
@@ -92,6 +94,9 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganBustData.sk");	//	dialog busts: name -> images (tools/gen_busts.py)
 	runsk( srcdir .. "/RokuganSeamstressData.sk");	//	Mitsue's disguise upgrades as quests (tools/seamstresses.py)
 	runsk( srcdir .. "/RokuganSeamstress.sk");
+	runsk( srcdir .. "/RokuganPeopleData.sk");	//	three people to help before a much harder chapter (tools/people_quests.py)
+	runsk( srcdir .. "/RokuganCoastRequests.sk");	//	original Kaiu Wall requests and their saved tracking IDs
+	runsk( srcdir .. "/RokuganPeople.sk");		//	(after RokuganMarker and RokuganJournal), and the word of warning where foes are far too strong
 	runsk( srcdir .. "/RokuganBust.sk");		//	dialog busts behind the message box (after RokuganField: wraps showMessage)
 	runsk( srcdir .. "/RokuganCloseup.sk");	//	conversation emotes + close-ups (act / zoom on a line; after RokuganBust: wraps showMessage)
 	runsk( srcdir .. "/RokuganMini.sk");		//	Winter Court mini-games: the Yumi contest, Takeo's horse race
@@ -111,20 +116,99 @@ function loadPlugin( args, opt){
 	runsk( srcdir .. "/RokuganSadane.sk");
 	runsk( srcdir .. "/RokuganCastleGames.sk");
 	runsk( srcdir .. "/RokuganStage3D.sk");		//	the mini-games' 3D stage (needs RTMini)
+	runsk( srcdir .. "/RokuganCourseVFX.sk");	//	arrow strokes, target impacts and hoof spray
 	runsk( srcdir .. "/RokuganMini3D.sk");		//	the archery contest, the race and yabusame in 3D
+	runsk( srcdir .. "/RokuganTableVFX.sk");	//	card, ink, clue, elemental ring and stone cues
 	runsk( srcdir .. "/RokuganTable3D.sk");		//	memory, ink, the Kitsuki Method, the rings and Go in 3D
 	runsk( srcdir .. "/RokuganMasks3D.sk");		//	the Game of Masks: the masks as spirits on the Scorpion stage
 	runsk( srcdir .. "/RokuganTrial.sk");		//	the Phoenix trial of Isawa Mieko (::Rokugan.miniGame( "trial"); needs RTMini)
+	runsk( srcdir .. "/RokuganKitchenVFX.sk");	//	utensils, steam and recipe flourishes
+	runsk( srcdir .. "/RokuganCooking.sk");		//	Sayo's kitchen: the inns' cooking game and the herbalist's robe
+	runsk( srcdir .. "/RokuganConcoct.sk");		//	the herbalist's robe: any two things from the bag, one brew
+	runsk( srcdir .. "/RokuganMawashi.sk");		//	the mawashi: castle rivals, prizes, bare-handed arts (tools/mawashi_quest.py; before RokuganSumai)
+	runsk( srcdir .. "/RokuganSumaiVFX.sk");	//	clay, salt and projected ringside marks
 	runsk( srcdir .. "/RokuganSumai.sk");		//	the Ikoma Grand Sumai at Shiro Akodo (::Rokugan.miniGame( "sumai_bard" ..); needs RTMini)
+    runsk( srcdir .. "/RokuganFieldSumai.sk");       // Natsuko's outdoor challenges
 	runsk( srcdir .. "/RokuganNav.sk");		//	walking round things (the marker chaser's paths)
 	runsk( srcdir .. "/RokuganChase.sk");		//	the marker chaser (only with -rtchase: tools/markerchase.py)	//	the castles' clan games: ink, kitsuki, rings, yabusame (needs RTMini)		//	the Game of Masks at Kyuden Bayushi (needs RTMini, RokuganCloseup)
+	runsk( srcdir .. "/RokuganChaseKit.sk");	//	... what it buys, wears and uses
+	runsk( srcdir .. "/RokuganChaseCare.sk");	//	... and how it looks after its party: Yosai, hirelings, levels
 	runsk( srcdir .. "/RokuganUpdate.sk");		//	the title screen's Update / Verify (against GitHub)
 	runsk( srcdir .. "/RokuganBackdrop.sk");		//	painted panoramas behind the maps (bg type tex)
+	runsk( srcdir .. "/RokuganGroundData.sk");	//	which surfaces get the fine grounds (tools/ground_faces.py)
+	runsk( srcdir .. "/RokuganGroundRims.sk");	//	which terrains have ragged rims between their grounds (tools/ground_edges.py)
 	runsk( srcdir .. "/RokuganEnvironmentKit.sk");
+	runsk( srcdir .. "/RokuganRoadBlocks.sk");	//	closed roads: barricades and Lion camps along the map edges (tools/road_blocks.py)
+	runsk( srcdir .. "/RokuganBorders.sk");		//	what lies beyond the edges of a map: roofs round the castle floors, land and sea running on (tools/build_borders.py)
+	runsk( srcdir .. "/RokuganWind.sk");		//	the wind in the leaves: leaf.skfx (after RokuganBorders: dresses every plant it finds)
 	runsk( srcdir .. "/RokuganSpells.sk");		//	the spells that used to do nothing (tools/spell_effects.py); wraps the hooks above
 	runsk( srcdir .. "/RokuganVoice.sk");		//	recorded dialogue (after RokuganCloseup: wraps showMessage; tools/pack_voices.py)
 	runsk( srcdir .. "/RokuganChatterData.sk");	//	battle and victory lines, spoken only (tools/chatter_lines.py)
 	runsk( srcdir .. "/RokuganChatter.sk");		//	(after RokuganSpells: wraps onPostCommand)
+	runsk( srcdir .. "/RokuganHear.sk");			//	listening test runs: lines play in full (only with -rthear; after RokuganChatter)
+	runsk( srcdir .. "/RokuganTutorialData.sk");	//	what Yosai says in the lesson at New Game
+	runsk( srcdir .. "/RokuganTutorial.sk");		//	the lesson itself (after everything it wraps: battle, marker, journal, foes, voice)
+	runsk( srcdir .. "/RokuganPhoto.sk");		//	photo mode: P, both sticks, or the pause screen (after everything that wraps the stage)
+	runsk( srcdir .. "/RokuganDayNightData.sk");	//	which maps live with the clock (tools/daynight_maps.py)
+	runsk( srcdir .. "/RokuganDayNight.sk");		//	the clock, the light of the hour, the tide of the land-bridge (after everything that wraps the stage)
+	runsk( srcdir .. "/RokuganAmbience.sk");	// Outdoor loops follow the clock and effects slider.
+	runsk( srcdir .. "/RokuganTownMoves.sk");	//	the clips of the townsfolk (tools/town_motion.py)
+	runsk( srcdir .. "/RokuganTownHouses.sk");	//	the homes behind doors that used to be shut (tools/town_houses.py; after the marker, compass, dye and clock lists)
+	try{ runsk( srcdir .. "/RokuganTownLife.sk"); }catch( ex){ printexception( ex); }	//	residents with a trade and a day, animals, noren, stands (tools/town_life.py; after the clock)
+	runsk( srcdir .. "/RokuganSceneProps.sk");
+	runsk( srcdir .. "/RokuganQuarry.sk");
+	runsk( srcdir .. "/RokuganNightRoad.sk");
+	runsk( srcdir .. "/RokuganInnWindow.sk");
+	runsk( srcdir .. "/RokuganEggAltar.sk");
+	runsk( srcdir .. "/RokuganPupDen.sk");
+	runsk( srcdir .. "/RokuganPleasantEaves.sk");
+	runsk( srcdir .. "/RokuganUshimo.sk");
+	runsk( srcdir .. "/RokuganGallery.sk");
+	runsk( srcdir .. "/RokuganHoju.sk");
+	runsk( srcdir .. "/RokuganMagonojo.sk");
+	runsk( srcdir .. "/RokuganLionRoad.sk");
+	runsk( srcdir .. "/RokuganKamatori.sk");
+	runsk( srcdir .. "/RokuganJadeCeremony.sk");
+	runsk( srcdir .. "/RokuganKaiuGarden.sk");
+	runsk( srcdir .. "/RokuganWinterSeal.sk");
+	runsk( srcdir .. "/RokuganHistory.sk");
+	runsk( srcdir .. "/RokuganBushido.sk");
+	runsk( srcdir .. "/RokuganSorrowBanner.sk");
+	runsk( srcdir .. "/RokuganPetition.sk");
+	runsk( srcdir .. "/RokuganCamellia.sk");
+	runsk( srcdir .. "/RokuganTorii.sk");
+	runsk( srcdir .. "/RokuganEstate.sk");
+	runsk( srcdir .. "/RokuganKuzushi.sk");
+	runsk( srcdir .. "/RokuganStacks.sk");
+	runsk( srcdir .. "/RokuganScriptorium.sk");
+	runsk( srcdir .. "/RokuganCoastTide.sk");
+	runsk( srcdir .. "/RokuganUntouchedTea.sk");
+	runsk( srcdir .. "/RokuganEnvoys.sk");
+	runsk( srcdir .. "/RokuganLakeWitnesses.sk");
+	runsk( srcdir .. "/RokuganSnowGarden.sk");
+	runsk( srcdir .. "/RokuganFrostLantern.sk");
+	runsk( srcdir .. "/RokuganGardenNight.sk");
+	runsk( srcdir .. "/RokuganScholar.sk");
+	runsk( srcdir .. "/RokuganToriiCrowd.sk");
+	runsk( srcdir .. "/RokuganRidgeTorches.sk");
+	runsk( srcdir .. "/RokuganConsumer.sk");
+	runsk( srcdir .. "/RokuganLanternMemorial.sk");
+	runsk( srcdir .. "/RokuganTreatyRites.sk");
+	runsk( srcdir .. "/RokuganSameDojo.sk");
+	runsk( srcdir .. "/RokuganArchiveNight.sk");
+	runsk( srcdir .. "/RokuganIceDuel.sk");
+	runsk( srcdir .. "/RokuganFallenMaps.sk");
+	runsk( srcdir .. "/RokuganGardenTea.sk");
+	runsk( srcdir .. "/RokuganWhiteFlag.sk");
+	runsk( srcdir .. "/RokuganMooring.sk");
+	runsk( srcdir .. "/RokuganTwelfthName.sk");
+	runsk( srcdir .. "/RokuganSupper.sk");
+	runsk( srcdir .. "/RokuganColoursData.sk");	//	what each map needs to shine (tools/map_colours.py)
+	runsk( srcdir .. "/RokuganColours.sk");		//	exposure, richness and white balance of each map (after the clock)
+	runsk( srcdir .. "/RokuganIconData.sk");	//	a picture for every weapon, item and technique (tools/svg/bake_icons.py)
+	runsk( srcdir .. "/RokuganIcons.sk");
+	runsk( srcdir .. "/RokuganSky.sk");			//	what falls from the sky, by place
+	runsk( srcdir .. "/RokuganAutosave.sk");	//	every five minutes and when the menu closes
 	runsk( srcdir .. "/RokuganBot.sk");			//	test player for tools/playbot.py (only with -rtbot)
 	return true;
 }

@@ -1,0 +1,8 @@
+// Private bot fixture. Capture a normal field state outside dialogue.
+local i = ::arguments.indexOf("-rtphoenixsave");
+local st = ::rpgstage;
+if (i < 0 || st.mainevent || st["battle"] || st.mapid != "M285") throw "Unsafe Phoenix save point";
+::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+::rpgstat.mapid = st.mapid;
+::rpgstat.savetime = Date.currentTime();
+FileRef(::arguments[i+1]).save(ObjectOutput.encode(::rpgstat));

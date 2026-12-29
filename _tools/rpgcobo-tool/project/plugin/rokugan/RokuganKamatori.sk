@@ -1,0 +1,367 @@
+// The Phoenix requests share this road with the Lion's procession.
+// Restore a stationary old market stall only at its former address.
+::RPGStageEventRunner.rtBeforeKamatori <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    if(stage.mapid=="M252" && data["memo"]=="people" && !es["act"] && es["spawnpos"]){
+        foreach(row in [[141,"EP698",31.,15.],[142,"EP390",36.,16.5],[143,"EP1119",24.,16.5]]){
+            if(evid!=row[0] || data["mdlid"]!=row[1]) continue;
+            if(Math.abs(es.spawnpos[0]-row[2])<.02 && Math.abs(es.spawnpos[2]-row[3])<.02){
+                es=clone es;
+                es.spawnpos=null;
+            }
+        }
+    }
+    this.rtBeforeKamatori(es);
+};
+::Rokugan.doseDue <- function(wait){
+    local c=this.clock,due=::rpgvar["G1784"]/60.;
+    if(wait && c.total()<due){
+        c.setTotal(due);
+        this.dn.snap=true;
+        c.check();
+    }
+    return c.total()>=due;
+};
+// A party can leave between the battle and the next interaction. Rebuild
+// the prompt from the saved phase each time the journal or tracker opens.
+::Rokugan.beforeKamatoriEntry <- ::Rokugan.journalQuest;
+::Rokugan.journalQuest <- function(q,party=false){
+    local e=this.beforeKamatoriEntry(q,party),v=::rpgvar;
+    if(!e || e.done || q.id<309 || q.id>311 || !v[q.taken] || v[q.hunted]) return e;
+    if(q.id==309 && v["G1781"]) e.text="Kneel between the tea rows on the shrine road west of Kamatori.";
+    if(q.id==310 && v["G1782"]) e.text=v["G1783"] ?
+        "Leave a pinch of medicine beside the sick man on the shrine road west of Kamatori." :
+        "Recover the jar east of the rock on the shrine road west of Kamatori.";
+    if(q.id==311 && v["G1786"]) e.text="Gather the little lights beside the shrine road west of Kamatori.";
+    return e;
+};
+::Rokugan.beforeKamatoriGoal <- ::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local g=this.beforeKamatoriGoal(cur,road,storyOnly);
+    if(!g || g[0]!="M251" || g[2]!=13.) return g;
+    local v=::rpgvar;
+    if(g[1]==59. && v["G1781"] && !v["G2548"]) return ["M251",59.,13.5];
+    if(g[1]==42. && v["G1782"] && !v["G2551"]) return v["G1783"] ?
+        ["M251",41.,12.5] : ["M251",43.,13.5];
+    if(g[1]==25. && v["G1786"] && !v["G2554"]) return ["M251",25.,13.5];
+    return g;
+};
+::RPGStage.rtKamatori <- null;
+// The default search rays start at the waist and angle downward. Try one
+// at eye level across this vendor's own counter, still testing obstructions.
+::RPGStage.rtKamatoriReach <- ::RPGStage._rt_follow_reach;
+::RPGStage._rt_follow_reach <- function(a,b){
+    if(this.rtKamatoriReach(a,b)) return true;
+    if(mapid!="M252" || !rtKamatori || !rtKamatori["solids"] || !b["event"]) return false;
+    local n=b.event.evid,x=n==141 ? 26 : n==142 ? 33 : n==143 ? 23 : 0;
+    if(!x || !rtKamatori.solids[x] || Math.abs(a.pos.x-x)>1.43 || a.pos.z<2.1 || a.pos.z>5.53) return false;
+    local hit=b3world.rayTest(1,Vector3D(a.pos.x,3.23,a.pos.z),Vector3D(b.pos.x,3.23,b.pos.z),
+        -1,0xf00,b3Result(8));
+    return !hit.len() || hit.bodyb==b.b3body;
+};
+::RPGStage.rtPreKamatori <- ::RPGStage.updateStageBody;
+local m=::Rokugan.roadMotion;
+local make=function(st){
+    local env=st.rtEnvironmentKit;
+    local motion=@(name) ::getMotionData(::getResource("/resource/native_environment/" .. name .. ".mot"));
+    local q={bank=motion("magonojo"),bed=motion("ushimo_bedside"),low=motion("hoju_night"),time=0.,ms=0.,key="",leaves=[]};
+    local add=function(name,x=0.,y=0.,z=0.,scale=1.,h=0.){
+        local o=env.add("kamatori_" .. name,x,y,z,scale,h);
+        env.castShade(o);
+        return o;
+    };
+    q.jar <- add("medicine");
+    if(st.mapid=="M251"){
+        q.wake <- motion("kamatori_wake");
+        add("rock",41.71,2.,13.18);
+        for(local j=0;j<6;j++){
+            add("tea",56.53+j,2.,14.18,.96,j*3.1);
+            if(j==2 || j==3) continue;
+            add("tea",56.51+j,2.,11.97,.88,j*.67);
+        }
+        for(local j=0;j<7;j++) q.leaves.append(add("fallen",58.5,2.,13.,1.22));
+        q.dose <- add("mound",0.,0.,0.,1.74);
+    }else{
+        q.stalls <- [add("stand",26.,2.,3.57),add("stand",33.,2.,3.57),add("lamps",23.,2.,3.54)];
+        for(local j=0;j<8;j++) q.leaves.append(add("leaf",25.52+.09*j,2.553+.005*(j%3),
+                                               3.56+.11*Math.cos(j*2.6),.74,j*.74));
+        q.heaps <- [];
+        for(local j=0;j<11;j++) q.heaps.append(add("mound",32.57+.168*(j%6)+.072*int(j/6),
+                                                   2.526,3.48+.196*int(j/6),.99));
+        q.flames <- [];
+        for(local j=0;j<5;j++) q.flames.append(env.add("hunt_silk_fire",22.392+j*.304,
+            2.685+Math.abs(j-2)*.133,3.54,.29,j*.6));
+        q.flowers <- add("flowers",32.45,2.52,3.61);
+        q.spoon <- add("spoon");
+        q.other <- add("leaf",0.,0.,0.,.78);
+        q.soup <- add("soup");
+        q.leaf <- add("leaf");
+        q.gift <- env.add("lionway_cloth",0.,0.,0.,.63,.15);
+        env.castShade(q.gift);
+    }
+    return q;
+};
+local step=function(st,q,x,z,aimx,aimz,zoom){
+    local a=st.player3d;
+    st.mainevent.setManualAction(a);
+    m.walk(st,0,x,z,729.);
+    local w=a["nativeWeapon"];
+    if(w){
+        w.setVisible(false);
+        st.mainevent._setstopfunc("rt_kamatori_weapon",@() w.setVisible(a.visible));
+    }
+    q.target <- [aimx,aimz];
+    q.settled <- false;
+    q.spots <- [];
+    local f=::Rokugan.pfol;
+    if(f.stage==st) foreach(i,b in f.objs)
+        q.spots.append([b,b.pos.x,b.pos.z,x+(i%2==0 ? -1. : 1.)*(1.4+.74*int(i/2)),z-.45]);
+    if(st.mapid=="M252" && z>4.) foreach(i,w in q.spots){
+        w[3]=aimx+(x<aimx ? 1.12 : -1.12)*(i%2==0 ? 1. : -1.);
+        w[4]=4.48+.85*int((i+1)/2);
+    }
+    if(q.key=="lift") foreach(i,w in q.spots){
+        // The usual left shoulder position is occupied by the patient and rock.
+        w[4]=11.92-.16*int(i/2);
+    }
+    if(q.key=="pray") foreach(i,w in q.spots){
+        // Keep even the back of a full party in the open lane between the rows.
+        w[3]=60.02+.85*i;
+        w[4]=13.06+.13*(i%2);
+    }
+    m.focus(st,aimx,aimz,zoom);
+};
+::Rokugan.kamatoriBeat <- function(key){
+    local st=::rpgstage;
+    if(!st.mainevent) return;
+    if(!st.rtKamatori) st.rtKamatori=make(st);
+    local s=st.rtKamatori;
+    s.key=key;
+    s.ms=0.;
+    if(st.mapid=="M252"){
+        local x=(key=="eleven" || key=="jar" || key=="meal") ? 33. :
+            (key=="leaf" || key=="taste") ? 26. : 23.;
+        local p=st.player3d.pos,behind=p.z>3.6;
+        local offset=behind ? (p.x<x ? -1.12 : 1.12) : .63;
+        step(st,s,x+offset,behind ? 4.48 : 2.84,x,3.56,key=="eleven" ? 11.1 : 9.7);
+    }
+    if(key=="sleep") step(st,s,59.,11.27,59.,12.82,7.38);
+    if(key=="pray") step(st,s,59.,13.36,59.,13.68,9.4);
+    if(key=="sick") step(st,s,42.,11.23,42.,12.68,7.9);
+    if(key=="lift") step(st,s,42.74,13.1,42.94,13.52,9.5);
+    if(key=="pinch" || key=="recover") step(st,s,40.44,12.18,40.86,12.81,9.4);
+    if(key=="cold") step(st,s,25.,11.11,25.,12.72,7.4);
+    if(key=="home") step(st,s,25.,12.41,25.71,13.1,6.54);
+    if(key=="flank"){
+        local a=m.actor(st,95);
+        if(a) m.release(a);
+        m.walk(st,95,40.72,11.66,916.);
+        m.walk(st,96,43.26,11.71,928.);
+    }
+};
+local approach=function(st,q){
+    local t=q.ms;
+    if(t>738.){
+        if(!q.settled){
+            q.settled=true;
+            st.player3d.anime2({id="stand"});
+        }
+        m.turn(st.player3d,q.target[0],q.target[1]);
+    }
+    local f=::Rokugan.pfol;
+    if(f.stage==st) foreach(i,w in q.spots){
+        if(i>=length(f.objs) || w[0]!=f.objs[i]) continue;
+        local b=w[0],u=m.unit(t/833.);
+        m.place(b,Math.lerp(w[1],w[3],u),2.4,Math.lerp(w[2],w[4],u),0.);
+        if(u<1.){
+            m.turn(b,w[3],w[4]);
+            if(!f.walking[i]){f.walking[i]=true;b.anime2({id="walk"});}
+        }else{
+            m.turn(b,q.target[0],q.target[1]);
+            if(f.walking[i]){f.walking[i]=false;b.anime2({id="stand"});}
+        }
+    }
+};
+local lift=function(g,a,x,y,z,u,h=0.){
+    local hand=m.midhands(a);
+    m.prop(g,Math.lerp(x,hand.x,u),Math.lerp(y,hand.y+.016,u),Math.lerp(z,hand.z,u),h,.11*u);
+};
+local raise=@(t,d) m.unit((t-732.)/647.)-m.unit((t-d)/532.);
+// Block up to waist height to prevent auto-stepping over the stock. A tall barrier
+// here would also block the conversation ray from the south. If an old
+// save stood inside the counter, wait for the player to leave it.
+local counters=function(st,s){
+    if(st.mainevent) return;
+    if(!s["solids"]) s.solids <- {};
+    if(length(s.solids)==3) return;
+    local p=st.player3d.pos;
+    foreach(x in [23,26,33]){
+        if(s.solids[x] || (Math.abs(p.x-x)<1.11 && Math.abs(p.z-3.773)<.89)) continue;
+        local b=b3Body(0.,b3Shape.createBox(.704,.46,.47),Matrix.fromTranslate(x,2.46,3.773),0x800,0x100);
+        st.b3world.addBody(b);
+        s.solids[x] <- b;
+    }
+};
+local market=function(st,s,v){
+    if(v["G604"]) counters(st,s);
+    local t=s.ms,k=s.key,a=st.player3d;
+    local tea=m.actor(st,141),ume=m.actor(st,142),lamps=m.actor(st,143);
+    s.jar.setVisible(false);
+    foreach(i,o in s.stalls) o.setVisible(!!v["G604"]);
+    foreach(o in s.leaves) o.setVisible(!!v["G604"]);
+    s.leaf.setVisible(false);
+    s.other.setVisible(false);
+    s.spoon.setVisible(false);
+    s.gift.setVisible(false);
+    s.soup.setVisible(false);
+    s.flowers.setVisible(!!v["G2552"]);
+    foreach(i,g in s.heaps) g.setVisible(v["G604"] && !v["G2552"] && (k!="eleven" || t>344.+256.*i));
+    foreach(i,g in s.flames){
+        g.setVisible(v["G604"] && !v["G2554"]);
+        g.scale(.224+.039*Math.sin(7.*s.time+1.34*i));
+        g.matdirty=true;
+    }
+    if(tea && (k=="leaf" || k=="taste")){
+        m.face(tea,Math.PI);
+        local first=k=="leaf" || t<2050.;
+        local d=k=="leaf" ? t : (first ? t : t-1580.)*1.31;
+        local u=raise(d,1980.);
+        m.pose(tea,s.bed,92.+(k=="leaf" ? 20. : 40.)*u);
+        if(first) lift(s.leaf,tea,26.17,2.573,3.56,u,.08);
+        else lift(s.other,tea,25.79,2.579,3.56,u,.47);
+    }
+    if(ume && (k=="eleven" || k=="meal" || k=="jar")){
+        m.face(ume,Math.PI);
+        if(k=="eleven"){
+            local j=Math.min(10.,Math.max(0.,(t-180.)/256.));
+            local j0=int(j),wave=Math.sin((j-j0)*Math.PI);
+            m.pose(ume,s.bank,150.+11.*wave);
+            m.prop(s.spoon,32.689+.168*(j0%6),2.61+.114*wave,3.48+.196*int(j0/6),.26,.44);
+        }else if(k=="jar" && t>731.){
+            m.pose(a,s.bank,253.);
+            lift(s.jar,a,33.518,2.526,3.56,1.-m.unit((t-918.)/806.));
+        }else if(k=="meal" && t>731.){
+            m.pose(ume,s.bank,52.+5.*Math.sin(t*.005));
+            m.pose(a,s.bed,441.+29.*raise(t,2370.));
+            lift(s.soup,a,33.39,2.528,3.57,raise(t,2370.));
+        }
+    }
+    if(lamps && (k=="lamps" || k=="visit" || k=="dark")){
+        m.face(lamps,Math.PI);
+        m.pose(lamps,s.bank,53.+4.*Math.sin(t*.005));
+        if(k=="dark"){
+            if(t>729.) m.pose(a,s.bank,237.+28.*m.unit((t-735.)/544.));
+            local h=m.midhands(lamps);
+            lift(s.gift,a,h.x,h.y+.02,h.z,m.unit((t-928.)/748.),.11);
+        }
+    }
+    if(v["G2555"]){
+        local b=m.bankActor(st,161);
+        if(!b) return;
+        if(s["little"]!=b){
+            b.nativeBody.scale.scale(.35);
+            b.nativeBody.matdirty=true;
+            s.little <- b;
+        }
+        local u=k=="visit" ? m.unit(t/2784.) : 1.,h=::Rokugan.clock.hour();
+        local y=(h>=17. && h<22.) || k=="visit" ? 2.89+.08*Math.sin(4.*s.time)+.64*Math.sin(u*Math.PI) : -4.;
+        m.place(b,20.42+1.97*u,y,4.41-.87*u,Math.PI);
+    }
+};
+local road=function(st,s,v){
+    local t=s.ms,k=s.key,a=st.player3d;
+    for(local j=0;j<2;j++){
+        local wolf=m.bankActor(st,92+j);
+        if(!wolf) continue;
+        local rise=k=="rise" ? m.unit((t-87.*j)/798.) : 0.;
+        local lunge=k=="rise" ? m.unit((t-797.-72.*j)/536.) : 0.;
+        m.place(wolf,58.+2.*j+(.38-.76*j)*lunge,2.4,13.-.97*lunge,Math.PI+.65*j-.32);
+        m.pose(wolf,s.wake,29.*rise);
+    }
+    if(k=="pray" && t>741.){
+        m.pose(a,s.low,411.+15.*Math.sin(t*.004));
+    }
+    foreach(i,g in s.leaves){
+        local u=k=="pray" ? m.unit((t-1024.-61.*i)/1438.) : 0.;
+        local h=.37+.895*i+u*4.85;
+        if(!v["G1781"] || v["G2548"] || u>=1.) g.setVisible(false);
+        else m.prop(g,59.+(.81+.74*u)*Math.sin(h),2.068+u*(1.46+.104*i),
+                    13.10+.50*Math.cos(h),h,.22*Math.sin(h*2.2));
+    }
+    local man=m.bankActor(st,95);
+    if(man && k!="flank"){
+        if(k=="recover" && t>2060.){
+            m.release(man);
+            local f=m.unit((t-2060.)/1210.);
+            m.place(man,41.-2.03*f,2.4,13.+.65*f,-1.265);
+            if(!s["walked"]){ man.anime2({id="walk"}); s.walked <- true; }
+        }else{
+            m.place(man,41.,2.4,13.,-2.44);
+            if(k=="recover") m.pose(man,s.bed,t<1810. ? 189.+29.*m.unit((t-745.)/832.) : 55.+35.*m.unit((t-1810.)/245.));
+            else m.pose(man,s.low,411.+15.*Math.sin(s.time*(v["G1782"] ? 3.5 : 7.24)));
+        }
+    }
+    local dog=m.actor(st,96);
+    if(dog && k!="flank") m.face(dog,-2.68);
+    s.jar.setVisible(false);
+    s.dose.setVisible(false);
+    if(v["G2550"] && !v["G1783"] && !v["G2551"]){
+        if(k=="lift" && t>738.){
+            m.pose(a,s.bank,146.+43.*m.unit((t-740.)/972.));
+            lift(s.jar,a,43.,2.01,13.53,m.unit((t-1120.)/693.));
+        }else m.prop(s.jar,43.,2.01,13.53,.03,0.);
+    }
+    if(k=="pinch" && t>738.){
+        m.pose(a,s.low,411.+15.*Math.sin(t*.004));
+        local h=m.joint(a,"handN"),u=m.unit((t-1400.)/725.);
+        m.prop(s.jar,40.18,2.012,12.52,.29,0.);
+        m.prop(s.dose,Math.lerp(h.x,40.73,u),Math.lerp(h.y,2.02,u),Math.lerp(h.z,12.66,u),.07,0.);
+    }else if(v["G1784"] && !v["G1785"] && man && (k!="recover" || t<1780.)){
+        lift(s.dose,man,40.73,2.02,12.66,k=="recover" ? m.unit((t-746.)/838.) : 0.);
+    }
+    if(!v["G2553"] || v["G2554"]) return;
+    for(local j=0;j<8;j++){
+        local b=m.bankActor(st,100+j);
+        if(!b) continue;
+        if(s["spirit" .. j]!=b){
+            b.nativeBody.scale.scale(j<2 ? .94 : .311);
+            b.nativeBody.matdirty=true;
+            s["spirit" .. j] <- b;
+        }
+        local dir=j%2==0 ? -1. : 1.;
+        local x=25.+dir,z=13.,y=2.64+.15*Math.sin(3.62*s.time+j*1.37);
+        if(j<2){
+            local f=k=="rush" ? m.unit(t/1170.) : 0.;
+            x-=dir*.43*f;
+            z-=f*1.25;
+        }else if(k=="home"){
+            local u=m.unit((t-470.-j*167.)/1902.);
+            // Swing south to the road before turning east past the shrine.
+            x+=dir*(.36*Math.sin(j)-.06)+u*u*8.-1.23*Math.sin(u*Math.PI);
+            z+=.61*Math.cos(j)-3.19*m.unit(u/.5)+.23*Math.sin(2.*Math.PI*u);
+            y+=.84*Math.sin(u*Math.PI)-3.*m.unit((u-.88)/.12);
+        }else{
+            local f=k=="cold" ? m.unit((t-370.-156.*j)/747.) : 0.;
+            x+=dir*(.36*Math.sin(j)-.06)*(1.-f);
+            z+=.61*Math.cos(j)*(1.-f);
+            if(j<4 && ((k=="cold" && f==1.) || k=="rush")) y=-3.;
+        }
+        m.place(b,x,y,z,Math.PI);
+    }
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtPreKamatori(dt);
+    if((mapid!="M251" && mapid!="M252") || !player3d || !rtEnvironmentKit) return;
+    if(!rtKamatori) rtKamatori=make(this);
+    local s=rtKamatori;
+    s.time+=dt*.001;
+    s.ms+=dt;
+    if(!mainevent && s.key!=""){
+        m.release(player3d);
+        if(mapid=="M252") foreach(id in [141,142,143]) m.release(m.actor(this,id));
+        s.key="";
+    }
+    if(s.key!="" && s["spots"]) approach(this,s);
+    if(mapid=="M252") market(this,s,::rpgvar);
+    else road(this,s,::rpgvar);
+};

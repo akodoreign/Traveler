@@ -1,0 +1,110 @@
+//	Closed roads (user 2026-12-23: "put the barricade all the way across the edge of the map where its blocked"): the
+//	barricades along the map's own edge, the Lion's camps, and the cells they close. Rows: resource/native_environment/
+//	road_blocks.json (tools/road_blocks.py), one per closed road (flag "": always there): { flag, side, deep, models: [[model, x, y, z, size, yaw]],
+//	cells: [[x, z, w, d]] (half metres), fires: [[x, y, z, size]] }. A road whose flag is set simply isn't built; when a flag
+//	turns while the player stands on the map, RokuganField.sk's barricadeCheck reloads the map (the guards are map events with
+//	memo "barricade").
+//	Load order: after RokuganEnvironmentKit.sk (its gates share the same no-entry bitmap).
+local root = "/resource/native_environment/";
+local ref = ::getResource( root .. "road_blocks.json");
+local rows = ref ? decodeJSON( ref.loadData()) : {};
+
+::Rokugan.roadBlocks <- { stage = null, fires = [], shut = [], t = 0.0 };
+
+::Rokugan.roadBlocksBuild <- function( st){
+	local me = this.roadBlocks;
+	me.stage = st; me.fires = []; me.shut = [];
+	local mine = rows[st.mapid];
+	if( !mine || !st["scn"] || !st["bw"]) return;
+	local count = 0;
+	foreach( r in mine){
+		if( r.flag != ""){													//	("": a gate that always stands there)
+			if( ::rpgvar[r.flag]) continue;
+			me.shut.append( r);
+		}
+		foreach( m in r.models){
+			if( !::getResource( root .. m[0] .. ".pm")){ printf( "[RT] road block: missing model %S\n", m[0]); continue; }
+			local o = SK3DObject( root .. m[0] .. ".pm");
+			o.pos( m[1], m[2], m[3]);
+			o.scale( m[4]);
+			o.rot.setHPB( m[5], 0, 0);
+			st.scn.addObject( o);
+			foreach( f in o.mesh.face) if( f.m.visiblemask & SK_VISIBLE_OPAQUE) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
+			o.updateSortOffset();
+			++count;
+		}
+		foreach( f in r.fires){
+			local o = SK3DObject( root .. "kaiu_brazier_flame.pm");
+			o.pos( f[0], f[1], f[2]);
+			o.scale( f[3]);
+			st.scn.addObject( o);
+			me.fires.append( [o, f[3], f[0] * .71 + f[2]]);
+		}
+	}
+	if( !length( me.shut)) return;
+	local w = st.bw.w, d = st.bw.d, bmp = st.bw.bmp || Bitmap( w, d);
+	foreach( r in me.shut) foreach( c in r.cells){
+		for( local z = c[1]; z < c[1] + c[3]; z++) for( local x = c[0]; x < c[0] + c[2]; x++)
+			if( x >= 0 && z >= 0 && x < w && z < d) bmp.set( x, z, 1);
+	}
+	st.bw.bmp = bmp;
+	//	(a bitmap object the collision already holds is not read again: hand it a blank one first, as the kit's gates do)
+	st.bwcol.ref.setBarriorMap( Bitmap( w, d));
+	st.bwcol.ref.setBarriorMap( bmp);
+	printf( "[RT] road blocks: %S, %d roads closed, %d pieces\n", st.mapid, length( me.shut), count);
+	this.roadBlocksStepOut( st);
+};
+
+//	Someone who arrives inside a closed edge (a road that is open only while its traveler leads, a story scene that ends at
+//	the border) starts in front of the barricade instead of within it.
+::Rokugan.roadBlocksStepOut <- function( st){
+	local p = st["player3d"];
+	if( !p) return;
+	local w = st.bw.w, d = st.bw.d;
+	local bx = int( p.pos.x * 2.0), bz = int( p.pos.z * 2.0);
+	if( bx < 0 || bz < 0 || bx >= w || bz >= d || !st.bw.bmp.get( bx, bz)) return;
+	foreach( r in this.roadBlocks.shut){
+		local k = r.side == "w" ? bx : r.side == "e" ? w - 1 - bx : r.side == "f" ? bz : d - 1 - bz;
+		if( k >= r.deep + 1) continue;
+		local along = ( r.side == "w" || r.side == "e") ? bz : bx;
+		local dx = r.side == "w" ? 1 : r.side == "e" ? -1 : 0, dz = r.side == "f" ? 1 : r.side == "b" ? -1 : 0;
+		for( local q = 0; q < 24; q++) for( local side = 0; side < ( q ? 2 : 1); side++) for( local i = r.deep + 1; i < r.deep + 12; i++){
+			local s = along + ( side ? -q : q);
+			local x = dx ? ( dx > 0 ? i : w - 1 - i) : s, z = dz ? ( dz > 0 ? i : d - 1 - i) : s;
+			if( x < 1 || z < 1 || x >= w - 1 || z >= d - 1 || st.bw.bmp.get( x, z)) continue;
+			local y = this.roadBlocksTop( st, x, z);
+			if( y < 0 || y > 8 || Math.abs( ( y + 1) * .5 - p.pos.y) > 1.6) continue;
+			p.pos( x * .5 + .25, ( y + 1) * .5, z * .5 + .25);
+			p.matdirty = true;
+			printf( "[RT] road blocks: stepped out of %S's closed edge to %d, %d\n", st.mapid, x, z);
+			return;
+		}
+	}
+};
+::Rokugan.roadBlocksTop <- function( st, x, z){
+	for( local y = st.bw.h - 1; y >= 0; y--){
+		local b = st.bw.blockat( x, y, z);
+		if( !(b & 0xffff)) continue;
+		return ( ::Block.getFlags( b) & 4) ? -1 : y;
+	}
+	return -1;
+};
+
+::RPGStage._rt_roadblocks_launch <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	local out = this._rt_roadblocks_launch( opt);
+	try{ if( this["mapid"] && !this["battle"]) ::Rokugan.roadBlocksBuild( this); }catch( ex){ printexception( ex); }
+	return out;
+};
+::RPGStage._rt_roadblocks_update <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function( dt){
+	this._rt_roadblocks_update( dt);
+	local me = ::Rokugan.roadBlocks;
+	if( me.stage != this || !length( me.fires)) return;
+	me.t += dt * .001;
+	foreach( f in me.fires){
+		f[0].scale( f[1] * ( 1.0 + .09 * Math.sin( me.t * 9.1 + f[2]) + .05 * Math.sin( me.t * 15.7 + f[2] * 2.0)));
+		f[0].rot.setHPB( me.t * .8 + f[2], 0, 0);
+		f[0].matdirty = true;
+	}
+};

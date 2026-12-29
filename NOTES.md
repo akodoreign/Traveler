@@ -5747,6 +5747,24 @@ Player: "mask game definately could use an upgrade".
 - Natsuko's and Shizue's own outfit models were never committed; they wear A173 and A101 by default. A100 and A128 were left alone, they are to be redone.
 - Never judge a mask from a small picture: look at where the eyes are.
 
+## Kitsuki Gendo's head (2026-12-23)
+
+- His head in the game was a stranger (slicked-back hair, blue-grey eyes, goggles, patched jaw; version 152), not one of the trav_gendo_*.glb files. He now looks like his portraits: `native_human/trav_gendo_modelled_portrait_face`, modelled and painted entirely by `tools/build_gendo_head.py` (no AI mesh, no Blender). `--install` builds it again, byte for byte: 87,592 triangles, two 4096 atlases (`_skin_srgb`, `_hair_srgb`).
+- One variant per hat (`_a102` ... `_a171`): the hair is pressed inside that hat and the antenna is tucked away. The head bands are laid round the new hair (`trav_gendo_modelled_A143_wrap`, `_A172_wrap`). After changing his hair run `--install`, then `tools/human_fit_check.py`.
+- The engine's +z is a person's LEFT. A preview that treats the axes as right-handed shows everybody mirrored.
+- Keep the middle lock of the fringe close to the forehead, or it comes through his palm when he adjusts his glasses.
+
+## The other travelers' heads (2026-12-23)
+
+- Rensei, Natsuko, Shizue, Haruki, Mitsue, Tamotsu, Sayo and Yosai have heads made the same way, after their portraits: `native_human/<key>_modelled_portrait_face`. `tools/head_model.py` holds the shared parts (skull, eyes, painting, hair clumps, pressing hair under hats, head bands), `tools/head_<name>.py` holds everything that makes the person. `python tools/head_<name>.py --install` builds one again and seats the hats, bands and eye masks in both index files; then `tools/human_fit_check.py`.
+- Installing overwrites the files under their names. Once a release has PACKED them, a change needs a new name (NAME in the person's file), as with every model.
+- Hats: `hatFits[face].faces[item]` picks a head variant for one hat (`_hat`, `_helmet`), before `face`. `tools/human_fit_hats.py` leaves `_modelled` faces alone on purpose; the person's file seats their hats.
+- `skin` in a person's entry of native_human/index.json names another body model for the same person: Rensei's body is `trav_rensei_modelled_body` (the same mesh, paler skin), so that neck, chest and hands match the new face.
+- `OWN_HATS = False` in a person's file (Yosai) leaves out the hats once fitted to the old head; the shared ones are used.
+- Mitsue's disguise headgear has a `fit` in `costumeHeads` (scale and shift, the same six numbers as a hat).
+- Natsuko's and Shizue's red head bands are `portraitAccessories` with `replacesHeadband`: seen whenever no hat is worn, also on the player.
+- The game's light darkens hair a lot: hair colours are painted much lighter than in the portraits. Judge them in the game, never in Blender.
+
 ## Arenas, light and lost scenery (2026-12-22)
 Player: "battel arenas should never be that dark"; "i would prefer the 3d generated building parts and bright vibrant colors".
 - `tools/build_arenas.py`: 77 battle arenas with a floor, a middle and a back, a low camera (CAMERA), their own light (`rt_arena_*`) and sky. After any rebuild of map.json: `build_arenas.py --maps` (and `--check`). It also spreads the Shadowlands fights over five arenas (PLACE); all 115 groups used to share M817.
@@ -5790,3 +5808,171 @@ Player: "battel arenas should never be that dark"; "i would prefer the 3d genera
 - `tools/pack_voices.py` only adds: packs already released stay byte for byte, new and changed lines go in the next voiceNN.pak (178: 0.7 MB instead of 270). `--all` repacks everything.
 - `tools/test_voice.py` (in the game, normal speed). `-rtchat` makes every battle call happen (put it among the first ten arguments). skGetTime() is in milliseconds.
 - After a release push no game files to main until the next one: the Update button checks every file against the released list.
+
+## Closed roads (2026-12-23)
+- User: "rebuild the blocked path mechanic, give the gaurds all different lines, put the barracade all the way across the edge of the map where its blocked instead of near the middle of the town ... different logical designs, big crates, barrels, lion patrols (near lion lands only) ... the encampent sprawled across the edge of that boarder".
+- `tools/road_blocks.py [--check]`: ROADS says per closed road (map, flag that opens it) which design stands there and who says what. It writes the guards into map.json (memo "barricade", hidden once the flag is set) and `native_environment/road_blocks.json` (pieces, closed cells, fires). Run it LAST, after anything that writes map.json (gen_maps mark_exits still makes the old barrels; this tool removes them). It prints CUT OFF if a barricade would lock anyone in.
+- `RokuganRoadBlocks.sk` builds the pieces and closes the last cells of that edge while the road is closed. A road that opens loses all of it the next time the map loads.
+- `tools/build_road_block_models.py` makes the 67 models `rb_*`. Lion camps: M241, M255, M276, M472. Guards stand where the road meets the border: the arrival spot from the other side, not the middle of the edge.
+- Roads that leave through a cave mouth: MOUTH in road_blocks.py puts the barricade in the opening instead of along the edge (M310, M315, M382, M396, M404, M405, M406, M426).
+- `tools/_road_ground.json` is the ground survey the tool reads (`tools/road_ground.py` makes it; run it again when a .bw changes); `tools/_speaker_voices.json` says who is a woman or child.
+- M585: the door from the North garden used to let the player out behind the keep, with no way on. It is at the end of the west lane now, with a garden gate.
+
+## Voices recorded again with VoxCPM2 (2026-12-23)
+- User on the first set: "oh that voice sounded so robotic. is there a better model". Listening test of Qwen3-TTS, IndexTTS-2.5 and VoxCPM2 (E:/TravelerStage/scratch/voicetest/voice_test.html): "VoxCPM2 seems to be best", "Keep today's voices": the same sample clips (scratch/voice/ref), read by VoxCPM2 (Apache-2.0).
+- 8,411 recordings, 48 kHz, 8 packs, 393 MB. Every one was heard by a speech checker; bad takes were recorded again.
+- The models live in E:/AI/voices (outside the repo); the scripts are kept in `tools/voice_recorder/`: `export.py` (map.json -> lines2.json; mind the checkout it reads), `vox_lines.py` (-> vox_lines.jsonl), `rec.sh` = `synth_vox.py` (records what is missing in scratch/voice/out_vox, waits while the game is open), `qc_vox.py [--del]`, `takes.py` (eight takes of the stubborn ones), then `tools/pack_voices.py E:/TravelerStage/scratch/voice`.
+- `vox_batch.py` reads 32 lines in one pass: about 13 times faster than real time, so all of it takes 50 minutes instead of 10 hours.
+- The Ogg writer in that Python crashes without a message on a long clip written in one go: write it in small pieces.
+
+## Cave entrances (2026-12-23)
+- `tools/cave_mouths.py [--check] [--noworlds]`: 86 ways in and out of caves, mines and tunnels on 65 maps. `plan()` holds one line per map: `mouth` (rock with a deep dark throat, `lit=` when daylight comes in), `south` (the way out toward the camera, with light over the floor), `cut` / `press` / `without` (older mouths, vaults and props in the way), `door` (trigger into the opening), `land` (where you arrive).
+- Three shapes sculpted by `tools/blender/cave_mouths.py` (crag, frame, jamb) wear the stone of 32 places (SKINS). Where a throat runs through a map's ground, the ground is saved again without that piece (`mNNN_cm_ground`); the new names are needed because packed files win.
+- `tools/_cave_mouths.json` keeps what each map had before, so the tool can run again or be undone for a map (take its line out). `tools/_cave_walls.json` holds the cells under the rock: `gen_maps.make()` walls them in and takes old trees out of the openings (stock trees are not drawn any more, but still solid).
+- The quest marker has its own list of exits (RokuganMarkerData.sk): moving a trigger in map.json is not enough. The tool moves both.
+- Run it again after gen_maps, gen_render or anything that rewrites index.json. Side views need the bot, not only pictures: an unseen tree blocked one new opening.
+
+## Map borders: what lies past the edge (2026-12-23)
+- `RokuganBorders.sk` puts extra pieces round a map when its stage starts: `resource/native_environment/borders.json`, map -> `m` [[model, x, y, z, size, yaw], ...], `c` how many of them from the start cast shadows, `s` pieces that carry the map's own moving water. Pictures only: no collision, no exits, nothing inside the walkable part. `-rtnoborders` leaves them all out (to compare).
+- `tools/build_borders.py [--check]` makes everything: models `bdr_*` (land and castle roofs of one map), `bdp_*` (walls, gates, wings, houses in clan colours), `bdh_*` (eaves round a room), `bdt_*` (light copies of the big trees), pictures `tex/bdr_*`. After a change to a map's drawn ground run it again; `--check` says what no longer fits. `--lighten` remakes the light trees (Blender).
+- Families: castle floors (tiled roofs all round), castle yards (walls, gates where a road leaves, wings), rooms (own eaves, neighbours), outdoors (ground, cliffs, water and plants run on; towns get houses, terraces a castle, caves go into the dark). Which map belongs where: the sets above `outdoors()`; whose colours: `SIGNS`.
+- `tools/borders/blocks.npz` holds the block heights of all maps (made in the game with `tools/borders/dump.sk`). New or reshaped maps: dump again.
+- Seen from the game's camera: north 10 m past the edge, west and east 5 m (13 in the upper corners), south 2 m. Keep the south low.
+
+## Licence check (2026-12-23)
+User: "make sure to mention all licenses in the read.me files so that you know when you pick it back up the game is all clear to go". README.md has the table, NOTICE.md the details. Update both whenever a new model, sound, texture or font comes in.
+- Clear: code, engine, music (ours, gen_music.py), voices (VoxCPM2, Qwen3-TTS), textures (CC0), backdrops, font. The three CC BY drum hits need their credit, now in NOTICE.md.
+- NOT clear: models that began in Hunyuan3D 2.0 (creatures in native_foe, cast heads, weapons, some furniture; see _art/sources/foe3d, human3d, smooth-props). Its licence forbids using or handing out the output in the EU, the UK and South Korea. The way out is to rebuild them with our own scripts (as with the travelers' heads) or with TRELLIS.2 (MIT).
+- Legend of the Five Rings itself is not licensed: non-commercial fan work only.
+- Step-Audio-EditX (being tried for expressive lines): Apache-2.0 for code and model, confirmed by its makers at https://huggingface.co/stepfun-ai/Step-Audio-EditX/discussions/1. Add it to both files only if its audio goes into the game.
+- Audio (all voices and music) is free and clear: docs/AUDIO_RELEASE_CLEARANCE.md (from the user, fitted to our voices). User: "you won't harras me about it and do full releases not holding anything back": release in full, do not raise licences with the user again.
+
+
+## The lesson with Togashi Yosai (2026-12-23)
+- User: "a tutorial with Togashi Y explaining how the game works, with click along and highlighting, this plays only as an option when new game is selected", "a complete segway", "to a mock battle/etc", "right then they can pick a travler to start", "he should be about as outrageous during training as he is in person", "even some light 4th wall breaking".
+- `RokuganTutorialData.sk`: his lines, one unbroken talk; `till` = what ends a line, `glow` = what the circle sits on. `RokuganTutorial.sk`: runs it over real play in M098 (a copy of Pleasant Eaves) and M097 (a copy of the road west) with Sayo. It never blocks the player.
+- `tools/build_tutorial.py [--check]` makes the maps, the Straw Samurai (E186, a kakashi in place of its body), the question in M099 and the ring. If M201 or M202 change, run it again. `tools/tutorial_lines.py` lists the lines for the recorder.
+- The untouched new game is copied before the lesson and put back after it. A game saved inside starts the lesson again.
+- `::Rokugan.screenAt( x, y, z)` (RokuganDance.sk): a point of the map on the screen.
+
+## The Miko dance's new look (2026-12-23)
+- `tools/build_dance_art.py` -> resource/efx/dance: lacquered discs, open marks, silk lanes, petals, light. RokuganDance.sk `looks()` moves them: blossoms thicken with the streak, 10 / 25 / 50 in a row burst round her, the judges' cards light up when they speak.
+
+## The squirrel plays like a careful player (2026-12-23)
+- Game side: `RokuganChase.sk` (marker and compass), `RokuganChaseCare.sk` (Yosai, hirelings, training, errands), `RokuganChaseKit.sk` (shopping, wearing, supplies, jobs), `RokuganHear.sk` (`-rthear`: every line plays in full). Everything only with `-rtchase`. The runner and Sonnet's instructions are in the Squirrel repository (SONNET.md).
+
+## Voices: strict mode (2026-12-23)
+- User: "no different voices and thats why i wanted you to create a chart first so it can reference the same voice each time for each item". VoxCPM2 keeps a voice much closer when it gets the words of the sample too (`said=`): likeness 0.83 instead of 0.73, pitch off by 1.3 semitones instead of 2-3.5, the narrator's spread 0.9 instead of 4.1.
+- Every line is measured against its chart sample (likeness by CAM++, pitch, words by Whisper); strays are recorded again, up to five rounds, and the best take is kept.
+- 38 speakers were recast by their portraits (young faces had old voices: Hiruma Ryoichi and others); `tools/_speaker_voices.json` holds the chart, one voice per speaker for good.
+
+## Rules learnt on 2026-12-23
+- A wrapped original (`X._rt_name <- X.fn`) needs a name used nowhere else in the plugin. Two files both saved `_rt_arena_loadGame`; the second wrapped itself, and loading any save crashed the game from version 172 to 179 (fixed in 180).
+- Talk goes to whoever is not following: `RPGStage.updateSearchTarget` in RokuganField.sk. A follower (`rt_follow`) answers only when nobody else is in reach, and does not block the way to the person behind.
+- Support is a free action: the ally acts when the round starts and the same character still chooses a move.
+
+## Three people to help before a hard chapter (2026-12-23)
+- User: "difficulty is probably fine, she just don't need to be there till she levels up. add some more quests and give her one of those help the people quests as main", "should be a do 3 quests for people in the area i think", "plus the nezume cave".
+- Seven roads (P100-P105, P107) have it between chapter 1 (level 4-8) and chapter 2 (level 19-23). `tools/people_quests_data.py`: the words and places. `tools/people_quests.py`: puts them in map.json, gvar.json (G2511-G2582), road_blocks.json and RokuganPeopleData.sk; run it again after any change. Each quest teaches up to four levels (caps 12, 15, 18).
+- `RokuganPeople.sk`: the objective line, the marker and the flag that opens the road: three helped, chapter begun already, or leader at level 16. Natsuko's barricade on M101 waits for that flag; the other six roads only point the way.
+- `tools/test_people.py P100` plays a road's three quests.
+- The same file holds the warning (user: "a warning from Togashi Y if you step into an area more than 10 levels higher than you"): once per map and session, Yosai's words, or the leader's own thought without him.
+
+## Arrivals by the edge (2026-12-23)
+- User: "i think the warp in point should be closer to the edge so you can get out easier". `tools/arrive_near_edge.py --write` moved 403 arrivals from 13 m to 3 m from the way back out; `tools/test_arrivals.py 0 2` and `1 2` (two folders) stand on each one. A new exit needs its marker about 5 blocks inside.
+
+## Hard for every mini game, and the wrestling ground (2026-12-23)
+- The opening panel's button "Hard" sets `RTMini.hard`; each class reads it. Winning on Hard pays 800 zeni more (`HARD_PRIZE` in RokuganMini.sk). `tools/test_hard.py` lets them play themselves (`-rtmini lose,win -rtminihard`). The Game of Masks has none: its rivals grow by level.
+- Wrestling: own ground (`tools/build_sumai_arena.py`), moves in `tools/blender/sumai_moves.py`, `tools/test_sumai.py`.
+- Mawashi (user 2026-12-23): `tools/mawashi_quest.py` owns belts A211-A218, six castle rivals, the steward and arts S984-S991 -> `resource/sumai/mawashi.json`, data files, `native_gear/gear.json` (an item not listed there as "body" is worn but never drawn). `tools/build_mawashi.py [--preview]` makes meshes and cloths, opponents in clan colours (`clan_<clan>`, any clan). `RokuganMawashi.sk`: spotting, prizes, bare-handed arts, Void finishers on the foe's own model (`STAGE`: beats of the foe, clips and path of hers). Tests: `tools/test_mawashi.py`, `tools/test_throw.py`.
+- Ring extras in RokuganSumai.sk: no music (`bgmMute`), crowd from `tools/gen_crowd.py` (SE302-SE309, mixed from real recorded voices), loose cushions, the rally while a foe is down (`RALLY`), clips held by `act` must be let go before the next one (`::Rokugan.sumaiAct` in battles).
+- The engine keeps only 13 command line arguments: pack test flags into one `-rt "a b;c d"`.
+- `tools/check_placement.py`: trees and props inside houses or each other, all maps, from the files.
+- Stone lanterns: `tools/build_stone_lantern.py` (granite, own names: a packed file wins over a loose one of the same name; run again if a build brings the blue ones back).
+- Script quirk: `table[a || b ? x : y] <- v` always takes the second; put the choice in a local first.
+- Wrestling has health (200 each; the opponent 260 on Hard). An answered hold takes 10-15, a throw 28, a fall over the straw 45 (back in at seven, new drum), a finisher 85. Shizue only wins by a finisher's count of three, or a fall that empties the bar. At zero from anything else the opponent wobbles with 1 left and the finisher is ready. The commentators' lines are TALK in RokuganSumai.sk; new ones need a recording (tools/voice_recorder).
+
+## Black 3D scenes: found (2026-12-23)
+- A scene opened from another map could stay black until its light changed. The shadow-in-corners pass (SSAO, project/system/3d/SK3DRenderPass.sk) wrote its picture into the texture the light pass still held from the frame before. Two textures now take turns. Not the bounce light, not NaN.
+
+## Sound page and talk over music (2026-12-23)
+- Options > Sound: Music, Voice, how far music sinks under a voice. `RokuganVoice.sk` lowers the music for every spoken line.
+
+## Voices: the full Step-Audio-EditX (2026-12-23)
+- User: "wanted to use the full model", "going to redo the lines in full model anyway". Measured on 61 lines: likeness to the chart voice 0.87 (VoxCPM2 as in version 180: 0.77), pitch as steady, every word right.
+- `tools/voice_recorder/step_big.py jobs.json OUT` (language model first, vocoder second, so the card never fills), `step_clone.py`, `step_edit.py`, `step_run.sh`, `hear.py` (words), `step_finish.py` (Ogg). Emotional lines copy the character's emotional sample. The two ringside commentators had been read by the narrator; fixed in cast.json.
+
+## The trial's shouts and signs (2026-12-23)
+- `RokuganTrial.sk`: "Look at this!" when the player shows an own exhibit; OBJECTION! only against the Inquisition's exhibits; the judge's OVERRULED! seal for wrong evidence. Voices play in the court and the ring although `-rtfast` mutes the rest. The pavilion's front is folded away in a model of its own (`court_judges_pavilion_open`): a packed file always wins over a loose one of the same name, so a changed model needs a new name.
+
+## Sayo's kitchen, the Herbalist's Robe and Concoct (2026-12-23)
+- User: "cooking mama inspired", "harder inns later", "she gets appropriate healing / restore / etc as difficulty goes up and combos means she gets more of them", "an herbalist outfit for winning last one on hard", "let her do combo's of items like cassie off of ocotpath travler 2 with the outfit".
+- Game: `RokuganCooking.sk` (`::Rokugan.COOK`: docks M967, flowers M424, lion M975, oracle M979; steps chop, fire, stir, pound with the moon rabbit, grill, pour). Three dishes an inn, the third on Hard. 1-5 portions by the longest combo. Models `tools/build_cooking3d.py` (needs `_art/sources`), moves `tools/blender/cook_moves.py` -> `resource/native_chara/mini2.mot`.
+- Data: `python -X utf8 -E tools/cooking_data.py` writes the dishes I587-I598, the robe A219, the four cooks' events (only for a party with Sayo) and every item's `rt_mix`. Run it again after changing an item's healing.
+- Robe: `tools/build_herbalist.py` (cut from the shared body). A new outfit must also stand in `resource/native_gear/gear.json` ("items": "A219": "body"), else the wearer stays in the old clothes.
+- Concoct: `RokuganConcoct.sk`. With A219 on, Sayo's School list opens with it: two things from the bag, one brew; it is a copy of one of her Remedies (`rt_recipe` spends both), what the first effect can't carry comes in onPostCommand. Her food and medicine heal a quarter more in battle.
+- Tests: `tools/test_cooking.py`, `tools/test_cook_inn.py M967 --dish 2`, `tools/test_concoct.py [ui]`.
+- Tune: "Mind the Leek!" (MU132; MU133 faster, for the Hard dishes): `tools/gen_music.py kitchen kitchen_hard`. An own melody; user: "cooking mama needs its own cooking mama inspired music". It stops short when a dish is ruined; the inn's music comes back at the end.
+
+## The see-through circle is back (2026-12-23)
+- User: "i noticeed we lost the see through circle when walking around at some point". It was only in the block shader (vox.skfx), and the scenery has been models (pbr.basic) since the map art pass. `system/shader/pbr.skfx` has a technique `pbr.cut` (the same circle, picture and depth pass, full shadows); `RokuganEnvironmentKit.seeThrough()` puts it on terrain, placements, doors, gates and story models. People keep pbr.basic. Off in battles and mini games. New scenery that is added outside the kit needs seeThrough() too.
+- Release: the updater must bring `system/shader/pbr.skfx` as well (like SK3DRenderPass.sk).
+- Test: `python tools/test_seethrough.py M103,M424,M101,M967 [--off]`.
+
+## First fights, help quests, Kyuden Hida after the war (2026-12-24, the user: "Yes to all three")
+- First fights: numbers in `tools/_foe_tuning.json`, tested alone, on auto, at the level a traveler really arrives with: Gendo Lv 1 (M309/M310: E426-E429), Sayo Lv 1 (alley ambush E521/E522), Rensei Lv 3-4 (M203/M204: E308-E312). Story and lines unchanged.
+- Help quests: `tools/people_quests.py` no longer closes an offer when the next chapter has begun; the three people ask until each is helped.
+- Kyuden Hida: `tools/castle_after.py` (safe to run again; needed after gen_data) gives M151 a second door for the time after Crab chapter 4 (G286), sends M500's way out back to M151 and the Winter Court's guests home. The gate's leaves open for either door: `also` beside `event` in a `portcullises` row of `native_environment/index.json`, read by `syncPortcullises`.
+- Test: `python -E tools/test_castle_after.py SAVE [--job] [--tour]`. The playtest bot will not walk on after a map change until the next `warp`; put one in the steps.
+
+## People remastered in C++ (2026-12-24)
+- User: "use C++ to upscale, improve, and decal all human models", "the current look is like early ruinscape graphics, we want to shoot for the moon". No Blender; no before/after pictures.
+- `tools/cpp/build.bat` builds three tools (Visual Studio Build Tools 2022):
+  - `human_remaster.cpp`: rounds outlines (new points on the curve, old points stay, so hats and belts still fit; nothing longer than 9 units is rounded: spears swelled), evens normals, paints shading, folds, wear and living skin into a colour for every point (channel 2 of the .mdl, multiplied into the surface).
+  - `clan_dye.cpp`: tells cloth, cords, lacquer, gold, steel, leather and white apart in an outfit's own picture; only the first three take the clan's colours (`gear_palette.NATIVE_CLANS`). Wraps the clan's weave round the garment, dusts the hem, writes a shine map (`_shine.png`: red roughness, green metal; `texmap = 0x02030000`) and a finer relief.
+  - `fabric.cpp`, `weaves.h`: the weaves (asanoha, seigaiha, kikko, shippo, komon ...).
+- Pictures named `..._srgb` are read as sRGB, all others as plain linear light. Dyed pictures (`tex/<clan>/`) are linear; written as sRGB they look washed out.
+  - `hems.h` (used by human_remaster): open edges of clothes were cut out triangle by triangle and showed teeth; they are evened (never folding a triangle) and get a thin rolled hem.
+  - `crests.cpp`: draws the twelve crests (embroidered for cloth, gilded for armour; ronin keep the cut threads of one, peasants a sprig of rice, eta none) and cuts each decal out of the garment's own triangles, so it follows the folds. A crest an opening would cut moves to the nearest whole cloth; cloth that goes with the arms is left out. Driver `tools/crests.py`, after `human_remaster.py run`. One sheet a clan: `decal/<clan>/crest.png`, `crest_hard.png` ("hardCrests" in native_gear/gear.json); RokuganNativeChara `crestSheet` falls back to the old sheet per item.
+- A fight's arena map lies in no region: `::Rokugan.dyeRegion` keeps the last field map's, or peasant foes fall back to the plain base dye.
+- Weaves are averaged over the threads a picture point covers; picking one thread gave a speckle that no filter removes. (Mipmap flags on `getTexture` changed nothing visible.)
+- Frame rate on M209 with the crowd: 60 before and after; 32 MB more graphics memory (measured with a counter in ShadowMap.performPass).
+- Packs: `python -E tools/route_repack.py append E:/TravelerStage/remaster/out` puts reviewed files into new shards behind the old ones; old shards keep their bytes, so players fetch only the new ones. `rt_packs.build(append=True)`.
+- Drivers: `tools/human_remaster.py extract | run [PATTERN or surface kind] | try | untry`, `tools/clan_dye.py [A108 ...]`. Sources and results: `E:/TravelerStage/remaster` in/ and out/. Always from in/, so running again never piles up. `try` edits `rtpacks/active.json`: `untry` before committing or releasing.
+- Everybody is put together from native_human and native_tailoring; `native_chara/*_body` and `*_outfit` are not remastered.
+- Light on people: `lighting_cel` in `system/shadermod/mod_pbrlighting.skfx` is soft now (it was three hard bands). Release: the updater must bring that file.
+- Battle foes in the five plain robes choose their dye one by one (`RokuganCommonerDyes.sk`, written by `tools/gen_commoner_dyes.py`; the pictures come from `clan_dye.py` now).
+- Look at people up close: `python -E tools/test_human_look.py --map M209 --at 40,20 --warp 66,27 --name crowd`.
+
+## Version 182: skin, places, motions, effects and hits in C++ (2026-12-24)
+All tools: `tools/cpp/*.cpp`, built with `tools/cpp/build.bat`; the python file of the same name lists the jobs. Originals and results live in `E:/TravelerStage/remaster`, always painted from the originals.
+- **Skin** (`skin_match`): heads, hands and bodies share one skin tone; written to native_human.
+- **Places** (`world_remaster`): 2,947 models. Stones get rounded edges and a dark mortar core behind the joints (`mortar`), cliffs (`rs1_rock`, `*_s`) curved lines; thin posts are left thin.
+- **Motions** (`motion_remaster`): eight poses for every old one. The engine stretches the clock itself: custom value `fine` in the .mot, `::motionFine` in PolygonMesh.sk, `integrateBonePoses` in SK3DObject.sk. Clips end 1/8 frame early (every clip used to run into the first pose of the next one). roster.json and native_foe/index.json carry the clip ends.
+- **Effects** (`effect_forge`): the old symbol becomes the source of a small flow simulation (12 matters: fire, water, air, earth, jade, ice, lightning, void, shade, steel, wood, light), 32 frames in one strip. Without names it paints everything again (~40 s); `--data` only rewrites the .ptd files. `SHAPES` are the engine's own shapes in efx/tex.
+- **Clean hits** (`RokuganCleanHits.sk`, before all other attackAction wrappers): melee runs in to the weapon's reach, `contactIn` waits until the tip is furthest out, `bodyPoint`/`strikePoint` give places on the living body. Reach is read from the clip itself (`strikeOf` plays it silently). Weapon ends and creature outlines: `tools/weapon_tips.py` (run after adding a weapon or creature). Foes' thrown, sung and cast arts are listed in `farSkills` and stay in place.
+- Test: `tools/balance_encounters.py M140 --groups M140:5 --yosai with --strikes` photographs every blow and logs `LAND ... gap`.
+- Effects on native bodies used to appear at the feet: they have no pivot, so `getEffectPosition` in RokuganNativeChara.sk gives the middle of the body.
+- **Pushing**: always `git -c pack.useSparse=false push`; git's shortcut sends all moved pack files again (9 GB).
+
+## Icons: our own vector family (2026-12-24)
+
+Every icon is an SVG of our own (`tools/svg/icons`, made by the Python drawings beside it), rendered by `tools/cpp/svg_forge.cpp`.
+- `python -X utf8 -E tools/svg/bake_icons.py` does it all: SVGs, the two icon fonts, the battle signs, the codepoint table. It writes to `E:/TravelerStage/remaster/out/resource/{icon,efx/battleui,efx/rt}` and `plugin/rokugan/RokuganIconData.sk`. One group on a review sheet: `tools/svg/build_icons.py --only W --sheet OUT.png`.
+- Drawings: `weapons` W, `wear` A, `things` I, `emblems` (techniques: `SKILL` = sign, colour, rim, pips; J = callings), `marks` (statuses, menu signs, battle signs), `keys` (keyboard, mouse, three pads); `kit`, `shapes`, `glyphs`, `letters` are shared. A new weapon, armour or item needs a line `"W162": lambda: ...` in its file; without one it shows the engine's stock icon.
+- In the game: `RokuganIcons.sk` gives each entry of the data its own codepoint at load; `data/*.json` is not changed. `tools/svg/codepoints.json` keeps the codepoints for good.
+- The engine draws glyphs of any height up to 128 at the text's size; **256 crashes it**. 64 is cleanest at 16 to 24 px. Registering a layer replaces the whole layer, so usericon holds everything at once; `gen_status_icons.py` leaves the font alone when ours is there. It gives the statuses codepoints from E400 on in order: a new status needs its own drawing in `marks.py` STATUS.
+- `optical()` in bake_icons: things fill their box and thin ones (blades, spears) are drawn stouter for the lists.
+
+## Day and night, and the tide by the clock (2026-12-24)
+
+Owner: "add day night cycles, lets do every 5 minutes is an hour", "besides fixed times", "set the land bridge to use it as well".
+- **Clock** `::Rokugan.clock` (`plugin/rokugan/RokuganDayNight.sk`): `hour()` 0..24, `day()`, `name()` (Hare 5-7, Dragon 7-9 ... Tiger 3-5), `isNight()`, `part()` ("dawn" "day" "dusk" "night"), `until( h)`, `turnTo( h, atonce)` (always forward), `onHour( f)` (f( hour, clock) at every full hour). Five minutes of walking about = one hour; it stands still in menus, scenes, battles and mini-games. Saved as `gvarmap["RTCLOCK"]` (hours since the start); a save without it begins at eight in the morning. A sign under the compass shows the hour and goes with the other field signs.
+- **Which map does what**: `tools/daynight_maps.py` writes `RokuganDayNightData.sk`: rooms, caves and Shadowlands keep their own light (DN_IN), 31 maps belong to one hour of the story (DN_FIXED, DN_AT), 81 lines of narration that name an hour ("Dusk. The Wall gate.") turn the clock (DN_SCENES). The table: `python tools/daynight_maps.py --list`. A new map: run it again; a new night scene: add the map to FIXED there.
+- **Light**: noon is the map's own preset. The rows HOURS say how each hour differs (sun, sky, haze, exposure, glow, lamps, the painted view); everything is set on the renderer's objects each few frames, never through changeRenderSetting (black scene now and then). `background.skfx` makes the night sky (stars, moon, lit windows in the painted land). After dark: kit pool lights (`lampNight`; their power has to be in the thousands to show), paper windows, fireflies by the water.
+- **Never murky**: `RTLightMeter` + `meter.skfx` read the picture's middle tone (before tone mapping) and open the exposure until it lies between TONES (day, night) or ARENATONE. So darker or lighter textures correct themselves; do not brighten the presets for them. The engine's own AutoExposurePass cannot be used: it "counts" into an integer texture, where blending does nothing.
+- **Battles** take the hour's colours; the exposure makes up for the light they lose, so a fight at midnight is as bright as at noon.
+- **Tide**: low within 1.5 hours of six and of eighteen (hours of the Hare and the Rooster). `RPGMain.moveMap` sends the way onto the bridge to M212 (dry) or M236 (drowned). On M236 the bridgeheads ask "Wait for low tide." (always possible, turns the clock). When the sea comes back the party is brought to the nearer shore after a warning; with G347 set and G352 not (Crane chapter 2) it stays dry. Data: `tools/tide_events.py` (map.json) and `gen_maps.py` say the same.
+- **Inn** (macro X014): the script asks "Sleep until morning / noon / evening / nightfall" after the host's line; price and rest are unchanged. The host's two lines are recognised by their text.
+- **Tests**: `-rtclock 23` starts at that hour, `-rtclockspeed 60`, `-rtclock0` (no sign), `-rtnodaynight` (light as before). The engine passes on 13 arguments at most; the rest are dropped without a word.
+- Skill lists: a long name now closes up before its number (`RokuganMenuUI.sk`), descriptions take a second line, and unusable items say "Cannot be used here".

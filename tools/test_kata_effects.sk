@@ -1,0 +1,96 @@
+// Disposable native battle. -testplay -battle M001 3 -debuglv 20 -rtfast
+// -rtbot evalf,../../tools/test_kata_effects.sk -rt "lead P100;party P101,P103,P104;equip P100+0+W100"
+import DamageResultType;
+// Wait for the first command prompt. During loading, real time can advance
+// before the battle updates spawned effects, especially on a cold start.
+for( local tries = 0; !::rpgstage.battle.cmdchr && tries < 300; tries++ ) sleep( 50 );
+if( !::rpgstage.battle.cmdchr ) throw Exception( "VFX TEST FAIL command prompt timeout" );
+local b = ::rpgstage.battle, pc = b.members[0], foe = b.enemies[0];
+local actor = b.getChara3D( pc ), dst = b.getChara3D( foe );
+local check = function( ok, message ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. message );
+	printf( "[VFX] PASS %S\n", message );
+};
+local equip = function( code ){
+	if( !pc.getWeapon() || pc.getWeapon().dataid != code ) pc.setEquip( 0, ::RPGObject.create( code ) );
+};
+local setup = function( skill ){
+	local cmd = SkillCommand( pc, skill, [foe] );
+	::Rokugan.onPreCommand( cmd );
+	return cmd;
+};
+local route = @( cmd ) ::Rokugan.kataRoute( cmd, cmd.skill.skilltype == "noop" ? null : Damage( cmd, foe ) );
+check( actor["nativeBody"] && dst["nativeBody"], "native combatants" );
+local found = {}, prior = null;
+foreach( key, ref in ::conf.skill ){
+	if( typeof( ref ) != SS_TABLE || !ref["rt_kata"] ) continue;
+	local req = ref.rt_kreq, w = length( req ) ? req[0] : "Katana";
+	equip( w == "Tanto" ? "W107" : w == "Unarmed" ? "W106" : w == "Naginata" ? "W161" : "W100" );
+	local cmd = setup( ref ), art = route( cmd );
+	check( cmd.rtAbilitySelection && cmd.rtAbilitySelection[0] == key &&
+		art && art.charge && art.stance == ref.rt_knostrike && !found[art.impact] &&
+		pc.hasCondition( ref.rt_kata ) && (!prior || !pc.hasCondition( prior )), key .. " stance and school" );
+	prior = ref.rt_kata;
+	found[art.impact] <- true;
+	local copy = setup( clone ref );
+	check( route( copy ).impact == art.impact && copy.skill.consume == ref.consume &&
+		copy.skill.name == ref.name, key .. " shallow copy and cost" );
+}
+check( length( found ) == 59, "distinct forms" );
+equip( "W100" );
+check( !route( setup( ::conf.skill.S768 ) ), "rejected weapon" );
+check( !route( setup( ::conf.skill.S100 ) ), "ordinary attack" );
+check( !route( setup( ::conf.skill.S000 ) ), "ordinary wait" );
+local cmd = setup( ::conf.skill.S746 ), hit = Damage( cmd, foe ), id = hit.skill.hitact.hitefx;
+local kiho = setup( ::conf.skill.S778 );
+local ready = @() ::Rokugan.kataRoute( cmd, hit );
+check( ready().impact == "draw" && route( kiho ).impact == "heart", "sword and kiho" );
+local fetch = ::getResource;
+foreach( test in [[cmd,"kata/draw"], [cmd,"spell/gust"], [kiho,"kata/heart"], [kiho,"spell/stone"]] )
+	foreach( ext in [".ptd", ".webp"] ){
+		local blocked = "/resource/efx/rt/" .. test[1] .. ext;
+		::getResource = @( path ) path == blocked ? null : fetch( path );
+		local fallback = route( test[0] );
+		::getResource = fetch;
+		check( !fallback && route( test[0] ), test[1] .. ext .. " fallback and restore" );
+	}
+foreach( action in ["useact", "atkact", "hitact"] ){
+	local original = cmd.skill[action];
+	cmd.skill[action] = clone original;
+	check( !ready(), "replaced " .. action );
+	cmd.skill[action] = original;
+}
+local name = cmd.skill.name;
+cmd.skill.name = "Different strike";
+check( !ready(), "renamed weapon" );
+cmd.skill.name = name;
+hit.skip = true;
+check( !ready(), "skipped" );
+hit.skip = false;
+hit.heal = true;
+check( !ready(), "healing substitution" );
+hit.heal = false;
+hit.ovctx.hitefx <- id;
+check( !ready(), "impact override" );
+hit.ovctx = {};
+cmd.rtKataArt = ready();
+local pathSeen = { last=null };
+foreach( test in [[DMG_HIT,"kata/draw"], [DMG_MISS,"contact/miss"], [DMG_SHIELD,"contact/guard"]] ){
+	hit.result = test[0];
+	local hp = foe.HP, events = length( cmd.events );
+	::getResource = function( path ){
+		if( typeof( path ) == SS_STRING && path.indexOf( "/resource/efx/rt/" ) == 0 &&
+			path.indexOf( ".ptd" ) > 0 ) pathSeen.last = path;
+		return fetch( path );
+	};
+	pathSeen.last = null;
+	local effect = ::Rokugan.impactEffect( dst, hit, id );
+	::getResource = fetch;
+	check( pathSeen.last == "/resource/efx/rt/" .. test[1] .. ".ptd" &&
+		typeof( effect ) == SS_TABLE && effect.waittime == ::conf._resource.efx[id].waittime &&
+		hp == foe.HP && events == length( cmd.events ), test[1] .. " retains wait and events" );
+	sleep( 625 );
+}
+check( !::rpgstage.scn.findObject( @( obj ) obj instanceof SK3DEffect && obj.efx &&
+	typeof( obj.efx["efx"] ) == SS_STRING && obj.efx.efx.indexOf( "/resource/efx/rt/kata/" ) == 0 ), "cleanup" );
+printf( "[VFX] DONE\n" );

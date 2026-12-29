@@ -22,21 +22,21 @@ groups <- [
 		},
 		shapetype = 0
 		shapedata = {"axis":0,"r":0.0,"w":1.500,"h":1.500}
-		texture = "/resource/efx/rt/FX421.png"
+		texture = "/resource/efx/rt/FX421.webp"
 		color = 0xffffffff
 		blendmode = 5
-		blend = 5
+		blend = 1
 		Ka = 0x808080ff
 		Ks = 0x00000000
 		mod = [
-		{"classid":"ptcmod_texanime","frame":[0,8]},
+		{"classid":"ptcmod_texanime","frame":[0,32]},
 		{"xyz":7,"scale":[0.9,1.0,1.05,1.1],"classid":"ptcmod_scale"},
-		{"color":[-470273,-470273,-470328,-470528],"classid":"ptcmod_color"},
+		
 		]
 	},
 	with ParticleGroupData(){
 		name = "glow"
-		enabled = true
+		enabled = false
 		aimtype = 1
 		localcoord = true
 		emitter = with ParticleEmitter(){
@@ -64,7 +64,7 @@ groups <- [
 	},
 	with ParticleGroupData(){
 		name = "sparks"
-		enabled = true
+		enabled = false
 		aimtype = 2
 		localcoord = true
 		emitter = with ParticleEmitter(){
@@ -79,7 +79,7 @@ groups <- [
 		},
 		shapetype = 0
 		shapedata = {"axis":0,"r":0.0,"w":0.070,"h":0.070}
-		texture = "/resource/efx/tex/square2.webp"
+		texture = "/resource/efx/tex/glow1.webp"
 		color = 0xffffffff
 		blendmode = 5
 		blend = 5

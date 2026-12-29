@@ -7,26 +7,26 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_stone.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_stone_sfn.png"
+    texture2 = "tex/mini_stone_sfs.png"
   }
   {
     name = "dark"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_dark.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/sf_wood1_n.png"
+    texture2 = "tex/sf_wood1_s.png"
   }
   {
     name = "gold"
@@ -46,39 +46,39 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_banner_togashi.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_banner_togashi_sfn.png"
+    texture2 = "tex/mini_banner_togashi_sfs.png"
   }
   {
     name = "carpet_togashi"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_carpet_togashi.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_carpet_togashi_sfn.png"
+    texture2 = "tex/mini_carpet_togashi_sfs.png"
   }
   {
     name = "rug_togashi"
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_rug_togashi.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_rug_togashi_sfn.png"
+    texture2 = "tex/mini_rug_togashi_sfs.png"
   }
 ]
 }

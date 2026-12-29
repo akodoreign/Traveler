@@ -5,6 +5,8 @@ _foe_tuning.json holds {foe id: {"MAXHP": n, "PATK": n}}, worked out from 2,038 
 (balance_encounters.py) with the parties that really meet each foe, wearing their jobs and the gear of that level.
 Aim: about three rounds, costing the party about a third of its health; less in the first levels.
 Damage is (2.1 x PATK - PDEF) x the skill's power.
+2026-12-24 (the user's yes): the first fights are set for the level a traveler really arrives with, alone and on auto: Gendo Lv 1
+(M309/M310: E426-E429), Sayo Lv 1 (the alley ambush E521/E522, a story fight), Rensei Lv 3-4 (M203/M204: E308-E312).
 E607, the Orochi, is the one boss here: level 99, for a full party at 95-99. A balanced party with a healer
 needs about 8-12 rounds; four attackers can end it in 4 and lose someone doing it.
 

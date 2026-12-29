@@ -1,0 +1,74 @@
+// -testplay -battle M001 3 -debuglv 20 -rtfast -rtbot evalf,../../tools/test_condition_effects.sk
+// New temporary battle only. This probe exercises the native put/remove
+// event path and the existing opposite-level and knockout rules.
+local battle = ::rpgstage.battle, pc = battle.members[0], foe = battle.enemies[0];
+local actor = battle.getChara3D( foe );
+local check = function( ok, label ){
+	if( !ok ) throw Exception( "VFX TEST FAIL: " .. label );
+	printf( "[VFX] PASS %S\n", label );
+};
+local keys = [
+	"K001","K002","K003","K004","K005","K006","K021","K023","K029","K030",
+	"K051","K052","K054","K055","K061","K162","K163","K165","K166","K167","K168"
+];
+local event = function( op, key ){
+	local cmd = SkillCommand( pc, ::conf.skill.S100, [foe] );
+	cmd.addEvent( { id=op, chr=foe, condid=key } );
+	cmd.applyEvents();
+	cmd.waitFor( foe );
+};
+check( actor["nativeBody"], "native training opponent" );
+check( ::Rokugan.conditionEffect( actor, "K001", "FX005" )["id"] == "FX005",
+	"custom start override remains in control" );
+check( ::Rokugan.conditionEffect( actor, "K020", "FX010" )["id"] == "FX010",
+	"unregistered condition falls back" );
+check( ::Rokugan.conditionEffect( null, "K001", "FX010" )["id"] == "FX010",
+	"absent actor falls back" );
+check( ::Rokugan.conditionEffect( {}, "K001", "FX010" )["id"] == "FX010",
+	"non-native actor falls back" );
+
+local probe = { count=0, ok=true, expected="" };
+::Rokugan._testCondition <- ::Rokugan.conditionEffect;
+::Rokugan.conditionEffect <- function( target, key, id ){
+	local cue = this._testCondition( target, key, id );
+	probe.count++;
+	if( key != probe.expected || target != actor || id != ::conf.cond[key].efx_start ||
+		cue["efx"] || cue["id"] || cue["waittime"] != ::conf._resource.efx[id].waittime )
+		probe.ok = false;
+	return cue;
+};
+foreach( key in keys ){
+	local hp = foe.HP, mp = foe.MP, vp = ::Rokugan.state( foe ).bp;
+	local cd = ::conf.cond[key], start = cd.efx_start;
+	local original = ::conf._resource.efx[start], file = original.efx, wait = original.waittime;
+	local n = probe.count;
+	probe.expected = key;
+	event( "putcond", key );
+	check( probe.ok && probe.count == n+1 && foe.hasCondition( key ), key .. " single cue, wait and apply" );
+	event( "remcond", key );
+	check( !foe.hasCondition( key ) && probe.count == n+1 && foe.HP == hp && foe.MP == mp &&
+		::Rokugan.state( foe ).bp == vp, key .. " remove, HP, MP and VP" );
+	check( cd.efx_start == start && file == original.efx && wait == original.waittime,
+		key .. " shared data intact" );
+}
+
+// The original event can offset a buff instead of applying a debuff.
+local n = probe.count;
+event( "putcond", "K020" );
+check( foe.getConditionLV( "K020" ) == 1 && probe.count == n, "no invented effect on ATK Up" );
+probe.expected = "K021";
+event( "putcond", "K021" );
+check( !foe.hasCondition( "K020" ) && !foe.hasCondition( "K021" ) &&
+	probe.count == n+1 && probe.ok, "opposing levels cancel" );
+
+// Disable just the optional visual hookup for one apply. Restore it before
+// testing the refused application on a defeated opponent.
+::Rokugan.conditionEffect = null;
+event( "putcond", "K001" );
+check( foe.hasCondition( "K001" ), "native event runs without visual hook" );
+event( "remcond", "K001" );
+::Rokugan.conditionEffect = ::Rokugan._testCondition;
+foe.putCondition( "K000" );
+check( foe.isDead() && ::Rokugan.conditionEffect( actor, "K001", "FX010" )["id"] == "FX010",
+	"no mark on a defeated fighter" );
+printf( "[VFX] DONE\n" );

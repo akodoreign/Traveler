@@ -48,7 +48,7 @@ local brushPath = "/resource/native_chara/deduce_brush";
 		try{
 			foreach( enemy in (cmd.dsts || []) ){
 				local target = enemy && battle.getChara3D( enemy );
-				if( target && enemy instanceof ::RPGEnemy )
+				if( target && enemy instanceof ::RPGEnemy && !(this["readMark"] && this.readMark( cmd, enemy, false )) )
 					this.heroMark( stage, "hero_gendo_evidence", Vector3D( target.pos ).add( 0, target.bnd.y+.52, 0 ), .98 );
 			}
 		}catch( ex ){}

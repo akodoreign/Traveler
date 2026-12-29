@@ -1,3 +1,5 @@
+runsk( dirname( callee().getSourceName()) .. "/RokuganWater.sk");
+runsk( dirname( callee().getSourceName()) .. "/RokuganGateData.sk");
 local environmentRoot = "/resource/native_environment/";
 local environmentResource = ::getResource(environmentRoot .. "index.json");
 local environmentMaps = environmentResource ? decodeJSON(environmentResource.loadData()) : {};
@@ -10,12 +12,17 @@ class RokuganEnvironmentKit {
     pondFish = null;
     seconds = 0.0;
     accumulator = 0.0;
+    waves = null;
     waterFrame = -1;
     waterTextures = null;
     waterSeconds = 7.6;
     patronSeats = null;
+    soupBowl = null;
+    kiyoBowl = null;
+    cask = null;
     clothFlags = null;
     poolLighting = null;
+    lampNight = 0.0;            //  RokuganDayNight.sk: the lanterns are lit after dark
     magmaSpatter = null;
     townDoors = null;
     watchfires = null;
@@ -68,7 +75,7 @@ class RokuganEnvironmentKit {
                 printf("[RT] environment: missing story model %S\n",pose[0]);
                 continue;
             }
-            local object=add(pose[0],pose[1],pose[2],pose[3],pose[4],pose[5]);
+            local object=seeThrough(add(pose[0],pose[1],pose[2],pose[3],pose[4],pose[5]));
             storyPlacements.append([object,row.reqs,row["unless"],null]);
         }
         syncStoryPlacements();
@@ -87,9 +94,9 @@ class RokuganEnvironmentKit {
             if(row["leaves"]){
                 gate=[];
                 foreach(leaf in row.leaves)
-                    gate.append(add(leaf.model,leaf.x,row.y,row.z,1.0,0.0));
+                    gate.append(seeThrough(add(leaf.model,leaf.x,row.y,row.z,1.0,0.0)));
             }else{
-                gate=add(row.model,row.x,row.y,row.z,1.0,row["yaw"] || 0.0);
+                gate=seeThrough(add(row.model,row.x,row.y,row.z,1.0,row["yaw"] || 0.0));
             }
             local alongX=row["axis"]=="x";
             local cells=[];
@@ -113,6 +120,20 @@ class RokuganEnvironmentKit {
             if(!key) continue;
             local part = add(key,0.0,0.0,0.0,1.0,0.0);
             if(key==def["water"]) water = part;
+            else {
+                seeThrough(part);
+                // The old post group has its own material. Keep the crossbeam,
+                // hide only those posts, and leave the terrain and doors intact.
+                local gate = ::Rokugan.MARKET_GATES[stage.mapid];
+                if(gate && gate[0]==key && ::getResource(environmentRoot .. gate[2] .. ".pm")){
+                    local carved = seeThrough(add(gate[2],0.,0.,0.,1.,0.));
+                    castShade(carved);
+                    part.mesh.face[gate[1]].m.visiblemask=0;
+                    part.updateSortOffset();
+                    printf("[RT] market gates %S %S\n",stage.mapid,gate[2]);
+                }
+            }
+            if(key!=def["water"] && (key in ::Rokugan.GROUND_RIMS)) add(key .. "_rim",0.0,0.0,0.0,1.0,0.0);	//  grass creeps over the path ... (tools/ground_edges.py)
         }
         if(water){
             local storm=def["waterMode"]=="storm";
@@ -134,10 +155,38 @@ class RokuganEnvironmentKit {
                 local ref = ::getResource(environmentRoot .. "tex/" .. prefix .. ("%02d" % frame) .. ".png");
                 waterTextures.append(::getTexture(ref));
             }
+            waves = ::Rokugan.makeWaves(stage.mapid,water,waterTextures,waterSeconds);
         }
+        ::preloadPolygonMeshes(def.placements.map(@(row) ::getResource(environmentRoot .. row[0] .. ".pm")));
         foreach(row in def.placements){
+            // The barrel beside the lantern opens in the cellar discovery.
+            if(stage.mapid=="M153" && row[0]=="cakon_staved_barrel" && row[1]==41.25){
+                local x=row[1], y=row[2], z=row[3], f=row[4], h=y+.82*f;
+                local lid=add("hida_lid",x,h,z,f,row[5]);
+                local seal=add("hida_seal",x,h,z,f,-.48);
+                seal.setVisible(!::rpgvar["G275"]);
+                castShade(lid);
+                add("hida_brine",x,y,z,f,row[5]);
+                cask={lid=lid,seal=seal,x=x,y=h,z=z,yaw=row[5]};
+                row=["hida_pickles",x,y,z,f,row[5]];
+            }
+            // The two diners need a clear bench, away from the stall post.
+            // Keep the counter service in place and track the actual bowl.
+            if(stage.mapid=="M103"){
+                if(row[0]=="patron_chair") row=["scorp2_m_cedar_bench",53.87,2.,16.53,1.14,0.];
+                else if(row[0]=="patron_table") row=["patron_table",53.85,2.,16.15,1.,0.];
+                else if(row[0]=="scorp2_m_soup_bowl" && row[1]<56.){
+                    local first=row[1]<55.2;
+                    row=[row[0],first ? 53.50 : 54.13,2.65,16.18,1.,row[5]];
+                }
+                else if(row[0]=="castle_kaiu_lantern" && Math.abs(row[1]-53.97)<.1)
+                    row=[row[0],54.96,row[2],17.39,row[4],row[5]];
+            }
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
+            if(stage.mapid=="M103" && row[0]=="scorp2_m_soup_bowl" && row[1]==53.5) soupBowl=obj;
+            if(stage.mapid=="M103" && row[0]=="scorp2_m_soup_bowl" && row[1]==57.74) kiyoBowl=obj;
             castShade(obj);
+            if(row[0]!="wind_grass" && row[0]!="coast_flowers") seeThrough(obj);
             if(length(row)>6 && row[6]>0.0)
                 vegetation.append([obj,row[5],row[1],row[3],row[6]]);
             else if(row[0]=="wind_grass" || row[0]=="coast_flowers")
@@ -145,6 +194,7 @@ class RokuganEnvironmentKit {
             if(row[0]=="quarry_tent_flap")
                 vegetation.append([obj,row[5],row[1],row[3],.083]);
         }
+        ::preloadPolygonMeshes([]);
         //  (2026-12-12, the title harbour M000) boats that ride the swell: [model,x,y,z,scale,yaw, bob m, roll rad,
         //  period s, phase] - and with an 11th field [cx,cz,rx,rz,seconds,phase] the boat sails a slow ellipse
         //  round (cx,cz), bow along its course (negative seconds: the other way round). Models' bows point +x.
@@ -155,7 +205,13 @@ class RokuganEnvironmentKit {
             boats.append([obj,row]);
         }
         cameraRange = def["camera"];
+        if(stage.mapid=="M103"){
+            local wing=add("hoshi_stall_wing",53.85,2.,16.5,1.,0.);
+            castShade(wing);
+            seeThrough(wing);
+        }
         foreach(seat in def["seats"] || []){
+            if(stage.mapid=="M103" && seat.event==10) continue; // RokuganSceneProps seats Taneo until he pays.
             local ref = ::getResource(environmentRoot .. seat.motion .. ".mot");
             patronSeats.append([seat.event,::getMotionData(ref),null]);
         }
@@ -164,7 +220,7 @@ class RokuganEnvironmentKit {
             light.ch=1;
             light.type=2;
             light.k1=row[3];
-            light.color=length(row)>5 ? row[5] : 0xff963fff;
+            light.color=length(row)>5 ? lampColor(row[5]) : 0xff963fff;
             light.power=row[4];
             light.spotout=-1.0;
             light.spotsharp=1.0;
@@ -180,8 +236,8 @@ class RokuganEnvironmentKit {
             if(door["stoop"])
                 add(door.stoop,door.x,door.grade,door.z,1.0,0.0);
             local models=door["models"] || ["town_door_frame","town_door_leaf"];
-            add(models[0],door.x,door.y,door.z,1.0,0.0);
-            local leaf=add(models[1],door.x+.073,door.y,door.z+.076,1.0,0.0);
+            seeThrough(add(models[0],door.x,door.y,door.z,1.0,0.0));
+            local leaf=seeThrough(add(models[1],door.x+.073,door.y,door.z+.076,1.0,0.0));
             if(door.event!=null) townDoors.append([door.event,leaf,null,door["alternateOpen"],door["swing"] || 52.0]);
         }
         foreach(fire in def["watchfires"] || []){
@@ -205,6 +261,11 @@ class RokuganEnvironmentKit {
             stage.mapid,length(def.placements)-length(vegetation),length(vegetation),length(waterTextures));
     }
 
+    //  (2026-12-24) the JSON reader cuts a colour above 0x7fffffff down to that, a pale blue; every one of them was warm
+    function lampColor(c) {
+        return c==0x7fffffff ? 0xff963fff : c;
+    }
+
     function add(key,x,y,z,size,yaw) {
         local path = environmentRoot .. key .. ".pm";
         local obj = SK3DObject(path);
@@ -224,6 +285,27 @@ class RokuganEnvironmentKit {
                 if(f.m.visiblemask & SK_VISIBLE_OPAQUE) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
             obj.updateSortOffset();
         }catch(ex){ printexception(ex); }
+    }
+
+    //  (user 2026-12-23: "we lost the see through circle when walking around at some point") The circle that opens round a
+    //  traveler behind things was only in the block shader; since the houses, trees and hills are models it had nothing to
+    //  open. Scenery now draws with pbr.cut (system/shader/pbr.skfx); people keep pbr.basic, so nobody loses a hat to it.
+    function seeThrough(obj) {
+        try{
+            local cut=skFXFindTechnique("pbr.cut"), basic=skFXFindTechnique("pbr.basic");
+            foreach(f in obj.mesh.face) if(f.m.tec==basic) f.m.tec=cut;
+            //  Pictures stretched over a whole map get real grass, earth, stone and snow from close up (pbr.ground, RokuganGroundData.sk).
+            local parts=(""..(obj.mesh["res"] ? obj.mesh.res.path : "")).split("/"), file=parts[length(parts)-1];
+            local rows=(file in ::Rokugan.GROUND_FACES) ? ::Rokugan.GROUND_FACES[file] : null;
+            if(rows){
+                local ground=skFXFindTechnique("pbr.ground"), fine=::getTexture("/resource/native_environment/tex/sf_ground.png");
+                foreach(i in rows) if(i<length(obj.mesh.face) && obj.mesh.face[i].m.tec==cut){
+                    obj.mesh.face[i].m.tex3=fine;
+                    obj.mesh.face[i].m.tec=ground;
+                }
+            }
+        }catch(ex){ printexception(ex); }
+        return obj;
     }
 
     function rideSwell(obj,row) {
@@ -337,6 +419,10 @@ class RokuganEnvironmentKit {
         foreach(entry in portcullises){
             local row=entry[1], portal=stage.getEvent(row.event);
             local opening=!!(portal && ::reqchk(portal.data["reqs0"],portal));
+            if(!opening && row["also"]){            //  a second way through the same gate (Kyuden Hida after Crab chapter 4)
+                portal=stage.getEvent(row.also);
+                opening=!!(portal && ::reqchk(portal.data["reqs0"],portal));
+            }
             local swing=row["leaves"];
             local target=opening ? (swing ? 1.0 : row.lift) : 0.0;
             if(entry[2]!=target){
@@ -385,6 +471,7 @@ class RokuganEnvironmentKit {
             }
         }
         seconds += dt * .001;
+        if(waves) waves.update(seconds);
         foreach(pair in pondFish){
             local fish=pair[0], row=pair[1];
             local a=seconds*row[7]+row[8], sway=Math.sin(a*8.0);
@@ -415,7 +502,7 @@ class RokuganEnvironmentKit {
             entry[3]=frame;
         }
         accumulator = 0;
-        if(water){
+        if(water && !waves){
             local frame = int(seconds*length(waterTextures)/waterSeconds) % length(waterTextures);
             if(frame!=waterFrame){
                 water.mesh.face[0].m.tex0 = waterTextures[frame];
@@ -423,7 +510,7 @@ class RokuganEnvironmentKit {
             }
         }
         foreach(row in poolLighting)
-            row[0].power=row[1]*(.91+.09*Math.sin(seconds*1.45+row[2]));
+            row[0].power=(row[1]+lampNight*(row[1]<1.3 ? row[1] : 1.3))*(.91+.09*Math.sin(seconds*1.45+row[2]));
         foreach(row in watchfires){
             local phase=seconds*5.4+row[2];
             row[0].scale(row[1]*(.93+.12*Math.sin(phase)+.055*Math.sin(phase*2.13)));

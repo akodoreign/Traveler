@@ -1,0 +1,73 @@
+// The opening resumes under a continuous event, so untilmap cannot observe
+// the brief return to the parapet between the goblin fight and dawn.
+if(::rpgstage.mapid=="M810"){
+    // The combat clock still reads the hour of the alarm. The story can
+    // advance to dawn as soon as the fight returns to the wall.
+    printf("[ALARM] %S %.3f\n",::Rokugan.dnKind("M100"),::Rokugan.clock.hour());
+    for(local i=0;i<1300;i++){
+        sleep(50);
+        local stage=::rpgstage;
+        if(stage && stage.mapid=="M100" && stage["player3d"] && stage.getEvent(1)) break;
+    }
+}
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+if(::arguments.indexOf("-rttowertrace")>=0 && !r["towerUpdate"]){
+    newthread().start(@(){
+        for(local i=0;i<2400;i++){
+            sleep(50);
+            local stage=::rpgstage;
+            if(!stage || stage.mapid!="M100" || !stage["rtSword"] ||
+               stage.rtSword.beat!="fall" || stage.rtSword.elapsed<510.) continue;
+            local a=stage.getEvent(212).rp3d;
+            printf("[PARAPET] %d %.2f %.2f\n",a.visible?1:0,a.pos.y,a.pos.z);
+            ::Rokugan.rtshot("tmp/rt_shot/bot_tower_resume_fall.raw");
+            break;
+        }
+    });
+    r.towerUpdate <- true;
+}
+if(st.mapid=="M100" && v["G1909"] && !v["G292"]){
+    local pl=st.player3d.pos;
+    printf("[BENT-ROOM] %.3f %.3f\n",pl.x,pl.z);
+}
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), j=r.journalTracked(), ids="", actors="";
+foreach(m in ::rpgstat.members) if(m) ids=ids .. "-" .. m.dataid;
+foreach(i in [16,17,18,202,203,210,211,212,213]){
+    local e=st.getEvent(i), a=e ? e["rp3d"] : null;
+    if(!a || !a.visible || !a["nativeBody"]) continue;
+    actors=actors .. " #" .. i .. "=" .. a.nativeKey .. " " .. a.pos.x .. "/" .. a.pos.y .. "/" .. a.pos.z;
+    if(a.animlayers.layers[0]) actors=actors .. "/" .. a.animlayers.layers[0].id;
+    if(a.nativeKey=="side_goro"){
+        local b=a.nativeBody, h=b.findBone("head").mat.getTranslation(Vector3D()).transform(b.gmat);
+        printf("[HEAD] %.3f\n",h.y-a.pos.y);
+    }
+}
+local s=st.rtSword, props="";
+if(s) foreach(n,p in s.blades) if(p.visible) props=props .. "-" .. n;
+printf("[BENT] %S %d%d%d%d%d %S %d %S %.1f %.1f %S\n",st.mapid,v["G1616"]?1:0,
+       v["G1908"]?1:0,v["G1909"]?1:0,v["G292"]?1:0,v["G608"]?1:0,
+       ids,int(v["G1227"]||0),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,props||"-");
+printf("[CAST] %S\n",actors);
+printf("[TIME] %S %.3f\n",r.dnKind(st.mapid),r.clock.hour());
+foreach(m in r.qm.entries) if(m.blue.visible || m.yellow.visible)
+    printf("[SIGN] %.1f %.1f %d\n",m.x,m.z,m.blue.visible?2:1);
+if(j) printf("[BENT-J] %S\n",j[1]);
+if(st.mapid=="M100" && ::arguments.indexOf("-rttowerweak")>=0 && !r["towerJoin"]){
+    r.towerJoin <- r.joinReady;
+    r.joinReady <- function(id,lv){
+        this.towerJoin(id,lv);
+        foreach(m in ::rpgstat.members) if(m){ m.HP=1; m.MP=0; m.TP=0; }
+    };
+}
+local save=::arguments.indexOf("-rttowerstate");
+local after=::arguments.indexOf("-rttowerwon")>=0;
+if(save>=0 && !r["towerSaved"] && st.mapid=="M100" && v["G1616"] && !v["G1908"] && !v["G292"] &&
+   !!v["G1909"]==after){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    r.towerSaved <- true;
+    printf("[TOWER] saved tower\n");
+}
+flushStdOut();

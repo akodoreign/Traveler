@@ -17,8 +17,11 @@ local canMix = function( pc, row ){
 	};
 	local choices = [{ idx=-1, val=mix, disable=!length( available ), _name="mix", lbl=mix.name,
 		grayout=length( available ) ? "off" : "on", rlbl=length( available ) ? "%d recipes" % length( available ) : "No ingredients" }];
+	local brew = ( "concoctRow" in this ) ? this.concoctRow( pc ) : null;	// The herbalist's robe: RokuganConcoct.sk.
+	if( brew ) choices = [ brew, choices[0] ];
 	foreach( row in items ) choices.append( row );
 	local choice = this.schoolList( pc, choices );
+	if( brew && choice == brew.val ) return this.concoct( pc, items );
 	if( choice != mix ) return choice;
 	// Pick once before the runner opens target selection for the real recipe.
 	available = known.filter( @( row ) canMix( pc, row ) );

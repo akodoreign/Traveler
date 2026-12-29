@@ -1,0 +1,21 @@
+// Run with Shizue leading in a disposable save after visiting the Ikoma steward.
+local k = ::Rokugan, p = k.mawashiHer(), original = p.equips[3];
+local check = @( ok, msg){ if( !ok) throw Exception( msg); };
+check( k.mawashiPlaying() && !k.mawashiReady(), "A bagged belt must not start a challenge");
+check( ::rpgstat.countItems( "A211", false) == 1, "One practice belt from steward");
+local st = k.mawashiState(), pick = st.pick;
+local dummy = { rp3d = null };
+::rpgvar["G2583"] = 1;
+k.mawashiRival( dummy, 0, true);
+check( !::rpgvar["G2583"] && !("daigoro" in st.seen), "A stale challenge must be discarded");
+foreach( b in k.mawashiData().belts){
+	check( p.getEquipableSlot( b.id) == 3, "Outfit slot for " .. b.id);
+	p.setEquip( 3, RPGObject.create( b.id));
+	k.mawashiPick( "A211");
+	check( k.mawashiReady() && k.mawashiBest( true).id == b.id, "Field outfit takes precedence for " .. b.id);
+}
+p.setEquip( 3, original);
+check( !k.mawashiReady(), "Outfit change must stop challenges");
+st.pick = pick;
+printf( "[BELTTEST] PASS steward, bag, stale event, eight belts, outfit change\n");
+::rpgvar["G499"] = true;

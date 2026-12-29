@@ -1,7 +1,7 @@
 """Engine test: the Winter Court dance contest (plugin RokuganDance.sk, gen_maps hida_hall). Starts on Kyuden Hida's
 keep 1F with the four court threads done, walks into the contest (or, with --practice, the night after: the musician by
 the stage), picks Easy or Hard, and lets the dance play itself (-rtmini win / ok / lose).
-python -E tools/test_dance.py [win|ok|lose] [--hard] [--practice] | --anim   -> _art/preview/bot/dance/ (log + shots)"""
+python -E tools/test_dance.py [win|ok|lose] [--hard] [--feedback] [--practice] | --anim   -> _art/preview/bot/dance/ (log + shots)"""
 import os
 import sys
 
@@ -36,6 +36,8 @@ def main():
         bx, bz = playbot.block(MAP, 48, 9)
         sx, sz = playbot.block(MAP, 48, 12)
         lines = ["shot hall", "talkto %.1f %.1f" % (bx, bz)]
+    if "--feedback" in sys.argv:
+        lines += ["wait 4400", "evalf ../../tools/test_dance_feedback.sk"]
     lines += ["wait 9000", "shot stage", "until G1231 200000", "wait 4000", "shot after",
               "vars G1231 G1643 G1642 G209"]
     kept, timed_out = playbot.launch("dance", MAP, sx, sz, lines, vars_=vars_, lv="22", secs=260.0, quiet=True,
@@ -46,6 +48,14 @@ def main():
             print(ln[:240])
     print("--", "TIMED OUT" if timed_out else "finished")
     playbot.convert_shots("dance", os.path.join(HERE, "..", "_art", "preview", "bot", "dance"))
+    if "--feedback" in sys.argv:
+        log = os.path.join(HERE, "..", "_art", "preview", "bot", "dance", "log.txt")
+        with open(log, errors="replace") as f:
+            data = f.read()
+        assert "[CHECK] wrong key active=1 unscored=1" in data
+        assert "settled=0.00 reverse=0" in data
+        assert "BOT finished" in data
+        assert "dance: over" in data
 
 
 if __name__ == "__main__":

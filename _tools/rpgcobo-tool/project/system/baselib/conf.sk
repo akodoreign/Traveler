@@ -360,6 +360,22 @@ if( ::sakana["languagelist"]){	//	languagelistが無い場合は::langは初期�
 }else{
 	::lang <- Language( { "code":"en", "name":"English", "name_en":"English", "country":"us", "icon":"🇺🇸"});
 }
+//	Data that stays loaded for the whole game: the garbage collector need not walk through it again on every full pass
+//	(a freeze of 60-80 ms in the middle of a battle). It is still freed as usual when nothing refers to it any more, and
+//	what is added to it later is collected as usual. Only plain tables and arrays; the limit is there in case of a ring.
+function settleData( top){
+	local todo = [top], left = 2000000;
+	while( length( todo) && left > 0){
+		local o = todo.pop();
+		movegclv( o, -1);
+		left --;
+		foreach( v in o){
+			local ty = typeof( v);
+			if( ty == SS_TABLE || ty == SS_ARRAY) todo.push( v);
+		}
+	}
+}
+
 ::conf <- conf( {});
 ::T <- dict( {});
 ::module <- Module();

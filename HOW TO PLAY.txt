@@ -1,34 +1,93 @@
-ROKUGAN TRAVELER - how to play (alpha)
+ROKUGAN TRAVELER - how to play
+
+UPGRADING FROM BEFORE 1.01
+  Download the full ZIP once from https://github.com/akodoreign/Traveler
+  Close the game and back up _tools\rpgcobo-tool\savedata. Extract the entire
+  ZIP into a new folder. Copy only savedata into the same location in it.
+  Check Continue before removing your old game. Use Update / Verify for later
+  updates. The new graphics DLLs come with the full download.
 
 START
   Double-click "Play Rokugan Traveler.bat" (in this folder, or the shortcut on your desktop).
   The title screen opens: New Game, Continue, Config, Exit Game.
+  First launch targets 1920x1080. It uses fullscreen if the window frame would not fit.
+  Smaller displays get a smaller window. Config remembers your own display settings.
+
+  On Windows, extract the whole ZIP before starting. If the window stays black or closes,
+  try Play Traveler - Laptop.bat in this folder. It uses a small window and low graphics
+  and skips cached shaders. Check Traveler-startup.txt here after the game closes.
+  Starting the laptop launcher does not erase saves. Use the regular launcher to return
+  to your usual settings.
+
+VIDEO
+  Open Config and select Video Setting. At Normal quality, Auto measures the cost
+  of drawing the scene on supported desktop GPUs. It starts at native 1080p on
+  a 1080p display and samples above native when there is room. For scaled
+  scenes, Auto can use FSR 3, FSR 2 or FSR 1 on supported desktop GPUs. Menus stay at display resolution. The other quality presets keep
+  their resolution limits. Manual choices override Auto.
+  FSR 3 Quality and FSR 2 Quality use earlier frames for detail and fall back
+  to FSR 1 if unavailable. For trails in motion, try Native or FSR 1 Ultra Quality.
+  FSR 1 Quality reduces the cost of drawing the scene.
+  Native renders at display resolution. Original restores the previous scaling rules.
+  Reflections is separate. Screen space reflects visible scenery on glossy surfaces.
+  Choose Off to save GPU time. The Laptop launcher bypasses both enhancements.
 
 NEW GAME
-  The prologue asks which traveler you begin with. Each New Game follows one traveler's road:
+  Start the story straight away or take a voiced lesson with Togashi Yosai. Follow the prompt beside his name.
+  When it says Listen, wait for the next instruction. At the bag prompt use C or Tab on the default keyboard layout,
+  X on Xbox or Steam Deck, Square on PlayStation, or the top X button on Switch. Use the displayed key if remapped.
+  The west gate opens after you talk to the farmer, hire the ronin, equip the new blade and close your pack.
+  During practice, choose the highlighted command.
+  Once Yosai finishes speaking, hold Delete or the controller's View/Select button to skip the lesson.
+  If you pressed early, release it first. Practice gear and allies stay behind.
+
+  Then you choose whose journey begins:
     Hiruma Natsuko (Crab), Kakita Rensei (Crane), Kitsuki Gendo (Dragon), Akodo Shizue (Lion),
     Isawa Haruki (Phoenix), Shosuro Mitsue (Scorpion), Ide Tamotsu (Unicorn), Sayo (Ronin).
-  Each road is four chapters. At the end of Chapter 4 a road-marker (or a letter) points to the Plains of
-  Thunder: the finale, where all eight travelers meet. After the credits, the clear save returns to the
-  Shrine of Osano-Wo and the post-game opens (the deep Shadowlands, Shiro Hiruma, the Orochi).
-  Alpha note: there is no single save that walks all eight roads yet; the finale joins the other seven in
-  for you, brought up to your level.
+  Each road is four chapters. At the end of a road you can begin the next traveler's in the same save; those who are
+  done keep their levels and gear. The roads meet in the finale on the Plains of Thunder. After the credits the
+  post-game opens (the deep Shadowlands, Shiro Hiruma, the Orochi).
+
+FINDING YOUR WAY
+  Story box (lower right)    what your story, or the quest you picked in the Journal, wants next
+  Compass (upper right)      red arm: the way out of this map to take. Green: the place is on this map.
+                             Purple: it is inside a house.
+  Floating light             the exact spot, or the exit that leads to it
+  Recommended level          how strong this area expects you to be
 
 CONTROLS (keyboard)
-  Arrow keys   move (a gamepad should work too)
-  Z            confirm / talk / examine ("Check")
-  X            back / jump
-  C            menu (party, items, equipment)
+  Arrow keys   move
+  Z            confirm / talk / examine
+  X            back
+  Space        jump in the field
+  C            menu (items, equipment, job, journal, ...)
   Esc          pause
-  (The game shows these prompts in the corner of the screen.)
-  In battle: Attack, Skill, Boost (spend VP for extra hits / stronger spells), Item, Defend, Talent, Call
-  (a guest or hireling, and the finale's exploits), Flee.
+  P            photo mode (also on the pause screen, there in a fight too)
+  Gamepads (Xbox, PlayStation, Steam Deck) work too. The game shows these prompts in the corner of the screen.
+
+PHOTO MODE
+  P in the field (gamepad: press both sticks), or Photo mode on the pause screen. Move the camera, choose who stands
+  where and in which pose, a style and a border, then press Enter. The pictures (PNG, up to 3840 x 2160) are kept in
+  the folder Photos beside the saves. Leaving puts everything back as it was.
+
+BATTLE
+  Attack, Defend, Spell, Items, Void, School, Flee, Support.
+  You can flee from random encounters. Once a set fight starts, Flee is locked, even with Wave-woman.
+  Shields beside a foe's name are its Resolve; the marks are what it is weak to. A hit with a weakness breaks a shield.
+  With none left the foe is open ("SUKI!"): it loses its action and takes more damage.
+  Void: you gather one Void Point a turn. Spend 1, 2 or 3 on one blow to make it two, three or five times as strong.
+  On a controller, use the right shoulder to add a Void Point and the left shoulder to remove one.
+  School: what only this traveler can do. Support: calls your hireling or a guest, once a round, without using your turn.
+
+HELP
+  Inns have hirelings, and Togashi Yosai waits beside many of them. If a fight goes badly: gain a level, buy better
+  gear, bring a friend, and come back.
 
 SAVING
-  Save at shrines, waystones and inns (the menu's Save, or the save prompts after big scenes).
+  Save at shrines, waystones and inns.
   Saves are kept in _tools\rpgcobo-tool\savedata.
 
-KNOWN ALPHA LIMITS
-  The game runs in RPG-Cobo's test-play mode (no packaged .exe yet).
-  Some optional content listed in NOTES.md is not built yet (post-game P4: Hikaru's Endless Strike, Purity of
-  Shinsei). Report anything odd and where it happened.
+UPDATES AND HELP
+  Use Update / Verify on the title screen. Back up the savedata folder before replacing your installation.
+  Report bugs at https://github.com/akodoreign/Traveler/issues with your version, traveler, location and steps.
+  Remove personal folder names from any log you share.

@@ -1,0 +1,188 @@
+// Routines for generated residents only. The saved clock supplies the day.
+// Each exception uses the resident's own stops and precomputed walking paths.
+// Day one starts the week. Days three and six are shared market days.
+local WEEK = {};
+local act = function( clip, seconds, tool = null){ return { c = clip, s = seconds, t = tool }; };
+
+// An alternative use of an existing seat or work place. Reuse its approaches
+// in both directions, including the return route to a house or a tea bench.
+local activity = function( d, base, actions){
+	local place = d.loops[base][0], id = length( d.loops);
+	local point = { p = place.p, a = actions, g = "t_go" };
+	if( place["y"]) point.y <- place.y;
+	d.loops.append( [point]);
+	for( local i = 0; i < id; i++){
+		local out = d.links[base + ">" + i], back = d.links[i + ">" + base];
+		if( out) d.links[id + ">" + i] <- out;
+		if( back) d.links[i + ">" + id] <- back;
+	}
+	d.links[base + ">" + id] <- [];
+	d.links[id + ">" + base] <- [];
+	return id;
+};
+
+// Bring provisions from the house, or carry a catch or harvest back.
+// A bench is shared with other shifts. Turn short of it on the street.
+local delivery = function( d, tray, outbound){
+	local to = d.links["0>1"], back = d.links["1>0"];
+	local home = d.loops[0][0].p, job = d.loops[1][0];
+	local id = length( d.loops), dest = job.p;
+	if( job["y"]){
+		local i = length( to) - 1;
+		while( i > 0 && to[i][2] < 0.6) i--;
+		if( i < 0) return 0;
+		dest = [to[i][0], to[i][1], Math.atan2( job.p[0] - to[i][0], job.p[1] - to[i][1])];
+		to = to.slice( 0, i);
+		back = [];
+		for( local j = i - 1; j >= 0; j--) back.append( to[j]);
+	}else{
+		d.links["1>" + id] <- [];
+		d.links[id + ">1"] <- [];
+	}
+	d.loops.append( [
+		{ p = dest, a = [act( "t_squat", 4), act( "nod", 2)], w = back,
+			g = outbound ? "t_go" : "t_carry", t = outbound ? null : tray },
+		{ p = home, a = [act( "t_squat", 3)], w = to,
+			g = outbound ? "t_carry" : "t_go", t = outbound ? tray : null }
+	]);
+	d.links["0>" + id] <- to;
+	d.links[id + ">0"] <- back;
+	return id;
+};
+
+local TRAYS = {
+	seller = "h_tray_persimmon", bunseller = "h_tray_buns", clothseller = "h_tray_cloth",
+	fishseller = "h_tray_fish", cook = "h_tray_greens", pounder = "h_tray_rice",
+	farmer = "h_tray_radish", fisher = "h_tray_fish", porter = "h_tray_aubergine"
+};
+local tea = [act( "t_drink", 12, "h_cup"), act( "t_drink", 8, "h_cup")];
+local sew = [act( "t_sew", 14), act( "t_sew", 9)];
+local sweep = [act( "t_sweep", 18, "h_broom"), act( "t_idle", 4)];
+
+WEEK.plan <- function( d, town){
+	local role = d.k, house = town["house"], count = length( d.loops);
+	local seed = int( town.map.slice( 1)) * 13 + d.id * 17;
+	local first = d.day[0][0], last = d.day[length( d.day) - 1];
+	local watch = role == "guard" && first < 3.0;
+	local bedLoop = house && last[1] != 0 ? last[1] : 0;
+	local wake = Math.min( first, 8.0), hours = 6.0 + (seed % 5) * 0.5;
+	// The gate relief and dawn lantern round must never be slept through.
+	if( watch){ wake = 14.0 + (seed % 3) * 0.5; hours = wake - 7.0; }
+	else if( role == "lamp"){ wake = 4.25; hours = 4.0 + (seed % 2) * 0.25; }
+	else if( role == "child" || role == "granny") hours = 8.0;
+	if( bedLoop){
+		wake = first;
+		hours = Math.min( 8.0, 24.0 + wake - last[0]);
+	}else if( !watch && role != "lamp"){
+		// Off duty and asleep are separate. Leave time to walk home before bed.
+		hours = Math.min( hours, 24.0 + wake - (role == "guard" ? 18.1 : last[0]) - 0.25);
+	}
+	local bed = wake - hours;
+	if( bed < 0.0) bed += 24.0;
+	local week = [[], [], [], [], [], [], []];
+	d.routine <- { bed = bed, wake = wake, hours = hours, bedLoop = bedLoop, week = week };
+	local on = function( days, from, until, id){
+		foreach( day in days) week[day].append( [from, until, id]);
+	};
+	local market = [2, 5], quiet = [6], shift = (seed % 6) * 0.1;
+	if( house){
+		// The desk used to repeat a nap throughout the work day.
+		if( role == "neighbour" && count == 4) d.loops[1][0].a = sew;
+		// A visitor leaves by the door. Only the householder has a sleeping mat.
+		if( !bedLoop){
+			if( role == "child"){
+				on( quiet, 10.0, 15.0, 1);
+				on( market, 17.5, 18.5, 0);
+			}else{
+				on( market, 8.0, 16.0, 0);
+				on( quiet, 11.5, 14.0, 1);
+				on( [1, 4], 18.5, 20.0, activity( d, 1, role == "granny" ? tea : sew));
+			}
+		}else if( role == "fisher"){
+			on( market, 11.5, 15.0, 0);
+			on( quiet, 6.2, 11.5, 1);
+		}else if( count == 4){
+			on( market, 12.0, 13.0, 1);
+			on( quiet, 9.0, 15.0, 2);
+			on( [1, 4], 14.0, 16.0, 1);
+		}else{
+			on( [0, 3, 5], 8.0, 11.5, activity( d, 1, sew));
+			on( [1, 4, 6], 14.0, 17.0, activity( d, 1, tea));
+		}
+		return;
+	}
+	if( role == "guard"){
+		// Extra market patrols and longer gate duty, with fixed handovers.
+		if( watch){ on( market, 22.0, 23.5, 1); on( [1, 4], 2.0, 3.5, 2); }
+		else{ on( market, 11.0, 13.0, 1); on( quiet, 14.0, 17.0, 2); }
+	}else if( role == "lamp"){
+		on( market, 19.4, 21.0, 1);
+		on( [1, 4], 18.5, 19.4, 2);
+	}else if( role == "child"){
+		on( market, 8.0, 10.5, 2);
+		on( [1, 4], 14.0, 16.5, 1);
+		on( quiet, 9.0, 11.8, 3);
+		on( quiet, 13.3, 15.6, 2);
+	}else if( role == "monk" || role == "pilgrim"){
+		on( market, 9.0, 13.4, 2);
+		on( [3, 6], 7.2, 10.0, 1);
+		on( quiet, 14.5, 16.8, 1);
+	}else if( role == "sweeper"){
+		// Finish collecting baskets before the weaver arrives at the same stall.
+		on( market, 7.0, 8.5, 2);
+		on( market, 8.5, 12.0, 1);
+		on( [1, 4], 10.0, 12.0, 1);
+		on( quiet, 13.2, 15.0, 0);
+	}else if( role == "water" || role == "weaver" || role == "laundress"){
+		// Neighbours meet at the same time, each at their own place in the group.
+		on( [1, 6], 10.0, 11.5, 2);
+		on( market, 10.0, 12.5, 1);
+		on( market, 16.0, 17.5, 2);
+		on( [3], 13.5, 15.0, 0);
+	}else if( role == "smith" || (role == "porter" && count > 2)){
+		on( market, 11.5, 13.5, 1);
+		on( quiet, 13.0, 16.0, 0);
+		on( [1, 4], 18.5, 23.0, 0);
+	}else if( role == "granny"){
+		on( [0, 3], 9.0, 11.5, activity( d, 1, sweep));
+		on( market, 12.0, 13.8, 1);
+		on( quiet, 8.4, 10.0, 0);
+	}else if( count == 2 && role in TRAYS){
+		local harvest = role == "fisher" || role == "farmer" || role == "pounder";
+		local run = delivery( d, TRAYS[role], !harvest);
+		if( first >= 18.0){
+			// Evening regulars share a bench, but work separate daylight shifts.
+			if( run){ on( market, 8.0 + shift, 11.0, run); on( [0, 3], 14.0, 16.5 + shift, run); }
+			on( quiet, 18.4, 20.0, 0);
+		}else{
+			local start = harvest ? 9.5 : first;
+			on( [0, 2, 5], start + shift, start + 1.5 + shift, run);
+			on( market, 15.0 + shift, 16.0 + shift, run);
+			on( [1, 4], 10.5 + shift, 11.5 + shift, activity( d, 1, harvest ? [act( "t_squat", 8), act( "think", 4)] : sweep));
+			on( [(seed + 3) % 7], 13.5, 15.0, 0);
+			// On market nights, sellers return with lanterns to check the
+			// shutters. The bun stall already serves the evening crowd.
+			if( role == "seller" || role == "clothseller" || role == "fishseller"){
+				local check = activity( d, 1, [act( "t_lamp_stand", 12, "h_lamp"), act( "point", 3)]);
+				d.routine.lantern <- check;
+				on( market, 19.0 + shift, 20.0 + shift, check);
+			}
+		}
+	}
+};
+
+WEEK.sleeping <- function( d, h){
+	local r = d.routine;
+	return r.bed < r.wake ? h >= r.bed && h < r.wake : h >= r.bed || h < r.wake;
+};
+WEEK.due <- function( d, day, h){
+	local plan = d.routine;
+	if( this.sleeping( d, h)) return plan.bedLoop;
+	foreach( slot in plan.week[day % 7]) if( h >= slot[0] && h < slot[1]) return slot[2];
+	local r = d.day[length( d.day) - 1][1];
+	foreach( v in d.day) if( v[0] <= h) r = v[1];
+	// A household's old night animation may start before the new bedtime.
+	if( plan.bedLoop && r == plan.bedLoop) return d.day[length( d.day) - 2][1];
+	return r;
+};
+::Rokugan.townWeek <- WEEK;

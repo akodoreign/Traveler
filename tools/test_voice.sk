@@ -1,3 +1,5 @@
+import SoundID;
+
 // Executed only by tools/test_voice.py (bot evalf): plays recordings and measures them.
 local V = @( s) printf( "[RT] VOICE TEST %S\n", s);
 local try1 = function( who, text){
@@ -22,4 +24,47 @@ local b = ::Rokugan.voiceSay( "Kaiu smith", ::VOICE_LINE);
 sleep( 300);
 V( sprintf( "second line cuts the first: first playing %S, second playing %S", "" .. a.isPlaying(), "" .. b.isPlaying()));
 ::Rokugan.voiceStop();
+// Compare source gain and decoded progress with Effects muted, quiet and loud.
+// Check an ordinary sound at the same time and restore both settings.
+local effects = ::soundmanager.sevol;
+local voiceLevel = ::clientconf.sound.vovol;
+local levels = function( se, vol, boost){
+    ::soundmanager.setSEVolume( se);
+    ::clientconf.sound.vovol = vol;
+    local sp = ::Rokugan.voiceSay( "Hiruma Natsuko", "Quiet feet. Loud spears.", boost);
+    if( !sp) throw "Missing voice playback";
+    local start = skGetTime();
+    while( !sp.ssref && skGetTime( start) < 3000) sleep( 15);
+    if( !sp.ssref) throw "Voice failed to decode";
+    local source = sp.getSoundSource();
+    if( !source) throw "Missing voice source";
+    local pos = source[SK_SND_PCMTIME];
+    local fx = ::soundmanager.getSoundPlayable( "SE372");
+    fx.gain = .5;
+    local hit = fx.play();
+    sleep( 130);
+    if( source[SK_SND_PCMTIME] <= pos ||
+        Math.abs( source[SK_SND_GAIN] - boost * vol * .016) > .001 ||
+        Math.abs( hit[SK_SND_GAIN] - se * .5) > .001) throw "Voice / effect source gain";
+    sp.setVolume( .4);
+    fx.setVolume( .3);
+    if( Math.abs( source[SK_SND_GAIN] - .4) > .001 ||
+        Math.abs( hit[SK_SND_GAIN] - se * .3) > .001) throw "Voice / effect volume update";
+    fx.stop();
+    ::Rokugan.voiceStop();
+    V( sprintf( "sliders passed se=%.3f voice=%d", se, vol));
+};
+try{
+    levels( 0.0, 90, 1.0);
+    levels( .012, 40, 1.0);
+    levels( .8, 90, 1.25);
+    levels( 1.2, 90, 1.0);
+}catch( ex){
+    ::Rokugan.voiceStop();
+    ::clientconf.sound.vovol = voiceLevel;
+    ::soundmanager.setSEVolume( effects);
+    throw ex;
+}
+::clientconf.sound.vovol = voiceLevel;
+::soundmanager.setSEVolume( effects);
 V( "COMPLETE");

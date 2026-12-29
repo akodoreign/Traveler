@@ -31,8 +31,8 @@ NATSUKO: Then I'll take the one with the hat. Fashion should be punished.
 *(After the battle. Ryoichi bandages her arm.)*
 HIRUMA RYOICHI: Your father's map got wet.
 NATSUKO: *(checking it, too quickly)* It's oiled. It's fine. It's been through worse than rain.
-HIRUMA RYOICHI: You still look at it every night. Thirty years of Hiruma have died looking for that road home.
-NATSUKO: Then the thirty-first should at least look at the map first.
+HIRUMA RYOICHI: You still look at it every night. Your father spent thirty years on that map, Natsuko. Fifteen generations before him died looking.
+NATSUKO: He gave it thirty years. I can give it a few minutes every night.
 
 ## Scene 2 — "Leave, Unwanted"
 **Where/When:** the Wall garrison, dawn

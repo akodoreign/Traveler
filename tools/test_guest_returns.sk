@@ -1,0 +1,45 @@
+// Only used by test_guest_returns.py inside a disposable playtest.
+local r = ::Rokugan, g = ::rpgvar, st = ::rpgstage;
+local n = st.mapid == "M539" ? 3 : (g["G368"] ? 7 : (g["G234"] ? 2 : 1));
+local h = st.getEvent(n == 3 ? 15 : (n == 1 ? 9 : (n == 2 ? 14 : 13)));
+local sk = r.guestSkillFor(n), spent = r.guestVar(sk);
+local reset = function(){
+    foreach(i,f in r.GUEST_FLAGS) g[f] = i == n;
+    foreach(v in ["G232","G1362","G1397","G1448",spent]) g[v] = 0;
+    r.guestLeaving = [];
+    r.guestRoster();
+};
+local run = function(label,page){
+    local valid = r.canAskGuest(n) ? 1 : 0;
+    h.runCommandBlock(h.pagelist[page].cmdblock,{ W = 0, X = 0, Y = 0, Z = 0 });
+    local active = r.guestRoster().indexOf(n) >= 0 ? 1 : 0;
+    printf("[GUEST] %d %S valid=%d active=%d left=%d choice=%d\n",n,label,valid,active,r.usesLeft(null,sk),g["G232"]);
+};
+newthread().start(function(){
+    st.mainevent = h;
+    reset(); g[spent] = sk.rt_uses*r.GUEST_LIFE;
+    if(n == 3){
+        local before = ::rpgstat.countItems("I131",false);
+        run("memory",0);
+        printf("[GUEST] memory reward=%d result=%d\n",::rpgstat.countItems("I131",false)-before,g["G1231"]);
+    }else run(n == 1 ? "race" : "spent",0);
+    if(n != 1 && n != 3){
+        if(n == 2){
+            g["G232"] = 2;
+            run("spent_current",1);
+        }
+        reset(); g["G1362"] = (1<<3) | (1<<4) | (1<<5);
+        run("evicted",0);
+        reset();
+        if(n == 7){
+            g["G1343"] = true;
+            run("party",0);
+            g["G1343"] = false;
+        }
+        run("available",0);
+        if(n == 2) run("current",1);
+    }
+    if(st.mainevent == h) st.mainevent = null;
+    g["G499"] = true;
+    printf("[GUEST] done\n");
+});

@@ -18,7 +18,7 @@ local say = function( who, when, urgent = false){
 	l = l.filter( @( x) !(x in st.used) && x != S.last);
 	if( !length( l)) return false;
 	local x = l[int( ::rnd.nextf( 0.0, length( l) * 1.0)) % length( l)];
-	if( !::Rokugan.voiceSay( who.name, x, urgent ? 1.0 : 0.85)) return false;
+	if( !::Rokugan.voiceSay( who.name, x, 1.2)) return false;		//	(over the noise of the fight)
 	st.used[x] <- true; st.at = now; S.last = x;
 	log( "chatter %S (%S): %S" % [who.name, when, x]);
 	return true;
@@ -90,7 +90,7 @@ local look = function( b){
 			sleep( x[1]);
 			if( ::rpgstage != stage) return;
 			if( ::Rokugan.voiceNow && ::Rokugan.voiceNow.isPlaying()) return;
-			if( ::Rokugan.voiceSay( c.name, x[2])) log( "cheer %S: %S" % [c.name, x[2]]);
+			if( ::Rokugan.voiceSay( c.name, x[2], 1.2)) log( "cheer %S: %S" % [c.name, x[2]]);
 		});
 	}catch( ex){ printexception( ex); }
 };

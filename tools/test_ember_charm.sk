@@ -1,0 +1,32 @@
+// Disposable battle: M001 group 3, level 20, lead P104 and P100, P101, P103.
+local b = ::rpgstage.battle, hero = b.members[0], ally = b.members[1], other = b.members[2];
+local spark = ::conf.skill.S615, revive = ::conf.skill.S616;
+local assertThat = function(ok,label){
+    if(!ok) throw Exception("EMBER TEST FAIL " .. label);
+    printf("[EMBER] PASS %S\n",label);
+};
+local charges = function(pc,n){
+    return ::Rokugan.usesLeft(pc,spark)==n && ::Rokugan.usesLeft(pc,revive)==n;
+};
+local use = function(actor,skill,target){
+    local cmd = SkillCommand(actor,skill,b.getCommandTargets(actor,target,skill.cmdtgt,false));
+    cmd.exec();
+    cmd.waitFor(actor,target);
+};
+sleep(660);
+assertThat(hero.dataid=="P104" && ally.dataid=="P100" && charges(hero,1), "ready");
+hero.HP = int(hero.MAXHP * 0.3);
+local casterHP=hero.HP, reserveHP=other.HP, mp=hero.MP;
+ally.HP=0;
+ally.putCondition("K000");
+b.getChara3D(ally).anime2(#{id="die"});
+sleep(780);
+assertThat(ally.isDead(), "selected ally is down");
+use(hero,revive,ally);
+printf("[EMBER] %S %d/%d HP, caster %d/%d\n",ally.dataid,ally.HP,ally.MAXHP,hero.HP,casterHP);
+assertThat(!ally.isDead() && !ally.hasCondition("K000") && ally.HP==int(ally.MAXHP*0.25), "quarter HP");
+assertThat(hero.HP==casterHP && hero.MP==mp && other.HP==reserveHP, "other allies and MP unchanged");
+assertThat(charges(hero,0) && charges(other,1), "Rekindle spends Spark for the wearer only");
+use(other,spark,b.enemies[0]);
+assertThat(charges(other,0), "Spark spends Rekindle too");
+printf("[EMBER] DONE\n");

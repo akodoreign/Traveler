@@ -58,6 +58,8 @@ local makeView(){
 	};
 }
 ::RPGMain <- { showView = @( t ) makeView() };
+// The presentation plugin also wraps the game's numeric list layout.
+::RPGListView <- { rows = [], setListItems = function( items ){ this.rows = items; } };
 runsk("/plugin/rokugan/RokuganMenuUI.sk");
 
 local assertTest( test, message ){ if( !test ) throw message; }

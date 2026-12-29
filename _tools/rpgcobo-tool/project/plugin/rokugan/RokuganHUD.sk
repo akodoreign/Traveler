@@ -117,7 +117,7 @@ local hudSprite = function(){
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];	//	G1227 is 1-based (0 = none yet)
 	local lv = this.areaLevels( st.map), clv = int( ::rpgvar["G1228"] || 0);
 	//	(user 2026-11-14) a quest tracked in the Journal (RokuganJournal.sk) takes the box while it is open
-	local tr = ("journalTracked" in this) ? this.journalTracked() : null;
+	local tr = this.forcedObjective() || (("journalTracked" in this) ? this.journalTracked() : null) || this.wardObjective();
 	local now = skGetTime(), note = null;
 	while( length( this.hudNotes)){
 		local n = this.hudNotes[0];
@@ -135,7 +135,7 @@ local hudSprite = function(){
 		H.key = key; H.root = root;
 		local story = tr ? wrap( tr[1], CHARS) : (oi >= 0 && oi < length( objs)) ? wrap( objs[oi], CHARS) : [];
 		H.title = tr ? (length( tr[0]) > 34 ? tr[0].substring( 0, 33) .. "..." : tr[0]) : "Story";
-		if( length( story) > 5) story = story.slice( 0, 5);
+		if( length( story) > 7) story = story.slice( 0, 7);
 		local level = lv ? (lv[0] == lv[1] ? "Recommended level: %d" % lv[0] : "Recommended level: %d-%d" % (lv[0], lv[1]))
 			: clv > 0 ? "Recommended level: %d (no battles here)" % clv : "No battles here";
 		this.hudBuild( root, story, level);

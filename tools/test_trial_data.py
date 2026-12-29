@@ -41,6 +41,25 @@ class TrialDataTest(unittest.TestCase):
             self.assertTrue(any(cmd.get("lvar") == flag and cmd.get("rvar") is False for cmd in failure))
         self.assertTrue(any(cmd.get("dest", {}).get("mapid") == "M574" for cmd in failure))
 
+    def test_retry_signs_and_approach(self):
+        world = json.loads((DATA / "map.json").read_bytes())
+        keep = world["M574"]["event"]
+        guide = keep["#8#"]
+        self.assertEqual(guide["pos"][:3], [66, 4, 30])
+        self.assertIn("North garden", guide["page"][0]["cmdblock"][0]["text"])
+        signs = [e for e in keep.values() if e["pos"][:3] == [42, 4, 48]]
+        self.assertEqual(len(signs), 1)
+        for event in (signs[0], world["M653"]["event"]["#17#"]):
+            page = event["page"][0]
+            self.assertEqual(page["trigger"], 1)
+            guard = page["cmdblock"][1]
+            self.assertEqual(guard["reqs"], [
+                {"lvar": k, "op": "==", "rvar": v}
+                for k, v in [("G1730", True), ("G1733", True), ("G1732", False)]
+            ])
+            self.assertEqual(guard["cmdblocks"][0][-1],
+                             {"cmd": "cmd_compute", "lvar": "G1733", "op": "=", "rvar": False})
+
     def test_record_descriptions_fit_the_court_panel(self):
         trial = json.loads((DATA.parent / "resource" / "trial" / "phoenix_trial.json").read_bytes())
         for kind in ("evidence", "profiles"):

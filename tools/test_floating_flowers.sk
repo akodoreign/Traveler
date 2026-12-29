@@ -1,0 +1,23 @@
+// Test-only snapshots of the active marker, guest, clock and visible reveal.
+local st=::rpgstage,r=::Rokugan,c=r.clock,s=st.rtStorySet;
+if(st.mapid=="M496" && ::rpgvar["G1964"] && !::rpgvar["G1071"] && !("flowersProbe" in r)){
+    r.flowersProbe <- 0;
+    newthread().start( @(){
+        for(local i=0;i<450 && ::Rokugan.flowersProbe<3;i++){
+            sleep(70);
+            if(!::rpgstage || ::rpgstage.mapid != "M425") continue;
+            local ev = ::rpgstage.getEvent(190), a = ev ? ev["rp3d"] : null;
+            if(!a || a.pos.x < 21.1 + 2.5 * ::Rokugan.flowersProbe) continue;
+            printf("[JINNAI] %.2f\n",a.pos.x);
+            if(::Rokugan.flowersProbe == 1) ::Rokugan.rtshot("tmp/rt_shot/bot_flowers_night_monk.raw");
+            ::Rokugan.flowersProbe++;
+        }
+    });
+}
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), monk=st.mapid=="M425" ? st.getEvent(190) : null;
+printf("[FLOWERS] %S %d %d %d %S %.1f %.1f %d %.2f %.2f\n",
+    st.mapid,c.day(),int(c.hour()),int(::rpgvar["G1227"]||0),g ? g[0] : "none",
+    g ? g[1] : 0.0,g ? g[2] : 0.0,int(::rpgvar["G232"]||0),
+    st.mapid=="M496" && s ? s.slide : (s ? 1.0 : -1.0),
+    monk && monk["rp3d"] ? monk.rp3d.pos.x : -1.0);
+flushStdOut();

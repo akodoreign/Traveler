@@ -666,8 +666,12 @@ def write(conds, assign, keys, images):
         entries.append({"cp": cp, "h": OUT_PX, "offs": len(blob), "size": len(data), "w": OUT_PX})
         blob += data
         cp_of[k] = cp
-    open(os.path.join(ICONDIR, "usericon.bin"), "wb").write(bytes(blob))
-    json.dump(entries, open(os.path.join(ICONDIR, "usericon.json"), "w"), separators=(",", ":"))
+    # the vector icons (tools/svg/bake_icons.py) live in the same atlas and draw these codepoints too: never put the
+    # old pixel tiles over them, only the codepoints into cond.json
+    index = os.path.join(ICONDIR, "usericon.json")
+    if not os.path.exists(index) or len(json.load(open(index))) <= len(entries):
+        open(os.path.join(ICONDIR, "usericon.bin"), "wb").write(bytes(blob))
+        json.dump(entries, open(index, "w"), separators=(",", ":"))
     for cid, k in assign.items():
         conds[cid]["icon"] = chr(cp_of[k])
     raw = open(CONDS, encoding="utf-8").read()

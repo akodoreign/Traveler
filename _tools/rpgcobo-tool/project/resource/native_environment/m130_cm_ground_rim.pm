@@ -1,0 +1,20 @@
+return {
+modeldata = "m130_cm_ground_rim.mdl"
+bnd = [56.5, 20.0, 16.059804916381836, 92.5, 20.0, 16.059804916381836]
+material = [
+  {
+    name = "nezumi_nests_rock_v2"
+    tec = "pbr.fringe"
+    mtype = 0
+    basecol = 0xffffffff
+    rough = 1.0
+    metal = 1.0
+    mparam = 0xff000000
+    texmap = 0x00020300
+    texture0 = "tex/nezumi_nests_rock_v2.png"
+    texture1 = "tex/sf_rock3_n.png"
+    texture2 = "tex/sf_rock3_s.png"
+    texture3 = "tex/sf_ground.png"
+  }
+]
+}

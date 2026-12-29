@@ -1,0 +1,3 @@
+local r = ::Rokugan, v = ::rpgvar;
+printf("[MAMI] %S %d %d\n", ::rpgstage.mapid, int(v["G1877"] || 0), int(v["G1884"] || 0));
+if(r.bustview && r.bustview.target > 0) printf("[MAMI] visible %S\n", r.bustkey);

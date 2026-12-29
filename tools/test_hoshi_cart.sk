@@ -1,0 +1,8 @@
+local st=::rpgstage, wall=st.mapid=="M101";
+local d=st.getEvent(wall ? 38 : 9), c=st.getEvent(wall ? 39 : 10);
+local actor=d ? d["rp3d"] : null, cart=c ? c["rp3d"] : null;
+if(actor && actor.visible && actor["nativeBody"] && cart && cart.visible && cart["wheels"]){
+    printf("[ESCORT] %S %d %S %.2f %.2f %.2f %.2f %.2f %d\n",st.mapid,c.data.lead,actor.nativeKey,
+           actor.pos.x,actor.pos.z,cart.pos.x,cart.pos.z,cart.distanceTravelled,length(cart.wheels));
+} else printf("[NO ESCORT] %S\n",st.mapid);
+flushStdOut();

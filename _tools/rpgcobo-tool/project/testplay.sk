@@ -111,7 +111,18 @@ if( (i=args.indexOf( "-wd")) >= 0){
 ::savedir <- FileRef( skGetCurrentDir().."/savedata"); ::savedir.mkdirs();
 
 runsk( "/ClientConfig.sk");
+local laptop = args.contains( "-rt-laptop");
+local desktop = skGetDisplaySize( []);
+printf( "[RT boot] display %dx%d, laptop %S\n", desktop[0], desktop[1], "" .. laptop);
 ::clientconf = ClientConfig.load();
+if( laptop){
+	// Session-only overrides. Keep the player's saved preferences intact.
+	::clientconf.screen.fullscreen = 0;
+	::clientconf.screen.reso_window = ClientConfig.compactWindow();
+	::clientconf.render.quality = 0;
+	::clientconf.render ... ClientConfig.renderhints[0];
+}
+printf( "[RT boot] window %S, quality %d\n", clientconf.screen.reso_window, clientconf.render.quality);
 ::isfullscreen <- ::clientconf.screen.fullscreen;
 if( !skGetScreenSize( [0,0])[0]){	//	skRestart時にはウィンドウは既にできている
 	if( !clientconf.screen.fullscreen){
@@ -131,15 +142,18 @@ if( !skGetScreenSize( [0,0])[0]){	//	skRestart時にはウィンドウは既に�
 	}, 990);
 }
 
+printf( "[RT boot] screen created\n");
 skBeginRender();
 skClearParam( #ClearParam( 0.0, 0.0, 0.0, 1.0));
 
 runsk( "/load.sk");
+printf( "[RT boot] project loaded\n");
 runsk( "/plugin/rpgtools/common/IPCConnection.sk");	//	ツールとの通信のためにIPCConnectionだけロード
 
 if( args.contains( "-debugtouch")) GPUI.emuosname <- "Android";		//	タッチデバッグの時はAndroidってことにする
 ::soundmanager.setBGMVolume( clientconf.sound.bgmvol * 0.008);	//	BGMはちょっと小さめに。。。
 ::soundmanager.setSEVolume( clientconf.sound.sevol * 0.012);	//	SEは大き目。。。
+::TravelerGraphics.start( laptop);
 ::renderhint.set( ClientConfig.renderhints[clientconf["render"]["quality"]]);	//	保存されたレンダリング品質を設定
 
 RPGMain.setupUI();
@@ -153,7 +167,8 @@ RPGMain.setupUI();
 //	ロゴから起動しない。設定を直に読み込んで
 RPGMain.loadSetting();
 
-preReserveShaders();
+if( !laptop) preReserveShaders();
+printf( "[RT boot] settings loaded\n");
 
 local recfx = arguments.contains( "-recfx");	//	使用したシェーダーを記録
 local prof = null;
@@ -184,6 +199,7 @@ local applydebugpref(){
 	case -2:	//	title
 		if( !args.contains( "-map") && !args.contains( "-battle") && !args.contains( "-event")){
 			RPGMain.goTitle();
+			printf( "[RT boot] title stage launched\n");
 			applydebugpref();
 			goto SKIP;
 		}
@@ -228,6 +244,7 @@ local applydebugpref(){
 		local cmd_ = {
 			...cmd,	//	enemies, escape, bgm など必要な情報のために展開しておく
 			//	マップ移動先指定
+			escape = RPGMain.canFlee( cmd, true),	// Preview road groups as rolled encounters.
 			dest = { mapid=cmd.mapid, pos=(8,null,8), },
 			//	以下バトル起動用の関数類。
 			startfunc = @( st, opt){	//	opt==cmd_自身

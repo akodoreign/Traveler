@@ -19,10 +19,10 @@ NATSUKO: (very still) …She was Tainted. She couldn't bear it.
 HIDA SACHIKO: And Kage-sama — he walked out through the Wall at first light. Alone. No armour.
 HIDA SACHIKO: The sentries let him. He's their daimyo. What could they do?
 (KAIU TAKAKANA arrives at a run, naginata over his shoulder.)
-KAIU TAKAKANA: He's a daimyo, Hiruma. If he dies out there, the Hiruma line dies with him.
+KAIU TAKAKANA: If he dies out there, that's the end of his line.
 NATSUKO: Then I'll bring him back.
 KAIU TAKAKANA: (beat) I didn't hear you volunteer.
-KAIU TAKAKANA: Because I didn't order it. Because nobody would be fool enough.
+KAIU TAKAKANA: And I never gave you that order. Understood?
 (He presses a pouch of jade into her hands.)
 KAIU TAKAKANA: Go.
 [ITEM +Jade Pouch ×5 (cleanse Taint)]

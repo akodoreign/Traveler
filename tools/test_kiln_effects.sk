@@ -1,0 +1,234 @@
+// Private M001 3. Run on both profiles with -debuglv 20 -rtfast and
+// -rtbot evalf,../../tools/test_kiln_effects.sk
+// -rt "lead P139;party P107,P104,P100;equip P104+4+A164;item I420x1,I421x1"
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, foe = b.enemies[0];
+local dst = b.getChara3D( foe ), fetch = ::getResource;
+local base = "/resource/efx/rt/", bank = base .. "kiln/";
+local expected = { S537="palm", S577="hanabi", S615="spark" };
+local owner = { S537="P139", S577="P107", S615="P104" };
+local user = @( key ) b.members.find( @( p ) p.dataid == owner[key] );
+local check = function( ok, tag ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. tag );
+	printf( "[VFX] PASS %S\n", tag );
+};
+local active = function( path ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx &&
+		typeof( o.efx["efx"] ) == SS_STRING && o.efx.efx.indexOf( path ) == 0 );
+};
+local probe = function( pc, key ){
+	local d = Damage( SkillCommand( pc, clone ::conf.skill[key], [foe] ), foe );
+	d.result = DMG_HIT;
+	return d;
+};
+local route = @( d, profile ) r.kilnRoute( d.cmd, d, profile, b.getChara3D( d.src ), dst );
+sleep( 2210 );
+foreach( key, name in expected ){
+	local pc = user( key ), ref = ::conf.skill[key], d = probe( pc, key ), sk = d.skill;
+	local profile = r.activeAbilityProfile( sk ), art = route( d, profile );
+	check( profile && profile[0] == key && art && art.impact == name && art.skill == sk &&
+		art.callTarget == dst && !d.rtKilnArt, key .. " shallow copy" );
+	check( !route( d, null ) && !r.kilnRoute( d.cmd, d, profile, dst, b.getChara3D( pc ) ),
+		key .. " inactive and wrong actors" );
+	local parts = [name];
+	if( key == "S577" ){
+		check( !art.charge && !art.bolt && !route( probe( user( "S615" ), key ), profile ),
+			"Hanabi leaves Sayo's mortar in charge" );
+		sk.rt_recipe = ["I420","I424"];
+		check( !route( d, profile ), "different recipe" );
+		sk.rt_recipe = ref.rt_recipe;
+	}else{
+		parts .. (name .. "_hand");
+		parts .. (name .. "_flight");
+		check( art.charge == (bank .. name .. "_hand.ptd") &&
+			art.bolt == (bank .. name .. "_flight.ptd"), key .. " flight paths" );
+	}
+	if( key == "S615" ){
+		sk.rt_usekey = "other";
+		check( !route( d, profile ), "different charge" );
+		sk.rt_usekey = ref.rt_usekey;
+	}
+	foreach( part in parts ) foreach( suffix in [".ptd",".webp"] ){
+		local missing = bank .. part .. suffix;
+		::getResource = @( f ) f == missing ? null : fetch( f );
+		local hidden = route( d, profile );
+		::getResource = fetch;
+		check( !hidden && route( d, profile ), "fallback " .. part .. suffix );
+	}
+	foreach( field in ["phase","element","shape","asset","travel"] ){
+		local motion = clone profile[1];
+		motion[field] <- field == "travel" ? 99 : "different";
+		check( !route( d, [key,motion,ref] ), key .. " changed " .. field );
+	}
+	foreach( field in ["skip","heal","miss"] ){
+		d[field] = true;
+		check( !route( d, profile ), key .. " veto " .. field );
+		d[field] = false;
+	}
+	foreach( field in ["useact","atkact","hitact"] ){
+		sk[field] = clone ref[field];
+		check( !route( d, profile ), key .. " altered " .. field );
+		sk[field] = ref[field];
+	}
+	sk.elembits = 16;
+	check( !route( d, profile ), key .. " different damage type" );
+	sk.elembits = ref.elembits;
+	sk.atknum = [1,3];
+	check( !route( d, profile ), key .. " multiple hits" );
+	sk.atknum = ref.atknum;
+	foreach( code in [DMG_SHIELD,DMG_MISS,DMG_CRITICAL] ){
+		d.result = code;
+		check( !!route( d, profile ) == (code == DMG_CRITICAL), "%S result %d" % (key,code) );
+	}
+	d.ovctx.hitefx <- "FX023";
+	check( !route( d, profile ), key .. " custom effect override" );
+}
+foreach( key in ["S003","S013","S073","S104","S193","S476","S483","S538","S576","S578","S616","S645"] ){
+	local d = probe( user( "S537" ), key );
+	check( !route( d, r.activeAbilityProfile( d.skill ) ), key .. " independent route" );
+}
+
+// Keep the existing callbacks, timings and targets. Alternate enabled and
+// original presentation on the same actors without taking screenshots.
+local st = { key=null, mode=null, start=0, hits=0, releases=0, mixes=0 };
+r._testKilnProfile <- r.activeAbilityProfile;
+r.activeAbilityProfile <- function( sk ){
+	if( st.mode == "inactive" && sk && sk["name"] == ::conf.skill[st.key].name ) return null;
+	return this._testKilnProfile( sk );
+};
+r._testKilnMix <- r.playSayoMix;
+r.playSayoMix <- function( actor, fire ){
+	if( st.key ){
+		check( st.key == "S577" && fire && actor.rpgobj == user( st.key ), "Sayo signature" );
+		st.mixes++;
+	}
+	return this._testKilnMix( actor, fire );
+};
+// A missing profile returns the actor to CleanHits. Compare the release
+// with its actual frame-dependent result as well as the authored delay.
+r._testKilnContact <- r.contactIn;
+r.contactIn <- function( actor, least ){
+	local delay = this._testKilnContact( actor, least );
+	if( st.key && actor.rpgobj == user( st.key ) ){
+		st.nominal <- least;
+		st.expected <- delay;
+	}
+	return delay;
+};
+r._testKilnRelease <- r.arrowFlight;
+r.arrowFlight <- function( actor, d, delay ){
+	local out = this._testKilnRelease( actor, d, delay );
+	if( st.key ){
+		st.releases++;
+		local ride = st.custom && st.key != "S577";
+		check( st.nominal == 100 && st.expected == delay && st.releases == 1 &&
+			!!d.rtKilnArt == ride, st.key .. " single release" );
+		if( ride ){
+			local flying = active( bank .. expected[st.key] .. "_flight.ptd" );
+			check( !flying || !flying.alive, st.key .. " projectile stopped on arrival" );
+		}
+		printf( "[FIRE] %S %S release=%d delay=%S\n", st.key, st.mode, skGetTime()-st.start, delay );
+	}
+	return out;
+};
+r._testKilnImpact <- r.impactEffect;
+r.impactEffect <- function( target, d, id ){
+	local now = skGetTime(), out = this._testKilnImpact( target, d, id );
+	if( st.key ){
+		st.hits++;
+		local raw = this.impactKind( id, d.skill.elembits, d.result );
+		local prior = active( base .. "contact/" .. raw .. ".ptd" );
+		local changed = active( bank .. expected[st.key] .. ".ptd" );
+		check( st.releases == 1 && st.hits == 1 && d.dst == foe && target == dst && id == "FX023" &&
+			out.waittime == 200 && d.src == user( st.key ), st.key .. " single hit and wait" );
+		check( !!changed == st.custom && !!prior != st.custom, st.key .. " one selected mark" );
+		check( !!active( base .. "contact/critical.ptd" ) == (d.result == DMG_CRITICAL),
+			st.key .. " critical marker" );
+		printf( "[HIT] %S %S hit=%d wait=%d val=%d result=%d art=%S\n",
+			st.key, st.mode, now-st.start, out.waittime, d.val, d.result, changed ? expected[st.key] : raw );
+	}
+	return out;
+};
+
+local dark = @( f ) typeof( f ) == SS_STRING && f.indexOf( bank ) == 0 ? null : fetch( f );
+local enter = function( key, mode, on ){
+	st.key = key;
+	st.mode = mode;
+	st.hits = 0;
+	st.releases = 0;
+	st.nominal <- null;
+	st.expected <- null;
+	st.mixes = 0;
+	st.custom <- on;
+	::getResource = mode == "missing" ? dark : fetch;
+	st.start = skGetTime();
+};
+local leave = function( key ){
+	st.key = null;
+	st.mode = null;
+	::getResource = fetch;
+	check( st.hits == 1 && st.releases == 1 && st.mixes == (key == "S577" ? 1 : 0), key .. " count" );
+	sleep( 920 );
+	check( !active( bank ) && !active( base .. "ability/" .. key ), key .. " cleanup" );
+};
+foreach( i, key in ["S537","S577","S615"] ){
+	local pc = user( key ), sk = ::conf.skill[key];
+	local trials = ["active","missing","miss","guard","critical","inactive"];
+	if( i == 1 ){ trials[0] = "missing"; trials[1] = "active"; }
+	foreach( mode in trials ){
+		local cmd = SkillCommand( pc, clone sk, [foe] ), d = Damage( cmd, foe );
+		d.critical = mode == "critical";
+		d.shield = mode == "guard";
+		d.miss = mode == "miss";
+		d.result = d.critical ? DMG_CRITICAL : (d.shield ? DMG_SHIELD : (d.miss ? DMG_MISS : DMG_HIT));
+		d.val = d.shield || d.miss ? 0 : 1;
+		local hp = foe.HP, mp = pc.MP, tp = pc.TP, activeMode = mode == "active" || d.critical;
+		cmd.waitFor( pc, foe );
+		enter( key, mode, activeMode );
+		cmd.act( cmd.skill.useact )?.wait();
+		cmd.attackAction( d );
+		cmd.waitFor( pc, foe );
+		cmd.act( cmd.skill.endact );
+		check( foe.HP == hp-d.val && pc.MP == mp && pc.TP == tp, key .. " prescribed result" );
+		leave( key );
+	}
+}
+
+// Full commands. These use the actual damage rolls, cost and pre-command hooks.
+foreach( key in ["S537","S577","S615"] ){
+	local pc = user( key ), sk = ::conf.skill[key], hp = foe.HP, mp = pc.MP, tp = pc.TP;
+	local spark = ::conf.skill.S615, rekindle = ::conf.skill.S616;
+	local charge = r.usesLeft( pc, spark ), left = r.recipeCount( ::conf.skill.S577 );
+	local wine = ::rpgstat.countItems( "I421", false ), powder = ::rpgstat.countItems( "I420", false );
+	local targets = b.getCommandTargets( pc, foe, sk.cmdtgt, false );
+	check( pc.canConsumeForSkill( sk ) && (key == "S577" ? left == 1 : pc.hasSkill( key )) &&
+		length( targets ) == 1 && targets[0] == foe, key .. " actual entry" );
+	if( key == "S615" ) check( pc.hasSkill( "S616" ) && charge == 1 && r.usesLeft( pc, rekindle ) == 1,
+		"Ember Charm ready" );
+	local cmd = SkillCommand( pc, sk, targets );
+	enter( key, "natural", true );
+	cmd.exec();
+	cmd.waitFor( pc, foe );
+	leave( key );
+	check( cmd.skill.hitact == sk.hitact && foe.HP < hp && mp-pc.MP == (key == "S537" ? 6 : 0) &&
+		tp == pc.TP, key .. " actual costs" );
+	local mixed = key == "S577" ? 1 : 0;
+	check( wine-::rpgstat.countItems( "I421", false ) == mixed &&
+		powder-::rpgstat.countItems( "I420", false ) == mixed &&
+		left-r.recipeCount( ::conf.skill.S577 ) == mixed, key .. " ingredients" );
+	check( charge-r.usesLeft( pc, spark ) == (key == "S615" ? 1 : 0) &&
+		r.usesLeft( pc, spark ) == r.usesLeft( pc, rekindle ), key .. " shared use" );
+	if( key != "S537" ){
+		local empty = SkillCommand( pc, sk, [foe] ), before = foe.HP;
+		empty.exec();
+		empty.waitFor( pc, foe );
+		check( !active( bank ) && (mixed ? (empty.skill == ::conf.skill.S000 && foe.HP == before) :
+			(empty.skill == pc.getAttackSkill() && !r.usesLeft( pc, rekindle ))), key .. " exhausted" );
+	}
+}
+r.arrowFlight = r._testKilnRelease;
+r.contactIn = r._testKilnContact;
+r.activeAbilityProfile = r._testKilnProfile;
+r.playSayoMix = r._testKilnMix;
+r.impactEffect = r._testKilnImpact;
+printf( "[VFX] DONE\n" );

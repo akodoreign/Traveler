@@ -1,0 +1,223 @@
+// The dream and the two halves at the red torii. Progress lives in the
+// three map pages. The fallen book and the open door survive a return.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStageEventRunner.rtBeforeToriiSave <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    if(!es["act"] && es["spawnpos"]){
+        local p=es.spawnpos;
+        local shrine=stage.mapid=="M300" && evid==2 && data["mdlid"]=="CE000" &&
+            Math.abs(p[0]-11.5)<.02 && Math.abs(p[2]-8.)<.02;
+        local cliff=stage.mapid=="M302" && evid>=2 && evid<=4 && Math.abs(p[0]-28.)<.02 &&
+            Math.abs(p[2]-(evid==2 ? 8. : evid==3 ? 10. : 9.5))<.02;
+        local child=stage.mapid=="M301" && evid==6 && Math.abs(p[0]-28.)<.02 && Math.abs(p[2]-8.)<.02;
+        if(shrine || cliff || child){
+            es=clone es;
+            es.spawnpos=null;
+        }
+    }
+    this.rtBeforeToriiSave(es);
+};
+
+::RPGStage.rtTorii <- null;
+local build=function(st){
+    local q={key="",ms=0.,hero=null,party=[],cast=[],lord=null,t=0.,kit=[]};
+    st.rtTorii=q;
+    local add=function(k){
+        local g=st.rtEnvironmentKit.add(k,0.,0.,0.,1.,0.);
+        g.setVisible(false);
+        q.kit.append(g);
+        return g;
+    };
+    local home=st.mapid=="M300",dream=st.mapid=="M301";
+    q.pose <- ::getMotionData(::getResource("/resource/native_environment/" .. (home ? "ushimo_bedside" : "torii_offer") .. ".mot"));
+    if(!dream) q.book <- add("camellia_book");
+    if(!home){ q.glass <- add("torii_glass"); q.light <- add("torii_light"); }
+    if(home){
+        q.frame <- add("torii_frame"); q.leaf <- add("torii_leaf"); q.stop <- add("torii_stop");
+    }else if(dream){
+        q.setstone <- ::getMotionData(::getResource("/resource/native_environment/torii_place.mot"));
+        q.board <- add("torii_board"); q.stone <- add("torii_stone");
+    }else{
+        local l=Light();
+        l.ch=1; l.type=2; l.k1=1.96; l.color=0xffe7acff; l.power=0.;
+        l.spotout=-1.; l.spotsharp=1.;
+        l.setMatrix(Matrix().translate(28.2,3.1,12.1));
+        st.scn.addLight(l);
+        q.sun <- l;
+        q.staff <- add("torii_staff"); q.blanket <- add("camellia_blanket"); q.rain <- add("torii_rain");
+    }
+    return q;
+};
+local open=function(st,q,dream){
+    hall.cast(st,q);
+    q.hero=st.player3d;
+    local f=::Rokugan.pfol;
+    if(f.stage==st){
+        local team=::rpgstat.members.filter(@(p) p);
+        foreach(i,a in f.objs) if(a && a.visible && i+1<length(team) && team[i+1].dataid=="P104"){
+            q.hero=a;
+            hall.join(st,q,a);
+        }
+    }
+    q.lord=m.actor(st,dream ? 6 : 2);
+    hall.join(st,q,q.lord);
+    st.mainevent._setstopfunc("rt_end_torii",@(){
+        if(q["sun"]) q.sun.power=0.;
+        foreach(g in q.kit) g.setVisible(false);
+    });
+};
+::Rokugan.toriiBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit) return;
+    local q=st.rtTorii || build(st);
+    if(k=="door"){
+        q.key=k; q.ms=0.;
+        st.mainevent._setstopfunc("rt_door",@(){ q.key=""; });
+        return;
+    }
+    local dream=st.mapid=="M301";
+    if(q.key=="") open(st,q,dream);
+    q.key=k; q.ms=0.;
+    if(k=="child" || k=="storm" || k=="fallen")
+        m.walk(st,0,(dream ? 26.94 : 26.71)-(q.hero==st.player3d ? 0. : 1.05),dream ? 8.91 : 12.5,546.);
+    if(k=="child") hall.frame(st,27.54,8.95,.12,2.59);
+    if(k=="release") hall.frame(st,27.54,8.89,-.04,2.18);
+    if(k=="storm") hall.frame(st,27.84,11.,.38,7.01);
+    if(k=="spike") hall.frame(st,27.65,12.5,.36,2.63);
+    if(k=="challenge" || k=="fall" || k=="fallen") hall.frame(st,27.46,12.5,.22,3.14);
+    if(k=="staff") hall.frame(st,27.42,12.53,.66,3.31);
+    if(k=="kneel") hall.frame(st,27.41,12.5,.07,2.57);
+    if(k=="offer") hall.frame(st,27.46,12.5,.33,2.81);
+    if(k=="join") hall.frame(st,28.01,12.51,.24,3.42);
+    if(k=="hands") hall.frame(st,27.6,12.5,.04,2.37);
+};
+local players=function(st,q,dream){
+    local h=q.hero,tx=dream ? 26.94 : 26.71,tz=dream ? 8.91 : 12.5;
+    if(h!=st.player3d){
+        m.place(h,tx,st.player3d.pos.y,tz,Math.HPI);
+        m.turn(st.player3d,tx,tz);
+        m.release(st.player3d);
+    }
+    m.face(h,dream ? 1.13 : Math.HPI);
+    local j=0;
+    foreach(p in q.party) if(p!=h){
+        m.place(p,tx-1.32-.97*(j%3),st.player3d.pos.y,tz+1.15+int(j/3)*.91,Math.HPI);
+        m.release(p);
+        j++;
+    }
+};
+local shrine=function(st,q){
+    local v=::rpgvar,available=v["G694"] && !v["G696"];
+    local slide=available ? .38+(q.key=="door" ? m.unit(q.ms/646.)*.84 : 0.) : 0.;
+    m.prop(q.frame,12.94,1.,6.75,0.,0.);
+    m.prop(q.leaf,12.94,1.,6.75+slide,0.,0.);
+    if(!available) m.prop(q.stop,12.94,1.,6.75,0.,0.);
+    else q.stop.setVisible(false);
+    local a=m.actor(st,3);
+    if(!a){ q.book.setVisible(false); return; }
+    if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+    m.face(a,Math.HPI); m.pose(a,q.pose,12.+12.*Math.sin(q.t*.002));
+    m.prop(q.book,8.11,1.048,7.46,.21,0.);
+};
+local bridge=function(st,q){
+    local a=m.actor(st,6),b=q.hero;
+    if(!a){ q.glass.setVisible(false); q.light.setVisible(false); return; }
+    if(q.key!="" && st.view3d) st.view3d.renderer.env.worldpos=Vector3D(0.,0.,0.);
+    local release=q.key=="release",u=release ? m.unit(q.ms/740.) : 0.;
+    if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+    m.face(a,-1.76); m.pose(a,q.pose,32.*(1.-u));
+    local g=m.midhands(a);
+    if(u<.72) m.prop(q.glass,g.x,g.y,g.z,q.t*.002,0.);
+    else q.glass.setVisible(false);
+    if(!b || !b["nativeBody"] || (!release && q.ms<568.)) return;
+    players(st,q,true);
+    m.pose(b,q.pose,155.+21.*m.unit(release ? 1. : (q.ms-568.)/661.));
+    if(release && ::rpgvar["G679"]){
+        m.face(b,1.13+.59*u);
+        m.pose(b,q.setstone,26.*u);
+    }
+    local h=m.midhands(b);
+    if(u>.02 && u<1.) m.prop(q.light,g.x,g.y,g.z,q.t*.003,0.);
+    else q.light.setVisible(false);
+    if(::rpgvar["G679"]){
+        m.prop(q.board,27.62,2.105,8.79,0.,0.);
+        local set=m.unit((u-.68)/.32);
+        m.prop(q.stone,Math.lerp(h.x,27.62,set),Math.lerp(h.y,2.31,set),Math.lerp(h.z,8.79,set),0.,0.);
+    }
+};
+local strike=function(q,b,t){
+    local lift=m.unit(t/1070.),lower=m.unit((t-1730.)/962.);
+    m.pose(b,q.pose,89.+36.*lift+29.*lower);
+    local a=m.joint(b,"handF"),c=m.joint(b,"handN");
+    if(a.x<c.x){ local tmp=c; c=a; a=tmp; }
+    local dx=a.x-c.x,dy=a.y-c.y,dz=a.z-c.z;
+    local h=m.midhands(b);
+    m.prop(q.staff,h.x,h.y,h.z,0.,0.);
+    q.staff.rot.setHPB(Math.atan2(dx,dz),Math.atan2(-dy,Math.sqrt(dx*dx+dz*dz)),0.);
+};
+local cliff=function(st,q){
+    local v=::rpgvar,a=m.actor(st,2),b=q.hero,k=q.key,t=q.ms;
+    q.sun.power=0.;
+    if(!a || v["G705"] || v["G1857"]==2){
+        foreach(g in q.kit) g.setVisible(false);
+        return;
+    }
+    local battle=!v["G695"],join=k=="join",whole=join && t>=3640. || k=="hands" || k=="answer";
+    if(a["nativeWeapon"]) a.nativeWeapon.setVisible(false);
+    if(k!="" && st.view3d) st.view3d.renderer.env.worldpos=Vector3D(0.,0.,0.);
+    local merge=join ? m.unit((t-1680.)/2000.) : 0.;
+    local fall=k=="fall" ? m.unit(t/1260.) : battle ? 0. : 1.;
+    local raise=k=="spike" ? m.unit(t/950.) : k=="challenge" ? 1. : 0.;
+    local look=k=="answer" ? 1.-.38*m.unit(t/672.) : k=="hands" ? m.unit(t/1210.) : 0.;
+    m.face(a,-Math.HPI);
+    m.pose(a,q.pose,fall>0. ? 33.+31.*fall+22.*look : 32.*raise);
+    local g=m.midhands(a);
+    local drop=m.unit((fall-.16)/.59);
+    m.prop(q.book,Math.lerp(g.x,28.24,drop),Math.lerp(g.y+.035,2.033,drop)+.24*drop*(1.-drop),
+        Math.lerp(g.z,13.13,drop),-Math.HPI+drop*2.9,0.);
+    if(!whole) m.prop(q.glass,28.,2.43+.57*(1.-fall),12.5,q.t*.0011+.09*Math.sin(q.t*.031),0.);
+    else q.glass.setVisible(false);
+    m.prop(q.rain,27.98,3.5-(q.t%340.)*.004,12.69,q.t*.00012,0.);
+    if(!join){ q.blanket.setVisible(false); q.light.setVisible(false); }
+    q.staff.setVisible(false);
+    if(!b || !b["nativeBody"] || ((k=="storm" || k=="fallen") && t<568.)) return;
+    players(st,q,false);
+    if(k=="staff"){ strike(q,b,t); return; }
+    if(k=="kneel"){ m.pose(b,q.pose,155.+21.*m.unit(t/991.)); return; }
+    if(k=="offer"){ m.pose(b,q.pose,176.+21.*m.unit(t/961.)); return; }
+    if(join){
+        local gentle=m.actor(st,79);
+        if(gentle && !whole){
+            if(gentle["nativeWeapon"]) gentle.nativeWeapon.setVisible(false);
+            m.place(gentle,29.48-merge*1.48,a.pos.y,12.5,-Math.HPI);
+            m.pose(gentle,q.pose,88.-22.*merge);
+            local h=m.joint(gentle,"spine");
+            m.prop(q.blanket,h.x,h.y,h.z,gentle.dir,0.);
+        }else{
+            if(gentle) gentle.setVisible(false);
+            q.blanket.setVisible(false);
+        }
+        local pain=m.unit((t-1530.)/1390.);
+        local down=m.unit((t-3400.)/1200.);
+        m.pose(b,q.pose,197.+23.*pain+29.*down+20.*m.unit((t-4600.)/700.));
+        local gift=m.unit((t-155.)/1210.);
+        q.sun.power=(2.67*gift+7.4*merge)*(1.-m.unit((t-3680.)/1390.));
+        if(t<4210.){
+            local u=m.midhands(b);
+            m.prop(q.light,Math.lerp(u.x,28.74-.74*merge,gift),Math.lerp(u.y,2.62,gift),
+                Math.lerp(u.z,12.5,gift),t*.004,0.);
+        }else q.light.setVisible(false);
+    }else if(whole) m.pose(b,q.pose,269.);
+    else m.release(b);
+};
+::RPGStage.rtBeforeTorii <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeTorii(dt);
+    if(!player3d || !rtEnvironmentKit || (mapid!="M300" && mapid!="M301" && mapid!="M302")) return;
+    if(!rtTorii && mapid=="M302" && (::rpgvar["G705"] || ::rpgvar["G1857"]==2)) return;
+    local q=rtTorii || build(this);
+    q.ms+=dt; q.t+=dt;
+    if(mapid=="M300") shrine(this,q);
+    else if(mapid=="M301") bridge(this,q);
+    else cliff(this,q);
+};

@@ -86,7 +86,7 @@ SHIZUE: (internal) He wants me to come to him. Every Crab wants you to come to t
   - "Command myself." (Talent: act twice)
 [SET bracket_result win/lose]
 [IF win] (Prize: a **miniature jade-bladed tanto**.) KAIU YUTAKA: "You moved me. Nobody moves me." [END]
-[IF lose] (Prize: still awarded — "for spirit" — the jade tanto.) KAIU YUTAKA: "You made me move my left foot. Take it." [END]
+[IF lose] (Prize: still awarded — "for spirit" — the jade tanto.) KAIU YUTAKA: "For spirit, Shizue-san. You earned it." [END]
 (Up in the high seats, Toturi says two words to his karo. The karo writes something down.)
 ### Escalation — after Beat 1
 (The Central Dojo. A pale rectangle on the wall where a painting hung. Servants whisper.)

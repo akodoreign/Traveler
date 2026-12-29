@@ -1,0 +1,52 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+printf("[JADE] %S %d %d %d %d %d %d %S %.1f %.1f %.1f %.1f\n",st.mapid,int(v["G1788"]||0),
+    int(v["G494"]||0),int(!!v["G491"]),int(!!v["G493"]),int(v["G1227"]||0),::rpgstat.countItems("W137",false),
+    goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,p.x,p.z);
+if(st.mapid=="M511"){
+    local visible=function(n){
+        local e=st.getEvent(n);
+        return e && e.page && e.rp3d && e.rp3d.visible ? 1 : 0;
+    };
+    printf("[JADE-CAST] %d %d %d %d\n",st.getEvent(102).selectPage()?1:0,
+        st.getEvent(103).selectPage()?1:0,visible(102),visible(103));
+}
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[JADE-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtjadesave");
+r.jadeVisits <- int(r["jadeVisits"]||0)+1;
+if(save>=0 && r.jadeVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[JADE-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtjadetrace");
+if(trace<0 || st.mapid!="M511" || r["jadeTracing"]==st) return;
+r.jadeTracing <- st;
+local prefix="tmp/rt_shot/bot_jade_" .. ::arguments[trace+1] .. "_";
+local target="sumai_" .. ::arguments[trace+1];
+newthread().start(@(){
+    local shots={};
+    while(st==::rpgstage){
+        sleep(26);
+        // Select the existing lose autoplay input for this opponent only.
+        // Nothing touches results, AI difficulty, the clock or the story.
+        if(r.miniNow && r.miniNow.kind==target && r.miniNow.aiq) r.miniNow.aiq[0]="lose";
+        local q=st.rtJade;
+        if(!q || !q.key) continue;
+        foreach(a in [["present",760,"offer"],["receive",965,"take"],["receive",1700,"hold"],
+                     ["listen",1520,"quiet"],["write",1030,"brush"],["write",2440,"record"]]){
+            if(q.key!=a[0] || q.ms<a[1] || shots[a[2]]) continue;
+            shots[a[2]] <- true;
+            printf("[JADE-BEAT] %S %d %.2f %.2f %.2f %.2f %.2f %.2f\n",a[2],int(q.ms),q.tray.pos.x,
+                q.tray.pos.y,q.tray.pos.z,q.book.pos.x,q.book.pos.y,q.book.pos.z);
+            r.rtshot(prefix .. a[2] .. ".raw");
+        }
+    }
+});

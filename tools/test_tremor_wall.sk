@@ -1,0 +1,15 @@
+// Read-only test-play snapshot. No saves, party edits or inventory setup.
+local st=::rpgstage, v=::rpgvar, flags="", team="", guide=0, rocks=0;
+foreach(k in ["G056","G632","G677","G1324","G040","G049","G1342"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(i,m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+if(st.mapid=="M130" || st.mapid=="M131"){
+    local ev=st.getEvent(3),a=ev ? ev["rp3d"] : null;
+    if(a && a.visible) guide=1;
+}
+if(st.mapid=="M131" && st.rtEnvironmentKit)
+    foreach(row in st.rtEnvironmentKit.storyPlacements)
+        if(row[3] && row[1] && row[1][0].lvar=="G056") rocks++;
+printf("[WALL] %S %S %S %d %d %d %d %d %d %d\n",st.mapid,flags,team,guide,rocks,
+    ::rpgstat.countItems("I104",false),::rpgstat.countItems("W102",false),
+    ::rpgstat.countItems("I110",false),::rpgstat.countItems("I111",false),::rpgstat.countItems("I112",false));

@@ -1,0 +1,152 @@
+// Ryohei's truce colours and the back entrance on Heavenly Sheen.
+// The map events own the promise, battle choice and all completion flags.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtSandFlag <- null;
+local setup=function(st){
+    local q={owner=null,key="",ms=0.,o={},flag=[],restore=null,here=null};
+    st.rtSandFlag=q;
+    q.staff<-::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    local add=function(name){
+        local g=st.rtEnvironmentKit.add("sandflag_"..name,0.,0.,0.,.03125,0.);
+        g.setVisible(false);
+        return g;
+    };
+    foreach(k in ["cleft","trail","gate"])q.o[k]<-add(k);
+    m.prop(q.o.cleft,47.,2.,16.69,0.,0.);
+    m.prop(q.o.trail,47.,2.019,14.31,0.,0.);
+    m.prop(q.o.gate,47.,2.,16.515,0.,0.);
+    foreach(k in ["white","stick","stick","link","link","link","link","link","link"])q.flag.append(add(k));
+    q.idle<-::getMotionData(::getResource("/resource/native_environment/mitsuhide_brand.mot"));
+    return q;
+};
+local weapon=function(q,w){
+    // Release the second grip and let its own weight straighten the chain.
+    local t=q.ms,u=q.key=="loose"?m.unit((t-250.)/755.):q.key=="cliff"?1.:0.;
+    local s=.5-.5*Math.cos(Math.PI*u);
+    local swing=q.key=="cliff"?.38+.27*Math.sin(t*.011):.26+.34*Math.sin(Math.PI*.92*s);
+    local r=-s*(Math.PI-swing);
+    local x=w.x-.023,y=w.y-.174,z=w.z;
+    local dx=.046*(1.-s)+s*.177*Math.sin(swing);
+    local dy=-s*.177*Math.cos(swing);
+    m.prop(q.flag[1],x,w.y-.004,z,0.,0.);
+    m.prop(q.flag[2],x+dx-.17*Math.sin(r),y+dy+.17*Math.cos(r),z,0.,r);
+    for(local i=0;i<6;i++){
+        local f=(i+.5)/6.,a=Math.PI*f,dip=(1.-s)*.078;
+        local bend=Math.atan2(-dx,dy-dip*Math.PI*Math.cos(a));
+        m.prop(q.flag[3+i],x+f*dx,y+f*dy-dip*Math.sin(a),z,0.,bend);
+    }
+};
+local colors=function(st,q){
+    q.o.gate.setVisible(!::rpgvar["G397"]);
+    local a=m.actor(st,3);
+    if(!a || ::rpgvar["G396"] || ::rpgvar["G397"] || ::rpgvar["G400"] || ::rpgvar["G401"] ||
+       ::rpgvar["G402"] || ::rpgvar["G415"]){
+        foreach(g in q.flag)g.setVisible(false);
+        return;
+    }
+    // Use the existing guard's walking and waiting grips in town.mot.
+    // His right hand and the foot of his pole share the weapon bone.
+    local leaving=q.key=="shore" || q.key=="cliff";
+    local step=leaving && q.ms<3300.;
+    m.pose(a,q.staff,step ? 1918.+(int(q.ms)%553)*32./553. : 1951.+(int(q.ms)%6000)*.03);
+    local base=m.joint(a,"weapon"),w=m.joint(a,"handF");
+    local sway=.034*Math.sin(q.ms*.0051);
+    // Tip the cloth forward while walking. The grip stays about a metre
+    // above the socket, so the pivot needs to move back under the palm.
+    local lean=step?-.228:.009;
+    m.prop(q.flag[0],base.x+(step?-.097:-.007),base.y+.81,base.z,-.18+sway,lean);
+    weapon(q,w);
+};
+local reset=function(st,q){
+    if(!q.owner)return;
+    foreach(a in q.saved)if(a.b && a.b.visible)m.place(a.b,a.p.x,a.p.y,a.p.z,a.dir);
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail && length(f.objs)==length(q.team)){
+        local same=true;
+        foreach(i,b in q.team)if(b!=f.objs[i])same=false;
+        if(same)f.trail=q.trail;
+    }
+    q.restore=q.team;
+    q.key="";q.owner=null;q.actors=null;
+    st.resetCamerawork({fade=470,easing=2});
+};
+local cast=function(st,q){
+    local a={key="sand",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.actors<-a;
+    hall.cast(st,a);
+    local f=::Rokugan.pfol;
+    q.team<-f.stage==st ? clone f.objs : [];
+    q.trail<-f.stage==st ? clone f.trail : null;
+    foreach(b in a.party)if(b && b["nativeBody"] && !a.cast.find(@(c)c==b))hall.join(st,a,b);
+    q.captain<-null;
+    foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+        if(p.dataid=="P101")q.captain=!i?st.player3d:i<=length(q.team)?q.team[i-1]:null;
+    }
+    q.here=q.key=="inside"?null:m.actor(st,3);
+    if(q.here)hall.join(st,a,q.here);
+    q.saved<-[];
+    foreach(b in a.cast)q.saved.append({b=b,p=Vector3D(b.pos),dir=b.dir});
+    st.mainevent._setstopfunc("rt_sandflag",@()reset(st,q));
+};
+local lens=function(st,q,x,y,z,v,p,h){
+    local a=st.player3d.pos;
+    q.focus<-[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,p,0.],dpos=[x-a.x,y-a.y-.9,z-a.z],fade=430,easing=2});
+};
+::Rokugan.whiteFlagBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M225" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtSandFlag || setup(st);
+    q.key=k;q.ms=0.;
+    if(!q.owner)cast(st,q);
+    if(k=="meet")lens(st,q,32.4,3.17,8.55,3.38,13.,-5.);
+    else if(k=="loose")lens(st,q,33.05,3.,8.49,2.48,14.,2.);
+    else if(k=="inside"){
+        lens(st,q,47.,3.,15.11,4.26,24.,0.);
+        m.walk(st,0,47.,16.18,2080.);
+    }else{
+        local z=k=="shore"?7.15:10.73;
+        lens(st,q,34.65,3.04,8.76,5.47,19.,0.);
+        m.walk(st,3,37.71,z,3320.);
+    }
+};
+local place=function(q,b,x,z,h){
+    if(!b)return;
+    m.place(b,x,2.+(b["fieldSupport"]||0.),z,h);
+    m.pose(b,q.idle,141.);
+};
+local stage=function(q){
+    if(q.key=="inside")return;
+    local a=q.here,c=q.captain,i=0;
+    if((q.key=="meet" || q.key=="loose") && a)m.place(a,33.,2.,8.5,-2.17);
+    place(q,c,31.47,8.455,(q.key=="meet" || q.key=="loose")?1.91:a?Math.atan2(a.pos.x-31.47,a.pos.z-8.455):Math.HPI);
+    foreach(b in q.actors.cast)if(b && b.visible && b!=a && b!=c){
+        local x=28.34-.63*(i%2),z=7.22+.67*i;
+        place(q,b,x,z,Math.atan2(33.-x,8.5-z));++i;
+    }
+};
+::RPGStage.rtBeforeSandFlag <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeSandFlag(dt);
+    if(mapid!="M225" || !player3d || !rtEnvironmentKit)return;
+    local q=rtSandFlag || setup(this);
+    if(q.owner && q.owner!=mainevent)reset(this,q);
+    if(q.restore){
+        local f=::Rokugan.pfol;
+        if(!mainevent && f.stage==this)foreach(i,b in f.objs)if(i<length(q.restore) && b==q.restore[i] && b && b.visible){
+            b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+            b.anime2({id=f.walking[i]?"walk":"stand"});
+        }
+        q.restore=null;
+    }
+    q.ms+=Math.min(126.,dt);
+    if(q.owner){
+        stage(q);
+        if(camwork && camwork["toloc"]){
+            local a=q.focus,p=player3d.pos;
+            if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+            camwork.toloc(a[0],a[1],a[2]);
+        }
+    }
+    colors(this,q);
+};

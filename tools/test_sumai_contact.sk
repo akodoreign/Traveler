@@ -1,0 +1,525 @@
+// Exercise the real edge detector. Only the synthetic gamepad created by
+// -rtfakepad is ever written to. No key events are sent to the OS.
+import GamepadButtonCode;
+local root=::rootview.findChild("stageui");
+local check=function(ok,name){
+    if(!ok) throw Exception("Sumai contact " .. name);
+    printf("[CONTACT] PASS %S\n",name);
+};
+local tick=function(g,dt){
+    g.readInput(); g.st+=dt; g.step(dt);
+};
+local press=function(g,key,pad){
+    local mapped=key=="fire" ? "z" : key=="back" ? "x" : key;
+    if(pad){
+        if(!g.fakepad) throw Exception("requires -rtfakepad");
+        ::gpui.gpdevice.gp.buttonmask=1<<(key=="fire" ? BTN_A : key=="back" ? BTN_B : BTN_LEFT);
+    }else ::Rokugan.botkeys[mapped] <- true;
+    tick(g,16);
+    if(pad) ::gpui.gpdevice.gp.buttonmask=0;
+    else delete ::Rokugan.botkeys[mapped];
+    g.readInput();
+};
+foreach(pad in [false,true]){
+    local g=::RTFieldSumai(root,{name="Gonta",mdl="EP342",chance=35});
+    g.done=true; g.showPanel(false); g.aiq=null; g.chosen(0);
+    press(g,"fire",pad);
+    check(g.state=="stretch" && !g.timer.visible && !g.exchanges,"warm-up ignores taps");
+    for(local n=0;n<58 && g.state!="read";n++) tick(g,118.);
+    check(g.state=="read" && g.pair.touch && !g.timer.visible && g.shove,"slow-frame grip before first call");
+    g.st=g.delay+40.; press(g,"fire",pad);
+    check(g.state=="push" && g.won && g.grip==1,"drive");
+    for(local n=0;n<25 && g.state=="push";n++) tick(g,98.);
+    check(g.state=="read" && !g.shove,"second call");
+    sleep(220);
+    local l=g.leftHand.ringContact,r=g.rival.ringContact;
+    printf("[CONTACT] hand %f %f feet %f %f\n",l.error,r.error,l.slip,r.slip);
+    check(l.slip<.005 && r.slip<.005 && l.error<.07 && r.error<.07,"planted grip");
+    g.st=g.delay+100.; press(g,"back",pad);
+    check(g.state=="turn" && g.result==0,"pivot starts without scoring");
+    for(local n=0;n<14 && g.state=="turn" && g.st<820.;n++) tick(g,60.);
+    check(g.state=="turn" && g.result==0,"no early throw score");
+    for(local n=0;n<20 && g.state=="turn";n++) tick(g,125.);
+    check(g.state=="result" && g.result==1,"landing gives one verdict");
+    local a=g.leftHand, b=g.rival;
+    check(l.heightAdvantage(a)==0.,"broad rival keeps the low release");
+    g.close();
+    check(!a.ringContact && !b.ringContact && !::Rokugan.miniNow,"field cleanup");
+}
+// Verify the exact kit gate and exercise both short defenders through the
+// low phase of a rush. Distances here are in metres in the pair's frame.
+local segment=function(p,a,b){
+    local line=Vector3D(b).sub(a), rel=Vector3D(p).sub(a);
+    local t=Math.clamp(rel.dot(line)/line.dot(line),0.,1.);
+    return rel.sub(line.scale(t)).length();
+};
+// Evaluate the requested frame directly. Advancing the animation again
+// would sample another pose on a slow or hidden render frame.
+local samplePose=function(actor){
+    local body=actor.nativeBody;
+    actor.animlayers.integrateBonePoses(body.bones,body.gmat,true);
+    actor.updateTravelerWidth();
+    actor.ringContact.solve(actor);
+};
+// Gonta's high fingers should curl over the rolling shoulder as the
+// outside arm drops. Compare two exact points in the same drive.
+{
+    local field=::RTFieldSumai(root,{name="Gonta",mdl="EP342",chance=35});
+    field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
+    local a=field.leftHand,b=field.rival;
+    ::Rokugan.sumaiAct(a,"sumai_drive",1.,.04);
+    ::Rokugan.sumaiAct(b,"sumai_give",1.,.04);
+    field.pair.lock(field,0.); sleep(180);
+    local finger=function(key){
+        local hand=b.widthRigid;
+        return hand[key.."F3"].mat.getTranslation(Vector3D()).sub(hand[key.."F1"].mat.getTranslation(Vector3D())).normalize();
+    };
+    local axis=function(actor,fromKey,toKey){
+        local hand=actor.widthRigid;
+        return hand[toKey].mat.getTranslation(Vector3D()).sub(hand[fromKey].mat.getTranslation(Vector3D())).normalize();
+    };
+    local raised=0.,turned=0.,parallel=0.,wristCos=1.,lowCos=0.;
+    foreach(t in [.4,24./35.]){
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.lock(field,.4*t,1.,16.);
+        field.pair.clockClip(a,"sumai_drive",t);
+        field.pair.clockClip(b,"sumai_give",t);
+        samplePose(a); samplePose(b);
+        if(t<.5)raised=finger("middle").y; else turned=finger("middle").y;
+        parallel=Math.max(parallel,finger("index").dot(finger("little")));
+        wristCos=Math.min(wristCos,axis(b,"foreF","handF").dot(axis(b,"handF","middleF1")));
+        lowCos=Math.max(lowCos,axis(a,"indexN1","indexN3").dot(axis(a,"littleN1","littleN3")));
+    }
+    printf("[CONTACT] Gonta finger arc %f %f %f\n",raised,turned,parallel);
+    check(raised-turned>.10 && turned<.07 && parallel<.95 && b.ringContact.grip==1.,"outside fingers follow the shoulder through a drive");
+    printf("[CONTACT] high wrist and belt fingers %f %f\n",wristCos,lowCos);
+    check(wristCos>.80 && lowCos<.97,"ease the high wrist and wrap low fingers around the belt");
+    // At frame 2441 the inside elbow used to pass through the ribs.
+    // Both throwers should open this lane and release their fingers.
+    foreach(dir in [1,-1]){
+        local up=dir>0 ? a : b,down=dir>0 ? b : a;
+        ::Rokugan.sumaiAct(up,"sumai_pivot",1.,.04);
+        ::Rokugan.sumaiAct(down,"sumai_roll",1.,.04);
+        sleep(180);
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.turn(field,dir,24./36.,-1.36*dir);
+        samplePose(a); samplePose(b);
+        local body=up.widthRigid;
+        local room=body.chest.mat.getTranslation(Vector3D()).z-body.foreN.mat.getTranslation(Vector3D()).z;
+        local curl=axis(up,"handF","middleF1").dot(axis(up,"littleF1","littleF3"));
+        printf("[CONTACT] pivot direction %d elbow lane %f curl %f\n",dir,room,curl);
+        check(room>12. && curl>.6 && curl<.90 && up.ringContact.grip==0.,"released elbow clears ribs and fingers relax");
+        // Take the same rear support through two different headings,
+        // with the lead foot in flight on the way around and back.
+        local stand=null,drift=0.,clearance=1.;
+        foreach(t in [.37,.5,.6]){
+            field.pair.turn(field,dir,t,-1.36*dir);
+            up.rot.setHPB(up.dir+Math.PI,0.,0.);
+            up.matdirty=true;
+            up.updateMatrix(); up.nativeBody.updateMatrix();
+            samplePose(a); samplePose(b);
+            local support=body.footF.mat.getTranslation(Vector3D()).transform0(up.nativeBody.gmat);
+            if(stand) drift=Math.max(drift,Vector3D(stand).sub(support).length());
+            else stand=support;
+            if(t!=.5)clearance=Math.min(clearance,body.footN.mat.getTranslation(Vector3D()).transform0(up.nativeBody.gmat).y-support.y);
+        }
+        printf("[CONTACT] pivot stance %d slip %f lift %f\n",dir,drift,clearance);
+        check(drift<.002 && clearance>.04,"rear ankle anchors the lifted turning step");
+        field.pair.turn(field,dir,1.,-1.36*dir);
+        up.rot.setHPB(up.dir+Math.PI,0.,0.);
+        up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
+    }
+    // Follow the same reversal through the fall. At 533 ms the wrist
+    // is still straight, but the fingers should already be relaxing.
+    local poseAt=function(frame){
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.turn(field,-1,frame/36.,1.36);
+        samplePose(a); samplePose(b);
+    };
+    // The receiver first unweights the lead heel. During the turn
+    // both knees trail the hips, keeping the shins out of the pivot.
+    local joint=function(name){return a.widthRigid[name].mat.getTranslation(Vector3D());};
+    poseAt(6.);
+    check(joint("footF").y>6.25 && joint("footF").y<6.5 && joint("footN").y>7.5,
+          "reversal keeps rear support through the first heel lift");
+    poseAt(9.);
+    local socket=b.widthRigid.upperN.mat.getTranslation(Vector3D());
+    local elbow=b.widthRigid.foreN.mat.getTranslation(Vector3D()).sub(socket);
+    local anchor=b.widthRigid.middleN1.mat.getTranslation(Vector3D()).sub(socket);
+    printf("[CONTACT] turn elbow %f palm %f %f %f\n",elbow.x,anchor.x,anchor.y,anchor.z);
+    check(elbow.x>8. && anchor.sub(Vector3D(13.88,-17.76,19.82)).length()<.2,
+          "elbow opens past the thigh without shifting the belt grip");
+    poseAt(10.);
+    local near=joint("thighN").x-joint("shinN").x,far=joint("thighF").x-joint("shinF").x;
+    printf("[CONTACT] reversal knee clearance %f %f\n",near,far);
+    check(near>7. && far>7. && joint("footN").y>27. && joint("footF").y>37.,
+          "both receiver knees clear the planted thrower");
+    poseAt(12.);
+    local outside=b.widthRigid.handN.mat.getTranslation(Vector3D()).sub(b.widthRigid.upperN.mat.getTranslation(Vector3D()));
+    local reachCos=axis(b,"foreN","handN").dot(axis(b,"handN","middleN1"));
+    printf("[CONTACT] outside hand after release %f wrist %f\n",outside.y,reachCos);
+    check(b.ringContact.grip==0. && outside.y>8. && reachCos>.92,
+          "released hand follows the turn without bending the wrist");
+    poseAt(16.);
+    local angle=axis(a,"foreF","handF").dot(axis(a,"handF","middleF1"));
+    local pinky=axis(a,"handF","middleF1").dot(axis(a,"littleF1","littleF3"));
+    check(angle>.95 && pinky>.6 && pinky<.92,"released fingers relax without folding the wrist");
+    local height=function(name){return a.widthRigid[name].mat.getTranslation(Vector3D()).y;};
+    poseAt(26.);
+    local shoulder=height("upperF"),chin=height("head")-height("neck");
+    printf("[CONTACT] breakfall shoulder %f chin %f\n",shoulder,chin);
+    check(shoulder>4. && shoulder<6. && height("upperN")>shoulder+10. && chin>2.,
+          "outer shoulder leads with chin tucked at impact");
+    poseAt(36.);
+    check(height("upperF")<8. && height("head")>height("neck")+1.5,
+          "weight stays on the shoulder through recovery");
+    local outfit=a.ringContact.belt, knot=a.ringContact.knot;
+    check(knot && b.ringContact.knot && knot!=b.ringContact.knot &&
+        length(outfit.mesh.bones)==length(outfit.bones)+1,"each double has its own belt control");
+    local rear=function(mat){
+        // Low loop in the Hiruma pelvis bind frame.
+        return Vector3D(-.52,-3.23,-13.05).transform0(mat).y+mat.getTranslation(Vector3D()).y;
+    };
+    local bow=rear(knot.mat);
+    check(bow>=0. && bow<.18 && rear(a.widthDeform.pelvis.mat)< -3.,
+        "rear bow bears weight without lifting the pelvis");
+    poseAt(16.);
+    check(Math.abs(rear(knot.mat)-rear(a.widthDeform.pelvis.mat))<.001,
+        "rear bow recovers away from the floor");
+    field.pair.release();
+    ::Rokugan.sumaiAct(a,"sumai_scramble",1.,.04);
+    sleep(180);
+    local riseAt=function(t){
+        field.stageStep(16.); a.updateMotion(16.);
+        field.pair.clockClip(a,"sumai_scramble",t/34.);
+        samplePose(a);
+    };
+    for(local j=0;j<=8;j++)riseAt(float(j));
+    local palm=a.widthRigid.handF.mat.getTranslation(Vector3D());
+    riseAt(10.);
+    printf("[CONTACT] scramble wrist %f to %f middle %f thumb %f\n",palm.y,height("handF"),height("middleF3"),height("thumbF2"));
+    check(palm.sub(a.widthRigid.handF.mat.getTranslation(Vector3D())).length()<.05 &&
+        height("middleF3")>.7 && height("middleF3")<1.3 && height("thumbF2")>.85,
+        "brace the palm through the roll with fingers above clay");
+    local toe=function(){
+        local m=a.widthDeform.footF.mat;
+        return Vector3D(0.,9.,0.).transform0(m).add(m.getTranslation(Vector3D()));
+    };
+    riseAt(12.);
+    local anchor=toe();
+    riseAt(21.);
+    check(anchor.sub(toe()).length()<.05 && height("footF")>6.25 && height("footN")>6.25,
+        "supporting foot stays planted until the other foot lands");
+    local front=a.widthRigid.footN.mat.getTranslation(Vector3D());
+    riseAt(24.);
+    check(height("footF")>10. && height("footN")<6.5,"trailing heel clears the clay during transfer");
+    riseAt(28.);
+    check(front.sub(a.widthRigid.footN.mat.getTranslation(Vector3D())).length()<.05 &&
+        height("footF")>6.25 && height("footF")<6.5 && a.widthRigid.footF.mat.getTranslation(Vector3D()).x< -12.,
+        "finish in a staggered stance without sliding the lead foot");
+    field.pair.clear();
+    check(outfit.mesh.vtx==outfit.base && outfit.mesh.bones==outfit.bones,
+        "original garment streams restored");
+    field.close();
+}
+// Sample the planted knees and the low hand as the counter releases.
+foreach(id in ["EP387","EP392","EP391","EP393"]){
+    local name=id=="EP387" ? "Archer" : id=="EP392" ? "Veteran" : id=="EP393" ? "Scout" : "Fisherman";
+    local field=::RTFieldSumai(root,{name=name,mdl=id,chance=35});
+    field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
+    local a=field.leftHand,b=field.rival;
+    ::Rokugan.sumaiAct(a,"sumai_roll",1.,.04);
+    ::Rokugan.sumaiAct(b,"sumai_pivot",1.,.04);
+    field.pair.lock(field,0.);
+    for(local n=0;n<10;n++)sleep(24);
+    local joint=function(key){return b.widthRigid[key].mat.getTranslation(Vector3D());};
+    // Feed the preceding steps so the animation layer has settled on
+    // the correct phase even when the previous frame ran long.
+    foreach(ms in [0.,8.,17.,235.,283.,300.,318.,340.,356.,376.]){
+        field.stageStep(16.); a.updateMotion(16.); b.updateMotion(16.);
+        field.pair.turn(field,-1,ms/1200.,1.36);
+        field.stageStep(16.);
+        foreach(up in [a,b]){
+            up.rot.setHPB(up.dir+Math.PI,0.,0.);
+            up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
+        }
+        samplePose(a); samplePose(b);
+        if(id=="EP393"){
+            if(ms==235.){
+                local low=joint("middleN1").sub(joint("upperN"));
+                check(b.ringContact.grip>0. && low.z>5. && low.z<10.,
+                    "Scout unhooks the thumb as the low grip opens");
+            }
+            if(ms==376.){
+                local wrist=joint("handN").sub(joint("head"));
+                local elbow=joint("foreN").sub(joint("head"));
+                check(b.ringContact.grip==0. && wrist.y>8. && wrist.z< -14. && elbow.z< -14.,
+                    "Scout carries the released forearm outside the cheek");
+            }
+            continue;
+        }
+        if(ms==235. && id=="EP391"){
+            local low=joint("middleN1").sub(joint("upperN"));
+            check(b.ringContact.grip>0. && low.z>8. && low.z<13.,
+                "Fisherman draws the low hand around the belt before release");
+        }
+        if(ms!=17. && ms!=318.)continue;
+        if(ms==17.){
+            if(id=="EP391")continue;
+            local ankle=joint("footN"), knee=joint("shinN");
+            printf("[CONTACT] %S knee %f ankle %f %f %f\n",name,knee.z,ankle.x,ankle.y,ankle.z);
+            check(knee.z< -19.6 && ankle.sub(Vector3D(9.867,5.865,-17.332)).length()<.05,
+                name.." opens the knee without moving the planted ankle");
+        }else if(id=="EP387"){
+            local thumb=joint("thumbN2").sub(joint("thumbN1"));
+            printf("[CONTACT] Archer thumb %f %f %f\n",thumb.x,thumb.y,thumb.z);
+            check(!b.ringContact.grip && thumb.x>.25 && thumb.y< -.3 && thumb.z>1.5,
+                "Archer unhooks the thumb as the grip releases");
+        }else if(id=="EP391"){
+            local hand=joint("middleN1").sub(joint("upperN"));
+            printf("[CONTACT] Fisherman release %f %f %f\n",hand.x,hand.y,hand.z);
+            check(!b.ringContact.grip && hand.x>18. && hand.z>11. && hand.z<15.,
+                "Fisherman unhooks the low arm on the rising hip");
+        }
+    }
+    field.close();
+}
+foreach(id in ["EP334","EP389"]){
+    local field=::RTFieldSumai(root,{name="Probe",mdl=id,chance=35});
+    field.done=true; field.showPanel(false); field.aiq=null; field.chosen(0);
+    local a=field.leftHand,b=field.rival,k=a.ringContact;
+    check(k.hiruma(a) && !k.hiruma(b) &&
+        !k.hiruma({nativeKey="trav_natsuko",nativeTailoring="mawashi_plain"}) &&
+        !k.hiruma({nativeKey="trav_shizue",nativeTailoring="mawashi_hiruma"}),"Hiruma kit only");
+    if(id=="EP389"){
+        ::Rokugan.sumaiAct(a,"sumai_crouch");
+        sleep(320);
+        local ahead=100.;
+        for(local i=-4;i<10;i++){
+            field.stageStep(20.); a.updateMotion(20.); b.updateMotion(20.); sleep(20);
+            field.pair.clockClip(a,"sumai_crouch",Math.max(0.,i*.1));
+            samplePose(a);
+            if(i<0)continue;
+            foreach(side in ["N","F"]){
+                local wrist=a.widthRigid["hand"..side].mat.getTranslation(Vector3D());
+                local knee=a.widthRigid["shin"..side].mat.getTranslation(Vector3D());
+                ahead=Math.min(ahead,wrist.x-knee.x);
+            }
+        }
+        printf("[CONTACT] crouch wrist lead %f\n",ahead);
+        check(!k.grip && ahead>1.4,"crouch hands stay ahead of both knees");
+    }
+    field.pair.lock(field,0.);
+    ::Rokugan.sumaiAct(a,"sumai_lock");
+    ::Rokugan.sumaiAct(b,"sumai_rush",.94);
+    if(id=="EP389"){
+        // The preceding crouch may still have weight on a slow frame.
+        // Its arm swing must yield immediately to a planted grip.
+        samplePose(a); samplePose(b);
+        local handY=a.widthRigid.middleF1.mat.getTranslation(Vector3D()).y*a.nativeBody.scale.y;
+        local shoulderY=b.widthRigid.upperN.mat.getTranslation(Vector3D()).y;
+        check(Math.abs(handY-(shoulderY+.97)*b.nativeBody.scale.y)<.006,"crouch yields to grip");
+    }
+    sleep(320);
+    local gap=1., bend=1., drift=0.;
+    for(local j=0;j<17;j++){
+        local ms=410.+j*20.;
+        // Step both clips, then sample the exact requested rush phase.
+        // Sleeping after clockClip can skip ahead on a busy render frame.
+        field.stageStep(20.);
+        a.updateMotion(20.); b.updateMotion(20.);
+        sleep(20);
+        field.pair.clockClip(a,"sumai_lock",ms*30./65000.);
+        field.pair.clockClip(b,"sumai_rush",ms*28.2/47000.);
+        samplePose(a); samplePose(b);
+        if(j<2)continue;
+        local hand=a.widthRigid, enemy=b.widthRigid;
+        local point=function(key){
+            return hand[key].mat.getTranslation(Vector3D()).scale(a.nativeBody.scale.x,a.nativeBody.scale.y,a.nativeBody.scale.z);
+        };
+        local toLocal=function(p){
+            p.scale(-b.nativeBody.scale.x,b.nativeBody.scale.y,-b.nativeBody.scale.z);
+            p.x+=k.spacing;
+            return p;
+        };
+        local shoulder=point("upperF"),elbow=point("foreF"),wrist=point("handF");
+        local palm=point("middleF1"), head=enemy.head.mat;
+        local cheek=toLocal(Vector3D(0.,10.,5.5).transform0(head).add(head.getTranslation(Vector3D())));
+        gap=Math.min(gap,Math.min(segment(cheek,shoulder,elbow),segment(cheek,elbow,wrist)));
+        local socket=enemy.upperN.mat.getTranslation(Vector3D());
+        drift=Math.max(drift,Math.abs(palm.y-(socket.y+.97)*b.nativeBody.scale.y));
+        bend=Math.min(bend,Vector3D(palm).sub(wrist).normalize().dot(Vector3D(wrist).sub(elbow).normalize()));
+    }
+    printf("[CONTACT] %S face lane %f shoulder drift %f wrist cosine %f\n",id,gap,drift,bend);
+    check(gap>.065 && drift<.006 && bend>.52,"rush clears face and holds shoulder");
+    field.pair.turn(field,-1.,.23,1.36);
+    check(k.sweep>.98 && k.grip<.2,"short defender releases under the outside arm");
+    field.pair.turn(field,-1.,.31,1.36);
+    check(a.pos.x-field.o0.x>field.pair.x+.02,"belt rounds the short thrower after release");
+    field.pair.turn(field,-1.,.4,1.36);
+    check(k.sweep==0. && k.grip==0.,"outside arm clears before landing");
+    field.close();
+}
+local g=::RTSumai(root,"sumai_matsu");
+g.done=true; g.aiq=null; g.showPanel(false); g.reset(); g.ready();
+check(!g.me.ringContact.hiruma(g.me) && !g.foe.ringContact.hiruma(g.foe),"formal grip stays separate");
+g.st=g.drumAt+120.; press(g,"fire",true);
+check(g.winding && !g.pair.touch,"charge precedes contact");
+foreach(dt in [113.,164.,94.,76.,188.,140.,105.]) tick(g,dt);
+check(g.state=="bout" && !g.winding && g.pair.touch,"one grip on slow frames");
+g.busy=0.; g.newTell(); g.tell.k="left"; g.tell.feint=false; g.runN=0;
+press(g,"left",false);
+check(!g.tell && g.runN==1,"keyboard answer");
+g.busy=0.; g.newTell(); g.tell.k="down"; g.tell.feint=false;
+g.tell.a="sumai_shove";
+local hp=g.hpM; press(g,"left",true);
+check(g.hpM<hp && !g.tell,"pad miss");
+local armPoint=function(key){
+    local scale=g.me.nativeBody.scale;
+    return g.me.widthRigid[key].mat.getTranslation(Vector3D()).scale(scale.x,scale.y,scale.z);
+};
+local poseAt=function(me,foe,t){
+    g.pair.clockClip(g.me,me,t);
+    g.pair.clockClip(g.foe,foe,t);
+    samplePose(g.foe); samplePose(g.me);
+};
+sleep(220);
+// Check both directions in the receiving wrestler's frame. The near
+// shoulder moves with the low arm. The middle knuckle stays on its
+// front rim and the fingertips must wrap past the outside edge.
+local shoulderGrip=function(receiver,hand){
+    local shoulder=receiver.widthRigid.upperN.mat.getTranslation(Vector3D());
+    local rs=receiver.nativeBody.scale, hs=hand.nativeBody.scale;
+    local knuckle=hand.widthRigid.middleF1.mat.getTranslation(Vector3D());
+    local tip=hand.widthRigid.middleF3.mat.getTranslation(Vector3D());
+    local depth=hand.ringContact.spacing-knuckle.x*hs.x-shoulder.x*rs.x;
+    local lateral=knuckle.z*hs.z+shoulder.z*rs.z;
+    return depth>.035 && depth<.047 && Math.abs(lateral)<.022 &&
+        Math.abs(knuckle.y*hs.y-shoulder.y*rs.y)<.012 && tip.z*hs.z+shoulder.z*rs.z>.002;
+};
+local bend=1., held=true;
+for(local j=0;j<13;j++){
+    poseAt("sumai_give","sumai_drive",.36+j*.035);
+    held=held && shoulderGrip(g.me,g.foe) && shoulderGrip(g.foe,g.me);
+    local fore=armPoint("foreF"), wrist=armPoint("handF");
+    bend=Math.min(bend,Vector3D(wrist).sub(fore).normalize().dot(armPoint("middleF1").sub(wrist).normalize()));
+}
+printf("[CONTACT] missed shove wrist cosine %f\n",bend);
+check(held,"both high hands wrap the moving shoulders");
+check(bend>.45 && g.me.ringContact.grip==1.,"fold at the elbow during the missed shove");
+g.busy=0.; g.newTell(); g.tell.k="down"; g.tell.feint=false;
+g.answer(true);
+for(local n=0;n<6;n++) tick(g,43.);
+check(g.me.ringContact.grip==0. && g.foe.ringContact.grip==0.,"sidestep releases the belt");
+sleep(220);
+local lane=1.;
+for(local j=0;j<13;j++){
+    poseAt("sumai_dodge","sumai_give",.28+j*.035);
+    local scale=g.foe.nativeBody.scale, head=g.foe.widthRigid.head.mat;
+    local cheek=Vector3D(0.,10.,5.5).transform0(head).add(head.getTranslation(Vector3D()));
+    cheek.scale(-scale.x,scale.y,-scale.z);
+    cheek.x+=g.me.ringContact.spacing;
+    local elbow=armPoint("foreF"), wrist=armPoint("handF");
+    lane=Math.min(lane,Math.min(segment(cheek,elbow,wrist),segment(cheek,wrist,armPoint("middleF3"))));
+}
+printf("[CONTACT] Matsu sidestep clearance %f\n",lane);
+check(lane>.085,"high arm clears the Matsu face on release");
+for(local n=0;n<12;n++) tick(g,43.);
+check(g.me.ringContact.grip==1. && g.foe.ringContact.grip==1.,"return step regains the belt");
+// Walk a complete drive through the turn of the receiving elbow.
+// The weight follows the push and both hands stay on their shoulders.
+g.busy=0.; g.shoveWait=0.; g.tell=null; g.story=0.; g.nextTell=1500.;
+press(g,"fire",false);
+local p=g.pair;
+sleep(210);
+local lastElbow=null, travel=0.;
+for(local j=0;j<=24;j++){
+    local t=.51+.019*j;
+    p.clockClip(g.me,"sumai_drive",t);
+    p.followDrive();
+    local f=g.foe.animlayers.layers[0].frametime;
+    if(j==0){
+        local clip=::Rokugan.SUMAI_CLIPS.sumai_give;
+        local lag=t-(f-clip[0])/(clip[1]-clip[0]);
+        check(lag>.045 && lag<.10,"weight follows the drive");
+    }
+    samplePose(g.foe); samplePose(g.me);
+    local elbow=g.foe.widthRigid.foreF.mat.getTranslation(Vector3D());
+    if(lastElbow)travel=Math.max(travel,Vector3D(elbow).sub(lastElbow).length()*g.foe.nativeBody.scale.x);
+    lastElbow=elbow;
+}
+printf("[CONTACT] elbow travel %f\n",travel);
+check(travel<.055,"receiving elbow stays on its arc");
+// A second prompt can arrive before the shove ends. The player's
+// release into her moving stance must leave that prompt intact.
+g.newTell(); g.tell.feint=false; g.tellT=900.;
+local pending=g.tell;
+for(local j=0;j<10;j++)tick(g,58.);
+check(g.tell==pending && g.me.animlayers.layers[0].id=="sumai_lock" &&
+    g.foe.animlayers.layers[0].id=="sumai_rush","resume stance during a hold");
+g.tell=null; g.showTell(null);
+for(local n=0;n<600;n++){
+    p.lock(g,.8); p.lock(g,-.8); p.lock(g,0.);
+}
+check(Math.abs(g.xOf(g.me)+p.gap)<.0002 && Math.abs(g.xOf(g.foe)-p.gap)<.0002,"600 changes of direction without drift");
+foreach(dir in [-1.,1.]){
+    g.idle(); p.lock(g,dir); sleep(220);
+    local o=dir<0 ? g.me : g.foe;
+    local heel=Math.abs(g.xOf(o))-o.ringContact.heel;
+    local radius=Math.sqrt(heel*heel+.202*.202);
+    printf("[CONTACT] heel radius %f\n",radius);
+    check(Math.abs(radius-2.30)<.005,"rear heel on straw");
+}
+// The low arm must travel around Shizue's belt as she rolls off the hip.
+::Rokugan.sumaiAct(g.me,"sumai_roll",1.,.04);
+::Rokugan.sumaiAct(g.foe,"sumai_pivot",1.,.04);
+p.lock(g,0.);
+for(local n=0;n<10;n++)sleep(24);
+foreach(ms in [0.,235.,270.,300.,317.,333.]){
+    g.stageStep(16.); g.me.updateMotion(16.); g.foe.updateMotion(16.);
+    p.turn(g,-1,ms/1200.,1.36);
+    g.stageStep(16.);
+    foreach(up in [g.me,g.foe]){
+        up.rot.setHPB(up.dir+Math.PI,0.,0.);
+        up.matdirty=true; up.updateMatrix(); up.nativeBody.updateMatrix();
+    }
+    samplePose(g.me); samplePose(g.foe);
+    if(ms==235.){
+        local low=g.foe.widthRigid.middleN1.mat.getTranslation(Vector3D());
+        low.sub(g.foe.widthRigid.upperN.mat.getTranslation(Vector3D()));
+        check(g.foe.ringContact.grip>0. && low.z>7. && low.z<12.,
+            "Matsu draws the low hand away from Shizue's hip as the grip opens");
+    }
+}
+local hand=g.foe.widthRigid.middleN1.mat.getTranslation(Vector3D());
+hand.sub(g.foe.widthRigid.upperN.mat.getTranslation(Vector3D()));
+printf("[CONTACT] Matsu release %f %f %f\n",hand.x,hand.y,hand.z);
+check(!g.foe.ringContact.grip && hand.x>26. && hand.z>0. && hand.z<5.,
+    "Matsu carries the low hand outside the belt on release");
+p.turn(g,-1,404./1200.,1.36);
+samplePose(g.foe);
+local raised=g.foe.widthRigid.upperN.mat.getTranslation(Vector3D());
+raised.sub(g.foe.widthRigid.pelvis.mat.getTranslation(Vector3D()));
+printf("[CONTACT] Matsu shoulder %f %f %f\n",raised.x,raised.y,raised.z);
+check(raised.y>30. && raised.z> -11. && raised.z< -8.,
+    "supporting shoulder rolls up past the airborne belt");
+p.turn(g,-1,420./1200.,1.36);
+check(g.zOf(g.me)-g.zOf(g.foe)>.20 && g.zOf(g.me)-g.zOf(g.foe)<.31,
+    "airborne hip rounds the shoulder on the way to the breakfall");
+press(g,"back",true);
+check(g.state=="quit" && g.pon,"bow out");
+g.chosen(1); check(g.result==2,"decline rematch");
+g.close();
+check(!::Rokugan.miniNow && !p.left.ringContact && !p.right.ringContact,"formal cleanup");
+// Steward victories on older saves used the forced-difficulty suffix.
+local state=::Rokugan.mawashiState(), old=state.hard;
+state.hard={sumai_bard_hard=true,sumai_matsu_hard=true};
+check(::Rokugan.mawashiCrownDue("sumai_wall",true) &&
+      !::Rokugan.mawashiCrownDue("sumai_wall",false),"earlier steward wins count only on Hard");
+state.hard={};
+::Rokugan.mawashiWon("sumai_bard_hard",true);
+check(!::Rokugan.mawashiCrownDue("sumai_wall",true),"one win cannot unlock the crown");
+::Rokugan.mawashiWon("sumai_matsu",true);
+check(("sumai_bard" in state.hard) && ::Rokugan.mawashiCrownDue("sumai_wall",true),"mixed steward and story wins count");
+state.hard=old;
+printf("[CONTACT] DONE\n");

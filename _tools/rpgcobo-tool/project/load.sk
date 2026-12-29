@@ -24,3 +24,6 @@ module.dispatchAction( "conf_postload");
 
 //	5. ポストロードフック
 module.dispatchAction( "post_load");
+
+//	6. ゲームデータはずっと残るのでGCの対象から外す (settleData, conf.sk)
+settleData( conf._map);

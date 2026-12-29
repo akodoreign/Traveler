@@ -132,7 +132,7 @@ SHRINE-KEEPER'S GHOST: They broke it. Lions. Soldiers. They broke it and *it* go
 [PA Bless Shrine-Keeper's Ghost] →
 HARUKI: You've kept it long enough, grandfather. Let me carry it now.
 SHRINE-KEEPER'S GHOST: (pause) …You'll fix it?
-HARUKI: I'll find what got out. That's the fixing.
+HARUKI: I will. First, I have to find what got out.
 (The ghost bows and fades into a calm light.) [SET shrine_spirit_blessed]
 (The shrine's broken guardian-stones lurch upright.)
 [BATTLE b_shrine_guardian_shards]

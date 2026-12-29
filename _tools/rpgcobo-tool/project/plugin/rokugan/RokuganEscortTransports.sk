@@ -5,7 +5,7 @@ local motionRoot = "/resource/native_chara/escort/";
 local transportEvents = {
     M101 = { [36]="cart", [39]="cart" },
     M102 = { [10]="cart" },
-    M103 = { [21]="cart" },
+    M103 = { [21]="cart", [186]="cart" },
     M200 = { [13]="palanquin" },
     M201 = { [5]="palanquin" },
     M202 = { [7]="palanquin" }
@@ -108,7 +108,8 @@ class EscortTransport extends RPG3DPicture {
         }
         local stepLength=kind == "cart" ? .91 : .82;
         local phase=Math.mod2(distanceTravelled/stepLength,0.,1.);
-        local target=horizontal>.003 && horizontal<1.20 && movingProp && !event.stage.mainevent ? 1. : 0.;
+        local market=event.stage.mapid=="M103" && kind=="cart" && movingProp;
+        local target=horizontal>.003 && horizontal<1.20 && movingProp && (!event.stage.mainevent || market) ? 1. : 0.;
         walkAmount+=(target-walkAmount)*Math.clamp(dt*.014,0.,1.);
         if (driver) animateCrew(driver,motionBanks[0],phase);
         foreach (i, bearer in bearers)

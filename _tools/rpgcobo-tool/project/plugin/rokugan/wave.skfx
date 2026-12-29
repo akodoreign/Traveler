@@ -1,0 +1,121 @@
+// Blended painted currents. All smaller waves, shallow-water colour and
+// breaking crests are in world metres and stay continuous across the map border.
+declare wave;
+module mod_math;
+module mod_transform;
+module mod_pbrg;
+module mod_pbrlighting;
+
+param wave
+{
+	attribute highp vec4 in_uv <id=UV1>;
+	attribute lowp vec4 in_col <id=COLOR1>;
+	uniform sampler2D here <id=COLORTEX1>;
+	uniform sampler2D nextFrame <id=COLORTEX2>;
+	uniform sampler2D ripples <id=COLORTEX3>;
+	uniform sampler2D coast <id=COLORTEX4, WRAP_S=CLAMP, WRAP_T=CLAMP>;
+	uniform highp mat4 uvmat <id=UVMAT>;
+	uniform mediump mat4 mtl <id=PBRMATERIAL>;
+	uniform highp mat4 viewMat <id=VMAT>;
+	uniform highp mat4 toWorld <id=ENV3MAT>;
+	varying highp vec3 v_wvp;
+	varying highp vec4 v_wvpp;
+	varying highp vec2 v_uv;
+	varying mediump vec3 v_n;
+	varying mediump vec3 v_col;
+}
+
+vs wave
+{
+	void main(){
+		highp mat4 tr = getTransformedVectorsPN( in_pos.xyz, in_n.xyz);
+		gl_Position = v_wvpp = pmat * tr[0];
+		v_wvp = tr[0].xyz;
+		v_n = tr[1].xyz;
+		v_uv = in_uv.xy;
+		$(COLOR1) { v_col = in_col.xyz; } : { v_col = vec3( 1.0); }
+	}
+}
+
+fs wave
+{
+	void main(){
+		highp vec2 p = (toWorld * vec4( v_wvp, 1.0)).xz;
+		highp vec4 style = uvmat[1];
+		highp float t = uvmat[3].x * style.x;
+		highp vec2 s = (p - uvmat[0].xy) * uvmat[0].zw;
+		highp vec2 edge = min( s, 1.0-s) / uvmat[0].zw;
+		highp vec3 shore = texture( coast, s).rgb;
+		shore = mix( vec3( 1.0), shore, smoothstep( -0.12, 0.85, min( edge.x, edge.y)));
+		highp vec3 a = texture( ripples, p * vec2( 0.074, 0.124) + vec2( -0.032, 0.011) * t).rgb;
+		highp vec3 b = texture( ripples, vec2( p.y + p.x*0.36, -p.x) * vec2( 0.183, 0.127) + vec2( 0.057, 0.035) * t).rgb;
+		highp vec2 slope = a.xy + 0.48 * vec2( -b.y, b.x) - vec2( 0.26, 0.74);
+		highp float crest = a.z*0.63 + b.z*0.37;
+		highp vec2 uv = v_uv;
+		if( uvmat[2].x > 0.5) uv = p * vec2( 0.082, -0.105) + 0.105 * slope;
+		if( uvmat[2].y > 0.5) uv = clamp( uv, vec2( 0.012), vec2( 0.988));
+		highp vec3 ink = mix( texture( here, uv).rgb, texture( nextFrame, uv).rgb, uvmat[3].y);
+		highp float depth = smoothstep( 0.03, 0.99, shore.y * 0.78 + shore.x * 0.36 + (crest-0.5)*0.09);
+		highp vec3 lagoon = mix( vec3( 0.165, 0.532, 0.470), vec3( 0.027, 0.179, 0.260), depth);
+		highp float strength = mix( style.w, 0.81, uvmat[2].x);
+		highp vec3 col = mix( ink, lagoon, strength);
+		col *= 0.96 + 0.12 * crest + 0.22 * slope.x + 0.085 * slope.y;
+		highp float d = shore.x*4.0;
+		highp float phase = d*6.2 + t*2.15 + (a.z-0.5)*3.8 + 0.50*sin( p.x*1.9+p.y*1.1);
+		highp float wash = d - 0.075*sin( phase) - 0.16*(crest-0.5);
+		highp float lace = smoothstep( 0.39, 0.66, crest + 0.14 * sin( phase));
+		highp float surf = (1.0-smoothstep( 0.04, 0.36, wash)) * (0.35 + 0.65*lace);
+		surf += 0.64 * smoothstep( 0.68, 0.99, cos( phase)) * lace * (1.0-smoothstep( 0.1, 1.6, d));
+		highp float foam = clamp( surf * style.z, 0.0, 0.9);
+		col = mix( col, vec3( 0.83, 0.96, 0.92), foam);
+		// The moving normal catches the map's own sun. Foam scatters its reflection.
+		highp vec3 n = normalize( v_n + mat3( viewMat) * vec3( slope.x, 0.0, slope.y) * (style.y*2.30));
+		G g;
+		g.n = n;
+		g.col = vec4( col * mtl[0].xyz * v_col, 1.0);
+		g.rough = mix( 0.25 + 0.12*crest, 0.74, foam);
+		g.metal = 0.0; g.gsel = mtl[1].z; g.mtype = uint( mtl[1].w); g.mparam = mtl[2];
+		FRAGOUT
+	}
+}
+
+technique basic
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+	pass {
+		using transform;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		passfilter = 1024;
+		param = wave;
+		vs = wave;
+		fs = wave;
+	}
+	pass {
+		using transform;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		passfilter = 512;
+		param = wave;
+		vs = wave;
+		fs = wave;
+	}
+	pass {
+		using transform;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		passfilter = 256;
+		param = wave;
+		vs = wave;
+		fs = wave;
+	}
+	pass {
+		using transform;
+		using pbrout_error;
+		passfilter = 255;
+		param = wave;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+}

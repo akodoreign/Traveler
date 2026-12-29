@@ -1,0 +1,183 @@
+// Optional screen-space cues in the five classic fallback boards.
+// Reuse the twelve-frame table art without constructing a 3D scene or camera.
+local elements = ["earth", "water", "fire", "air", "void"];
+
+class RTPaperEffects
+{
+	motion = null; pages = null; oldHelp = null; helped = false;
+
+	constructor( g){
+		pages = [];
+		local ready = false;
+		try{
+			local sp = ::Rokugan.miniArt( "paper_motion");
+			ready = sp.tex0 && sp.tex0.width == 1344 && sp.tex0.height == 672;
+		}catch( ex){}
+		if( ready){
+			local n = g.game == "memory" ? 4 : g.game == "kitsuki" ? 3 : 1;
+			for( local i = 0; i < n; i++){
+				local v = g.art( "paper_motion", 0, 0, 1, 1);
+				v.setVisible( false);
+				pages.append( { v = v, cell = -1, age = 0.0, life = 0.0, x = 0.0, y = 0.0,
+					w = 1.0, h = 1.0, edge = 0.0, goal = 1.0, drawn = -1 });
+			}
+		}
+		motion = ::RTTableVFX( g);
+	}
+	function close(){
+		reset();
+		if( helped) try{ ::RPGMain.buttonhelp( oldHelp); }catch( ex){}
+		helped = false; oldHelp = null;
+	}
+	function pause(){
+		motion.reset();
+		foreach( p in pages) p.v.setVisible( false);
+	}
+	function reset(){
+		motion.reset();
+		foreach( p in pages){ p.v.setVisible( false); p.life = 0.0; }
+	}
+	// Negative duration holds while the player considers a choice.
+	function show( slot, cell, x, y, size, ms, delay = 0, aspect = 1.0){
+		if( !length( pages)) return null;
+		local p = pages[slot];
+		p.v.setVisible( false);
+		p.cell = cell; p.age = 0.0-delay; p.life = ms;
+		p.x = x; p.y = y; p.w = size; p.h = size*aspect;
+		p.edge = (cell >= 0 && cell < 12) ? 0.0 : 1.0; p.goal = 1.0; p.drawn = -1;
+		return p;
+	}
+	function step( g, dt){
+		// The field's Check / Jump / Menu strip otherwise covers Fujio's
+		// dialogue. Wait for the first tick so a failed setup never hides it.
+		if( !helped) try{ oldHelp = ::RPGMain.buttonhelp( null); helped = true; }catch( ex){}
+		if( g.pon && g.state == "quit") return;
+		if( g.pon && !(g.game == "ink" && g.state == "won")){ reset(); return; }
+		motion.step( g, dt);
+		foreach( p in pages){
+			if( !p.life) continue;
+			p.age += dt;
+			if( p.age < 0.0) continue;
+			if( p.life > 0 && p.age >= p.life){ p.v.setVisible( false); p.life = 0.0; continue; }
+			local t = Math.min( 1.0, p.age/186.0), lift = (1.0-t)*(1.0-t);
+			local alpha = Math.min( 1.0, p.age/64.0);
+			if( p.life > 0) alpha *= Math.min( 1.0, (p.life-p.age)/209.0);
+			local measure = 1.0 - lift*0.13;
+			local w = p.w*measure, h = p.h*measure, y = p.y + 13.0*lift;
+			if( p.cell >= 0){
+				p.edge = Math.min( p.goal, p.edge+dt/(p.cell < 6 ? 306.0 : 370.0));
+				local lines = Math.max( 1, int( p.edge*224));
+				if( lines != p.drawn){
+					p.v.sp.setSubBounds( [(p.cell%6)*224, int( p.cell/6)*224, 224, lines]);
+					p.drawn = lines;
+				}
+			}
+			p.v.setRect( p.x-w*0.5, y-h*0.5, w, p.cell < 0 ? h : h*p.drawn/224.0);
+			p.v.setColor( 0xffffff00 | int( 255*alpha));
+			p.v.setVisible( true);
+		}
+	}
+
+	// The only portrait source is the face the player has just turned.
+	function face( i, c, x, life){
+		if( !length( pages)) return;
+		show( 2*i, 12, x, 348, 257, life, 0, 1.23);
+		local s = c.img.sp.tex0, k = Math.min( 208.0/s.width, 253.0/s.height);
+		local p = show( 2*i+1, -1, x, 348, s.width*k, life, 0, s.height*1.0/s.width);
+		local image = Sprite( s);
+		image.blend = SK_PMAMIX;
+		p.v.setSprite( image);
+	}
+	function turn( c){
+		reset();
+		face( 0, c, 186, -1);
+		motion.mark( "turn", c.x+32, c.y+36, null, 88, 290, 0, 1.0, 1.12);
+	}
+	function compare( g, a, b){
+		local pair = a.id == b.id, life = pair ? 978 : 1080;
+		if( length( pages)){
+			for( local i = 0; i < 2; i++) pages[i].life = pages[i].age+life;
+			face( 1, b, g.W-186, life);
+			motion.portraits( g.W, pair);
+		}
+		foreach( c in [a,b]) motion.mark( "turn", c.x+32, c.y+36, null, 88, 380, 0, 0.86, 1.12);
+	}
+
+	// A demonstration expires before the original 140 ms gap between strokes.
+	// Only the player's completed strokes extend the tattoo at the margin.
+	function dab( g, k, watch, valid){
+		local v = g.gTiles[k], x = v.pos.x+v.bnd.x+60.0, y = v.pos.y+v.bnd.y+60.0;
+		local dx = (x-g.W*0.5)/132.0, dy = (y-g.H*0.5+10)/132.0;
+		motion.mark( valid ? "wet" : "spill", x+dx*73, y+dy*73, null,
+			valid ? 122 : 183, watch ? 357 : valid ? 338 : 619);
+		if( watch) return;
+		if( !valid){
+			if( length( pages) && pages[0].life) pages[0].life = pages[0].age+495.0;
+			return;
+		}
+		local x0 = g.W-222.0;
+		if( length( pages)){
+			local p = pages[0];
+			if( !g.gPos) p = show( 0, 6+g.gDesign, x0, 335, 339, -1);
+			p.goal = (1.0+g.gPos)/length( g.gSeq);
+			if( p.goal >= 1.0) p.life = p.age+885.0;
+		}
+		if( g.gPos+1 == length( g.gSeq)) motion.mark( "seal", x0+103, 432, null, 133, 738, 129);
+	}
+
+	function inkEnd( g, won){
+		reset();
+		// The sixth design goes straight to results without the usual pause.
+		// Make room for the completed crest outside the result sheet.
+		if( won) show( 0, 11, g.W-108, 333, 228, 1435);
+	}
+
+	function evidence( g, solution){
+		local wrong = g.gSel != solution, delay = wrong ? 223 : 0;
+		if( wrong){
+			show( 0, 14, 70, 234+54*g.gSel, 58, 2480);
+			motion.mark( "doubt", 70, 234+54*g.gSel, null, 75, 405);
+		}
+		show( 1, 13, 70, 234+54*solution, 60, 2480-delay, delay);
+		motion.mark( "evidence", 70, 234+54*solution, null, 86, 652, delay);
+		show( 2, g.gOrder[g.gIdx], g.W-268, 375, 344, 2445-delay, delay+35);
+	}
+	function rings( g, pressed, all){
+		foreach( k, r in g.gRings){
+			local dist = Math.abs( k-pressed);
+			dist = Math.min( dist, 5-dist);
+			if( !all && dist > 1) continue;
+			local v = r[1], x = v.pos.x+v.bnd.x+55, y = v.pos.y+v.bnd.y+55;
+			// One live ribbon per ring. Turning twice replaces its old direction.
+			motion.mark( elements[k], x, y, null, 286, all ? 859 : 574, dist*(all ? 73 : 47),
+				1.0, 1.0, r, !g.gOn[k]);
+		}
+		if( all) show( 0, 15, g.W*0.5, g.H*0.5+10, 210, 1018, 74);
+	}
+
+	function stone( g, i, side, result){
+		reset();
+		local x = g.gOx+(i%9)*g.CELL, y = g.gOy+int( i/9)*g.CELL;
+		if( !result){
+			motion.mark( "blocked", x, y, null, 110, 345);
+			return;
+		}
+		motion.mark( side == 1 ? "black" : "white", x, y, null, 112, 341);
+		if( !result.captured) return;
+		// Read the two boards before the original move commits. A distinct
+		// tray receives the old shells or slate, even for a long capture.
+		local count = 0;
+		foreach( s, was in g.gBoard){
+			if( !was || result.board[s]) continue;
+			motion.mark( was == 1 ? "basalt" : "shell", g.gOx+(s%9)*g.CELL, g.gOy+int( s/9)*g.CELL,
+				null, 87, 461, 14*count);
+			if( ++count >= 8) break;
+		}
+		show( 0, side == 1 ? 17 : 16, g.W-272, 468, 268, 936, 91);
+	}
+	function pass( g){
+		reset();
+		motion.mark( "turn", g.W-467, g.gOy+217, null, 35, 407);
+	}
+}
+::RTPaperEffects <- RTPaperEffects;

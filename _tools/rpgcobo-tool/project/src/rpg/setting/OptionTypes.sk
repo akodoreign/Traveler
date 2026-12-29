@@ -1175,6 +1175,7 @@ RPGSystem.option .. {
 			local dst = dmg.dst;
 			if( dst.battleflags & 0x10000){
 				::RPGMain.showUI({ key="info_top", time=500, text="$T.noitems"});
+				if( ::["Rokugan"] && ::Rokugan["theftMark"] ) ::Rokugan.theftMark( dmg, "spent" );
 				sleep( 500);
 				return true;
 			}
@@ -1195,6 +1196,7 @@ RPGSystem.option .. {
 				dst.battleflags |= 0x10000;
 				::rpgstage.battle.stoleitems .. item;
 			}
+			if( ::["Rokugan"] && ::Rokugan["theftMark"] ) ::Rokugan.theftMark( dmg, item ? "take" : fail ? "denied" : "empty" );
 			sleep( 500);
 			return true;
 		}

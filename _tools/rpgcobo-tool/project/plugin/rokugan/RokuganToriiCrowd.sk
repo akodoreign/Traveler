@@ -1,0 +1,327 @@
+// The memorial road, first visit. Quest flags and Honor stay on the event pages.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local ease=@(v) .5-.5*Math.cos(Math.PI*m.unit(v));
+local actors=[2,3,84,4,85,86];
+// The field leader moves on the support sphere. Other rigs stand on the ground at y=2.
+local spot={claim1=[26.,7.59],claim2=[31.45,8.52],claim3=[28.,8.11],
+    front=[28.1,9.43],approach=[28.18,9.21]};
+local frames={
+    approach=[28.13,8.95,1.69,8.78],shout=[28.,7.18,1.12,3.61],
+    shield=[28.1,8.49,1.29,6.86],claim1=[26.,7.,.98,3.52],
+    claim2=[31.23,8.1,.99,3.62],claim3=[28.,7.62,.97,3.66],
+    ashimita=[30.81,8.36,1.07,4.21],front=[28.2,8.2,1.39,7.91],
+    lower=[28.42,7.97,1.13,7.11],spare=[28.08,7.64,1.04,4.77],
+    withdraw=[28.2,8.98,1.18,7.04],hurl=[28.02,9.47,1.8,7.71],
+    burn=[28.1,10.36,2.21,8.69],smoke=[28.1,10.59,1.31,6.0]
+};
+::Rokugan.toriiGoal <- function(road){
+    local v=::rpgvar;
+    if(!v["G622"] || v["G624"] || v["G627"] || v["G628"] || v["G630"] || v["G1730"] || !("M287" in road.dist)) return null;
+    local r=v["G1937"];
+    if(r==1) return ["M287",26.,6.5];
+    if(r==2) return ["M287",31.5,7.5];
+    if(r==3) return ["M287",28.,7.];
+    if(r==4) return ["M287",28.,10.5];
+    return ["M287",28.,8.5];
+};
+::RPGStage.rtTorii <- null;
+local prop=function(st,k){
+    local a=st.rtEnvironmentKit.add("mitsuhide_" .. k,0.,0.,0.,1.,0.);
+    a.setVisible(false); return a;
+};
+local light=function(st){
+    local l=Light();
+    l.ch=1; l.type=2; l.k1=.887; l.color=0xff853eff; l.power=0.;
+    l.spotout=-1.; l.spotsharp=1.;
+    st.scn.addLight(l);
+    return l;
+};
+// A bearer is also a conversation target. Keep the contact body enabled.
+local member=function(st,n){
+    local b=m.actor(st,n);
+    if(b && b["nativeWeapon"])b.nativeWeapon.setVisible(false);
+    return b;
+};
+local teamMember=function(st,id){
+    local f=::Rokugan.pfol;
+    foreach(i,a in ::rpgstat.members.filter(@(a) a)) if(a.dataid==id){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+local puff=function(st){
+    local a=SK3DObject(::PrimitiveMeshes.createPlane(.5,-.5,false)),f=a.mesh.face[0],p=f.m=clone f.m;
+    p.tec=skFXFindTechnique("decal.def");
+    p.tex0=::getTexture(::getResource("/resource/town/smoke.png"));
+    p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;p.depthmask=false;p.alphatest=false;p.cullface=SK_OFF;p.Kd=0;
+    a.updateSortOffset();a.setVisible(false);st.scn.addObject(a);
+    return [a,p];
+};
+local setup=function(st){
+    local q={key="",scene=null,frame=null,time=0.,now=0.,team=null,player=null,guest=null,ash=null,
+        person=2,claim=0,leaving=false,layout=[],answer=false,ruins=prop(st,"ruins"),flames=[],smoke=[],hands=[],plume=[],
+        bank=::getMotionData(::getResource("/resource/native_environment/mitsuhide_brand.mot"))};
+    if(!::rpgvar["G624"]) foreach(id in [2,3,4,84]){
+        q.hands.append({id=id,shaft=prop(st,"brand"),fire=prop(st,"flame"),lamp=light(st),
+            thrown=Vector3D(26.,3.36,6.5),glow=puff(st)});
+    }
+    st.rtTorii=q;
+    return q;
+};
+local crossing=function(st,q){
+    if(!length(q.flames)) for(local i=0;i<25;i++){
+        local side=i%2==0 ? -1. : 1., h=i<14 ? int(i/2)*.535 : 3.93+.27*Math.sin(i);
+        q.flames.append([prop(st,"flame"),i<14 ? 28.25+1.48*side : 25.47+(i-14)*.555,
+            2.29+h,11.12+.18*Math.sin(i*1.44),i<14 ? 4.32 : 3.25]);
+    }
+    if(length(q.smoke))return;
+    for(local i=0;i<32;i++)q.smoke.append(puff(st));
+    for(local i=0;i<117;i++)q.plume.append(puff(st));
+};
+local react=function(st,q){
+    q.key=""; q.team=null; q.player=null; q.ash=null;
+    if(q.guest) q.guest.setVisible(false);
+    q.scene=null; q.leaving=false; q.layout=[]; q.answer=false;
+    foreach(row in q.flames) row[0].setVisible(false);
+    foreach(row in q.smoke) row[0].setVisible(false);
+    foreach(row in q.plume) row[0].setVisible(false);
+    q.time=0.; q.yaw <- 0.;
+};
+local start=function(st,q,k){
+    local a={party=[],cast=[],hero=null,lord=null,key="torches"};
+    hall.cast(st,a); q.team=a;
+    q.player=teamMember(st,"P104") || st.player3d;
+    q.ash=teamMember(st,"P131");
+    q.scene=st.mainevent;
+    foreach(b in a.party) if(b && b["nativeBody"] && !a.cast.find(@(p) p==b))
+        hall.join(st,a,b);
+    foreach(n in actors){
+        local b=member(st,n);
+        if(b) hall.join(st,a,b);
+    }
+    q.claim=int(::rpgvar["G1937"] || 0);
+    q.person=q.claim==1 ? 3 : q.claim==2 ? 84 : 2;
+    q.scene._setstopfunc("rt_torii",@() react(st,q));
+    local p=spot[k];
+    if(p && k!="approach"){
+        if(q.player==st.player3d) m.walk(st,0,p[0],p[1],505.);
+        else m.place(q.player,p[0],2.,p[1],Math.PI);
+    }
+    if(p){
+        local j=0;
+        foreach(b in a.party){
+            if(!b || b==q.player) continue;
+            local dx=j%2 ? 1. : -1.;
+            local z=(k=="front" || k=="approach") ? 9.41 : p[1]+.84;
+            // Stand clear of the pillars. Leave the full throwing lane
+            // from the western torchbearer to the gate open either way.
+            local width=k=="front" ? 3.22 : 1.37;
+            q.layout.append([b,Math.clamp(p[0]+dx*(width+.84*int(j/2)),23.44,33.37),z-.13*int(j/2)]);
+            b.anime2({id="stand"}); j++;
+        }
+    }
+};
+local retreat=function(st,q){
+    q.leaving=true;
+    foreach(i,n in actors){
+        local a=member(st,n);
+        if(!a)continue;
+        m.release(a); m.walk(st,n,18.66+(i%3)*.81,4.31+i*.84,2470.);
+    }
+};
+::Rokugan.toriiBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M287" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtTorii || setup(st);
+    if(st.mainevent!=q.scene) start(st,q,k);
+    q.key=k; q.time=0.;
+    if(k=="shield"){
+        local p=spot.approach;
+        if(q.player==st.player3d) m.walk(st,0,p[0],p[1],1050.);
+        else m.place(q.player,p[0],2.,p[1],Math.PI);
+    }
+    if(k=="ashimita"){
+        q.answer=true;
+        if(!q.ash){
+            if(!q.guest){
+                q.guest=RPG3DObject.create3DObject({mdlid="EP318"});
+                st.scn.addObject(q.guest);
+            }
+            q.ash=q.guest;
+            q.ash.setVisible(true);
+        }
+        if(q.ash!=st.player3d){
+            m.place(q.ash,q.ash==q.guest ? 29.64 : 30.33,2.,8.486,2.27);
+            q.ash.anime2({id="stand"});
+        }
+    }
+    if(k=="hurl")crossing(st,q);
+    if(k=="withdraw" || k=="burn") retreat(st,q);
+    local f=frames[k] || frames["claim" .. q.claim] || frames.lower;
+    q.frame=f;
+    local p=st.player3d.pos;
+    local dir=k=="shout" || k=="spare" ? 101. : k=="claim2" ? -71. :
+        k=="claim1" || k=="claim3" || k=="look" || k=="defy" ? 94. : 0.;
+    q.yaw <- dir*Math.DTOR;
+    local off=Vector3D(f[0]-p.x,f[2]-.9,f[1]-p.z).rotate(dir*Math.DTOR,0.,0.);
+    st.setCamerawork({type=1,target=0,viewport=f[3],hpb=[dir,dir==0. ? 31. : 35.,0.],
+        dpos=[off.x,off.y,off.z],fade=488,easing=2});
+};
+
+local flame=function(g,x,y,z,s,t){
+    if(s<=.011){g.setVisible(false);return;}
+    local w=.81+.107*Math.sin(t*.027)+.082*Math.sin(t*.043);
+    g.scale(s*w,s*(1.01+.17*Math.sin(.021*t)),s*w);
+    m.prop(g,x,y,z,Math.sin(.0062*t),.147*Math.sin(.011*t));
+};
+local grip=function(q,row,t){
+    local b=member(::rpgstage,row.id),k=q.key,leader=row.id==2;
+    local lift=0.,rest=0.,look=0.;
+    if(!b || ::rpgvar["G624"] || k=="smoke"){
+        row.shaft.setVisible(false); row.fire.setVisible(false); row.lamp.power=0.;row.glow[0].setVisible(false);
+        return;
+    }
+    if(k=="lower"){
+        local delay=row.id==3 ? 0. : row.id==4 ? 622. : row.id==84 ? 1113. : 1454.;
+        rest=ease((t-delay)/634.);
+    }else if(k=="spare" || k=="withdraw" || k=="hurl" || k=="burn"){
+        rest=1.;
+        if(row.id==3 && k=="hurl"){rest-=ease(t/383.);lift=ease((t-236.)/399.);}
+    }else if(k=="look" && row.id==q.person)look=ease(t/643.);
+    else if((k=="defy" && row.id==q.person) || (k=="shout" && leader))
+        lift=ease(t/837.);
+    if(!q.leaving){
+        local x=q.player ? q.player.pos.x : 28.17,z=q.player ? q.player.pos.z : 11.25;
+        if(k=="approach" || k=="shout" || k=="hurl"){x=28.2;z=11.2;}
+        m.turn(b,x,z);
+        local hold=look>0. ? 54.+25.*look : lift>0. ? 101.+30.*lift : 32.*rest;
+        if(row.id==3 && (k=="burn" || (k=="hurl" && t>640.)))
+            hold=k=="burn" ? 237. : 190.+47.*m.unit((t-640.)/856.);
+        m.pose(b,q.bank,hold);
+    }
+    // In hand-local space this is inside the curled fingers, not the wrist.
+    local rig=b.nativeBody,hand=rig.findBone("handN");
+    local a=Vector3D(-1.36,3.52,.1).transform(hand.mat).transform(rig.gmat);
+    local x=a.x,y=a.y,z=a.z;
+    local tilt=.113+rest*1.03+.035*Math.sin(q.now*.005+row.id),dir=b.dir;
+    if((row.id==3 && (k=="burn" || k=="hurl"))){
+        if(k=="hurl" && t<670.) row.thrown.set(x,y,z);
+        else{
+            local u=k=="burn" ? 1. : m.unit((t-670.)/717.);
+            dir=.1;
+            x=Math.lerp(row.thrown.x,26.81,u);
+            z=Math.lerp(row.thrown.z,11.17,u);
+            y=Math.lerp(row.thrown.y,2.238,u)+4.97*u*(1.-u);
+            tilt+=u*7.442;
+        }
+    }
+    local p=Vector3D(0.,.484,0.).rotate(dir,tilt,0.);
+    row.shaft.setVisible(true);
+    row.shaft.pos(x,y,z); row.shaft.rot.setHPB(dir,tilt,0.); row.shaft.matdirty=true;
+    x+=p.x;y+=p.y;z+=p.z;
+    flame(row.fire,x,y,z,1.04,q.now+137.*row.id);
+    local light=row.glow[0];
+    light.setVisible(true);light.scale(.72+.051*Math.sin(.039*q.now));
+    light.pos(x,y+.103,z);light.rot.setHPB(q["yaw"] || 0.,.51,.1);light.matdirty=true;
+    row.glow[1].Kd=0xffbb30a6;
+    row.lamp.setMatrix(Matrix().translate(x,y+.11,z));
+    row.lamp.power=(k=="burn" && row.id==3 ? 4.6 : .94)+.127*Math.sin(q.now*.021);
+};
+local burn=function(st,q,t){
+    local k=q.key;
+    local smoke=k=="smoke",burning=k=="burn",lost=::rpgvar["G624"] && !::rpgvar["G625"];
+    // The authored charred material is on the whole gate. After it falls,
+    // only the two blackened feet, ash and fallen timbers remain.
+    local parts=st.rtEnvironmentKit.storyPlacements;
+    if(length(parts)<2)return;
+    local charred=burning && t>1880.;
+    parts[0][0].setVisible(!lost && !smoke && !charred);
+    parts[1][0].setVisible(charred);
+    if(lost || smoke)m.prop(q.ruins,28.25,2.,11.25,0.,0.);
+    else q.ruins.setVisible(false);
+    if(!burning && !smoke)return;
+    local f=burning ? t : 3520.+t;
+    foreach(i,row in q.flames){
+        local a=ease((f-(i%2)*352.-row[2]*166.+157.)/432.);
+        local b=1.-ease((f-2930.+row[2]*52.)/1395.);
+        flame(row[0],row[1],Math.lerp(row[2],2.096,ease((f-3120.)/634.)),
+              row[3],row[4]*a*b*(.69+.25*Math.sin(i*2.72)),q.now+83.*i);
+    }
+    foreach(i,row in q.plume){
+        local u=.0017*f+i*.3934;
+        u-=Math.floor(u);
+        local a=q.flames[i%length(q.flames)];
+        local heat=ease((f-136.*a[2]-156.-310.*u)/661.)*(1.-ease((f-3123.+32.*i*.1)/1137.));
+        local x=a[1]+.23*Math.cos(i)+.27*u*Math.sin(.007*f+i),z=a[3]-.157-.127*Math.sin(i*.11);
+        local h=Math.lerp(a[2],2.23,ease((f-3070.)/599.))+1.21*u;
+        local o=row[0];
+        o.setVisible(heat>.015);
+        o.pos(x,h,z);
+        local w=(1.03-.44*u)*(.88+.25*Math.sin(i));
+        o.scale(w,1.42*w,w);
+        o.rot.setHPB(0.,.41,.4*Math.sin(i+u));o.matdirty=true;
+        local col=u<.26 ? 0xffd75000 : u<.56 ? 0xff8a1300 : 0xff470400;
+        row[1].Kd=col | int(heat*241.*Math.sin(.34+2.71*u));
+    }
+    foreach(i,row in q.smoke){
+        local u=f*.000528+i*.21875;
+        u-=Math.floor(u);
+        local s=.86+2.41*u;
+        local x=28.15+(i%2 ? -1.36 : 1.36)+.69*Math.sin(i*3.8)+u*u*1.36;
+        local y=2.34+u*4.76;
+        local z=10.58+.66*Math.cos(i);
+        local a=ease((f-690.-u*1240.)/1040.)*(1.-ease((f-4325.)/2200.));
+        a*=Math.sin(u*Math.PI);
+        row[0].setVisible(a>.003);
+        row[0].pos(x,y,z); row[0].scale(s);
+        row[0].rot.setHPB(0.,.45,i+u*.84); row[0].matdirty=true;
+        row[1].Kd=0x4e485600 | int(211.*a);
+    }
+};
+::RPGStage.rtBeforeToriiCrowd <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeToriiCrowd(dt);
+    if(mapid!="M287" || !player3d || !rtEnvironmentKit) return;
+    local q=rtTorii || setup(this),k=q.key;
+    q.now+=dt; q.time+=dt;
+    local t=q.time;
+    if(q.team && camwork && camwork["toloc"]){
+        local f=q.frame;
+        camwork.toloc(f[0],2.+f[2],f[1]);
+    }
+    if(!q.leaving && !::rpgvar["G624"]) foreach(n in [85,86]){
+        local b=member(this,n);
+        if(b)m.turn(b,28.16,9.53);
+    }
+    local idle=142.+9.37*Math.sin(q.now*.0026);
+    foreach(b in q.layout){
+        if(b[0]==player3d)continue;
+        m.pose(b[0],q.bank,idle);
+        if(q.answer && b[0]==q.ash) m.place(b[0],30.33,2.,8.486,2.27);
+        else if(q.answer && Math.abs(b[1]-30.33)<.72) m.place(b[0],29.12,2.,9.38,2.42);
+        else{
+            m.place(b[0],b[1],2.,b[2],Math.PI);
+            if(k=="burn" || k=="smoke" || k=="hurl")m.turn(b[0],28.2,11.2);
+            else if(k=="approach" || k=="shout") m.turn(b[0],28.,7.);
+            else m.turn(b[0],q.frame[0],q.frame[1]-.57);
+        }
+    }
+    if(q.player && ((k!="shield" && t>537.) || (k=="shield" && t>1110.))){
+        local v=m.actor(this,q.person);
+        if(k!="approach" && k!="shout"){
+            if(k=="hurl" || k=="burn" || k=="smoke") m.turn(q.player,26.83,11.17);
+            else if(q.claim==4 || k=="shield") m.turn(q.player,28.,7.);
+            else if(v)m.turn(q.player,v.pos.x,v.pos.z);
+        }
+        local speaking=k=="reply1" || k=="reply2" || k=="reply3";
+        local tremble=k=="shield" ? .045*Math.sin(t*.042) : 0.;
+        local pose=speaking || k=="shield" ? 152.+(35.+27.*tremble)*ease((t-(k=="shield" ? 1010. : 0.))/478.) : idle;
+        m.pose(q.player,q.bank,pose);
+        if(k=="ashimita" && q.ash){
+            m.turn(q.ash,31.5,7.5);m.pose(q.ash,q.bank,152.+36.*ease(t/690.));
+        }else if(q.answer && q.ash)m.pose(q.ash,q.bank,idle);
+    }
+    foreach(row in q.hands) grip(q,row,t);
+    burn(this,q,t);
+};

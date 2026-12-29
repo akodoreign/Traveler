@@ -1,0 +1,82 @@
+// Executed only by tools/test_concoct.py: Sayo's Concoct, each kind of brew on a hurt party and real foes.
+local b = ::rpgstage["battle"], pc = b.members.find( @( m) m && m.dataid == "P107");
+foreach( id in ["I418", "I419", "I420", "I421", "I422", "I423", "I429", "I436", "I101", "I125", "I447", "I409", "I104", "I135", "I016", "I587", "I593", "I598", "I198"]) ::rpgstat.addItemID( id, 4, 1);
+printf( "[RT] BREW robe %S, row %S\n", ::Rokugan.robeWorn( pc) ? "worn" : "NO", ::Rokugan.concoctRow( pc) ? ::Rokugan.concoctRow( pc).rlbl : "NONE");
+if( ::arguments.indexOf( "-rtbrewui") < 0) newthread().start( @(){
+	sleep( 2500);
+	local state = function( when){
+		local s = "";
+		foreach( m in b.members) if( m) s += m.name .. " " .. int( m.HP) .. "/" .. int( m.MAXHP) .. " mp " .. int( m.MP) .. "/" .. int( m.MAXMP) .. " tp " .. int( m.TP) .. (m.isDead() ? " DOWN" : "") .. (m.hasCondition( "K001") ? " poison" : "") .. (m.hasCondition( "K020") ? " atk+" : "") .. (m.hasCondition( "K022") ? " def+" : "") .. "; ";
+		foreach( e in b.enemies) if( e) s += "| " .. e.name .. " " .. int( e.HP);
+		printf( "[RT] BREW %S %S\n", when, s);
+	};
+	foreach( mix in [["I418", "I418"], ["I593", "I429"], ["I125", "I447"], ["I419", "I423"], ["I016", "I422"], ["I409", "I104"], ["I420", "I587"], ["I421", "I420"], ["I598", "I016"]]){
+		foreach( i, m in b.members) if( m){ m.HP = int( m.MAXHP * 0.2) + 1; m.MP = 0; m.TP = 0; m.removeCondition( "K020"); m.removeCondition( "K022"); m.removeCondition( "K000"); if( m != pc) m.putCondition( "K001"); }
+		local ally = b.members.find( @( m) m && m != pc);
+		if( ally && mix.indexOf( "I016") >= 0){ ally.HP = 0; ally.putCondition( "K000"); }
+		local sk = ::Rokugan.brewOf( mix[0], mix[1]), n = mix.map( @( id) ::rpgstat.countItems( id, false));
+		state( "before " .. sk.name);
+		local dsts = sk.cmdtgt == 7 ? b.enemies.filter( @( e) e && !e.isDead()) : b.members.filter( @( m) m && !m.isDead());
+		try{ local cmd = SkillCommand( pc, sk, dsts); cmd.exec(); }catch( ex){ printf( "[RT] BREW THREW %S\n", string( ex)); printexception( ex); }
+		state( "after");
+		printf( "[RT] BREW spent %d %d\n", n[0] - ::rpgstat.countItems( mix[0], false), n[1] - ::rpgstat.countItems( mix[1], false));
+		sleep( 500);
+	}
+	foreach( id in ["I101", "I587", "I593"]){								//	plain food from Sayo's hand: a quarter more
+		foreach( m in b.members) if( m) m.HP = 1;
+		local it = ::conf.item[id], n = ::rpgstat.countItems( id, false);
+		try{ local cmd = SkillCommand( pc, it, it.cmdtgt == 11 ? b.members.filter( @( m) m && !m.isDead()) : [pc]); cmd.exec(); }catch( ex){ printf( "[RT] BREW THREW %S\n", string( ex)); printexception( ex); }
+		state( it.name .. " (" .. it.atkform .. ") spent " .. (n - ::rpgstat.countItems( id, false)));
+		sleep( 300);
+	}
+	printf( "[RT] BREW COMPLETE\n");
+});
+
+//	"ui": her in the robe from all round, then the real lists, picked as a player would (ginseng and a festival burst)
+::BrewCam <- class extends ::RPGCamerawork
+{
+	who = null; turn = 0.0;
+	constructor( cur, a){ data = {}; who = a; fovy = 30.0; znear = cur.znear; zfar = cur.zfar; zoom = 10.0; }
+	function updateBody( stage, dt){
+		to( Vector3D( who.pos.x, who.pos.y + 0.62, who.pos.z));
+		hpb( who.dir + Math.PI + turn, 8.0 * Math.DTOR, 0.0);
+		zoom = focaldistToZoom( 3.6);
+	}
+	function recover( stage){ update( stage, 1); }
+}
+if( ::arguments.indexOf( "-rtbrewui") >= 0) newthread().start( @(){
+	local n = 0, snap = @( nm) ::Rokugan.rtshot( "tmp/rt_shot/bot_brew_" .. nm .. ".raw");
+	try{
+		sleep( 5000);
+		local rp = b.getChara3D( pc), old = ::rpgstage.camwork, cam = ::BrewCam( old, rp);
+		::rpgstage.camwork = cam;
+		foreach( i, t in [0.0, 1.0, 2.1, 3.14, 4.3, 5.4]){ cam.turn = t; sleep( 500); snap( "0" .. i); sleep( 200); }
+		cam.turn = 0.5;
+		local set = ::showSkillList;
+		::showSkillList <- function( p, items){ ::Rokugan.brewRows <- items; return set( p, items); };
+		local def = ::RPGSystem.battlecmd.talent, got = { sk = null };
+		::Rokugan.brewRows <- [];
+		newthread().start( @(){ got.sk = def.selectSkill( null, pc); printf( "[RT] BREW picked %S\n", got.sk ? got.sk.name : "nothing"); });
+		sleep( 1800); snap( "10");
+		local list = b.battleui.findChild( "skilllist");
+		local pick = function( f){
+			local it = null;
+			foreach( v in ::Rokugan.brewRows) if( f( v)) it = v;
+			printf( "[RT] BREW pick %S of %d\n", it ? it.lbl : "NOTHING", length( ::Rokugan.brewRows));
+			list.focusTo( it._name); sleep( 700); snap( "1" .. (++n)); 
+			::RPGMain.uistack.last()( "action", { item = it }); sleep( 1500);
+		};
+		pick( @( v) v.lbl == "Concoct");
+		pick( @( v) v.val["id"] == "I418");
+		pick( @( v) v.val["id"] == "I409");
+		sleep( 500);
+		if( got.sk){
+			pc.HP = 100;
+			local cmd = SkillCommand( pc, got.sk, b.enemies.filter( @( e) e && !e.isDead()));
+			newthread().start( @(){ cmd.exec(); printf( "[RT] BREW COMPLETE\n"); });
+			foreach( i in [0, 1, 2, 3, 4, 5]){ sleep( 700); snap( "2" .. i); }
+			sleep( 4000);
+		}
+	}catch( ex){ printf( "[RT] BREW UI THREW %S\n", string( ex)); printexception( ex); }
+	printf( "[RT] BREW UI DONE\n");
+});

@@ -5,9 +5,8 @@ local c0 = Vector3D( me.pos);
 foreach( e in stage.events){ local o = e["rp3d"]; if( o && o["visible"]) o.setVisible( false); }
 try{ foreach( o in ::Rokugan.pfol.objs) if( o) o.setVisible( false); }catch( ex){}
 me.setVisible( false);
-local old = stage.camwork, cam = ::RTSumaiCam( stage.camwork);
-cam.foc0 = c0;
-cam.head0 = ::aimdir( c0, Vector3D( c0.x, c0.y, c0.z - 10.0)) + Math.PI;
+local old = stage.camwork, cam = ::RTStageCam( stage.camwork);
+cam.yaw = cam.yawTo = 0.0;
 stage.camfade = null;
 stage.camwork = cam;
 foreach( n, row in job.rows){
@@ -36,7 +35,7 @@ foreach( n, row in job.rows){
 				if( !(k in actor.animemap)) actor.animemap[k] <- { st = c[0], en = c[1], spd = 30.0, loop = c[2], replay = true };
 			try{ ::Rokugan.closeupPlay( actor, shot.clip); }catch( ex){ printexception( ex); }
 		}
-		cam.fd = cam.fdTo = shot.dist; cam.pit = cam.pitTo = shot.pitch; cam.lift = cam.liftTo = shot.lift;
+		cam.fd = cam.fdTo = shot.dist; cam.pit = cam.pitTo = shot.pitch; cam.foc = cam.focTo = Vector3D( c0.x, c0.y + shot.lift, c0.z);
 		sleep( int( shot.wait));
 		::Rokugan.rtshot( "tmp/rt_shot/bot_" .. job.name .. ("_%02d_%s.raw" % [n, shot.name]));
 	}

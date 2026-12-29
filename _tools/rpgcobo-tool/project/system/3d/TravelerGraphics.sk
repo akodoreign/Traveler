@@ -1,0 +1,253 @@
+import ViewportSize;
+local reg = SK3DRenderer.PassRegistory;
+
+// Probe the actual rendering context after skCreateScreen. No model-name guesses,
+// OS adapter enumeration or edits to the player's quality presets.
+local ready( name, moduleName="travelerfx."){
+    try{
+        local tec = skFXFindTechnique( moduleName..name);
+        local src = tec?.getShaderSource( 0);
+        if( !src) return false;
+        local bits = src.getDefineBits();
+        if( !src.isProgramLoaded( 0)) src.precompile( 0);
+        if( bits && !src.isProgramLoaded( bits)) src.precompile( bits);
+        return src.isProgramLoaded( 0) && (!bits || src.isProgramLoaded( bits));
+    }catch( e){
+        printf( "[RT GPU] %S unavailable: %S\n", name, ""..e);
+        return false;
+    }
+}
+
+::TravelerGraphics <- {
+    laptop = false
+    fsr = false
+    temporal = false
+    rays = false
+    autoScale = false
+    autoRays = false
+    quality = 0
+    scaleMode = 0
+    rayMode = 0
+    detailAvailable = false
+    detailMode = 0
+
+    start = @( compact){
+        laptop = compact;
+        local lv = skGetAPILevel();
+        if( !compact && lv >= 30 && skGetOSName() == "Windows"){
+            local desktop = skGetSupportedTextureFormats().contains( "dxt");
+            fsr = ready( "easu") && ready( "rcas");
+            rays = ready( "reflections") && ready( "hdr");
+            autoScale = fsr && desktop && lv >= 31;
+            // Existing in-game updates omit DLLs. Probe before advertising either mode.
+            temporal = autoScale && FileRef("addon/traveler_fsr.dll").exists() &&
+                FileRef("addon/amd_fidelityfx_upscaler_dx12.dll").exists();
+            autoRays = rays && desktop && lv >= 32;
+            detailAvailable = desktop && lv >= 31 && ready("detail0","travelerdetail.") &&
+                ready("detail1","travelerdetail.") && ready("detail2","travelerdetail.") &&
+                ready("detail3","travelerdetail.");
+        }
+        readOptions();
+        printf( "[RT GPU] API %d, laptop=%S, FSR1=%S, screen reflections=%S, auto=%S/%S\n",
+            lv, ""..laptop, ""..fsr, ""..rays, ""..autoScale, ""..autoRays);
+    }
+
+    readOptions = @(){
+        quality = ::clientconf.render.quality;
+        local scale = ::clientconf.render["sceneScale"] ?? 0;
+        detailMode = detailAvailable && !laptop && ::clientconf.render["neuralDetail"]==1 ? 1 : 0;
+        local ray = ::clientconf.render["reflections"] ?? 0;
+        scaleMode = [0,1,2,3,4,5,6].contains( scale) ? scale : 0;
+        rayMode = [0,1,2].contains( ray) ? ray : 0;
+    }
+
+// Normal is the default desktop preset. Respect a player's custom quality
+    // cap and all explicit choices. Only measure full-size main scene passes.
+    automatic = @( r, vp){
+        return !laptop && fsr && autoScale && scaleMode==0 && quality==2 &&
+            vp[3]>=720 && vp[2]>0 && r.camera==r.scn.maincamera &&
+            !r.paused && !vp[0] && !vp[1];
+    }
+
+    // Ratios are output size divided by internal size. Below 1 means
+    // supersampling. Keep the output and every UI surface at display size.
+    steps = [2.0, 1.5, 1.3, 1.0, 0.8, 2.0/3.0, 0.5]
+
+    profile = @( w, h){
+        // Begin at native up to 1080p and keep the initial 4K cost near 1080p.
+        local lo = h>=1440 ? 0 : h>=1080 ? 1 : h>=900 ? 2 : 3;
+        local hi = 3;
+        for(local i=4; i<length(steps); i++){
+            if( w>3840*steps[i] || h>2160*steps[i]) break;
+            hi=i;
+        }
+        local start = h<=1080 ? 3 : h<=1404 ? 2 : h<=1620 ? 1 : 0;
+        return {w=w, h=h, lo=lo, hi=hi, index=start, warm=24, ticks=0, interval=9,
+            samples=0, fast=0, slow=0, cooldown=0, shed=false, failed=false};
+    }
+
+    // Vote on a group of samples so a single frame compiling shaders, saving
+    // or changing maps cannot trigger a switch. Budget part of 16.7 ms for UI.
+    observe = @( a, ms){
+        local old = a.index;
+        local upper = steps[old] / steps[Math.min(old+1,a.hi)];
+        if( ms*upper*upper<=14.0) a.fast++;
+        if( ms>=18) a.slow++;
+        a.samples++;
+        if( a.samples<5) return;
+        local shed = a.shed;
+        if( a.slow>=3){
+            if(old>a.lo) a.index--;
+            else if(autoRays && rayMode==0) a.shed=true;
+            a.cooldown=4;
+        }else if(a.cooldown>0) a.cooldown--;
+        else if(a.fast>=4){
+            if(a.shed) a.shed=false;
+            else if(old<a.hi) a.index++;
+        }
+        a.samples=a.slow=a.fast=0;
+        if(a.index!=old || shed!=a.shed){
+            a.warm=12; a.interval=9;
+            printf("[RT GPU] Auto %dx%d, scene ratio %S, reduce reflections=%S\n",
+                a.w,a.h,""..steps[a.index],""..a.shed);
+        }else a.interval=48;
+    }
+
+    // Sample completion of the 3D draw itself. Menu waits, frame caps and
+    // time spent outside rendering are poor predictors of GPU cost.
+    beginSample = @( a){
+        if(!a || a.failed) return null;
+        if(a.warm>0){ a.warm--; return null; }
+        if(++a.ticks < a.interval) return null;
+        a.ticks=0;
+        return skGetTime();
+    }
+
+    finishSample = @( a, started){
+        if(started==null) return;
+        try{
+            local fence=skFence();
+            skFlush(true);
+            local result=skWaitFence(fence,100);
+            if(result<0) throw "scene timer unavailable";
+            observe(a, result==0 ? 100 : skGetTime(started));
+        }catch(e){
+            a.failed=true;
+            printf("[RT GPU] Auto measurement stopped %S\n",""..e);
+        }
+    }
+
+    // -1 preserves the existing renderer. 1 is native. 1.3 and 1.5 are the
+    // FSR Ultra Quality and Quality input ratios. Only scale the 3D scene.
+    ratio = @( height, preset, cap){
+        if( laptop || scaleMode == 4) return -1.0;
+        if( scaleMode == 1) return 1.0;
+        if( !fsr) return -1.0;
+        if( scaleMode == 2) return 1.3;
+        if( scaleMode == 3 || scaleMode == 5 || scaleMode == 6) return 1.5;
+        // Do not raise the cost of a low preset or undo high-end supersampling.
+        if( !autoScale || preset < 2 || height < 720) return -1.0;
+        if( preset==2) return height<=1080 ? 1.0 : height<=1404 ? 1.3 : height<=1620 ? 1.5 : 2.0;
+        if( height<=cap) return -1.0;
+        return Math.max( 1.3, float( height)/cap);
+    }
+
+    // Neural detail is an explicit choice, independent of the upscaler and preset.
+    useDetail = @( r){
+        if(!detailMode || !detailAvailable || laptop || r.camera!=r.scn.maincamera ||
+                r.finalvp[0] || r.finalvp[1] || r.finalvp[3]<720 || r.rtw<1 || r.rth<1 ||
+                r.rtw>3840 || r.rth>2160) return false;
+        local screen=skGetScreenSize([]);
+        return r.finalvp[2]==screen[0] && r.finalvp[3]==screen[1];
+    }
+
+    useRays = @( preset){
+        return !laptop && rays && (rayMode == 2 || (rayMode == 0 && autoRays && preset >= 2));
+    }
+};
+
+// The intermediate target belongs to this viewport. Never use its internal
+// scene size for RCAS, even if the output changes without resizing the scene.
+class reg.FSR1Pass extends reg.DrawImagePass
+{
+    sharpen = null;
+
+    function setupPass( r){
+        m = createMaterial( "travelerfx.easu");
+        sharpen = reg.DrawImagePass( {tec="travelerfx.rcas"});
+        sharpen.setupPass( r);
+    }
+
+    function performPass( r){
+        local w = r.finalvp[2], h = r.finalvp[3];
+        if( !target || target.width != w || target.height != h){
+            target = r.createRenderTarget( {w=w,h=h,fmt=SK_RGBA8});
+            sharpen.m.tex0 = target;
+        }
+        super.performPass( r);
+        sharpen.m.colormat = m.colormat;
+        sharpen.performPass( r);
+    }
+}
+
+// In the deferred renderer only, between opaque lighting and transparent objects.
+// Read and write separate HDR textures to avoid framebuffer feedback.
+class reg.TravelerReflections extends reg.DrawImagePass
+{
+    resolve = null;
+
+    function setupPass( r){
+        m = createMaterial( "travelerfx.reflections");
+        m.tex0 = r.findRenderTarget( "hdcolortex");
+        resolve = reg.DrawImagePass( {tec="travelerfx.hdr",target="hdcolortex"});
+        resolve.setupPass( r);
+        target = r.createRenderTarget( #{w:VP_FULL,h:VP_FULL,fmt:SK_RGBA16F});
+        resolve.m.tex0 = target;
+    }
+
+    function targetsResized( r){
+        target.resized( r);
+    }
+
+    function performPass( r){
+        m.tex1 = r.env.gtex1;
+        wvpReconstructParam( r.camera, m.miscmat0, 0);
+        super.performPass( r);
+        resolve.performPass( r);
+    }
+}
+
+// Restore fine details in the tone-mapped, deferred main scene before scaling
+// and UI. Two alternating signed textures hold the convolution features.
+// Keep the source separate for the residual and leave the original alpha intact.
+class reg.TravelerDetail
+{
+    layers = null;
+    width = 0;
+    height = 0;
+
+    constructor(r){
+        width=r.rtw; height=r.rth;
+        local a = r.createRenderTarget({w=width,h=height,fmt=SK_RGBA16F});
+        local b = r.createRenderTarget({w=width,h=height,fmt=SK_RGBA16F});
+        local color = r.createRenderTarget({w=width,h=height,fmt=SK_RGBA8});
+        layers = [];
+        foreach(i,t in [a,b,a,color]){
+            local pass = reg.DrawImagePass({tec="travelerdetail.detail"..i});
+            pass.setupPass(r);
+            pass.target=t;
+            if(i) pass.m.tex0=layers[i-1].target;
+            layers .. pass;
+        }
+    }
+
+    function render(r,src){
+        layers[0].m.tex0=src;
+        local resolve=layers[3].m;
+        resolve.tex1=src;
+        resolve.tex2=r.env.gtex1;
+        wvpReconstructParam(r.camera,resolve.miscmat0,0);
+        foreach(pass in layers) pass.performPass(r);
+        return layers[3].target;
+    }
+}

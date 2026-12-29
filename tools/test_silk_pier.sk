@@ -1,0 +1,46 @@
+local st=::rpgstage, v=::rpgvar, r=::Rokugan;
+if(::arguments.indexOf("-rtpierstart")>=0 && !r["pierStarted"]){
+    r.pierStarted <- true;
+    ::rpgstat.addItemID("I179",1,1);
+    ::rpgstat.addItemID("I178",1,1);
+}
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), flags="";
+foreach(id in ["G726","G1919","G1933","G1935","G727"])
+    flags=flags .. (v[id] ? "1" : "0");
+printf("[PIER] %S %S %d %d %d %.2f %S %.1f %.1f %d %d\n",st.mapid,flags,int(v["G1227"]||0),
+       ::rpgstat.countItems("I179",false),::rpgstat.countItems("I178",false),
+       r.clock.hour(),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,r.clock.day(),int(v["G1934"]||0));
+local trace=::arguments.indexOf("-rtpiertrace");
+if(trace>=0 && !r["pierWatch"]){
+    r.pierWatch <- true;
+    newthread().start(@(){
+        local fare=false;
+        for(local i=0;i<4000;i++){
+            sleep(40);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M304" || !s["rtSilk"]) continue;
+            local key=s.rtSilk, a=s.player3d;
+            if(!fare && key.beat=="pay" && key.age>=500. && key.purse.visible){
+                fare=true;
+                printf("[PURSE] %.2f %.2f %.2f\n",key.purse.pos.x,key.purse.pos.y,key.purse.pos.z);
+                r.rtshot("tmp/rt_shot/bot_pier_" .. ::arguments[trace+1] .. "_purse.raw");
+            }
+            if(v["G1935"] && a && a.pos.x<22.4 && a.pos.z<3.5){
+                sleep(180);
+                printf("[SKIFF] %.2f %.2f %.2f\n",a.pos.x,a.pos.y,a.pos.z);
+                r.rtshot("tmp/rt_shot/bot_pier_" .. ::arguments[trace+1] .. "_board.raw");
+                break;
+            }
+        }
+    });
+}
+local save=::arguments.indexOf("-rtpierstate");
+if(save>=0 && !r["pierSaved"] && v[::arguments[save+1]]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.pierSaved <- true;
+    printf("[PIER-SAVE] %S\n",st.mapid);
+}
+flushStdOut();

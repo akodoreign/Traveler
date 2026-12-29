@@ -1,0 +1,4 @@
+local r = ::Rokugan, v = ::rpgvar;
+if(::rpgstage.mapid == "M586")
+    printf("[POND] M586 %d %d %d\n", int(v["G834"] || 0), int(v["G833"] || 0), int(v["G060"] || 0));
+if(r.bustview && r.bustview.target > 0) printf("[POND] visible %S\n", r.bustkey);

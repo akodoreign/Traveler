@@ -1,0 +1,703 @@
+//	RokuganTutorial.sk : the lesson with Togashi Yosai (user 2026-12-23: "a tutorial with Togashi Y explaining how the
+//	game works, with click along and highlighting, this plays only as an option when new game is selected" / "a complete
+//	segway" / "to a mock battle/etc" / "right then they can pick a travler to start").
+//	- New Game asks once (M099, tools/build_tutorial.py): tutorialAsk / tutorialBegin. The lesson is real play in a village
+//	  and on a road of its own (M098, M097), with Sayo's body, the real menu, a real hireling and a real fight.
+//	- Yosai guides one action at a time. A line (RokuganTutorialData.sk) waits for him to finish, or for
+//	  what the player does ("till", see watch()); what he talks about gets a glowing circle ("glow", see target()).
+//	- At the end the untouched new game is put back from the copy made at the start, and the prologue goes on with the
+//	  eight travelers. Nothing of the lesson stays: no items, no hireling, no levels.
+//	- After a line ends, hold Delete or the pad's View / Select button to leave early.
+//	- Loading an old practice save restarts safely in the village, even from the road.
+import VirtualKeyCode;
+import ControlID;
+import GamepadButtonCode;
+import GamepadType;
+
+local VILLAGE = "M098", ROAD = "M097", PUPIL = "P107", NEWBLADE = "W110", STRAWMAN = "Straw Samurai";
+local NAME = "Togashi Yosai";
+local SPOT = { farmer = [28.5, 12.5, 1.0], hire = [21.5, 12.0, 1.0], inn = [16.5, 11.5, 1.3], marker = [72.0, 10.0, 1.4] };
+local STEPS = ::Rokugan.TUTORIAL;
+//	lines that make no sense once the thing is done
+local STALE = { talked = true, hired = true, hit = true, suki = true, void = true, defend = true, support = true };
+
+local log( s){ printf( "[RT] LESSON %s\n", s); }
+local T = { on = false, done = false, snap = null, step = -1, begun = false, did = {}, sp = null, t0 = 0, len = 0, gap = 0.0,
+	box = null, root = null, ring = null, ringat = null, pic = null, panel = null, name = null, lines = [], tip = null, tipbg = null,
+	shown = "", spot0 = null, menuopen = false, leave = 0.0, saved = false, leavetext = "", pace = 62, rows = 3, leaveview = null, hits = 0, nags = 0, nagt = 0.0, straw = null,
+	wob = 0.0, t = 0.0, fade = 0.0, ending = false, layout = "", playing = false, returning = false, releaseSkip = false };
+::Rokugan.lesson <- T;
+
+// Field controls use BTN_X for the pack on every controller. Nintendo's
+// X is the upper button. Dance games instead bind lanes by position.
+local devices = { pad = false, family = null, stick = false, mask = 0, keyboard = false };
+local fieldKeys = function( button){
+	local custom = ::clientconf["keyboard"];
+	local a = (custom && custom[button]) || ClientConfig.def_keybtnmap[button];
+	return typeof( a) == SS_ARRAY ? a : [a];
+};
+local keyName = function( k){
+	if( (k >= VK_A && k <= VK_Z) || (k >= 48 && k <= 57)) return char( k);
+	switch( k){
+	case VK_TAB: return "Tab";
+	case VK_ENTER: return "Enter";
+	case VK_SHIFT: return "Shift";
+	case VK_SPACE: return "Space";
+	case VK_ESCAPE: return "Esc";
+	case VK_LEFT: return "Left";
+	case VK_RIGHT: return "Right";
+	case VK_UP: return "Up";
+	case VK_DOWN: return "Down";
+	}
+	return char( 0xec00 + k);
+};
+::Rokugan.lessonButton <- function( button, family, icons, keys){
+	if( family != null){
+		if( icons) family = icons == 2 ? GAMEPAD_DS4 : GAMEPAD_XINPUT;
+		if( family == GAMEPAD_DS4) return button == BTN_X ? "Square" : (button == BTN_A ? "Cross" : "Circle");
+		if( family == GAMEPAD_SWITCH && button == BTN_X) return "X (top button)";
+		return button == BTN_X ? "X" : (button == BTN_A ? "A" : "B");
+	}
+	local label = "";
+	foreach( key in keys){
+		if( button == BTN_A && key == VK_SPACE) continue;	// reserved for jumping in the field
+		label = label .. (label == "" ? "" : " or ") .. keyName( key);
+	}
+	return label;
+};
+::Rokugan.lessonDevice <- function( gp, keys){
+	if( !gp){
+		devices.pad = false; devices.family = null; devices.mask = 0; devices.stick = false;
+	}else{
+		local mask = gp["buttonmask"] || 0;
+		local stick = Math.abs( gp["axis0"] || 0.0) > 0.38 || Math.abs( gp["axis1"] || 0.0) > 0.38;
+		if( gp.type != devices.family || (mask & devices.mask) != mask || (stick && !devices.stick)) devices.pad = true;
+		if( keys && !devices.keyboard) devices.pad = false;
+		devices.family = gp.type; devices.mask = mask; devices.stick = stick;
+	}
+	devices.keyboard = keys;
+	return devices.pad ? devices.family : null;
+};
+local readDevice = function(){
+	local dev = ::gpui ? ::gpui.getGPUIDevice() : null, gp = dev ? dev["gp"] : null;
+	local keys = false;
+	if( gp){
+		foreach( k in [VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT, VK_W, VK_A, VK_S, VK_D, VK_DELETE])
+			if( skIsKeyPressed( k)) keys = true;
+		foreach( b in [BTN_X, BTN_A, BTN_B]) foreach( k in fieldKeys( b)) if( skIsKeyPressed( k)) keys = true;
+	}
+	return ::Rokugan.lessonDevice( gp, keys);
+};
+local button = function( code, family){
+	local icons = (::clientconf["control"] && ::clientconf.control["padicons"]) || 0;
+	return ::Rokugan.lessonButton( code, family, icons, fieldKeys( code));
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Beginning and end
+
+//	the prologue: ask, but not again right after the lesson
+::Rokugan.tutorialAsk <- function(){
+	if( T.done){ T.done = false; return false; }
+	return ::arguments.indexOf( "-rtnolesson") < 0;
+};
+
+local prepare = function(){
+	T.on = true; T.step = 0; T.begun = false; T.did = {}; T.sp = null; T.gap = 600.0; T.spot0 = null; T.menuopen = false;
+	T.leave = 0.0; T.hits = 0; T.nags = 0; T.nagt = 0.0; T.shown = ""; T.ending = false; T.done = false;
+	T.returning = false; T.playing = false; T.releaseSkip = false;
+	::Rokugan.lessonDevice( null, false);
+};
+local dress = function(){								//	the pupil, a purse, something in the pack, and the hidden blade
+	::Rokugan.pathBegin( PUPIL);
+	::rpgvar["G293"] = 0; ::rpgvar["G294"] = 0; ::rpgvar["G1244"] = 0; ::rpgvar["G1228"] = 1;
+	::rpgstat.addItemID( NEWBLADE, 1);
+	::rpgstat.settingmap["menu_save"] <- 2;				//	(grey: a lesson is not a game to save)
+};
+::Rokugan.tutorialBegin <- function(){
+	::rpgvar["G331"] = false;							//	(the prologue goes on from its beginning afterwards)
+	T.snap = ObjectOutput.encode( ::rpgstat);
+	prepare();
+	dress();
+	log( "begins");
+};
+//	a game saved in the lesson's maps (or a test that starts there)
+local again = function(){
+	local now = ::rpgstat;
+	::rpgstat = RPGState();
+	::rpgstat.newGame();
+	T.snap = ObjectOutput.encode( ::rpgstat);
+	::rpgstat = now;
+	prepare();
+	dress();
+	log( "begins again from a save");
+};
+
+local clearViews = function(){
+	if( T.box) T.box.removeFromParent();
+	T.box = null; T.root = null; T.ring = null; T.lines = []; T.straw = null;
+};
+local finish = function( how){
+	if( T.ending) return;
+	T.ending = true;
+	log( how);
+	::Rokugan.voiceStop();
+	local snap = T.snap;
+	::RPGMain.moveMap( { dest = { mapid = "M099", pos = (19.0, 3.5, 3.5, 0.0) }, remap = true, isload = true, wipe = 1,
+		loadfunc = @(){
+			::rpgstat = ObjectInput.decode( snap);
+			T.on = false; T.done = true; T.snap = null;
+			clearViews();
+		} });
+};
+
+//	told by the lesson's events ("talked", "hired", "fought")
+// The gate is closed during a transition or a demonstration. Dispatch by
+// action so mouse, keyboard and controller all go through the same checks.
+local focus = function(){
+	if( !T.on || T.ending || !T.begun || T.step < 0 || T.step >= length( STEPS)) return "";
+	local action = STEPS[T.step].till;
+	return action in T.did ? "" : action;
+};
+local walkSteps = { moved = true, talked = true, hired = true, map2 = true, battle = true };
+local villageTasks = { [2] = "talked", [3] = "hired", [4] = "map2" };
+::Rokugan.lessonEvent <- function( mid, id){
+	if( !T.on && !T.saved) return true;
+	if( mid == VILLAGE) return id in villageTasks && focus() == villageTasks[id];
+	if( mid == ROAD) return id == 3 && focus() == "battle";
+	return true;
+};
+::RPGStageEventRunner._rt_lesson_trigger <- ::RPGStageEventRunner.eventTriggerable;
+::RPGStageEventRunner.eventTriggerable <- function(){
+	if( (T.on || T.saved) && !::Rokugan.lessonEvent( stage.mapid, evid)) return false;
+	return this._rt_lesson_trigger();
+};
+::PlayerMoveAction._rt_lesson_control <- ::PlayerMoveAction.processControl;
+::PlayerMoveAction.processControl <- function( input, dt){
+	if( T.on || T.saved){
+		local task = focus();
+		switch( input.cid){
+		case CTRL_MOVE: if( !(task in walkSteps)){ this.cdir = 0; return; } break;
+		case CTRL_SEARCH: if( task != "talked" && task != "hired") return; break;
+		case CTRL_MENU: if( task != "menu" && task != "equipped") return; break;
+		case CTRL_JUMP: return;
+		}
+	}
+	return this._rt_lesson_control( input, dt);
+};
+::PlayerMoveAction._rt_lesson_motion <- ::PlayerMoveAction.updateActionBody;
+::PlayerMoveAction.updateActionBody <- function( dt){
+	// A held stick need not send another change when the lesson moves on.
+	if( (T.on || T.saved) && !(focus() in walkSteps)) this.cdir = 0;
+	return this._rt_lesson_motion( dt);
+};
+::Rokugan.lessonMenu <- function( key){
+	if( !T.on) return true;
+	local task = focus();
+	return key == "back" ? task == "closed" : task == "equipped" && key == "menu_equip";
+};
+local battleTask = function( pc){
+	switch( focus()){
+	case "hit": case "suki": case "won": return "attack";
+	case "void": return ::Rokugan.getBoost( pc) > 0 ? "attack" : "void";
+	case "defend": return "defend";
+	case "support": return "support";
+	}
+	return null;
+};
+::Rokugan.lessonCommand <- function( pc, item){
+	if( !T.on) return true;
+	local want = battleTask( pc);
+	return want && item && item["lbl"] && item.lbl.toLowerCase().indexOf( want) >= 0;
+};
+::TurnBattleRunner._rt_lesson_auto <- ::TurnBattleRunner.setAutoBattle;
+::TurnBattleRunner.setAutoBattle <- function( on){
+	if( T.on && on) return;
+	return this._rt_lesson_auto( on);
+};
+::Rokugan.tutorialDid <- function( what){ if( T.on){ T.did[what] <- true; log( "player: " .. what); } };
+local did = function( what){ if( !(what in T.did)) ::Rokugan.tutorialDid( what); };
+
+///////////////////////////////////////////////////////////////////////////////
+//	The compass, the marker and the story box follow the lesson
+
+::Rokugan.MK_LINKS[VILLAGE] <- [ROAD];
+::Rokugan.MK_EXITS[VILLAGE] <- [[ROAD, 0.5, 15.0, 0.25, 7.5]];
+::Rokugan._rt_lesson_goal <- ::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
+	if( T.on && (cur == VILLAGE || cur == ROAD))
+	{
+		if( "fought" in T.did) return null;
+		local task = focus();
+		if( task == "talked" || task == "hired"){
+			local point = task == "talked" ? SPOT.farmer : SPOT.hire;
+			return [VILLAGE, point[0], point[1]];
+		}
+		if( cur == VILLAGE && task != "map2" && !(T.begun && T.step < length( STEPS) && STEPS[T.step].glow == "compass")) return null;
+		return [ROAD, SPOT.marker[0], SPOT.marker[1]];
+	}
+	return this._rt_lesson_goal( cur, road, storyOnly);
+};
+::Rokugan._rt_lesson_tracked <- ::Rokugan.journalTracked;
+::Rokugan.journalTracked <- function(){
+	if( T.on && "fought" in T.did) return ["Story", "Listen to Togashi Yosai. Your own road is next."];
+	if( T.on){
+		switch( focus()){
+		case "moved": return ["Story", "Take a step in the practice village."];
+		case "talked": return ["Story", "Speak with Farmer Daigo."];
+		case "hired": return ["Story", "Recruit the ronin by the inn."];
+		case "menu": case "equipped": return ["Story", "Open Equipment and put on the new blade."];
+		case "map2": return ["Story", "Take the west gate to the practice road."];
+		case "battle": return ["Story", "Walk to the light and face the Straw Samurai."];
+		}
+		return ["Story", "Listen to Togashi Yosai."];
+	}
+	return this._rt_lesson_tracked();
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	The fight: the Straw Samurai, and what the player tries
+
+::Rokugan._rt_lesson_attack <- ::Rokugan.onAttack;
+::Rokugan.onAttack <- function( dmg){
+	local r = this._rt_lesson_attack( dmg);
+	if( T.on && dmg.dst instanceof ::RPGEnemy && !dmg.miss && !dmg.skip && !dmg.heal){
+		did( "hit");
+		T.wob = 1.0;
+		T.hits++;
+	}
+	return r;
+};
+::Rokugan._rt_lesson_pre <- ::Rokugan.onPreCommand;
+::Rokugan.onPreCommand <- function( cmd){
+	if( T.on && cmd.src instanceof ::RPGPlayer && cmd.skill){
+		if( ::Rokugan.getBoost( cmd.src) > 0) did( "void");
+		if( cmd.skill["rt_hire"]) did( "support");
+		if( cmd.skill["name"] == "Defend") did( "defend");
+	}
+	return this._rt_lesson_pre( cmd);
+};
+//	A kakashi stands in for a foe's body: the body itself is made too small to see and keeps doing the fighting.
+::Rokugan._rt_lesson_foe <- ::Rokugan.createNativeFoe;
+::Rokugan.createNativeFoe <- function( data){
+	local model = this._rt_lesson_foe( data);
+	if( !model || data["name"] != STRAWMAN) return model;
+	try{
+		local man = SK3DObject( ::getResource( "/resource/native_environment/cakon_kakashi_indigo.pm"));
+		man.scale << Vector3D( 1.15, 1.15, 1.15);
+		model.addChild( man);
+		model.nativeBody.scale << Vector3D( 0.001, 0.001, 0.001);
+		T.straw = man;
+	}catch( ex){ printexception( ex); }
+	return model;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	What the player has done
+
+local shownView = function( name){ local v = ::rootview.findChild( name); return v && v.visible ? v : null; };
+local inMenu = function(){ return !!(::rootview.findChild( "menu_main") || ::rootview.findChild( "menu_sub")); };
+local dummy = function(){
+	local b = ::rpgstage ? ::rpgstage["battle"] : null;
+	return b && ("enemies" in b) && b.enemies && length( b.enemies) ? b.enemies[0] : null;
+};
+local watch = function( st, step){
+	local p = st["player3d"], b = st["battle"], menu = inMenu();
+	if( p && !b){
+		if( !T.spot0) T.spot0 = [st.mapid, p.pos.x, p.pos.z];
+		if( T.spot0[0] == st.mapid && step.till == "moved" && T.begun){
+			local dx = p.pos.x - T.spot0[1], dz = p.pos.z - T.spot0[2];
+			if( dx * dx + dz * dz > 0.4) did( "moved");
+		}
+	}
+	if( menu){ T.menuopen = true; if( step.till == "menu" && T.begun) did( "menu"); }
+	else if( T.menuopen){
+		T.menuopen = false;
+		if( step.till == "closed") did( "closed");
+	}
+	if( step.till == "closed" && !menu && !T.menuopen && T.begun) did( "closed");
+	// Equipment previews temporarily change the real actor. Count only the menu commit.
+	if( step.till == "map2" && st["mapid"] == ROAD) did( "map2");
+	if( b){
+		did( "battle");
+		local e = dummy();
+		if( e){
+			if( ::Rokugan.state( e).broken) did( "suki");
+			if( e.isDead()) did( "won");
+			else if( step.till == "won"){ if( T.begun && e.HP > 30) e.HP = 30; }
+			else if( e.HP < 1500) e.HP = 3000;						//	(it has to last until the lesson is over)
+		}
+		//	what he asks for next is never greyed out
+		if( step.till == "void") foreach( m in b.members) if( m && ::Rokugan.getBP( m) <= 0 && ::Rokugan.getBoost( m) <= 0) ::Rokugan.state( m).bp = 1;
+		//	(Support is a free action: once it is picked the ally waits for the round, and the pupil still has a move to choose)
+		if( step.till == "support" && T.begun && ::Rokugan.supportUsed()) did( "support");
+		if( step.till == "support" && !("support" in T.did) && int( ::rpgvar["G294"] || 0) <= 0) ::rpgvar["G294"] = 1;
+		foreach( m in b.members) if( m && !m.isDead() && m.HP < m.MAXHP * 0.4) m.HP = int( m.MAXHP * 0.4);
+	}else if( "fought" in T.did) did( "won");
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	Where the circle goes: [x, y, w, h] on the screen, or null
+
+local rectOf = function( v){
+	local x = 0.0, y = 0.0, w = v.bnd.w, h = v.bnd.h, q = v;
+	while( q && q != ::rootview){
+		if( !q.visible) return null;
+		local sx = q.scale.x, sy = q.scale.y;
+		x = (x + q.bnd.x) * sx + q.pos.x; y = (y + q.bnd.y) * sy + q.pos.y;	//	(a frame may hang from its middle)
+		 w = w * sx; h = h * sy;
+		q = q.parent;
+	}
+	return [x, y, w, h];
+};
+local onField = function( st, at){
+	local p = st["player3d"];
+	if( !p || st["battle"]) return null;
+	local q = ::Rokugan.screenAt( at[0], p.pos.y + at[2], at[1]);					//	(RokuganDance.sk)
+	if( !q) return null;
+	local R = 0.95 * q[2], sx = q[0], sy = q[1];
+	return [sx - R, sy - R, 2 * R, 2 * R];
+};
+local MENUKEY = { items = "menu_item", equip = "menu_equip", job = "menu_job", journal = "menu_journal" };
+local COMMAND = { attack = "attack", void = "void", school = "school", defend = "defend", support = "support" };
+local CUES = { moved = "Walk", talked = "Talk to Daigo", hired = "Hire the ronin", menu = "Open the menu",
+	equipped = "Equip the blade", closed = "Close the menu", map2 = "West gate", battle = "Walk to the light",
+	hit = "Attack", suki = "Attack", void = "Void, then Attack", defend = "Defend", support = "Support", won = "Attack" };
+local target = function( st, glow){
+	if( glow == "") return null;
+	if( glow == "equip"){
+		local eq = shownView( "menu_sub");
+		if( eq){
+			local blade = eq.findChild( "eqW110"), slot = eq.findChild( "slot0");
+			return (blade ? rectOf( blade) : null) || (slot ? rectOf( slot) : null);
+		}
+	}
+	if( glow in SPOT) return st["mapid"] == (glow == "marker" ? ROAD : VILLAGE) && !inMenu() ? onField( st, SPOT[glow]) : null;
+	switch( glow){
+	case "story": case "level":
+		local H = ::Rokugan.hud;
+		if( !H.on || length( H.views) < 5) return null;
+		return rectOf( H.views[glow == "story" ? 4 : 0]);
+	case "compass":
+		local C = ::Rokugan.compass;
+		return C.on && C.ring ? rectOf( C.ring) : null;
+	case "foe":
+		return st["battle"] && ::Rokugan.ui["ebox"] ? rectOf( ::Rokugan.ui.ebox) : null;
+	}
+	if( glow in MENUKEY){
+		local main = shownView( "menu_main");
+		if( !main) return null;
+		local subs = ::RPGSystem.ui._list.filter( @( v) v.type == "submenu"), row = null;
+		foreach( i, v in subs) if( v.key == MENUKEY[glow]) row = main.findChild( "menu" .. i);
+		return row ? rectOf( row) : null;
+	}
+	if( glow in COMMAND){
+		local b = st["battle"];
+		if( !b || !b["cmdchr"]) return null;
+		local list = b.battleui.findChild( "cmdlist");
+		if( !list || !list.visible) return null;
+		foreach( i, c in b.cmdchr.getBattleCommandList()) if( c.lbl.toLowerCase().indexOf( COMMAND[glow]) >= 0){	//	("$T.attack" is one of them)
+			local row = list.findChild( "bcmd" .. i);
+			local bounds = row ? rectOf( row) : null;
+			// Anchor the note above the whole grid, even for a bottom-row command.
+			local first = list.findChild( "bcmd0");
+			local top = first ? rectOf( first) : null;
+			if( bounds && top) bounds .. top[1];
+			return bounds;
+		}
+	}
+	return null;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	The picture: Yosai, his words, the circle and its little line
+
+//	How wide a letter is (thousandths of the letter size, from resource/font; the game draws them 1.1 times that wide)
+local WIDE = [
+	223, 314, 456, 549, 549, 914, 670, 269, 331, 331, 460, 549, 269, 343, 269, 392, 549, 549, 549, 549,
+	549, 549, 549, 549, 549, 549, 269, 269, 549, 549, 549, 467, 935, 602, 652, 634, 683, 584, 546, 684,
+	722, 287, 530, 639, 537, 804, 718, 737, 626, 737, 627, 591, 594, 716, 568, 872, 563, 522, 601, 331,
+	392, 331, 549, 557, 602, 558, 614, 506, 615, 549, 317, 558, 602, 269, 270, 542, 279, 920, 605, 602,
+	615, 615, 379, 463, 370, 602, 511, 792, 486, 512, 468, 331, 265, 331, 549];
+local wide = function( s, size){
+	local n = 0;
+	for( local i = 0; i < length( s); i++){
+		local c = int( s[i]) - 32;
+		n += c >= 0 && c < length( WIDE) ? WIDE[c] : 1000;
+	}
+	return n * size * 0.0011;
+};
+local wrap = function( s, px, size){
+	local out = [], line = "";
+	foreach( w in s.split( " ")){
+		local more = line == "" ? w : line .. " " .. w;
+		if( line != "" && wide( more, size) > px){ out .. line; line = w; }
+		else line = more;
+	}
+	if( line != "") out .. line;
+	return out;
+};
+local ringSprite = function(){
+	if( !("ringtex" in T)){
+		local img = ::getResource( "/resource/efx/tutorial/ring.png").getContent();
+		img.premultAlpha();
+		T.ringtex <- Texture();
+		T.ringtex.load( img, 0);
+	}
+	local sp = Sprite( T.ringtex);
+	sp.blend = SK_PMAMIX;
+	return sp;
+};
+local PW = 780.0, ROW = 21.0;
+local build = function(){
+	local UI = ::Rokugan.ui, root = ::rootview;
+	T.root = root;
+	local box = T.box = SKView();
+	box.enabled = false;
+	box.bnd.set( 0, 0, root.bnd.w, root.bnd.h);
+	root.addChild( box);
+	T.ring = ::SKImageView( ringSprite());
+	T.ring.enabled = false; T.ring.setVisible( false);
+	box.addChild( T.ring);
+	T.tipbg = UI.img( box, "white", 0, 0, 10, 26, 0x0b0a12d8);
+	T.tip = UI.lbl( box, 0, 0, 400, 26, 17, 0xffe08aff);
+	T.panel = UI.img( box, "msgbox", 0, 0, PW, 128);
+	local tex = ::Rokugan.bustTexture( "/resource/bust/yosai/neutral.png");
+	if( tex){
+		local sp = Sprite( tex);
+		sp.blend = SK_PMAMIX;
+		T.pic = ::SKImageView( sp);
+		T.pic.enabled = false;
+		T.pic.setRect( 0, 0, 170.0 * tex.width / tex.height, 170);
+		box.addChild( T.pic);
+	}
+	T.name = UI.lbl( box, 0, 0, 300, 24, 17, 0xffcf6aff);
+	T.name.setText( NAME);
+	T.lines = [];
+	for( local i = 0; i < 6; i++) T.lines .. UI.lbl( box, 0, 0, PW - 170, 24, 18, 0xffffffff);
+	T.leaveview = UI.lbl( box, 0, 0, 420, 22, 14, 0xffffffb0);
+	T.shown = "?"; T.layout = ""; T.leavetext = ""; T.rows = 3;
+	box.addUpdateFunc( @( dt){ return true; });
+};
+//	Yosai sits where he covers nothing: top left on the road, above the panels in a fight, at the bottom under the menu.
+local place = function( st){
+	local W = T.root.bnd.w, H = T.root.bnd.h, menu = inMenu();
+	local key = (menu ? "menu" : st["battle"] ? "battle" : "field") .. W .. "x" .. H .. " " .. T.rows;
+	if( key == T.layout) return;
+	T.layout = key;
+	local PH = 50.0 + ROW * (Math.max( 3.6, T.rows) + 0.4), x = 24.0, y = menu ? H - PH - 14.0 : 46.0;
+	T.panel.setRect( x, y, PW, PH);
+	if( T.pic) T.pic.setRect( x + 8, y + PH - 166, T.pic.bnd.w, 158);
+	T.name.setRect( x + 152, y + 12, 341, 24);
+	foreach( i, v in T.lines) v.setRect( x + 152, y + 34 + i * ROW, PW - 170, 24);
+	T.leaveview.setRect( x + PW - 262, y + 13, 246, 20);
+};
+local show = function( text){
+	if( text == T.shown) return;
+	T.shown = text;
+	local a = wrap( text, PW - 152.0 - 26.0, 18);
+	if( length( a)) T.rows = length( a);
+	foreach( i, v in T.lines) v.setText( i < length( a) ? a[i] : "");
+	local on = text != "";
+	foreach( v in [T.panel, T.pic, T.name, T.leaveview]) if( v) v.setVisible( on);
+};
+local glowAt = function( r, tip, dt){
+	T.t += dt;
+	local v = T.ring;
+	if( !r){
+		v.setVisible( false); T.ringat = null;
+		T.tip.setVisible( false); T.tipbg.setVisible( false);
+		return;
+	}
+	local pad = 1.32, w = Math.max( 74.0, r[2] * pad), h = Math.max( 62.0, r[3] * 1.62);
+	local a = [r[0] + r[2] * 0.5, r[1] + r[3] * 0.5, w, h];
+	if( !T.ringat) T.ringat = [a[0], a[1], w * 2.2, h * 2.2];
+	local k = Math.min( 1.0, dt / 110.0);
+	foreach( i, q in a) T.ringat[i] = T.ringat[i] + (q - T.ringat[i]) * k;
+	local g = T.ringat, beat = 1.0 + 0.045 * Math.sin( T.t * 0.006);
+	v.setRect( g[0] - g[2] * beat * 0.5, g[1] - g[3] * beat * 0.5, g[2] * beat, g[3] * beat);
+	v.setColor( 0xffffff00 | int( 205 + 50 * Math.sin( T.t * 0.006)));
+	v.setVisible( true);
+	local on = tip != "";
+	T.tip.setVisible( on); T.tipbg.setVisible( on);
+	if( on){
+		local W = T.root.bnd.w, H = T.root.bnd.h, tw = 24.0 + wide( tip, 17);
+		local x = Math.clamp( a[0] - tw * 0.5, 10.0, W - tw - 10.0), y = a[1] + a[3] * 0.5 + 6.0;
+		if( length( r) > 4) y = Math.max( 10.0, r[4] - 46.0);
+		else if( y > H - 40.0) y = a[1] - a[3] * 0.5 - 32.0;
+		T.tipbg.setRect( x, y, tw, 28);
+		T.tip.setRect( x + 11, y + 3, tw, 24);
+		T.tip.setText( tip);
+	}
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//	One moment of the lesson
+
+local speak = function( text){
+	T.sp = ::Rokugan.voiceSay( NAME, text);
+	T.playing = false;
+	T.t0 = skGetTime();
+	T.len = 900 + length( text) * T.pace;							//	(no recording, or the voices off: time to read it)
+	log( (T.sp ? "says: " : "shows: ") .. text.substring( 0, Math.min( 48, length( text))));
+};
+local speaking = function(){
+	local gone = skGetTime( T.t0);
+	if( !T.sp) return gone < T.len;
+	if( ::Rokugan.voiceNow != T.sp) return false;
+	if( T.sp.isPlaying()){ T.playing = true; return true; }
+	// On slower devices a decoder can still be starting on the first update.
+	// Give an unstarted clip the normal caption duration.
+	return !T.playing && gone < T.len;
+};
+// Keep the player's talk input. A villager's voice would otherwise stop Yosai
+// halfway through his invitation to speak, since they share a voice channel.
+::RPGStageEventRunner._rt_lesson_message <- ::RPGStageEventRunner.showMessage;
+::RPGStageEventRunner.showMessage <- function( cmd){
+	if( T.on && stage.mapid == VILLAGE && (evid == 2 || evid == 3) && T.sp){
+		while( T.on && !T.ending && ::Rokugan.voiceNow == T.sp && speaking() && skGetTime( T.t0) < 30000) sleep( 40);
+		if( !T.on || T.ending) return;
+	}
+	return this._rt_lesson_message( cmd);
+};
+local next = function(){ T.step++; T.begun = false; T.gap = 260.0; T.nagt = 0.0; };
+
+local held = function(){
+	if( skIsKeyPressed( VK_DELETE)) return true;
+	if( ("botkeys" in ::Rokugan) && ("delete" in ::Rokugan.botkeys)) return true;
+	try{ local gp = ::gpui.getGPUIDevice()["gp"]; return gp && gp["buttonmask"] && !!(gp.buttonmask & (1 << BTN_BACK)); }catch( ex){}
+	return false;
+};
+
+local tick = function( st, dt){
+	if( T.ending) return;
+	if( T.box && T.box.parent != ::rootview){ T.box = null; }
+	if( !T.box) build();
+	if( ::rootview.children.last() != T.box){					//	(a menu or a message opened over us)
+		T.box.removeFromParent();
+		::rootview.addChild( T.box);
+	}
+	place( st);
+	if( T.straw){												//	he wobbles when he is hit, and falls over at the end
+		T.wob = Math.max( 0.0, T.wob - dt / 900.0);
+		local e = dummy();
+		if( e && e.isDead()) T.fade = Math.min( 1.0, T.fade + dt / 500.0); else T.fade = 0.0;
+		T.straw.rot.setHPB( 0.0, -1.45 * T.fade * T.fade, 0.30 * T.wob * Math.sin( T.t * 0.03));
+		T.straw.matdirty = true;
+	}
+	if( T.step >= length( STEPS)) return finish( "done");
+	local step = STEPS[T.step];
+	watch( st, step);
+	local talk = shownView( "message_talk");
+	// Never bank skip time or carry a held button across the end of speech.
+	local pressed = held();
+	local locked = talk || (T.begun ? speaking() : T.step == 0);
+	if( !pressed || locked){
+		T.leave = 0.0;
+		T.releaseSkip = pressed;
+	}else if( !T.releaseSkip){
+		T.leave += dt;
+		T.leaveview.setText( "Leaving the lesson" .. ("...").substring( 0, Math.min( 3, int( T.leave / 350.0))));
+		if( T.leave > 1200.0) return finish( "left early");
+		return;
+	}
+	if( !T.begun){
+		if( talk || st["paused"]) return;
+		if( (T.gap -= dt) > 0.0) return;
+		if( (step.till in STALE) && (step.till in T.did)){ log( "already done: " .. step.till); return next(); }
+		if( step.till == "moved") T.spot0 = null;
+		if( step.till == "closed" && "closed" in T.did) delete T.did["closed"];
+		T.begun = true;
+		speak( step.say);
+	}
+	show( talk ? "" : step.say);
+	local glow = step.glow, tip = step.tip;
+	local family = readDevice();
+	if( step.till == "talked") tip = button( BTN_A, family) .. " to talk";
+	if( step.till == "hired") tip = button( BTN_A, family) .. " to hire the ronin";
+	local task = focus();
+	local cue = task in CUES ? CUES[task] : "Listen";
+	// Keep the menu readable. The gold header follows the highlighted row.
+	if( glow in MENUKEY && inMenu()){
+		if( glow == "equip"){
+			local sub = shownView( "menu_sub");
+			cue = !sub ? "Equipment" : sub.findChild( "eqW110") ? "Choose the blade" : "Weapon slot";
+		}else if( step.till == "closed") cue = button( BTN_B, family) .. " to close";
+		else cue = tip;
+		tip = "";
+	}
+	if( st["battle"] && st.battle["cmdchr"]){
+		local cmd = battleTask( st.battle.cmdchr);
+		if( cmd){ glow = cmd; if( step.till == "void" && cmd == "attack"){ tip = "Attack with Void"; cue = tip; } }
+	}
+	T.name.setText( NAME .. "   /   " .. cue);
+	glowAt( talk ? null : target( st, glow), tip, dt);
+	// There is no menu row to circle until the player opens the bag.
+	if( !talk && (task == "menu" || (task == "equipped" && !inMenu()) || task == "moved")){
+		local prompt = task == "moved" ? (family == null ? "Move with WASD or the arrow keys" : "Move with the left stick or D-pad")
+			: "Press " .. button( BTN_X, family) .. " to open your bag";
+		local tw = wide( prompt, 17) + 32.0, x = (T.root.bnd.w - tw) * 0.5, y = T.root.bnd.h - 118.0;
+		T.tipbg.setRect( x, y, tw, 34);
+		T.tip.setRect( x + 15, y + 6, tw, 24);
+		T.tip.setText( prompt);
+		T.tipbg.setVisible( true);
+		T.tip.setVisible( true);
+	}
+	local over = !speaking();
+	T.leaveview.setText( !over ? "Skip available after this line" :
+		(T.releaseSkip ? "Release the skip button first" :
+			(family == null ? "Hold Delete to skip" : "Hold Pause to skip")));
+	if( over && (step.till == "voice" || step.till in T.did)) return next();
+	if( !over || talk) return;
+	//	he has said it and waits: shouts for good hits, and a nudge when nothing happens for a long time
+	if( T.hits > 0 && st["battle"]){
+		T.hits = 0;
+		return speak( ::Rokugan.TUTORIAL_HITS[::rnd( 0, length( ::Rokugan.TUTORIAL_HITS))].say);
+	}
+	T.nagt += dt;
+	if( T.nagt > 26000.0 + 14000.0 * T.nags && T.nags < length( ::Rokugan.TUTORIAL_NAGS)){
+		T.nagt = 0.0;
+		speak( ::Rokugan.TUTORIAL_NAGS[T.nags].say);
+		T.nags++;
+	}
+};
+
+//	Runs beside the game, not inside the stage's own update: the menu and the fight hold that one still.
+local loop = { last = 0 };
+::Rokugan.lessonTick <- function(){
+	local now = skGetTime(), dt = Math.min( 100, now - loop.last);
+	loop.last = now;
+	if( !::rootview || !::rpgstage) return;
+	if( T.saved && ::rpgstage["player3d"]){					//	(only now: the pupil's figure needs the stage)
+		T.saved = false;
+		try{ again(); }catch( ex){ printexception( ex); }
+	}
+	if( !T.on) return;
+	// Recover a practice-road save made before the gate was protected.
+	if( ::rpgstage.mapid == VILLAGE) T.returning = false;
+	if( ::rpgstage.mapid == ROAD && !T.ending && !T.returning && !("map2" in T.did)
+		&& T.step >= 0 && T.step < STEPS.findi( @( v) v.till == "map2")){
+		T.returning = true;
+		::RPGMain.moveMap( { dest = { mapid = VILLAGE, pos = (24.0, null, 10.75, 0.0) }, remap = true, wipe = 1 });
+		return;
+	}
+	if( T.returning) return;
+	try{ tick( ::rpgstage, float( dt)); }
+	catch( ex){
+		if( !("err" in T)){ T.err <- true; printexception( ex); }
+	}
+};
+local ear = { view = null };
+::RPGStage._rt_lesson_launch <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	local mid = this["mapid"];
+	if( (mid == VILLAGE || mid == ROAD) && !T.on) T.saved = true;
+	if( (T.on || T.saved) && (!ear.view || !ear.view.parent)){
+		local v = ear.view = SKView();
+		v.enabled = false;
+		v.addUpdateFunc( @( dt){ ::Rokugan.lessonTick(); return T.on || T.saved; });
+		::rootview.addChild( v);
+	}
+	return this._rt_lesson_launch( opt);
+};
+printf( "[RT] lesson with Yosai: %d steps\n", length( STEPS));

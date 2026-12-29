@@ -1,0 +1,23 @@
+// Observe the actual timeline on the installed M306 events, including
+// the seal after the attendant has fetched help and the cup is gone.
+local r=::Rokugan;
+newthread().start(@(){
+    local done={};
+    while(true){
+        sleep(20);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M306")return;
+        local s=st.rtTea;
+        if(!s)continue;
+        foreach(pair in [["sip",1470],["cough",812],["drop",647],["sniff",851],["lower",551],["seal",520]]){
+            local beat=pair[0];
+            if(done[beat] || s.beat!=beat || s.age<pair[1])continue;
+            done[beat] <- true;
+            local a=s.bowl,b=s.seal;
+            printf("[OHARU] %S %d %d %.3f %.3f %.3f %d %.3f %.3f %.3f %d\n",
+                   beat,int(!!s.hand),int(!!a.visible),a.pos.x,a.pos.y,a.pos.z,
+                   int(!!b.visible),b.pos.x,b.pos.y,b.pos.z,int(!!s.twice));
+            r.rtshot("tmp/rt_shot/bot_tea_dispatch_"..beat..".raw");
+        }
+    }
+});

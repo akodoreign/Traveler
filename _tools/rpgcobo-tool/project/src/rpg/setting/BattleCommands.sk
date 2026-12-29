@@ -1,6 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 //	
 //	BattleCommands.sk
+//	Modified for the Rokugan Traveler fan project (2026). Original: RPG-Cobo, Apache-2.0.
 //	バトルのコマンド定義
 //	
 
@@ -81,10 +82,16 @@ battlecmd .. {
 	
 	//	
 	function isDisabled( bcmd, pc){
+		if( bcmd.skillid == "S002" && !::rpgvar.ESCAPABLE) return true;
 		return !pc.isSkillUseable( bcmd.skillid);
 	}
 	
 	function selectSkill( bcmd, pc){
+		// Both battle menus can send an action on a grey row. Stay on this turn.
+		if( bcmd.skillid == "S002" && this.isDisabled( bcmd, pc)){
+			playSound( "SE002");
+			return false;
+		}
 		return ::conf.skill[bcmd.skillid];
 	}
 }

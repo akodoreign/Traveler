@@ -1,0 +1,44 @@
+local st=::rpgstage,r=::Rokugan,pl=st.player3d;
+r.keepVisit <- int(r["keepVisit"]||0)+1;
+local k=r.keepVisit,id=st.mapid;
+local pt=function(n,actor){
+    if(actor && actor.visible){
+        local p=actor.pos;
+        if((n==11 && (id=="M509" || id=="M529")) || (id=="M519" && n>=11 && n<=15))
+            printf("[KEEP-FACING] %d %d %.4f\n",k,n,actor.dir);
+        printf("[KEEP-POINT] %d %d %.3f %.3f %.3f\n",k,n,p.x,p.y,p.z);
+    }
+};
+pt(0,pl);
+foreach(i,a in r.pfol.objs) pt(-i-1,a);
+foreach(i,e in st.events) if(e && e["data"] && e["rp3d"] && [8,11,12,13,14,15].indexOf(e.evid)>=0) pt(e.evid,e.rp3d);
+local count=0;
+for(local z=(id=="M504" ? 52 : 53);z<57;z++) for(local x=42;x<62;x++){
+    if((st.bw.blockat(x,10,z)&0xffff)==803) count++;
+}
+printf("[KEEP] %d %S %d %.3f %.3f\n",k,id,count,
+    r.floorAt(pl,22.5,27.42,6.55,-2.45)||0.,r.floorAt(pl,22.5,25.,6.55,-2.45)||0.);
+local opt=::arguments.indexOf("-rtkeepold");
+if(k!=1 || opt<0) return;
+local snap=st.getSnapshot();
+foreach(n in [8,11,12,13,14,15]){
+    local ev=st.getEvent(n);
+    if(!ev || !ev["rp3d"] || !ev.rp3d.visible) continue;
+    local p=ev.rp3d.pos;
+    if(Math.abs(p.y-5.5)>.02 || (id=="M504" && n==11)) continue;
+    local x=p.x;
+    if(id=="M519"){
+        if(n==12) x=21.;
+        if(n==14) x=28.5;
+        if(n==15) x=31.;
+    }
+    local a=snap.estatmap[n];
+    if(!a) throw "Missing save entry";
+    local back=n!=8 && ["M509","M519","M529"].indexOf(id)>=0;
+    a.spawnpos=(x,5.,p.z,back ? 0. : Math.PI);
+    printf("[KEEP-PREV] %d %.3f %.3f\n",n,x,p.z);
+}
+::rpgstat.stagemap[id] <- snap;
+::rpgstat.mapid=id;
+::rpgstat.savetime=Date.currentTime();
+FileRef(::arguments[opt+1]).save(ObjectOutput.encode(::rpgstat));

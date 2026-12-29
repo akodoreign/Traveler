@@ -1,0 +1,65 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar,p=st.player3d,m=r.roadMotion;
+local name=::arguments.find(@(i)i.startsWith("-rtice_"));
+local roster="";
+foreach(b in ::rpgstat.members)if(b){
+    roster=roster.." "..b.dataid.."-"..b.HP;
+    foreach(i,a in b.equips)if(a)roster=roster.."+"..i.."-"..a.dataid;
+}
+printf("[ICE] %S %d %d %d %d %d %d %d %d %.3f %.2f %.2f\n",
+    st.mapid,int(v["G1839"]||0),::rpgstat.countItems("W114",false),int(v["G060"]||0),
+    int(v["G293"]||0),int(v["G294"]||0),int(v["G1227"]||0),int(!!st.mainevent),
+    st.searchdst && st.searchdst["event"] ? st.searchdst.event.evid : -1,r.clock.hour(),p.pos.x,p.pos.z);
+printf("[ICE-PARTY]%S\n",roster);
+printf("[ICE-BAG] %d\n",::rpgstat.countItems("I171",false));
+local a=st["rtIceDuel"];
+if(a)printf("[ICE-STAGE] %d %d %d %.2f %d %d %d\n",int(!!a.owner),int(!!a.team),int(a.bow.visible),st.camwork.zoom,
+     int(v["G1956"]||0),int(v["G1958"]||0),int(v["G1959"]||0));
+if(::arguments.indexOf("-rticeswap")>=0 && st.mapid=="M935" && !r["iceSlot"]){
+    local a=::rpgstat.members,i=a.findi(@(b)b && b.dataid=="P101");
+    printf("[ICE-SWAP] %d %S\n",i,a[i].dataid);
+    a[i]=::rpgstat.playermap["P131"];r.iceSlot <- true;
+}
+if(::arguments.indexOf("-rtice_abort")>=0 && st.mapid=="M285"){
+    local e=st.getEvent(25).page;
+    if(!r["iceStop"]){r.iceStop <- e.cmdblock;r.iceStep <- 0;}
+    r.iceStep++;
+    local i=r.iceStep;
+    if(i==1 || i==5){
+        local k=i==1 ? "relief" : "yumi";
+        e.cmdblock=[{cmd="cmd_script",code="::Rokugan.iceBeat(\""..k.."\");"},
+            {cmd="cmd_wait",time=1720},{cmd="cmd_ret"}];
+    }
+    if(i==3 || i==7){
+        e.cmdblock=r.iceStop;
+        printf("[ICE-RETRY] %d\n",i);
+    }
+}
+if(name && !r["iceWatch"]){
+    r.iceWatch <- true;
+    name=name.slice(3);
+    local seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(30);
+            local s=::rpgstage,q=s ? s["rtIceDuel"] : null;
+            if(!q || !q.owner)continue;
+            foreach(k in [["lake",806],["relief",1332],["relief",2150],["retire",1058],["practice",896],
+                      ["signal",845],["catch",546],["miss",553],["west",1510],["east",1530],["bow",1210],["yumi",1290]]){
+                local tag=k[0]..k[1];
+                if(q.key=="signal" || q.key=="catch")tag=tag..(q.high ? "H" : "L");
+                if(q.key!=k[0] || q.ms<k[1] || seen[tag])continue;
+                seen[tag]<-true;
+                local a=q.key=="west" || q.key=="east" ? q.actor : (q.key=="yumi" || q.key=="bow" ? s.player3d : q.team.hero);
+                local f=r.pfol,carrier=a==s.player3d ? 0 : f.objs.indexOf(a)+1;
+                printf("[ICE-LOOK] %S %d %S %.2f %.2f %.2f\n",tag,carrier,::rpgstat.members.filter(@(b) b)[carrier].dataid,
+                    a.pos.x,a.pos.z,m.joint(a,"footN").y);
+                if(q.key=="relief" || q.key=="yumi"){
+                    local b=q.key=="yumi" ? q.parents[0] : q.kids[0];
+                    local h=m.midhands(a),j=m.midhands(b),g=q.key=="yumi" ? q.bow.pos : q.wood[0].pos;
+                    printf("[ICE-GRIP] %S %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n",tag,h.x,h.y,h.z,j.x,j.y,j.z,g.x,g.y,g.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+            }
+        }
+    });
+}

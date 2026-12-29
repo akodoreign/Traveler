@@ -1,0 +1,31 @@
+::rpgstage.subthread( function(){
+	for( local i = 0; i < 500; i++){
+		local g = ::Rokugan.miniNow;
+		if( g && g.state == "play" && g.started && g.next < length( g.notes)){
+			local note = g.notes[g.next], wait = note.t - g.songMs;
+			if( !note.done && wait > 20.0 && wait < g.goodWin && g.feel.cursor - g.feel.at > 750.0){
+				local perf = g.nPerf, good = g.nGood, misses = g.nMiss;
+				for( local lane = 0; lane < 4; lane++){
+					local free = true;
+					foreach( other in g.notes) if( !other.done && other.lane == lane && g.fabs( other.t - g.songMs) <= g.goodWin) free = false;
+					if( !free) continue;
+					g.press( lane);
+					printf( "[CHECK] wrong key active=%d unscored=%d\n", g.feel.pressure == 0.68 ? 1 : 0, !note.done && perf == g.nPerf && good == g.nGood && misses == g.nMiss ? 1 : 0);
+					local last = g.feel.cursor - g.feel.delay, peak = 0.0, lean = 0.0, reverse = 0;
+					for( local j = 0; j < 60; j++){
+						sleep( 12);
+						local pos = g.feel.cursor - g.feel.delay;
+						if( pos < last) reverse++;
+						last = pos;
+						peak = Math.max( peak, g.feel.delay);
+						lean = Math.max( lean, g.fabs( g.feel.lean));
+						if( g.feel.cursor - g.feel.at >= 480.0) break;
+					}
+					printf( "[CHECK] peak=%.2f sway=%.2f settled=%.2f reverse=%d\n", peak, lean, g.feel.delay, reverse);
+					return;
+				}
+			}
+		}
+		sleep( 18);
+	}
+});

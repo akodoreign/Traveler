@@ -1,0 +1,322 @@
+// The lake and the two envoys. The cedar doors are also used by the much
+// later investigation, which owns its original bar and its own evidence.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local ease=@(t) .5-.5*Math.cos(Math.PI*m.unit(t));
+::Rokugan.markMemorialMorning <- function(){
+    local c=this.clock;
+    ::rpgvar["G1949"]=24*(c.day()+int(c.hour()>=8.))+8;
+};
+::Rokugan.memorialMorning <- function(){
+    return this.clock.total()>=::rpgvar["G1949"];
+};
+::Rokugan.untilMemorialMorning <- function(){
+    if(!this.memorialMorning()){
+        this.clock.setTotal(::rpgvar["G1949"]);
+        this.dn.snap=true;
+        this.clock.check();
+    }
+};
+::Rokugan.lanternGoal <- function(cur,road){
+    local v=::rpgvar,n=v["G1948"];
+    if(!v["G628"] || v["G630"] || v["G1730"] || !n || !("M285" in road.dist))return null;
+    if(n==1)return ["M285",40.45,7.];
+    if(n==2)return ["M935",8.5,11.];
+    if(n<=6){
+        if(!("M628" in road.dist))return ["M935",8.5,11.];
+        if(n==6)return ["M628",11.,6.8];
+        return ["M628",n==4 ? 16. : 6.,11.8];
+    }
+    if(n==7)return ["M285",33.,10.5];
+    if(n==8)return ["M285",19.75,23.];
+    return null;
+};
+
+::RPGStage.rtLanternMemorial <- null;
+local light=function(st){
+    local l=Light();
+    l.ch=1;l.type=2;l.k1=.963;l.color=0xff9d40ff;l.power=0.;
+    l.spotout=-1.;l.spotsharp=1.;st.scn.addLight(l);
+    return l;
+};
+local setup=function(st){
+    local q={key="",owner=null,team=null,hero=null,ms=0.,now=0.,focus=null,sleep=[null,null],
+             lamps=[],bundles=[],start=null,roll=null,active=false};
+    local add=function(id){
+        local b=st.rtEnvironmentKit.add(id,0.,0.,0.,1.,0.);
+        b.setVisible(false);return b;
+    };
+    local bank=@(id) ::getMotionData(::getResource("/resource/native_environment/" .. id .. ".mot"));
+    q.stand <- bank("mitsuhide_brand");
+    q.offer <- bank("camellia_offer");
+    q.bow <- bank("history_courtesy");
+    if(st.mapid=="M285"){
+        q.walk <- ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+        q.lantern <- bank("memorial_offer");
+        q.lift <- bank("consumer_kneel");
+        q.roll=add("scholar_roll");
+        q.almanac <- add("memorial_almanac");
+        foreach(i,loc in [[40.45,5.56],[38.69,4.04],[39.71,3.06],[42.08,3.71],[37.22,3.08],
+                           [35.17,2.03],[43.16,2.37],[41.14,1.64],[45.23,3.62]]){
+            local a=add("memorial_float");
+            if(i==0)a.scale(.79,.59,.79);
+            else a.scale(.82+.076*(i%3));
+            q.lamps.append({item=a,x=loc[0],z=loc[1],light=i<4 ? light(st) : null});
+        }
+    }else{
+        q.bed <- bank("hoju_night");
+        foreach(i,x in [6.,16.])q.bundles.append({x=x,mat=add("hoju_mat"),cover=add("ushimo_cover")});
+    }
+    st.rtLanternMemorial=q;return q;
+};
+local clear=function(q){
+    q.key="";q.owner=null;q.team=null;q.hero=null;q.focus=null;
+    if(q.roll)q.roll.setVisible(false);
+};
+local camera={
+    shore=[40.45,2.81,6.04,5.64,29.],offer=[40.45,2.42,5.76,2.57,40.],
+    drift=[40.41,2.32,5.91,8.74,47.],garden=[42.17,2.87,11.43,5.77,36.],
+    west=[6.26,1.59,11.35,4.83,52.],east=[15.74,1.59,11.35,4.83,52.],
+    council=[11.,1.96,6.72,4.83,31.],appeal=[11.,2.15,6.33,3.67,24.],
+    question=[33.,3.03,10.18,4.1,29.],calendar=[35.83,3.25,14.18,2.63,20.],
+    gift=[33.,3.01,10.12,3.01,21.],part=[19.35,3.06,22.83,4.97,28.],
+    road=[19.16,2.98,24.47,6.17,33.]
+};
+::Rokugan.memorialBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtLanternMemorial || setup(st);
+    if(!q.team || q.owner!=st.mainevent){
+        local a={party=[],cast=[],hero=null,lord=null,key="lantern"};
+        hall.cast(st,a);
+        q.owner=st.mainevent;q.team=a;q.hero=st.player3d;
+        local f=::Rokugan.pfol;
+        foreach(i,b in ::rpgstat.members.filter(@(b) b))
+            if(b.dataid=="P104" && i && f.stage==st && i<=length(f.objs))q.hero=f.objs[i-1];
+        foreach(b in a.party)if(b && b["nativeBody"] && !a.cast.find(@(v) v==b))hall.join(st,a,b);
+        local borrowed=f.stage==st ? clone f.objs : [];
+        st.mainevent._setstopfunc("rt_lanterns",@(){
+            q.restore <- borrowed;
+            // The native shoreline falls away beneath the kneeling pose.
+            // A return from this event can skip the authored step back.
+            if(st.mapid=="M285" && q.hero==st.player3d &&
+               (q.key=="shore" || q.key=="offer" || q.key=="drift" || q.key=="garden")){
+                if(q.hero.pos.z<7.1)m.place(q.hero,40.45,2.+(q.hero["fieldSupport"]||0.),7.65,Math.PI);
+                // The kneeling mark is over shallow water. Followers must
+                // resume from the snowy bank, never from the walk out to it.
+                local p=q.hero.pos;
+                if(f.stage==st && length(f.objs)){
+                    f.trail=[];
+                    for(local i=length(f.objs)-1;i>=0;i--){
+                        local b=f.objs[i],x=p.x+.96+i*::Rokugan.PFOL_GAP,z=p.z+.66;
+                        f.trail.append(Vector3D(x,p.y,z));
+                        if(b && b["nativeBody"]){
+                            b.pos(x,2.+(b["fieldSupport"]||0.),z);
+                            b.prevpos << b.pos;
+                            b.setDir(Math.PI);
+                            b.updateMatrix();
+                            b.nativeBody.matdirty=true;
+                        }
+                    }
+                    f.trail.append(Vector3D(p));
+                }
+            }
+            clear(q);
+        });
+    }
+    q.key=k;q.ms=0.;q.focus=camera[k];
+    if(q.hero==st.player3d){
+        if(k=="shore")m.walk(st,0,40.45,7.10,601.);
+        if(k=="council")m.walk(st,0,11.1,5.63,651.);
+        if(k=="question")m.walk(st,0,33.7,10.,644.);
+        if(k=="part")m.walk(st,0,19.38,21.98,718.);
+    }
+    local a=q.focus,p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=a[3],hpb=[k=="offer" ? 29. : 0.,a[4],0.],
+        dpos=[a[0]-p.x,a[1]-p.y-.9,a[2]-p.z],fade=528,easing=2});
+};
+local figure=function(st,n){
+    local b=m.actor(st,n);
+    if(b && b["nativeWeapon"])b.nativeWeapon.setVisible(false);
+    return b;
+};
+local aside=function(st,q,x,y,z,d){
+    local j=0;
+    foreach(b in q.team.party)if(b && b!=q.hero && b!=st.player3d){
+        m.place(b,x+d*.726*j,y,z+.21*(j%2),-d*Math.HPI);
+        if(q.key=="offer" || q.key=="drift" || q.key=="shore")m.turn(b,40.34,4.32);
+        m.pose(b,q.stand,140.+3.*Math.sin(.002*q.now+j));j++;
+    }
+};
+local hero=function(q,x,y,z,h,bank,f){
+    local b=q.hero;
+    m.place(b,x,y+(b["fieldSupport"]||0.),z,h);
+    m.pose(b,bank,f);
+};
+local flow=function(a,bank,f,x,z,X,Z){
+    if(!a)return;
+    local u=m.unit(f);
+    m.place(a,Math.lerp(x,X,u),2.,Math.lerp(z,Z,u),Math.atan2(X-x,Z-z));
+    m.pose(a,bank,u>0. && u<1. ? 2153.+32.*(f*4.-Math.floor(f*4.)) : 2186.);
+};
+local lights=function(st,q,n){
+    local k=q.key,t=q.ms,c=::Rokugan.clock,late=::Rokugan.ridgeLate();
+    local floating=(n==1 && late) || (n==2 && !::Rokugan.memorialMorning());
+    foreach(i,r in q.lamps){
+        local first=!i,show=floating || (first && n==1);
+        if(!show){r.item.setVisible(false);if(r.light)r.light.power=0.;continue;}
+        local a=.0015*q.now+float(i);
+        local x=r.x+.17*Math.sin(.48*a),y=1.958+.011*Math.cos(a),z=r.z+.23*Math.sin(.35*a);
+        if(first){
+            if(n==1 && k==""){x=40.45;y=2.025;z=5.68;}
+            else if(k=="shore" && t<1268.){x=40.45;y=2.025;z=5.68;}
+            else if(k=="shore" || k=="offer"){
+                local p=m.midhands(q.hero);
+                local u=k=="shore" ? ease((t-1268.)/231.) : 1.;
+                x=Math.lerp(40.45,p.x,u);
+                y=Math.lerp(2.025,Math.max(2.021,p.y-.125),u);
+                z=Math.lerp(5.68,p.z,u);
+                if(k=="offer"){
+                    local f=ease((t-1346.)/1230.);
+                    z=Math.lerp(z,5.09,f);y=Math.lerp(y,1.96,f);
+                }
+            }else{
+                local f=k=="drift" ? ease(t/2640.) : 1.;
+                x=40.45-.31*f;z=5.09-1.02*f;
+            }
+        }
+        m.prop(r.item,x,y,z,.43*Math.sin(a*.39),.024*Math.sin(a));
+        if(r.light){r.light.setMatrix(Matrix().translate(x,y+.21,z));r.light.power=late ? 1.86+.09*Math.sin(11.*a) : 0.;}
+    }
+};
+
+local town=function(st,q,n){
+    local k=q.key,t=q.ms;
+    if(n>0 && n<=8)m.prop(q.almanac,35.83,2.,14.18,0.,0.);
+    q.roll.setVisible(false);
+    if(n==1 && k=="garden"){
+        foreach(i,x in [41.91,42.8,43.67]){
+            local a=figure(st,208+i);
+            if(a)flow(a,q.walk,(t-(2-i)*394.)/3220.,x,i==2 ? 10.15 : 9.2+.5*i,41.8+.474*i,12.3+.71*i);
+        }
+    }
+    if(k=="shore" || k=="offer" || k=="drift"){
+        // Keep the approach to the lantern clear if the ceremony stops here.
+        aside(st,q,41.19,2.,7.36,1.);
+        if(k=="shore" && t>609. && t<905.)
+            hero(q,40.45,2.,Math.lerp(7.1,6.12,ease((t-609.)/296.)),Math.PI,q.walk,2153.+32.*m.unit((t-609.)/296.));
+        if(k=="shore" && t>=905.){
+            local f=62.*(ease((t-905.)/360.)-ease((t-1265.)/428.));
+            hero(q,40.45,2.,6.12,Math.PI,q.lantern,f);
+        }
+        if(k=="offer")hero(q,40.45,2.,6.12,Math.PI,q.lantern,62.*ease((t-119.)/1235.));
+        if(k=="drift")hero(q,40.45,2.,6.12,Math.PI,q.lantern,62.*(1.-ease(t/1310.)));
+    }
+    lights(st,q,n);
+    if(k=="garden"){
+        local u=m.unit(t/1470.);
+        local f=u>=1. ? 2186. : 2153.+32.*(u*2.-Math.floor(u*2.));
+        hero(q,40.45,2.,6.12+1.53*u,Math.PI*(1.-ease(t/311.)),q.walk,f);
+        aside(st,q,41.17,2.,7.64,1.);
+    }
+    if(k=="question" || k=="gift" || k=="calendar"){
+        aside(st,q,31.97,2.,9.8,-1.);
+        local a=figure(st,14),offer=k=="gift";
+        if(!a)return;
+        m.face(a,Math.HPI);
+        if(k!="gift")m.pose(a,q.stand,143.);
+        if(k!="question" || t>711.)hero(q,33.7,2.,10.,k=="calendar" ? -.21 : -Math.HPI,
+            offer ? q.offer : q.stand,offer ? 32.*ease((t-93.)/635.) : 140.);
+        if(offer){
+            m.pose(a,q.lift,6.);
+            local p=m.midhands(a),h=m.midhands(q.hero),u=ease((t-716.)/852.);
+            m.prop(q.roll,Math.lerp(p.x,h.x,u),Math.lerp(p.y,h.y,u)+.034,
+                Math.lerp(p.z,h.z,u),Math.HPI,0.);
+        }
+    }
+    if(k=="part" || k=="road"){
+        local elder=figure(st,211),companion=figure(st,212);
+        aside(st,q,20.48,2.,21.7,1.);
+        if(k=="part"){
+            if(t>788.)hero(q,19.38,2.,21.98,0.,q.stand,140.);
+            if(companion){m.face(companion,-2.77);m.pose(companion,q.stand,140.);}
+            if(elder)m.face(elder,2.84);
+        }else{
+            hero(q,19.38,2.,21.98,0.,q.stand,140.);
+            flow(elder,q.walk,t/2630.,18.55,23.1,18.15,26.79);
+            flow(companion,q.walk,(t-336.)/2352.,19.75,23.,19.63,26.32);
+        }
+    }
+};
+local wing=function(st,q,n){
+    local k=q.key,t=q.ms;
+    if(k=="west" || k=="east")m.pose(q.hero,q.stand,140.);
+    if(k=="west" || k=="east")aside(st,q,k=="west" ? 6.91 : 15.09,1.,10.46,k=="west" ? 1. : -1.);
+    foreach(i,row in q.bundles){
+        local a=figure(st,196+i);
+        local x=row.x;
+        if(!a || n<3 || n>7){row.mat.setVisible(false);row.cover.setVisible(false);continue;}
+        if(q.sleep[i] && q.sleep[i][0].id=="sleep")q.sleep[i][0].id=q.sleep[i][1];
+        local side=i ? -1. : 1.;
+        if(a["nativeHead"])a.nativeHead.setVisible(false);
+        foreach(h in (a["hatParts"] || []))h.part.setVisible(false);
+        m.place(a,x,.947,11.8,side*Math.HPI);
+        m.pose(a,q.bed,133.);
+        local l=a.animlayers.layers[0];
+        if(l && !l.animating){
+            q.sleep[i]=[l,l.id];l.id="sleep";
+        }
+        m.prop(row.mat,x+.018*side,1.049,11.8,-side*Math.HPI,0.);
+        row.mat.scale(1.17,1.,1.45);
+        m.prop(row.cover,x+side*.14,i ? .283 : .176,11.8,i ? 0. : Math.PI,0.);
+        row.cover.scale(1.02,i ? 1.45 : 1.64,1.01);
+    }
+    local b=figure(st,198);
+    if(!b)return;
+    foreach(j in [199,200]){
+        local a=figure(st,j);
+        if(!a)continue;
+        local x=j==199 ? -1. : 1.;
+        local u=k=="council" ? ease((t-235.)/1050.) : k=="appeal" ? 1. : 0.;
+        m.face(a,Math.lerp(x*1.22,-x*1.86,u));
+        if(u>=1.)m.turn(a,11.,6.8);
+        m.pose(a,q.stand,138.+3.*Math.sin(q.now*.002));
+    }
+    m.face(b,k=="appeal" ? -1.54-1.59*ease(t/880.) : -1.54);
+    m.pose(b,q.stand,143.);
+    if(k=="council" || k=="appeal"){
+        aside(st,q,12.28,1.,5.36,1.);
+        if(k=="appeal" || t>722.)hero(q,11.1,1.,5.63,-.09,q.stand,140.);
+    }
+};
+::RPGStage.rtBeforeLanternMemorial <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeLanternMemorial(dt);
+    if((mapid!="M285" && mapid!="M935" && mapid!="M628") || !player3d || !rtEnvironmentKit)return;
+    local v=::rpgvar,n=v["G1948"],q=rtLanternMemorial;
+    local active=n && !v["G630"] && !v["G1730"] && v["G628"];
+    if(mapid=="M935"){
+        if(active && n>=2 && n<=6 && rtEnvoys)rtEnvoys.bar.setVisible(!::Rokugan.memorialMorning());
+        return;
+    }
+    if(!active && !q)return;
+    if(!q)q=setup(this);
+    // setManualAction restores a reference to the previous animation.
+    // A pose swap may have left its native fade-out active. Rebind after
+    // all stop callbacks, once, for the same field party only.
+    if(q["restore"]){
+        local f=::Rokugan.pfol;
+        if(!mainevent && f.stage==this)foreach(i,b in f.objs){
+            if(i>=length(q.restore) || q.restore[i]!=b || !b || !b["nativeBody"])continue;
+            b.animlayers.layers[0]=null;
+            b.animlayers.layers[1]=null;
+            b.anime2({id=f.walking[i] ? "walk" : "stand"});
+        }
+        q.restore=null;
+    }
+    q.ms+=Math.min(dt,86.);q.now+=dt;
+    if(!active && !q.team && mapid=="M285")q.almanac.setVisible(false);
+    if(q.team && q.owner!=mainevent)clear(q);
+    if(q.team && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+    if(mapid=="M285")town(this,q,n);
+    else wing(this,q,n);
+};

@@ -1,0 +1,57 @@
+//	The wind in the leaves (tools/nature_forge.py grows the plants; leaf.skfx draws and bends them). Every plant's material
+//	shares one small table: the time, the strength of the wind and where it blows to. Loaded after RokuganBorders.sk, so that
+//	the kit's own rocking of grass and flowers (whole models, turned by script) can be left to the shader. -rtnowind: still.
+local wind = Matrix();
+local still = ::arguments.indexOf( "-rtnowind") >= 0;
+local tecs = {};
+try{
+	local fx = skFXCompile( ::getResource( "/plugin/rokugan/leaf.skfx").loadData(), "leaf.skfx");
+	skFXRegisterModule( "leaf", fx);
+	foreach( n in [ "leaf.basic", "leaf.wood" ]) tecs[n] <- skFXFindTechnique( n);
+}catch( ex){ printexception( ex); }
+
+local grown = function( f){ return f.m && (f.m.tec == tecs["leaf.basic"] || f.m.tec == tecs["leaf.wood"]); };
+local dress = function( obj){													//	hand the wind's table to a plant
+	if( !length( tecs) || !obj["mesh"] || !obj.mesh["face"]) return false;
+	local any = false;
+	foreach( f in obj.mesh.face) if( grown( f)){ any = true; if( !still) f.m.uvmat = wind; }
+	return any;
+};
+::Rokugan.wind <- { t = 0.0, power = 1.0, table = wind, dress = dress };
+
+local Scene = SK3DScene;
+Scene._rt_wind_add <- Scene.addObject;
+Scene.addObject <- function( sk3d){
+	try{ dress( sk3d); }catch( ex){ printexception( ex); }
+	return this._rt_wind_add( sk3d);
+};
+Scene._rt_wind_update <- Scene.updateScene;
+Scene.updateScene <- function( dt){
+	local w = ::Rokugan.wind, kit = ::rpgstage ? ::rpgstage["rtEnvironmentKit"] : null;
+	local want = kit && kit["windCalmed"] ? 0.2 : 1.0;
+	local s = dt * 0.001;											//	(dt in thousandths of a second)
+	if( s > .1) s = .1;
+	w.power += (want - w.power) * s * .6;
+	w.t += s;
+	if( w.t > 7200.0) w.t -= 7200.0;
+	wind[12] = w.t; wind[13] = w.power; wind[14] = .80; wind[15] = .60;
+	return this._rt_wind_update( dt);
+};
+
+::RPGStage._rt_wind_launch <- ::RPGStage.launch;
+::RPGStage.launch <- function( opt = null){
+	local out = this._rt_wind_launch( opt);
+	try{
+		local kit = this["rtEnvironmentKit"];
+		if( kit && kit["vegetation"]){
+			local rest = [];
+			foreach( row in kit.vegetation){
+				local own = false;
+				foreach( f in row[0].mesh.face) if( grown( f)) own = true;
+				if( !own) rest.append( row);
+			}
+			kit.vegetation = rest;
+		}
+	}catch( ex){ printexception( ex); }
+	return out;
+};

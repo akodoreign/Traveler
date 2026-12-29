@@ -113,7 +113,7 @@ def fight(mid, gid, lv, party, rtvar="", tag=""):
     os.makedirs(os.path.join(HERE, "..", "_art", "preview"), exist_ok=True)          # (sparse checkouts omit _art/)
     log = os.path.join(HERE, "..", "_art", "preview", "bal_%s_%d%s.log" % (mid, gid, tag))
     args = [os.path.join(TOOL, "rpgcobo.exe"), "-testplay", "-battle", mid, str(gid), "-debuglv", str(lv),
-            "-rtauto"] + (["-rtfast"] if FAST else [])
+            "-rtauto"] + (["-rtfast"] if FAST else []) + (["-rtstrikes"] if "--strikes" in sys.argv else [])
     if rtvar:
         args += ["-rtvar", rtvar]
     if party:
@@ -171,6 +171,7 @@ def main():
     ap.add_argument("--sample", type=int, default=1, help="only every Nth planned fight (after --kind)")
     ap.add_argument("--offset", type=int, default=0, help="which one --sample starts at")
     ap.add_argument("--shot", type=int, default=0, help="photograph every fight after this many ms")
+    ap.add_argument("--strikes", action="store_true", help="photograph every melee blow as it lands: tmp/rt_shot/strike_NN.raw")
     ap.add_argument("--groups", default="", help="only these groups: M212:10,M299:1")
     opt = ap.parse_intermixed_args()
     FAST, CSV, SHOT_MS = opt.fast, opt.csv, opt.shot

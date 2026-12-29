@@ -1,0 +1,32 @@
+// Use the game's loaded commands to resolve every occurrence. Exercise both
+// pages at the barracks with normal VO, without changing the player's party.
+local st = ::rpgstage, h = st.getEvent(77), r = ::Rokugan;
+local open = h.pagelist[0].cmdblock, back = h.pagelist[1].cmdblock;
+local messages = [open[0], open[1], open[2], open[5].cmdblocks[0][0].cmdblocks[1][0],
+    back[0], back[2].cmdblocks[1][0], back[2].cmdblocks[0][0].cmdblocks[0][0]];
+local visit = function(walk, mid, ev, block){
+    foreach(cmd in block){
+        if(cmd["cmd"] == "cmd_showmsg" && cmd["name"] == "Togashi Yosai"){
+            local who = r.hireVoiceName(ev, cmd["name"]);
+            printf("[YOSAI] %S %S\n", mid, r.voiceKey(who, cmd["text"]));
+        }
+        foreach(children in cmd["cmdblocks"]) walk(walk, mid, ev, children);
+    }
+};
+foreach(mid, area in ::conf.map){
+    foreach(id, ev in area["event"]){
+        if(ev["mdlid"] != "EP309") continue;
+        foreach(page in ev["page"]) visit(visit, mid, ev, page["cmdblock"]);
+    }
+}
+newthread().start(function(){
+    st.mainevent = h;
+    foreach(cmd in messages){
+        local name = r.eventVoiceName(h, cmd.name);
+        printf("[YOSAI] live %S %S\n", name, r.voiceKey(name, cmd.text));
+    }
+    h.runCommandBlock(messages, {});
+    if(st.mainevent == h) st.mainevent = null;
+    printf("[YOSAI] closed %d\n", length(messages));
+    ::rpgvar["G499"] = true;
+});

@@ -1,0 +1,3 @@
+// Probe membership after the hearing without making any changes to the save.
+local roster = ::rpgstat.members.map(@(p) p ? p.dataid : "-");
+printf("[COURT] %S snapshot=%d\n",roster.join(","), ::Rokugan.solo_party ? 1 : 0);

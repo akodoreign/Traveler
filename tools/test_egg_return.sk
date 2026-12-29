@@ -1,0 +1,46 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,flags="",team="",actors="";
+foreach(k in ["G048","G049","G050","G051","G052","G053","G1846","G1847","G1848","G1849","G1850"])
+    flags=flags .. (v[k] ? "1" : "0");
+foreach(m in ::rpgstat.members) if(m) team=team .. "-" .. m.dataid;
+local nums=st.mapid=="M102" ? [92,93,94,95,96,97] : st.mapid=="M103" ? [110,111] : st.mapid=="M123" ? [2,81] : [];
+foreach(i in nums){
+    local e=st.getEvent(i),a=e && e["rp3d"];
+    if(!a || !a.visible) continue;
+    actors=actors .. "-" .. i;
+    printf("[ACTOR] %d %.2f %.2f %.2f\n",i,a.pos.x,a.pos.y,a.pos.z);
+}
+local p=st.player3d.pos,goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[EGG] %S %S %d %S %.1f %.1f %d %.3f %d %d %d %.2f %.2f %S @%S\n",st.mapid,flags,int(v["G1227"]||0),
+    goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,r.clock.day(),r.clock.hour(),
+    ::rpgstat.countItems("A104",false),::rpgstat.countItems("W107",false),int(v["G060"]||0),p.x,p.z,team,actors);
+printf("[HIRE] %d %d\n",int(v["G293"]||0),int(v["G294"]||0));
+local save=::arguments.indexOf("-rteggsave");
+r.eggVisit <- int(r["eggVisit"]||0)+1;
+if(save>=0 && !r["eggSave"] && v[::arguments[save+1]] && r.eggVisit==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.eggSave <- true;
+    printf("[EGG-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rteggtrace");
+if(trace>=0 && !r["eggWatch"]){
+    r.eggWatch <- true;
+    newthread().start(@(){
+        local shots={},prefix="tmp/rt_shot/bot_egg_" .. ::arguments[trace+1] .. "_";
+        local times={mouth=825.,huddle=747.,listen=691.,give=670.,rush=573.,hold=857.,
+                     promise=583.,offer=683.,take=613.,["return"]=617.,pack=1180.,fold=671.,door=1404.,leave=650.,west=1550.};
+        for(local i=0;i<4050;i++){
+            sleep(38);
+            local s=::rpgstage;
+            if(!s || !s["rtEgg"]) continue;
+            local k=s.rtEgg.key;
+            if(!times[k] || shots[k] || s.rtEgg.ms<times[k]) continue;
+            shots[k] <- true;
+            local w=s.player3d.pos;
+            printf("[BEAT] %S %.2f %.2f %.2f\n",k,w.x,w.y,w.z);
+            r.rtshot(prefix .. k .. ".raw");
+        }
+    });
+}

@@ -1,0 +1,51 @@
+// Run inside the engine by test_market_week.py. Each plan uses the shipped
+// map resource and the same scheduler that drives visible residents.
+local week = ::Rokugan.townWeek, total = 0, deliveries = 0, count = 0;
+foreach( mid in __MAP_IDS__ ){
+	local resource = ::getResource( "/plugin/rokugan/townlife/" .. mid .. ".json");
+	local town = decodeJSON( resource.loadData());
+	count++;
+	foreach( d in town.folk){
+		week.plan( d, town);
+		total++;
+		local where = mid .. " #" .. d.id .. " " .. d.k;
+		// Home is the sleeping mat for a householder. Some residents live
+		// indoors all week and never use the dummy exit at loop zero.
+		local home = d.routine.bedLoop;
+		foreach( reverse in [false, true]){
+			local seen = { [home] = true }, queue = [home];
+			for( local head = 0; head < length( queue); head++){
+				foreach( key, path in d.links){
+					local pair = key.split( ">");
+					local a = int( pair[reverse ? 1 : 0]), b = int( pair[reverse ? 0 : 1]);
+					if( a == queue[head] && !(b in seen)){ queue.append( b); seen[b] <- true; }
+				}
+			}
+			foreach( pair in d.day) if( !(pair[1] in seen)) throw "Missing regular route " .. where;
+			foreach( day in d.routine.week) foreach( slot in day)
+				if( !(slot[2] in seen)) throw "Missing weekly route " .. where;
+		}
+		foreach( i, loop in d.loops){
+			if( !length( loop)) throw "Empty loop " .. where;
+			if( length( loop) > 1) foreach( stop in loop) if( !("w" in stop)) throw "Missing walk " .. where;
+		}
+		for( local day = 0; day < 7; day++){
+			foreach( slot in d.routine.week[day]){
+				if( slot[2] < 0 || slot[2] >= length( d.loops) || slot[0] >= slot[1]) throw "Bad weekly slot " .. where;
+			}
+			for( local hour = 0; hour < 24; hour++){
+				local id = week.due( d, day, hour);
+				if( id < 0 || id >= length( d.loops)) throw "Bad schedule " .. where;
+			}
+		}
+		if( !["seller", "fishseller", "clothseller", "bunseller"].contains( d.k)) continue;
+		foreach( day in [2, 5]){
+			local id = week.due( d, day, 15.75), loop = d.loops[id];
+			if( length( loop) != 2 || loop[0].p != d.loops[1][0].p || loop[1].p != d.loops[0][0].p ||
+			    loop[0].w != d.links["1>0"] || loop[1].w != d.links["0>1"] || loop[1].g != "t_carry")
+				throw "Delivery misses counter " .. where;
+			deliveries++;
+		}
+	}
+}
+printf( "[MARKET] %d maps, %d residents, %d deliveries\n", count, total, deliveries);

@@ -1,0 +1,34 @@
+// Disposable battle M001 group 4, P106 with no party. Run test_spyglass.py --engine.
+for(local i = 0; !::rpgstage.battle.cmdchr && i < 300; i++) sleep(50);
+local b = ::rpgstage.battle, p = b.members[0], k = ::Rokugan;
+local check = function(ok, why){ if(!ok) throw Exception("Spyglass: " .. why); };
+check(b.cmdchr && p.dataid == "P106" && !p.hasSkill("S545"), "must start before receiving the telescope");
+::rpgvar["G985"] = true;
+p.udpateOwnLists();
+check(p.hasSkill("S545"), "story flag did not grant the school technique");
+local sk = ::conf.skill.S545, targets = b.getCommandTargets(p, b.enemies[0], sk.cmdtgt, false);
+check(length(targets) == 4, "expected four separate foes");
+local initial = {};
+foreach(e in targets){
+    check(k.weakbits(e) != 0, "fixture has no weakness");
+    k.state(e).known = 0;
+    ::rpgvar[e.data.rt_species] = 0;
+    initial[e] <- [e.HP, k.state(e).res];
+}
+foreach(tp in [5, 6]){
+    p.TP = tp;
+    local cmd = SkillCommand(p, clone sk, targets);
+    cmd.waitFor(p);
+    cmd.exec();
+    foreach(e in targets) cmd.waitFor(p, e);
+    check(p.TP == (tp == 5 ? 5 : 0), "wrong TP cost");
+    foreach(e in targets){
+        local st = k.state(e), expected = tp == 5 ? 0 : k.weakbits(e);
+        printf("[GLASS] %d TP %S expected %d known %d resolve %d/%d\n", tp, e.name, expected, st.known, st.res, initial[e][1]);
+        check(st.known == expected, "incorrect reveal on " .. e.name);
+        check(int(::rpgvar[e.data.rt_species] || 0) == expected, "incorrect species memory");
+        check(e.HP == initial[e][0] && st.res == initial[e][1], "study dealt damage or broke Resolve");
+    }
+}
+check(sk.atknum[0] == 1 && sk.atknum[1] == 1, "modified shared skill data");
+printf("[GLASS] complete\n");

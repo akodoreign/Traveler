@@ -1,3 +1,4 @@
+// Modified for Rokugan Traveler (2026). RPG-Cobo, Apache-2.0. Optional neural detail.
 /**
  *	SK3DScene新仕様
  *	いくつかのレンダリングパスを独立させてメインの描画パスの複雑化や拡張性を改善する。
@@ -741,6 +742,7 @@ class reg.SSAOPass extends reg.ImagePassBase
 	//	FadeStart = 100.0f									-> aofade(100,50)
 	//	FadeLength = 50.0f;
 	//	
+	target2 = null;
 	aoreso = VP_HALF;
 	aopow = 1.0;			//	prop 0.0~1.0
 	aoradius = 3.0;			//	prop 0.1~10.0
@@ -780,6 +782,7 @@ class reg.SSAOPass extends reg.ImagePassBase
 		local p = {w:aoreso,h:aoreso,fmt:SK_R8};
 		midtex = r.findTempTarget( 100+p.fmt+p.w, p);
 		target = r.findRenderTarget( "aotex");
+		target2 = r.findRenderTarget( "aotex2");
 	}
 	
 	//	RenderHint設定が変わったら呼ばれる。
@@ -798,6 +801,9 @@ class reg.SSAOPass extends reg.ImagePassBase
 	//	projscale = 1.0 / cam.prjmat[5]
 	//	
 	function performPass( r){
+		//	(Rokugan 2026-12-23) The lighting pass reads this texture and the next frame wrote the very same one: now and then it was
+		//	still taken, read as 0 and the whole scene was black until the light was set again. Two textures take turns.
+		if( target2){ local t = target; target = target2; target2 = t; }
 		//	SSAO compute pass
 		local projscale = 1.0 / r.camera.prjmat[5];
 		local projasp = midtex.width * 1.0 / midtex.height;
@@ -1086,6 +1092,7 @@ class reg.SGSRPass extends reg.DrawImagePass
 //	
 class reg.DrawToViewportPass extends reg.ImagePassBase
 {
+	fsrpass = null;
 	aapass = null;					//	null | DrawPass(fxaa) | SMAAPass
 	drawpass = null;				//	DrawPass
 	upscalepass = null;				//	DrawPass | SGSRPass(Snapdragon Game Super Resolution 1)
@@ -1103,7 +1110,7 @@ class reg.DrawToViewportPass extends reg.ImagePassBase
 			enabled = false;
 			return;
 		}
-		local aatype = 0;
+		local aatype = ::renderhint.antialias ? 1 : 0;		//	(was 0: no smoothing at all; the smaa pass above is unfinished)
 		local upscaletype = 1;
 		aapass = null;
 		upscalepass = drawpass = reg.DrawImagePass( {}); drawpass.setupPass( r);
@@ -1124,18 +1131,27 @@ class reg.DrawToViewportPass extends reg.ImagePassBase
 	}
 
 	function performPass( r){
+		if( r.useFSR && r.upscale >= 1.05){
+			if( !fsrpass){
+				fsrpass = reg.FSR1Pass( null);
+				fsrpass.setupPass( r);
+			}
+			if( aapass) aapass.performPass( r);
+			fsrpass.m.tex0 = drawpass.m.tex0;
+			fsrpass.m.colormat = cmat;
+			fsrpass.performPass( r);
+			return;
+		}
+		fsrpass = null;
 		if( r.upscale < 1.05){	//	アップスケール不要の場合はAAのみ行うか、AAもない場合はdrawpassにそのまま渡す
 			if( aapass){
-				aapass.target = null;
-				aapass.m.colormat = cmat;
-				aapass.performPass( r);
-			}else{
-				drawpass.m.colormat = cmat;
-				drawpass.performPass( r);
+				aapass.performPass( r);			//	(into its own picture: fxaa knows no colour matrix)
 			}
+			drawpass.m.colormat = cmat;
+			drawpass.performPass( r);
 		}else{
 			if( aapass){
-				aapass.target = upscalepass.m.tex0;	//	前にnull入れちゃってる場合あり、、、
+				//	前にnull入れちゃってる場合あり、、、
 				aapass.performPass( r);
 			}
 			upscalepass.m.colormat = cmat;
@@ -1149,6 +1165,7 @@ class reg.DrawToViewportPass extends reg.ImagePassBase
 
 	function setSource( t){
 		if( aapass) aapass.m.tex0 = t;
+		else upscalepass.m.tex0 = t;
 		drawpass.m.tex0 = t;
 	}
 }
@@ -1871,6 +1888,7 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 	sdcolortex = null;		//	1/1 rgba8
 	//	screen space
 	aotex = null;			//	1/2 rgba8
+	aotex2 = null;			//	(Rokugan) the same again: the two take turns, see SSAOPass.performPass
 	olduztex = null;		//	1/1 r16ui : swap
 	
 	basefb = null;			//	g0tex, g1tex, g2tex, ztex
@@ -1891,6 +1909,7 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 	//	screen space pass
 	ssaopass = null;		//	SSAOはライトパス
 	ssrpass = null;
+	detailpass = null;
 	ssgipass = null;
 	ssspass = null;	
 	//	post process
@@ -1954,6 +1973,7 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		}
 		if( ssaopass["enabled"]){
 			aotex = r.createRenderTarget( {w:VP_FULL,h:VP_FULL,fmt:SK_R8});
+			aotex2 = r.createRenderTarget( {w:VP_FULL,h:VP_FULL,fmt:SK_R8});
 		}
 		if( ssgipass){
 			lightingfb = r.createRenderTarget( {color0=hdcolortex});
@@ -1995,6 +2015,9 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 	
 	//	DisplayListのカリング、RenderStateの退避などを予め行い呼び出される。
 	function performPass( r){
+		local dst=null;
+		::TravelerTemporal.begin(r);
+		try{
 		skSetLights( r.camera, r.scn.lights, r.env.envlights);	//	skSetLightsはレガシー用API。skCullLightsで機能置き換え予定
 		//	shadow pass -> shadow
 		shadowpass?.performPass( r);
@@ -2029,9 +2052,14 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		//	lightingpassでは64bitのhdcolortexの他に、SSGI用の32bit diffusetexが一時的にsdcolortexに出力される。
 		//	ssgiはフォグ前のカラーが使われる。フォグで見た目が変にならないように、ssgiのフォールオフをフォグに合わせて設定する必要がある。
 		ssgipass?.performPass( r);
-		//	※※※※ SSRをやる場合はlightingpassでのIBR計算は行わない。ssrgenpassでやる。
-		//	※ここでindirect lightingも全て行う。lightingpassではindirect lightingは切られる。
-		//	※さらにフォグもここで行うようにする。
+		// Leave ordinary lighting intact on rough surfaces and screen-space misses.
+		if( r.finalvp[3] >= 720 && ::TravelerGraphics.useRays( ::TravelerGraphics.quality) &&
+				!(r.autoProfile && r.autoProfile.shed && ::TravelerGraphics.rayMode==0)){
+			if( !ssrpass){
+				ssrpass = reg.TravelerReflections( null);
+				ssrpass.setupPass( r);
+			}
+		}else ssrpass = null;
 		ssrpass?.performPass( r);
 		//	transparent pass (3D forward) -> hdcolortex
 		r.env.passfilter = 512;
@@ -2047,9 +2075,23 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		//	bloom+dof+tonemapping pass
 		pbrpostpass.performPass( r);
 		decalpass.performPass( r);		//	最後にやる
-		local dst = r.weatherPassBC( sdcolortex);
+        dst = r.weatherPassBC( sdcolortex);
+        if(::TravelerGraphics.useDetail(r)){
+            try{
+                if(!detailpass || detailpass.width!=r.rtw || detailpass.height!=r.rth)
+                    detailpass=reg.TravelerDetail(r);
+                dst=detailpass.render(r,dst);
+            }catch(e){
+                detailpass=null;
+                ::TravelerGraphics.detailAvailable=false;
+                ::TravelerGraphics.detailMode=0;
+                printf("[RT GPU] Neural detail disabled %S\n",""..e);
+            }
+        }else detailpass=null;
+		}catch(error){::TravelerTemporal.finish(r);throw error;}
+		::TravelerTemporal.finish(r);
 		drawpass.setSource( dst);
-		drawpass.performPass( r);
+		if(!::TravelerTemporal.present(r,dst,uztex,drawpass)) drawpass.performPass( r);
 		//
 		r.env.passfilter = 255;
 		r.env.depthtex = null;
@@ -2057,3 +2099,6 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		if( olduztex) swapUZTex();	//	ssgi,taaなんかで使う
 	}
 }
+
+runsk( "/system/3d/TravelerGraphics.sk");
+runsk( "/system/3d/TravelerTemporal.sk");

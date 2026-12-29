@@ -56,10 +56,35 @@ local plain = function( n){
 	if( sp) sp.stop();
 };
 
+//	The music steps back while somebody speaks (user 2026-12-23: "the voices get drowned out by the music"; measured: the
+//	music was 4 dB over the voices, battle music 10). Options > Sound > Music While Speaking (clientconf.sound.duck): how
+//	much of the music is left, in percent. It comes back 0.7 s after the last word, so it doesn't pump between two lines.
+::Rokugan.bgmMute <- false;										//	(the wrestling: the crowd is the music, RokuganSumai.sk)
+local dip = { n = 0, level = 1.0 };
+local slide = function( me, to, ms){
+	local from = dip.level;
+	for( local i = 1; i <= 6; i++){
+		if( dip.n != me) return false;
+		dip.level = from + (to - from) * i / 6.0;
+		::soundmanager.setBGMVolume( ::clientconf.sound.bgmvol * 0.008 * dip.level * (::Rokugan.bgmMute ? 0.0 : 1.0));
+		sleep( int( ms / 6));
+	}
+	return dip.n == me;
+};
+local stepBack = function( sp){
+	local me = ++dip.n, low = ("duck" in ::clientconf.sound) ? ::clientconf.sound.duck : 35;
+	if( !slide( me, Math.min( 1.0, low * 0.01), 180)) return;
+	local t0 = skGetTime();
+	while( dip.n == me && !sp.isPlaying() && skGetTime( t0) < 1200) sleep( 50);			//	(it may still be loading)
+	while( dip.n == me && ::Rokugan.voiceNow == sp && sp.isPlaying() && skGetTime( t0) < 90000) sleep( 80);
+	sleep( 700);
+	if( dip.n == me) slide( me, 1.0, 600);
+};
+
 //	Plays the recording of this line. Returns its SoundPlayable, or null when there is none.
 ::Rokugan.voiceSay <- function( name, text, gain = 1.0){
 	this.voiceStop();
-	if( !idx || !text || this.rtfast) return null;
+	if( ::isNoSound() || !idx || !text || (this.rtfast && !this.bgmMute && !(this.miniNow && this.miniNow["game"] == "trial"))) return null;		//	(test runs are silent, but not in the ring: people watch those)
 	local vol = "vovol" in ::clientconf.sound ? ::clientconf.sound.vovol : 90;
 	if( vol <= 0) return null;
 	local k = this.voiceKey( name, text), e = idx.lines[k];
@@ -68,22 +93,78 @@ local plain = function( n){
 	sp.res = VoiceRes( k, e);
 	sp.memcache = 0;
 	sp.mixer = ::soundmanager.drymixer;
-	//	SoundPlayable multiplies by the effects volume: take that out, so the two sliders are separate
-	sp.gain = gain * vol * 0.013 / Math.max( 0.01, ::soundmanager.sevol);
+	sp.useEffectVolume = false;
+	sp.gain = gain * vol * 0.016;
 	this.voiceNow = sp;
 	try{
 		if( sp.needthread()) newthread().start( sp.play, sp);
 		else sp.play();
 	}catch( ex){ printf( "[RT] voice %S: %S\n", k, string( ex)); return null; }
+	newthread().start( @() stepBack( sp));
 	printf( "[RT] voice %S %S\n", k, plain( name));
 	return sp;
+};
+
+// G293 != n identifies the NPC offering their services. G293 == n identifies
+// the same person following the party. A speaker replying to them keeps their
+// own identity. The qualified name is only used for the audio lookup.
+::Rokugan.hireVoiceName <- function( ev, name){
+	if( !ev || !name || !ev["reqs0"]) return name;
+	local who = plain(name), op = ev["moveaction"] == "rt_follow" ? "==" : "!=";
+	foreach( req in ev.reqs0){
+		if( req.lvar != "G293" || req.op != op || !req.rvar) continue;
+		foreach( sid, sk in ::conf.skill){
+			if( sk && sk["rt_hire"] == req.rvar && sk["rt_hname"] == who)
+				return sprintf( "@hire/%d/%S", req.rvar, who);
+		}
+	}
+	return name;
+};
+
+// Keep the box, portrait and acting cue intact. A person can speak on
+// several pages, under several names. Their recording always uses one ID.
+local eventVoices = {};
+try{
+	local routes = ::getResource( root .. "events.json");
+	if( routes) eventVoices = decodeJSON( routes.getContent());
+}catch( ex){ printf( "[RT] voice routes: %S\n", string( ex)); }
+::Rokugan.eventVoiceName <- function( run, name){
+	local hire = this.hireVoiceName( run.data, name);
+	if( !name || hire != name) return hire;
+	local st = run.stage;
+	if( !st || st != ::rpgstage || !run.page || !run.pagelist) return name;
+	local area = eventVoices[st.mapid];
+	if( !area) return name;
+	local pages = area["" .. run.evid];
+	// A queued callback from the previous map can have a perfectly valid
+	// event number on this one. Only the live event may speak for it.
+	if( !pages || st.getEvent( run.evid) != run) return name;
+	local speakers = pages["" .. run.pagelist.indexOf( run.page)];
+	local id = speakers ? speakers[plain( name)] : null;
+	return id ? "@npc/" .. id : name;
 };
 
 local voiceShowMessage = function( cmd){
 	if( cmd["key"] != "message_talk" || cmd["op"] || !idx) return this._rt_voice_showMessage( cmd);
 	try{
 		local c = this.replaceTemplate( cmd);
-		::Rokugan.voiceSay( c["name"], c["text"]);
+		local name = c["name"], text = c["text"];
+		if( text && (this instanceof ::RPGStageEventRunner)){
+			// X014 also runs at other inns. Name its three anonymous lines only
+			// on Hoshi's registered counter pages, without mutating the shared command.
+			if( name == "" && this.data["mdlid"] == "EP339" ){
+				local keeper = ::Rokugan.eventVoiceName( this, "Innkeeper");
+				if( keeper == "@npc/hoshi_innkeeper" && idx.lines[::Rokugan.voiceKey( keeper, text)] ){
+					cmd = clone cmd;
+					cmd.name = name = "Innkeeper";
+					cmd.emo <- "happy";
+				}
+			}
+			local person = ::Rokugan.eventVoiceName( this, name);
+			// Original packs use bare names. Switch only when this person's take is installed.
+			if( person != name && idx.lines[::Rokugan.voiceKey( person, text)]) name = person;
+		}
+		::Rokugan.voiceSay( name, text);
 	}catch( ex){ printf( "[RT] voice: %S\n", string( ex)); }
 	local r = this._rt_voice_showMessage( cmd);
 	::Rokugan.voiceStop();
@@ -94,3 +175,74 @@ if( idx) foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEve
 	cls.showMessage <- voiceShowMessage;
 }
 printf( "[RT] voices: %d lines\n", idx ? length( idx.lines) : 0);
+// A follower's G293 ID stays with them across maps. Multiple people can
+// share a model or title, and X012 also carries silent stage directions.
+// For a line with an acting cue, match the full message and speak only text.
+local followerLines = {
+	[1] = { model = "EP387", name = "Ashigaru Archer", emo = "neutral",
+		text = "Still got a few arrows left. You see anything up ahead?" },
+	[2] = { model = "EP388", name = "Kuni Shugenja", emo = "neutral",
+		cue = "(listening to the ground) ...The stones are counting.", text = "The stones are counting." },
+	[4] = { model = "EP390", name = "Village Herbalist", emo = "determined",
+		text = "Drink your tea. No, all of it." },
+	[5] = { model = "EP391", name = "Hoshi Fisherman", emo = "worried",
+		text = "Smells like rain. Smells like goblin." },
+	[6] = { model = "EP392", name = "Hida Veteran", emo = "neutral",
+		cue = "My knees say it'll snow.", text = "My knees say it'll snow. They say that in summer, too." },
+	[8] = { model = "EP393", name = "Hiruma Scout", emo = "worried",
+		text = "Smoke on the wind. Something big's moving to the east." },
+	[12] = { model = "EP473", name = "Ronin Yojimbo", emo = "worried",
+		cue = "(watching the trees) ...Something's in there.", text = "Something's in there." },
+	// She can still point out the way if the player recruited her before asking about the village.
+	[35] = { model = "EP575", name = "Village Survivor", emo = "sad", area = "M288",
+		cue = "(praying under her breath for her village)",
+		text = "My village is the first on the road. Goemon's wife is very ill." }
+};
+// Named replies on otherwise anonymous villager events. The model and
+// original words must still match, even if a later map rebuild reuses the ID.
+local villagerLines = {
+	kaiu_yutaka = { model = "EP570", name = "Kaiu Yutaka", emo = "neutral",
+		text = "I paint the Wall. With birds in it." },
+	kaiu_mami = { model = "EP571", name = "Kaiu Mami", emo = "happy",
+		text = "Watch - this paper crane is the Kaiu Wall. This one is your castle. Now it's on fire." },
+	quarry_hidden_sword = { model = "EP343", name = "Hidden One", emo = "sad",
+		text = "Bark soup again. It's not soup. It's bark." },
+	quarry_hidden_staff = { model = "EP344", name = "Hidden One", emo = "angry",
+		text = "The magistrate calls us thieves. We'd need something to steal first." },
+	quarry_guard_weather = { model = "EP347", name = "Town guard", emo = "neutral",
+		text = "Ronin. Always ronin. Nobody ever blames the weather." },
+	quarry_guard_tents = { model = "EP347", name = "Town guard", emo = "worried",
+		text = "...I don't want to burn anybody's tent. Don't tell the sergeant." },
+	quarry_sergeant = { model = "EP346", name = "Guard Sergeant", emo = "angry",
+		text = "Noon, scout. Then we burn the nest out." },
+	hoshi_wall_veteran = { model = "EP334", name = "Wall veteran", emo = "happy",
+		text = "Forty years on the Wall, and they invite me to court. I'm wrestling for sake." }
+};
+::RPGStageEventRunner._rt_hire_ui <- ::RPGStageEventRunner.showUI;
+::RPGStageEventRunner.showUI <- function( cmd){
+	// showMessage re-enters showUI with a name. Only intercept the anonymous call.
+	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
+		data["moveaction"] == "rt_follow" && data["reqs0"] ){
+		local n = ::rpgvar["G293"] || 0, line = followerLines[n];
+		if( line && data["mdlid"] == line.model && data["msg"] == (line["cue"] || line.text) &&
+			(!line["area"] || (stage && stage == ::rpgstage && stage.mapid == line.area)) &&
+			data.reqs0.find( @( q) q.lvar == "G293" && q.op == "==" && q.rvar == n ) ){
+			return this.showMessage( { key = "message_talk", name = line.name,
+				text = line.text, emo = line.emo, uiclose = 2 });
+		}
+	}
+	if( cmd["key"] == "message_talk" && cmd["name"] == "" && !cmd["op"] && data["role"] == "villager" &&
+		data["moveaction"] != "rt_follow" && stage && stage == ::rpgstage && page && pagelist ){
+		local area = eventVoices[stage.mapid], routes = area ? area["" .. evid] : null;
+		local names = routes ? routes["" .. pagelist.indexOf( page)] : null;
+		if( names) foreach( title, id in names ){
+			local line = villagerLines[id];
+			if( line && line.name == title && data["mdlid"] == line.model && data["msg"] == line.text &&
+				::Rokugan.eventVoiceName( this, title) == ("@npc/" .. id) ){
+				return this.showMessage( { key = "message_talk", name = title,
+					text = line.text, emo = line.emo, uiclose = 2 });
+			}
+		}
+	}
+	return this._rt_hire_ui( cmd);
+};

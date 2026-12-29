@@ -1,0 +1,10 @@
+// Exercise X012 rather than calling the voice player directly.
+local st = ::rpgstage;
+local h = st.events.find( @( v) v.data["mdlid"] == "EP388" && v.data["moveaction"] == "rt_follow");
+printf( "[KUNI] hired %S present %d\n", ::rpgvar.G293, h.rp3d ? 1 : 0);
+newthread().start( function(){
+    st.mainevent = h;
+    h.runCommandBlock( ::conf.macro.X012.cmdblock, { W = h.data.msg, X = 0, Y = 0, Z = 0 });
+    if( st.mainevent == h) st.mainevent = null;
+    printf( "[KUNI] follower closed\n");
+});

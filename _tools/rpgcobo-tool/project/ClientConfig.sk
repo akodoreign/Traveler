@@ -50,6 +50,7 @@ class ClientConfig
 			bgmvol = 90,				//	
 			sevol = 90,				//	
 			vovol = 90,				//	
+			duck = 35,				//	music left while somebody speaks, percent
 		},
 		control = {
 			usegamepad = 2,				//	ゲームパッドを常に使用
@@ -70,11 +71,11 @@ class ClientConfig
 	static screenresos = [ 720, 900, 1080, 1440, 2160, ];
 
 	static renderhints = [
-		{ maxreso= 640, antialias=1, upscale=1, ssao_reso=0, ssao_qua=0, ssgi_reso=0, ssgi_qua=0, shadow_qua=0, blur_qua=0, pbr_qua=0 },
-		{ maxreso= 720, antialias=1, upscale=1, ssao_reso=0, ssao_qua=1, ssgi_reso=0, ssgi_qua=1, shadow_qua=1, blur_qua=1, pbr_qua=1 },
-		{ maxreso= 900, antialias=2, upscale=1, ssao_reso=0, ssao_qua=2, ssgi_reso=0, ssgi_qua=2, shadow_qua=1, blur_qua=2, pbr_qua=2 },
-		{ maxreso=1080, antialias=2, upscale=1, ssao_reso=1, ssao_qua=1, ssgi_reso=1, ssgi_qua=1, shadow_qua=2, blur_qua=2, pbr_qua=2 },
-		{ maxreso=2160, antialias=2, upscale=1, ssao_reso=1, ssao_qua=2, ssgi_reso=1, ssgi_qua=2, shadow_qua=2, blur_qua=2, pbr_qua=2 },
+		{ maxreso= 640, supersample=1.0, antialias=1, upscale=1, ssao_reso=0, ssao_qua=0, ssgi_reso=0, ssgi_qua=0, shadow_qua=0, blur_qua=0, pbr_qua=0 },
+		{ maxreso= 720, supersample=1.0, antialias=1, upscale=1, ssao_reso=0, ssao_qua=1, ssgi_reso=0, ssgi_qua=1, shadow_qua=1, blur_qua=1, pbr_qua=1 },
+		{ maxreso=1080, supersample=1.5, antialias=2, upscale=1, ssao_reso=0, ssao_qua=2, ssgi_reso=0, ssgi_qua=2, shadow_qua=1, blur_qua=2, pbr_qua=2 },
+		{ maxreso=1620, supersample=2.0, antialias=2, upscale=1, ssao_reso=1, ssao_qua=1, ssgi_reso=1, ssgi_qua=1, shadow_qua=2, blur_qua=2, pbr_qua=2 },
+		{ maxreso=2880, supersample=2.0, antialias=2, upscale=1, ssao_reso=1, ssao_qua=2, ssgi_reso=1, ssgi_qua=2, shadow_qua=2, blur_qua=2, pbr_qua=2 },
 	];
 
 	static def_keybtnmap = {
@@ -110,10 +111,22 @@ class ClientConfig
 	//	現在のディスプレイ解像度を元に最大で表示できるウィンドウ幅を返す
 	function getAvailableWindowSizes(){
 		local d = dispsize;
-		return resolist.filter( @( v){
+		local sizes = resolist.filter( @( v){
 			local wh = v.split( "x"), w = int( wh[0]), h = int( wh[1]);
+			// Leave room for the window frame and taskbar on a larger desktop.
+			if( v == "1920x1080") return w+32 <= d[0] && h+96 <= d[1];
 			return (w<d[0]-320 && h<d[1]-128);
 		});
+		// A 1366x768 panel or a scaled desktop can exclude even 1280x720.
+		// Keep at least one choice for both first launch and the Config menu.
+		if( !length( sizes)) sizes.append( compactWindow());
+		return sizes;
+	}
+
+	static function compactWindow(){
+		if( dispsize[0] >= 1000 && dispsize[1] >= 620) return "960x540";
+		if( dispsize[0] >= 840 && dispsize[1] >= 530) return "800x450";
+		return "640x360";
 	}
 	
 	//	
@@ -131,11 +144,20 @@ class ClientConfig
 		local gpulv = detectGPULV();
 		local t = deepclone( defaultconf);
 		//	ウィンドウサイズ(Windowsのみ)
-		t.screen.reso_window = getAvailableWindowSizes()[0];
+		local windows = getAvailableWindowSizes();
+		local hd = defaultconf.screen.reso_window;
+		t.screen.reso_window = windows.contains( hd) ? hd : windows[0];
 		//	フルスクリーンサイズ。Windowsならディスプレイ解像度。
 		//	スマホなら最大で1080p。GPUレベルによってここも変える。
 		local d = getAvailableDisplaySizes();	//	w, h, xdpi, ydpi, fps
 		t.screen.reso_screen = d[0] || "1280x720";
+		// A fresh Windows install targets 1080p. Use fullscreen only when
+		// the desktop fits the pixels but not the decorated window.
+		if( skGetOSName() == "Windows" && dispsize[0] >= 1920 && dispsize[1] >= 1080
+				&& skSupportsDisplaySize( 1920, 1080)){
+			t.screen.reso_screen = hd;
+			if( !windows.contains( hd)) t.screen.fullscreen = 1;
+		}
 		//	レンダリング品質。PCなら2, スマホなら1程度を想定。
 		t.render.quality <- gpulv;
 		t.render ... ClientConfig.renderhints[gpulv];
@@ -147,6 +169,8 @@ class ClientConfig
 		local f = FileRef( ::savedir, "client.json");
 		if( f.exists()){
 			local t = decodeJSON( f.load());
+			// Earlier releases could save an empty window size.
+			if( !t.screen["reso_window"]) t.screen.reso_window <- compactWindow();
 			return t;
 		}
 		return new();

@@ -1,0 +1,40 @@
+local r=::Rokugan, v=::rpgvar, st=::rpgstage, f="", actors="rat", members="";
+foreach(k in ["G025","G026","G027","G1830","G024"]) f=f .. (v[k] ? "1" : "0");
+local g=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+foreach(n in st.mapid=="M105" ? [4,5,6,83,84] : st.mapid=="M130" ? [3] : []){
+    local ev=st.getEvent(n), a=ev ? ev["rp3d"] : null;
+    if(a && a.visible) actors=actors .. "-" .. n;
+}
+foreach(m in ::rpgstat.members) if(m) members=members .. "-" .. m.dataid;
+printf("[NIGHT] %S %S %d %S %.1f %.1f %S %d %d %d %S\n",st.mapid,f,int(v["G1227"]||0),
+    g ? g[0] : "none",g ? g[1] : 0.,g ? g[2] : 0.,actors,::rpgstat.countItems("I112",false),
+    ::rpgstat.countItems("A173",false),v["G2401"]?1:0,members);
+local save=::arguments.indexOf("-rtroadsave");
+if(save>=0 && !r["roadSaved"] && v[::arguments[save+1]]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.roadSaved <- true;
+    printf("[NIGHT-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtroadtrace");
+if(trace>=0 && !r["roadWatch"]){
+    r.roadWatch <- true;
+    newthread().start(@(){
+        local shots={}, prefix="tmp/rt_shot/bot_road_" .. ::arguments[trace+1] .. "_";
+        local times={trail=460.,cliff=385.,down=529.,show=641.,speak=427.,reach=823.,lift=530.,check=463.,
+                     lower=205.,lead=725.};
+        for(local i=0;i<4250;i++){
+            sleep(43);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M105" || !s["rtNightRoad"]) continue;
+            local k=s.rtNightRoad.beat;
+            if(!times[k] || shots[k] || s.rtNightRoad.ms<times[k]) continue;
+            local b=s.rtNightRoad.tube;
+            printf("[TUBE] %S %d %.3f %.3f %.3f\n",k,b.visible ? 1:0,b.pos.x,b.pos.y,b.pos.z);
+            shots[k] <- true;
+            r.rtshot(prefix .. k .. ".raw");
+        }
+    });
+}

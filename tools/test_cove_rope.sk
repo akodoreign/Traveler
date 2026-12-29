@@ -1,0 +1,60 @@
+local s=::rpgstage,v=::rpgvar,p=s.player3d.pos,r=::Rokugan,crew="";
+s.encinc=0.;
+foreach(i,b in ::rpgstat.members)if(b)crew+=i..b.dataid;
+local here=function(n){
+    local e=s.getEvent(n),b=e && e["rp3d"];
+    return int(!!(b && b.visible));
+};
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+printf("[ROPE] %S %.3f %.3f %.3f %d%d%d%d%d%d%d%d %S %d%d O%d D%d I%d H%d/%d\n",
+    s.mapid,p.x,p.y,p.z,int(!!v.G387),int(!!v.G390),int(!!v.G391),int(!!v.G392),int(!!v.G393),
+    int(!!v.G1760),int(!!v.G1761),int(!!v.G1765),crew,here(1),here(2),int(v.G1227||0),dst,
+    int(::rpgstat.countItems("I144",false)),int(v.G293||0),int(v.G294||0));
+local stock=0;
+foreach(item in ::rpgstat.storage)if(item && item.dataid=="I144")stock+=item.num;
+printf("[ROPE-BAG] %d %d %d %d\n",stock,::rpgstat.countItems("I575",false),
+       ::rpgstat.countItems("I576",false),::rpgstat.countItems("I577",false));
+local g=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+if(g)printf("[ROPE-GOAL] %S %.3f %.3f\n",g[0],g[1],g[2]);
+if(::arguments.indexOf("-rtleave_cove")>=0 && !r["ropeEscape"]){
+    r.ropeEscape<-r.smartCommand;
+    r.smartCommand=function(b,pc){
+        if(!pc.isCommandable())return this.ropeEscape(b,pc);
+        // Preserve the legacy interrupted-fight recovery check without enabling Flee.
+        local flee=pc.getBattleCommandList().find(@(c)c.bcmd["skillid"]=="S002");
+        if(b.battledata.escape || !flee || !flee.cmddef.isDisabled(flee.bcmd,pc))
+            throw "Set fight allows Flee";
+        printf("[ROPE-INTERRUPT] Flee locked\n");
+        b.stopBattle(0);
+        return SkillCommand(pc,::conf.skill.S000,[pc]);
+    };
+}
+local arg=::arguments.find(@(e)e.startsWith("-rtrope_"));
+if(arg && !r["ropeFrames"]){
+    r.ropeFrames<-true;
+    local name=arg.slice(3),seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(35);
+            local st=::rpgstage,q=st?st["rtCoveLine"]:null;
+            if(!q || !q.owner)continue;
+            foreach(k in [["balance",1150],["ward",890],["sit",820],["rest",760],["sash",760],["sash",1335],["read",1420]]){
+                local tag=k[0]..k[1];
+                if(q.key!=k[0] || q.ms<k[1] || seen[tag])continue;
+                seen[tag]<-true;
+                if(q.girl && q.girl["nativeOutfit"])printf("[ROPE-SHAPE] %d %d\n",
+                    q.girl.nativeOutfit.mesh.face[2].len,q.girl.nativeBody.mesh.face[0].len);
+                printf("[ROPE-CAM] %S %d %d\n",tag,int(!!q.girl),int(!!q.captain));
+                foreach(a in [q.girl,q.captain])if(a && a["nativeBody"]){
+                    printf("[ROPE-FIT] %S",tag);
+                    foreach(slot in ["handF","handN","footF","footN","pelvis"]){
+                        local b=r.roadMotion.joint(a,slot);
+                        printf(" %S %.3f %.3f %.3f",slot,b.x,b.y,b.z);
+                    }
+                    printf("\n");
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+            }
+        }
+    });
+}

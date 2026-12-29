@@ -1,0 +1,75 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+local state=function(n){
+    local e=st.getEvent(n);
+    if(!e) return 0;
+    if(e.data["page"]) return e.selectPage()?1:0;
+    return ::reqchk(e.data["reqs0"],e)?1:0;
+};
+printf("[SEAL] %S %d %d %d %d %d %S %.1f %.1f %.1f %.1f %.1f %d %d %d %d\n",st.mapid,
+    int(v["G1789"]||0),int(v["G1790"]||0),int(!!v["G503"]),int(!!v["G504"]),int(v["G1227"]||0),
+    goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,p.x,p.z,r.clock.total(),int(v["G1791"]||0),
+    ::rpgstat.countItems("A131",false),int(!!v["G1792"])+2*int(!!v["G1793"])+4*int(!!v["G1794"]),
+    int(v["G293"]||0));
+if(st.mapid=="M511"){
+    printf("[SEAL-CAST] %d %d %d %d %d %d %d %d %d %d\n",state(12),state(13),
+      state(104),state(105),state(106),state(107),state(109),state(110),state(111),state(112));
+}
+if(st.mapid=="M557") printf("[SEAL-CELL] %d %d %d\n",state(8),int(v["G505"]||0),int(v["G506"]||0));
+if(st.mapid=="M513") printf("[SEAL-STACKS] %d\n",state(11));
+if(st.mapid=="M512"){
+    local q=st.rtSeal;
+    printf("[SEAL-SET] %d %d %d %d\n",state(102),int(q.sets[0].visible),int(q.sets[1].visible),int(q.sets[2].visible));
+}
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[SEAL-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtsealsave");
+r.sealVisits <- int(r["sealVisits"]||0)+1;
+if(save>=0 && r.sealVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[SEAL-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtsealtrace");
+if(trace<0 || r["sealTracing"]==st) return;
+r.sealTracing <- st;
+local prefix="tmp/rt_shot/bot_seal_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(st==::rpgstage){
+        sleep(27);
+        local q=st.rtSeal;
+        if(!q || !q.key) continue;
+        foreach(a in [["turn",580,"sweep"],["turn",2110,"turn"],["bow",685,"bow"],["pass",1460,"couple"],
+                     ["pass",3440,"pass"],["stride",1240,"stride"],["hearing",385,"hearing"],
+                     ["escort",1340,"escort"],["lay0",948,"gifts"],["lay2",968,"seal"],["study",500,"complete"]]){
+            if(q.key!=a[0] || q.ms<a[1] || shots[a[2]]) continue;
+            shots[a[2]] <- true;
+            if(a[2]=="hearing")
+                printf("[SEAL-LION] %d %.2f %.2f\n",int(q.hero!=st.player3d),q.hero.pos.x,q.hero.pos.z);
+            if(a[2]=="turn" || a[2]=="pass"){
+                local people=[];
+                foreach(n in [104,105,106,107,108,109]){
+                    local b=::Rokugan.roadMotion.actor(st,n);
+                    if(b) people.append(b);
+                }
+                people.append(st.player3d);
+                foreach(b in q.party) people.append(b);
+                local d2=100.;
+                foreach(i,b in people) for(local j=0;j<i;j++){
+                    local w=people[j],x=b.pos.x-w.pos.x,z=b.pos.z-w.pos.z;
+                    d2=Math.min(d2,x*x+z*z);
+                }
+                printf("[SEAL-SPACE] %S %d %.3f\n",a[2],length(people),Math.sqrt(d2));
+            }
+            printf("[SEAL-BEAT] %S %d %d\n",a[2],int(q.ms),length(q.cast));
+            r.rtshot(prefix .. a[2] .. ".raw");
+        }
+    }
+});

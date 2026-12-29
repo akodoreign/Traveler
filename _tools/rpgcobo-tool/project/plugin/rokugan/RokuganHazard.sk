@@ -953,9 +953,9 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		if( !(d instanceof ::RPGPlayer) || d.isDead()) continue;
 		local mp = Math.min( d.MP, Math.max( 1, d.MAXMP / 6));
 		d.MP -= mp;
-		local st = this.state( d);
+		local st = this.state( d), before = st.bp;
 		if( st.bp > 0) st.bp--;
-		this.pop( d, "-%d MP  -1 VP" % mp, 0xc080ffff);
+		this.pop( d, "%d MP  %d VP" % (-mp, st.bp-before), 0xc080ffff);
 	}
 	this.bark( "breath", this.member( "Ijako") || cmd.src, "Ijako: It's eating our breath, not our blood!");
 };
@@ -974,13 +974,13 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	return this._rt_putCond_terror( condid);
 };
 ::Rokugan._rt_cycle_terror <- ::Rokugan.cycleBoost;
-::Rokugan.cycleBoost <- function( pc){
+::Rokugan.cycleBoost <- function( pc, delta=0){
 	if( pc.hasCondition( "K007")){
 		this.state( pc).boostsel = 0;
 		this.pop( pc, "Too afraid to call the Void", 0xc080ffff);
 		return 0;
 	}
-	return this._rt_cycle_terror( pc);
+	return this._rt_cycle_terror( pc, delta);
 };
 //	Oni no Ianwa (Lion Ch2 b_boss_ianwa): rt_charmer_ally = no attacks of its own; each of its turns it charms one
 //	traveler (80%; 40% if they carry jade: the Jade Tanto or the war fans; never under Death Trance). A charmed
@@ -1309,6 +1309,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		if( rp){ rp.fxtype = 1; rp.fxw = 0.0; rp.fxspd = 0.0015; }
 		log( "%S wakes and stops fighting" % e.name);
 	}
+	if( this["replyCue"] ) this.replyCue( dmg, e.escaped ? "unbind" : "discern" );
 };
 
 //	Dragon Ch2 b_boss_ushimo (production dragon-ch2 S05; enemy field rt_ushimo). Phase 1, the duel: Ushimo Focuses
@@ -1438,12 +1439,14 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( !sk || !sk["rt_bow"] || !(e instanceof ::RPGEnemy) || e.escaped || e.isDead()) return;
 	if( !e.data["rt_kappa"]){
 		this.pop( e, "(doesn't bow back)", 0xc0c0c0ff);
+		if( this["replyCue"] ) this.replyCue( dmg, "refuse" );
 		return;
 	}
 	if( this.state( e).broken) return;
 	this.pop( e, "BOWS BACK", 0x9fd8ffff);
 	this.bark( "bow", e, "(it bows back, very deeply; the water spills out of its head-dish)");
 	this.breakEnemy( e);
+	if( this["replyCue"] ) this.replyCue( dmg, "spill" );
 };
 
 //	Dragon Ch3 b_boss_parley (production dragon-ch3 S06): Togashi Akuro can't be beaten (enemy field rt_untouchable:
@@ -1712,6 +1715,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( sk["name"] == "Many Faces: Steal" && ::rpgvar["G866"] && !::rpgvar["G867"]){
 		::rpgvar["G867"] = true;
 		this.pop( e, "IRON BOX STOLEN", 0xffe080ff);
+		if( this["theftMark"] ) this.theftMark( dmg, "box" );
 		log( "Mitsue steals the Iron Box");
 	}
 };
@@ -1946,6 +1950,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 			if( ::rpgvar["G897"] || this.roll( 50)){
 				local g = this.given( f.who.name);
 				this.pop( e, "FACE TAKEN BACK", 0xffe080ff);
+				if( this["theftMark"] ) this.theftMark( dmg, "face", f.who );
 				this.bark( "sfback" + f.stage, this.member( "Mitsue"), g == "Mitsue" ? "Mine. I always give mine back."
 					: "That isn't yours. I'll give it back to its owner.");
 				f.who = null; f.bits = 0; f.pending = false;
@@ -1953,6 +1958,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 				log( "Mitsue takes the face back");
 			}else{
 				this.pop( e, "(it holds on to the face)", 0xc0c0c0ff);
+				if( this["theftMark"] ) this.theftMark( dmg, "cling" );
 			}
 		}
 		if( f.who){
@@ -2052,7 +2058,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( !b || !k || k.escaped) return;
 	this.fade( k);
 	this.pop( k, "BOOM", 0xff8040ff);
-	::playSound( "SE111");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE111");
 	try{ ::rpgstage.screenfx.screenEffectOn( { sfxid = "quake0", time = 500, pow = 10, freq = 40, vert = true }); }catch( ex){}
 	local all = [];
 	foreach( c in b.members) all.append( c);
@@ -2133,6 +2139,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 			if( !p || p.isDead() || this.covered( p) || this.unhearing( p)) continue;
 			p.putCondition( "K003");
 			this.pop( p, "HEARS THE SONG", 0xc0c0ffff);
+			if( this["songMark"] ) this.songMark( p, sk );
 			heard++;
 		}
 		this.pop( pc, heard ? "(hums)" : "(its mouth moves; you hear nothing)", 0xa0a0a0ff);
@@ -2295,7 +2302,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		return;
 	}
 	this.bark( "wail" + b.turn, doji, "SAY IT AGAIN. SAY YOU'RE SORRY. AGAIN. AGAIN.");
-	::playSound( "SE224");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE416");
 	local n = 0;
 	foreach( p in b.members){
 		if( !p || p.isDead()) continue;
@@ -2336,7 +2343,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	local r = sk["rt_recipe"];
 	if( !r) return 99;
 	local n = 99;
-	foreach( id in r) n = Math.min( n, ::rpgstat.countItems( id, false));
+	foreach( id in r) n = Math.min( n, int( ::rpgstat.countItems( id, false) / length( r.filter( @( q) q == id))));	//	(two of one kind: Concoct)
 	return n;
 };
 ::Rokugan._rt_pre_remedy <- ::Rokugan.onPreCommand;
@@ -3011,6 +3018,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	local sk = cmd.skill, pc = cmd.src, e = this.finBoss( "rt_trueform");
 	if( !sk || !sk["rt_exploit"] || !(pc instanceof ::RPGPlayer) || !e) return;
 	local f = this.finState(), st = this.state( e), k = sk.rt_exploit, b = ::rpgstage["battle"];
+	local wasBroken = st.broken;
 	if( k == "bait"){
 		this.bark( "bait", pc, "(with awe, exactly as rehearsed) ...Empress.");
 		if( ::rpgvar["G429"]){
@@ -3033,6 +3041,7 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 		this.pop( e, "THE IMMOVABLE HAND OF PEACE", 0xffe080ff);
 		f.skip++;
 	}
+	if( this["oathMark"] ) this.oathMark( pc, e, sk, wasBroken );
 	log( "exploit %S by %S" % (k, pc.name));
 };
 ::Damage._rt_finish_fin <- ::Damage.finishDamage;

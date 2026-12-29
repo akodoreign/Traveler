@@ -7,26 +7,26 @@ material = [
     tec = "pbr.basic"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_ar_glass.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_ar_glass_sfn.png"
+    texture2 = "tex/mini_ar_glass_sfs.png"
   }
   {
     name = "ar_nebula"
-    tec = "pbr.basic"
+    tec = "leaf.earth"
     mtype = 0
     basecol = 0xffffffff
-    rough = 0.9000
-    metal = 0.0
+    rough = 1.0
+    metal = 1.0
     mparam = 0xff000000
-    texmap = 0
+    texmap = 0x00020300
     texture0 = "tex/mini_ar_nebula.png"
-    texture1 = null
-    texture2 = null
+    texture1 = "tex/mini_ar_nebula_sfn.png"
+    texture2 = "tex/mini_ar_nebula_sfs.png"
   }
 ]
 }

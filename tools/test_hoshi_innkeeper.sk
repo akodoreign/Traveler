@@ -1,0 +1,4 @@
+// Testplay observation only. A declined offer should leave all five fields unchanged.
+local t = ::Rokugan.clock, v = ::rpgvar;
+printf("[HOSHI-INN] %S %d %d %d %d %d\n", ::rpgstage.mapid, t.day(), int(t.hour()),
+    ::rpgstat.money, int(v["G061"] || 0), v["G022"] ? 1 : 0);

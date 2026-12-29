@@ -6,6 +6,7 @@
 //	ぽりごん
 //
 
+::motionFine <- {};			//	partsmap -> poses per frame number
 class MotionData
 {
 	res = null;				//	Resource object
@@ -39,6 +40,8 @@ class MotionData
 				customs[i] <- v;
 			}
 		}
+		//	a motion with FINE poses for every frame number (tools/cpp/motion_remaster.cpp)
+		if( customs && ("fine" in customs) && customs.fine[0] > 1.0) motionFine[partsmap] <- customs.fine[0];
 		bb.getb();	//	reserved
 		if( num) zinvert = (parts[0].bindpose.abs() < 0.0);
 	}
@@ -368,11 +371,18 @@ class PolygonMeshLoader
 		
 		//	material
 		if( mesh && t["material"]){
+			local pics = [];
+			foreach( i, m in t.material) if( mesh.face[i]) foreach( id, _ in texture_idmap){
+				if( m[id]) pics .. res.getResource( typeof( m[id]) == SS_ARRAY ? m[id][0] : m[id]);
+			}
+			local own = !::decodingAhead( pics);
+			if( own) ::decodeAhead( pics);
 			foreach( i, m in t.material){
 				if( mesh.face[i]){
 					mesh.face[i].m = createMaterial( m, res, i);
 				}
 			}
+			if( own) ::decodeAhead( []);
 		}
 		//	shapesets
 		if( t["shapesets"]){
@@ -467,6 +477,25 @@ function getMotionData( res){
 	return mod;
 }
 
+//	Models about to be loaded with getPolygonMesh, in that order: their files are read now, and their pictures decoded
+//	ahead across all of them (most models have a single large one). An empty list ends it.
+local readAhead = { files = {} };
+function preloadPolygonMeshes( list){
+	readAhead.files = {};
+	local pics = [];
+	foreach( res in list){
+		if( !res || res.userdata || (res.path in readAhead.files)) continue;
+		try{
+			local func = res.loadData().compile(), t = func();
+			readAhead.files[res.path] <- t;
+			if( t["material"]) foreach( m in t.material) foreach( id, _ in PolygonMeshLoader.texture_idmap){
+				if( m[id]) pics .. res.getResource( typeof( m[id]) == SS_ARRAY ? m[id][0] : m[id]);
+			}
+		}catch( e){}	//	(getPolygonMesh reads it again and reports it)
+	}
+	::decodeAhead( pics, length( pics) > 0);
+}
+
 function getPolygonMesh( res, doclone=true){
 	if( typeof( res) == SS_STRING){
 		local s = res;
@@ -477,7 +506,9 @@ function getPolygonMesh( res, doclone=true){
 	local mesh = res.userdata;
 	if( !mesh){
 		local loader = PolygonMeshLoader( res);
-		loader.load();
+		local t = null;
+		if( res.path in readAhead.files){ t = readAhead.files[res.path]; delete readAhead.files[res.path]; }
+		loader.load( t);
 		mesh = loader.mesh;
 		loader.clear();
 		res.flush();

@@ -212,7 +212,32 @@ wait( ammotime);
 hit_normal = 
 `if( this["cri"]) criticalHit();
 efx( hitefx);
-snd( hitsnd);
+local cue = hitsnd;
+// Some spells share the default blade or staff cue. Match their canonical
+// callbacks so boosted copies work without changing weapon arts or overrides.
+if( cue == "SE201" || cue == "SE204"){
+	local spell = this["dmg"]["cmd"]["skill"];
+	local impacts = #{
+		S138="SE243", S322="SE240", S326="SE240", S335="SE243", S339="SE243",
+		S341="SE243", S346="SE243", S420="SE240", S428="SE240", S456="SE243",
+		S458="SE240", S530="SE240", S561="SE243", S615="SE240", S625="SE243",
+		S677="SE242"
+	};
+	if( spell ) foreach( id, sound in impacts ){
+		local original = ::conf.skill[id];
+		if( original && spell["hitact"] == original["hitact"] && spell["useact"] == original["useact"]
+				&& cue == original.hitact.hitsnd ){
+			cue = sound;
+			break;
+		}
+	}
+}
+// Share simultaneous hits across the cast while keeping each source at its target.
+if( cue == "SE220" || cue == "SE234" || cue == "SE240" || cue == "SE243" || cue == "SE242"){
+	local targets = this["dmg"]["cmd"]["dsts"];
+	if( length( targets) > 1) cue = { id = cue, gain = 1.0 / length( targets) };
+}
+snd( cue);
 wait( hitdelay);
 anime( hitani);
 wait( EFX);

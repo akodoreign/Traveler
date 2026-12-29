@@ -1,0 +1,12 @@
+// Play both dialogue branches without choosing, changing the quest, or granting the screen.
+local stage = ::rpgstage, meeting = stage.getEvent(4);
+local intro = meeting.pagelist[0].cmdblock[0].cmdblocks[0];
+local yes = intro[5].cmdblocks[0], no = intro[5].cmdblocks[1];
+newthread().start(function(){
+    stage.mainevent = meeting;
+    meeting.runCommandBlock([intro[2], intro[3], intro[4], yes[0], yes[1], no[0], no[1]], {});
+    if(stage.mainevent == meeting) stage.mainevent = null;
+    printf("[TRUCE] %S %d/%d/%d\n", stage.mapid, ::rpgvar["G396"] ? 1 : 0,
+           ::rpgvar["G397"] ? 1 : 0, ::rpgvar["G398"] ? 1 : 0);
+    flushStdOut();
+});

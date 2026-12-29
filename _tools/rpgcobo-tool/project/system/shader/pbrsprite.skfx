@@ -253,8 +253,13 @@ fs pbrmix
 		$(COLORTEX2) {
 			pix.xyz = pix.xyz+texture( bloomtex, v_uv).xyz;
 		}
-		pix.xyz = toSRGB( clamp( tonemap( pix.xyz), 0.0, 1.0));
-		fragcolor = pix;
+		//	Rokugan's colours: p1[0] = exposure x (1), more or less richness (0), white balance red and blue (0) for this map (RokuganColours.sk)
+		mediump vec3 c = toSRGB( clamp( tonemap( max( pix.xyz, 0.0) * p1[0].x * vec3( 1.0 + p1[0].z, 1.0, 1.0 + p1[0].w)), 0.0, 1.0));
+		mediump float lum = dot( c, vec3( 0.2126, 0.7152, 0.0722)), sat = max( c.x, max( c.y, c.z)) - min( c.x, min( c.y, c.z));
+		c = mix( vec3( lum), c, 1.0 + (0.22 + p1[0].y) * (1.0 - sat));		//	the pale colours gain the most, the strong ones keep their drawing
+		c = clamp( c, 0.0, 1.0);
+		c = mix( c, c * c * (3.0 - 2.0 * c), 0.16);								//	a little more depth between light and shade
+		fragcolor = vec4( c, pix.w);
 	}
 }
 

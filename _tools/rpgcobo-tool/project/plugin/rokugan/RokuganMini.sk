@@ -53,11 +53,10 @@ local miniArt = function( name){
 ::Rokugan.miniSpriteWhite <- miniSprite;						//	(RokuganDance.sk draws its arrows with it)
 local KEYMAP = { left = [VK_LEFT, VK_A], right = [VK_RIGHT, VK_D], up = [VK_UP, VK_W], down = [VK_DOWN, VK_S],
 	fire = [VK_Z, VK_SPACE, VK_ENTER], back = [VK_X, VK_ESCAPE] };
-//	Pads (user 2026-11-22: "xbox/ps5/steamdeck control options ... including the mini games"): the engine maps Xbox
-//	(XInput, also the Steam Deck through Steam Input) and PS4 / PS5 pads (conf/gamepad.json) onto one layout, so A is
-//	the bottom face button (Cross on PlayStation) and B the right one (Circle). D-pad or left stick move; LB / RB
-//	(L1 / R1) and the triggers also count as left / right - the race gallops on the shoulders.
-local PADMAP = { left = [BTN_LEFT, BTN_LB], right = [BTN_RIGHT, BTN_RB], up = [BTN_UP], down = [BTN_DOWN],
+// XInput (including Steam Input), PlayStation and native Switch use the engine's
+// logical A for action and B for back. Switch maps by printed letter. Dance uses
+// all four face positions during play. Support digital and analogue triggers.
+local PADMAP = { left = [BTN_LEFT, BTN_LB, BTN_ZL], right = [BTN_RIGHT, BTN_RB, BTN_ZR], up = [BTN_UP], down = [BTN_DOWN],
 	fire = [BTN_A], back = [BTN_B] };
 local STICK_ON = 0.55, STICK_OFF = 0.35, TRIG_ON = 0.5;		//	(a hysteresis band so a resting stick never chatters)
 local BOTMAP = { left = ["left"], right = ["right"], up = ["up"], down = ["down"], fire = ["z", "space", "enter"],
@@ -79,7 +78,8 @@ class RTMini extends SKImageView
 	views = null;
 	done = false; result = 0; err = false; shotreq = null; lastTick = 0;
 	prev = null; hit = null; aidown = null;
-	ai = null; aiq = null; round = 0; shotname = null; shotn = 0; game = "mini";
+	ai = null; aiq = null; round = 0; hard = false;		//	(hard: the second button of the opening panel, "Hard")
+	 shotname = null; shotn = 0; game = "mini";
 	state = "intro"; st = 0.0;
 	pbg = null; pline = null; ptitle = null; plines = null; popts = null; psel = 0; pn = 0; pon = false; popt = null; pstep = 32;
 	ppx = 0.0; ppy = 0.0; ppw = 0.0; pph = 0.0; pall = null;
@@ -101,7 +101,7 @@ class RTMini extends SKImageView
 		if( i >= 0 && i + 1 < length( ::arguments)) aiq = ::arguments[i+1].split( ",").filter( @( v) v != "");
 		i = ::arguments.indexOf( "-rtminishot");
 		if( i >= 0 && i + 1 < length( ::arguments)) shotname = ::arguments[i+1];
-		i = ::arguments.indexOf( "-rtfakepad");			//	test only: a pad of type N (1 Xbox, 2 PlayStation) for
+		i = ::arguments.indexOf( "-rtfakepad");			//	test only: a pad of type N (1 Xbox / Steam Input, 2 PlayStation, 3 Switch) for
 		if( i >= 0 && i + 1 < length( ::arguments) && !::gpui.gpdevice){	//	the glyph prompts; gone again on close
 			fakepad = true;
 			::gpui.gpdevice = { gp = { type = int( ::arguments[i+1]), buttonmask = 0, axis0 = 0.0, axis1 = 0.0, axis2 = 0.0,
@@ -173,11 +173,16 @@ class RTMini extends SKImageView
 	//	key caps: [[what, "text"], ...]; what = fire / back / move / lr, or a literal cap
 	function keys( defs, cx, y){
 		keydefs = defs; keycx = cx; keyy = y;
-		if( keyrow) foreach( v in keyrow) v.removeFromParent();
+		if( keyrow){
+			foreach( v in keyrow) v.removeFromParent();
+			views = views.filter( @( v) keyrow.indexOf( v) < 0);
+		}
 		keyrow = [];
 		local at = 0.0, list = [], gp = haspad;
 		foreach( d in defs){
-			local k = gp || !(d[0] in KEYCAPS) ? ctl( d[0]) : KEYCAPS[d[0]], kw = (!gp && k.len() <= 2) ? 46.0 : (gp ? 60.0 : Math.max( 86.0, 26.0 + k.len() * 10.5));
+			local k = gp || !(d[0] in KEYCAPS) ? ctl( d[0]) : KEYCAPS[d[0]];
+			local kw = k.len() <= 2 ? 46.0 : Math.max( 86.0, 26.0 + k.len() * 10.5);
+			if( gp) kw = d[0] == "move" ? 120.0 : d[0] == "lr" ? 166.0 : 48.0;
 			local tw = 14.0 + d[1].len() * 10.2;
 			list.append( [at, k, kw, d[1], tw]);
 			at += kw + tw + 24.0;
@@ -199,6 +204,7 @@ class RTMini extends SKImageView
 		root.addChild( v); views.append( v);
 		return v;
 	}
+	padType = null; padIcons = 0; panelHints = null;
 	padmask = 0; mousebtn = false; stick = null; ax = 0.0; ay = 0.0; haspad = false;
 	function isDown( k){
 		foreach( vk in KEYMAP[k]) if( skIsKeyPressed( vk)) return true;
@@ -211,12 +217,13 @@ class RTMini extends SKImageView
 	function readDevices(){
 		padmask = 0; mousebtn = false; ax = 0.0; ay = 0.0;
 		if( !stick) stick = { left = false, right = false, up = false, down = false };
-		local had = haspad;
-		haspad = false;
+		local oldType = padType, oldIcons = padIcons;
+		haspad = false; padType = null; padIcons = 0;
 		try{
 			local dev = ::gpui ? ::gpui.getGPUIDevice() : null, gp = dev ? dev["gp"] : null;
 			if( gp){
-				haspad = true;
+				haspad = true; padType = gp.type;
+				try{ padIcons = ::clientconf.control["padicons"] || 0; }catch( ex){}
 				if( gp["buttonmask"]) padmask = gp["buttonmask"];
 				//	left stick (axis0 right +, axis1 up +); the right stick aims too, for the Yumi
 				local lx = gp["axis0"] || 0.0, ly = gp["axis1"] || 0.0, rx = gp["axis2"] || 0.0, ry = gp["axis3"] || 0.0;
@@ -231,15 +238,22 @@ class RTMini extends SKImageView
 			}
 		}catch( ex){}
 		try{ mousebtn = !!(::rootview.mouses[0].modifiers & BUTTON1_MASK); }catch( ex){}
-		if( had != haspad) try{ if( keydefs) keys( keydefs, keycx, keyy); refreshHints(); }catch( ex){ printexception( ex); }	//	(a pad plugged in / pulled)
+		// A direct switch between two pads never passes through keyboard mode.
+		if( oldType != padType || oldIcons != padIcons){
+			if( keydefs) keys( keydefs, keycx, keyy);
+			if( pon && panelHints) foreach( i, getLine in panelHints) plines[i].setText( getLine( this));
+			if( "fire" in prev) refreshHints();
+		}
 	}
 	//	The control prompt for a pad (the engine's glyphs: Xbox, PlayStation or the Deck, Options > Button Icons) or
 	//	for the keyboard. fire / back / move / lr / stop.
 	function ctl( what){
-		local gp = false;
-		try{ gp = !!::gpui.getGPUIDevice()["gp"]; }catch( ex){}
 		local ic = @( b) ::buttonicon( b);
-		if( gp) switch( what){
+		if( haspad) switch( what){
+			case "left": return ic( BTN_LEFT);
+			case "right": return ic( BTN_RIGHT);
+			case "up": return ic( BTN_UP);
+			case "down": return ic( BTN_DOWN);
 			case "fire": return ic( BTN_A);
 			case "back": return ic( BTN_B);
 			case "move": return ic( -1) .. " / stick";
@@ -297,13 +311,14 @@ class RTMini extends SKImageView
 		ptitle = label( px, py + 20, pw, 48, 34, 0xfff1ccff, 1);
 		plines = [];
 		for( local i = 0; i < 6; i++) plines.append( label( px + 30, py + 86 + i * 32, pw - 60, 30, 21, 0xffffffff, 1));
-		pbtn = [art( "btn", 0, 0, 330, 76), art( "btn", 0, 0, 330, 76)];
-		popts = [label( 0, 0, 330, 40, 23, 0xffffffff, 1), label( 0, 0, 330, 40, 23, 0xffffffff, 1)];
-		pall = [pbg, ptitle, popts[0], popts[1]];
+		pbtn = [art( "btn", 0, 0, 330, 76), art( "btn", 0, 0, 330, 76), art( "btn", 0, 0, 330, 76)];
+		popts = [label( 0, 0, 330, 40, 23, 0xffffffff, 1), label( 0, 0, 330, 40, 23, 0xffffffff, 1), label( 0, 0, 330, 40, 23, 0xffffffff, 1)];
+		pall = [pbg, ptitle, popts[0], popts[1], popts[2]];
 		foreach( v in plines) pall.append( v);
 		showPanel( false);
 	}
 	function showPanel( on, title = "", lines = [], opts = [], sel = 0){
+		panelHints = null;
 		pon = on; psel = sel; pn = length( opts);
 		foreach( v in pall) v.setVisible( on);
 		foreach( i, v in pbtn) v.setVisible( on && i < pn);
@@ -312,8 +327,17 @@ class RTMini extends SKImageView
 		if( !on) return;
 		ptitle.setText( title);
 		pstep = length( lines) > 5 ? 23 : length( lines) > 4 ? 27 : 32;
-		foreach( i, v in plines) v.setText( i < length( lines) ? lines[i] : "");
-		popts[1].setVisible( pn > 1);
+		// Only rows with controls need repainting when a pad changes.
+		foreach( i, v in plines){
+			local row = i < length( lines) ? lines[i] : "";
+			if( typeof( row) == SS_CLOSURE){
+				if( !panelHints) panelHints = {};
+				panelHints[i] <- row;
+				row = row( this);
+			}
+			v.setText( row);
+		}
+		popts[1].setVisible( pn > 1); popts[2].setVisible( pn > 2);
 		popt = opts;
 		drawOpts();
 		st = 0.0;
@@ -326,9 +350,9 @@ class RTMini extends SKImageView
 		ptitle.setRect( ppx, ppy + 20 + dy, ppw, 48); ptitle.setColor( 0xfff1cc00 | a);
 		foreach( i, v in plines){ v.setRect( ppx + 30, ppy + (pstep < 32 ? 78 : 86) + i * pstep + dy, ppw - 60, 30); v.setColor( 0xffffff00 | a); }
 		for( local i = 0; i < pn; i++){
-			local x = pn == 1 ? ppx + (ppw - 330) / 2 : ppx + ppw / 2 + (i ? 16 : -346), y = ppy + pph - 82 + dy;
-			pbtn[i].setRect( x, y, 330, 76); pbtn[i].setColor( 0xffffff00 | a);
-			popts[i].setRect( x, y + 22, 330, 36);
+			local w = pn > 2 ? 256 : 330, x = pn == 1 ? ppx + (ppw - 330) / 2 : pn > 2 ? ppx + (ppw - 792) / 2 + i * 268 : ppx + ppw / 2 + (i ? 16 : -346), y = ppy + pph - 82 + dy;
+			pbtn[i].setRect( x, y, w, 76); pbtn[i].setColor( 0xffffff00 | a);
+			popts[i].setRect( x, y + 22, w, 36);
 		}
 	}
 	function drawOpts(){
@@ -344,20 +368,23 @@ class RTMini extends SKImageView
 		if( pn > 1 && (hit.left || hit.right || hit.up || hit.down)){ psel = (psel + 1) % pn; drawOpts(); sfx( "SE001"); }
 		local m = aiMode();
 		if( m && st > 1500.0 && !("fire" in aidown)){				//	self-play: answer after a moment
-			if( pn > 1){ psel = round + 1 < length( aiq) ? 0 : 1; drawOpts(); }
+			if( pn > 1){ psel = state == "intro" ? (::arguments.indexOf( "-rtminihard") >= 0 ? 1 : 0) : round + 1 < length( aiq) ? 0 : 1; drawOpts(); }
 			aidown.fire <- true;
 		}
 		if( hit.fire){
 			if( "fire" in aidown) delete aidown.fire;
 			sfx( "SE003");
 			local i = psel;
+			if( state == "intro" && popt[i] == "Hard") hard = true;
 			showPanel( false);
 			chosen( i);
 		}
 	}
+	paperFX = null;
 	fakepad = false;
 	function close(){
 		if( fakepad){ fakepad = false; ::gpui.gpdevice = null; }
+		if( paperFX) paperFX.close();
 		foreach( v in views) if( v) v.removeFromParent();
 		views = [];
 		if( ::Rokugan.miniNow == this) ::Rokugan.miniNow = null;
@@ -368,6 +395,11 @@ class RTMini extends SKImageView
 
 ///////////////////////////////////////////////////////////////////////////////
 //	Yumi: the archery contest
+// Both forms of archery share the same release, target and fly-by effects.
+// Muted shots still advance the contest without creating a silent source.
+::Rokugan.archerySound <- function( id){
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) sfx( id);
+};
 //	target kinds: points, hit radius, centre offset for the hit test, parts [dx, dy, w, h, colour, anim(1 = wing)]
 local STRAW = 0xd9b86aff, STRAW2 = 0xc9a35aff, WOOD = 0x6b4a2cff, INK = 0x16161cff;
 local YUMI_KINDS = {
@@ -425,17 +457,12 @@ class RTYumi extends RTMini
 		snow = [];
 		for( local i = 0; i < 34; i++)
 			snow.append( { v = rect( 0, 0, 3, 3, 0xffffffc0), x = frand( 0.0, W), y = frand( 0.0, H), s = frand( 25.0, 60.0) });
+		fx = ::RTCourseVFX( this, true);
 		rect( 0, RAIL_Y, W, H - RAIL_Y, 0x5a3a22ff);
 		rect( 0, RAIL_Y, W, 14, 0x7a5232ff);
 		rect( 0, RAIL_Y + 14, W, 3, 0x3a2414ff);
 		for( local x = 40.0; x < W; x += 160.0) rect( x, RAIL_Y + 17, 10, H - RAIL_Y - 17, 0x4a2e1aff);
-		//	hit pops and the crosshair
-		fx = [];
-		for( local i = 0; i < 6; i++){
-			local l = label( 0, 0, 200, 40, 28, 0xffe08aff, 1);
-			l.setVisible( false);
-			fx.append( { v = l, t = 0.0, x = 0.0, y = 0.0, on = false });
-		}
+		//	the crosshair stays above every impact
 		cross = [];
 		foreach( q in [[-22, -2, 14, 5], [9, -2, 14, 5], [-2, -22, 5, 14], [-2, 9, 5, 14]]) cross.append( [rect( 0, 0, q[2] + 2, q[3] + 2, 0x000000a0), q, 1]);
 		foreach( q in [[-21, -1, 12, 3], [10, -1, 12, 3], [-1, -21, 3, 12], [-1, 10, 3, 12]]) cross.append( [rect( 0, 0, q[2], q[3], 0xffe08aff), q, 0]);
@@ -456,7 +483,7 @@ class RTYumi extends RTMini
 		arrows = 24; timeleft = 45000.0; score = 0; cool = 0.0; spawnt = 600.0; aiwait = 0.0;
 		cx = W / 2; cy = 400.0;
 		foreach( t in pool){ t.on = false; foreach( p in t.parts) p.setVisible( false); }
-		foreach( f in fx){ f.on = false; f.v.setVisible( false); }
+		fx.reset();
 		aidown = {};
 		drawCross(); drawBoard();
 	}
@@ -520,16 +547,9 @@ class RTYumi extends RTMini
 		}
 	}
 	function kill( t){ t.on = false; foreach( p in t.parts) p.setVisible( false); }
-	function pop( x, y, s, col){
-		local f = fx[0];
-		foreach( e in fx) if( !e.on){ f = e; break; }
-		f.on = true; f.t = 0.0; f.x = x; f.y = y;
-		f.v.setText( s); f.v.setColor( col); f.v.setVisible( true);
-		f.v.setRect( x - 100, y - 20, 200, 40);
-	}
 	function loose(){
 		arrows--; cool = 260.0;
-		sfx( "SE204");
+		::Rokugan.archerySound( "SE321");
 		local best_ = null, bd = 0.0;
 		foreach( t in pool){
 			if( !t.on) continue;
@@ -538,15 +558,20 @@ class RTYumi extends RTMini
 		}
 		if( best_){
 			local pts = YUMI_KINDS[best_.kind].pts, txt = "+" .. pts;
-			if( best_.kind == "butt" && bd <= 9.0){ pts++; txt = "Bullseye! +" .. pts; }
+			local bull = best_.kind == "butt" && bd <= 9.0;
+			if( bull){ pts++; txt = "Bullseye! +" .. pts; }
 			score += pts;
-			pop( best_.x, best_.y - 50, txt, 0xffe08aff);
-			sfx( "SE207");
+			local y = best_.y + YUMI_KINDS[best_.kind].hy;
+			fx.mark( bull ? "bull" : best_.kind, best_.x, y, null, bull ? 180 : 140, 465, best_.flip);
+			fx.points( this, best_.x, y, null, txt, 0xffe08aff);
+			::Rokugan.archerySound( bull ? "SE324" :
+				(best_.kind == "crow" || best_.kind == "lantern" ? "SE325" : "SE322"));
 			kill( best_);
-			if( score >= goal && score - pts < goal) pop( W / 2, 260, "The goal! Keep shooting for glory.", 0x8fe388ff);
+			if( score >= goal && score - pts < goal) fx.points( this, W / 2, 260, null, "The goal! Keep shooting for glory.", 0x8fe388ff, true);
 		}else{
-			pop( cx, cy - 40, "miss", 0xc8c8c8ff);
-			sfx( "SE210");
+			fx.mark( "miss", cx, cy, null, 124, 320);
+			fx.points( this, cx, cy, null, "miss", 0xe0e0e8ff);
+			::Rokugan.archerySound( "SE323");
 		}
 		drawBoard();
 	}
@@ -572,12 +597,7 @@ class RTYumi extends RTMini
 			if( s.y > H){ s.y = -4.0; s.x = frand( 0.0, W); }
 			s.v.setRect( s.x, s.y, 3, 3);
 		}
-		foreach( f in fx){
-			if( !f.on) continue;
-			f.t += dt;
-			f.v.setRect( f.x - 100, f.y - 20 - f.t * 0.05, 200, 40);
-			if( f.t > 900.0){ f.on = false; f.v.setVisible( false); }
-		}
+		fx.step( this, dt);
 		if( state != "play") return;
 		aiStep( dt);
 		if( shotname && st > 9000.0 && st - dt <= 9000.0) shot( "play");
@@ -625,6 +645,7 @@ class RTYumi extends RTMini
 		local secs = int( (timeleft + 999.0) / 1000.0);
 		if( secs != int( (timeleft + dt + 999.0) / 1000.0)) drawBoard();
 		if( timeleft <= 0.0 || (arrows <= 0 && cool <= -400.0)){
+			fx.reset();
 			timeleft = Math.max( 0.0, timeleft);
 			drawBoard();
 			aidown = {};
@@ -654,8 +675,44 @@ local HORSE = [		//	[dx, dy, w, h, part] (part: 0 body, 1 rider, 2 rider head, 3
 	[-38, 12, 9, 34, 4], [-24, 12, 9, 34, 5], [24, 12, 9, 34, 6], [36, 12, 9, 34, 7],
 	[-14, -56, 22, 40, 1], [-10, -76, 16, 18, 2], [-13, -82, 22, 8, 3]];
 
+// One short sample per contact group. Keep stride phase through gear changes.
+// The 30 FPS canter and gallop loops span 17 and 13 frame intervals respectively.
+class RTRaceHooves
+{
+	beat = 0; untilBeat = 0.0;
+
+	// A muted one-shot can outlive its whole clip in the effects mixer.
+	function stumbleSound( bale = false){
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) sfx( bale ? "SE343" : "SE342");
+	}
+
+	function step( dt, speed, x, lifted, gap = null){
+		if( lifted || speed < 0.6){ beat = 0; untilBeat = 0.0; return; }
+		if( ::isNoSound() || ::soundmanager.pause || ::RPGMain["pause"]) return;
+		local gallop = speed >= 6.0, rate = speed < 3.0 ? 0.7 : (speed < 9.0 ? 1.0 : 1.25);
+		untilBeat -= dt * 0.03 * rate / (gallop ? 13.0 : 17.0);
+		if( untilBeat > 0.0) return;
+
+		// A three-beat canter opens into two close pairs separated by the flying phase.
+		local first = beat == 0, paired = gallop || beat == 2;
+		local span = gallop ? (first ? 0.33 : 0.67) : (first ? 0.2 : (paired ? 0.39 : 0.41));
+		untilBeat = Math.max( span * 0.75, untilBeat + span);   // never play catch-up after a stall
+		beat = first ? 1 : (paired ? 0 : 2);
+		if( ::soundmanager.sevol <= 0.0 || (gap != null && gap >= 15.0)) return;
+		local stride = Math.sin( x * 0.89), weight = Math.sin( x * 2.41);
+		local id = !paired ? "SE338" : ((first != (stride > 0.68)) ? "SE339" : "SE341");
+		local gain = (0.23 + 0.019 * Math.min( speed, 12.0)) * ((first ? 0.81 : 1.0) + weight * 0.13);
+		if( gap != null) gain *= 0.48 * (1.0 - gap / 15.0);
+		local pitch = 1.15 * stride + 0.41 * weight + (gap != null ? 1.25 : -0.55);
+		try{ ::playSound( id, { gain = gain, pitch = pitch }); }catch( ex){}
+	}
+}
+::RTRaceHooves <- RTRaceHooves;
+
 class RTRace extends RTMini
 {
+	courseFX = null;
+	hooves = null; rivalHooves = null;
 	me = 0.0; mv = 0.0; rv = 0.0; rd = 0.0; last = null; stumble = 0.0; phase = 0.0; rphase = 0.0; taps = 0;
 	hme = null; hrv = null; posts = null; finish = null; finishLbl = null; lapmarks = null;
 	barme = null; barrv = null; llap = null; lmsg = null; keyL = null; keyR = null; lkeyL = null; lkeyR = null; lhint = null;
@@ -679,6 +736,7 @@ class RTRace extends RTMini
 		finish = [rect( 0, 330, 14, 210, 0xf4f0e6ff), rect( 0, 330, 7, 210, 0x16161cff)];
 		finishLbl = label( 0, 286, 200, 30, 20, 0x16161cff, 1);
 		finishLbl.setText( "FINISH");
+		courseFX = ::RTCourseVFX( this, true);
 		hrv = horse( 0xbfb8aaff, 0xd4a72cff, 0xe8c56aff);		//	the Matsu rider (far lane) first: Natsuko's horse in front
 		hme = horse( 0x6b4426ff, 0x3c5a78ff, 0x2b3f55ff);
 		rect( 0, 580, W, H - 580, 0x1a1620ff);
@@ -725,6 +783,8 @@ class RTRace extends RTMini
 		}
 	}
 	function reset(){
+		hooves = ::RTRaceHooves(); rivalHooves = ::RTRaceHooves();
+		courseFX.reset();
 		me = 0.0; mv = 0.0; rv = 0.0; rd = 0.0; last = null; stumble = 0.0; taps = 0; msgt = 0.0; aitap = 0.0; aiside = 0;
 		stumbles = 0; frames = 0;
 		aidown = {};
@@ -743,7 +803,7 @@ class RTRace extends RTMini
 		state = "intro";
 		showPanel( true, "Three Laps of the Yard", [
 			"Kitsu Takeo's saddle rides on this. Beat the Matsu rider.",
-			"Tap " .. ctl( "lr") .. " in turn to gallop: left, right, left...",
+			@( ui) "Tap " .. ui.ctl( "lr") .. " in turn to gallop: left, right, left...",
 			"(Or right, left. Any order, as long as it changes.)",
 			"Hitting the same side twice makes the horse stumble."], ["Mount up"]);
 		shot( "intro");
@@ -812,10 +872,10 @@ class RTRace extends RTMini
 		else if( hit.right) k = "right";
 		if( k && stumble <= 0.0){
 			if( k == "both" || k == last){
-				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); sfx( "SE210"); stumbles++;
+				mv *= 0.55; stumble = 350.0; last = null; say( "Stumble!", 700.0); hooves.stumbleSound(); stumbles++;
+				courseFX.mark( "landing", ME_X, 513, null, 165, 375);
 			}else{
 				mv = Math.min( 15.0, mv + 2.4); last = k; taps++;
-				if( taps % 2 == 0) sfx( "SE000");
 			}
 		}
 		stumble -= dt;
@@ -828,10 +888,16 @@ class RTRace extends RTMini
 		rv += (want - rv) * Math.min( 1.0, 1.1 * s);
 		rd += rv * s;
 		rphase += rv * s * 0.9;
+		hooves.step( dt, mv, me, stumble > 0.0);
+		rivalHooves.step( dt, rv, rd, false, fabs( rd - me));
+		courseFX.step( this, dt, mv*s*PXM);
+		courseFX.track( 0, dt, ME_X, 513, null, mv, false);
+		courseFX.track( 1, dt, sx( rd), 415, null, rv, false);
 		local lapNow = int( me / LAP), lapWas = int( (me - mv * s) / LAP);
 		if( lapNow != lapWas && lapNow < 3) say( lapNow == 2 ? "Final lap!" : "Lap " .. (lapNow + 1), 900.0);
 		draw();
 		if( me >= RACE_LEN || rd >= RACE_LEN){
+			courseFX.reset();
 			aidown = {};
 			local won = me >= rd;
 			log( "race: round %d over, %S (Natsuko %.1f m, Matsu %.1f m, %.1f s, %d taps, %d stumbles, %d frames)" % [round + 1, won ? "won" : "lost", me, rd, st / 1000.0, taps, stumbles, frames]);
@@ -888,6 +954,7 @@ class RTMemory extends RTMini
 		rect( 0, H - 50, W, 50, 0x120c0cff);
 		rect( 0, H - 50, W, 2, 0xc9a45cff);
 		lmsg = label( 30, H - 44, W - 60, 40, 20, 0xf4f0e6ff, 1);
+		paperFX = ::RTPaperEffects( this);
 		cursor = [rect( 0, 0, 10, 4, 0xffe08aff), rect( 0, 0, 10, 4, 0xffe08aff), rect( 0, 0, 4, 10, 0xffe08aff),
 			rect( 0, 0, 4, 10, 0xffe08aff)];
 		try{
@@ -926,6 +993,7 @@ class RTMemory extends RTMini
 		return a.slice( 0, MEM_PAIRS);
 	}
 	function deal(){
+		paperFX.reset();
 		if( cards) foreach( c in cards) foreach( v in [c.back, c.mark, c.front, c.img]) v.removeFromParent();
 		local f = faces(), deck = [];
 		foreach( i, v in f){ deck.append( i); deck.append( i); }
@@ -979,7 +1047,7 @@ class RTMemory extends RTMini
 		showPanel( true, "Faces of the Court", [
 			"\"Sixty-four cards, thirty-two faces, two of each. Help me pair them up.\"",
 			"\"I'll show you every face first. Then they go face down.\"",
-			(haspad ? ctl( "move") : "Arrows") .. " move. " .. (haspad ? ctl( "fire") : "Z / Space / Enter") .. " turns a card over. " .. ctl( "back") .. " puts the cards away.",
+			@( ui) (ui.haspad ? ui.ctl( "move") : "Arrows") .. " move. " .. (ui.haspad ? ui.ctl( "fire") : "Z / Space / Enter") .. " turns a card over. " .. ui.ctl( "back") .. " puts the cards away.",
 			"Find all " .. MEM_PAIRS .. " pairs before " .. MEM_MISSES .. " wrong guesses."], ["Deal the cards"]);
 		shot( "intro");
 	}
@@ -993,6 +1061,7 @@ class RTMemory extends RTMini
 	//	the same as declining another round: Fujio gathers the cards and the event goes on.
 	resumeState = null;
 	function askQuit(){
+		paperFX.pause();
 		resumeState = state; state = "quit";
 		showPanel( true, "Put the cards away?", ["\"Leaving already? The faces will keep.\"", "",
 			"Pairs " .. matched .. " of " .. MEM_PAIRS .. ".", ""], ["Keep playing", "Stop"]);
@@ -1001,10 +1070,12 @@ class RTMemory extends RTMini
 		local c = cards[k];
 		if( c.up || c.done || length( open) >= 2) return;
 		c.up = true; open.append( k); flips++;
+		if( length( open) == 1) paperFX.turn( c);
 		sfx( "SE000");
 		if( length( open) == 1) lmsg.setText( c.name .. "...");						//	(the cards are too small for names)
 		if( length( open) == 2){
 			local a = cards[open[0]], b = cards[open[1]];
+			paperFX.compare( this, a, b);
 			if( a.id == b.id){
 				a.done = b.done = true; a.up = b.up = false; open = []; matched++; hits++;
 				lmsg.setText( "Fujio: " .. (MEM_HIT[(hits - 1) % length( MEM_HIT)] % [a.name]));
@@ -1040,6 +1111,7 @@ class RTMemory extends RTMini
 		flip( k);
 	}
 	function step( dt){
+		paperFX.step( this, dt);
 		if( state == "preview"){
 			local left = 5 - int( st / 1000.0);
 			lmsg.setText( "Memorize the faces...  " .. Math.max( left, 1));
@@ -1082,6 +1154,7 @@ class RTMemory extends RTMini
 		if( matched >= MEM_PAIRS) finish( true);
 	}
 	function finish( won){
+		paperFX.reset();
 		log( "memory: round %d over, %S (%d pairs, %d misses, %d flips, %.1f s)" % [round + 1, won ? "won" : "lost", matched,
 			misses, flips, st / 1000.0]);
 		aidown = {};
@@ -1114,6 +1187,7 @@ class RTMemory extends RTMini
 
 ///////////////////////////////////////////////////////////////////////////////
 //	The blocking call for event scripts: 1 won, 2 lost and declined, 0 could not run (the event's narrated fallback).
+::Rokugan.HARD_PRIZE <- ["memory", "race", "yumi", "yabusame", "ink", "kitsuki", "rings", "go", "trial"];
 ::Rokugan.miniGame <- function( kind){
 	local g = null;
 	try{
@@ -1145,7 +1219,12 @@ class RTMemory extends RTMini
 	local t = 0;
 	local padA = function(){ try{ local gp = ::gpui.getGPUIDevice()["gp"]; return gp && (gp["buttonmask"] & (1 << BTN_A)); }catch( ex){} return false; };
 	while( t < 1500 && (skIsKeyPressed( VK_Z) || skIsKeyPressed( VK_SPACE) || skIsKeyPressed( VK_ENTER) || padA())){ sleep( 30); t += 30; }
-	log( "mini-game %S result %d" % [kind, r]);
+	log( "mini-game %S result %d%S" % [kind, r, g.hard ? ", Hard" : ""]);
+	if( r == 1 && kind.indexOf( "sumai_") == 0 && ("mawashiWon" in ::Rokugan)) ::Rokugan.mawashiWon( kind, g.hard);
+	if( r == 1 && g.hard && ::rpgstat && ::Rokugan.HARD_PRIZE.indexOf( kind) >= 0){		//	(user 2026-12-23: "then add hard modes for them")
+		::rpgstat.addPointID( "N000", 800);
+		if( "hudNotice" in ::Rokugan) ::Rokugan.hudNotice( "Won on Hard: 800 zeni more.", 6000);
+	}
 	return r;
 };
 

@@ -1,0 +1,356 @@
+// The Smallest Nezumi. Saved pages own the quest. Field figures are
+// recreated on each visit and never consume a party, hire or battle slot.
+// The engine already discards obsolete positions for walk-on triggers.
+// A stationary, visible mother can still be at the old rock shelf on load.
+::RPGStageEventRunner.rtPreDenSnapshot <- ::RPGStageEventRunner.setEventSnapshot;
+::RPGStageEventRunner.setEventSnapshot <- function(es){
+    if(stage.mapid=="M130" && data["memo"]=="people" && data["mdlid"]=="EP354" && es["spawnpos"]){
+        es=clone es;
+        es.spawnpos=null;
+    }
+    this.rtPreDenSnapshot(es);
+};
+::RPGStage.rtPup <- null;
+::RPGStage.rtPendingPup <- null;
+::RPGStage.rtBeforePup <- ::RPGStage.updateStageBody;
+// The marker follows the selected request. Change only the remaining action
+// for this journal row. Loading an earlier save also restores its wording.
+local job=::Rokugan.JOURNAL_QUESTS.find(@(q) q.id==302), offer=job.hunt;
+local mark=::Rokugan.PEOPLE.P100.quests[2].mark[1];
+::Rokugan.rtPrePupTick <- ::Rokugan.peopleTick;
+::Rokugan.peopleTick <- function(){
+    local v=::rpgvar;
+    local text=v && v["G1852"] ? "Hold out your arm to the pup in the armour cave."
+        : v && v["G1851"] ? "Get the pup off the beetle in the armour cave." : offer;
+    job.hunt=mark[3]=text;
+    this.rtPrePupTick();
+};
+local unit=@(q) Math.clamp(q,0.,1.);
+local place=function(a,x,y,z,h){
+    a.pos(x,y,z);
+    a.dir=h;
+    a.matdirty=true;
+};
+local clip=function(a,id){
+    if(!a) return;
+    local layer=a.animlayers.layers[0];
+    if(layer && layer.id==id) return;
+    local c=::Rokugan.TOWN_CLIPS[id];
+    if(c && !a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=c[0],en=c[1],spd=30.,loop=true,replay=false};
+    }
+    layer=a.anime2({id=id});
+    if(c && layer) layer.partsmap=::getMotionData(::getResource("/resource/native_chara/town.mot")).partsmap;
+};
+local child=function(st,size){
+    local a=RPG3DObject.create3DObject({mdlid="EP354"}),b=a.nativeBody,s=b.scale;
+    b.scale << Vector3D(s.x*size,s.y*size,s.z*size);
+    b.matdirty=true;
+    st.scn.addObject(a);
+    a.anime2({id="stand"});
+    return a;
+};
+local mother=function(st){
+    local e=st.getEvent(91);
+    return e && e["rp3d"] && e.rp3d.visible ? e.rp3d : null;
+};
+local natsuko=function(st){
+    local f=::Rokugan.pfol;
+    foreach(i,m in ::rpgstat.members.filter(@(m) m)) if(m.dataid=="P100"){
+        if(!i) return st.player3d;
+        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
+    }
+    return null;
+};
+local joint=function(a,name){
+    local b=a.nativeBody;
+    return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat);
+};
+local shoulder=function(a){
+    local h=joint(a,"upperF");
+    return h.add(Vector3D(-.036,.022,-.221).rotate(a.dir,0.,0.));
+};
+local travel=function(a,from,to,q,lift,h){
+    local t=unit(q);
+    place(a,Math.lerp(from.x,to.x,t),Math.lerp(from.y,to.y,t)+4.*t*(1.-t)*lift,Math.lerp(from.z,to.z,t),h);
+};
+local lightDen=function(st,s){
+    s.litter <- [];
+    foreach(q in [.48,.526,.43,.502,.46,.51]) s.litter.append(child(st,q));
+    local andon=st.rtEnvironmentKit.add("nezumi_andon",32.64,1.5,18.82,1.07,.26);
+    foreach(f in andon.mesh.face) if(f.m.name=="lamp") f.m.mparam=0xff6d0000;
+    local l=Light();
+    l.ch=1;
+    l.type=2;
+    l.k1=1.6;
+    l.color=0xff963fff;
+    l.power=2.44;
+    l.spotout=-1.;
+    l.spotsharp=1.;
+    l.setMatrix(Matrix().translate(32.62,2.09,18.72));
+    st.scn.addLight(l);
+    st.rtEnvironmentKit.poolLighting.append([l,2.44,12.7]);
+};
+local foes=function(st,s){
+    local b=::Rokugan.createNativeFoe({mdlid="EP102",name="Armoured Beetle",LV=15,rt_scale=[1.32,1.36,1.32]});
+    local v=::Rokugan.createNativeFoe({mdlid="EP103",name="Mamushi Matriarch",LV=13});
+    st.scn.addObject(b);
+    st.scn.addObject(v);
+    b.anime2({id="stand"});
+    v.anime2({id="stand"});
+    s.beetle <- b;
+    s.viper <- v;
+};
+local flank=function(st,s,a,nest){
+    local f=::Rokugan.pfol;
+    if(f.stage!=st) return;
+    local row=0;
+    foreach(i,b in f.objs){
+        if(a==b) continue;
+        local side=row%2 ? 1. : -1.;
+        if(nest) place(b,33.42+side*(1.49+.84*(row/2)),st.player3d.pos.y,16.52,-side*.58);
+        else place(b,30.54+side*(.59+.5*(row/2)),st.player3d.pos.y,16.16-.71*(row/2),-side*.38);
+        if(f.walking[i]){ f.walking[i]=false; clip(b,"stand"); }
+        row++;
+    }
+};
+local direct=function(st,s,a,nest){
+    local x=nest ? 34.41 : 30.47, z=nest ? 17.91 : 18.08;
+    local h=nest ? -.92 : -1.13;
+    local weapon=a["nativeWeapon"];
+    if(weapon && weapon.visible){
+        weapon.setVisible(false);
+        st.mainevent._setstopfunc("rt_pup_weapon",@() weapon.setVisible(a.visible));
+    }
+    local p=st.player3d;
+    if(a!=p){
+        // Formation can put Natsuko in the trail. Keep her own arm and
+        // shoulder in the scene, and have the leader step out of her way.
+        place(a,x,p.pos.y,z,h);
+        x+=.83;
+        z-=.41;
+    }
+    local dx=x-p.pos.x,dz=z-p.pos.z;
+    st.mainevent.setManualAction(p);
+    local speed=Math.sqrt(dx*dx+dz*dz)/.67;
+    if(speed>.06){
+        local dir=Math.atan2(dx,dz);
+        p.dir=dir;
+        clip(p,"walk");
+        st.mainevent.moveChara({who=1,pos=[dx,dz],movespd=speed,dirbase=0,
+            movetype="obj",rot=[dir/Math.DTOR,0.,0.],easing=0,wait=false});
+    }
+    if(::rpgvar["G293"]) foreach(e in st.events){
+        local d=e ? e["data"] : null;
+        if(!d || d["moveaction"]!="rt_follow" || !d["reqs0"]) continue;
+        local hire=d.reqs0.find(@(q) q.lvar=="G293" && q.rvar==::rpgvar["G293"]);
+        local b=hire ? e["rp3d"] : null;
+        if(!b || !b.visible) continue;
+        st.mainevent.setManualAction(b);
+        if(nest) place(b,35.91,st.player3d.pos.y,18.43,-1.47);
+        else place(b,32.44,st.player3d.pos.y,17.72,-1.19);
+        clip(b,"stand");
+    }
+};
+local pose=function(st,s,a,nest,k,t){
+    flank(st,s,a,nest);
+    local h=nest ? -.92 : -1.13;
+    if(a!=st.player3d){
+        place(a,nest ? 34.41 : 30.47,st.player3d.pos.y,nest ? 17.91 : 18.08,h);
+        local f=::Rokugan.pfol;
+        foreach(i,b in f.objs) if(b==a) f.walking[i]=false;
+        if(t>697.){
+            st.player3d.dir=-1.17;
+            st.player3d.matdirty=true;
+            clip(st.player3d,"stand");
+        }
+    }else if((k=="six" || k=="home" || k=="arm" || k=="land" || k=="story") && t<697.) return;
+    a.dir=h;
+    a.matdirty=true;
+    clip(a,k=="arm" || k=="climb" || k=="home" || k=="play" || (k=="bow" && t<700.)
+        ? "t_carry_stand" : (k=="wave" || k=="bow") && t>760. ? "t_greet" : "stand");
+};
+local focus=function(st,x,z,zoom){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,dzoom=zoom,dpos=[x-p.x,.08,z-p.z],fade=520,easing=2});
+    st.mainevent._setstopfunc("rt_pup",@() st.resetCamerawork({fade=480,easing=2}));
+};
+::Rokugan.pupBeat <- function(key){
+    local st=::rpgstage,s=st.rtPup;
+    if(!st.mainevent) return;
+    if(!s){ st.rtPendingPup=key; return; }
+    s.key=key;
+    s.ms=0.;
+    local nest=st.mapid=="M130",a=natsuko(st) || st.player3d;
+    if(nest && mother(st)) st.mainevent.setManualAction(mother(st));
+    if(key=="six" || key=="home" || key=="arm" || key=="land" || key=="story") direct(st,s,a,nest);
+    if(key=="six" || key=="family" || key=="story") focus(st,33.26,18.86,9.55);
+    if(key=="home" || key=="ears") focus(st,33.89,18.24,10.75);
+    if(key=="ride" || key=="jump") focus(st,30.15,18.72,9.);
+    if(key=="land" || key=="arm") focus(st,29.96,18.49,10.16);
+};
+// Six places for the siblings. Singling out one pup at a time lets
+// Tk'ria match her count to the bob of each head in the lantern light.
+local places=[[31.62,18.41],[32.17,17.76],[32.77,17.48],[33.51,17.39],[33.83,19.38],[34.33,19.86]];
+local den=function(st,s,a){
+    local m=mother(st),k=s.key,t=s.ms,u=s.pup;
+    if(!s["litter"]) lightDen(st,s);
+    if(k!="") pose(st,s,a,true,k,t);
+    local counting=k=="six" || k=="again";
+    local count=k=="six" ? (t-450.)/303. : (t-90.)/268.;
+    local id=count>=0. && count<6. ? int(count) : -1;
+    if(id>=0 && k=="again") id=5-id;
+    foreach(i,h in places){
+        local b=s.litter[i],x=h[0],z=h[1];
+        local angle=Math.atan2(33.5-x,18.5-z);
+        local hop=i==id ? .24*Math.sin(Math.PI*(count-int(count))) : 0.;
+        if(k=="family") hop=.172*Math.sin(Math.PI*unit((t-i*81.)/461.));
+        place(b,x,1.5+hop,z,angle+.13*Math.sin(s.time*.0022+i*1.39));
+        clip(b,hop>.01 ? "victory" : "stand");
+        if(m && id==i){
+            m.dir=angle+Math.PI;
+            m.matdirty=true;
+        }
+    }
+    if(m && counting){
+        if(id<0 && t>1200.) m.dir=1.98;
+        clip(m,id<0 ? "guard" : "stand");
+    }
+    // The pup performs his part of the story by springing back onto
+    // the scout's outstretched hand. The storyteller and siblings answer.
+    if(k=="story" || k=="play" || k=="bow" || k=="wave"){
+        local hand=joint(a,"handF"),start=Vector3D(33.18,1.5,18.03),run=Vector3D(33.86,1.5,17.89);
+        if(m){
+            m.dir=2.38+.48*Math.sin(s.time*.0032);
+            m.matdirty=true;
+            clip(m,k=="story" ? "victory" : "guard");
+        }
+        foreach(i,b in s.litter) clip(b,k=="bow" ? "victory" : "guard");
+        if(k=="story"){
+            travel(u,start,run,(t-860.)/840.,.203,1.61);
+            clip(u,t<860. || t>1700. ? "victory" : "run");
+        }else if(k=="play"){
+            local q=(t-203.)/780.;
+            travel(u,run,hand,q,.271,-1.93);
+            clip(u,q<1. ? "run" : "victory");
+        }else{
+            local q=t/760.;
+            travel(u,k=="wave" ? run : hand,start,q,k=="wave" ? .144 : .272,-1.5);
+            if(q>=1.){
+                u.dir=1.46;
+                clip(a,"t_greet");
+            }
+            clip(u,q<1. ? "run" : "victory");
+        }
+        return;
+    }
+    if(k=="home"){
+        if(m){ m.dir=2.56; m.matdirty=true; clip(m,"guard"); }
+        local q=(t-763.)/1150.;
+        local hand=joint(a,"handF"), arm=joint(a,"foreF");
+        if(q<.33) travel(u,shoulder(a),arm,q/.33,.066,-.87);
+        else if(q<.55) travel(u,arm,hand,(q-.33)/.22,.024,-.87);
+        else travel(u,hand,Vector3D(33.79,1.5,18.03),(q-.55)/.45,.19,-.74);
+        clip(u,q<=0. ? "stand" : "run");
+        return;
+    }
+    if(k=="ears"){
+        local side=(int(t/390.)%2) ? 1. : -1.;
+        place(u,33.79+side*.034,1.5,18.03,-.74);
+        clip(u,"stand");
+        if(m){
+            m.dir=2.6+side*.31;
+            m.matdirty=true;
+            clip(m,t%390<165. ? "guard" : "stand");
+        }
+        return;
+    }
+    if(k=="family" || ::rpgvar["G2528"]){
+        local q=k=="family" ? unit(t/725.) : 1.;
+        travel(u,Vector3D(33.79,1.5,18.03),Vector3D(33.18,1.5,18.03),q,.154,q<1. ? -1.57 : .56);
+        clip(u,q<1. ? "run" : "victory");
+        if(k=="family" && m){ m.dir=2.; clip(m,"victory"); }
+    }else if(!::rpgvar["G2527"]) u.setVisible(false);
+};
+local armour=function(st,s,a){
+    local k=s.key,t=s.ms,u=s.pup;
+    local riding=!::rpgvar["G1852"] && !::rpgvar["G2527"];
+    if(!riding){
+        if(s["beetle"]){
+            s.beetle.setVisible(false);
+            s.viper.setVisible(false);
+        }
+        if(k=="climb" || k=="arm" || k=="land") pose(st,s,a,false,k,t);
+        if(k=="climb"){
+            local h=joint(a,"handF"),f=joint(a,"foreF"),w=joint(a,"upperF");
+            local q=t/1430.;
+            if(q<.36) travel(u,Vector3D(29.48,1.5,18.49),h,q/.36,.18,1.98);
+            else if(q<.55) travel(u,h,f,(q-.36)/.19,.073,1.98);
+            else if(q<.79) travel(u,f,w,(q-.55)/.24,.045,1.98);
+            else travel(u,w,shoulder(a),(q-.79)/.21,.066,a.dir);
+            clip(u,q<1. ? "run" : "stand");
+        }else if(!::rpgvar["G2527"]){
+            local q=k=="land" ? unit(t/820.) : 1.;
+            travel(u,Vector3D(28.51,1.5,18.36),Vector3D(29.48,1.5,18.49),q,.105,1.98);
+            clip(u,q<1. ? "run" : "victory");
+        }
+        return;
+    }
+    if(!s["beetle"]) foes(st,s);
+    local b=s.beetle,v=s.viper;
+    local q=Math.sin(s.time*.0023),run=k=="ride" || k=="jump";
+    local x=29.49+.173*q,z=18.55+.074*Math.cos(s.time*.0023);
+    local h=2.74+.33*q;
+    place(b,x,1.5,z,h);
+    clip(b,run ? "walk" : "stand");
+    place(v,31.39+.093*q,1.5,18.55-.154*q,-1.97-.19*q);
+    clip(v,k=="jump" ? "attack" : "stand");
+    if(k=="jump"){
+        travel(u,Vector3D(x,2.18,z),Vector3D(28.51,1.5,18.36),(t-74.)/790.,.386,-1.76);
+        clip(u,t<885. ? "jump" : "guard");
+    }else{
+        place(u,x,2.18+.023*q,z,h);
+        clip(u,"victory");
+    }
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforePup(dt);
+    if(!player3d || !rtEnvironmentKit || battle || !::rpgstat) return;
+    local v=::rpgvar,denHere=mapid=="M130" && v["G054"];
+    local rideHere=mapid=="M132" && v["G2526"] && !v["G2527"];
+    local carry=v["G2527"] && !v["G2528"];
+    if(!rtPup && !denHere && !rideHere && !carry) return;
+    if(!rtPup){
+        rtPup={pup=child(this,.394),key="",ms=0.,time=0.};
+        if(rtPendingPup){
+            ::Rokugan.pupBeat(rtPendingPup);
+            rtPendingPup=null;
+            dt=0.;
+        }
+    }
+    local s=rtPup;
+    if(!mainevent) s.key="";
+    s.ms+=dt;
+    s.time+=dt;
+    local a=natsuko(this);
+    s.pup.setVisible(true);
+    if(denHere) den(this,s,a || player3d);
+    if(rideHere || (mapid=="M132" && s["beetle"])) armour(this,s,a || player3d);
+    if(s["hood"]) s.hood.setVisible(false);
+    if((carry || s.key=="arm" || s.key=="climb") && a && a.visible && a["nativeBody"]){
+        if(!s["hood"]) s.hood <- rtEnvironmentKit.add("nezumi_hood",0.,0.,0.,1.,0.);
+        local h=shoulder(a);
+        s.hood.pos(h.x,h.y,h.z);
+        s.hood.rot.setHPB(a.dir,0.,0.);
+        s.hood.matdirty=true;
+        s.hood.setVisible(true);
+    }
+    if(carry && s.key!="home" && s.key!="ears" && s.key!="family"){
+        if(a && a.visible && a["nativeBody"]){
+            local p=shoulder(a);
+            place(s.pup,p.x,p.y,p.z,a.dir);
+            clip(s.pup,"stand");
+        }else s.pup.setVisible(false);
+    }else if(!denHere && !rideHere) s.pup.setVisible(false);
+};

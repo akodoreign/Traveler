@@ -1,0 +1,283 @@
+// Native probe, disposable M001 2 or 3. -debuglv 20 -rtfast
+// -rt "lead P100;party P104,P105,P107" -rtbot evalf,../../tools/test_pressure_effects.sk
+import DamageResultType;
+local r = ::Rokugan, stage = ::rpgstage, b = stage.battle, pc = b.members[0], foe = b.enemies[0];
+local dst = b.getChara3D( pc ), src = b.getChara3D( foe ), bank = "/resource/efx/rt/pressure/";
+local fetch = ::getResource;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local active = function( name=null ){
+	return stage.scn.findObject( @( o ) o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+		(name ? o.efx.efx == ("/resource/efx/rt/" .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) );
+};
+local probe = function( key ){
+	local hit = Damage( SkillCommand( foe, ::conf.skill[key], [pc] ), pc );
+	hit.result = DMG_HIT;
+	return hit;
+};
+local art = @( dmg ) r.pressureRoute( dmg, "FX023" );
+local fly = @( dmg ) r.boulderFlight( src, dmg, 100 );
+local visual = function( hit, target, name ){
+	local before = [hit.dst.HP, hit.dst.MP, hit.src.HP, hit.val, length( hit.cmd.events ), length( hit.ovctx )];
+	local fx = r.impactEffect( target, hit, "FX023" );
+	return typeof( fx ) == SS_TABLE && fx.waittime == ::conf._resource.efx.FX023.waittime &&
+		hit.dst.HP == before[0] && hit.dst.MP == before[1] && hit.src.HP == before[2] && hit.val == before[3] &&
+		length( hit.cmd.events ) == before[4] && length( hit.ovctx ) == before[5] && active( name );
+};
+local names = {
+	S137=["wall", null],
+	S149=["faces", null],
+	S152=["grip", null],
+	S153=["nightmare", null],
+	S160=["cage", null],
+	S408=["cliff", null],
+	S411=["oar", null],
+	S415=["flail", null, "links", "staff"],
+	S463=["paint", null],
+	S470=["tumble", null],
+	S517=["palm", null],
+	S531=["squeeze", null],
+	S593=["cane", null],
+	S620=["ram", null],
+	S648=["hunger", null],
+	S649=["heel", null],
+	S651=["banner", null],
+	S652=["sake", null],
+	S663=["mob", null],
+	S664=["froth", null, "froth2", "froth3"],
+	S671=["boulder", "hurled"]
+};
+sleep( 2800 );
+check( src && dst && src["nativeBody"] && dst["nativeBody"], "native models" );
+foreach( key, pair in names ){
+	local dmg = probe( key ), sk = dmg.skill, name = pair[0], shot = pair[1];
+	check( art( dmg ).art == name && (art( dmg )["cast"] || null) == shot, key .. " canonical route" );
+	dmg.skill = clone sk;
+	check( art( dmg ).art == name, key .. " shallow copy" );
+	foreach( field in ["useact", "atkact", "hitact"] ){
+		dmg.skill[field] = clone sk[field];
+		check( !art( dmg ) && !fly( dmg ), key .. " replaced " .. field );
+		dmg.skill[field] = sk[field];
+	}
+	dmg.skill.name = "Unrelated";
+	check( !art( dmg ) && !fly( dmg ), key .. " no borrowed callbacks" );
+	dmg.skill = sk;
+	dmg.ovctx.hitefx <- "FX023";
+	check( !art( dmg ) && !fly( dmg ), key .. " override" );
+	dmg = probe( key );
+	foreach( part in pair ){
+		if( !part ) continue;
+		foreach( ext in [".webp", ".ptd"] ){
+			local missing = bank .. part .. ext;
+			::getResource = @( f ) f == missing ? null : fetch( f );
+			local fallback = "contact/" .. r.impactKind( "FX023", sk.elembits, DMG_HIT );
+			local ordinary = !art( dmg ) && !fly( dmg ) && visual( dmg, dst, fallback ) && !active( "pressure/" .. name );
+			::getResource = fetch;
+			check( ordinary && art( dmg ).art == name, key .. " fallback " .. part .. ext );
+		}
+	}
+	sleep( 67 );
+	local start = skGetTime(), started = fly( dmg );
+	if( shot ){
+		local bolt = active( "pressure/" .. shot );
+		check( started && bolt, key .. " flight" );
+		local goal = r.bodyPoint( dst );
+		local distance = Vector3D( bolt.pos ).sub( goal ).length();
+		local closest = distance;
+		while( skGetTime()-start < 212 && bolt.alive ){
+			sleep( 4 );
+			closest = Math.min( closest, Vector3D( bolt.pos ).sub( goal ).length() );
+		}
+		printf( "[TRAVEL] %S %.2f -> %.2f after %d ms\n", key, distance, closest, skGetTime()-start );
+		check( closest < distance*.85, key .. " forward travel" );
+		check( !bolt.alive && !active( "pressure/" .. shot ), key .. " flight expired" );
+	}else{
+		check( !started, key .. " no flight in melee" );
+	}
+	check( visual( dmg, dst, "pressure/" .. name ), key .. " native hit, wait and state" );
+	sleep( 94 );
+}
+sleep( 748 );
+check( !active(), "all art cleared" );
+
+foreach( key in ["S003","S013","S403","S303","S491","S981"] )
+	check( !art( probe( key ) ) && !fly( probe( key ) ), key .. " other route" );
+local hit = probe( "S671" );
+foreach( field in ["skip", "heal", "miss"] ){
+	hit[field] = true;
+	check( !fly( hit ) && !art( hit ), field .. " veto" );
+	hit[field] = false;
+}
+check( !r.boulderFlight( dst, hit, 100 ) && !r.boulderFlight( src, hit, 0 ) &&
+	!r.boulderFlight( src, hit, 250 ), "invalid actor or replacement delay" );
+hit.skill = clone hit.skill;
+hit.skill.elembits = 16;
+check( !art( hit ) && !fly( hit ), "preserve arrows" );
+hit = probe( "S671" );
+local visible = dst.visible;
+dst.visible = false;
+check( !fly( hit ) && visual( hit, dst, "contact/blow" ) && !active(), "hidden target" );
+dst.visible = visible;
+visible = src.visible;
+src.visible = false;
+check( !fly( hit ), "hidden source" );
+src.visible = visible;
+check( r.impactEffect( { nativeBody=null }, hit, "FX023" ) == "FX023", "non-native fallback" );
+check( !r.pressureRoute( hit, "FX027" ) && !r.pressureRoute( hit, "FX418" ), "other effect" );
+foreach( pair in [[DMG_MISS,"contact/miss"],[DMG_SHIELD,"contact/guard"],[DMG_CRITICAL,"pressure/boulder"]] ){
+	hit = probe( "S671" );
+	hit.result = pair[0];
+	hit.miss = hit.result == DMG_MISS;
+	local landed = hit.result == DMG_CRITICAL;
+	check( !!art( hit ) == landed && !!fly( hit ) == landed, pair[1] .. " launch" );
+	sleep( 139 );
+	check( visual( hit, dst, pair[1] ), pair[1] .. " result" );
+	if( landed ) check( active( "contact/critical" ), "critical accent" );
+	sleep( 744 );
+}
+
+// Exercise the actual option. It vetoes the original and schedules one
+// hitAction on the caster. That separate event must not launch a second bolt.
+local returned = probe( "S671" ), mirror = { formbits=1, elembits=0, dmgrate=1., successrate=1., hitact={} };
+local reflected = ::RPGSystem.option["opt_reflect"].action( mirror, "defend", returned, pc );
+check( reflected && returned.skip && !art( returned ) && !fly( returned ) && length( returned.cmd.events ) == 1 &&
+	returned.cmd.events[0].id == "reflect" && returned.cmd.events[0].chr == foe, "native reflection defers to sender" );
+local seen = { reflected=0, copies=0, launches=0, contact=0, mode="", hidden=false, damage=0, good=0 };
+::Rokugan._test_pressure_flight <- ::Rokugan.boulderFlight;
+::Rokugan.boulderFlight <- function( actor, dmg, delay ){
+	local fired = this._test_pressure_flight( actor, dmg, delay );
+	if( fired ) seen.launches++;
+	return fired;
+};
+::Rokugan._test_pressure_fx <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( actor, dmg, id ){
+	local result = this._test_pressure_fx( actor, dmg, id );
+	if( seen.mode == "mirror" ){
+		check( dmg.src == foe && dmg.dst == foe && !art( dmg ) && !active(), "return has no duplicate art" );
+		seen.reflected++;
+	}
+	if( seen.mode == "copied" ){
+		check( dmg.dst == foe && !seen.launches, "copied target and approach" );
+		seen.copies++;
+	}
+	if( seen.mode == "cast" ){
+		local clean = dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL;
+		check( dmg.dst == pc && seen.launches == (clean && !seen.hidden ? 1 : 0), "release count and target" );
+		check( result.waittime == 200 && !!active( "pressure/boulder" ) == (clean && !seen.hidden), "no extra contact" );
+		if( clean && seen.hidden ) check( active( "contact/blow" ), "missing flight restores generic hit" );
+		seen.contact++;
+		if( clean ) seen.good++;
+		seen.damage += dmg.val;
+	}
+	if( seen.mode == "series" ){
+		local landed = dmg.result == DMG_HIT || dmg.result == DMG_CRITICAL;
+		seen.order = seen.order .. dmg.dst.dataid .. ";";
+		seen.loss[dmg.dst] -= dmg.val;
+		if( landed ) seen.good++;
+		check( result.waittime == 200 && !!art( dmg ) == landed, seen.key .. " normal wait and result" );
+		check( dmg.cmd.rtPressureBeat == seen.good, seen.key .. " count only landings" );
+		if( landed ){
+			local index = seen.good == 1 || length( names[seen.key] ) < 3 ? 0 : seen.good;
+			check( active( "pressure/" .. names[seen.key][index] ), seen.key .. " right accent" );
+		}
+		seen.contact++;
+	}
+	return result;
+};
+seen.mode = "mirror";
+returned.cmd.applyEvents();
+returned.cmd.waitFor( foe, pc );
+check( seen.reflected == 1 && !seen.launches && !active(), "one reflection completed" );
+seen.mode = "";
+sleep( 513 );
+
+// Copy the shaman's move through the talent. It keeps the contact, never the flight.
+local mi = r.member( "Mitsue" );
+check( mi, "Mitsue present" );
+r.state( foe ).lastsk <- ::conf.skill["S671"];
+local copy = SkillCommand( mi, ::conf.skill["S505"], [foe] );
+r.onTalent( copy );
+local mimic = Damage( copy, foe );
+mimic.result = DMG_HIT;
+check( copy.skill != ::conf.skill["S671"] && art( mimic ).art == "boulder" &&
+	!r.boulderFlight( b.getChara3D( mi ), mimic, 100 ) && visual( mimic, src, "pressure/boulder" ), "Many Faces copied contact" );
+sleep( 746 );
+seen.mode = "copied";
+copy.exec();
+copy.waitFor( mi, foe );
+check( seen.copies == 1 && !seen.launches, "copied command single contact" );
+sleep( 741 );
+
+foreach( m in b.members ) m.setLV( 50 );
+local marker = stage.getLocation( "*enemyloc" );
+local add = function( key, x, z ){
+	local enemy = RPGEnemy(), p = Vector3D( marker.pos ).add( x,0,z );
+	enemy.setDataID( key );
+	b.addBattleEnemy( enemy ).setPosition( (p.x,p.y,p.z,marker.dir) );
+	b.syncEnemyListUI();
+	sleep( 470 );
+	return enemy;
+};
+local thrower = add( "E032", .65, -.34 );
+seen.mode = "cast";
+foreach( hide in [false,true] ){
+	seen.hidden = hide;
+	seen.good = 0;
+	for( local trial=0; trial<12 && seen.good == 0; trial++ ){
+		seen.contact = 0;
+		seen.launches = 0;
+		seen.damage = 0;
+		pc.HP = pc.MAXHP;
+		local cmd = SkillCommand( thrower, ::conf.skill.S671, [pc] );
+		cmd.waitFor( thrower, pc );
+		if( hide ) ::getResource = @( f ) f == (bank .. "hurled.webp") ? null : fetch( f );
+		cmd.exec();
+		cmd.waitFor( thrower, pc );
+		::getResource = fetch;
+		sleep( 501 );
+		check( seen.contact == 1 && !active() && pc.HP == Math.max( 0, pc.MAXHP-seen.damage ),
+			"one landing, native damage and cleanup" );
+	}
+	check( seen.good == 1, hide ? "missing throw restores stock" : "live boulder" );
+}
+
+// Exercise both Bounce Chain branches, including a repeated target. No seed
+// override. Compare each callback with the skill and party chosen at runtime.
+seen.mode = "series";
+local chain = add( "E255", -1.2, 2.41 );
+local fighters = { S160=chain, S415=add( "E331", .35, -2.57 ), S664=add( "E046", -2.42, -1.57 ) };
+foreach( i, key in ["S160","S160","S415","S664"] ){
+	seen.key <- key;
+	seen.good = 0;
+	seen.contact = 0;
+	seen.launches = 0;
+	seen.order <- "";
+	seen.loss <- {};
+	foreach( m in b.members ){
+		m.HP = m.MAXHP;
+		seen.loss[m] <- m.HP;
+	}
+	r.state( pc ).taunt = i == 0 ? 2 : 0;
+	local attacker = fighters[key], sk = ::conf.skill[key];
+	local cmd = SkillCommand( attacker, sk, b.getCommandTargets( attacker, pc, sk.cmdtgt, false ) );
+	cmd.waitFor( attacker, pc );
+	check( cmd.rtPressureBeat == 0, key .. " new command" );
+	cmd.exec();
+	foreach( m in b.members ) cmd.waitFor( attacker, m );
+	local order = "", n = cmd.skill.atknum[0];
+	for( local j=0; j<n; j++ ) foreach( target in cmd.dsts ) order = order .. target.dataid .. ";";
+	foreach( m in b.members ) check( m.HP == Math.max( 0, seen.loss[m] ), key .. " native damage " .. m.dataid );
+	check( !seen.launches && seen.order == order && seen.contact == n*length( cmd.dsts ), key .. " hit order" );
+	if( key == "S160" ){
+		check( n*length( cmd.dsts ) >= 2 && n*length( cmd.dsts ) <= 4, "native chain length" );
+		check( i == 0 ? (cmd.dsts[0] == pc && length( cmd.dsts ) == 1) : n == 1, "native chain targets" );
+	}
+	printf( "[ORDER] %S %S  %d of %d landed\n", key, order, seen.good, seen.contact );
+	sleep( 513 );
+	check( !active(), key .. " expired" );
+}
+::Rokugan.impactEffect = ::Rokugan._test_pressure_fx;
+::Rokugan.boulderFlight = ::Rokugan._test_pressure_flight;
+printf( "[VFX] DONE\n" );

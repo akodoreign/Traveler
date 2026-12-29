@@ -1,0 +1,148 @@
+// Disposable M364 testplay only, as Mitsue (P105) in the Mask Market.
+// Use the same launch as test_mask_combat.sk. No real sleeve or save is opened.
+local stg = ::rpgstage, ev = stg.getEvent( 4), root = ::rootview.findChild( "stageui");
+local ui = ::RTSadane3D( root), checks = { n = 0 };
+local check = function( ok, what){
+	if( !ok) throw Exception( "VFX TEST FAIL " .. what);
+	printf( "[VFX] PASS %S\n", what); checks.n++;
+};
+ev.setManualAction( stg.player3d); ev.setManualAction( ev.rp3d);
+ui.build( stg.player3d, ev.rp3d, "merchant", "cedar");
+ui.aiq = null;
+local data = ::Rokugan.sadaneData();
+local show = function( mine, key){
+	local m = data.masks[key];
+	ui.spirit( mine, key, m.type);
+	ui.side( mine, { name = "Ichiro Itami", mask = m.name, type = m.type, lv = 4,
+		comp = 52, max = 64, xp = 0, xpmax = 24, pips = [true, false, true] });
+};
+show( true, "iron"); show( false, "cedar");
+ui.favour( 100); ui.matchup( 2.0);
+sleep( 1200);
+check( !ui.err && ui.mine3.o.visible && ui.his3.o.visible, "native spirits on the merchant stage");
+check( ui.sheet( "stage") && !ui.sheet( "missing") && length( ui.gestures)==6 && length( ui.lights)==8,
+	"bounded views and real absent-sheet rejection");
+check( length( ui.pips[0])==3 && length( ui.pips[1])==3, "both sets of round icons");
+local allQuiet = function(){
+	if( ui.after || ui.fl || ui.ringv.visible || ui.ringt.visible || ui.barb.v.visible || ui.stamp.v.visible) return false;
+	foreach( l in ui.lights) if( l.visible) return false;
+	foreach( g in ui.gestures) if( g.v.visible) return false;
+	if( ui.marks) foreach( m in ui.marks) if( m.bg.visible || m.fg.visible) return false;
+	foreach( q in ui.needles) foreach( needle in q) if( needle.visible) return false;
+	foreach( bit in ui.bits) if( bit.on || bit.o.visible) return false;
+	return true;
+};
+// Make a held press and a fresh edge through RTMini's own input path.
+local press = function( down){
+	ui.aidown = down ? { fire = true } : {}; ui.readInput();
+};
+local timed = function( mine, last, offset, want){
+	press( false);
+	ui.strike( mine, last, null, last ? 95 : 35);
+	ui.flight( 339.0);
+	check( ui.fl.t == -1 && !ui.ringt.visible && !ui.struck, "339ms anticipation");
+	ui.flight( 1.0);
+	check( ui.fl.t == 0 && ui.ringv.visible && ui.ringt.visible &&
+		ui.ringt.bnd.w == 96 && ui.ringv.bnd.w == 436, "white and gold radii at launch");
+	press( offset != null);
+	ui.flight( 1000.0 + (offset == null ? 0 : offset));
+	check( ui.grade == want && ui.fl.done == (offset != null), "timing at " .. offset .. "ms");
+	press( offset != null);
+	if( ui.fl.t < 1000) ui.flight( 1000.0 - ui.fl.t);
+	ui.lightStep( 0.0);
+	check( ui.grade == want && ui.after && ui.after.held == (mine ? 0 : want),
+		"one grade and correct defense");
+	if( ui.fl.t < 1069) ui.flight( 1069.0 - ui.fl.t);
+	check( !ui.struck && ui.ringv.visible, "timing window at +69ms");
+	ui.flight( 1.0);
+	press( false);
+	check( ui.struck && !ui.fl && !ui.ringv.visible && !ui.ringt.visible, "release at +70ms");
+	ui.damage( !mine, 29, 0xffffffff);
+	if( offset != null){
+		local a = ui.marks.grade, b = ui.marks.damage;
+		check( Math.abs( a.x-b.x) > (a.w+b.w)*.5, "verdict and damage are separate");
+	}
+	ui.step( 1500.0);
+	check( allQuiet(), "finished strike released its sprites");
+};
+foreach( i, test in [[-170,0],[-169,1],[-75,1],[-74,2],[0,2],[69,2],[null,0]]){
+	timed( i%2 == 0, i==5, test[0], test[1]);
+}
+// Verify the same random stream as Stage3D's pooled shard emitter. The
+// original generator is restored before yielding to any other game code.
+local original = ::rnd, expected = 0, actual = 0;
+try{
+	::rnd = Random( 601);
+	ui.burst( "mini_orb_metal", 0, 1, 0, 8, 2.0, 2.4);
+	expected = ::rnd.nextf( 0.0, 1.0);
+	ui.stageStep( 1500);
+	::rnd = Random( 601);
+	ui.scatter( "metal", 0, 1, 0, 8, 2.0, 2.4);
+	actual = ::rnd.nextf( 0.0, 1.0);
+}catch( ex){ ::rnd = original; throw ex; }
+::rnd = original;
+check( expected == actual, "debris consumes exactly the native random draws");
+ui.stageStep( 1500);
+
+// Every named material and both directions. A delayed answer can still be
+// scored during the original tail of the input window.
+foreach( i, key in ["iron", "cedar", "lacquer", "ink", "jade", "stone", "silk"]){
+	local mine = i%2 == 0;
+	show( mine, key);
+	local sender = mine ? ui.mine3 : ui.his3, receiver = mine ? ui.his3 : ui.mine3;
+	ui.step( 1100.0);
+	ui.strike( mine, i==6, "stun", 85);
+	ui.step( 840.0);
+	check( ui.barb.name == sender.type && ui.barb.v.visible && ui.barb.dir == (mine ? 1 : -1), key .. " motion and UVs");
+	local safe = true;
+	for( local j = 0; j <= 50; j++){
+		local v = ui.route( sender, receiver, j/50.0);
+		local p = ui.project( v[0], v[1], v[2]);
+		if( p[1] <= 195.0 || p[1] >= 415.0) safe = false;
+	}
+	check( safe, key .. " flight under HUD");
+	ui.step( 500.0);
+	check( !ui.struck && ui.stamp.name == sender.type && ui.stamp.v.visible && ui.stamp.frame >= 10, key .. " crest at 1000ms");
+	press( true); ui.step( 44.0); press( false);
+	check( ui.grade == 2 && ui.after.held == (mine ? 0 : 2), "late press updates guard before cleanup");
+	ui.step( 26.0);
+	ui.step( 760.0);
+	check( ui.gestures[5].v.visible && !ui.stamp.v.visible, "stun persists beyond the strike");
+	ui.step( 600.0);
+	check( allQuiet(), "stun and glass cleared");
+}
+local views = length( ui.views);
+for( local round = 0; round < 12; round++){
+	foreach( effect in ["miss","poise-","timing-","heal","wit+","drain"]){
+		ui.pulse( ui.his3, ui.mine3, effect);
+		ui.step( 300.0);
+		if( !ui.gestures[5].v.visible) throw "TEST FAIL " .. effect;
+		ui.step( 550.0);
+		if( !allQuiet()) throw "TEST FAIL leak " .. effect;
+	}
+}
+check( length( ui.views) == views && length( ui.bits) <= 60, "72 technique cues reused their views");
+check( ui.pips[0][1].visible && ui.pips[1][2].visible && ui.favBar.visible && ui.meBar.visible &&
+	ui.foeBar.visible && ui.matchL.visible, "HUD and round icons remain visible");
+local k = ui.mine3.type;
+ui.sheets[k] = null; ui.barb.name = null; ui.stamp.name = null;
+ui.strike( true, false, null, 36);
+ui.step( 760.0);
+check( !ui.barb.v.visible && ui.needles[k][0].visible && ui.ringt.visible, "missing sheet keeps 3D needles and ring");
+ui.step( 580.0);
+check( !ui.stamp.v.visible && ui.after, "missing sheet never displays an opaque square");
+ui.step( 70.0); ui.step( 1500.0);
+check( allQuiet() && ui.struck, "fallback finishes the action");
+ui.mood( false, "fall"); ui.step( 936.0);
+check( !ui.his3.o.visible && ui.gestures[1].v.visible, "broken mask hits the boards");
+ui.step( 2000.0);
+check( allQuiet(), "fall released all sprites and shards");
+ui.close();
+check( !::Rokugan.miniNow && !ui.err && !length( ui.views) && !length( ui.mine) &&
+	!ui.sheets && !ui.after, "field restored and all stage views removed");
+local flat = ::RTSadane( root);
+flat.caption( "Mitsue", "Ready." );
+flat.step( 16.0);
+check( !flat.err && flat.lHint.visible && flat.foeBar.visible, "2D duel view and controls");
+flat.close();
+printf( "[MASKVFX] PASS %d checks\n[VFX] DONE\n", checks.n);

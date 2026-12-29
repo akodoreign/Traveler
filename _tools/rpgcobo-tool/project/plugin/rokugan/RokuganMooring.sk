@@ -1,0 +1,178 @@
+// M222. The mooring and bollards are part of the existing Cove Fort mesh.
+// The event pages handle the fight, Check and letters. This script poses them.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtCoveLine <- null;
+::RPGStage.rtMooringRope <- null;
+local X=40.375,Z=6.18,Y=2.584;
+local setup=function(st){
+    local q={key="",owner=null,ms=0.,time=0.,props={},crew=[],saved=[],restore=null,actors=null,
+        girl=null,captain=null,trail=null,focus=null};
+    st.rtCoveLine=q;
+    q.bank<-::getMotionData(::getResource("/resource/native_environment/mooring_line.mot"));
+    q.idle<-::getMotionData(::getResource("/resource/native_environment/mitsuhide_brand.mot"));
+    foreach(k in ["letters","signature","charm","drop","drop1","drop2","drop3","drop4","drop5"]){
+        local p=st.rtEnvironmentKit.add("mooring_"..(k.startsWith("drop")?"drop":k),0.,0.,0.,.03125,0.);
+        p.setVisible(false);q.props[k]<-p;
+    }
+    return q;
+};
+local end=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved)if(b.a && b.a.visible){
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);m.release(b.a);
+    }
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail && length(f.objs)==length(q.crew)){
+        local same=true;
+        foreach(i,b in q.crew)if(b!=f.objs[i])same=false;
+        if(same)f.trail=q.trail;
+    }
+    q.restore=q.crew;q.actors=null;q.key="";q.owner=null;q.saved=[];
+    foreach(k,g in q.props)g.setVisible(false);
+    st.resetCamerawork({fade=420,easing=2});
+};
+local join=function(st,q){
+    local f=::Rokugan.pfol,b={key="line",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.actors=b;
+    hall.cast(st,b);
+    q.crew=f.stage==st?clone f.objs:[];
+    q.trail=f.stage==st?clone f.trail:null;
+    foreach(a in b.party)if(a && a["nativeBody"] && !b.cast.find(@(z)z==a))hall.join(st,b,a);
+    q.captain=null;
+    foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+        if(p.dataid=="P101")q.captain=!i?st.player3d:i<=length(q.crew)?q.crew[i-1]:null;
+    }
+    foreach(a in b.cast)q.saved.append({a=a,p=Vector3D(a.pos),h=a.dir});
+    st.mainevent._setstopfunc("rt_cove_line",@()end(st,q));
+};
+local lens=function(st,q,x,y,z,v,p,h){
+    local a=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,p,0.],dpos=[x-a.x,y-a.y-.9,z-a.z],fade=445,easing=2});
+};
+::Rokugan.coveRope <- function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M222" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtCoveLine || setup(st);
+    if(key=="end"){end(st,q);return;}
+    q.key=key;q.ms=0.;
+    if(!q.owner)join(st,q);
+    if(key=="balance")lens(st,q,39.78,3.06,6.62,3.88,12.,132.);
+    else if(key=="ward")lens(st,q,X,3.63,Z,1.96,11.,147.);
+    else if(key=="sash")lens(st,q,39.95,2.91,6.38,1.92,14.,170.);
+    else if(key=="read")lens(st,q,39.60,2.97,6.34,1.48,60.,143.);
+    else lens(st,q,39.86,2.9,6.52,3.21,19.,163.);
+};
+local mix=@(a,b,t) a+(b-a)*t;
+local swing=@(u) .5-.5*Math.cos(Math.PI*m.unit(u));
+local actor=function(a,x,z,h,q,f){
+    if(!a)return;
+    m.place(a,x,2.+(a["fieldSupport"]||0.),z,h);
+    m.pose(a,f?q.bank:q.idle,f||141.);
+};
+// EP497 wears her normal armour on the quay. Only this field actor's shoe
+// and skin index lists change. A different outfit keeps its own draw lists.
+local bare=function(q,a){
+    local o=a["nativeOutfit"],b=a["nativeBody"];
+    if(!o || !b || q["bare"]==o || a["nativeSkin"]!="side_chihaya")return;
+    q.bare<-o;
+    if(length(o.mesh.face)!=8 || length(b.mesh.face)!=5)return;
+    local foot=o.mesh.face[2],body=b.mesh.face[0];
+    if(foot.m.name!="fixed" || foot.len!=36372 || body.m.name!="c807060_core")return;
+    local res=::getResource("/resource/native_environment/mooring_feet.tri");
+    if(!res)return;
+    if(!res.userdata){
+        local bb=res.loadData(),count=bb.getb(),rows=[];
+        for(local i=0;i<count;++i){
+            bb.getb();
+            local face=PolygonFace();
+            face.loadPolygonFace(bb);rows.append(face);
+        }
+        res.flush();res.userdata=rows;
+    }
+    foreach(i,surface in [foot,body]){
+        local f=res.userdata[i];
+        surface.idx=f.idx;surface.len=f.len;surface.mode=f.mode;
+    }
+};
+local frame=function(st,q){
+    local t=q.ms,k=q.key,win=::rpgvar["G390"];
+    foreach(n,g in q.props)g.setVisible(false);
+    local a=m.actor(st,2);q.girl=a;
+    if(!a)return;
+    bare(q,a);
+    if(a["nativeWeapon"])a.nativeWeapon.setVisible(false);
+    local c=q.captain;
+    if(q.owner){
+        local cx=win?39.30:39.25,cz=win?6.38:7.51;
+        local f=k=="sash"?160.+30.*swing((t-640.)/688.):
+                k=="read"?190.+66.*swing(t/1550.):0.;
+        actor(c,cx,cz,Math.atan2(X-cx,Z-cz),q,f);
+        local i=0;
+        foreach(b in q.actors.cast)if(b && b.visible && b!=a && b!=c){
+            local x=36.4-.57*(i%2),z=8.2+.60*i;
+            actor(b,x,z,Math.atan2(X-x,Z-z),q,0.);++i;
+        }
+    }
+    if(!win){
+        m.place(a,X,Y,Z,0.);
+        local f=q.time*.023;
+        local sample=k=="balance"?Math.min(86.,t*.043):k=="ward"?30.:f-Math.floor(f/86.)*86.;
+        m.pose(a,q.bank,sample);
+        local arm=m.joint(a,"handF");
+        m.prop(q.props.charm,arm.x,arm.y-.095,arm.z,.2,.16*Math.sin(q.time*.007));
+        return;
+    }
+    m.place(a,X,2.143,Z,-Math.HPI);
+    local stretch=k=="sash"?88.+64.*swing(t/1490.):k=="read"?152.-64.*swing(t/780.):88.;
+    m.pose(a,q.bank,stretch);
+    if(k=="sit"){
+        for(local i=0;i<6;i++){
+            local u=m.unit((t-138.*i-144.)/510.);
+            if(u>=1. || u<=0.)continue;
+            local p=m.joint(a,i%2?"handN":"footF"),g=q.props[i?"drop"..i:"drop"];
+            m.prop(g,p.x+.024*Math.cos(i*4.),p.y-(p.y-1.041)*u*u,p.z+.02*i,0.,0.);
+        }
+    }
+    if(!q.owner || !c || !c["nativeBody"])return;
+    local h=m.joint(a,"handN"),l=m.joint(c,"handN"),r=m.joint(c,"handF");
+    local x=(l.x+r.x)*.5,y=(l.y+r.y)*.5,z=(l.z+r.z)*.5;
+    if(k=="sash"){
+        local u=swing((t-420.)/410.),w=swing((t-1170.)/320.);
+        local sash=m.joint(a,"pelvis");
+        m.prop(q.props.letters,mix(mix(sash.x-.136,h.x,u),x,w),
+               mix(mix(sash.y+.092,h.y+.026,u),y+.034,w),
+               mix(mix(sash.z,h.z,u),z,w),.11,0.);
+    }else if(k=="read"){
+        local g=t<470.?q.props.letters:q.props.signature;
+        m.prop(g,x+.043,y+.018,z,.1,-.18);
+    }
+};
+::RPGStage.rtBeforeCoveLine <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeCoveLine(dt);
+    if(mapid!="M222" || !player3d || !rtEnvironmentKit)return;
+    if(!this["rtMooringRope"])rtMooringRope=rtEnvironmentKit.add("mooring_hawser",X,2.49,Z,.03125,0.);
+    if(!rtCoveLine && ::rpgvar["G391"])return;
+    local q=rtCoveLine || setup(this);
+    if(q.owner && q.owner!=mainevent)end(this,q);
+    if(q.restore && !mainevent){
+        local f=::Rokugan.pfol;
+        if(f.stage==this)foreach(i,b in f.objs)if(i<length(q.restore) && q.restore[i]==b && b && b.visible){
+            b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+            b.anime2({id=f.walking[i]?"walk":"stand"});
+        }
+        q.restore=null;
+    }
+    if(::rpgvar["G391"] && !q.owner)return;
+    q.time+=Math.min(110.,dt);
+    if(q.owner){
+        q.ms+=Math.min(120.,dt);
+        if(camwork && camwork["toloc"]){
+            local p=player3d.pos,a=q.focus;
+            if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+            camwork.toloc(a[0],a[1],a[2]);
+        }
+    }
+    frame(this,q);
+};

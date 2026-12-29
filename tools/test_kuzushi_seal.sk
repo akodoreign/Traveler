@@ -1,0 +1,48 @@
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)),p=st.player3d.pos;
+printf("[SEAL] %S %d %d %d %d %d %d %d %d %d %d %d %d %S %.2f %.2f %.2f %.2f %.5f\n",
+       st.mapid,int(!!v["G661"]),int(!!v["G669"]),int(!!v["G671"]),int(!!v["G672"]),
+       int(!!v["G673"]),int(v["G1750"]||0),int(v["G1751"]||0),::rpgstat.countItems("A138",false),
+       ::rpgstat.countItems("I174",false),int(v["G293"]||0),int(v["G294"]||0),int(v["G1227"]||0),
+       goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.,p.x,p.z,r.clock.total());
+if(st.searchdst && st.searchdst["event"] && st.searchdst.event["data"])
+    printf("[SEAL-CHECK] %S\n",st.searchdst.event.data.name);
+printf("[SEAL-JOURNAL] %S\n",r.journalMainText());
+local team="",gear="";
+foreach(b in ::rpgstat.members) if(b){
+    team=team .. "-" .. b.dataid;
+    foreach(i,item in b.equips) if(item) gear=gear .. "+" .. i .. "-" .. item.dataid;
+}
+printf("[SEAL-TEAM] %S %S\n",team,gear);
+local save=::arguments.indexOf("-rtsealsave");
+r.sealVisits <- int(r["sealVisits"]||0)+1;
+if(save>=0 && r.sealVisits==int(::arguments[save+3])){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    printf("[SEAL-SAVE] %S\n",st.mapid);
+}
+local trace=::arguments.indexOf("-rtsealtrace");
+if(trace<0 || r["sealTracing"]) return;
+r.sealTracing <- true;
+local prefix="tmp/rt_shot/bot_seal_" .. ::arguments[trace+1] .. "_";
+newthread().start(@(){
+    local shots={};
+    while(1){
+        sleep(27);
+        local here=::rpgstage;
+        if(!here || !here["rtKuzushi"]) continue;
+        local q=here.rtKuzushi;
+
+        foreach(shot in [["breath",1090],["roar",661],["wound",738],["collapse",1170],["collapse",2130],
+              ["kneel",1100],["close",1110],["close",1660],["close",2720],["wait",780],["release",1060]]){
+            local id=shot[0] .. shot[1];
+            if(q.key!=shot[0] || q.ms<shot[1] || shots[id]) continue;
+            shots[id] <- true;
+            printf("[SEAL-BEAT] %S %d %d %.3f %d %d\n",id,int(q.ms),int(!!(q["oni"] && q.oni.visible)),
+                q["light"]?q.light.power:0.,int(q.hero==here.player3d),int(!!(q["cord"] && q.cord.visible)));
+            r.rtshot(prefix .. id .. ".raw");
+        }
+    }
+});

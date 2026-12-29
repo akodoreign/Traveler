@@ -1,0 +1,122 @@
+// Native popup checks on a disposable M001 2 battle, desktop and -rt-laptop.
+// -debuglv 20 -rtfast -rt "lead P100;party P104,P103,P107" -rtbot evalf,../../tools/test_resource_layout.sk
+local stage = ::rpgstage, b = stage.battle, r = ::Rokugan, pc = b.members[1];
+local actor = b.getChara3D( pc ), area = actor.scn.ref.bnd;
+local check = function( ok, note ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. note );
+	printf( "[VFX] PASS %S\n", note );
+};
+local warning = "Ijako: It's eating our breath, not our blood!", echo = "The gentle echo stands between you.";
+local gain = "STRIKE FROM THE VOID +1 VP", read = "KITSUKI'S EYES +1 VP";
+pc.setLV( 47 );
+sleep( 2800 );
+check( actor["nativeBody"] && pc.dataid == "P104" && pc.MAXMP > 6, "native recipient" );
+local sample = @( text ) actor.createPopDamageView( text, 0xc080ffff, 0 );
+local ctrl = sample( "-56 MP  -1 VP" );
+foreach( index, text in [null, 4, "0", "MISS", "-56", "+2 VP", "FOCUS 1/3", "HEARS THE SONG", "DEDUCED",
+	"- MP  -1 VP", "A2 MP  -1 VP", "--2 MP  -1 VP", "-1A MP  -1 VP", "-1 MP  -1 VP!",
+	"00 MP  0 VP", "1 MP  0 VP", "0 MP  1 VP", "0 MP  -9 VP", "0 MP  0 VP!", "0 MP   0 VP",
+	"-2 MP  -2 VP", "STAND AGAINST THE WAVES +1", "STAND AGAINST THE WAVES +6", read .. "!" ] )
+	check( !r.resourceLayout( actor, text, ctrl ), "ordinary popup %d" % index );
+check( !r.resourceLayout( null, echo, ctrl ) && !r.resourceLayout( actor, warning, null ), "missing actor or view" );
+// Reuse one placement callback as its speaker crosses both screen edges.
+local bounds = { x=0, y=280, w=64, h=100 };
+local speaker = { scn=actor.scn, projectBounds=@() bounds };
+local verify = function( text, measure=true ){
+	local v = sample( text ), w = v.findChild( "dmglbl" ).textbox.bnd.w;
+	local place = r.resourceLayout( speaker, text, measure ? v : { findChild=@( name ) null } );
+	local valid = !!place;
+	foreach( x in [-120, 510, area.w+80] ){
+		bounds.x = x;
+		place( v );
+		valid = valid && v.pos.x-w*.5 >= 18 && v.pos.x+w*.5 <= area.w-18 &&
+			v.pos.y >= 174 && v.pos.y <= 246 && (x != 510 || Math.abs( v.pos.x-542 ) < 1);
+	}
+	check( valid, (measure ? "measured " : "fallback ") .. text );
+	return v.pos.y;
+};
+foreach( text in [warning,echo,gain,read,"-0 MP  -1 VP","-1 MP  -1 VP","-99999 MP  -1 VP","-2147483647 MP  -1 VP",
+	"-0 MP  -0 VP","-1234 MP  -0 VP","0 MP  0 VP","-38 MP  0 VP","0 MP  -1 VP"] ){
+	verify( text );
+	verify( text, false );
+}
+foreach( n in [2,3,4,5] ) verify( "STAND AGAINST THE WAVES +%d" % n );
+check( verify( "-56 MP  -1 VP" )-verify( warning ) >= 56 &&
+	verify( "STAND AGAINST THE WAVES +5" )-verify( gain ) >= 56, "clearance throughout both bounces" );
+
+// Observe the original command, popup queue and native view. No injected rolls.
+local track = { hits=0, value=0, wait=0, queued="", placed="", onscreen={} };
+::Rokugan._test_resource_layout <- ::Rokugan.resourceLayout;
+::Rokugan.resourceLayout <- function( body, text, view ){
+	local place = this._test_resource_layout( body, text, view );
+	if( !place ) return null;
+	track.placed = track.placed .. body.rpgobj.dataid .. " " .. text .. ";";
+	local points = track.onscreen;
+	return function( v ){
+		place( v );
+		points[text] <- [v.pos.x, v.pos.y];
+	};
+};
+::Rokugan._test_resource_pop <- ::Rokugan.pop;
+::Rokugan.pop <- function( who, text, col=0xffd040ff ){
+	track.queued = track.queued .. who.dataid .. " " .. text .. ";";
+	return this._test_resource_pop( who, text, col );
+};
+::Rokugan._test_resource_impact <- ::Rokugan.impactEffect;
+::Rokugan.impactEffect <- function( body, dmg, id ){
+	local result = this._test_resource_impact( body, dmg, id );
+	if( dmg.dst == pc ){
+		track.hits++;
+		track.value = dmg.val;
+		track.wait = result.waittime;
+	}
+	return result;
+};
+local enemy = function( key, x, z ){
+	local e = RPGEnemy(), m = stage.getLocation( "*enemyloc" );
+	e.setDataID( key );
+	local p = Vector3D( m.pos ).add( x, 0, z );
+	b.addBattleEnemy( e ).setPosition( (p.x,p.y,p.z,m.dir) );
+	b.syncEnemyListUI();
+	return e;
+};
+local oni = enemy( "E359", .7, 0 ), mieko = enemy( "E414", -1.3, -3.24 );
+local prior = ::rpgvar["G684"];
+local take = function( key, foe, mp, vp, protectedByEcho, first ){
+	local sk = ::conf.skill[key], cmd = SkillCommand( foe, sk, b.getCommandTargets( foe, pc, sk.cmdtgt, false ) );
+	cmd.waitFor( foe, pc );
+	pc.HP = pc.MAXHP;
+	pc.MP = mp;
+	r.state( pc ).bp = vp;
+	local loss = Math.min( mp, Math.max( 1, pc.MAXMP/6 ) ), tag = "%S mp=%d vp=%d" % (key,mp,vp);
+	local mpText = loss > 0 ? ("-%d MP" % loss) : "0 MP";
+	local line = protectedByEcho ? echo : (mpText .. (vp > 0 ? "  -1 VP" : "  0 VP"));
+	local order = (protectedByEcho ? foe : pc).dataid .. " " .. line .. ";";
+	if( first ) order = order .. foe.dataid .. " " .. warning .. ";";
+	track.hits = 0;
+	track.queued = ""; track.placed = ""; track.onscreen = {};
+	cmd.exec();
+	cmd.waitFor( foe, pc );
+	sleep( 760 );
+	printf( "[RESOURCE] %S hp=-%d mp=%d vp=%d queued=%S placed=%S\n", tag, track.value, pc.MP, r.state( pc ).bp, track.queued, track.placed );
+	check( track.hits == 1 && track.wait == 200 && pc.HP == pc.MAXHP-track.value, tag .. " one native hit" );
+	check( pc.MP == mp-(protectedByEcho ? 0 : loss) && r.state( pc ).bp == (protectedByEcho ? vp : Math.max( vp-1, 0 )), tag .. " final resources" );
+	check( track.queued == order && track.placed == order, tag .. " popup order and recipients" );
+	local pos = track.onscreen[line], head = actor.projectBounds();
+	check( pos && pos[1]+54 <= head.y+head.h*.16 && (!first || pos[1]-track.onscreen[warning][1] >= 56), tag .. " separated lines" );
+};
+sleep( 600 );
+::rpgvar["G684"] = 0;
+take( "S436", oni, pc.MAXMP, 2, false, true );
+take( "S473", mieko, 1, 1, false, false );
+::rpgvar["G684"] = 1;
+take( "S473", mieko, pc.MAXMP, 2, true, false );
+take( "S473", mieko, 0, 0, false, false );
+take( "S473", mieko, 0, 1, false, false );
+take( "S436", oni, 1, 0, false, false );
+check( r.state( mieko ).eblocks == 1, "one echo consumed" );
+::rpgvar["G684"] = prior;
+::Rokugan.impactEffect = ::Rokugan._test_resource_impact;
+::Rokugan.pop = ::Rokugan._test_resource_pop;
+::Rokugan.resourceLayout = ::Rokugan._test_resource_layout;
+printf( "[VFX] DONE\n" );

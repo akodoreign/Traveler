@@ -1,0 +1,13 @@
+local r = ::Rokugan, v = ::rpgvar;
+if(::rpgstage.mapid == "M586"){
+    if(!("envoyTest" in r)){
+        r.envoyTest <- true;
+        local pos = ::arguments.indexOf("-rtmantiscase");
+        local result = pos >= 0 && ::arguments[pos + 1] == "heard";
+        r.roll = function(pct) { return result; };
+    }
+    printf("[ENVOY] M586 %d %d %d\n", int(v["G835"] || 0), int(v["G833"] || 0), int(v["G060"] || 0));
+} else {
+    printf("[ENVOY] M499 %d %d\n", int(v["G1879"] || 0), int(v["G1882"] || 0));
+}
+if(r.bustview && r.bustview.target > 0) printf("[ENVOY] visible %S\n", r.bustkey);

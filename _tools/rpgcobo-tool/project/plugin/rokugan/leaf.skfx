@@ -1,0 +1,394 @@
+//	Rokugan Traveler: living plants (tools/nature_forge.py). leaf.basic = leaves cut out by their picture, matt, lit softly from
+//	all round and glowing where the sun stands behind them; leaf.wood = the trunk that carries them. Both bend in the wind:
+//	the second pair of picture coordinates says how far a point follows it (z: 0 at the root .. 1 at the top, w: flutter).
+//	The hour of the wind comes with the material's uvmat (RokuganWind.sk): [3] = time, strength, heading x, heading z.
+declare leaf;
+
+module mod_math;
+module mod_transform;
+module mod_pbrg;
+module mod_pbrlighting;
+
+param leaf
+{
+	attribute lowp vec4 in_col <id=COLOR1>;
+	attribute highp vec4 in_uv <id=UV1>;
+
+	uniform sampler2D coltex1 <id=COLORTEX1>;
+	uniform sampler2D coltex2 <id=COLORTEX2>;	//	normal
+	uniform sampler2D coltex3 <id=COLORTEX3>;	//	roughness, metal, hollows (wood only)
+
+	uniform highp mat4 uvmat <id=UVMAT>;
+	uniform mediump mat4 mtl <id=PBRMATERIAL>;
+	uniform highp vec3 rt_ppos <id=WORLDPOS>;
+	uniform highp mat4 rt_vmat <id=VMAT>;
+	uniform highp mat4 rt_invv <id=ENV3MAT>;
+	uniform highp mat4 rt_sun <id=ENV1MAT>;
+
+	varying mediump vec3 v_n;
+	varying highp vec3 v_wvp;
+	varying highp vec4 v_wvpp;
+	varying highp vec4 v_uv;
+	varying lowp vec4 v_tan;
+	varying mediump vec4 v_col;
+}
+
+param leafdepth
+{
+	attribute lowp vec4 in_col <id=COLOR1>;
+	attribute highp vec4 in_uv <id=UV1>;
+
+	uniform sampler2D coltex1 <id=COLORTEX1>;
+	uniform highp mat4 uvmat <id=UVMAT>;
+	uniform highp vec3 zrange <id=DEPTHRANGE, scale=(1.0,65535.0)>;
+	uniform highp vec3 rt_ppos <id=WORLDPOS>;
+	uniform highp mat4 rt_vmat <id=VMAT>;
+	uniform highp mat4 rt_invv <id=ENV3MAT>;
+
+	varying mediump vec3 v_n;
+	varying highp vec3 v_wvp;
+	varying highp vec4 v_wvpp;
+	varying highp vec4 v_uv;
+	varying lowp vec4 v_tan;
+	varying mediump vec4 v_col;
+
+	fragout highp vec4 fragcolor;
+}
+
+define leafearth
+{
+	#define LEAF_EARTH 1
+}
+define leafwood
+{
+	#define LEAF_WOOD 1
+}
+define leafshade
+{
+	#define LEAF_SHADE 1
+}
+
+vs leaf
+{
+	highp vec3 blown( in highp vec3 p, in highp vec3 n){
+		$(UVMAT) {
+			highp vec4 w = uvmat[3];
+			highp vec2 at = vec2( 0.0);
+			highp vec3 d = vec3( w.z, 0.0, w.w);
+			#ifndef LEAF_SHADE
+			highp mat3 m = mat3( rt_invv) * mat3( wvmat);
+			at = (rt_invv * wvmat * vec4( 0.0, 0.0, 0.0, 1.0)).xz;
+			d = d * m / max( dot( m[0], m[0]), 0.0001);			//	the same wind for every plant, however it is turned
+			#endif
+			highp float t = w.x - dot( at, vec2( 0.21, 0.13));
+			highp float gust = 0.55 + 0.45 * sin( t * 0.43 + at.x * 0.07) * sin( t * 0.29 + 1.7);
+			highp float push = (0.45 + 0.55 * sin( t * 1.25)) * gust + 0.18 * sin( t * 2.9 + 1.0);
+			highp float h = in_uv.z * (0.35 + max( p.y, 0.0)) * 0.021 * w.y;
+			p += d * (push * h);
+			highp float ph = dot( p, vec3( 5.1, 3.7, 4.3));
+			p += (n * sin( t * 3.7 + ph) * 0.5 + d * sin( t * 2.6 + ph * 0.7) + vec3( 0.0, sin( t * 3.1 + ph * 1.3) * 0.5, 0.0)) * (in_uv.w * gust * w.y * 0.013);
+		}
+		return p;
+	}
+	void main(){
+		highp mat4 transmat = getTransformedVectorsPN( blown( in_pos.xyz, in_n.xyz), in_n.xyz);
+		gl_Position = v_wvpp = pmat * transmat[0];
+		v_wvp = transmat[0].xyz;
+		v_n = transmat[1].xyz;
+		$(UV5) v_tan = transmat[2];
+		v_uv = in_uv;
+		$(COLOR1) { v_col = in_col; } : { v_col = vec4( 1.0); }
+	}
+}
+
+fs leafcut
+{
+	//	(the see-through bubble round the traveler, as in pbr.skfx rt_cut)
+	bool rt_cut( in highp vec3 fv){
+		if( dot( rt_ppos, rt_ppos) < 0.0001) return false;
+		highp vec3 pv = ( rt_vmat * vec4( rt_ppos + vec3( 0.0, 0.8, 0.0), 1.0)).xyz;
+		if( length( fv) > length( pv) - 0.4) return false;
+		highp vec4 fw = rt_invv * vec4( fv, 1.0);
+		if( fw.y < rt_ppos.y + 0.35) return false;
+		highp float d = length( (fv.xy - pv.xy * (length( fv) / length( pv))) / vec2( 1.9, 2.1));
+		if( d > 1.0) return false;
+		return bayer4( gl_FragCoord.xy) < smoothstep( 1.0, 0.45, d);
+	}
+	//	far away the small pictures wash out: the cut follows, so that a crown keeps its fullness
+	bool leaf_out( in lowp float a, in highp vec2 uv){
+		highp vec2 q = fwidth( uv) * 1024.0;
+		return a < mix( 0.46, 0.20, clamp( log2( max( max( q.x, q.y), 1.0)) * 0.22, 0.0, 1.0));
+	}
+}
+
+//	leaf.earth: a patch of moss, a road, a wet place lying on the ground. uv z = how far it is to the rim, in metres; the rim is
+//	torn, with crumbs before it, so that no piece of ground ends in a line (tools/nature_forge.py earth).
+fs leafearth
+{
+	highp float eh( in highp vec2 p){ p = fract( p * vec2( 0.1031, 0.1137)); p += dot( p, p.yx + 33.33); return fract( (p.x + p.y) * p.x * 7.13 + p.y); }
+	highp float en( in highp vec2 p){ highp vec2 i = floor( p), f = fract( p); f = f * f * (3.0 - 2.0 * f); return mix( mix( eh( i), eh( i + vec2( 1.0, 0.0)), f.x), mix( eh( i + vec2( 0.0, 1.0)), eh( i + vec2( 1.0, 1.0)), f.x), f.y); }
+	bool earth_out( in highp float rim, in highp vec3 fv){
+		if( rim > 0.95) return false;
+		highp vec2 w = (rt_invv * vec4( fv, 1.0)).xz + 100.0;
+		highp float q = en( w * 1.9) * 0.42 + en( w * 5.3) * 0.26 + en( w * 17.0) * 0.18 + en( w * 43.0) * 0.14;
+		highp float a = (rim * 1.25 - q + 0.02) / 0.16;
+		return a < bayer4( gl_FragCoord.xy);
+	}
+}
+
+fs leaf
+{
+	void main(){
+		#ifdef LEAF_EARTH
+		if( earth_out( v_uv.z, v_wvp)) discard;
+		mediump mat4 m = mtl;
+		mediump vec4 pix = vec4( 1.0);
+		$(COLORTEX1) pix = texture( coltex1, v_uv.xy);
+		mediump vec3 n = normalize( v_n);
+		$(UV5 && COLORTEX2) {
+			lowp vec3 texn = (texture( coltex2, v_uv.xy).xyz*2.0)-1.0;
+			mediump vec3 nv = (v_tan.xyz*texn.x - cross( n, v_tan.xyz)*v_tan.w*texn.y);
+			n = normalize( (n*(1.0/(1.0+length( nv)))) + nv);
+		}
+		$(COLORTEX3) {
+			const mediump int vi[9] = int[](0,0,1,1,2,2,2,2,2);
+			const mediump vec4 vv[9] = vec4[]( vec4(0.0),
+				vec4(1.0,1.0,1.0,0.0), vec4(1.0,0.0,0.0,0.0), vec4(0.0,1.0,0.0,0.0), vec4(1.0,0.0,0.0,0.0),
+				vec4(0.0,1.0,0.0,0.0), vec4(0.0,0.0,1.0,0.0), vec4(0.0,0.0,0.0,1.0), vec4(1.0,1.0,1.0,0.0)
+			);
+			lowp vec4 tx = texture( coltex3, v_uv.xy);
+			lowp ivec4 ii = ivec4( m[3]);
+			for( int l = 0;l < 4;l ++){ lowp int i = ii[l], j = vi[i]; m[j] *= mix( vec4(1.0), vec4(tx[l]), vv[i]); }
+		}
+		G g;
+		g.col = vec4( pix.xyz * m[0].xyz * v_col.xyz, 1.0);
+		g.n = n; g.rough = m[1].x; g.metal = m[1].y; g.gsel = m[1].z; g.mtype = uint( m[1].w); g.mparam = m[2];
+		FRAGOUT
+		#else
+		if( rt_cut( v_wvp)) discard;
+		mediump mat4 m = mtl;
+		mediump vec4 pix = vec4( 1.0);
+		$(COLORTEX1) pix = texture( coltex1, v_uv.xy);
+		#ifndef LEAF_WOOD
+		if( leaf_out( pix.w, v_uv.xy)) discard;
+		#endif
+		mediump vec3 n = normalize( v_n);
+		$(UV5 && COLORTEX2) {
+			lowp vec3 texn = (texture( coltex2, v_uv.xy).xyz*2.0)-1.0;
+			mediump vec3 nv = (v_tan.xyz*texn.x - cross( n, v_tan.xyz)*v_tan.w*texn.y);
+			#ifndef LEAF_WOOD
+			nv *= 0.55;
+			#endif
+			n = normalize( (n*(1.0/(1.0+length( nv)))) + nv);
+		}
+		G g;
+		g.col = vec4( pix.xyz * m[0].xyz * v_col.xyz, 1.0);
+		#ifndef LEAF_WOOD
+		g.col.xyz = min( g.col.xyz * 1.38, vec3( 0.94));	//	(a leaf in the light is a bright thing)
+		#endif
+		g.gsel = m[1].z;
+		g.mtype = 3u;								//	light that wraps round (mod_pbrlighting: lighting_cel)
+		g.mparam = vec4( 1.0, 0.0, 0.0, 0.0);
+		g.metal = 0.0;
+		#ifdef LEAF_WOOD
+		g.rough = 0.92;
+		$(COLORTEX3) { lowp vec4 q = texture( coltex3, v_uv.xy); g.rough = max( q.x, 0.6); g.mparam.x = q.z; }
+		#else
+		g.rough = 0.97;
+		{	//	light through the leaf: the side turned from the sun takes some of it, warmer and greener
+			highp vec3 l = rt_sun[1].xyz;
+			highp float back = clamp( 0.30 - dot( n, l), 0.0, 1.0) * v_col.y;
+			highp float along = clamp( dot( normalize( v_wvp), l) * 0.5 + 0.5, 0.0, 1.0);
+			n = normalize( n + l * (back * (0.45 + 0.75 * along)));
+			g.col.xyz *= mix( vec3( 1.0), vec3( 1.16, 1.12, 0.62), back * (0.35 + 0.65 * along));
+		}
+		#endif
+		g.n = n;
+		FRAGOUT
+		#endif
+	}
+}
+
+fs leafdepth
+{
+	void main(){
+		#ifdef LEAF_EARTH
+		if( earth_out( v_uv.z, v_wvp)) discard;
+		#else
+		#ifndef LEAF_SHADE
+		if( rt_cut( v_wvp)) discard;
+		#endif
+		#endif
+		#if !defined( LEAF_WOOD) && !defined( LEAF_EARTH)
+		$(COLORTEX1) { if( leaf_out( texture( coltex1, v_uv.xy).w, v_uv.xy)) discard; }
+		#endif
+	}
+}
+
+technique basic
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+
+	pass {
+		using transform, bayer, leafcut;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		passfilter = 1024;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer, leafcut;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		passfilter = 512;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer, leafcut;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		passfilter = 256;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer;
+		using pbrout_error;
+		passfilter = 255;
+		param = leaf;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+	pass(depth) {
+		using transform, bayer, leafcut;
+		BLEND = OFF;
+		param = leafdepth;
+		vs = leaf;
+		fs = leafdepth;
+	}
+	pass(shadow) {
+		using transform, bayer, leafcut, leafshade;
+		BLEND = OFF;
+		param = leafdepth;
+		vs = leaf;
+		fs = leafdepth;
+	}
+}
+
+technique wood
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+
+	pass {
+		using transform, bayer, leafcut, leafwood;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		passfilter = 1024;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer, leafcut, leafwood;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		passfilter = 512;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer, leafcut, leafwood;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		passfilter = 256;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer;
+		using pbrout_error;
+		passfilter = 255;
+		param = leaf;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+	pass(depth) {
+		using transform, bayer, leafcut, leafwood;
+		BLEND = OFF;
+		param = leafdepth;
+		vs = leaf;
+		fs = leafdepth;
+	}
+	pass(shadow) {
+		using transform, bayer, leafcut, leafwood, leafshade;
+		BLEND = OFF;
+		param = leafdepth;
+		vs = leaf;
+		fs = leafdepth;
+	}
+}
+
+technique earth
+{
+	apilevel = 30, 31;
+	tag = "3d shading particle pbr";
+
+	pass {
+		using transform, bayer, leafcut, leafearth;
+		using g, packg, tonemapping;
+		using pbrout_deferred;
+		passfilter = 1024;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer, leafcut, leafearth;
+		using g, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_linear;
+		passfilter = 512;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer, leafcut, leafearth;
+		using g, colorspace, tonemapping, pbrlighting;
+		using pbrout_forward, pbrout_forward_srgb;
+		passfilter = 256;
+		param = leaf;
+		vs = leaf;
+		fs = leaf;
+	}
+	pass {
+		using transform, bayer;
+		using pbrout_error;
+		passfilter = 255;
+		param = leaf;
+		vs = pbrout_error;
+		fs = pbrout_error;
+	}
+	pass(depth) {
+		using transform, bayer, leafcut, leafearth;
+		BLEND = OFF;
+		param = leafdepth;
+		vs = leaf;
+		fs = leafdepth;
+	}
+	pass(shadow) {
+		using transform, bayer, leafcut, leafearth;
+		BLEND = OFF;
+		param = leafdepth;
+		vs = leaf;
+		fs = leafdepth;
+	}
+}

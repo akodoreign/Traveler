@@ -1,0 +1,67 @@
+// Run in a disposable session with tools/test_mask_market.py --engine.
+// Use the real growth, damage, menu and turn code without waiting for dialogue.
+class MaskProbe extends ::SadaneDuel {
+	constructor( a, b){
+		super( null, a, b, null, null, "merchant");
+		ui = { shotname = null, caption = @( a, b) null, menu = @( a, b) null, desc = @( a) null };
+	}
+	function say( who, text, ms = 2200){}
+	function draw(){}
+	function act( a, id){}
+	function choose( items, cancel, autopick = 0){ return 0; }
+}
+class MaskOrderProbe extends MaskProbe {
+	constructor( a, b){ super( a, b); }
+	order = "";
+	function pickBarb( side, best){ return ::Rokugan.sadaneData().masks.iron.barbs[0]; }
+	function barb( side, b, last = false){
+		order = order .. (side == me ? "M" : "F");
+		if( side == me || length( order) > 2) foe.masks[0].comp = 0;
+	}
+}
+local check = function( ok, text){ if( !ok) throw text; };
+local mask = function( k){ return { key = k, lv = 3, comp = 50, xp = 0 }; };
+local side = function( k){ return { name = k, masks = [mask( k)], played = { [0] = true }, cur = 0,
+	wit = 0, poise = 0, timing = 0, stunned = false, steady = false }; };
+local me = side( "iron"), foe = side( "cedar"), du = MaskProbe( me, foe);
+local d = ::Rokugan.sadaneData(), a = me.masks[0], b = foe.masks[0];
+du.fav = 100;
+foreach( key, info in d.masks){
+	a.key = key;
+	foreach( i, lv in [1, 4, 11, 16, 20]){
+		a.lv = lv;
+		local opts = du.barbItems( me);
+		check( length( opts) == Math.min( 5, i+2), "menu count " .. key);
+		foreach( j, item in opts) check( item.barb.name == info.barbs[j].name, "missing move " .. key);
+	}
+}
+a.key = "iron"; a.lv = 3;
+me.masks.append( mask( "ink")); me.played[1] <- true;
+me.masks.append( mask( "silk"));
+me.masks.append( mask( "clay")); me.played[3] <- true; me.masks[3].comp = 0;
+du.gainXp( { lv = 1 } );
+check( a.lv == 4 && a.xp == 0 && a.earned == 11, "first win");
+check( me.masks[1].xp == 5 && !me.masks[2].xp && !me.masks[3].xp, "shared XP");
+du.gainXp( { lv = 1 } ); du.gainXp( { lv = 1 } );
+check( a.lv == 5 && a.xp == 4 && a.earned == 33, "carry");
+a.lv = 19; a.xp = 587;
+du.gainXp( { lv = 1 } ); du.gainXp( { lv = 1 } );
+check( a.lv == 20 && !a.xp && a.earned == 44, "cap");
+a.lv = 4; b.lv = 4;
+local stun = clone d.masks.iron.barbs[2];
+stun.acc = 100;
+du.barb( me, stun);
+check( foe.stunned && b.comp < 50 && b.comp > 0, "stun");
+foe.stunned = false; foe.steady = true;
+du.barb( me, stun);
+check( !foe.stunned, "repeat stun");
+local drain = clone d.masks.cedar.barbs[2];
+drain.acc = 100; b.comp = 10; a.comp = 50;
+du.barb( foe, drain);
+check( b.comp > 10 && b.comp == 10 + int( (50 - a.comp) / 2), "drain");
+local player = side( "iron"), rival = side( "iron");
+player.stunned = true; player.timing = 3; rival.timing = -3;
+local test = MaskOrderProbe( player, rival);
+check( test.run() == 1 && test.order == "FM" && !player.stunned && !player.steady, "one missed turn");
+printf( "[MASKTEST] PASS menus growth stun drain turn-order\n");
+::rpgvar["G499"] = true;

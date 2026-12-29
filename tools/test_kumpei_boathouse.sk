@@ -1,0 +1,45 @@
+local st=::rpgstage, r=::Rokugan, v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), flags="";
+foreach(id in ["G1815","G1816","G1817","G1818","G1819","G724","G725","G723","G736","G1820"])
+    flags=flags .. (v[id] ? "1" : "0");
+printf("[CRANE] %S %S %d %d %.2f %S %.1f %.1f %d\n",st.mapid,flags,int(v["G1227"]||0),
+       ::rpgstat.countItems("I181",false),r.clock.hour(),goal?goal[0]:"none",
+       goal?goal[1]:0.,goal?goal[2]:0.,r.clock.day());
+local trace=::arguments.indexOf("-rtcranetrace");
+if(trace>=0 && !r["craneWatch"]){
+    r.craneWatch <- true;
+    newthread().start(@(){
+        local checks={}, prefix="tmp/rt_shot/bot_crane_" .. ::arguments[trace+1] .. "_";
+        for(local i=0;i<4800;i++){
+            sleep(37);
+            local s=::rpgstage;
+            if(!s || !s["rtKumpei"]) continue;
+            foreach(id in (s.mapid=="M313" ? [3,187,188] : [186])){
+                local ev=s.getEvent(id), a=ev ? ev["rp3d"] : null;
+                if(!a || !a.visible || !a["nativeBody"]) continue;
+                local clock=s.rtKumpei["age"], cue=null;
+                if(id==3 && s.rtKumpei.hand.visible) cue="blue";
+                if(id==3 && a.pos.x<6.) cue="door";
+                if(id==187 && a.pos.x>5.38) cue="captain";
+                if(id==188) cue="monk";
+                if(id==186 && a.pos.z<6. && a.pos.z>4.6) cue="shore";
+                if(id==186 && a.pos.z<4. && clock<0.) cue="boat";
+                if(id==186 && clock>1350.) cue="away";
+                if(!cue || checks[cue]) continue;
+                checks[cue] <- true;
+                printf("[KUMPEI] %S %d %S %.2f %.2f %.2f\n",cue,id,a.nativeKey,a.pos.x,a.pos.y,a.pos.z);
+                r.rtshot(prefix .. cue .. ".raw");
+            }
+        }
+    });
+}
+local save=::arguments.indexOf("-rtcranestate");
+if(save>=0 && !r["craneSaved"] && v[::arguments[save+1]] && st.mapid==::arguments[save+2]){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+3]).save(ObjectOutput.encode(::rpgstat));
+    r.craneSaved <- true;
+    printf("[CRANE-SAVE] %S\n",st.mapid);
+}
+flushStdOut();

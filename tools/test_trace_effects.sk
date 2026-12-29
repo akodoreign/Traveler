@@ -1,0 +1,262 @@
+// Disposable M001 groups 4, 22, 113, 121 and 135. One game per run.
+// -debuglv 20 -rtfast -rt "lead P105;party P102,P107,P100" -rtbot evalf,../../tools/test_trace_effects.sk
+// For a missing texture run, add -rt-trace-missing.
+local check = function( ok, line ){
+	if( !ok ) throw Exception( "VFX TEST FAIL " .. line );
+	printf( "[VFX] PASS %S\n", line );
+};
+local r = ::Rokugan, b = ::rpgstage.battle, foes = b.enemies, foe = foes[0];
+local mi = r.member( "Mitsue" ), ge = r.member( "Gendo" ), sa = r.member( "Sayo" ), na = r.member( "Natsuko" );
+local fetch = ::getResource, bank = "/resource/efx/rt/trace/";
+local missing = ::arguments.indexOf( "-rt-trace-missing" ) >= 0;
+local active = function( name=null ){
+	local seen = [];
+	::rpgstage.scn.findObject( function( o ){
+		if( o instanceof SK3DEffect && o.efx && typeof( o.efx["efx"] ) == SS_STRING &&
+			(name ? o.efx.efx == (bank .. name .. ".ptd") : o.efx.efx.indexOf( bank ) == 0) ) seen.append( o );
+		return false;
+	});
+	return length( seen );
+};
+local probe = function( key, who, dst ){
+	local cmd = SkillCommand( who, ::conf.skill[key], [dst] );
+	return Damage( cmd, dst );
+};
+sleep( 3150 );
+local body = b.getChara3D( foe );
+check( mi && ge && na && sa && body && body["nativeBody"], "native party and foe" );
+check( !r.traceLayout( body, "MISS" ) && !r.traceLayout( body, "NEXT: Other" ), "unrelated popup" );
+local probes = [];
+if( foe.dataid == "E460" ) probes = [["S125","box","box"]];
+else if( foe.dataid == "E486" ) probes = [["S125","face","face"],["S125","cling","cling"]];
+else{
+	local hit = probe( "S125", mi, foe );
+	check( !r.theftMark( hit, "box" ) && !r.theftMark( hit, "face" ) && !r.theftMark( hit, "cling" ),
+		"no Scorpion story delivery on ordinary foe" );
+	check( !r.theftMark( probe( "S004", na, na ), "take" ) &&
+		!r.theftMark( probe( "S004", foe, na ), "take" ), "wrong sides" );
+	foreach( flag in ["skip", "heal", "miss"] ){
+		hit[flag] = true;
+		check( !r.theftMark( hit, "take" ), flag .. " veto" );
+		hit[flag] = false;
+	}
+	hit.ovctx.hitefx <- "FX023";
+	check( !r.theftMark( hit, "take" ), "custom contact veto" );
+	foreach( key in ["S004","S125","S580","S122","S400"] ){
+		local cmd = SkillCommand( mi, ::conf.skill[key], [foe] );
+		foreach( field in ["useact","atkact","hitact"] ){
+			cmd.skill = clone ::conf.skill[key];
+			cmd.skill[field] = clone cmd.skill[field];
+			check( !r.theftMark( Damage( cmd, foe ), "take" ) && !r.readMark( cmd, foe, key == "S400" ),
+				key .. " replacement " .. field );
+		}
+	}
+	probes = [["S004","take","purse"],["S125","take","sleeve"],["S580","take","hook"],
+		["S580","denied","denied"],["S004","spent","spent"],["S004","empty","empty"],
+		["S122",null,"deduce"],["S400",null,"forecast"],["S400",null,"evidence"]];
+}
+local queued = foe["skill"];
+foreach( p in probes ){
+	if( p[0] == "S400" ) foe.setSkill( p[2] == "forecast" ? ::conf.skill["S101"] : null );
+	foreach( suffix in [".ptd",".webp"] ){
+		local path = bank .. p[2] .. suffix, hit = probe( p[0], mi, foe );
+		local touched = { yes=false };
+		::getResource = function( file ){
+			if( file != path ) return fetch( file );
+			touched.yes = true;
+			return null;
+		};
+		local visible = p[1] ? r.theftMark( hit, p[1] ) : r.readMark( hit.cmd, foe, p[0] == "S400" );
+		::getResource = fetch;
+		check( touched.yes && !visible && !active() && !hit.rtTheftMark && !hit.cmd.rtReadMark, p[2] .. suffix .. " fallback" );
+	}
+}
+foe.setSkill( queued );
+
+local obs = { key="", start=0, ui=0, msg="", labels=[], notices=[], contacts=[], paths=[], order=[],
+	landAt=0, readAt=0, owner=null, stock=0, events=0, reads=0, partial=false };
+::Rokugan._test_read <- ::Rokugan.readMark;
+::Rokugan.readMark <- function( cmd, dst, group ){
+	local shown = this._test_read( cmd, dst, group );
+	obs.reads++;
+	if( shown ){
+		obs.readAt = skGetTime()-obs.start;
+		obs.order.append( dst );
+		local name = group ? (dst["skill"] ? "forecast" : "evidence") : "deduce";
+		obs.paths.append( active( name ) ? name : "absent" );
+	}
+	return shown;
+};
+::Rokugan._test_take <- ::Rokugan.theftMark;
+::Rokugan.theftMark <- function( hit, event, owner=null ){
+	local result = this._test_take( hit, event, owner );
+	obs.events++;
+	if( result ){
+		local art = event == "take" ? ({ S004="purse", S580="hook", S125="sleeve" })[obs.key] : event;
+		obs.owner = owner;
+		printf( "[ART] %S target=%S count=%d all=%d\n", art, hit.dst.dataid, active( art ), active() );
+		obs.order.append( hit.dst );
+		obs.paths.append( active( art ) == 1 && active() == 1 ? art : "absent or doubled" );
+	}
+	return result;
+};
+::Rokugan._test_hero <- ::Rokugan.heroMark;
+::Rokugan.heroMark <- function( stage, name, position, size ){
+	if( name == "hero_gendo_evidence" ) obs.stock++;
+	return this._test_hero( stage, name, position, size );
+};
+::Rokugan._test_layout <- ::Rokugan.traceLayout;
+::Rokugan.traceLayout <- function( actor, text ){
+	local place = this._test_layout( actor, text );
+	if( !place ) return place;
+	local xy = [0,0,7.5*length( text )];
+	obs.labels.append( xy );
+	return function( v ){
+		place( v );
+		xy[0] = v.pos.x;
+		xy[1] = v.pos.y;
+	};
+};
+::Rokugan._test_say <- ::Rokugan.pop;
+::Rokugan.pop <- function( actor, text, color=0xffd040ff ){
+	if( actor instanceof ::RPGEnemy && (text == "DEDUCED" || text.indexOf( "NEXT: " ) == 0) )
+		obs.notices.append( actor );
+	return this._test_say( actor, text, color );
+};
+::RPGMain._test_show <- ::RPGMain.showUI;
+::RPGMain.showUI <- function( m ){
+	local result = this._test_show( m );
+	if( m.key == "info_top" && m["time"] == 500 ){
+		obs.ui = skGetTime()-obs.start;
+		obs.msg = m.text;
+	}
+	return result;
+};
+::SkillCommand._test_calc <- ::SkillCommand.calcDamage;
+::SkillCommand.calcDamage <- function( hit ){
+	local result = this._test_calc( hit );
+	obs.contacts.append( hit.dst );
+	obs.landAt = skGetTime()-obs.start;
+	return result;
+};
+
+local take = function( key, pc, d, expected ){
+	local sk = ::conf.skill[key], targets = b.getCommandTargets( pc, d, sk.cmdtgt, false );
+	local cmd = SkillCommand( pc, sk, targets );
+	foreach( v in targets ) cmd.waitFor( pc, v );
+	local hp = {}, known = {}, before = length( b.stoleitems ), flag = d.battleflags & 0x10000;
+	local uses = r.usesLeft( pc, sk ), tp = pc.TP, mp = pc.MP;
+	foreach( v in foes ){ hp[v] <- v.HP; known[v] <- r.state( v ).known; }
+	obs.key = key; obs.msg = ""; obs.ui = 0; obs.labels = []; obs.notices = []; obs.contacts = []; obs.paths = [];
+	obs.order = []; obs.readAt = 0; obs.events = 0; obs.stock = 0; obs.reads = 0; obs.owner = null;
+	if( missing || obs.partial ) ::getResource = function( path ){
+		if( typeof( path ) == SS_STRING && path.indexOf( bank ) == 0 &&
+			(missing || path == (bank .. "forecast.webp")) ) return null;
+		return fetch( path );
+	};
+	obs.start = skGetTime();
+	cmd.exec();
+	foreach( v in targets ) cmd.waitFor( pc, v );
+	local elapsed = skGetTime()-obs.start;
+	::getResource = fetch;
+	local tag = key .. " " .. expected .. " ";
+	printf( "[TIMING] %S command=%d notice=%d clue=%d lastContact=%d events=%d reads=%d\n",
+		tag, elapsed, obs.ui, obs.readAt, obs.landAt, obs.events, obs.reads );
+	check( length( obs.contacts ) == length( targets ), tag .. "contact count" );
+	foreach( i,v in targets ) check( obs.contacts[i] == v, tag .. "contact " .. i );
+	foreach( v in foes ) check( hp[v] == v.HP, tag .. v.dataid .. " HP" );
+	check( pc.TP == tp-(key=="S580"?2:0) && pc.MP == mp && r.usesLeft( pc, sk ) == uses-(key=="S400"?1:0),
+		tag .. "costs" );
+	if( key == "S122" || key == "S400" ){
+		local marks = 0;
+		foreach( i,v in targets ){
+			local name = key == "S122" ? "deduce" : v["skill"] ? "forecast" : "evidence";
+			local visible = !missing && !(obs.partial && name == "forecast");
+			check( obs.notices[i] == v && r.state( v ).known == (known[v] | r.weakbits( v )), tag .. "known " .. i );
+			check( !!(cmd.rtReadMark && cmd.rtReadMark[v]) == visible, tag .. "cue owner " .. i );
+			if( visible ){
+				check( obs.order[marks] == v && obs.paths[marks] == name, tag .. "cue " .. i );
+				marks++;
+			}
+		}
+		check( !obs.events && length( obs.paths ) == marks, tag .. "one mark per available subject" );
+		if( pc == ge ){
+			check( missing ? obs.stock == 1 : obs.stock == 0 && obs.readAt >= 1380, "book closes before Deduce" );
+			check( length( obs.notices ) == 2 && obs.notices[1] == d, "rank-three forecast" );
+		}
+		local safe = length( obs.labels ) == length( obs.notices );
+		foreach( i,p in obs.labels ){
+			if( p[0]-p[2] < 12 || p[0]+p[2] > 1268 || p[1] < 150 || p[1] > 288 ) safe = false;
+			foreach( j,q in obs.labels ) if( j > i && Math.abs( p[1]-q[1] ) < 44 &&
+				Math.abs( p[0]-q[0] ) < p[2]+q[2]+6 ) safe = false;
+		}
+		check( safe, tag .. "readable native labels" );
+	}else{
+		local story = expected == "box" || expected == "cling" || expected == "face";
+		local acquired = expected != "denied" && expected != "empty" && expected != "spent" && expected != "face";
+		check( obs.events == (story?2:1) && !obs.reads && obs.ui > 0 && obs.landAt >= obs.ui+402,
+			tag .. "one original receipt wait" );
+		check( length( b.stoleitems ) == before+(acquired?1:0) && (d.battleflags & 0x10000) == (acquired?0x10000:flag),
+			tag .. "item and spent flag" );
+		check( acquired ? obs.msg.indexOf( "Stole " ) == 0 : obs.msg == (expected=="denied"?"$T.stealfail":"$T.noitems"),
+			tag .. "receipt" );
+		check( missing ? !length( obs.paths ) : length( obs.paths ) == 1 && obs.order[0] == d && obs.paths[0] == expected,
+			tag .. "deduplicated visual" );
+	}
+	sleep( 470 );
+	check( !active(), tag .. "cleanup" );
+};
+
+if( foe.dataid == "E460" ){
+	::rpgvar["G866"] = true; ::rpgvar["G867"] = false;
+	take( "S125", mi, foe, "box" );
+	check( ::rpgvar["G867"], "Iron Box taken" );
+	take( "S125", mi, foe, "spent" );
+}else if( foe.dataid == "E486" ){
+	::rpgvar["G897"] = false; ::rpgvar["G964"] = false;
+	local f = r.sfState();
+	f.stage = 1;
+	r.stealFace( b, foe );
+	sleep( 1550 );
+	local owner = f.who, bits = f.bits;
+	::Rokugan._test_roll <- ::Rokugan.roll;
+	::Rokugan.roll <- function( pct ){ return pct == 50 ? false : this._test_roll( pct ); };
+	take( "S125", mi, foe, "cling" );
+	check( f.who == owner && f.bits == bits && !::rpgvar["G964"], "retained face despite successful theft" );
+	::Rokugan.roll = ::Rokugan._test_roll;
+	::rpgvar["G897"] = true;
+	take( "S125", mi, foe, "face" );
+	check( !f.who && !f.bits && !f.pending && ::rpgvar["G964"] && (missing || obs.owner == owner),
+		"returned face and correct owner despite spent loot" );
+}else if( foe.dataid == "E525" ){
+	foreach( i,v in foes ) v.setSkill( i%2 ? ::conf.skill["S525"] : ::conf.skill["S408"] );
+	take( "S400", na, foe, "six forecasts" );
+	local dead = foes[5];
+	dead.HP = 0;
+	dead.putCondition( "K000" );
+	foes[2].setSkill( null );
+	obs.partial = true;
+	check( dead.isDead(), "offstage subject is dead" );
+	take( "S400", na, foe, "five living and one missing sheet" );
+	check( !obs.order.find( @( v ) v == dead ) && !obs.notices.find( @( v ) v == dead ), "dead foe excluded" );
+}else{
+	local a = foes[1], c = foes[2], d = foes[3];
+	take( "S004", na, a, "purse" );
+	take( "S125", mi, c, "sleeve" );
+	local data = d.data.item1, rate = data.rate;
+	data.rate = -1;
+	take( "S580", sa, d, "denied" );
+	data.rate = rate;
+	take( "S580", sa, d, "hook" );
+	take( "S580", sa, d, "spent" );
+	if( foe.dataid == "E200" ) take( "S004", na, foe, "empty" );
+	ge.setLV( 31 );
+	c.setSkill( ::conf.skill["S101"] );
+	a.setSkill( null );
+	take( "S122", ge, c, "notebook" );
+	take( "S122", mi, a, "school copy" );
+	foe.setSkill( ::conf.skill["S101"] );
+	d.setSkill( null );
+	take( "S400", na, foe, "mixed clues" );
+}
+printf( "[VFX] DONE\n" );

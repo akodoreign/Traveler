@@ -6,6 +6,7 @@
 //	Used by tools/gen_maps.py for the Crab Ch1 cart escort (S02 -> S03).
 //
 import BlockFlagID;
+import GamepadButtonCode;
 
 local v_0 = Vector3D();
 
@@ -225,6 +226,61 @@ class RTFollowAction extends EventMoveAction
 	props = []
 }
 
+//	Who answers when the player presses Talk (user 2026-12-23: "it tries to talk to its hireling, never buys anything"):
+//	a hireling or escort walks right at the player's side and caught the Talk meant for the merchant. A follower answers
+//	only when nobody else is in reach, and does not stand between the player and that somebody. (The engine's own
+//	RPGStage.updateSearchTarget with the followers held back.)
+local rtFollower = function( ev){
+	return !!ev && ((ev["data"] && ev.data["moveaction"] == "rt_follow") || (ev["page"] && ev.page["moveaction"] == "rt_follow"));
+};
+//	Only followers between the two? Looked at from both ends (a ray stops at the first thing it meets).
+local pastMates = function( world, a, b, mates){
+	local ar = a.gbnd, br = b.gbnd, day = ar.s * 0.8 / 3, dby = br.s * 0.8 / 3;
+	local ap = Vector3D( ar.x, ar.y + ar.s * 0.4, ar.z), bp = Vector3D( br.x, br.y + br.s * 0.4, br.z);
+	local free = function( from, to){
+		local r = world.rayTest( 1, from, to, -1, 0xF00, b3Result( 8));
+		return !r.len() || r.bodyb == a.b3body || r.bodyb == b.b3body || !!mates.find( @( v) r.bodyb == v.b3body);
+	};
+	for( local l = 0; l < 4; l++){
+		if( free( ap, bp) && free( bp, ap)) return true;
+		ap.y -= day; bp.y -= dby;
+	}
+	return false;
+};
+::RPGStage._rt_follow_reach <- ::RPGStage.reachTest;
+::RPGStage.updateSearchTarget <- function(){
+	local found = null, mate = null, dists = [0.4, 1.4], ppos = player3d.pos;
+	local shps = [b3Shape.createCylinder( 0.8, 0.75, 0.8), b3Shape.createCylinder( 1.25, 1.0, 1.25)];
+	local pvec = Vector3D( 0, 0.75, 1).rotate( player3d.dir, 0.0, 0.0);
+	for( local l = 0; l < 2 && !found; l++){						//	0: touch pages, 1: talk pages (1.4 m)
+		local pos = Vector3D( pvec).scale( dists[l]).add( player3d.pos);
+		local refs = b3world.contactTest( 0, shps[l], pos, -1, 0x400 | 0x100).getReferences();	//	G_EVENT | G_CHARA
+		refs.sort( @( v) v.gbnd.getFrontMostDistance( ppos));
+		local mates = refs.filter( @( v) rtFollower( v["event"]));
+		foreach( ev3d in refs){
+			local ev = ev3d["event"];
+			if( !ev || !ev.page || ev.page["trigger"] != 1 + l || !ev.eventTriggerable()) continue;
+			if( rtFollower( ev)){
+				if( !ev3d.visible) continue;	// A hidden escort must not leave its Check prompt on stage.
+				if( !mate && this._rt_follow_reach( player3d, ev3d)) mate = ev3d;
+				continue;
+			}
+			if( this._rt_follow_reach( player3d, ev3d) || (length( mates) && pastMates( b3world, player3d, ev3d, mates))){ found = ev3d; break; }
+		}
+	}
+	local newdst = found || mate;
+	if( newdst != searchdst){
+		searchdst = newdst;
+		searchpop.setTarget( newdst);
+		if( newdst) searchpop.setValue( "lbl", RichText( `[+4]${buttonicon( BTN_A)}[+0]  ${newdst.getSearchButtonLabel()}`));
+	}
+	local b = !!searchdst && !mainevent;
+	if( !searchpop.isFuncRunning( "actionfunc") && b != searchshown){
+		searchpop.action( b ? "show" : "hide");
+		searchshown = b;
+	}
+};
+
 //	Playtest helper: rpgcobo.exe -testplay -map M102 "[x,y,z,d]" -rtvar G010,G011,G061=0 sets those globals (true, or n)
 //	before the first stage launches (jump straight into a mid-chapter state).
 ::RPGStage._rt_launch2 <- ::RPGStage.launch;
@@ -419,6 +475,7 @@ class RTFollowAction extends EventMoveAction
 ::Rokugan.rtq <- null;
 ::Rokugan.rtqi <- 0;
 ::Rokugan.rtfast <- ::arguments.indexOf( "-rtfast") >= 0;
+::Rokugan.rthear <- !::Rokugan.rtfast && ::arguments.indexOf( "-rthear") >= 0;		//	(a listening test run: RokuganHear.sk)
 {
 	local i = ::arguments.indexOf( "-rtchoice");
 	if( i >= 0) ::Rokugan.rtq = ::arguments[i+1].split( ",").map( @( v) int( v));
@@ -427,6 +484,10 @@ local rtShowChoices = function( cmd){
 	::Rokugan.msgn <- ("msgn" in ::Rokugan ? ::Rokugan.msgn : 0) + 1;		//	(the test player: did anything answer?)
 	local q = ::Rokugan.rtq;
 	if( q && ::Rokugan.rtqi < length( q)){
+		// Listening tests can reach a choice while a victory line is playing.
+		// Use the same end-of-speech wait as dialogue before the bot answers.
+		if( ::Rokugan.rthear && ("_rt_hear_waitClick" in ::RPGMain) && ::Rokugan.voiceNow)
+			::RPGMain.waitClick();
 		local v = q[::Rokugan.rtqi];
 		::Rokugan.rtqi += 1;
 		local c = this.replaceTemplate( cmd);						//	(the log shows what the player sees)
@@ -452,6 +513,8 @@ local rtShowChoices = function( cmd){
 			v = ::Rokugan.botpin > n ? n : ::Rokugan.botpin;		//	(passing through: "Wait for low tide", not a puzzle)
 			::Rokugan.botseen[key] <- k;						//	(an answer given in passing doesn't use up a turn)
 		}
+		if( ("chaseWant" in ::Rokugan) && ::Rokugan.chaseWant)			//	(the squirrel came for this one: RokuganChaseCare)
+			for( local i = 0; i <= n; i++) if( ("" .. c["text" .. i]).indexOf( ::Rokugan.chaseWant) >= 0) v = i;
 		printf( "[RT] CHOICE %d (auto): %S\n", v, c["text" .. v]);
 		if( "chasePolicy" in ::Rokugan){								//	(the marker chaser learns from these)
 			local opts = "";
@@ -468,6 +531,10 @@ local rtShowMessage = function( cmd){
 		local c = this.replaceTemplate( cmd);
 		printf( "[RT] MSG %S: %S\n", c["name"] || "", c["text"] || "");
 		return;
+	}
+	if( ::Rokugan.rthear){
+		local c = this.replaceTemplate( cmd);
+		printf( "[RT] MSG %S: %S\n", c["name"] || "", c["text"] || "");
 	}
 	return this._rt_showMessage( cmd);
 };
@@ -504,7 +571,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 ::RPGMain._rt_showUI <- ::RPGMain.showUI;
 ::RPGMain.showUI <- function( t){
 	if( t.key == "menu_main") ::Rokugan.compactParty();					//	(the menu focuses members[0])
-	if( ::Rokugan.rtfast && (t.key == "misc_levelup" || t.key == "misc_waitclick")){
+	if( (::Rokugan.rtfast || ::Rokugan.rthear) && (t.key == "misc_levelup" || t.key == "misc_waitclick")){
 		printf( "[RT] skip %S\n", t.key);
 		return null;
 	}
@@ -512,6 +579,10 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 		printf( "[RT] MSG %S: %S\n", t["name"] || "", t["text"] || "");	//	not a message): logged, not waited on
 		::Rokugan.msgn <- ("msgn" in ::Rokugan ? ::Rokugan.msgn : 0) + 1;	//	(the marker chaser: something was said)
 		return null;
+	}
+	if( ::Rokugan.rthear && t.key == "message_talk"){				//	(the same line in a listening run: shown and spoken)
+		printf( "[RT] MSG %S: %S\n", t["name"] || "", t["text"] || "");
+		::Rokugan.msgn <- ("msgn" in ::Rokugan ? ::Rokugan.msgn : 0) + 1;
 	}
 	if( (t.key == "menu_save" || t.key == "menu_load" || t.key == "menu_config") && ::arguments.indexOf( "-rtbot") >= 0){
 		printf( "[RT] skip %S (test player)\n", t.key);
@@ -739,9 +810,9 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 //	each step on one may Taint a random party member. Jade Pouch (item) and Hiruma waystones cleanse it.
 ::Rokugan.TAINT <- "K026";
 ::RPGStage._rt_steps <- ::RPGStage.updateSteps;
-::Rokugan.clock <- 0.0;										//	frame clock for the rehearsal cues (sum of dt)
+::Rokugan.cueclock <- 0.0;										//	frame clock for the rehearsal cues (sum of dt)
 ::RPGStage.updateSteps <- function( dt){
-	::Rokugan.clock += dt;
+	::Rokugan.cueclock += dt;
 	local s0 = ::rpgvar.STEPCNT;
 	this._rt_steps( dt);
 	if( ::rpgvar.STEPCNT != s0 && !mainevent) ::Rokugan.taintStep( this);
@@ -780,7 +851,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 	m.putCondition( this.TAINT);
 	local lv = m.getConditionLV( this.TAINT);
 	st.player3d.popupDamage( "%S: Taint %d" % (this.given( m.name), lv), 0xc070ffff, 0);
-	::playSound( "SE224");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE413");
 	printf( "[RT] TAINT %S -> %d (MAXHP %d)\n", m.name, lv, m.MAXHP);
 };
 //	Heat tiles (Scorpion Ch4, Tamori's Furnace; storyboard scorpion-ch4 F-3: a status-tile rule like Taint, not the
@@ -811,7 +882,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 	}
 	if( !n) return;
 	st.player3d.popupDamage( "Heat! (a Tamori heat-ward stops it)", 0xff8040ff, 0);
-	::playSound( "SE224");
+	if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE414");
 };
 //	Gale tiles (Unicorn Ch4, the wind tunnel to Shiro Iuchi; storyboard unicorn-ch4 F-3: a traversal texture like
 //	Taint, not the chapter gimmick). map.json "rt_gale" = { blocks = [block ids] } (tools/gen_maps.py GALE_TILES). The
@@ -838,7 +909,7 @@ foreach( cls in [::RPGEventRunner, ::RPGStageEventRunner, ::RPGMacroEventRunner]
 		r.pos( q.x, q.y, q.z);
 		r.matdirty = true;
 		r.popupDamage( "The wind shoves you back! (walk in the lull)", 0xc0e0ffff, 0);
-		::playSound( "SE224");
+		if( !::isNoSound() && ::soundmanager.sevol > 0.0) ::playSound( "SE415");
 		printf( "[RT] GALE back to %.2f %.2f\n", q.x, q.z);
 		return;
 	}
@@ -914,6 +985,8 @@ local UPGRADES = { S172 = "S139" };			//	Goro SS2 The Bent Sword: Troll-Breaker 
 };
 
 //	See-through bubble (user: "a cutout effect like a bubble around the player for when they are behind things"):
+//	(2026-12-23: the scenery models have it too, technique pbr.cut in system/shader/pbr.skfx, RokuganEnvironmentKit.seeThrough;
+//	 off in the mini games)
 //	the block shader (src/shader/vox.skfx rt_cut, backup in _tools/data_orig) drops dithered pixels of anything
 //	standing between the camera and the player. It reads the player's feet from env.worldpos (uniform WORLDPOS);
 //	zero turns it off (battles, cutscene cameras that don't follow her).
@@ -923,7 +996,7 @@ local UPGRADES = { S172 = "S139" };			//	Goro SS2 The Bent Sword: Troll-Breaker 
 	::Rokugan.darkwaysGlint( this);
 	local env = view3d ? view3d.renderer.env : null;
 	if( !env) return;
-	if( this["battle"] || !player3d || ::arguments.indexOf( "-rtnocut") >= 0) env.worldpos = Vector3D( 0.0, 0.0, 0.0);
+	if( this["battle"] || !player3d || ::Rokugan["miniNow"] || ::arguments.indexOf( "-rtnocut") >= 0) env.worldpos = Vector3D( 0.0, 0.0, 0.0);
 	else env.worldpos = Vector3D( player3d.pos.x, player3d.pos.y, player3d.pos.z);
 };
 
@@ -933,12 +1006,12 @@ local UPGRADES = { S172 = "S139" };			//	Goro SS2 The Bent Sword: Troll-Breaker 
 local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716)
 ::Rokugan.cueT0 <- null;
 ::Rokugan.cueStart <- function(){
-	this.cueT0 = this.clock;
-	printf( "[RT] cue start clock %d\n", int( this.clock * 1000));
+	this.cueT0 = this.cueclock;
+	printf( "[RT] cue start clock %d\n", int( this.cueclock * 1000));
 };
 ::Rokugan.cueEnd <- function( ms){
-	local dt = this.cueT0 == null ? 0.0 : this.clock - this.cueT0;
-	printf( "[RT] cue end clock %d (dt x1000 %d, limit %d)\n", int( this.clock * 1000), int( dt * 1000), ms);
+	local dt = this.cueT0 == null ? 0.0 : this.cueclock - this.cueT0;
+	printf( "[RT] cue end clock %d (dt x1000 %d, limit %d)\n", int( this.cueclock * 1000), int( dt * 1000), ms);
 	return dt <= ms * CUE_UNIT;
 };
 
@@ -1450,20 +1523,8 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 		(won, stat.money - before, stat.money - before < prize ? " (purse limit reached)" : "");
 	printf( "[RT] arena finished: %d wins, %d zeni\n", won, stat.money - before);
 };
-// An interrupted challenge resumes on the field rather than inside its event runner.
-::RPGMain._rt_arena_loadGame <- ::RPGMain.loadGame;
-::RPGMain.loadGame <- function( slot, loadfn = null){
-	return this._rt_arena_loadGame( slot, @(){
-		if( ::rpgstat.etc["arenaRun"]){
-			::Rokugan.arenaFinish();
-			printf( "[RT] recovered interrupted arena challenge\n");
-		}else if( ::rpgstat.etc["arenaInventory"]){
-			::Rokugan.arenaRestore( ::rpgstat);
-			printf( "[RT] recovered interrupted arena inventory\n");
-		}
-		if( loadfn) loadfn();
-	});
-};
+//	(An interrupted arena challenge is put right by loadGame in RokuganBossChallenge.sk. It stood here a second time, under the same
+//	name for the saved original: every load called itself until the game crashed, versions 172 to 179.)
 //	Whose road this is (2026-11-28). G1662 = the walking traveler's number (100-107). The co-owned chapters ask "whose
 //	view?" with G585 (Haruki: Lion Ch1 = Phoenix Ch1) and G967 (Tamotsu: Unicorn Ch2 = Scorpion Ch3); those used to be
 //	set once at a road's start and never cleared, so after Haruki's road the Lion's view of the shared maps was gone
@@ -1585,12 +1646,89 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	printf( "[RT] odd job: %S\n", this.expText);
 };
 ::Rokugan.lastExpText <- function( _ = 0){ return this.expText; };
-//	(2026-11-15 bug report: Scorpion S01, save at the end of the eavesdropping, reload: softlocked in the garden) a save
-//	taken inside a scene that then changes map carries G1398 = the move it still owed (tools/gen_maps.py resume_pass,
-//	RokuganResumeData.sk). Back on the field with no scene running, that move happens now.
+// resume_pass wraps the save prompt in a pair of G1398 scripts. Resume the
+// authored continuation after the pair. Picking its first map move would
+// skip the traveler selection, Lion's dawn party change and journal updates.
+::Rokugan.afterSave <- function( block, key){
+	foreach( i, c in block){
+		if( c.cmd == "cmd_script" && c.code == key && i + 3 < length( block) &&
+			block[i+2]["code"] == "::rpgvar[\"G1398\"] = 0;") return block.slice( i+3);
+		foreach( branch in c["cmdblocks"]){
+			local tail = this.afterSave( branch, key);
+			if( tail) return tail;
+		}
+	}
+	return null;
+};
+::Rokugan.resumeScene <- function( st, k, source = null){
+	local key = "::rpgvar[\"G1398\"] = " .. k .. ";";
+	foreach( id, ev in ::conf.map[source || st.mapid].event){
+		foreach( page in ev["page"]){
+			local tail = this.afterSave( page["cmdblock"], key);
+			if( !tail) continue;
+			local run = ::RPGMacroEventRunner( st, "RTRESUME", { reqs = null, runmode = 1, cmdblock = tail });
+			run.evid = id; // preserve the source of any return portal
+			printf( "[RT] Resume scene %d on %S after save\n", k, st.mapid);
+			run.update( 1);
+			if( run.mode == 2) st.manumacros .. run;
+			return true;
+		}
+	}
+	return false;
+};
+local leavingRace = { stage = null };
+local returningToCourt = { stage = null };
 ::Rokugan.resumeTick <- function( st){
 	local k = int( ::rpgvar["G1398"] || 0);
-	if( k <= 0 || st["battle"] || !st["player3d"]) return;
+	if( st["battle"] || !st["player3d"] || st != ::rpgstage || st["paused"]) return;
+	// Older Mieko saves can leave the journal pointing to the forest.
+	// Reuse the cellar directions only while the old goal is still active.
+	if( k == 0 && st.mapid == "M294" && !st.mainevent && !length( st.manumacros) &&
+		::rpgvar["G665"] && ::rpgvar["G669"] && !::rpgvar["G671"] &&
+		(::rpgvar["G1227"] == 80 || ::rpgvar["G1227"] == 81) && this.journalPartyHas( "P104")) k = 1082;
+	// Before v210 the inn saved The Eve's chapter heading after reading
+	// Norie's letter but before receiving the pilgrim outfit. Play only
+	// the missing morning. The running macro owns it until it sets 129.
+	if( k == 0 && st.mapid == "M379" && !st.mainevent && !length( st.manumacros) &&
+		::rpgvar["G1227"] == 201 && ::rpgvar["G936"] && ::rpgvar["G1666"] &&
+		::rpgvar["G1667"] && ::rpgvar["G944"] && !::rpgvar["G945"] && this.journalPartyHas( "P105")) k = 1129;
+	if( k <= 0){
+		// The old hearth page could restart the race after the ascension.
+		// Those saves have already used the one-way exit from the stair.
+		if( st.mapid == "M441" || st.mapid == "M442"){
+			if( ::rpgvar["G1154"] && !st.mainevent && !length( st.manumacros) && st != leavingRace.stage){
+				leavingRace.stage = st;
+				printf( "[RT] Restoring the shrine town after the race from %S\n", st.mapid);
+				::RPGMain.moveMap( { dest = { mapid = "M438", pos = (17.0, null, 9.5, 0.0) }, wipe = 1, remap = true });
+				return;
+			}
+		}else leavingRace.stage = null;
+		// Through v208 the dawn checkpoint recorded the handoff and five pouches,
+		// but the tunnel gate opened only after leaving the save menu.
+		if( st.mapid == "M101" && !st.mainevent && ::rpgvar["G1664"] &&
+			::rpgvar["G1665"] && !::rpgvar["G240"]){
+			::rpgvar["G240"] = true;
+			printf( "[RT] Restored the tunnel gate after the dawn handoff\n");
+		}
+		// Old loads could arrive at the ford with neither the first wave
+		// nor the exits enabled. Resume dawn including Shizue's decision.
+		if( (st.mapid == "M276" || st.mapid == "M274") && !st.mainevent &&
+			!::rpgvar["G561"] && ::rpgvar["G558"] && ::rpgvar["G559"] && !::rpgvar["G562"] &&
+			!::rpgvar["G573"] && !::rpgvar["G1347"] && !::rpgvar["G1363"] && this.journalPartyHas( "P103")){
+			this.resumeScene( st, 13, "M274");
+			return;
+		}
+		// A save from before the gate fix may be far beyond the keep.
+		// Let existing story transfers and the legacy stubs finish first.
+		if( st.mapid == "M586"){ returningToCourt.stage = null; return; }
+		if( !::rpgvar["G832"] || ::rpgvar["G837"] || st.mainevent ||
+			st == returningToCourt.stage || st.mapid == "M099" || st.mapid == "M345" || st.mapid == "M346" ||
+			!this.memorialActive()) return;
+		returningToCourt.stage = st;
+		printf( "[RT] Restoring Mitsue's unfinished memorial from %S\n", st.mapid);
+		::RPGMain.moveMap( { dest = { mapid = "M586", pos = (25.0, null, 5.5, 0.0) }, wipe = 1, remap = true });
+		return;
+	}
 	// The memorial's recovery event may already be running. Consume the pending move before it leaves.
 	if( st.mapid == "M345" && ::rpgvar["G837"]){
 		::rpgvar["G1398"] = 0;
@@ -1598,8 +1736,11 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	}
 	if( st.mainevent) return;
 	::rpgvar["G1398"] = 0;
+	if( this.resumeScene( st, k)) return;
+	// Legacy maps can have moved since the save. Never treat the first
+	// option of a missing traveler menu as a player's choice.
 	local r = ("RESUME" in ::Rokugan) && k < length( this.RESUME) ? this.RESUME[k] : null;
-	if( !r) return;
+	if( !r || r.mapid == "M100") return;
 	printf( "[RT] resume after load: on to %S (save-then-move scene %d)\n", r.mapid, k);
 	local d = { mapid = r.mapid };
 	if( "pos" in r) d.pos <- (r.pos[0], null, r.pos[2], r.pos[3]);
@@ -1618,13 +1759,47 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 		super();
 		setPicture( ::rpgres["EP2650"]);
 		setPivot( Vector3D( 0.0, 0.0, 0.0));
-		nativeJunk = SK3DObject( "/resource/native_environment/crane_sea_junk.pm");
+		nativeJunk = SK3DObject( "/resource/native_environment/crane_white_wing_sea.pm");
 		// The RPG actor's forward axis is -Z. The built hull points along +Z.
 		nativeJunk.rot.setHPB( Math.PI, 0.0, 0.0);
 		addChild( nativeJunk);
+		foam = SK3DObject( "/resource/native_environment/crane_bow_wave.pm");
+		foam.rot.setHPB( Math.PI, 0.0, 0.0);
+		foam.setVisible( false);
+		addChild( foam);
 	}
 
-	// The child is the ship's only drawable. Never submit the legacy hull.
+	// RPG3DPicture normally faces the camera. The hull follows the actor instead.
+	function updateSRT(){
+		srttf.setSRT( pos, scale, rot);
+	}
+
+	swellTime = 0.0;
+	foam = null;
+	lastSailPos = null;
+	foamAmount = 0.0;
+	function update( dt, parentDirty = true){
+		if( nativeJunk){
+			swellTime = Math.mod2( swellTime + dt * 0.001, Math.PI * 20.0);
+			// All five chart water planes sit at 1.79 m, above the hidden movement grid.
+			nativeJunk.pos.y = 1.79 - pos.y + 0.028 * Math.sin( swellTime * 1.8);
+			nativeJunk.rot.setHPB( Math.PI, 0.016 * Math.sin( swellTime * 1.4), 0.027 * Math.sin( swellTime * 1.1));
+			nativeJunk.matdirty = true;
+			if( !lastSailPos) lastSailPos = Vector3D( pos);
+			local dx = pos.x - lastSailPos.x, dz = pos.z - lastSailPos.z;
+			local travel = dx * dx + dz * dz;
+			lastSailPos << pos;
+			local moving = travel > 0.000001 && travel < 1.0;
+			foamAmount += ((moving ? 1.0 : 0.0) - foamAmount) * Math.clamp( dt * 0.009, 0.0, 1.0);
+			foam.setVisible( foamAmount > 0.08);
+			foam.pos.y = 1.81 - pos.y;
+			foam.scale( Math.max( 0.08, foamAmount) * (1.0 + 0.035 * Math.sin( swellTime * 7.0)), 1.0, 1.0);
+			foam.matdirty = true;
+		}
+		return super.update( dt, parentDirty);
+	}
+
+	// Only the hull and its wake should draw. Never submit the legacy hull.
 	function render( cam, visiblemask){}
 };
 
@@ -1745,8 +1920,10 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	local a = ::rpgstat.members.filter( @( v) v).map( @( v) v.name), b = this.fReserve().map( @( v) v.name);
 	return "Fighting: " .. a.join( ", ") .. ".\nWaiting: " .. b.join( ", ") .. ".";
 };
-::Rokugan.fSummary <- function(){
+::Rokugan.fSummary <- function( gathered = false){
 	local a = ::rpgstat.members.filter( @( v) v).map( @( v) v.name), b = this.fReserve().map( @( v) v.name);
+	// Hoshi's gathering fills all eight active slots and leaves no second party.
+	if( gathered && length( a) == 8 && !length( b)) return "All eight travelers have joined forces.\n" .. a.join( ", ") .. ".";
 	return "Party A: " .. a.join( ", ") .. ".\nParty B: " .. b.join( ", ") .. ".";
 };
 
@@ -1757,14 +1934,58 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 //	map events (the supply cart, Kage in the Shadowlands) are separate (moveaction rt_follow above).
 ::Rokugan.pfol <- { stage = null, sig = "", convoy = false, objs = [], trail = [], walking = [] };
 ::Rokugan.PFOL_GAP <- 1.1;
+// The performance borrows a costume and can warp the lead across the map.
+// Keep the field party and trail intact until the same stage gives them back.
+local performingParty = { current = null };
+local hideStageFollowers = function( hold){
+	local hide = function( actor){
+		if( !actor || !actor.visible) return;
+		if( !hold.hidden.find( @( v) v == actor)) hold.hidden.append( actor);
+		actor.setVisible( false);
+	};
+	local party = ::Rokugan.pfol;
+	if( party.stage == hold.stage) foreach( actor in party.objs) hide( actor);
+	foreach( e in hold.stage.events)
+		if( rtFollower( e)) hide( e.rp3d);
+};
+::Rokugan.resumeStageFollowers <- function( hold){
+	if( !hold || hold != performingParty.current) return;
+	performingParty.current = null;
+	foreach( actor in hold.hidden)
+		try{ if( actor.alive) actor.setVisible( true); }catch( ex){ printexception( ex); }
+	hold.hidden.clear();
+};
+::Rokugan.pauseStageFollowers <- function( stage){
+	this.resumeStageFollowers( performingParty.current);
+	local hold = { stage = stage, event = stage["mainevent"], hidden = [] };
+	performingParty.current = hold;
+	try{ hideStageFollowers( hold); }
+	catch( ex){ this.resumeStageFollowers( hold); throw ex; }
+	return hold;
+};
 ::Rokugan.partyFollow <- function( st){
+	local hold = performingParty.current;
+	if( hold){
+		if( hold.stage != ::rpgstage || (hold.event && hold.event != hold.stage["mainevent"]))
+			this.resumeStageFollowers( hold);
+		else if( hold.stage == st){
+			// A follower event may appear or change page while the show runs.
+			hideStageFollowers( hold);
+			return;
+		}
+	}
 	local f = this.pfol, pl = st["player3d"];
 	if( st["battle"] || !pl || !st["scn"]) return;
+	// Trail positions and convoy sweeps refer to the lead collision sphere.
+	// Native followers have no sphere. Convert once at placement, leaving
+	// the shared trail, sprite pivots and scene-controlled poses untouched.
+	local footY = @( actor, y) actor["nativeBody"] ?
+		y - (pl["fieldSupport"] ?? 0.0) + (actor["fieldSupport"] ?? 0.0) : y;
 	local mem = ::rpgstat.members.filter( @( v) v);
 	// Keep the crew aboard the junk when returning from a battle.
 	local smid = st["mapid"];
 	if( smid && (smid in ::Rokugan.SEA_MAPS) && length( mem) > 1) mem = [mem[0]];
-	if( smid == "M653" && length( mem) > 1) mem = [mem[0]];		//	the Council court: everyone stands in their place
+	if( (smid == "M653" || smid == "M106") && length( mem) > 1) mem = [mem[0]]; // Council court and solo rooftop chase
 
 	// The 3D palanquin and its rear bearer occupy the first regular party slots on M201.
 	local escortEvent = smid == "M201" ? st.getEvent( 5) : null;
@@ -1787,16 +2008,16 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	}
 	if( rebuild){
 		if( f.stage == st) foreach( o in f.objs) try{ st.scn.removeObject( o); }catch( ex){}
-		f.stage = st; f.sig = sig; f.objs = []; f.walking = [];
+		f.stage = st; f.sig = sig; f.objs = []; f.walking = []; f.settled <- [];
 		for( local i = 1; i < length( mem) && i < 8; i ++){
 			local cp = ::conf.player[mem[i].dataid], mdl = cp ? cp["mdlid"] : null;
 			if( !mdl) continue;
 			try{
 				local o = RPG3DObject.create3DObject( { mdlid = mdl, rt_wearer = mem[i] });
 				st.scn.addObject( o);
-				o.pos( pl.pos.x, pl.pos.y, pl.pos.z);
+				o.pos( pl.pos.x, footY( o, pl.pos.y), pl.pos.z);
 				f.objs .. o;
-				f.walking .. false;
+				f.walking .. false; f.settled .. false;
 			}catch( ex){ printexception( ex); }
 		}
 		printf( "[RT] party followers: %S\n", sig);
@@ -1830,12 +2051,35 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 			}
 		}
 		local dx = tp.x - o.pos.x, dz = tp.z - o.pos.z, r = Math.sqrt( dx * dx + dz * dz);
-		local moving = r > 0.02;
-		if( r > 6.0){ o.pos( tp.x, tp.y, tp.z); }				//	left behind (a cutscene warp): catch up
+		local moving = r > 0.02, y = footY( o, tp.y);
+		if( moving || st["mainevent"]) f.settled[k] = false;
+		if( r > 6.0){ o.pos( tp.x, y, tp.z); }				//	left behind (a cutscene warp): catch up
 		else if( moving){
 			local s = Math.min( 1.0, 0.25 + r);				//	ease toward it
-			o.pos( o.pos.x + dx * s, o.pos.y + (tp.y - o.pos.y) * s, o.pos.z + dz * s);
+			o.pos( o.pos.x + dx * s, o.pos.y + (y - o.pos.y) * s, o.pos.z + dz * s);
 			o.dir = aimdir( o.pos, tp);
+		}
+		// The last sample can be mid-step. Check the supporting surface
+		// once on reaching a stop, never while crossing a gap or in a scene.
+		else if( !st["mainevent"] && o["nativeBody"] && !f.settled[k]){
+			f.settled[k] = true;
+			local offset = o["fieldSupport"] ?? 0.0, sole = y - offset;
+			// A map entry may have seeded the first point before the
+			// leader's collision sphere was lifted into place.
+			local rise = Math.max( .24, (pl["fieldSupport"] ?? 0.) + .08), ground = null;
+			// At a stair lip a heel or toe can rest on the upper tread.
+			foreach( delta in [[0.,0.],[.08,0.],[-.08,0.],[0.,.08],[0.,-.08]]){
+				local a = Vector3D( o.pos.x + delta[0], sole + rise, o.pos.z + delta[1]);
+				local b = Vector3D( a).sub( 0., rise + .80, 0.);
+				foreach( hit in st.scn.b3world.rayTest( 0, a, b, -1, 0x800)){
+					if( hit.normal.y <= .68) continue;
+					local h = hit.pointb.y;
+					if( ground == null || Math.abs( sole - h) < Math.abs( sole - ground)) ground = h;
+					break;
+				}
+				if( ground != null && Math.abs( sole - ground) < .08) break;
+			}
+			o.pos.y = ground != null ? ground + offset : y;
 		}
 		o.matdirty = true;
 		if( moving != f.walking[k]){

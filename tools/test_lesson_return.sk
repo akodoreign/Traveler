@@ -1,0 +1,10 @@
+// M099 usually starts the prologue in the same frame. Waiting for a free
+// player there would miss the return and hang while the next scene runs.
+local t = ::Rokugan.lesson;
+while( t.on) sleep( 100);
+if( t.snap || ::rpgvar["G293"] || ::rpgstat.weapons.find( @( v) v && v.dataid == "W110"))
+	throw "Practice data leaked into the story";
+if( !::Rokugan.lessonMenu( "menu_item") || !::Rokugan.lessonEvent( "M098", 4))
+	throw "Lesson control gates leaked into the story";
+printf( "[RT] LESSON restored the prologue\n");
+flushStdOut();

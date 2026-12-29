@@ -1,0 +1,82 @@
+local st=::rpgstage,v=::rpgvar,p=st.player3d.pos,r=::Rokugan;
+local n=st.searchdst && st.searchdst["event"] ? st.searchdst.event.evid : -1;
+local arg=::arguments.find(@(e)e.startsWith("-rtround_"));
+if(!r["teaFixture"]){
+    r.teaFixture<-true;
+    if(arg=="-rtround_last"){
+        local team=::rpgstat.members;
+        if(!team[3] || team[3].dataid!="P101" || team[7])throw "Incorrect rear formation";
+        team[7]=team[3];team[3]=null;
+        r.fitParty();r.partyFlags();
+    }
+    if(["-rtround_port","-rtround_fail","-rtround_yumi","-rtround_eriko","-rtround_quay"].find(@(id)id==arg)){
+        // Keep the actual chance gate. Fix only the test's one random draw.
+        local old=r.roll;
+        r.roll=function(pct){
+            this.roll=old;
+            if(pct!=(arg=="-rtround_eriko"?55:60))throw "Unexpected Charm check";
+            return arg!="-rtround_fail";
+        };
+    }
+}
+local crew="";
+foreach(i,b in ::rpgstat.members)if(b)crew+=i..b.dataid;
+st.encinc=0.;
+printf("[ROUND-TIME] %d %.3f\n",r.clock.day(),r.clock.hour());
+printf("[ROUND] %S %.3f %.3f %d R%d B%d P%d C%d/%d %S %d G%d%d%d%d%d O%d X%d%d\n",st.mapid,p.x,p.z,n,int(v["G370"]||0),int(v["G1680"]||0),int(!!v["G1321"]),int(v["G293"]||0),int(v["G294"]||0),crew,int(::rpgstat.money),int(!!v["G346"]),int(!!v["G347"]),int(!!v["G371"]),int(!!v["G349"]),int(!!v["G350"]),int(v["G1227"]||0),int(!!v["G1207"]),int(!!v["G1801"]));
+if(st.mapid=="M902"){
+    local shown="";
+    foreach(i in [1,2,3,4,5,6,7]){
+        local e=st.getEvent(i),b=e && e["rp3d"];
+        if(b)shown=shown..(" %d:%.2f,%.2f,%.2f:%d"%[i,b.pos.x,b.pos.y,b.pos.z,int(!!b.visible)]);
+    }
+    printf("[BAR] %S\n",shown);
+}
+if(st.mapid=="M902"){
+    local e=n>0?st.getEvent(n):null,q=st.rtGardenTea;
+    printf("[TEA-INPUT] %d %d %d %d\n",int(!!st.searchpush),int(e && !!e["trgdisable"]),
+           int(e && !!e["trgcooltime"]),int(q && !!q.owner));
+}
+if(arg=="-rtround_trade"){
+    if(!r["teaTrade"]){
+        local waiters=r.fReserve();
+        if(length(waiters)!=1 || waiters[0].dataid!="P101" || !r.fTrade(7,0))throw "Missing Rensei";
+        r.fitParty();
+        r.teaTrade<-true;
+    }
+}
+if(arg=="-rtround_abort" && st.mapid=="M902"){
+    local page=st.getEvent(7).page;
+    if(!r["teaOriginal"]){
+        r.teaOriginal<-page.cmdblock;
+        r.teaVisit<-0;
+        page.cmdblock=[{cmd="cmd_script",code="::Rokugan.gardenTeaBeat(\"light\");"},{cmd="cmd_wait",time=1340},{cmd="cmd_ret"}];
+    }
+    if(++r.teaVisit==3){
+        page.cmdblock=r.teaOriginal;
+        printf("[TEA-RETRY] %d %d %d\n",int(!!st.rtGardenTea.owner),int(v["G1680"]),int(::rpgstat.money));
+    }
+}
+if(arg && !r["gardenTeaWatch"]){
+    r.gardenTeaWatch<-true;
+    local name=arg.slice(3),seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(31);
+            local s=::rpgstage,q=s ? s["rtGardenTea"] : null;
+            if(!q || !q.owner)continue;
+            foreach(k in [["counter",609],["carry",1015],["place",1071],["light",1069],["strong",1219],
+                           ["sip",1230],["sip",2619],["clear",1089],["return",993]]){
+                local tag=k[0]..k[1];
+                if(q.key!=k[0] || q.ms<k[1] || seen[tag])continue;
+                seen[tag]<-true;
+                printf("[TEA-CAM] %S %d %d %d %d\n",tag,int(!!q.keeper),int(!!q.porter),int(!!q.boat),int(!!q.server));
+                foreach(a in [q.keeper,q.porter,q.boat,q.server])if(a && a["nativeBody"]){
+                    local h=r.roadMotion.joint(a,"head"),b=r.roadMotion.midhands(a);
+                    printf("[TEA-FIT] %S %.3f %.3f %.3f / %.3f %.3f %.3f\n",tag,h.x,h.y,h.z,b.x,b.y,b.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+            }
+        }
+    });
+}

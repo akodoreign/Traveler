@@ -1,0 +1,220 @@
+// Hidden Ones' quarry. Scene actors always come from the active page.
+::RPGStage.rtQuarry <- null;
+::RPGStage.rtBeforeQuarry <- ::RPGStage.updateStageBody;
+local actor=function(st,n){
+    local e=st.getEvent(n), a=e ? e["rp3d"] : null;
+    return a && a.visible && a["nativeBody"] ? a : null;
+};
+local walk=function(st,n,x,z,ms){
+    local a=n ? actor(st,n) : st.player3d;
+    if(!a || !st.mainevent) return;
+    local dx=x-a.pos.x,dz=z-a.pos.z;
+    local speed=1000.*Math.sqrt(dx*dx+dz*dz)/ms;
+    if(speed<.05) return;
+    local heading=Math.atan2(dx,dz);
+    st.mainevent.setManualAction(a);
+    a.dir=heading;
+    a.matdirty=true;
+    a.anime2({id=speed>=4.5 ? "run" : "walk"});
+    st.mainevent.moveChara({who=n ? st.getEvent(n) : 1,pos=[dx,dz],movespd=speed,dirbase=0,
+        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
+};
+local face=function(a,d){
+    if(!a) return;
+    a.dir=d;
+    a.matdirty=true;
+};
+local pose=function(a,bank,frame){
+    if(!a || !a["nativeBody"] || !bank) return;
+    local id="rt_quarry";
+    if(!a.animemap[id]){
+        a.animemap=clone a.animemap;
+        a.animemap[id] <- {st=0,en=507,spd=.001,loop=true,replay=false};
+    }
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id) layer=a.anime2({id=id});
+    if(!layer) return;
+    layer.partsmap=bank.partsmap;
+    layer.animating=false;
+    layer.frametime=frame;
+    layer.weight=1.;
+    a.animlayers.layers[1]=null;
+    local m=a.nativeBody;
+    a.animlayers.integrateBonePoses(m.bones,m.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=m.animating=true;
+    if(a.nativeOutfit) a.nativeOutfit.animating=true;
+    if(a.nativeFace) a.nativeFace.animating=true;
+};
+local stand=function(a){
+    if(a && a.animlayers.layers[0] && a.animlayers.layers[0].id=="rt_quarry")
+        a.anime2({id="stand"});
+};
+
+::Rokugan.quarryBeat <- function(key){
+    local st=::rpgstage,s=st.rtQuarry;
+    if(!s) return;
+    local p=st.player3d, n=::rpgvar["G015"] ? 15 : 4, g=actor(st,n);
+    s.beat=key;
+    s.ms=0.;
+    if(key=="gather"){
+        walk(st,9,29.88,4.57,890.);
+        walk(st,10,32.54,4.62,860.);
+    }
+    if(key=="rise") s.met=true;
+    if(key=="offer"){
+        local boy=actor(st,7);
+        if(boy){
+            local dir=Math.atan2(p.pos.x-boy.pos.x,p.pos.z-boy.pos.z);
+            face(boy,dir); face(p,dir+Math.PI);
+            local c=::Rokugan.TOWN_CLIPS["t_greet"];
+            foreach(a in [boy,p]){
+                a.animemap=clone a.animemap;
+                a.animemap["t_greet"] <- {st=c[0],en=c[1],spd=30.,loop=false,replay=true};
+                local layer=a.anime2({id="t_greet"});
+                if(layer) layer.partsmap=s.town.partsmap;
+            }
+        }
+    }
+    if(key=="yari"){
+        s.laid=true;
+        face(p,Math.atan2(33.-p.pos.x,13.5-p.pos.z));
+    }
+    if(key=="advance" || key=="withdraw"){
+        local raid=key=="advance", sergeant=raid ? 97 : 96;
+        if(raid){
+            // The middle lane descends by three stone steps. Record the
+            // walkable heights in advance, before the actors move onto them.
+            s.slope={};
+            walk(st,0,31.9,3.53,780.);
+            foreach(id in [sergeant,9,10]){
+                local a=actor(st,id);
+                if(!a) continue;
+                local x=id==9 ? 30.85 : id==10 ? 32.44 : 31.57;
+                local end=id==9 ? 10.1 : id==10 ? 10.62 : 11.39;
+                local heights=[],y=3.5;
+                for(local i=0;i<=48;i++){
+                    local u=i/48.;
+                    local z=a.pos.z+(end-a.pos.z)*u;
+                    local px=a.pos.x+(x-a.pos.x)*Math.min(1.,u*3.);
+                    for(local h=6;h>=3;h--){
+                        if(st.bw.blockat(int(px*2.),h,int(z*2.)) & 0xffff){
+                            y=(h+1)*.5;
+                            break;
+                        }
+                    }
+                    heights.append(y);
+                }
+                s.slope[id] <- [a.pos.z,end,heights,a.pos.x,x];
+                st.mainevent.setManualAction(a);
+                a.anime2({id="walk"});
+            }
+        }else{
+            walk(st,sergeant,31.18,1.25,1680.);
+            walk(st,9,30.14,1.6,1550.);
+            walk(st,10,32.54,1.55,1540.);
+        }
+    }
+    if(key=="call" && g){
+        face(g,Math.PI);
+        local c=::Rokugan.TOWN_CLIPS["t_call"];
+        g.animemap=clone g.animemap;
+        g.animemap["t_call"] <- {st=c[0],en=c[1],spd=30.,loop=false,replay=true};
+        local layer=g.anime2({id="t_call"});
+        if(layer) layer.partsmap=s.town.partsmap;
+    }
+    if(key=="pair"){
+        s.loser=false;
+        if(!g) return;
+        s.laid=true;
+        s.home=[p.pos.x,p.pos.z];
+        walk(st,0,32.3,10.48,940.);
+        walk(st,n,33.06,10.48,940.);
+    }
+    if(key=="tumble") s.loser=true;
+    if(key=="back" && g && s.home){
+        stand(g); stand(p);
+        walk(st,n,33.,13.5,1050.);
+        walk(st,0,s.home[0],s.home[1],1050.);
+        s.home=null;
+        s.laid=false;
+    }
+};
+
+local update=function(st,dt){
+    local kit=st.rtEnvironmentKit,v=::rpgvar;
+    if(!st.rtQuarry){
+        st.rtQuarry={beat="",ms=0.,home=null,slope=null,met=false,laid=false,loser=false,weapon=null,
+            bank=::getMotionData(::getResource("/resource/native_environment/quarry_sumai.mot")),
+            town=::getMotionData(::getResource("/resource/native_chara/town.mot")),
+            fish=kit.add("quarry_fish",0.,0.,0.,1.,0.),
+            yari=kit.add("kaiu_fallen_yari",31.53,2.055,10.03,.79,0.)};
+        kit.add("quarry_bark",29.33,2.,10.68,1.28,0.);
+        kit.add("quarry_marks",43.,2.08,9.,1.,0.);
+        st.rtQuarry.yari.rot.setHPB(.28,Math.HPI,0.);
+        st.rtQuarry.yari.matdirty=true;
+    }
+    local s=st.rtQuarry,p=st.player3d,g=actor(st,v["G015"] ? 15 : 4);
+    if(!st.mainevent){
+        s.beat="";
+        s.laid=false;
+    }
+    local key=s.beat;
+    s.ms+=dt;
+    if(key=="advance" && s.slope){
+        foreach(id,d in s.slope){
+            local a=actor(st,id);
+            if(!a) continue;
+            local t=Math.clamp((s.ms-245.)/2200.,0.,1.);
+            local u=48.*t, i=Math.min(47,int(u));
+            local y=d[2][i]+(d[2][i+1]-d[2][i])*(u-i);
+            a.pos(d[3]+(d[4]-d[3])*Math.min(1.,t*3.),y,d[0]+t*(d[1]-d[0]));
+            a.dir=t<.33 ? Math.atan2(3.*(d[4]-d[3]),d[1]-d[0]) : 0.;
+            a.matdirty=true;
+            if(t>=1. && a.animlayers.layers[0] && a.animlayers.layers[0].id=="walk")
+                a.anime2({id="stand"});
+        }
+    }
+    if(!p) return;
+    local give=key=="offer" || key=="fish", boy=give ? actor(st,7) : null;
+    s.fish.setVisible(give && boy!=null);
+    if(boy && p["nativeBody"]){
+        local hand=function(a,id){
+            return a.nativeBody.findBone(id).mat.getTranslation(Vector3D()).transform(a.nativeBody.gmat);
+        };
+        local h=hand(p,"handN"), b=hand(boy,"handF");
+        local t=key=="offer" ? 0. : Math.clamp(s.ms/760.,0.,1.);
+        t=t*t*(3.-2.*t);
+        s.fish.pos(h.x+t*(b.x-h.x),h.y+t*(b.y-h.y)+.105+.13*Math.sin(Math.PI*t),h.z+t*(b.z-h.z));
+        s.fish.rot.setHPB(.14,0.,-.19);
+        s.fish.matdirty=true;
+    }
+    if((s.laid || give) && p["nativeWeapon"] && p.nativeWeapon.visible){
+        s.weapon=p.nativeWeapon;
+        s.weapon.setVisible(false);
+    }else if(!s.laid && !give && s.weapon){
+        s.weapon.setVisible(true);
+        s.weapon=null;
+    }
+    s.yari.setVisible(s.laid);
+    if(!g) return;
+    if(!s.met && !v["G015"] && (!v["G014"] || v["G1823"] || key=="gather")){
+        pose(g,s.bank,0.);
+    }else if(key=="rise" && s.ms<760.){
+        pose(g,s.bank,Math.min(22.,s.ms*.03));
+        face(g,Math.atan2(p.pos.x-g.pos.x,p.pos.z-g.pos.z));
+    }else if(s.home && (key=="throw" || key=="yield" || key=="tumble" || key=="laugh" || key=="recover")){
+        face(p,Math.HPI); face(g,-Math.HPI);
+        local f=Math.min(50.,s.ms*(key=="yield" ? .018 : .032));
+        if(key=="laugh") f=51.+Math.min(20.,s.ms*.03);
+        if(key=="recover") f=72.+Math.min(29.,s.ms*.03);
+        pose(g,s.bank,(s.loser ? 140. : 30.)+f);
+        pose(p,s.bank,254.+(s.loser ? 30. : 140.)+f);
+    }else{
+        stand(g); stand(p);
+    }
+};
+::RPGStage.updateStageBody <- function(dt){
+    this.rtBeforeQuarry(dt);
+    if(mapid=="M104" && rtEnvironmentKit) update(this,dt);
+};

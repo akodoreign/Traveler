@@ -26,6 +26,7 @@
 ::Rokugan.mkRoad <- function( from){
 	local dist = {}, first = {}, q = [from];
 	dist[from] <- 0;
+	if( from == "M586" && this.memorialActive()) return { dist = dist, first = first };
 	for( local i = 0; i < length( q); i++){
 		local cur = q[i];
 		if( !(cur in this.MK_LINKS)) continue;
@@ -47,29 +48,151 @@
 };
 
 //	the goal: [map, x, z] or null
+::Rokugan.councilEvidence <- [
+    ["G1712","M628",11.,8.5], ["G1713","M628",6.,12.], ["G1714","M628",7.,6.],
+    ["G1725","M628",17.,6.], ["G1716","M285",13.5,22.], ["G1717","M935",7.25,7.75],
+    ["G1718","M285",49.,14.], ["G1719","M285",56.,10.5], ["G1720","M285",19.,14.5],
+    ["G1715","M286",19.,8.5], ["G1721","M288",53.,10.5], ["G1722","M573",25.,22.],
+    ["G1723","M294",28.,10.5]
+];
+::Rokugan.phoenixGoal <- function( pid, cur, road){
+    if( pid != "P104" || !::rpgvar["G701"]) return null;
+    local v=::rpgvar;
+    if(v["G1709"]){
+        if(v["G698"] && !v["G1238"] && !v["G1363"] && "M297" in road.dist)
+            return ["M297",42.,8.5];
+        return null;
+    }
+    if(v["G1731"]){
+        // Evidence is optional. Keep the courtroom available in the west ward,
+        // favour clues on the current map and let a tracked side job lead.
+        if(!v["G1730"] || v["G1363"] || v["G1238"]) return null;
+        if(cur=="M653") return v["G1733"] && !v["G1732"] ? [cur,29.5,3.5] : [cur,28.,4.5];
+        if(cur=="M574") return [cur,20.,25.];
+        if(!v["G1732"]){
+            local first=null;
+            if((cur=="M628" || cur=="M935" || cur=="M285") && "M628" in road.dist
+                && v["G1757"] && !v["G1713"])
+                return ["M628",v["G1757"]==1 ? 16. : 6.,12.];
+            if(cur=="M935" && v["G1758"] && !v["G1717"])
+                return [cur,5.,9.];
+            if(cur=="M285" && v["G1759"] && !v["G1718"])
+                return [cur,45.4,7.25];
+            if(cur=="M285" && v["G1758"] && !v["G1717"] && "M935" in road.dist)
+                return ["M935",5.,9.];
+            foreach(clue in ::Rokugan.councilEvidence){
+                if(v[clue[0]] || !(clue[1] in road.dist)) continue;
+                local place=[clue[1],clue[2],clue[3]];
+                if(cur==clue[1] || ((cur=="M285" || cur=="M935") && clue[1]=="M628")) return place;
+                if(!first) first=place;
+            }
+            if(first) return first;
+        }
+        return "M574" in road.dist ? ["M574",20.,25.] : null;
+    }
+    local goal = !::rpgvar["G1920"] ? ["M297", 53.0, 4.0] :
+                 !::rpgvar["G1925"] ? ["M297", 47.0, 11.0] :
+                 !::rpgvar["G1921"] ? ["M297", 45.0, 10.5] :
+                 ::rpgvar["G1755"] == 1 ? ["M940", 9.5, 7.5] : ["M940", 6.0, 5.5];
+    return (goal[0] in road.dist) ? goal : null;
+};
+
+// Shared by the floating marker and the Journal's Available tab. The
+// current step can be quite far from the place that ends the quest.
+::Rokugan.journeyGoal <- function( tid, cur, reachable){
+    local v = ::rpgvar;
+    if( !v["G1801"]) return null;
+    switch( tid){
+    case 11:
+        if( v["G1197"]) return null;
+        if( !v["G1172"]){
+            if( !v["G1162"]) return ["M444",15.5,9.5];
+            return ["M445",16.,9.5];
+        }
+        if( !v["G1170"]) return ["M445",57.5,9.5];
+        if( cur == "M453") return [cur,23.,v["G1190"] ? 6.5 : 6.];
+        // The forest encounters are touch events. Guide the player onward
+        // from their current stretch even if they went around a previous one.
+        if( !v["G1187"]){
+            local trail = [
+                ["M446",33.,9.5,"G1178"], ["M447",33.,9.,"G1179"],
+                ["M448",38.,7.,"G1180"], ["M449",35.,11.,"G1181"],
+                ["M450",43.,9.,"G1183"], ["M451",28.5,9.5,"G1184"],
+                ["M452",27.,9.5,"G1187"]
+            ];
+            local start = 0;
+            foreach( i, step in trail) if( step[0] == cur) start = i;
+            for( local i=start; i<length( trail); i++){
+                local point = trail[i];
+                if( !v[point[3]]) return [point[0],point[1],point[2]];
+            }
+        }
+        return ["M453",23.,6.];
+    case 12:
+        if( v["G1218"]) return null;
+        if( cur != "M445" && "M463" in reachable) return ["M463",20.,14.5];
+        return v["G1207"] ? ["M445",59.,9.5] : ["M445",50.5,8.5];
+    case 13:
+        if( v["G1221"]) return null;
+        if( cur != "M445" && "M464" in reachable) return ["M464",36.,8.];
+        return v["G1207"] ? ["M445",57.,8.5] : ["M445",53.5,8.5];
+    case 14:
+        if( v["G1803"]) return null;
+        return v["G1802"] ? ["M421",44.5,9.] : ["M418",34.5,10.5];
+    case 15:
+        if( !v["G1804"]) return ["M615",35.,15.];
+        break;
+    }
+    return null;
+};
+
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
-	local tid = int( ::rpgvar["G1244"] || 0);
-	if( ::rpgvar["G1801"] && tid >= 11 && tid <= 15){
-		local goal = null;
-		switch( tid){
-		case 11:
-			if( !::rpgvar["G1197"]) goal = ::rpgvar["G1170"] ? ["M453", 23.0, 6.0] : ["M445", 16.0, 9.5];
-			break;
-		case 12:
-			if( !::rpgvar["G1218"]) goal = ("M463" in road.dist) ? ["M463", 20.0, 14.5] : ["M445", 50.5, 8.5];
-			break;
-		case 13:
-			if( !::rpgvar["G1221"]) goal = ("M464" in road.dist) ? ["M464", 36.0, 8.0] : ["M445", 53.5, 8.5];
-			break;
-		case 14:
-			if( !::rpgvar["G1803"]) goal = ::rpgvar["G1802"] ? ["M421", 44.5, 9.0] : ["M418", 36.0, 11.5];
-			break;
-		case 15:
-			if( !::rpgvar["G1804"]) goal = ["M615", 35.0, 15.0];
-			break;
-		}
-		if( goal && goal[0] in road.dist) return goal;
+    if(cur=="M106"){
+        local n=1;
+        foreach(k in ["G1831","G1832","G1833","G1834","G1835","G1836","G1837"]){
+            if(!::rpgvar[k]) break;
+            n++;
+        }
+        local p=[[52.,8.],[48.,8.5],[46.,8.],[33.5,8.],[22.,8.],[16.,8.],[9.,8.],[6.,8.]];
+        return [cur,p[n-1][0],p[n-1][1]];
+    }
+    if(cur=="M105"){
+        if(::rpgvar["G024"]) return [cur,48.,16.];
+        if(::rpgvar["G1830"]) return [cur,49.,13.];
+        if(::rpgvar["G027"]) return [cur,48.5,12.5];
+        if(::rpgvar["G026"]) return [cur,52.,12.5];
+        return [cur,::rpgvar["G025"] ? 65. : 75.,11.];
+    }
+    if( cur == "M498") return ::rpgvar["G1968"] ? ["M498",29.0,10.0] : ["M498",28.0,10.0];
+	if( cur == "M586" && this.memorialActive()){
+		local pos = ::conf.map.M586.event[this.memorialTask()[0]].pos;
+		return [cur, pos[0] * 0.5, pos[2] * 0.5];
 	}
+	if( cur == "M276" && this.fordActive()){
+		foreach( b in this.MK_BEATS) if( b[0] == cur && this.mkReqs( b[3])) return [cur, b[1], b[2]];
+	}
+	local tid = int( ::rpgvar["G1244"] || 0);
+    if(!storyOnly && tid==17 && ::rpgvar["G1207"] && !::rpgvar["G1694"]) return this.fallenGoal(cur);
+    if(!storyOnly && tid==18 && ::rpgvar["G1207"] && ::rpgvar["G1221"] && !::rpgvar["G1690"]) return this.payrollGoal();
+    if(!storyOnly && tid==19 && ::rpgvar["G1207"] && ::rpgvar["G1116"] && !::rpgvar["G1685"]) return this.supperGoal();
+    if(!storyOnly && tid==16 && ::rpgvar["G286"] && !::rpgvar["G1874"] && this.journalPartyHas("P100"))
+        return this.lastWatchGoal();
+    if(!storyOnly && tid==7 && ::rpgvar["G255"] && !::rpgvar["G292"]){
+        if(::rpgvar["G270"] && !::rpgvar["G286"]) return null;
+        if(!::rpgvar["G1616"]) return ["M101",25.5,15.5];
+        if(cur!="M100") return ["M101",45.,22.];
+        return ::rpgvar["G1908"] ? ["M100",22.,7.] : ["M100",19.,7.];
+    }
+    if(!storyOnly && tid==8 && !::rpgvar["G1213"]){
+        if(::rpgvar["G1987"]) return ["M101",19.5,22.0];
+        if(::rpgvar["G1986"]) return ["M101",15.5,12.0];
+        if(::rpgvar["G1985"]) return ["M101",17.0,12.0];
+        return ["M101",18.0,12.0];
+    }
+    if( !storyOnly && tid >= 11 && tid <= 15){
+        local goal = this.journeyGoal( tid, cur, road.dist);
+        if( goal && goal[0] in road.dist) return goal;
+    }
 	if( !storyOnly && tid > 0 && ("JOURNAL_QUESTS" in ::Rokugan) && (tid in this.MK_QUEST)){
 		local q = this.JOURNAL_QUESTS.filter( @( v) v.id == tid);
 		local t = this.MK_QUEST[tid];
@@ -87,6 +210,268 @@
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
+	if(pid=="P104"){
+        local evening=this.snowRoad(cur,road);
+        if(evening) return evening;
+        local study=this.studyRoad(cur,road);
+        if(study) return study;
+        local torii=this.toriiGoal(road);
+        if(torii) return torii;
+        local ridge=this.ridgeWatchGoal(cur,road);
+        if(ridge) return ridge;
+        local scroll=this.consumerGoal(cur,road);
+        if(scroll) return scroll;
+        local lights=this.lanternGoal(cur,road);
+        if(lights) return lights;
+    }
+    local rendezvous = this.phoenixGoal( pid, cur, road);
+	if( rendezvous) return rendezvous;
+    if(pid=="P104" && ::rpgvar["G585"] && !::rpgvar["G598"] && "M250" in road.dist){
+        local rv=::rpgvar;
+        if(rv["G597"]){
+            if(rv["G1899"]) return ["M250",34.5,12.];
+            if(rv["G1898"]) return ["M250",37.5,11.5];
+            return ["M250",33.5,10.5];
+        }
+        if(rv["G1661"] && rv["G1895"]){
+            if(rv["G1897"]) return ["M250",48.,6.];
+            if(rv["G1896"]) return ["M250",51.,7.5];
+            return ["M250",54.5,7.];
+        }
+        if(rv["G1661"]) return ["M250",51.,8.];
+    }
+    if(pid=="P104" && ::rpgvar["G585"] && ::rpgvar["G602"] && !::rpgvar["G603"] && "M253" in road.dist){
+        if(::rpgvar["G1894"]) return ["M253",11.,7.5];
+        if(::rpgvar["G1893"]) return ["M253",4.5,6.5];
+        return ["M253",8.,7.5];
+    }
+    if(pid=="P104" && ::rpgvar["G585"] && (::rpgvar["G586"] || ::rpgvar["G590"]) && !::rpgvar["G591"]){
+        local next=this.hojuGoal();
+        if(next[0] in road.dist) return next;
+    }
+    if(pid=="P103" && ::rpgvar["G489"] && "M511" in road.dist){
+        local gallery=this.galleryGoal(cur);
+        if(gallery && gallery[0] in road.dist) return gallery;
+    }
+    if(pid=="P102" && ::rpgvar["G772"]){
+        local v=::rpgvar;
+        // G750 can unlock the house early. Keep the existing dinner lead
+        // until Gendo hears the directions or actually enters the room.
+        if(!v["G775"] && (v["G771"] || v["G1860"] || cur=="M327") && "M327" in road.dist){
+            if(!v["G1860"]) return ["M327",5.5,7.5];
+            if(v["G1861"] && !v["G1862"]) return ["M327",6.,9.];
+            if(v["G1863"] && !v["G1864"]) return ["M327",8.,8.5];
+            return ["M327",9.5,7.5];
+        }
+        if(v["G775"] && v["G1227"]==99 && !v["G777"]){
+            if(!v["G776"] && !v["G774"] && "M328" in road.dist) return ["M328",8.,8.];
+            if("M333" in road.dist) return ["M333",45.,13.];
+        }
+    }
+    if( pid=="P101" && ::rpgvar["G302"] && !::rpgvar["G303"] &&
+            (cur=="M202" || ::rpgvar["G335"]) && ("M202" in road.dist)){
+        local v=::rpgvar;
+        if(v["G1856"]) return ["M202",29.5,8.5];
+        if(v["G1855"]) return ["M202",28.5,12.5];
+        return v["G335"] ? ["M202",33.,9.5] : ["M202",16.,10.];
+    }
+    if(pid=="P100"){
+        local eggs=this.eggGoal(cur,road);
+        if(eggs) return eggs;
+    }
+    // On a detour before the rescue, return to Squeak through the day entrance.
+    // Keep a tracked side job above this fallback, as on the other roads.
+    if(pid=="P100" && cur=="M102" && ::rpgvar["G024"] && !::rpgvar["G049"] && !::rpgvar["G051"])
+        return [cur,48.,16.];
+	// Once the fifth clue names Hojiki, an optional sixth clue in the
+	// guest wing must not redirect the main compass away from the barracks.
+	if( ::rpgvar["G1227"] == 37 && ::rpgvar["G444"] && ::rpgvar["G463"] &&
+		!::rpgvar["G468"] && ("M245" in road.dist)) return ["M245", 5.0, 8.5];
+    if(pid=="P102" && ::rpgvar["G710"] && !::rpgvar["G711"] && ("M306" in road.dist)){
+        local v=::rpgvar;
+        if(cur=="M305") return ["M305",3.,5.5];
+        if(cur=="M304") return ["M304",28.5,12.5];
+        if(v["G1917"]) return ["M306",7.5,6.];
+        if(v["G1913"] && !v["G1914"]) return ["M306",7.,6.5];
+        if(v["G1914"] && !v["G1915"]) return ["M306",8.,7.5];
+        return ["M306",9.5,8.];
+    }
+    if(pid=="P102" && ::rpgvar["G726"] && !::rpgvar["G727"] && ("M304" in road.dist)){
+        if(!::rpgvar["G1933"]) return ["M306",9.5,8.];
+        if(cur=="M306") return ["M306",3.5,6.];
+        return ::rpgvar["G1935"] ? ["M304",23.5,4.5] : ["M304",22.5,7.5];
+    }
+    if(pid=="P102" && ::rpgvar["G711"] && !::rpgvar["G712"] && ("M307" in road.dist)){
+        if(::rpgvar["G1808"]) return ["M307",26.5,8.5];
+        if(::rpgvar["G1807"]) return ["M307",25.,10.5];
+        if(::rpgvar["G1806"]) return ["M307",20.,12.5];
+        return ["M307",23.,12.];
+    }
+    if(pid=="P102" && ::rpgvar["G722"] && !::rpgvar["G723"] && ("M313" in road.dist)){
+        if(::rpgvar["G1819"]) return ["M304",61.5,7.];
+        if(::rpgvar["G1816"] && !::rpgvar["G1817"]) return ["M313",10.,7.5];
+        return ["M313",7.5,7.5];
+    }
+    if(pid=="P100" && ::rpgvar["G012"] && !::rpgvar["G013"] && ::rpgvar["G1821"] && ("M103" in road.dist))
+        return ::rpgvar["G1822"] ? ["M103",56.5,17.] : ["M103",54.5,16.];
+    if(pid=="P100" && ::rpgvar["G014"] && !::rpgvar["G015"] && !::rpgvar["G016"] && ("M104" in road.dist)){
+        local v=::rpgvar;
+        if(v["G1824"] || v["G1825"]) return ["M104",31.,5.];
+        if(v["G1829"]){
+            if(!v["G1826"]) return ["M104",29.5,10.5];
+            if(!v["G1827"]) return ["M104",39.,11.];
+            if(!v["G1828"]) return ["M104",43.,9.];
+        }
+        return ["M104",33.,13.5];
+    }
+    if(pid == "P100" && ::rpgvar["G254"] && !::rpgvar["G270"] && ("M101" in road.dist)){
+        local v = ::rpgvar;
+        if(!v["G255"]) return v["G1928"] ? ["M101",17.5,16.5] : ["M101",18.5,19.5];
+        if(v["G1929"]) return ["M101",6.5,13.0];
+        return ["M101",23.0,18.0];
+    }
+    if(pid=="P104" && ::rpgvar["G660"] && !::rpgvar["G662"] && "M519" in road.dist){
+        if(::rpgvar["G1799"]==1) return ["M519",22.,23.];
+        if(::rpgvar["G1799"]==2) return ["M574",38.,16.75];
+    }
+    if(pid=="P104" && ::rpgvar["G673"] && !::rpgvar["G683"]){
+        local n=::rpgvar["G1753"];
+        if(cur=="M338"){
+            if(n==2) return [cur,5.5,9.];
+            if(n==3) return [cur,14.5,9.5];
+            return [cur,10.,3.75];
+        }
+        if(!n && "M297" in road.dist) return ["M297",40.,10.];
+        if(n && "M297" in road.dist)
+            return n==4 ? ["M297",25.5,10.5] : ["M297",21.,12.];
+    }
+    if(pid=="P104" && ::rpgvar["G671"] && !::rpgvar["G673"] && !::rpgvar["G1751"]){
+        local n=::rpgvar["G1752"];
+        if(n==5){
+            // The optional escort is still available, but once the player
+            // chooses to walk, lead out to the castle courts, not back inside.
+            if(cur=="M296") return ["M296",3.,6.];
+            if(cur=="M573") return ["M570",37.,1.];
+            if(cur=="M570" || cur=="M568") return ["M515",37.,1.];
+            return ["M288",43.5,12.];
+        }
+        if(cur!="M296" && "M573" in road.dist) return ["M573",23.5,22.5];
+        if(n==1) return ["M296",4.,9.5];
+        if(n==2) return ["M296",11.5,9.5];
+        if(n==3 || n==6) return ["M296",8.,9.];
+        if(n==4 || n==7) return ["M296",5.,6.5];
+    }
+    if(pid=="P104" && !::rpgvar["G673"]){
+        local v=::rpgvar;
+        if(((v["G669"] && !v["G671"]) || v["G1751"]==1) && "M295" in road.dist)
+            return ["M295",42.,10.];
+        if(v["G671"] && v["G1751"]==2 && "M573" in road.dist)
+            return ["M573",23.5,22.];
+        if(v["G671"] && !v["G672"] && cur=="M573") return ["M573",23.5,22.5];
+    }
+    if(pid=="P104" && !::rpgvar["G694"] && !::rpgvar["G696"]){
+        if(cur=="M301" && ::rpgvar["G690"]) return ["M301",28.,8.5];
+        if(cur=="M300" && ::rpgvar["G689"]) return ["M300",7.5,7.];
+    }
+    if(pid=="P104" && ::rpgvar["G694"] && !::rpgvar["G696"]){
+        if(cur=="M300") return ["M300",12.,6.75];
+        if("M302" in road.dist) return ["M302",28.,12.5];
+    }
+    if(pid=="P104" && ::rpgvar["G696"] && !::rpgvar["G701"] && "M297" in road.dist){
+        local n=::rpgvar["G1857"];
+        if(n==1 || n==2) return ["M297",43.,7.];
+        if(n==3) return ["M297",43.5,9.5];
+        return ["M297",41.,7.];
+    }
+    if(pid == "P104" && ::rpgvar["G1995"] && !::rpgvar["G660"] && "M289" in road.dist){
+        if(!::rpgvar["G1996"]) return ["M289", 39.5, 11.5];
+        if(!::rpgvar["G1997"]) return ["M290", 6.5, 9.0];
+        return ["M290", 7.0, 6.5];
+    }
+    if(pid == "P104" && ::rpgvar["G660"] && !::rpgvar["G662"] && ::rpgvar["G1227"] == 240 && "M519" in road.dist)
+        return ["M519", 26.0, 24.0];
+    local patient = this.wardPatient(cur, pid);
+    if(patient == 1) return ["M290", 5.0, 8.0];
+    if(patient == 2) return ["M290", 9.0, 8.0];
+    if(patient == 3) return ["M290", 12.0, 8.0];
+    if(patient == 4) return ["M290", 3.5, 8.5];
+    if( pid == "P104" && (cur == "M289" || cur == "M290" || cur == "M291")){
+        local v = ::rpgvar;
+        if(v["G651"] && !v["G660"] && (v["G1227"]==78 || v["G1227"]==81)){
+            if(v["G650"]>=5) return ["M289", 14.5, 10.0];
+            if(cur=="M290" && !v["G681"]) return ["M290", 7.5, 8.5];
+            local villages=[["G652",21.],["G653",27.],["G654",59.],["G655",65.],["G658",71.]];
+            local ferry=[["G682",26.],["G657",45.],["G659",51.]];
+            foreach(area in (cur=="M291" ? ["M291","M289"] : ["M289","M291"])){
+                foreach(stop in (area=="M291" ? ferry : villages)){
+                    if(!v[stop[0]]) return [area, stop[1], 11.5];
+                }
+            }
+        }
+    }
+    if( ::rpgvar["G837"] && !::rpgvar["G839"] && (cur == "M497" || "M588" in road.dist)){
+        local v = ::rpgvar;
+        if( cur != "M497"){
+            if( !v["G1978"]) return ["M588", 50.5, 28.0];
+            return v["G1979"] ? ["M588", 54.5, 3.5] : ["M588", 54.0, 10.5];
+        }
+        if( !v["G838"]){
+            if( !v["G1972"]) return ["M497", 7.5, 8.5];
+            if( !v["G1973"]) return ["M497", 10.5, 10.0];
+            if( !v["G1974"]) return ["M497", 9.5, 10.0];
+            if( !v["G1975"]) return ["M497", 7.5, 8.5];
+            return ["M497", 7.5, 9.0];
+        }
+        if( !v["G1976"]) return ["M497", 12.0, 8.0];
+        if( !v["G1977"]) return ["M497", 12.0, 6.5];
+        return v["G1978"] ? ["M497", 4.0, 6.0] : ["M497", 5.5, 7.5];
+    }
+    if( cur == "M424" && !storyOnly && !tid && !::rpgvar["G1082"] &&
+        (!::rpgvar["G1960"] || ::rpgvar["G1071"])){
+        if( ::rpgvar["G1982"])
+            return ::rpgvar["G1983"] && !::rpgvar["G1984"] ? ["M424", 67.5, 7.0] : ["M424", 65.0, 7.0];
+        if( ::rpgvar["G1981"]) return ["M424", 59.5, 8.5];
+        if( ::rpgvar["G1980"] && !::rpgvar["G1080"]) return ["M424", 70.0, 12.5];
+    }
+    if( cur == "M479"){
+        if( !::rpgvar["G1961"]) return ["M479", 11.0, 10.5];
+        return ::rpgvar["G1962"] ? ["M479", 4.0, 6.0] : ["M479", 5.5, 7.0];
+    }
+    if( cur == "M496"){
+        if( ::rpgvar["G1075"]) return ["M496", 4.0, 6.0];
+        if( ::rpgvar["G1963"] || ::rpgvar["G1071"]) return ["M496", 9.5, 8.5];
+        return ::rpgvar["G1088"] ? ["M496", 4.0, 6.0] : ["M496", 6.5, 10.5];
+    }
+    if( pid == "P107" && ::rpgvar["G1068"] && !::rpgvar["G1071"] && ("M424" in road.dist))
+        return ::rpgvar["G1962"] ? ["M424", 17.5, 13.5] : ["M424", 41.5, 12.5];
+    if( cur == "M478"){
+        if( ::rpgvar["G843"]) return ["M478", 3.5, 6.0];
+        return ::rpgvar["G1952"] ? ["M478", 10.5, 9.5] : ["M478", 6.5, 8.0];
+    }
+    if( cur == "M349" && ::rpgvar["G1950"] && !::rpgvar["G843"]) return ["M349", 50.5, 12.5];
+    if( cur == "M349"){
+        if( ::rpgvar["G1954"] && !::rpgvar["G844"]) return ["M349", 29.0, 12.0];
+        if( ::rpgvar["G1953"] && !::rpgvar["G842"] && !::rpgvar["G845"]) return ["M349", 32.5, 12.5];
+    }
+    if( pid == "P105" && ::rpgvar["G859"] && !::rpgvar["G861"] && !::rpgvar["G877"] && ("M354" in road.dist)){
+        if( !::rpgvar["G1941"]) return ["M354", 8.5, 9.0];
+        if( !::rpgvar["G1943"]) return ["M354", 11.5, 10.5];
+        if( !::rpgvar["G1945"] || ::rpgvar["G1946"]) return ["M354", 4.5, 6.5];
+        return ["M354", 8.5, 9.0];
+    }
+    if( pid == "P105" && ::rpgvar["G845"] && ::rpgvar["G876"] && !::rpgvar["G853"] && ("M352" in road.dist)){
+        if( ::rpgvar["G1902"] && !::rpgvar["G849"]) return ["M373", 3.0, 6.0];
+        if( ::rpgvar["G1901"] && !::rpgvar["G849"])
+            return cur == "M373" ? ["M373", 8.0, 8.5] : ["M352", 13.0, 8.5];
+        if( !::rpgvar["G849"]){
+            if( ::rpgvar["G858"]) return ["M352", 4.5, 10.0];
+            if( ::rpgvar["G1900"]) return ["M352", 6.5, 10.5];
+            return ["M352", 8.0, 8.5];
+        }
+        if( ::rpgvar["G851"] < 2) return !::rpgvar["G850"] ? ["M351", 16.0, 6.0] : ["M352", 10.0, 8.0];
+        return ::rpgvar["G1903"] ? ["M353", 7.5, 8.0] : ["M351", 17.0, 8.0];
+    }
+    if( pid == "P101" && ::rpgvar["G390"] && !::rpgvar["G391"] && ("M222" in road.dist)) return ["M222", 40.375, 7.18];
 	if( pid == "P101" && ::rpgvar["G1760"] && !::rpgvar["G392"] && ("M222" in road.dist)){
 		local targets = this.MK_COVE_REPAIR;
 		if( !::rpgvar["G1761"]) return targets[0];
@@ -101,6 +486,7 @@
 	foreach( b in this.MK_BEATS){
 		if( (length( b) > 4 && b[4] == "opener") != (pass == 1)) continue;
 		local mp = b[0];
+		if( mp=="M499") continue; // galleryGoal owns the optional repeat visits
 		if( pid && (mp in this.MK_PATH) && this.MK_PATH[mp] != pid
 			&& (!(mp in this.MK_SHARED_PATH) || this.MK_SHARED_PATH[mp].indexOf( pid) < 0)) continue;
 		if( !(mp in this.MK_PATH) && !::rpgvar["G1363"]) continue;		//	the finale's maps: only in the finale
@@ -151,6 +537,9 @@
 //	after a night at an inn (macro X014): the rest objective's own scene - on its map (moving there first), the event at
 //	the beat's spot is run
 ::Rokugan.innRestQuest <- function(){
+    if(this.snowStay()) return;
+	// Both the free inn macro and the Crimson Blossom room call this only after resting.
+	this.innMorning();
 	if( !this.mkIsRest()) return;
 	local st = ::rpgstage;
 	if( !st) return;
@@ -163,7 +552,7 @@
 	printf( "[RT] inn rest: the night's scene at %S %.1f %.1f\n", beat[0], beat[1], beat[2]);
 	newthread().start( @() ::Rokugan.innRestRun( beat));
 };
-::Rokugan.innRestRun <- function( beat){
+::Rokugan.innRestRun <- function( beat, ready=null){
 	local t = 0;
 	while( ::rpgstage && ::rpgstage.mainevent && t < 30000){ sleep( 100); t += 100; }
 	sleep( 300);
@@ -173,6 +562,16 @@
 		t = 0;
 		while( t < 20000 && (!::rpgstage || ::rpgstage.mapid != beat[0] || !::rpgstage["player3d"])){ sleep( 200); t += 200; }
 		sleep( 1000);
+	}
+	// A new player collider can precede the town, camera and its moving doors.
+	// Only a caller with an arrival check needs to wait. On timeout the
+	// original interaction remains available at its marked location.
+	if( ready){
+		t = 0;
+		while( t < 25000 && ::rpgstage && ::rpgstage.mapid == beat[0] && !ready( ::rpgstage)){
+			sleep( 80); t += 80;
+		}
+		if( t >= 25000) return;
 	}
 	local st = ::rpgstage;
 	if( !st || st.mainevent || st.mapid != beat[0]) return;				//	(arriving on it already ran it)
@@ -198,6 +597,10 @@
 	local hop = road.first[goal[0]];
 	if( !(cur in this.MK_EXITS)) return null;
 	local p = st.player3d.pos, best = null, bd = 999999.0;			//	(no 1e9 literals in this dialect)
+    // The north transfer covers the whole edge. The open lane through
+    // the village and the trees is the dirt road by the torii.
+    if(cur=="M202" && hop=="M203" && ::rpgvar["G303"] && ::rpgvar["G1227"]==17)
+        return [50.5,Math.abs(p.x-50.5)>1.5 && p.z<16. ? 10. : 28.8];
 	//	(user: "on screens where there is no objectives the star should float at the edge ... where you are supposed
 	//	to go") the hop may be a story move with no door on this map: then the walkable exit whose map is nearest the goal
 	//	(a story move's exit - a futon whose late page has a scene - only while that page can run: 6th item)

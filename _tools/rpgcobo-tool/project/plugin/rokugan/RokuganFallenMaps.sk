@@ -1,0 +1,375 @@
+// Bring Back Maps. The gate and the road remain public throughout the assignment.
+// A guide is a field actor. She never occupies a party slot or spends hire charges.
+::Rokugan.fallenTask <- function(first){
+    local v=::rpgvar,n=int(v["G1691"]||0);
+    if(n==0)return first;
+    if(n==1 && !v["G1692"])return "Pass through the Wall. Follow the Fallen road east to the blue cord just before the broken cart.";
+    if(n<3)return "Speak to the pathfinder east of the cart, where the Fallen road meets the black seep.";
+    if(n==4)return "Check the blue survey post on the north bank beyond the seep. Or return west to report the washout.";
+    if(::rpgstage && ::rpgstage.mapid=="M457")return "Take the pathfinder to the guard between the covered crates.";
+    return "Walk west along the Fallen road. Report to the guard by the blue crates at the Wall.";
+};
+
+::Rokugan.fallenHint <- function(){
+    this.hudNotice(this.fallenTask("Speak to the Shinomen gate guard at the Wall."),7100);
+};
+::Rokugan.fallenGoal <- function(cur){
+    local v=::rpgvar,n=int(v["G1691"]||0);
+    if(!n || n==3 || n==5){
+        // The middle of the transfer strip is solid cliff. The road enters at z10.
+        if(cur=="M458")return [cur,.5,10.];
+        return ["M457",28.,9.5];
+    }
+    if(n==1 && !v["G1692"])return ["M458",26.14,8.69];
+    if(n<=2)return ["M458",30.6,8.925];
+    return ["M458",38.7,10.125];
+};
+
+::RPGStage.rtFallenMaps <- null;
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local ease=@(u) .5-.5*Math.cos(Math.PI*m.unit(u));
+local watch=function(b,step){
+    if(!b || !b["nativeBody"])return;
+    b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+    b.anime2({id=step ? "walk" : "stand"});
+};
+// The field coat and hair are a local combination. Neither paid scout is reskinned.
+local fit=function(b){
+    local file="/resource/native_human/side_chihaya_modelled_portrait_face";
+    if(b["nativeFace"] && b.facePath!=file && ::getResource(file..".pm")){
+        local part=b.addNativePart(file,null,0);
+        b.nativeBody.removeChild(b.nativeFace);
+        b.nativeFace=part;b.facePath=file;part.setVisible(b.visible);
+    }
+};
+local setup=function(st){
+    local q={owner=null,restore=null,key="",ms=0.,focus=null,guard=null,scout=null,team=null,
+        wall=st.mapid=="M457",gateWalk=-1.,props=[],trail=[],escort=null,moving=false,elapsed=0.};
+    st.rtFallenMaps=q;
+    local kit=st.rtEnvironmentKit;
+    if(!q.wall){
+        q.cord <- kit.add("fallen_cord",26.14,2.,8.69,1.,0.);
+        q.seep <- kit.add("fallen_seep",35.,2.063,8.41,1.,0.);
+        q.post <- kit.add("fallen_lookout",38.7,2.,10.125,1.,0.);
+    }
+    return q;
+};
+local field=function(a,x,y,z,d){
+    if(a)m.place(a,x,y+(y==2. ? .049 : .0)+(a["fieldSupport"]||0.),z,d);
+};
+local stride=function(q,a,y,x,z,X,Z,t,d){
+    t=m.unit(t);
+    if(t>=1.){field(a,X,y,Z,d);m.pose(a,q.idle,141.);return;}
+    field(a,Math.lerp(x,X,t),y,Math.lerp(z,Z,t),Math.atan2(X-x,Z-z));
+    local r=t*Math.sqrt((X-x)*(X-x)+(Z-z)*(Z-z));
+    m.pose(a,q.walk,2153.+32.*(r-Math.floor(r)));
+};
+local release=function(st,q){
+    if(!q.owner)return;
+    foreach(a in q.starts)if(a.b && a.b.visible)m.place(a.b,a.v.x,a.v.y,a.v.z,a.d);
+    local f=::Rokugan.pfol;
+    if(q.trailSave && f.stage==st && length(f.objs)==length(q.follow)){
+        local same=true;
+        foreach(i,b in q.follow)if(b!=f.objs[i])same=false;
+        if(same)f.trail=q.trailSave;
+    }
+    foreach(g in q.props)g.setVisible(false);
+    q.restore={party=q.follow,guard=q.guard,scout=q.scout};
+    q.key="";q.owner=null;q.focus=null;q.team=null;
+    st.resetCamerawork({fade=420,easing=2});
+};
+local cast=function(st,q){
+    local a={key="maps",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.team=a;
+    q.gateWalk=-1.;
+    hall.cast(st,a);
+    local f=::Rokugan.pfol;
+    q.follow <- f.stage==st ? clone f.objs : [];
+    q.trailSave <- f.stage==st ? clone f.trail : null;
+    foreach(b in a.party)if(b && b["nativeBody"] && !a.cast.find(@(c)c==b))hall.join(st,a,b);
+    foreach(b in [q.scout,q.guard])if(b)hall.join(st,a,b);
+    q.starts <- [];
+    foreach(b in a.cast)q.starts.append({b=b,v=Vector3D(b.pos),d=b.dir});
+    st.mainevent._setstopfunc("rt_fallen",@()release(st,q));
+    if(!q["idle"]){
+        local bank=@(n)::getMotionData(::getResource("/resource/native_environment/"..n..".mot"));
+        q.draw <- bank("fallen_chart");q.point <- bank("tide_point");q.offer <- bank("dojo_offer");q.idle <- bank("mitsuhide_brand");
+        q.walk <- ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+        foreach(k in ["fallen_report","fallen_red","fallen_road_ink","fallen_brush"]){
+            local g=st.rtEnvironmentKit.add(k,0.,0.,0.,1.,0.);
+            g.setVisible(false);q.props.append(g);if(k!="fallen_brush")g.scale(.78,1.,.92);
+        }
+    }
+};
+local lens=function(st,q,x,y,z,v,p,h){
+    local a=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,p,0.],
+        dpos=[x-a.x,y-a.y-.9,z-a.z],fade=549,easing=2});
+};
+::Rokugan.fallenBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !st.rtEnvironmentKit || (st.mapid!="M457" && st.mapid!="M458"))return;
+    local q=st.rtFallenMaps || setup(st);
+    if(!q.owner)cast(st,q);
+    q.key=k;q.ms=0.;
+    if(k=="ask")lens(st,q,28.06,2.46,8.984,2.96,21.,-24.);
+    if(k=="point")lens(st,q,28.327,2.491,8.94,3.672,22.,-32.);
+    if(k=="cord")lens(st,q,26.185,2.69,8.787,1.873,28.,17.);
+    if(k=="seep")lens(st,q,31.864,2.888,8.433,4.79,31.,9.);
+    if(k=="join")lens(st,q,30.073,2.862,8.52,3.771,29.,-9.);
+    if(k=="view")lens(st,q,35.941,2.422,8.746,5.84,54.,-12.);
+    if(k=="unroll")lens(st,q,37.538,2.927,9.855,2.741,30.,-4.);
+    if(k=="draw")lens(st,q,37.501,2.975,9.851,1.111,54.,12.);
+    if(k=="arrive")lens(st,q,28.644,2.437,8.906,3.56,25.,0.);
+    if(k=="hand" || k=="borrow")lens(st,q,28.469,2.515,9.069,2.201,23.,4.);
+    if(k=="route" || k=="strike")lens(st,q,28.498,2.451,9.139,1.554,49.,3.);
+    if(k=="relief")lens(st,q,28.432,2.493,8.97,3.221,23.,0.);
+};
+
+// Pin the report to the palms. The survey traces a dry line across the seep.
+// Reporting early leaves a red cancellation mark in the guard's copy instead.
+local show=function(q,h,d,mark){
+    foreach(i,g in q.props){
+        if(i==0 || mark==i)m.prop(g,h.x,h.y+.019,h.z,d,0.);
+        else g.setVisible(false);
+    }
+};
+local report=function(q,left,right){
+    local k=q.key,t=q.ms,detail=k=="strike" || k=="route",end=k=="relief";
+    local give=k=="hand" || k=="route" || (end && ::rpgvar["G1691"]==5);
+    local src=give ? right : left,dst=give ? left : right;
+    local start=detail || end ? 1. : ease(t/795.);
+    local pass=end ? 1. : detail ? ease((t-452.)/750.) : 0.;
+    local enter=end ? 1. : detail ? ease(t/682.) : .0;
+    local fold=end ? ease((t-150.)/736.) : .0;
+    m.pose(src,q.offer,37.*(start-(detail ? ease((t-1190.)/690.) : end ? 1. : .0)));
+    m.pose(dst,q.offer,37.*(enter-fold));
+    local a=m.midhands(src),b=m.midhands(dst);
+    local p=Vector3D(Math.lerp(a.x,b.x,pass),Math.lerp(a.y,b.y,pass),Math.lerp(a.z,b.z,pass));
+    if(fold>.76){foreach(g in q.props)g.setVisible(false);}
+    else{p.y+=.031*Math.sin(Math.PI*pass);show(q,p,0.,give ? 2 : (pass>.24 ? 1 : 0));}
+};
+local gather=function(st,q){
+    local s=q.scout,g=q.guard,h=st.player3d,t=q.ms,k=q.key;
+    // The group stands on the apron below the shop. No one covers the stair.
+    field(g,28.,1.5,9.15,Math.HPI+.058);
+    if(k=="ask" || k=="point"){
+        field(g,28.,1.5,9.49,Math.PI-.64);m.pose(g,q.idle,140.);
+        field(h,28.852,1.5,8.338,-.657);m.pose(h,q.idle,140.);
+        if(k=="point"){
+            m.face(g,Math.PI-.64-1.11*ease(t/492.));
+            m.pose(g,q.point,40.*(ease(t/483.)-ease((t-951.)/512.)));
+        }
+        return;
+    }
+    if(!g || !s)return;
+    field(h,27.782,1.5,7.975,.282);m.pose(h,q.idle,140.);
+    if(k=="arrive"){
+        stride(q,s,1.5,29.575,9.075,29.048,9.15,(t-240.)/875.,-Math.HPI-.058);
+        m.pose(g,q.idle,140.);return;
+    }
+    field(s,29.048,1.5,9.15,-Math.HPI-.058);
+    report(q,g,s);
+};
+local fieldwork=function(st,q){
+    local h=st.player3d,s=q.scout,t=q.ms,k=q.key;
+    if(k=="cord"){
+        field(h,25.421,2.,8.458,1.116);
+        m.pose(h,q.offer,37.*(ease(t/618.)-ease((t-871.)/559.)));
+        return;
+    }
+    if(!s)return;
+    if(k=="seep" || k=="join"){
+        field(h,29.51,2.,8.477,1.102);m.pose(h,q.idle,140.);
+        if(k=="join"){
+            stride(q,s,2.,30.6,8.925,29.684,9.451,(t-110.)/1214.,Math.PI);
+        }else{
+            field(s,30.6,2.,8.925,-Math.HPI-.44+3.922*(ease(t/654.)-ease((t-1460.)/783.)));
+            m.pose(s,q.point,40.*(ease((t-374.)/515.)-ease((t-1260.)/628.)));
+        }
+        return;
+    }
+    field(h,37.156,2.,9.841,Math.HPI);
+    field(s,38.056,2.,9.856,-Math.HPI);
+    if(k=="view"){
+        m.face(s,-Math.HPI-.8);m.face(h,-Math.HPI-1.2);
+        m.pose(h,q.idle,141.);
+        m.pose(s,q.point,40.*(ease(t/765.)-ease((t-1311.)/553.)));
+        return;
+    }
+    local draw=k=="draw";
+    local pass=draw ? 1. : ease((t-611.)/676.);
+    local back=draw ? ease((t-1570.)/604.) : .0;
+    local fold=draw ? ease((t-2130.)/546.) : .0;
+    m.pose(h,q.offer,37.*((draw ? 1. : ease(t/677.))-fold));
+    m.pose(s,q.offer,37.*((draw ? .49+.51*back : ease(t/562.)-.51*pass)-fold));
+    local a=m.midhands(s),b=m.midhands(h),w=pass-back;
+    local p=Vector3D(Math.lerp(a.x,b.x,w),Math.lerp(a.y,b.y,w),Math.lerp(a.z,b.z,w));
+    if(fold>.8)foreach(g in q.props)g.setVisible(false);
+    else show(q,p,0.,draw && t>1430. ? 2 : 0);
+    if(draw && t<=1890.){
+        m.pose(s,q.draw,99.*m.unit(t/1890.));
+        local stroke=ease((t-510.)/740.);
+        if(t>332. && t<1490.){
+            local tip=Vector3D(p.x-.093+.196*stroke,p.y+.038,p.z+.008*Math.sin(stroke*6.));
+            local hand=m.joint(s,"handN");
+            local lift=Math.max(0.,1.-m.unit((t-332.)/178.)+m.unit((t-1250.)/240.));
+            tip.y+=.048*lift;
+            local dx=hand.x-tip.x,dz=hand.z-tip.z;
+            local len=Math.sqrt(dx*dx+dz*dz);
+            m.prop(q.props[3],tip.x,tip.y,tip.z,-Math.atan2(dz,dx),-Math.atan2(len,Math.max(.05,hand.y-tip.y)));
+            if(stroke>.016){
+                q.props[2].scale(.78*stroke,1.,.92);
+                m.prop(q.props[2],p.x-.092*(1.-stroke),p.y+.018,p.z,0.,0.);
+            }
+        }else q.props[2].scale(.78,1.,.92);
+    }
+};
+local stand=function(st,q){
+    local spots=q.wall ? [[26.425,7.177],[27.297,7.026],[28.675,6.93],[29.674,7.01],[30.48,7.184]] :
+        q.key=="cord" ? [[24.94,9.235],[24.075,9.32],[23.154,9.34],[22.262,9.47],[21.473,9.64]] :
+        q.key=="seep" || q.key=="join" ? [[28.54,9.738],[27.666,9.611],[26.811,9.557],[26.016,9.564],[25.146,9.672]] :
+        [[36.575,10.24],[35.952,10.385],[35.28,10.36],[34.625,10.295],[33.916,10.272]];
+    foreach(i,b in q.team.party)if(b && i<length(spots) && b.visible && b["nativeBody"]){
+        local a=spots[i];
+        field(b,a[0],q.wall ? 1.5 : 2.,a[1],Math.atan2(q.focus[0]-a[0],q.focus[2]-a[1]));
+        m.pose(b,q.idle,141.);
+    }
+    if(q.wall)gather(st,q);
+    else fieldwork(st,q);
+};
+
+local safe=function(st,x,z){
+    if(x<.8 || x>81.2 || z<.8 || z>33.2)return false;
+    if(st.bw.bmp && st.bw.bmp.get(int(2.*x),int(2.*z)))return false;
+    foreach(hit in st.scn.b3world.rayTest(0,Vector3D(x,7.,z),Vector3D(x,1.8,z),-1,0x800)){
+        if(hit.normal.y>.55 && hit.pointb.y>2.19)return false;
+    }
+    return true;
+};
+local escort=function(st,q){
+    if(!q.escort){
+        local b=RPG3DObject.create3DObject({mdlid="EP659"});
+        b.b3body=null;fit(b);st.scn.addObject(b);b.anime2({id="stand"});
+        q.escort=b;
+    }
+    local p=st.player3d,b=q.escort,f=::Rokugan.pfol;
+    local dist=1.18+::Rokugan.PFOL_GAP*(f.stage==st ? length(f.objs) : 0)+(!!::rpgvar["G293"] ? .67 : 0.);
+    if(!length(q.trail) || q.trail.last().hypot(p.pos)>2.3){
+        // On a fresh entrance try behind the party, then the sides.
+        q.trail=[];
+        local d=p.dir,r=dist;
+        for(local i=0;i<16;i++){
+            d=p.dir+.7854*(i%8);
+            r=i<8 ? dist : .866;
+            local ok=true;
+            for(local u=r;u>.09;u-=.29)
+                if(!safe(st,p.pos.x-u*Math.sin(d),p.pos.z-u*Math.cos(d))){ok=false;break;}
+            if(ok)break;
+            if(i==15)r=0.;
+        }
+        q.trail.append(Vector3D(p.pos.x-r*Math.sin(d),p.pos.y,p.pos.z-r*Math.cos(d)));
+        q.trail.append(Vector3D(p.pos));
+    }
+    if(q.trail.last().hypot(p.pos)>.098){
+        q.trail.append(Vector3D(p.pos));
+        if(length(q.trail)>126)q.trail=q.trail.slice(22);
+    }
+    local prev=p.pos,path=0.,x=q.trail[0].x,z=q.trail[0].z;
+    for(local i=length(q.trail)-1;i>=0;i--){
+        local a=q.trail[i],u=prev.hypot(a);
+        if(path+u>=dist && u>.001){
+            local w=(dist-path)/u;
+            x=Math.lerp(prev.x,a.x,w);z=Math.lerp(prev.z,a.z,w);break;
+        }
+        path+=u;prev=a;
+    }
+    local dx=x-b.pos.x,dz=z-b.pos.z,step=dx*dx+dz*dz>.00019;
+    local heading=step && dx*dx+dz*dz<.85 ? Math.atan2(dx,dz) : b.visible ? b.dir : p.dir;
+    if(!b.visible)b.setVisible(true);
+    if(step!=q.moving){b.anime2({id=step ? "walk" : "stand"});q.moving=step;}
+    field(b,x,2.,z,heading);
+    q.scout=b;
+};
+// The last stretch runs through the open gate and below the waystone.
+// Launch only on a live westbound crossing. A saved or revisited Wall starts
+// with the scout at her own interaction point alongside the guard.
+local crossing={active=false};
+local walkIn=function(st,q,dt){
+    local b=q.scout;
+    if(!b || q.gateWalk<0.)return;
+    if(q.owner){q.gateWalk=-1.;return;}
+    if(st.mainevent)return;
+    if(!q["gait"])q.gait <- ::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    q.gateWalk+=Math.min(dt,79.);
+    local a=[41.452,15.296],d=q.gateWalk*.00265;
+    foreach(p in [[41.406,8.31],[39.951,6.718],[29.715,6.718],[29.575,9.075]]){
+        local dx=p[0]-a[0],dz=p[1]-a[1],leg=Math.sqrt(dx*dx+dz*dz);
+        if(d<=leg){
+            local x=a[0]+dx*d/leg,z=a[1]+dz*d/leg,t=q.gateWalk*.00271;
+            field(b,x,1.5,z,Math.atan2(dx,dz));
+            m.pose(b,q.gait,2153.+32.*(t-Math.floor(t)));
+            return;
+        }
+        d-=leg;a=p;
+    }
+    field(b,29.575,1.5,9.075,Math.PI);
+    watch(b,false);q.gateWalk=-1.;
+};
+::RPGStage.rtPreFallenMaps <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    // A rapid dismissal can outlive a whole reply (especially for a returning scout).
+    // Consume this Check on the event that answered. Do not let it pick the next
+    // option after Resume, or speak for both the guard and the scout.
+    local selected=(mapid=="M457" || mapid=="M458") && searchpush && searchdst ? searchdst["event"] : null;
+    rtPreFallenMaps(dt);
+    if(mapid!="M457" && mapid!="M458"){crossing.active=false;return;}
+    if(selected && searchpush && (mapid=="M457" ? selected.evid==80 || selected.evid==81 : selected.evid>=78 && selected.evid<=80) &&
+       (selected["trgdisable"] || selected["trgcooltime"]))searchpush=0;
+    if(!player3d || !rtEnvironmentKit || !::rpgvar["G1207"])return;
+    local q=rtFallenMaps || setup(this),v=::rpgvar,n=int(v["G1691"]||0),paid=!!v["G1694"];
+    if(!q.wall)crossing.active=n>=3 && !paid;
+    else if(crossing.active){
+        crossing.active=false;
+        if(n>=3 && !paid)q.gateWalk=0.;
+    }
+    if(q.owner && q.owner!=mainevent)release(this,q);
+    if(q.restore){
+        local f=::Rokugan.pfol;
+        if(!mainevent){
+            watch(q.restore.guard,false);watch(q.restore.scout,false);
+            if(f.stage==this)foreach(i,b in f.objs)
+                if(i<length(q.restore.party) && q.restore.party[i]==b)watch(b,f.walking[i]);
+            q.moving=false;
+        }
+        q.restore=null;
+    }
+    if(q.owner){
+        q.ms+=Math.min(73.,dt);stand(this,q);
+        if(camwork && camwork["toloc"]){
+            local a=q.focus,p=player3d.pos;
+            if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+            camwork.toloc(a[0],a[1],a[2]);
+        }
+        return;
+    }
+    if(!q.wall){
+        q.cord.setVisible(n>0);
+        q.seep.setVisible(n>0);
+        q.post.setVisible(n==4 || n==5);
+    }
+    if(!q.wall && n>=3 && !paid){
+        escort(this,q);
+    }else{
+        if(q.escort && q.escort.visible)q.escort.setVisible(false);
+        local b=m.actor(this,q.wall ? 80 : 78);
+        if(b && b!=q.scout)fit(b);
+        q.scout=b;
+        if(q.wall){q.guard=m.actor(this,81);walkIn(this,q,dt);}
+    }
+    if(!mainevent && q.elapsed<3240.){
+        q.elapsed+=dt;
+        if(q.elapsed>=3240. && n>0 && !paid && (v["G1244"]==17 || n>=3))::Rokugan.fallenHint();
+    }
+};

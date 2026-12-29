@@ -274,6 +274,9 @@ FIXES = [
          "worried", A("rei")),
         ("Doji Sanae", "You just did."),
     ]),
+    # Preserve the existing insertion marker. He must actually say the name for her reply to land.
+    ("set", "M201", "Everyone was, my lady. His name came off the board in one night. Nobody has said it since.",
+     {"text": "Everyone was, my lady. Morishu's name came off the board in one night. Nobody has said it since."}),
     ("dir", "M201", "Kakita Rensei|...Keep it, my lady?", {"emo": "worried", "act": "scratch"}),
     ("dir", "M201", "Kakita Rensei|(...What if what \"never happened\" did happen?)", {"emo": "worried", "zoom": True}),
     ("dir", "M200", "Kakita Rensei|Yes, Father.", {"emo": "neutral", "act": "rei"}),
@@ -372,6 +375,9 @@ FIXES = [
     ("after", "M232", "Paper stirs on the shelves with no wind to stir it, and stands up.", [
         ("Kakita Rensei", "\"Mind the guardian.\" He might have mentioned it was the library.", "surprised",
          A("surprise"))]),
+    # Keep the existing insertion marker on older maps. Falcon can bypass the monk’s warning.
+    ("set", "M232", "\"Mind the guardian.\" He might have mentioned it was the library.",
+     {"text": "The library's guarding itself. Of course it is."}),
     ("dir", "M507", "Kakita Rensei|No, Father.", {"emo": "determined", "zoom": True}),
     ("dir", "M507", "Kakita Rensei|...Yes, Father.", {"emo": "sad", "act": "rei"}),
     ("set", "M507", "\"To his son.\" He's never written that before.",
@@ -513,7 +519,7 @@ FIXES = [
     ("dir", "M252", "Isawa Haruki|Could I try to... calm him?", {"emo": "worried", "act": "scratch"}),
     ("dir", "M252", "Isawa Haruki|Oh no. I'm so sorry-", {"emo": "surprised", "act": "facepalm", "zoom": True}),
     ("dir", "M250", "Isawa Haruki|The Phoenix were supplying the Crane army.", {"emo": "worried", "act": "think", "zoom": True}),
-    ("dir", "M250", "Isawa Haruki|I'll find what got out. That's the fixing.", {"emo": "determined", "act": "nod"}),
+    ("dir", "M250", "Isawa Haruki|I will. First, I have to find what got out.", {"emo": "determined", "act": "nod"}),
     ("dir", "M250", "Isawa Haruki|...I've never been very good at holding things together.", {"emo": "sad", "zoom": True}),
     # the tower ghost is Ashimita's screaming grandfather: one line ties the two together
     ("after", "M280", "He's screaming. Can't you hear him?", [
@@ -618,13 +624,11 @@ FIXES = [
         ("Shosuro Mitsue", "Which one is lying, sensei?", "neutral", A("think")),
         ("Shosuro Norie", "Both. That is what makes it a town."),
     ]),
-    # Rui's briefing was one line holding four facts: split it with the newcomer's questions
-    ("sub", "M353", " Ten days ago: the Miya caravan robbed in the middle of town. A Crane banner, a broken sword, two stone Fortunes, an iron box. All of it back on the riverbank next morning. All but the box.", ""),
-    ("after", "M353", "Eleven days ago: the magistrate and three seniors, and the river-men at the port.", [
+    # Have Mitsue ask about the illness before Rui explains the caravan theft.
+    ("after", "M353", "Eleven days ago, the magistrate fell ill. So did all three of my seniors and the boatmen down at the port.", [
         ("Shosuro Mitsue", "Sick with what?", "neutral"),
-        ("Yoritomo Rui", "Nobody knows. And the next morning, the Miya caravan was robbed in the middle of town."),
-        ("Yoritomo Rui", "A Crane banner, a broken sword, two stone Fortunes. All of it dumped on the riverbank by "
-                         "dawn. All but one little iron box."),
+        ("Yoritomo Rui", "Nobody knows. Then the very next morning, someone robbed a Miya caravan right here in town.", "neutral"),
+        ("Yoritomo Rui", "By dawn, the thieves had dumped everything on the riverbank. A Crane banner, a broken sword, two stone Fortunes. The only thing missing was a little iron box.", "neutral"),
         ("Shosuro Mitsue", "Nobody robs a caravan to keep a box. Unless the box was the caravan.", "determined",
          A("think", True)),
     ]),
@@ -843,11 +847,11 @@ FIXES = [
     ("dir", "M235", "Kakita Rensei|It's waiting for me to decide.", {"emo": "determined", "act": "point",
                                                                       "zoom": True}),   # (after the bow, which also
                                                                                         #  matches "Yes, Father.")
-    # ---- the post-game: Shiro Hiruma (M461-M463), the Orochi (M464). Okura was a name with no gloss; the
-    # investigator in the party gives it one aside.
-    ("after", "M463", "He took a road a day too far.", [
-        ("Kitsuki Gendo", "(quietly) An oni wears the name of the fool who called it up. Somebody called Okura opened "
-                          "a door here, once. That's who its 'father' is.", "worried", A("think"))]),
+    # ---- the post-game: Shiro Hiruma (M461-M463), the Orochi (M464). Gendo quietly identifies Akuma
+    # from the theft of the Jade Champion's name (E606).
+    ("after", "M463", "took a road a day too far.", [
+        ("Kitsuki Gendo", "(quietly) Akuma. That's who she means. He stole the Jade Champion's name and used it "
+                          "to make her.", "worried", A("think"))]),
     ("dir", "M463", "Hiruma Natsuko|...You met him.", {"emo": "angry", "zoom": True}),
     ("dir", "M463", "Hiruma Natsuko|Then this is the last day of the road.", {"emo": "determined", "act": "point",
                                                                              "zoom": True}),
@@ -867,9 +871,7 @@ FIXES = [
     *[("dir", "M110", "Hiruma Natsuko|[determined] " + t, {"emo": "determined"}) for t in (
         "One and a half, Tomoe-sama.", "I'd rather not.", "And if I refuse?", "...I'll take the cart.",
         "I'll try, Tomoe-sama. I don't know how.")],
-    # ---- W-04: thirty years (her father's map) vs fifteen generations (the Hiruma) read as one number
-    ("sub", "M100", "Thirty years of Hiruma died looking for that road home, Natsuko.",
-     "Your father spent thirty years on that map, Natsuko. Fifteen generations before him died looking."),
+    # W-04 is in the Crab chapter 1 source now. The two numbers refer to different things.
     # ---- W-05: the Crab Ch3 summary stated the abandoned-Ryozo branch as if it always happened
     ("sub", "M101", "She brought Kage home - and learned that a name left in the dark doesn't stay lost.",
      "She brought Kage home - and learned that her father had been right all along."),

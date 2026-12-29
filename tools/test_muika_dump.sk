@@ -1,0 +1,25 @@
+local st=::rpgstage, r=::Rokugan, v=::rpgvar;
+local goal=r.mkGoal(st.mapid,r.mkRoad(st.mapid)), ids="", flags="";
+foreach(m in ::rpgstat.members) if(m) ids=ids .. "-" .. m.dataid;
+foreach(id in ["G1805","G1806","G1807","G1808","G712","G607","G608","G1352","G730"])
+    flags=flags .. (v[id] ? "1" : "0");
+printf("[DUMP] %S %S %S %d %S %.1f %.1f\n",st.mapid,flags,ids,int(v["G1227"]||0),
+       goal?goal[0]:"none",goal?goal[1]:0.,goal?goal[2]:0.);
+foreach(i in [2,3,82]){
+    local e=st.getEvent(i), a=e ? e["rp3d"] : null;
+    if(a && a.visible && a["nativeBody"])
+        printf("[VISIBLE] %S #%d %S %.1f %.1f %.1f\n",st.mapid,i,a.nativeKey,a.pos.x,a.pos.y,a.pos.z);
+}
+if(st.mapid=="M307" && st.rtDump)
+    printf("[MAT] %.2f fruit %d\n",st.rtDump.tarp.pos.z,st.rtDump.fruit.visible?1:0);
+local save=::arguments.indexOf("-rtdumpstate");
+if(save>=0 && !r["dumpSaved"] && v[::arguments[save+1]] &&
+   (::arguments.indexOf("-rtdumpstreet")<0 || st.mapid=="M304")){
+    ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+    ::rpgstat.mapid=st.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+2]).save(ObjectOutput.encode(::rpgstat));
+    r.dumpSaved <- true;
+    printf("[DUMP-SAVE] %S\n",st.mapid);
+}
+flushStdOut();

@@ -64,9 +64,10 @@ import GamepadStateID;
 		local f = FileRef( ::savedir, "shared.bin");
 		if( f.exists()){
 			try{
-				sharedstat = ObjectInput.decode( f.load());
+				::sharedstat = ObjectInput.decode( f.load());
 			}catch( e){
 				printf( "Failed to load sharedstat: %S\n", e);
+				printexception( e);
 			}
 		}
 	}
@@ -140,7 +141,9 @@ import GamepadStateID;
 	//////////////////////////////////////////////////////////////////////////////////////////
 	//	セーブデータ操作
 
+	//	slot: a number, or the name of an autosave ("menu", "5min", "10min"; RokuganAutosave.sk)
 	function _savefile( slot){
+		if( typeof( slot) == SS_STRING) return FileRef( ::savedir, "autosave_" .. slot .. ".bin");
 		return FileRef( ::savedir, sprintf( "save%03d.bin", slot));
 	}
 
@@ -148,7 +151,7 @@ import GamepadStateID;
 	function loadGame( slot, loadfn=null){
 		local f = _savefile( slot);
 		local ns = ObjectInput.decode( f.load());
-		ns.saveslot = slot;
+		ns.saveslot = typeof( slot) == SS_STRING ? getLatestSaveSlot() : slot;	//	(an autosave is not a slot to save over)
 		ns.savetime = f.lastmodified;
 		local bgmid = ns.stagemap[ns.mapid].env["bgmid"];
 		return moveMap({
@@ -208,8 +211,24 @@ import GamepadStateID;
 		return a.sort( @( v) v.saveslot);
 	}
 
+	//	the autosaves there are, newest kind first
+	function listAutosaves(){
+		local a = [];
+		foreach( name in ["menu", "5min", "10min"]){
+			local f = _savefile( name);
+			if( !f.exists()) continue;
+			try{
+				local s = ObjectInput.decode( f.load());
+				s.savetime = f.lastmodified;
+				a .. { name = name, data = s };
+			}catch( ex){ printexception( ex); }
+		}
+		return a;
+	}
+
 	//	セーブデータが何かしらあるか返す
 	function hasAnySaveData(){
+		if( ["menu", "5min", "10min"].find( @( n) _savefile( n).exists())) return true;
 		return !!length( ::savedir.getList( "save???.bin"));
 	}
 
@@ -393,6 +412,7 @@ import GamepadStateID;
 			wipe = 1,
 			noportal = true,	//	バトルマップに移動するのでポータルは無効
 			...mapprm,	//	enemies, escape, bgm など必要な情報のために展開しておく
+			escape = RPGMain.canFlee( mapprm, cmd["rtRoadRoll"]),
 			...( cmd["bgmid"] && { bgmid=cmd["bgmid"] }),
 			//	マップ移動先指定
 			dest = { mapid=mapprm.mapid, pos=(8,null,8), },
@@ -437,6 +457,12 @@ import GamepadStateID;
 		};
 		::RPGMain.moveMap( mapprm_);
 		return doneptr;
+	}
+
+	// Event fights must resolve before their scripts resume, even for a reused road group.
+	// X004 checks ESCAPABLE for both the normal roll and Wave-woman.
+	function canFlee( group, rolled){
+		return !!rolled && (group["rate"] || 0) > 0 && !!group["escape"];
 	}
 
 	function wipein( id){
@@ -755,7 +781,7 @@ import GamepadStateID;
 		case GPUI_PRESSED:	//	ボタン入力があった。ACTION_PERFORMEDも同時に発生している場合あり
 		case GPUI_REPEATED:
 			local _e = btneventmap[e.keycode];
-			if( _e) uifunc( _e.id, { ..._e, item=_srcref( ::gpui.gpuitarget["view"])});
+			if( _e) uifunc( _e.id, { ..._e, repeated=(e.id==GPUI_REPEATED), item=_srcref( ::gpui.gpuitarget["view"])});
 			break;
 		case GPUI_SELECTED:		//	カーソル選択された。
 			local _e = { id="select", src=e.src, name=e.src["name"], item=_srcref( e.src), }

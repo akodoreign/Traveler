@@ -80,6 +80,14 @@ class QuestItemTests(unittest.TestCase):
                 continue
             events = [event for event in maps[spec["map"]]["event"].values()
                       if event.get("mdlid") == spec["model"]]
+            if sid == 8:
+                # Michio opens the hunt. Acceptance now happens at Mai's map.
+                self.assertTrue(events)
+                chart = maps[spec["map"]]["event"]["#192#"]
+                self.assertIn(gm.flag("G1986"), chart["page"][0]["reqs"])
+                self.assertEqual(chart["page"][0]["cmdblock"][0]["text0"],
+                                 "Trace the route on the goblin's map.")
+                events = [chart]
             blocks = [block for event in events for block in gm._choice_commands(event, spec["choice"])]
             self.assertTrue(blocks, "No acceptance choice for side quest %d" % sid)
             self.assertTrue(all(sum(command.get("lvar") == spec["taken"] for command in block
