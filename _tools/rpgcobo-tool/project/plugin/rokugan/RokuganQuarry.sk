@@ -1,29 +1,9 @@
 // Hidden Ones' quarry. Scene actors always come from the active page.
 ::RPGStage.rtQuarry <- null;
 ::RPGStage.rtBeforeQuarry <- ::RPGStage.updateStageBody;
-local actor=function(st,n){
-    local e=st.getEvent(n), a=e ? e["rp3d"] : null;
-    return a && a.visible && a["nativeBody"] ? a : null;
-};
-local walk=function(st,n,x,z,ms){
-    local a=n ? actor(st,n) : st.player3d;
-    if(!a || !st.mainevent) return;
-    local dx=x-a.pos.x,dz=z-a.pos.z;
-    local speed=1000.*Math.sqrt(dx*dx+dz*dz)/ms;
-    if(speed<.05) return;
-    local heading=Math.atan2(dx,dz);
-    st.mainevent.setManualAction(a);
-    a.dir=heading;
-    a.matdirty=true;
-    a.anime2({id=speed>=4.5 ? "run" : "walk"});
-    st.mainevent.moveChara({who=n ? st.getEvent(n) : 1,pos=[dx,dz],movespd=speed,dirbase=0,
-        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
-};
-local face=function(a,d){
-    if(!a) return;
-    a.dir=d;
-    a.matdirty=true;
-};
+local actor=::RTU.sceneActor;
+local walk=::RTU.sceneWalk;
+local face=::RTU.sceneFace;
 local pose=function(a,bank,frame){
     if(!a || !a["nativeBody"] || !bank) return;
     local id="rt_quarry";

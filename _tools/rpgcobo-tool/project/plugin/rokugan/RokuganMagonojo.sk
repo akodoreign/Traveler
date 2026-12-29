@@ -3,29 +3,9 @@
 ::RPGStage.rtRiver <- null;
 ::RPGStage.rtRiverPending <- null;
 ::RPGStage.rtBeforeRiver <- ::RPGStage.updateStageBody;
-local actor=function(st,n){
-    local e=st.getEvent(n), a=e ? e["rp3d"] : null;
-    return a && a.visible && a["nativeBody"] ? a : null;
-};
-local walk=function(st,n,x,z,ms){
-    local a=n ? actor(st,n) : st.player3d;
-    if(!a || !st.mainevent) return;
-    local dx=x-a.pos.x,dz=z-a.pos.z;
-    local speed=1000.*Math.sqrt(dx*dx+dz*dz)/ms;
-    if(speed<.05) return;
-    local heading=Math.atan2(dx,dz);
-    st.mainevent.setManualAction(a);
-    a.dir=heading;
-    a.matdirty=true;
-    a.anime2({id=speed>=4.5 ? "run" : "walk"});
-    st.mainevent.moveChara({who=n ? st.getEvent(n) : 1,pos=[dx,dz],movespd=speed,dirbase=0,
-        movetype="obj",rot=[heading/Math.DTOR,0.,0.],easing=0,wait=false});
-};
-local face=function(a,d){
-    if(!a) return;
-    a.dir=d;
-    a.matdirty=true;
-};
+local actor=::RTU.sceneActor;
+local walk=::RTU.sceneWalk;
+local face=::RTU.sceneFace;
 local pose=function(a,bank,frame){
     if(!a || !a["nativeBody"] || !bank) return;
     local id="rt_magonojo";
@@ -52,24 +32,10 @@ local pose=function(a,bank,frame){
     if(a.nativeFace) a.nativeFace.animating=true;
 };
 local unit=@(q) Math.clamp(q,0.,1.);
-local place=function(a,x,y,z,h){
-    a.pos(x,y,z);
-    a.dir=h;
-    a.matdirty=true;
-};
+local place=::RTU.scenePlace;
 
-local member=function(st,id){
-    local f=::Rokugan.pfol;
-    foreach(i,m in ::rpgstat.members.filter(@(m) m)) if(m.dataid==id){
-        if(!i) return st.player3d;
-        if(f.stage==st && i<=length(f.objs)) return f.objs[i-1];
-    }
-    return null;
-};
-local joint=function(a,name){
-    local b=a.nativeBody;
-    return b.findBone(name).mat.getTranslation(Vector3D()).transform(b.gmat);
-};
+local member=::RTU.sceneMember;
+local joint=::RTU.sceneJoint;
 
 local focus=function(st,x,z,zoom){
     local p=st.player3d.pos;
@@ -77,15 +43,8 @@ local focus=function(st,x,z,zoom){
     st.mainevent._setstopfunc("rt_magonojo_camera",@() st.resetCamerawork({fade=480,easing=2}));
 };
 
-local turn=function(a,x,z){
-    if(a) face(a,Math.atan2(x-a.pos.x,z-a.pos.z));
-};
-local prop=function(g,x,y,z,h,b){
-    g.pos(x,y,z);
-    g.rot.setHPB(h,0.,b);
-    g.matdirty=true;
-    g.setVisible(true);
-};
+local turn=::RTU.sceneTurn;
+local prop=::RTU.sceneProp;
 
 
 local step=function(st,s,x,z,ms){

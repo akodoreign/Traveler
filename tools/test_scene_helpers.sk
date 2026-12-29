@@ -1,0 +1,65 @@
+// Run with the game bot in a disposable profile, e.g. evalf tools/test_scene_helpers.sk.
+// No save writes; mock movement actions and use the loaded party/rig only for read-only checks.
+local T={n=0,bad=0};
+local check=function(ok,what){
+    T.n++;
+    if(!ok){ T.bad++; printf("[SCENE-HELPERS] FAIL %S\n",what); }
+};
+local calls={manual=null,move=null,anim=null,position=null,rotation=null,visibility=null};
+local a={visible=true,nativeBody=true,pos=Vector3D(0.,0.,0.),dir=0.,matdirty=false,
+    anime2=function(p){calls.anim=p.id;}};
+local ev={rp3d=a};
+local st={player3d=a,
+    getEvent=function(n){return n==7 ? ev : null;},
+    mainevent={setManualAction=function(o){calls.manual=o;},
+               moveChara=function(p){calls.move=p;}}};
+local u=::RTU;
+
+check(u.sceneActor(st,7)==a,"visible native actor");
+check(u.sceneActor(st,8)==null,"missing actor");
+a.visible=false; check(u.sceneActor(st,7)==null,"hidden actor"); a.visible=true;
+a.nativeBody=false; check(u.sceneActor(st,7)==null,"non-native actor"); a.nativeBody=true;
+
+u.sceneWalk(st,7,3.,4.,1000.);
+check(calls.manual==a && calls.anim=="run" && calls.move.who==ev &&
+      Math.abs(calls.move.movespd-5.)<.001 && calls.move.pos[0]==3. &&
+      calls.move.pos[1]==4. && !calls.move.wait && a.matdirty,"NPC running move");
+check(Math.abs(a.dir-Math.atan2(3.,4.))<.001,"walk heading");
+calls.move=null; calls.anim=null;
+u.sceneWalk(st,0,1.,0.,1000.);
+check(calls.move.who==1 && calls.anim=="walk" && calls.move.movespd==1.,"leader walking move");
+calls.move=null; u.sceneWalk(st,0,0.,0.,1000.);
+check(calls.move==null,"near-zero speed does not move");
+u.sceneWalk(st,8,1.,0.,1000.);
+check(calls.move==null,"missing NPC does not move");
+u.sceneWalk({player3d=a,mainevent=null},0,1.,0.,1000.);
+check(calls.move==null,"no scene runner does not move");
+
+a.matdirty=false; u.sceneFace(a,1.2);
+check(a.dir==1.2 && a.matdirty,"face sets heading/dirty");
+u.sceneFace(null,1.2); u.sceneTurn(null,0.,0.);
+a.matdirty=false; u.sceneTurn(a,0.,1.);
+check(Math.abs(a.dir)<.001 && a.matdirty,"turn to target");
+local o={dir=0.,matdirty=false,
+    pos=function(x,y,z){calls.position=[x,y,z];},
+    rot={setHPB=function(h,p,b){calls.rotation=[h,p,b];}},
+    setVisible=function(v){calls.visibility=v;}};
+u.scenePlace(o,1.,2.,3.,.5);
+check(calls.position[0]==1. && calls.position[1]==2. && calls.position[2]==3. &&
+      o.dir==.5 && o.matdirty,"place sets position/heading/dirty");
+o.matdirty=false; u.sceneProp(o,4.,5.,6.,.7,.2);
+check(calls.position[0]==4. && calls.rotation[0]==.7 && calls.rotation[1]==0. &&
+      calls.rotation[2]==.2 && calls.visibility && o.matdirty,"prop placement");
+local lead=::rpgstat.members.find(@(m)m);
+check(lead && u.sceneMember(::rpgstage,lead.dataid)==::rpgstage.player3d,"real party leader");
+check(u.sceneMember(::rpgstage,"P999")==null,"unknown party member");
+local pl=::rpgstage.player3d;
+if(pl && pl["nativeBody"] && pl.nativeBody.findBone("handF")){
+    local body=pl.nativeBody;
+    local expected=body.findBone("handF").mat.getTranslation(Vector3D()).transform(body.gmat);
+    local result=u.sceneJoint(pl,"handF");
+    check(Math.abs(expected.x-result.x)<.001 && Math.abs(expected.y-result.y)<.001 &&
+          Math.abs(expected.z-result.z)<.001,"real native joint position");
+}else check(false,"native handF test fixture");
+printf("[SCENE-HELPERS] done checks=%d failed=%d\n",T.n,T.bad);
+if(T.bad) throw "Shared scene helper regression";
