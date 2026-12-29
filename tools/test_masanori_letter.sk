@@ -1,0 +1,58 @@
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,c="";
+s.encinc=0.;
+foreach(i,a in ::rpgstat.members)if(a)c+=i..a.dataid;
+local pos=s.player3d.pos,who=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local g=r.mkGoal(s.mapid,r.mkRoad(s.mapid)),w="";
+foreach(i in [11,12,97]){
+    local a=s.mapid=="M507"?r.roadMotion.actor(s,i):null;
+    w+=a && a.visible?"1":"0";
+}
+local q=s["rtCraneChallenge"];
+printf("[SEAL] %S %.3f %.3f %.3f D%d F%S %.2f %.2f H%.2f V%S G%d%d%d%d S%d O%d P%d I%d C%S L%d E%d M%d R%d U%d\n",
+    s.mapid,pos.x,pos.y,pos.z,who,g?g[0].slice(1):"-",g?g[1]:0.,g?g[2]:0.,r.clock.hour(),
+    w,int(!!v.G440),int(!!v.G428),int(!!v.G429),int(!!v.G437),int(v.G1398||0),int(v.G1227||0),
+    int(v.G1244||0),::rpgstat.countItems("I147",false),c,int(v.G1160||0),int(v.ERROR||0),
+    int(!!s.player3d.visible),int(!!q && q.red.visible),int(!!q && !!q.owner));
+local mark=::arguments.indexOf("-rtredpause");
+if(mark>=0 && !r["rtRedProof"]){
+    r.rtRedProof<-true;
+    local file=::arguments[mark+1];
+    ::RPGStageEventRunner._rt_red_menupause <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local st=::rpgstage,u=::rpgvar;
+            if(st.mapid!="M507" || u.G1398!=1237 || !u.G437)throw "Unexpected pause";
+            ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+            ::rpgstat.mapid=st.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+            printf("[SEAL-CONTINUE] %S O%d G%d S%d\n",st.mapid,int(u.G1227),int(!!u.G429),int(u.G1398));
+        }
+        return this._rt_red_menupause(cmd);
+    };
+}
+local arg=::arguments.find(@(e)e.startsWith("-rtscarlet_"));
+if(arg && !r["redFrames"]){
+    r.redFrames<-true;
+    local name=arg.slice(3),seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(27);
+            local st=::rpgstage,u=st?st["rtCraneChallenge"]:null;
+            if(!u || !u.owner)continue;
+            foreach(k in [["tea",661],["tea",1565],["accuse",411],["bow",698],["give",833],["receive",710],
+                          ["keep",450],["silence",740],["order",250],["leave",826],["arrival",1210],
+                          ["accept",763],["accept",1290],["open",695],["sign",452],["evening",642],["blade",528]]){
+                local tag=k[0]..k[1];
+                if(u.key!=k[0] || u.ms<k[1] || seen[tag])continue;
+                seen[tag]<-true;
+                foreach(a in [u.hero,r.roadMotion.actor(st,11),r.roadMotion.actor(st,12),r.roadMotion.actor(st,97)]){
+                    if(!a || !a.visible || !a["nativeBody"])continue;
+                    local h=r.roadMotion.joint(a,"head"),p=r.roadMotion.midhands(a);
+                    printf("[SEAL-PHOTO] %S %S H%.3f %.3f %.3f P%.3f %.3f %.3f\n",tag,a.nativeKey,h.x,h.y,h.z,p.x,p.y,p.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+            }
+        }
+    });
+}

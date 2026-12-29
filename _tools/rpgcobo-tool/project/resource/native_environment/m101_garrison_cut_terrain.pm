@@ -1,5 +1,5 @@
 return {
-modeldata = "m101_garrison_cut_terrain.mdl"
+modeldata = "m101_path_atlas.mdl"
 bnd = [31.0, 4.75, 17.0, 31.019001007080078, 4.769000053405762, 17.019001007080078]
 material = [
   {

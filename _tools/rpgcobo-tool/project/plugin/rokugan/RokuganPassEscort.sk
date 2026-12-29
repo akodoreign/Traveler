@@ -1,0 +1,209 @@
+// The palanquin on the mountain road is the travelling field event. Keep
+// its actual bearers, curtain and follow trail, even across a return visit.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtPassEscort <- null;
+::RPGStage.rtCoveredLitter <- null;
+local phase=function(){
+    local v=::rpgvar;
+    if(!v.G301 || !v.G333 || v.G302 || v.G303 || v.G335 || v.G321 || v.G346 || v.G1207)return 0;
+    return v.G1637==2?2:1;
+};
+local cart=function(st){
+    local e=st.getEvent(5),c=e?e["rp3d"]:null;
+    if(!c || !c["movingProp"] || c["kind"]!="palanquin")return null;
+    if(st.rtCoveredLitter!=c && c.visual){
+        local lining=SK3DObject("/resource/native_environment/pass_lining.pm");
+        lining.scale(.03125);
+        c.visual.addChild(lining);
+        st.rtCoveredLitter=c;
+    }
+    return c;
+};
+local init=function(st){
+    local h=::Rokugan.createNativeSteed("dun");
+    local r=::Rokugan.createNativeChara({mdlid="EP398"});
+    foreach(a in [h,r]){
+        a.b3body=null;
+        st.scn.addObject(a);
+        a.setVisible(false);
+    }
+    if(r["nativeWeapon"])r.nativeWeapon.setVisible(false);
+    local book=st.rtEnvironmentKit.add("pass_notebook",0.,0.,0.,.03125,0.);
+    book.setVisible(false);
+    local q={owner=null,ms=0.,key="",captain=null,cart=null,horse=h,rider=r,book=book,trail=null,home=null,
+             gait="",stance="",saved=[],focus=null,walkX=null,heading=Math.HPI};
+    st.rtPassEscort=q;
+    return q;
+};
+local hide=function(q){
+    foreach(a in [q.book,q.horse,q.rider])if(a.visible)a.setVisible(false);
+    q.walkX=null;
+    q.gait="";
+};
+local gait=function(q,x,y,z,angle,pace,open){
+    if(q.gait!=pace){
+        q.gait=pace;
+        ::Rokugan.mini3dPlay(q.horse,pace);
+        ::Rokugan.mini3dPlay(q.rider,"ride_"..pace);
+    }
+    if(!q.horse.visible)q.horse.setVisible(true);
+    if(!q.rider.visible)q.rider.setVisible(true);
+    m.place(q.horse,x,y,z,angle);
+    m.place(q.rider,x,y+.2705,z,angle);
+    if(!open){
+        if(q.book.visible)q.book.setVisible(false);
+        return;
+    }
+    local n=m.joint(q.rider,"handN"),f=m.joint(q.rider,"handF");
+    if(!n || !f)return;
+    m.prop(q.book,(n.x+f.x)*.5+.019*Math.sin(angle),(n.y+f.y)*.5+.038,
+        (n.z+f.z)*.5+.019*Math.cos(angle),angle-Math.HPI,.49);
+};
+local idle=function(st,q,dt){
+    if(q.owner)return;
+    local p=phase();
+    if(p!=2 || !::Rokugan.journalPartyHas("P101") || !st.player3d || st.battle || st.mainevent){
+        hide(q);return;
+    }
+    // Ride on the clear shoulder, keeping the middle of the road free for
+    // the litter. The courier never joins the roster here.
+    local px=st.player3d.pos.x;
+    local goal=px+.49;
+    if(goal<12.4){hide(q);return;}
+    if(q.walkX==null || Math.abs(q.walkX-goal)>6.)q.walkX=goal;
+    local delta=goal-q.walkX,bound=dt*.0055;
+    q.walkX+=Math.clamp(delta,-bound,bound);
+    if(Math.abs(delta)>.14)q.heading=delta>0?Math.HPI:-Math.HPI;
+    gait(q,q.walkX,2.,10.59,q.heading,Math.abs(delta)>.095?"canter":"stand",true);
+};
+local release=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved){
+        if(b.a["nativeBody"])m.release(b.a);
+        b.a.pos(b.pos);b.a.setDir(b.heading);b.a.matdirty=true;
+        if(b.a.visible!=b.visible)b.a.setVisible(b.visible);
+    }
+    if(q.trail && ::Rokugan.pfol.stage==st)::Rokugan.pfol.trail=q.trail;
+    if(q.cart){q.cart.previousGrip=null;q.cart.walkAmount=0.;}
+    q.owner=null;q.cart=null;q.captain=null;q.key="";q.ms=0.;
+    q.saved=[];q.focus=null;q.home=null;q.stance="";
+    hide(q);
+    st.resetCamerawork({fade=260,easing=2});
+};
+local cast=function(st,q){
+    local rt=::Rokugan;
+    rt.partyFollow(st);
+    local f=rt.pfol,a=null,c=cart(st);
+    foreach(i,b in ::rpgstat.members.filter(@(t)t))if(b.dataid=="P101")
+        a=!i?st.player3d:f.stage==st && i<=length(f.objs)?f.objs[i-1]:null;
+    if(!a || !c)return;
+    q.owner=st.mainevent;q.captain=a;q.cart=c;
+    local p={key="ride",party=[],hero=null,cast=[],lord=null};
+    hall.cast(st,p);
+    if(f.stage==st)q.trail=clone f.trail;
+    foreach(b in p.party)if(b && !p.cast.find(@(x)x==b))hall.join(st,p,b);
+    if(!p.cast.find(@(b)b==a))hall.join(st,p,a);
+    local group=clone p.cast;
+    group.append(c);
+    foreach(b in group){
+        q.saved.append({a=b,pos=Vector3D(b.pos),heading=b.dir,visible=b.visible});
+        if(b!=a && b!=c)b.setVisible(false);
+    }
+    st.mainevent._setstopfunc("rt_road",@()release(st,q));
+};
+local frame=function(q){
+    local k=q.key,t=q.ms,p=q.captain,c=q.cart;
+    local entry=k=="stiff" || k=="screen" || k=="keeper" || k=="errand";
+    local early=k=="approach" || k=="reader";
+    local whisper=k=="whisper" || k=="leave";
+    local base=entry?15.:early?24.5:31.17;
+    local d=k=="stiff"?-1.83+1.83*m.unit(t/1620.):k=="leave"?1.06*m.unit(t/1150.):0.;
+    local x=base+d;
+    local motion=(k=="stiff" && t<1620.) || k=="leave";
+    if(!c.visible)c.setVisible(true);
+    m.place(c,x,2.,10.18,Math.HPI);
+    c.walkAmount=motion?1.:0.;
+    local shift=whisper?m.unit(t/490.):0.;
+    if(k=="leave")shift=1.;
+    local a=motion?Math.HPI:(entry || whisper?.13:.64);
+    if(!p.visible)p.setVisible(true);
+    m.place(p,x+.38-.27*shift,2.+(p["fieldSupport"]||0.),9.17+.21*shift,a);
+    local next=motion?"walk":"stand";
+    if(q.stance!=next){
+        m.release(p);p.anime2({id=next});
+        q.stance=next;
+    }
+    if(entry)hide(q);
+    else{
+        local r=k=="approach"?m.unit(t/2390.):1.;
+        local offset=1.-(1.-r)*(1.-r);
+        local rx=x+2.18-4.148*(1.-offset);
+        local turn=k=="approach"?m.unit((r-.51)/.49):k=="leave"?1.-m.unit(t/680.):1.;
+        gait(q,rx,2.,8.22+turn*.53,Math.HPI-2.47*turn,
+                (r<.94 || motion)?"canter":"stand",true);
+    }
+    if(k=="stiff" || k=="errand")q.focus=[x+.10,2.75,9.73];
+    else if(k=="keeper" || k=="screen" || whisper)q.focus=[x+.21,2.821,9.606];
+    else if(k=="reader" || k=="interrupt")q.focus=[x+1.90,3.162,8.795];
+    else q.focus=[x+.56,2.923,9.39];
+};
+::Rokugan.escortBeat <- function(k){
+    if(k=="stiff"){
+        // A cold gate transfer can call the automatic event before the
+        // moving palanquin is available. No delay on ordinary movement.
+        for(local i=0;i<150;i++){
+            local now=::rpgstage;
+            if(now && now.mapid=="M201" && now.player3d && now.rtEnvironmentKit &&
+               cart(now) && !::rootview.findChild("wipe1"))break;
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || st.mapid!="M201" || !st.player3d || !st.rtEnvironmentKit || !st.mainevent)return;
+    local q=st.rtPassEscort || init(st);
+    if(k=="end"){release(st,q);return;}
+    if(!q.owner)cast(st,q);
+    if(!q.owner)return;
+    q.key=k;q.ms=0.;
+    frame(q);
+    local p=st.player3d.pos,d=q.focus;
+    local view=k=="stiff"?4.01:k=="approach"?4.43:k=="reader" || k=="interrupt"?1.565:
+               k=="keeper" || k=="screen" || k=="whisper"?1.92:3.24;
+    local h=k=="stiff"?-21.:k=="reader" || k=="interrupt"?19.:
+            k=="whisper"?-37.:k=="screen"?-42.:k=="dragon"?-31.:-14.;
+    st.setCamerawork({type=1,target=0,viewport=view,hpb=[h,k=="reader" || k=="interrupt"?28.:10.,0.],
+       dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=328,easing=2});
+};
+::RPGStage.rtBeforeEscort <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeEscort(dt);
+    if(mapid!="M201" || !player3d || !rtEnvironmentKit)return;
+    if(!rtCoveredLitter)cart(this);
+    if(!rtPassEscort && phase()!=2)return;
+    local q=rtPassEscort || init(this);
+    if(q.owner && q.owner!=mainevent)release(this,q);
+    if(!q.owner){idle(this,q,dt);return;}
+    q.ms+=dt;
+    frame(q);
+    if(q.focus && camwork && camwork["toloc"]){
+        local p=player3d.pos,a=q.focus;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};
+local active=function(r){
+    return phase() && !::rpgvar.G1244 && r.journalPartyHas("P101");
+};
+local beforeText=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    local text=beforeText.call(this);
+    if(!::rpgstage || ::rpgstage.mapid!="M201" || !active(this))return text;
+    return ["The road to Beiden Pass",phase()==2?"Walk with the rider towards the pass.":
+            "Follow the road beside Lady Sanae's palanquin."];
+};
+local beforeGuide=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local v=beforeGuide.call(this,cur,road,storyOnly);
+    if((cur=="M201" || cur=="M200") && active(this))return ["M201",phase()==2?32.:24.5,9.5];
+    return v;
+};

@@ -1,0 +1,201 @@
+// Sariko, the letter and the name at the Green Ronin village.
+::RPGStage.rtOldCedar <- null;
+local m=::Rokugan.roadMotion;
+local conceal=function(a){if(a && a.visible)a.setVisible(false);};
+local init=function(st){
+    local e=st.rtEnvironmentKit;
+    local q={owner=null,hero=null,sariko=null,worker=null,former=[],waiting=null,
+        key="",ms=0.,clock=0.,props={},aim=null,shown=true,planted=false};
+    st.rtOldCedar=q;
+    q.tree<-e.add("smi_prop_cedar",45.97,2.045,15.04,.85,-1.89);
+    return q;
+};
+local arrange=function(st,q){
+    if(q.planted)return;
+    local e=st.rtEnvironmentKit;
+    foreach(key in ["grave","name","ground","hat","seed","mat","light","first","last","inro","cap"]){
+        local o=e.add("cedar_"..key,0.,0.,0.,.03125,0.);
+        conceal(o);
+        q.props[key]<-o;
+    }
+    q.props.hat.scale(.024,.024,.024);
+    q.motion<-::getMotionData(::getResource("/resource/native_environment/cedar_read.mot"));
+    q.planted=true;
+};
+local feet=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local hold=function(q,a){
+    if(!a || !a.alive)return;
+    q.former.append({a=a,pos=Vector3D(a.pos),dir=a.dir,scale=a.fieldNpcScale,
+                     shown=a.visible,blade=a["nativeWeapon"] && a.nativeWeapon.visible});
+    a.setFieldNpcScale(1.);
+    conceal(a["nativeWeapon"]);
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(row in q.former){
+        local a=row.a;
+        if(!a.alive)continue;
+        m.release(a);
+        a.setFieldNpcScale(row.scale);
+        m.place(a,row.pos.x,row.pos.y,row.pos.z,row.dir);
+        a.setVisible(row.shown);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(row.blade);
+    }
+    q.former.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        conceal(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.waiting);
+    q.hero=null;q.waiting=null;q.sariko=null;q.aim=null;q.key="";
+    foreach(k in ["first","last","inro","cap"])conceal(q.props[k]);
+    st.resetCamerawork({fade=245,easing=2});
+};
+local start=function(st,q){
+    local p=st.player3d,r=::Rokugan,b=m.actor(st,128);
+    if(!b || !b.alive || !r.journalPartyHas("P101"))return;
+    q.owner=st.mainevent;
+    st.mainevent._setstopfunc("rt_cedar",@()rest(st,q));
+    q.shown=p.visible;
+    q.waiting=r.pauseStageFollowers(st);
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei"){
+        local who=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(who.data,who);
+        q.hero.rpgobj=who;
+        q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        conceal(p);
+    }
+    q.sariko=b;
+    hold(q,q.hero);hold(q,b);
+};
+local setting=function(st,q){
+    local v=::rpgvar,choice=int(v.G319||0);
+    if(!v.G321){
+        if(q.planted)foreach(k,o in q.props)conceal(o);
+        conceal(q.worker);
+        return;
+    }
+    arrange(st,q);
+    // The original candle is #129; leave its spawn and its page untouched.
+    local ev=st.getEvent(129),o=q.props;
+    if(ev && ev["rp3d"])conceal(ev.rp3d);
+    m.prop(o.light,45.,2.019,12.50,0.,0.);
+    m.prop(o.mat,45.73,2.027,11.82,0.,0.);
+    if(choice>=1 && choice<=4){
+        local n=choice<=2?"grave":choice==3?"ground":"name";
+        m.prop(o[n],45.58,1.989,13.327,-.15,0.);
+    }
+    if(choice!=4)return;
+    if(!q.worker){
+        local a=::Rokugan.createNativeChara({mdlid="EP472"});
+        a.b3body=null;
+        st.scn.addObject(a);a.anime2({id="stand"});
+        a.setFieldNpcScale(1.);
+        conceal(a["nativeWeapon"]);
+        q.worker=a;
+    }
+    local man=q.worker,phase=q.clock*.000315;
+    feet(man,45.741,2.213,17.82,-2.684);
+    m.pose(man,q.motion,245.+57.*(phase-Math.floor(phase)));
+    local h=m.joint(man,"head"),body=man.nativeBody;
+    local top=Vector3D(0.,8.75,0.).transform(body.findBone("head").mat).transform(body.gmat);
+    local tilt=Math.atan2((top.x-h.x)*Math.sin(-2.684)+(top.z-h.z)*Math.cos(-2.684),top.y-h.y);
+    m.prop(o.hat,top.x,top.y,top.z,-2.684,0.);
+    o.hat.rot.setHPB(-2.684,tilt,0.);
+    local p=m.joint(man,"handF");
+    m.prop(o.seed,p.x-.013,p.y+.006,p.z-.036,-2.684,.036);
+};
+local ease=@(x)x*x*(3.-2.*x);
+local pose=function(st,q){
+    local t=q.ms,k=q.key,a=q.hero,b=q.sariko,o=q.props;
+    if(a!=st.player3d)conceal(st.player3d);
+    conceal(a["nativeWeapon"]);conceal(b["nativeWeapon"]);
+    foreach(n in ["first","last","cap","inro"])conceal(o[n]);
+    local f=@(span,begin=0.)ease(m.unit((t-begin)/span));
+    local x=45.75,z=11.82;
+    local toward=k=="lacquer"?f(840.):k=="unfold" || k=="writing"?1.:0.;
+    local take=k=="lacquer"?f(475.,418.):toward;
+    local back=k=="unfold"?f(418.):k=="writing"?1.:0.;
+    local bow=k=="bow"?f(241.)-f(241.,863.):0.;
+    feet(a,x-.464,2.015,z-.08,Math.HPI-.247*bow);
+    feet(b,x+.464,2.015,z+.08,-Math.HPI-.10);
+    local fa=0.;
+    if(k=="bow")fa=190.+54.*(t<908.?f(828.):f(870.,935.));
+    else if(k=="lacquer")fa=60.*take;
+    else if(k=="unfold")fa=t<346.?60.+10.*back:70.+69.*f(790.,355.);
+    else if(k=="writing")fa=140.+48.*f(435.);
+    else if(k=="shelter")fa=52.*(1.-f(470.));
+    m.pose(a,q.motion,fa);m.pose(b,q.motion,62.*toward*(1.-back));
+    if(k=="cedar")q.aim=[45.59,2.34,13.418,1.189,0.,51.];
+    else if(k=="paddy")q.aim=[45.605,2.807,17.62,1.346,-17.,11.];
+    else if(k=="sariko" || k=="shelter")q.aim=[45.77,2.953,11.84,1.402,-15.,14.];
+    else if(k=="bow")q.aim=[45.73,2.726,11.81,1.838,3.,24.];
+    else{
+        local p=m.midhands(a),s=m.midhands(b);
+        if(k=="lacquer" || k=="unfold"){
+            local v=k=="lacquer"?f(300.,840.):1.;
+            local hx=Math.lerp(s.x-.04,p.x+.04,v),hy=Math.lerp(s.y,p.y,v)+.045,hz=Math.lerp(s.z,p.z,v);
+            local lid=k=="unfold"?f(417.,375.):0.;
+            local open=k=="unfold"?f(317.,243.):0.;
+            local low=m.joint(a,"handN"),high=m.joint(a,"handF");
+            hx=Math.lerp(hx,low.x+.039,open);
+            hy=Math.lerp(hy,low.y+.044,open);
+            hz=Math.lerp(hz,low.z-.011,open);
+            m.prop(o.inro,hx,hy,hz,0.,0.);
+            m.prop(o.cap,Math.lerp(hx,high.x+.026,lid),Math.lerp(hy,high.y+.005,lid),
+                Math.lerp(hz,high.z+.016,lid),0.,-.32*lid);
+            if(k=="unfold" && lid>.13){
+                o.last.scale(.012,.03125,.007);
+                m.prop(o.last,hx-.026,hy+.005+.013*lid,hz,.18,-.082);
+            }
+            q.aim=k=="lacquer"?[x-.023,2.89,z,.615,6.,14.]:[hx+.028,hy+.028,hz,.469,19.,27.];
+        }else{
+            local ix=p.x+.028,iy=p.y+.046,iz=p.z;
+            m.prop(o.inro,x,2.142,z-.09,0.,0.);
+            m.prop(o.cap,x+.174,2.053,z-.10,.29,0.);
+            o.last.scale(.03125,.03125,.03125);
+            m.prop(o.first,ix,iy,iz,Math.HPI,-.16);
+            m.prop(o.last,ix,iy,iz,Math.HPI,.14+2.74*(1.-f(488.)));
+            q.aim=[ix-.011,iy,iz,.456,62.,58.];
+        }
+    }
+};
+::Rokugan.sarikoBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M205" || !st.player3d || !st.rtEnvironmentKit || !st.mainevent)return;
+    local q=st.rtOldCedar || init(st);
+    if(k=="end"){rest(st,q);return;}
+    if(!::rpgvar.G321 || !::rpgvar.G1321 || ::rpgvar.G1670)return;
+    if(!q.owner)start(st,q);
+    if(q.owner!=st.mainevent || !q.hero)return;
+    q.key=k;q.ms=0.;
+    setting(st,q);
+    pose(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=242,easing=2});
+};
+::RPGStage.rtPriorCedar <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtPriorCedar(dt);
+    if(mapid!="M205" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtOldCedar || init(this);
+    if(q.owner && q.owner!=mainevent)rest(this,q);
+    q.ms+=dt;q.clock+=dt;
+    setting(this,q);
+    if(!q.owner)return;
+    pose(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

@@ -1,0 +1,225 @@
+// The magistrate at the east pier and the confession at the west pier.
+::RPGStage.rtPortDispatch <- null;
+local m=::Rokugan.roadMotion;
+local conceal=function(a){if(a && a.visible)a.setVisible(false);};
+local init=function(st){
+    local q={owner=null,hero=null,lady=null,magistrate=null,waitingLady=null,former=[],waiting=null,
+        key="",ms=0.,clock=0.,frames=0,props={},aim=null,shown=true,shore=false,footpath=[]};
+    st.rtPortDispatch=q;
+    foreach(n in ["vessel","left","rear","panel","cargo","paper","other"]){
+        local type=n=="left" || n=="rear"?"vessel":n;
+        local o=st.rtEnvironmentKit.add("pier_"..type,0.,0.,0.,.03125,0.);
+        q.props[n]<-o;
+        conceal(o);
+    }
+    q.motion<-::getMotionData(::getResource("/resource/native_environment/pier_read.mot"));
+    local b=::Rokugan.createNativeChara({mdlid="EP305"});
+    b.b3body=null;
+    st.scn.addObject(b);
+    b.anime2({id="stand"});
+    conceal(b);q.waitingLady=b;
+    return q;
+};
+local feet=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local hold=function(q,a){
+    if(!a || !a.alive)return;
+    q.former.append({a=a,pos=Vector3D(a.pos),dir=a.dir,scale=a.fieldNpcScale,
+                     shown=a.visible,blade=a["nativeWeapon"] && a.nativeWeapon.visible});
+    a.setFieldNpcScale(1.);
+    conceal(a["nativeWeapon"]);
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(row in q.former){
+        local a=row.a;
+        if(!a.alive)continue;
+        m.release(a);
+        a.setFieldNpcScale(row.scale);
+        m.place(a,row.pos.x,row.pos.y,row.pos.z,row.dir);
+        a.setVisible(row.shown);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(row.blade);
+    }
+    q.former.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        conceal(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.waiting);
+    q.hero=null;q.waiting=null;q.lady=null;q.aim=null;q.key="";
+    foreach(k,o in q.props)conceal(o);
+    foreach(o in q.footpath)if(o.alive)o.setVisible(true);
+    q.footpath.resize(0);
+    conceal(q.waitingLady);
+    q.magistrate=null;
+    st.resetCamerawork({fade=245,easing=2});
+};
+local start=function(st,q,shore){
+    local p=st.player3d,r=::Rokugan,b=shore?q.waitingLady:m.actor(st,3);
+    if(!b || !b.alive || !r.journalPartyHas("P101"))return;
+    q.owner=st.mainevent;
+    st.mainevent._setstopfunc("rt_quay",@()rest(st,q));
+    q.shown=p.visible;
+    q.waiting=r.pauseStageFollowers(st);
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei"){
+        local who=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(who.data,who);
+        q.hero.rpgobj=who;
+        q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        conceal(p);
+    }
+    q.lady=b;
+    q.shore=shore;
+    if(shore){
+        q.magistrate=m.actor(st,28);
+        hold(q,q.magistrate);
+    }
+    // Restore every temporarily hidden actor when the event finishes.
+    foreach(id in (shore?[3,7,8,19,104]:[2,13,104])){
+        local extra=m.actor(st,id);
+        if(extra && extra.alive && extra!=b){
+            hold(q,extra);
+            conceal(extra);
+        }
+    }
+    hold(q,q.hero);hold(q,b);
+};
+
+local smooth=@(x)x*x*(3.-2.*x);
+// Keep passing residents and their carried tools outside the private screen.
+local shelter=function(st,q){
+    local town=::Rokugan["town"];
+    if(!town || town.stage!=st || !town.folk)return;
+    local cover=function(o){
+        if(!o || !o.alive || !o.visible)return;
+        if(!q.footpath.contains(o))q.footpath.append(o);
+        conceal(o);
+    };
+    foreach(a in town.folk){
+        if(!a || !a["rp3d"] || !a["awake"])continue;
+        local p=a.rp3d.pos;
+        if(p.x<13. || p.x>25. || p.z<5. || p.z>15.)continue;
+        cover(a.rp3d);
+        if(a.tool && a.tools[a.tool])cover(a.tools[a.tool]);
+    }
+};
+local act=function(st,q){
+    local t=q.ms,k=q.key,a=q.hero,b=q.lady,c=q.magistrate,o=q.props;
+    if(a!=st.player3d)conceal(st.player3d);
+    conceal(a["nativeWeapon"]);conceal(b["nativeWeapon"]);
+    local f=@(span,begin=0.)smooth(m.unit((t-begin)/span));
+    if(q.shore){
+        local track=k=="home"?f(1630.):0.;
+        feet(a,43.11,2.015,9.12,k=="fleet"?-1.17:k=="home"?1.50-2.85*track:1.27);
+        if(k=="reply")m.pose(a,q.motion,145.+44.*f(649.));
+        else m.pose(a,q.motion,0.);
+        feet(b,42.04-3.77*track,2.019,9.20+.375*track,1.72-3.18*f(184.)*(k=="home"?1.:0.));
+        if(k!="home")m.pose(b,q.motion,k=="reply"?145.+43.*f(546.):0.);
+        if(c && c.alive){
+            conceal(c["nativeWeapon"]);
+            local near=k=="fleet"?f(1175.):1.;
+            feet(c,45.-.927*near,2.019,8.38+.767*near,-1.69);
+            if(k!="fleet" || near>=.99)m.pose(c,q.motion,k=="credit"?190.+34.*f(518.):0.);
+        }
+        local u=q.clock*.001,glide=Math.min(1.,u*.196);
+        m.prop(o.vessel,43.88-1.41*glide,.482+.025*Math.sin(u),3.92,.056,.012*Math.sin(u));
+        m.prop(o.left,36.12+1.79*glide,.482+.034*Math.sin(.715*u),2.126,.215,.014*Math.cos(u));
+        m.prop(o.rear,48.92-1.52*glide,.485+.028*Math.sin(1.8*u),2.228,-.093,.013*Math.sin(u+.315));
+        if(k=="fleet")q.aim=[43.342,2.962,9.123,2.815,-168.,15.];
+        if(k=="credit")q.aim=[43.342,3.038,9.123,1.957,-168.,9.];
+        if(k=="reply")q.aim=[43.12,3.022,9.198,1.720,-24.,17.];
+        if(k=="home")q.aim=[42.18-3.203*track,2.934,9.215,2.211,10.,21.];
+    }else{
+        shelter(st,q);
+        local x=19.42,z=10.85,approach=k=="letters"?f(589.):1.;
+        local take=k=="letters"?f(361.,545.):1.;
+        local bow=k=="confess"?f(578.):0.;
+        feet(a,x-.407,2.024,z-.02,Math.HPI);
+        feet(b,x+.407,2.024,z+.02,-Math.HPI);
+        m.prop(o.panel,x,2.022,z,0.,0.);
+        local ar=k=="letters"?62.*approach*(1.-take):k=="confess"?145.+44.*bow:
+                 k=="surprise"?169.+20.*f(307.):k=="brothers"?190.+34.*f(632.):0.;
+        local br=t<545. && k=="letters"?62.*approach:70.+74.*take;
+        if(k=="edge")br=144.-18.*f(410.);
+        else if(k!="letters")br=126.;
+        m.pose(a,q.motion,ar);m.pose(b,q.motion,br);
+        local left=m.joint(b,"handN"),right=m.joint(b,"handF");
+        local px=(left.x+right.x)*.5-.015,py=(left.y+right.y)*.5+.031+.016*take,pz=(left.z+right.z)*.5;
+        if(!take){
+            local lead=m.joint(a,"handN");
+            px=lead.x+.032;py=lead.y+.041;pz=z-.021;
+        }
+        m.prop(o.paper,px,py,pz,-Math.HPI,.103+.168*take);
+        m.prop(o.other,px,py,pz,-Math.HPI,.041+2.74*(1.-take));
+        q.aim=[x,2.935,z,1.843,-4.,16.];
+        if(k=="study")q.aim=[px,py,pz,.519,-48.,59.];
+        if(k=="edge")q.aim=[x+.236,3.118,z,1.198,16.,15.];
+        if(k=="surprise")q.aim=[x-.12,3.06,z,1.351,-13.,13.];
+        if(k=="screen"){
+            m.prop(o.cargo,18.42,2.007,7.46,.211,0.);
+            q.aim=[18.42,2.173,7.448,1.162,-15.,38.];
+        }else conceal(o.cargo);
+    }
+};
+::Rokugan.pierBeat <- function(k){
+    if(k=="fleet"){
+        for(local i=0;i<375;i++){
+            local s=::rpgstage;
+            if(s && s.mapid=="M220" && s.player3d && s.rtEnvironmentKit){
+                local intro=s.rtPortDispatch || init(s);
+                local hull=intro.props.vessel;
+                if(intro.frames>=9 && s.mainevent && intro.waitingLady.alive && hull.mesh &&
+                   length(hull.mesh.face) && m.actor(s,28) && !::rootview.findChild("wipe1"))break;
+            }
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || st.mapid!="M220" || !st.player3d || !st.rtEnvironmentKit || !st.mainevent)return;
+    local q=st.rtPortDispatch || init(st);
+    if(k=="release"){rest(st,q);return;}
+    if(!::rpgvar.G401 || ::rpgvar.G402 || ::rpgvar.G403)return;
+    if(!q.owner){q.clock=0.;start(st,q,["fleet","credit","reply","home"].contains(k));}
+    if(q.owner!=st.mainevent || !q.hero)return;
+    q.key=k;q.ms=0.;
+    if(k=="home")q.lady.anime2({id="walk"});
+    if(k=="fleet" && q.magistrate)q.magistrate.anime2({id="walk"});
+    act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=242,easing=2});
+    if(k=="fleet"){
+        // Let the camera acquire the arriving party before the event timer.
+        for(local n=0;n<100 && q.owner && q.ms<96.;n++)sleep(16);
+    }
+};
+::RPGStage.rtBeforeDispatch <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeDispatch(dt);
+    if(mapid!="M220" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtPortDispatch;
+    if(!q)return;
+    // An autorun can open during the transition. Count actual field
+    // updates here, independent of loading and cutscene scheduler ticks.
+    if(q.frames<9){
+        if(dt>160 || ::rootview.findChild("wipe1"))q.frames=0;
+        else q.frames++;
+    }
+    if(!q.owner)return;
+    if(q.owner!=mainevent){rest(this,q);return;}
+    local delta=Math.min(dt,80.);
+    q.ms+=delta;q.clock+=delta;
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

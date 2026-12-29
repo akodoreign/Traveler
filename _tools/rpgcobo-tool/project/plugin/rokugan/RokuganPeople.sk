@@ -135,6 +135,24 @@ local WARN = {
 	if( run.mode == 2) st.manumacros .. run;
 };
 
+// Voice wraps this method later. It reads Hana's original recording key first.
+// Change only the displayed direction for the recipient of this exact gesture.
+::RPGStageEventRunner.rtBeforeHanaThanks <- ::RPGStageEventRunner.showMessage;
+::RPGStageEventRunner.showMessage <- function(cmd){
+    if(cmd["name"] == "Widow Hana" && cmd["key"] == "message_talk" &&
+       cmd["text"] == "Thirty years and one night. (she pats Rensei's sleeve) He'd have liked how you stood. He'd have said nothing about it, of course." &&
+       this.evid == 156 && this.stage == ::rpgstage && this.stage.mapid == "M202" &&
+       this.stage.getEvent(156) == this && this.page && this.pagelist.indexOf(this.page) == 3){
+        local pat = this.stage["rtWidowPat"];
+        if(pat || !::rpgvar["G1321"]){
+            cmd = clone cmd;
+            cmd.text = "Thirty years and one night. " .. (pat ? "" : "(she pats your sleeve) ") ..
+                       "He'd have liked how you stood. He'd have said nothing about it, of course.";
+        }
+    }
+    return this.rtBeforeHanaThanks(cmd);
+};
+
 ::RPGStage._rt_people_body <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function( dt){
 	this._rt_people_body( dt);

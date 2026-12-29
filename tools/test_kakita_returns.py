@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 
 import gen_maps as g
+import sariko_cedar
 from pack_voices import key
 
 PROJECT = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project"
@@ -52,7 +53,10 @@ def visit(event, s, slot):
                 raise AssertionError(t)
     if eligible(event.get("reqs0")):
         page = next(p for p in reversed(event["page"]) if eligible(p["reqs"]))
-        run(page["cmdblock"])
+        commands = page["cmdblock"]
+        if commands and commands[0] == sariko_cedar.beat("cedar")[0]:
+            commands = sariko_cedar.authored(commands)
+        run(commands)
     return out
 
 
@@ -73,6 +77,9 @@ class Returns(unittest.TestCase):
             old = json.loads(json.dumps(actual))
             self.assertEqual(len(old["page"]), 3)
             old["page"].pop()
+            if actual is self.cedar:
+                opening = old["page"][0]
+                opening["cmdblock"] = sariko_cedar.authored(opening["cmdblock"])
             index = 2 if actual is self.board else 7
             self.assertEqual(old["page"][0]["cmdblock"].pop(index), g.script("::rpgstage.searchpush = 0;"))
             if actual is self.cedar:

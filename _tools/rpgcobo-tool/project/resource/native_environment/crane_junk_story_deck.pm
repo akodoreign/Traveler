@@ -1,5 +1,5 @@
 return {
-modeldata = "crane_junk_story_deck.mdl"
+modeldata = "field_crane_inner_hull.mdl"
 bnd = [28.690078735351562, 5.242504596710205, 9.5, 14.473419189453125, 5.092504978179932, 3.747798204421997]
 material = [
   {

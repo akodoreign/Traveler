@@ -1602,6 +1602,8 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 	return null;
 };
 ::Rokugan.resumeScene <- function( st, k, source = null){
+	// Old saves paused at the gate. Its one continuation now lives at Sanae's desk.
+	if( !source && k == 3 && st.mapid == "M228") source = "M507";
 	local key = "::rpgvar[\"G1398\"] = " .. k .. ";";
 	foreach( id, ev in ::conf.map[source || st.mapid].event){
 		foreach( page in ev["page"]){

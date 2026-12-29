@@ -1,0 +1,130 @@
+// M508. The box fits into the lower row of the shelf next to the prompt.
+::Rokugan.stowPaperOverflow <- function(){
+    // Leave room for the three-page grant. Move only the excess to storage.
+    local r=::rpgstat,a=r.items.find(@(v)v && v.dataid=="I280");
+    if(!a || !a.data["stacknum"])return false;
+    local n=r.countItems("I280",false)+3-a.data.stacknum;
+    if(n<=0)return false;
+    local extra=clone a;extra.num=n;
+    r.reduceItemID("I280",n);
+    r.storage .. extra;
+    return true;
+};
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+local X=6.30,Y=5.70,Z=19.;
+::RPGStage.rtMisfiled <- null;
+local init=function(st){
+    local q={key="",owner=null,ms=0.,actors=null,crew=[],saved=[],trail=null,restore=null,
+        reader=null,paper=[],focus=null};
+    local add=@(k)st.rtEnvironmentKit.add("year_"..k,X,Y,Z,.03125,0.);
+    add("rack");
+    q.box<-add("box");
+    q.felt<-add("ink");
+    for(local j=0;j<3;++j)q.paper.append(add("sheet"));
+    q.bank<-::getMotionData(::getResource("/resource/native_environment/ninth_lift.mot"));
+    st.rtMisfiled=q;
+    return q;
+};
+local restore=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved)if(b.a && b.a.visible){
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);m.release(b.a);
+    }
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail && length(f.objs)==length(q.crew)){
+        local same=true;
+        foreach(i,b in q.crew)if(b!=f.objs[i])same=false;
+        if(same)f.trail=q.trail;
+    }
+    q.restore=q.crew;q.actors=null;q.key="";q.owner=null;q.saved=[];
+    st.resetCamerawork({fade=385,easing=2});
+};
+local join=function(st,q){
+    local f=::Rokugan.pfol,b={key="misfiled",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.actors=b;
+    hall.cast(st,b);
+    q.crew=f.stage==st?clone f.objs:[];
+    q.trail=f.stage==st?clone f.trail:null;
+    foreach(a in b.party)if(a && a["nativeBody"] && !b.cast.find(@(z)z==a))hall.join(st,b,a);
+    q.reader=null;
+    foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+        if(p.dataid=="P102")q.reader=!i?st.player3d:i<=length(q.crew)?q.crew[i-1]:null;
+    }
+    foreach(a in b.cast)q.saved.append({a=a,p=Vector3D(a.pos),h=a.dir});
+    st.mainevent._setstopfunc("rt_misfiled",@()restore(st,q));
+};
+local lens=function(st,q,x,y,z,v,p,h){
+    local a=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,p,0.],dpos=[x-a.x,y-a.y-.9,z-a.z],fade=337,easing=2});
+};
+::Rokugan.misfiledBeat <- function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M508" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtMisfiled || init(st);
+    q.key=key;q.ms=0.;
+    if(!q.owner)join(st,q);
+    if(key=="label")lens(st,q,6.51,5.72,Z,1.17,15.,-78.);
+    else lens(st,q,6.94,5.93,Z,1.87,34.,-24.);
+};
+local curve=@(t).5-.5*Math.cos(Math.PI*m.unit(t));
+local frame=function(st,q){
+    local t=q.ms,sort=q.key=="sort",c=q.reader;
+    local done=::rpgvar["G1679"];
+    local draw=sort?curve((t-122.)/496.):(done?1.:0.);
+    local lining=sort?curve((t-568.)/462.):(done?1.:0.);
+    local lift=sort?curve((t-1112.)/688.):0.;
+    local x=X+.46*draw;
+    if(q.owner){
+        if(c){
+            local step=sort?1.:.76*curve((t-1050.)/624.);
+            m.place(c,6.94+.385*draw,5.+(c["fieldSupport"]||0.),Z+.87*(1.-step),-1.57);
+            m.pose(c,q.bank,sort?43.+35.*draw+27.*lining+55.*lift:1.+20.*step);
+        }
+        local j=0;
+        foreach(b in q.actors.cast)if(b && b.visible && b!=c){
+            local bx=8.02+.68*(j%3),bz=19.71+.72*int(j/3);
+            m.place(b,bx,5.+(b["fieldSupport"]||0.),bz,Math.atan2(X-bx,Z-bz));++j;
+        }
+    }
+    m.prop(q.box,x,Y,Z,0.,0.);
+    m.prop(q.felt,x,Y+.132+.084*Math.sin(Math.PI*lining),Z+.47*lining,0.,0.);
+    foreach(i,p in q.paper){
+        p.setVisible(false);
+        if(::rpgvar["G1679"])continue;
+        local px=x,py=Y+.107+.007*i,pz=Z;
+        if(sort && c && c["nativeBody"]){
+            local l=m.joint(c,"handN"),r=m.joint(c,"handF");
+            px+=(.5*(l.x+r.x)-px)*lift;
+            py+=(.5*(l.y+r.y)+.011-py)*lift;
+            pz+=(.5*(l.z+r.z)-pz)*lift;
+            py+=.021*i*lift;
+            pz+=.062*(i-1)*lift;
+        }
+        m.prop(p,px,py,pz,(i-1)*.32*lift,-.29*lift);
+    }
+};
+::RPGStage.rtBeforeYear <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeYear(dt);
+    if(mapid!="M508" || !player3d || !rtEnvironmentKit)return;
+    local q=rtMisfiled || init(this);
+    if(q.owner && q.owner!=mainevent)restore(this,q);
+    if(q.restore && !mainevent){
+        local f=::Rokugan.pfol;
+        if(f.stage==this)foreach(i,b in f.objs)if(i<length(q.restore) && q.restore[i]==b && b && b.visible){
+            b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+            b.anime2({id=f.walking[i]?"walk":"stand"});
+        }
+        q.restore=null;
+    }
+    if(q.owner){
+        q.ms+=Math.min(120.,dt);
+        if(camwork && camwork["toloc"]){
+            local p=player3d.pos,a=q.focus;
+            if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+            camwork.toloc(a[0],a[1],a[2]);
+        }
+    }
+    frame(this,q);
+};

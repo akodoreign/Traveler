@@ -1,0 +1,235 @@
+// White sand before the final exam, and the same three steps years later.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtAcademy <- null;
+local phase=function(){
+    local v=::rpgvar;
+    if(!v.G300 || v.G301 || !v.G332)return 0;
+    if(v.G1638)return int(v.G1638);
+    if(v.G1398 || v.G302 || v.G333 || v.G321 || v.G346 || v.G1197 || v.G1207)return 0;
+    return 3;
+};
+local goal=@(p)p==1?[24.5,7.3]:p==2?[33.5,7.3]:[29.,9.5];
+local context=function(st){
+    local add=function(k){
+        local o=st.rtEnvironmentKit.add("academy_"..k,26.4,0.,7.39,.03125,0.);
+        if(k!="bokken")o.setVisible(false);
+        return o;
+    };
+    local q={owner=null,key="",ms=0.,captain=null,master=null,student=null,lord=null,
+        frames=0,party=null,trail=null,focus=null,saved=[],wood=[add("bokken"),add("bokken")],
+        prints=[add("step"),add("step"),add("step")],lamp=add("lamp"),time=0.};
+    // Lay both training swords flat on the sand until their first draw.
+    foreach(i,o in q.wood)m.prop(o,26.55,1.522,7.20+i*.35,0.,0.);
+    q.form<-::getMotionData(::getResource("/resource/native_environment/academy_footwork.mot"));
+    if(::rpgvar.G301 || phase() && (phase()!=3 || !st.mainevent))foreach(o in q.wood)o.setVisible(false);
+    st.rtAcademy=q;
+    return q;
+};
+local idle=function(st,q){
+    local p=phase();
+    if(!q.owner && p && !(p==3 && st.mainevent)){
+        local a=goal(p);
+        m.prop(q.lamp,a[0],1.5,a[1],0.,0.);
+    }else if(q.lamp.visible)q.lamp.setVisible(false);
+};
+local end=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved){
+        m.release(b.a);
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);
+        if(b.vis!=b.a.visible)b.a.setVisible(b.vis);
+    }
+    foreach(list in [q.wood,q.prints])foreach(o in list)o.setVisible(false);
+    if(q.trail && ::Rokugan.pfol.stage==st)::Rokugan.pfol.trail=q.trail;
+    q.owner=null;q.focus=null;q.saved=[];q.party=null;q.key="";q.ms=0.;
+    st.resetCamerawork({fade=266,easing=2});
+};
+local intro=function(st,q,finale){
+    local r=::Rokugan;
+    r.partyFollow(st);
+    local p={key="kata",cast=[],party=[],hero=null,lord=null};
+    local f=r.pfol;
+    local a=null;
+    foreach(i,b in ::rpgstat.members.filter(@(t)t))if(b.dataid=="P101")
+        a=!i?st.player3d:f.stage==st && i<=length(f.objs)?f.objs[i-1]:null;
+    if(!a)return;
+    q.captain=a;q.party=p;q.owner=st.mainevent;
+    q.master=finale?null:m.actor(st,3);
+    q.student=finale?null:m.actor(st,4);
+    q.lord=m.actor(st,finale?16:5);
+    if(f.stage==st)q.trail=clone f.trail;
+    hall.cast(st,p);
+    foreach(b in p.party)if(b && !p.cast.find(@(x)x==b))hall.join(st,p,b);
+    foreach(b in [a,q.master,q.student,q.lord])if(b && !p.cast.find(@(x)x==b))hall.join(st,p,b);
+    foreach(b in p.cast){
+        q.saved.append({a=b,p=Vector3D(b.pos),h=b.dir,vis=b.visible});
+        if(b["nativeBody"])b.anime2({id="stand"});
+    }
+    st.mainevent._setstopfunc("rt_academy",@()end(st,q));
+};
+local place=function(a,x,z,h,y=1.5){
+    if(!a)return;
+    m.place(a,x,y+(a["fieldSupport"]||0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local grip=function(a,model){
+    local n=m.joint(a,"handN"),f=m.joint(a,"handF");
+    if(!n || !f)return;
+    local x=n.x-f.x,y=n.y-f.y,z=n.z-f.z;
+    local h=Math.atan2(-z,x),b=Math.atan2(y,Math.sqrt(x*x+z*z));
+    m.prop(model,(n.x+f.x)*.5,(n.y+f.y)*.5+.017,(n.z+f.z)*.5,h,b);
+};
+local dress=function(st){
+    foreach(id in [3,4,5,16]){
+        local o=m.actor(st,id);
+        local n=id==4?1.04:1.075;
+        if(o && o.fieldNpcScale!=n)o.setFieldNpcScale(n);
+    }
+};
+local plan=function(q){
+    local a=q.captain,b=q.student,c=q.master,l=q.lord,k=q.key,t=q.ms;
+    local first=k=="begin" || k=="rise", kata=k=="dusk" || k=="night" || k=="third";
+    local late=k=="return" || k=="third" || k=="doorway" || k=="silent" || k=="nod";
+    local porch=k=="porch" || k=="leave",door=k=="doorway" || k=="nod" || k=="silent";
+    local mx=late?28.5:39.,mz=late?15.32:15.93;
+    local ground=k=="dusk"?24.5:k=="night" || k=="quiet"?33.5:late?26.12:26.4;
+    local base=7.39,beat=0.,practice=0.;
+    if(k=="rise"){
+        // A quarter-beat of hesitation just before the third footfall.
+        beat=m.unit((t-547.-238.*m.unit((t-1172.)/238.))/1012.);
+    }else if(k=="dusk"){
+        practice=Math.min(2.,Math.floor(t/991.));
+        beat=m.unit((t-practice*991.)/984.);
+    }else if(kata){
+        beat=m.unit(t/(k=="third"?1390.:1640.));
+    }
+    local start=ground-.393+(k=="dusk"?.623*(practice-1.):0.);
+    local side=start+.62*beat;
+    if(k=="teacher" || k=="fall")side+=.438;
+    if(k=="quiet")side+=.62;
+    local cast=function(o){return o==a || o==c || o==b || o==l;};
+    foreach(o in q.party.cast)if(!cast(o) && o.visible)o.setVisible(false);
+    foreach(y in q.prints)if(y.visible)y.setVisible(false);
+    if(!first && !kata && k!="teacher" && k!="fall" && k!="quiet")q.wood[0].setVisible(false);
+    if(!first && k!="teacher" && k!="fall")q.wood[1].setVisible(false);
+    if(door || porch){
+        place(a,mx-.612,mz-1.496,.38);
+        if(b && b.visible)b.setVisible(false);
+        if(c && c.visible)c.setVisible(false);
+        if(l){
+            local walk=k=="leave"?m.unit(t/1270.):0.;
+            place(l,mx+1.181*walk,mz-.05,Math.PI+.38-1.95*m.unit(walk*3.),late?1.5:1.676);
+            if(k=="nod")m.pose(l,q.form,180.+69.*m.unit(t/853.));
+            if(k=="leave"){
+                if(t<90.)l.anime2({id="walk"});
+                if(t>=1220.)l.setVisible(false);
+            }
+        }
+        q.focus=[mx-.167,2.237,mz-.77];
+        return;
+    }
+    if(l && l.visible)l.setVisible(false);
+    local exam=first || k=="teacher" || k=="fall";
+    if(exam){
+        place(c,26.952,8.946,Math.PI);
+        place(b,27.693,base,-Math.HPI);
+        if(b){
+            local fling=k=="fall"?m.unit(t/859.):0.;
+            m.pose(b,q.form,k=="fall"?250.+49.*m.unit(t/326.):1.);
+            if(k!="fall")grip(b,q.wood[1]);
+            else m.prop(q.wood[1],27.517+fling,2.38-.845*fling+1.02*Math.sin(fling*Math.PI),base-.039-.62*fling,
+                        Math.PI+.39*fling,.51*(1.-fling)+Math.PI*3.*fling);
+        }
+    }
+    local frame=first?(k=="begin"?120.:120.+59.*m.unit(t/538.)):179.;
+    if(kata || k=="rise" && t>=547.)frame=119.*beat;
+    if(k=="teacher" || k=="fall")frame=118.;
+    if(k=="quiet")frame=119.;
+    place(a,side,base,Math.HPI);
+    m.pose(a,q.form,frame);
+    if(frame<=119. || first)grip(a,q.wood[0]);
+    if(first || kata){
+        for(local i=0;i<3;i++)if(beat>(i+1)*.258)
+            m.prop(q.prints[i],start+.109+.198*(i+1),1.507,base+(i==1?-.085:.085),0.,0.);
+    }
+    q.focus=k=="quiet"?[side,2.275,base]:exam && !first?[26.93,2.11,base+.13]:[ground+(first?.512:.025),k=="begin"?2.21:2.515,base];
+};
+::Rokugan.academyBeat <- function(k){
+    // On a cold transfer the autorun can begin before the Academy cast
+    // exists. The local practice and any warmed-up arrival need no delay.
+    if(k=="begin" || k=="return"){
+        for(local i=0;i<150;i++){
+            local s=::rpgstage;
+            if(s && s.mapid=="M200" && s.player3d && s.rtEnvironmentKit){
+                // Register the two wooden swords while the transfer is
+                // still covered. The first stance can then use both.
+                if(!s.rtAcademy)context(s);
+                local q=s.rtAcademy;
+                local ready=q.frames>=5;
+                foreach(o in q.wood)if(!o.mesh || !length(o.mesh.face))ready=false;
+                if(ready && s.mainevent && m.actor(s,k=="return"?16:5) && !::rootview.findChild("wipe1"))break;
+            }
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || st.mapid!="M200" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    dress(st);
+    local q=st.rtAcademy || context(st);
+    if(k=="idle"){end(st,q);return;}
+    if(!q.owner)intro(st,q,k=="return");
+    if(!q.owner)return;
+    if(k=="porch" || k=="quiet" || k=="doorway"){
+        m.release(q.captain);
+        q.captain.anime2({id="stand"});
+    }
+    q.key=k;q.ms=0.;
+    idle(st,q);
+    plan(q);
+    local p=st.player3d.pos,d=q.focus;
+    local talk=k=="porch" || k=="leave" || k=="doorway";
+    local close=k=="nod" || k=="silent" || k=="quiet";
+    local wide=k=="teacher" || k=="fall";
+    local zoom=talk?2.68:close?1.86:wide?3.12:k=="begin"?2.6:k=="rise"?3.18:2.96;
+    local h=close?(k=="quiet"?-58.:1.):talk?-61.:wide?-11.:k=="begin" || k=="rise"?-6.:14.;
+    st.setCamerawork({type=1,target=0,viewport=zoom,hpb=[h,wide?14.:close?3.:talk?8.:12.,0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=295,easing=2});
+};
+::RPGStage.rtBeforeKata <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeKata(dt);
+    if(mapid!="M200" || !rtEnvironmentKit || !player3d)return;
+    dress(this);
+    if(!rtAcademy && !phase() && !(::rpgvar.G300 && !::rpgvar.G301))return;
+    local q=rtAcademy || context(this);
+    if(q.frames<5)q.frames++;
+    if(q.owner && q.owner!=mainevent)end(this,q);
+    idle(this,q);
+    if(!q.owner)return;
+    q.ms+=dt;
+    plan(q);
+    if(q.focus && camwork && camwork["toloc"]){
+        local p=player3d.pos,a=q.focus;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};
+local active=function(r){
+    return ::rpgstage && ::rpgstage.mapid=="M200" && phase() &&
+        !::rpgvar.G1244 && r.journalPartyHas("P101");
+};
+local priorText=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    local text=priorText.call(this);
+    if(!active(this))return text;
+    local p=phase();
+    return ["The third step",p==1?"Practise by the west lantern on the sand.":
+        p==2?"Finish the kata by the east lantern.":"Return to the centre of the sand to resume the bout."];
+};
+local priorGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local v=priorGoal.call(this,cur,road,storyOnly);
+    if(cur!="M200" || !active(this))return v;
+    local x=goal(phase());
+    return ["M200",x[0],x[1]];
+};

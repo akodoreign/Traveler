@@ -36,6 +36,9 @@ if( ::arguments.indexOf( "-rtnoborders") >= 0) rows = {};
 		local o = add( r);
 		if( !o) continue;
 		++n;
+		// The outer rock shell can stand between the hero and the camera
+		// on a cave bend. Use the ground cutaway on that shell as well.
+		if( r[0].startsWith( "bdr_") && st["rtEnvironmentKit"]) st.rtEnvironmentKit.seeThrough( o);
 		if( i >= cast) continue;
 		foreach( f in o.mesh.face) if( f.m.visiblemask & SK_VISIBLE_OPAQUE) f.m.visiblemask = f.m.visiblemask | SK_VISIBLE_SHADOW_CASTER;
 		o.updateSortOffset();

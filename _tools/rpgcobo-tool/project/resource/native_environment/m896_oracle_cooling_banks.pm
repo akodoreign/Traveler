@@ -1,5 +1,5 @@
 return {
-modeldata = "m896_oracle_cooling_banks.mdl"
+modeldata = "m896_fitted_ash.mdl"
 bnd = [31.93290901184082, 2.8541500568389893, 33.02526092529297, 32.06708908081055, 5.86715030670166, 33.02526092529297]
 material = [
   {

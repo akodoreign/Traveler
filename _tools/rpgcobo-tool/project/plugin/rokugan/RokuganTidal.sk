@@ -1,0 +1,307 @@
+// The letter at the head of the causeway. Use a temporary costume on a
+// separate field model, leaving the player's gear and guest record untouched.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtTidal <- null;
+local X=15.53,Y=1.50,Z=10.11;
+local blend=@(f).5-.5*Math.cos(Math.PI*m.unit(f));
+local person=function(st,pid){
+    local p=RPGPlayer();
+    p.setDataID(pid);
+    if(pid=="P100"){
+        p.equips[2]=null;
+        p.equips[3]=RPGObject.create("A124");
+    }
+    local a=::Rokugan.createNativeChara(p.data,p);
+    if(!a)return null;
+    // A124 on this unregistered field double has a taller rig than the
+    // regular walking outfit. Align their wrist and ankle contact points.
+    if(pid=="P100")a.setFieldNpcScale(.899);
+    st.scn.addObject(a);a.rpgobj=p;
+    if(a["nativeWeapon"])a.nativeWeapon.setVisible(false);
+    a.setVisible(false);
+    return a;
+};
+local prepare=function(st){
+    local q={key="",owner=null,ms=0.,saved=[],crew=[],restore=null,trail=null,
+        actors=null,focus=null,writer=null,reader=null,original=null,borrowed={}};
+    q.letter<-st.rtEnvironmentKit.add("intertidal_letter",0.,0.,0.,.03125,0.);
+    q.letter.setVisible(false);
+    q.hands<-::getMotionData(::getResource("/resource/native_environment/intertidal_letter.mot"));
+    st.rtTidal=q;
+    return q;
+};
+local restore=function(st,q){
+    if(!q.owner)return;
+    foreach(a in q.borrowed)if(a){m.release(a);a.setVisible(false);}
+    q.letter.setVisible(false);
+    foreach(b in q.saved){
+        if(b.vis && !b.a.visible)b.a.setVisible(true);
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);m.release(b.a);
+    }
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail && length(f.objs)==length(q.crew)){
+        local same=true;
+        foreach(i,b in q.crew)if(b!=f.objs[i])same=false;
+        if(same)f.trail=q.trail;
+    }
+    q.restore=q.crew;q.saved=[];q.actors=null;
+    q.owner=null;q.key="";q.original=null;q.reader=null;q.writer=null;
+    st.resetCamerawork({fade=394,easing=2});
+};
+local gather=function(st,q,crab){
+    local f=::Rokugan.pfol;
+    local b={key="crossing",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.actors=b;
+    hall.cast(st,b);
+    q.crew=f.stage==st?clone f.objs:[];
+    q.trail=f.stage==st?clone f.trail:null;
+    foreach(a in b.party)if(a && a["nativeBody"] && !b.cast.find(@(item)item==a))hall.join(st,b,a);
+    foreach(a in b.cast)q.saved.append({a=a,p=Vector3D(a.pos),h=a.dir,vis=a.visible});
+    foreach(i,p in ::rpgstat.members.filter(@(p)p)){
+        local a=!i?st.player3d:i<=length(q.crew)?q.crew[i-1]:null;
+        if(p.dataid=="P101")q.writer=a;
+        if(p.dataid==crab)q.original=a;
+    }
+    foreach(a in b.cast)if(a && a.visible && a["nativeBody"])a.anime2({id="stand"});
+    st.mainevent._setstopfunc("rt_tidal_end",@()restore(st,q));
+    if(crab=="P123" && q.original)q.reader=q.original;
+    else{
+        if(!(crab in q.borrowed))q.borrowed[crab]<-person(st,crab);
+        q.reader=q.borrowed[crab] || q.original;
+    }
+    if(q.reader){
+        if(q.original && q.original!=q.reader)q.original.setVisible(false);
+        q.reader.setVisible(true);
+        if(q.reader["nativeWeapon"])q.reader.nativeWeapon.setVisible(false);
+    }
+};
+local frame=function(st,q){
+    local a=q.writer,c=q.reader,t=q.ms,k=q.key;
+    if(!a || !c || !a["nativeBody"] || !c["nativeBody"])return;
+    if(q.original && q.original!=c && q.original.visible)q.original.setVisible(false);
+    local walk=k=="cross",pass=k=="pass";
+    local f=pass?102.*blend(t/1740.):walk || k=="reply"?102.:1.;
+    local d=walk?m.unit((t-178.)/1430.):0.;
+    m.place(a,X-.466,Y+(a["fieldSupport"]||0.),Z,1.57);
+    m.pose(a,q.hands,f);
+    m.place(c,X+(q.original==c?.466:.427)+1.92*d,Y+(c["fieldSupport"]||0.),Z,-1.57+3.14*(walk?blend(t/349.):0.));
+    if(!walk)m.pose(c,q.hands,110.+f);
+    local j=0;
+    foreach(b in q.actors.cast)if(b.visible && b!=a && b!=c && b!=q.original){
+        m.place(b,X-1.53-.72*int(j/2),Y+(b["fieldSupport"]||0.),Z-.52+.98*(j%2),1.57);
+        ++j;
+    }
+    q.letter.setVisible(false);
+    if(walk){
+        local u=m.joint(c,"handN");
+        m.prop(q.letter,u.x,u.y-.048,u.z,c.dir-1.57,1.24);
+        return;
+    }
+    local at=function(b){
+        local u=m.joint(b,"handN"),v=m.joint(b,"handF");
+        return [(.5*(u.x+v.x)),.5*(u.y+v.y)+.012,.5*(u.z+v.z)];
+    };
+    local p=at(a),r=at(c),s=blend((f-42.)/14.);
+    m.prop(q.letter,p[0]+(r[0]-p[0])*s,p[1]+(r[1]-p[1])*s,p[2]+(r[2]-p[2])*s,0.,.085-.22*s);
+};
+::Rokugan.tidalBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M212" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtTidal || prepare(st);
+    if(k=="end"){restore(st,q);return;}
+    if(!q.owner){
+        if(k!="guard" && k!="colleague")return;
+        gather(st,q,k=="guard"?"P123":"P100");
+    }
+    q.key=k;q.ms=0.;
+    if(k=="cross" && q.reader)q.reader.anime2({id="walk"});
+    local pass=k=="pass",walk=k=="cross";
+    local x=walk?X+1.03:X,y=Y+(pass?1.03:.90),z=Z;
+    local p=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=pass?1.49:walk?4.48:2.69,hpb=[pass?-5.:walk?27.:12.,pass?22.:12.,0.],
+        dpos=[x-p.x,y-p.y-.9,z-p.z],fade=339,easing=2});
+};
+
+// The evening crossing shares the first handoff's wrist poses. The chapter
+// remembers the guest between visits. No scene property is the quest state.
+local shoreX=40.55,shoreY=1.50,shoreZ=7.66;
+::RPGStage.rtLowWater <- null;
+::Rokugan.tideMeeting <- function(){
+    local v=::rpgvar;
+    return v.G361 && v.G384 && !v.G362 && !v.G385 && !v.G434 && !v.G1207 && v["G1659"]>0;
+};
+::Rokugan.hasHeavensGlory <- function(){
+    local s=::rpgstat;
+    if(s.countItems("W130",false)>0 || s.storage.find(@(i)i && i.dataid=="W130"))return true;
+    foreach(p in s.playermap)if(p && p.equips.find(@(i)i && i.dataid=="W130"))return true;
+    return false;
+};
+::Rokugan.lowWaterRelease <- function(){
+    local st=::rpgstage,w=st.rtLowWater;
+    if(w && w.lead && w.lead!=::rpgstat.members[0])st.changePlayer3D(st.stat.statmap.playermodel);
+    if(w)w.lead=null;
+    this.partyFlags();
+};
+local meetingProps=function(st){
+    local w={lead=null,waiting=null,hands=::getMotionData(::getResource("/resource/native_environment/intertidal_gift.mot"))};
+    foreach(k in ["stakes","scrap","bundle","wash"]){
+        local p=st.rtEnvironmentKit.add("intertidal_"..k,0.,0.,0.,.03125,0.);
+        p.setVisible(false);w[k]<-p;
+    }
+    st.rtLowWater=w;
+    return w;
+};
+local attend=function(st,q,w){
+    local a=q.writer,c=q.reader,k=q.key,t=q.ms;
+    if(!a || !c || !a["nativeBody"] || !c["nativeBody"])return;
+    if(q.original && q.original!=c && q.original.visible)q.original.setVisible(false);
+    local off=k=="away",pair=k=="inland",goro=k=="goro" || k=="roll";
+    local j=0, d=off?m.unit((t-290.)/1730.):0.;
+    local first=pair?m.unit((t-245.)/1850.):0.;
+    local follow=pair?m.unit((t-530.)/1590.):0.;
+    local reach=k=="map" || k=="cup", reverse=k=="map" || k=="sea";
+    local f=reach?102.*blend((t-95.)/1730.):k=="foam" || goro?102.:1.;
+    local side=goro?.14*Math.sin(.006*t)*Math.sin(.003*t):0.;
+    m.place(a,shoreX-.466-.091*follow,shoreY+.006+.018*follow+(a["fieldSupport"]||0.),shoreZ+1.44*follow,
+        1.57-(pair?1.632*blend((t-205.)/315.):0.));
+    m.place(c,shoreX+.445+2.26*d+.207*first,shoreY+.019+.009*d+.006*first+(c["fieldSupport"]||0.),shoreZ+.99*d+1.806*first,
+        -1.57+(off?2.69*blend(t/350.):pair?1.684*blend(t/275.):0.)+side);
+    if(!pair)m.pose(a,w.hands,off || goro?221.:(reverse?110.:0.)+f);
+    local shrug=221.+48.*blend(t/(k=="goro"?1240.:1140.));
+    if(!off && !pair)m.pose(c,w.hands,goro?shrug:(reverse?0.:110.)+f);
+    foreach(b in q.actors.cast)if(b!=a && b!=c && b!=q.original && b.visible){
+        m.place(b,shoreX-1.42-.70*int(j/2),shoreY+(b["fieldSupport"]||0.),shoreZ+1.06+1.1*(j%2),1.84);
+        ++j;
+    }
+    if(reach || k=="unfold" || k=="sea" || k=="foam"){
+        local at=function(b){
+            local u=m.joint(b,"handN"),v=m.joint(b,"handF");
+            return [(.5*(u.x+v.x)),.5*(u.y+v.y)+.013,.5*(u.z+v.z)];
+        };
+        local p=at(reverse?c:a),r=at(reverse?a:c),s=blend((f-42.)/14.);
+        m.prop(reverse?w.scrap:w.bundle,p[0]+(r[0]-p[0])*s,p[1]+(r[1]-p[1])*s,
+            p[2]+(r[2]-p[2])*s,0.,.085-.22*s);
+    }else{
+        w.bundle.setVisible(false);w.scrap.setVisible(false);
+    }
+    if(k=="foam" || k=="sea"){
+        local u=k=="foam"?blend((t-210.)/1120.):.29*blend(t/1600.);
+        m.prop(w.wash,shoreX,1.380+.166*u,shoreZ-.99+1.25*u+.034*Math.sin(.005*t),0.,0.);
+    }else w.wash.setVisible(false);
+};
+local dismiss=function(st,q,w){
+    foreach(b in [w.bundle,w.scrap,w.wash])b.setVisible(false);
+    restore(st,q);
+};
+::Rokugan.lowWater <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M212" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local w=st.rtLowWater || meetingProps(st),q=st.rtTidal || prepare(st);
+    if(k=="end"){dismiss(st,q,w);return;}
+    if(!q.owner){
+        if(w.waiting){w.waiting.setVisible(false);w.waiting=null;}
+        w.lead=::rpgstat.members[0];
+        this.partyFollow(st);
+        gather(st,q,k=="goro"?"P123":"P100");
+        st.mainevent._setstopfunc("rt_low_water",@()dismiss(st,q,w));
+    }
+    w.stakes.setVisible(false);
+    q.key=k;q.ms=0.;
+    local close=k=="map" || k=="cup",walk=k=="away",feet=k=="foam";
+    local pair=k=="inland";
+    if((walk || pair) && q.reader)q.reader.anime2({id="walk"});
+    if(pair && q.writer)q.writer.anime2({id="walk"});
+    local x=walk?shoreX+.84:shoreX,y=shoreY+(feet?.19:close?.97:.91),z=shoreZ+(pair?.86:0.);
+    local p=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=feet?.94:close?1.63:walk?4.76:pair?3.83:2.81,
+        hpb=[feet?8.:close?-5.:walk?-12.:pair?-37.:-7.,feet?18.:close?16.:pair?27.:12.,0.],
+        dpos=[x-p.x,y-p.y-.9,z-p.z],fade=334,easing=2});
+};
+local tideMeetingFrame=function(st){
+    local s=::rpgvar["G1659"],w=st.rtLowWater;
+    if(!::Rokugan.tideMeeting() || s>=4){
+        if(w){
+            w.stakes.setVisible(false);
+            if(w.waiting){w.waiting.setVisible(false);w.waiting=null;}
+        }
+        return;
+    }
+    if(!w && st.rtEnvironmentKit)w=meetingProps(st);
+    if(!w || (st.rtTidal && st.rtTidal.owner))return;
+    if(!w.stakes.visible)m.prop(w.stakes,40.55,1.50,8.25,0.,0.);
+    // The chosen escort is the person waiting, even after a change of party.
+    local pid=s==2?"P123":"P100";
+    if(::rpgstat.members.find(@(p)p && p.dataid==pid)){
+        if(w.waiting){w.waiting.setVisible(false);w.waiting=null;}
+        return;
+    }
+    local q=st.rtTidal || prepare(st);
+    if(!(pid in q.borrowed))q.borrowed[pid]<-person(st,pid);
+    local b=q.borrowed[pid];
+    if(w.waiting && w.waiting!=b)w.waiting.setVisible(false);
+    w.waiting=b;
+    if(!b || b.visible)return;
+    m.place(b,41.21,1.52+(b["fieldSupport"]||0.),8.10,-.70);
+    b.setVisible(true);
+    if(b["nativeBody"])b.anime2({id="stand"});
+};
+
+local prevWard=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    local old=prevWard.call(this);
+    if(old || !::rpgstage || ::rpgvar["G1244"] || !this.tideMeeting() || !this.journalPartyHas("P101"))return old;
+    local s=::rpgvar.G1659;
+    if(s==4)return old;
+    if(::rpgstage.mapid=="M236")return ["The Iron Cranes","Wait for low tide by the water's edge."];
+    return ["The Iron Cranes",s==3?"Give Natsuko the silk-wrapped cup at the tide stakes.":
+        "Meet "..(s==1?"Natsuko":"Goro").." at the tide stakes halfway across the land-bridge."];
+};
+local normalGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    if((storyOnly || !::rpgvar["G1244"]) && this.tideMeeting() && this.journalPartyHas("P101")){
+        if(cur=="M236" && ::rpgstage && ::rpgstage.mapid==cur && ::rpgstage.player3d)
+            return [cur,::rpgstage.player3d.pos.x<43.?16.:69.5,10.];
+        if(cur=="M212" || ("M212" in road.dist))return ["M212",40.55,8.25];
+    }
+    local old=normalGoal.call(this,cur,road,storyOnly);
+    // An early save can have left the lantern dinner without its introduction.
+    // The generals are gone. Ignore only that expired pointer to the empty hall.
+    local v=::rpgvar;
+    if(old && old[0]=="M211" && old[1]==30.5 && old[2]==4. && v.G1227==217 &&
+        v.G347 && !v.G371 && v.G362 && !v.G385 && !v.G434 && !v.G1207 && !v["G1244"] &&
+        this.journalPartyHas("P101") && (cur=="M220" || ("M220" in road.dist)))
+        return ["M220",18.,12.];
+    return old;
+};
+::RPGStage.rtBeforeTidal <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeTidal(dt);
+    if(mapid!="M212")return;
+    tideMeetingFrame(this);
+    if(!rtTidal)return;
+    local q=rtTidal;
+    if(q.owner && q.owner!=mainevent){
+        if(rtLowWater)dismiss(this,q,rtLowWater);
+        else restore(this,q);
+    }
+    if(q.restore && !mainevent){
+        local f=::Rokugan.pfol;
+        if(f.stage==this)foreach(i,b in f.objs)if(i<length(q.restore) && b==q.restore[i] && b && b.visible){
+            b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+            b.anime2({id=f.walking[i]?"walk":"stand"});
+        }
+        q.restore=null;
+    }
+    if(q.owner){
+        q.ms+=Math.min(120.,dt);
+        if(camwork && camwork["toloc"]){
+            local p=player3d.pos,a=q.focus;
+            if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+            camwork.toloc(a[0],a[1],a[2]);
+        }
+        if(rtLowWater && ::Rokugan.tideMeeting())attend(this,q,rtLowWater);
+        else frame(this,q);
+    }
+};

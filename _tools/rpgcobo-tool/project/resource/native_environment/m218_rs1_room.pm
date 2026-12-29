@@ -37,9 +37,9 @@ material = [
     metal = 1.0
     mparam = 0xff000000
     texmap = 0x00020300
-    texture0 = "tex/castle_rs1_crane_accent.png"
-    texture1 = "tex/sf_lacquer2_n.png"
-    texture2 = "tex/sf_lacquer2_s.png"
+    texture0 = "tex/castle_rs1_crane_floor.png"
+    texture1 = "tex/sf_floor0_n.png"
+    texture2 = "tex/sf_floor0_s.png"
   }
   {
     name = "castle_rs1_crane_plaster"

@@ -1,0 +1,311 @@
+// North garden. The party can nominate Rensei without moving him to slot one.
+local m=::Rokugan.roadMotion;
+::RPGStage.rtMirrorGarden <- null;
+::Rokugan.kabukiPrincipal <- function(enter=false){
+    local st=::rpgstage;
+    if(!st)return null;
+    local actor=st["player3d"],q=st["rtMirrorGarden"];
+    if(!q || !q.owner || st.mapid!="M555" || !actor)return actor;
+    if(enter && q.lead!=actor){
+        // The player has a collision sphere. A stand-in has no sphere and
+        // stands on the deck, so match feet instead of collider centres.
+        local p=actor.pos;
+        q.lead.pos(p.x,p.y-(actor["fieldSupport"]||0.)+(q.lead["fieldSupport"]||0.),p.z);
+        q.lead.setDir(actor.dir);q.lead.matdirty=true;
+        actor.setVisible(false);
+    }
+    return q.lead;
+};
+local put=function(a,x,z,h,y=2.5){
+    if(!a)return;
+    m.place(a,x,y+(a["fieldSupport"]||0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local clearMirror=function(st,q,interrupted=false){
+    if(!q.owner)return;
+    if(interrupted && st==::rpgstage && q.played)
+        ::Rokugan.kabukiStageEnd(37.,20.,3.14159);
+    q.owner=null;
+    ::Rokugan.resumeStageFollowers(q.pause);
+    foreach(b in q.saved){
+        local a=b.a;
+        if(!a.alive)continue;
+        m.release(a);
+        m.place(a,b.pos.x,b.pos.y,b.pos.z,b.dir);
+        a.setFieldNpcScale(b.scale);
+        a.setVisible(b.shown);
+    }
+    foreach(o in q.props)if(o){o.setVisible(false);st.scn.removeObject(o);}
+    foreach(a in [q.nashiko,q.lead,q.director]){
+        if(!a || !a.alive)continue;
+        m.release(a);
+        if(a!=st.player3d){a.setVisible(false);st.scn.removeObject(a);}
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    q.key="";q.focus=null;
+    st.resetCamerawork({fade=334,easing=2});
+    st.rtMirrorGarden=null;
+};
+local gatherMirror=function(st,decorate){
+    local r=::Rokugan,p=st.player3d;
+    local hero=::rpgstat.members.find(@(a)a && a.dataid=="P101");
+    if(!hero || !p)return null;
+    local q={owner=st.mainevent,key="",ms=0.,focus=null,lead=p,nashiko=null,shown=p.visible,
+        director=null,props=[],cast=[],saved=[],played=false,pause=null,heads=[]};
+    st.rtMirrorGarden=q;
+    st.mainevent._setstopfunc("rt_mirror",@()clearMirror(st,q,true));
+    for(local i=8;i<=13;i++){
+        local a=m.actor(st,i);
+        q.cast.append(a);
+        if(!a)continue;
+        q.saved.append({a=a,pos=Vector3D(a.pos),dir=a.dir,shown=a.visible,scale=a.fieldNpcScale});
+        a.setFieldNpcScale(1.);
+    }
+    if(p["nativeKey"]!="trav_rensei"){
+        local actor=::rpgstat.playermap.P101;
+        q.lead=r.createNativeChara(actor.data,actor);
+        q.lead.rpgobj=actor;
+        q.lead.b3body=null;
+        st.scn.addObject(q.lead);
+        q.lead.anime2({id="stand"});
+        q.lead.pos(p.pos);q.lead.matdirty=true;
+        p.setVisible(false);
+    }
+    if(r.journalPartyHas("P105")){
+        local d=::rpgstat.playermap.P105;
+        q.director=r.createNativeChara(d.data,d);
+        q.director.b3body=null;q.director.rpgobj=d;
+        st.scn.addObject(q.director);
+        q.director.anime2({id="stand"});
+        if(q.director["nativeWeapon"])q.director.nativeWeapon.setVisible(false);
+    }
+    q.nashiko=r.createNativeChara({mdlid="EP1164"});
+    q.nashiko.b3body=null;
+    st.scn.addObject(q.nashiko);
+    q.nashiko.setVisible(false);
+    if(q.nashiko["nativeWeapon"])q.nashiko.nativeWeapon.setVisible(false);
+    q.pause=r.pauseStageFollowers(st);
+    q.seat<-::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"));
+    q.clap<-::getMotionData(::getResource("/resource/native_environment/garden_mirror_clap.mot"));
+    q.gesture<-::getMotionData(::getResource("/resource/native_environment/crane_command.mot"));
+    q.salute<-::getMotionData(::getResource("/resource/native_environment/intertidal_gift.mot"));
+    decorate(st,q);
+    return q;
+};
+// A real folding fan with a bamboo spine. The six footlights are hinged at
+// the base, and all lean toward the visitor, even those on the far side.
+local decorate=function(st,q){
+    local part=function(name){
+        local o=st.rtEnvironmentKit.add("garden_mirror_"..name,0.,0.,0.,.03125,0.);
+        q.props.append(o);o.setVisible(false);
+        return o;
+    };
+    q.script<-part("script");q.fan<-part("fan");q.blood<-part("scar");q.pool<-part("pool");
+    q.wings<-[part("wing"),part("wing")];
+    q.wicks<-[];q.smoke<-[];
+    for(local j=0;j<6;j++)q.wicks.append(part("wick"));
+    for(local j=0;j<9;j++)q.smoke.append(part("curl"));
+};
+local fitMirror=function(a,x,y,z,heading,tilt=0.,size=1.){
+    if(size<=.001){
+        if(a.visible)a.setVisible(false);
+        return;
+    }
+    a.scale(.03125*size);
+    m.prop(a,x,y,z,heading,tilt);
+};
+local step=function(a,x,z,d,walking,y=2.5){
+    if(!a)return;
+    local key=walking?"walk":"stand",l=a.animlayers.layers[0];
+    if(!l || l.id!=key){
+        if(l)l.locked=0;
+        a.anime2({id=key});
+    }
+    put(a,x,z,d,y);
+};
+local mirrorFrame=function(st,q){
+    local k=q.key,t=q.ms;
+    local f=@(n)m.unit(t/n);
+    local prepare=k=="stage" || k=="margin";
+    local approach=prepare || k=="audience";
+    local pre=k=="fold" || k=="clap" || k=="path" || k=="woman";
+    local attack=k=="boards" || k=="bride" || k=="fan" || k=="wings";
+    local dying=k=="cut" || k=="smoke";
+    local after=k=="blood" || k=="exit" || k=="oath";
+    local reprise=k=="reprise";
+    local players=k=="players" || reprise;
+    local a=q.lead,s=q.cast[3],u=q.cast[4],y=q.cast[5],w=q.nashiko;
+    if(k=="duel")return;
+    if(q.lead!=st.player3d){
+        local p=st.player3d;
+        if(p.visible)p.setVisible(false);
+        // The equipped blade can be redrawn by the field outfit update.
+        if(p["nativeWeapon"] && p.nativeWeapon.visible)p.nativeWeapon.setVisible(false);
+    }
+    if(!players && k!="oath"){
+        for(local j=0;j<3;j++){
+            local b=q.cast[j];
+            if(b && prepare)put(b,35.45+1.65*j,28.71,Math.PI+(j-1)*.36);
+            else if(b)put(b,j==0?31.15:j==1?40.86:42.68,j==0?31.67:30.3,j==0?2.18:Math.PI);
+        }
+    }
+    local lift=k=="boards"?f(1540.):attack || dying?1.:0.;
+    local fall=k=="smoke"?m.unit((t-490.)/720.):0.;
+    local angle=.452*lift*(1.-fall);
+    local wx=30.25+4.76*lift;
+    local wz=k=="clap"?21.56:k=="path"?21.56+6.44*f(2740.):28.+.90*lift;
+    for(local j=0;j<6;j++){
+        local x=31.75+2.23*j,z=27.65;
+        fitMirror(q.wicks[j],x,2.531,z,Math.atan2(z-wz,wx-x),-angle);
+    }
+    if(!prepare){
+        if(q.script.visible)q.script.setVisible(false);
+        if(q.director && q.director.visible)q.director.setVisible(false);
+    }
+    if(reprise){
+        ::Rokugan.kabukiMarkFinish(t);
+        q.focus=[37.12,3.49,29.74,9.64,3.,13.];
+    }else if(approach){
+        if(prepare){
+            put(a,36.62,26.24,.19,2.);
+            m.pose(a,q.salute,165.);
+            local hands=m.midhands(a);
+            m.prop(q.script,hands.x,hands.y+.029,hands.z+.018,.18,.34);
+            if(q.director){
+                put(q.director,38.15,26.6,-.84,2.);
+                m.pose(q.director,q.gesture,127.+29.*Math.sin(t*.0031));
+            }
+        }else{
+            m.release(a);
+            put(a,37.2,25.38,0.,2.);
+        }
+        q.focus=k=="stage"?[37.13,2.98,27.66,3.92,29.,25.]:
+            k=="margin"?[36.73,2.87,26.51,1.31,63.,46.]:[37.,2.52,23.39,3.54,148.,15.];
+    }else if(!players){
+        local toward=k=="exit" || k=="blood"?3.12:k=="oath"?.1:-1.77;
+        put(a,k=="oath"?37.51:36.83,k=="oath"?28.09:28.74,toward);
+        if(k=="oath")m.pose(a,q.salute,110.+74.*f(1040.));
+        if(pre && k!="fold" || attack || dying){
+            local walk=k=="path" && t<2740. || k=="boards" && t<1540.;
+            if(k=="smoke" && t>592.)w.setVisible(false);
+            else step(w,wx,wz,k=="clap"?.03:k=="path"?.0:k=="boards"?1.38:1.72,walk);
+        }else if(w.visible)w.setVisible(false);
+        if(k=="clap")m.pose(w,q.clap,2.+85.*f(730.));
+        if(k=="cut"){
+            m.pose(w,q.gesture,288.+79.*f(777.));
+            local b=m.joint(w,"head");
+            fitMirror(q.blood,b.x+.094,b.y+.081,b.z-.055,1.10,.04,.58*f(416.));
+        }else if(q.blood.visible)q.blood.setVisible(false);
+        if(k=="wings"){
+            local power=f(876.);
+            foreach(i,wing in q.wings){
+                local d=i==0?-1.:1.;
+                fitMirror(wing,wx-.34,3.31,wz+d*.23,d*1.675,d*.11*Math.sin(t*.006),power);
+            }
+        }else foreach(wing in q.wings)if(wing.visible)wing.setVisible(false);
+        if(k=="smoke" || k=="wings"){
+            foreach(j,node in q.smoke){
+                local phi=1.39*j+t*.0042;
+                local wave=m.unit((t-26.*j)/1170.);
+                local size=(k=="wings"?.15:.711)*Math.sin(wave*Math.PI);
+                fitMirror(node,wx+.211*Math.sin(phi),2.59+wave*1.58+.068*j,
+                    wz+.42*Math.cos(phi),1.97-.191*Math.sin(phi),phi,size);
+            }
+        }else foreach(node in q.smoke)if(node.visible)node.setVisible(false);
+        if(k=="smoke" || after)fitMirror(q.pool,35.24,2.57,28.52,.42,0.,after?1.:f(470.));
+        local focus=k=="fold"?[35.06,2.52,23.03,1.92,154.,12.]:k=="clap"?[30.25,3.34,21.62,2.86,157.,9.]:
+                    k=="path"?[wx,3.22,wz,2.48,144.,12.]:
+                    k=="woman"?[30.36,3.18,28.02,2.25,-104.,11.]:
+                    k=="boards"?[wx+.75,3.29,wz,3.49,17.,16.]:
+                    k=="bride"?[35.98,3.28,28.83,2.46,8.,11.]:
+                    k=="fan"?[35.15,2.52,23.02,1.94,159.,11.]:
+                    k=="wings"?[35.,3.16,28.89,2.91,-71.,7.]:
+                    k=="cut"?[35.,3.53,28.89,1.27,-68.,6.]:
+                    k=="smoke"?[35.19,3.05,28.73,2.04,-34.,16.]:
+                    k=="blood"?[36.04,2.48,23.1,3.61,147.,17.]:
+                    k=="exit"?[36.91,2.69,23.01-5.52*m.unit((t-455.)/2500.),4.03,-139.,15.]:[37.25,3.11,29.04,3.57,-27.,20.];
+        q.focus=focus;
+    }
+    if(k!="exit" && k!="oath"){
+        if(u){put(u,37.,23.,0.,2.);m.pose(u,q.seat,45.);}
+        if(y){put(y,39.,23.,-.12,2.);m.pose(y,q.seat,37.);}
+        if(s){
+            put(s,35.,23.,0.,2.);
+            m.pose(s,q.seat,k=="fold"?175.-13.*f(740.):164.);
+            local grip=m.joint(s,"handN");
+            local turn=k=="stage" || k=="audience" || k=="clap"?.278*Math.sin(t*.013):.14;
+            local fold=k=="fold"?m.unit((t-262.)/517.):pre || attack || dying || after?(::rpgvar.G1231==1?1.:0.):0.;
+            q.fan.scale(.0294*(1.-.893*fold),.0294,.0294);
+            m.prop(q.fan,grip.x,grip.y+.012,grip.z+.054,.08,turn+.48*fold);
+        }
+    }else if(q.fan.visible)q.fan.setVisible(false);
+    if(!players){
+        if(k=="exit"){
+            local depart=m.unit((t-455.)/2500.),linger=m.unit((t-1330.)/1770.);
+            if(t<455.){
+                if(s)m.pose(s,q.seat,54.+36.*f(455.));
+                if(u)m.pose(u,q.seat,54.+36.*f(455.));
+            }else{
+                step(s,35.+.41*depart,23.-5.99*depart,Math.PI,true,2.);
+                step(u,37.-.31*depart,23.-5.87*depart,Math.PI,true,2.);
+            }
+            if(y && t<1330.){
+                put(y,39.,23.,-.58,2.);
+                m.pose(y,q.seat,54.+36.*m.unit((t-920.)/410.));
+            }else step(y,39.,23.-5.46*linger,Math.PI,true,2.);
+            if(depart>=1.){
+                if(s)s.setVisible(false);
+                if(u)u.setVisible(false);
+            }
+            if(linger>=1. && y)y.setVisible(false);
+        }
+        if(k=="oath"){
+            for(local j=0;j<3;j++){
+                local b=q.cast[j];
+                if(!b)continue;
+                put(b,36.21+1.17*j,29.37+(j==1?.36:0.),Math.PI+.65*(j-1));
+                m.pose(b,q.gesture,96.+86.*m.unit((t-445.-j*119.)/883.));
+            }
+        }
+    }
+};
+::Rokugan.mirrorBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M555" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtMirrorGarden;
+    if(k=="stage")q=gatherMirror(st,decorate);
+    if(!q || q.owner!=st.mainevent)return;
+    if(k=="retry" || k=="clear"){clearMirror(st,q);return;}
+    q.key=k;q.ms=0.;q.focus=null;
+    // Battle can rebuild the walking formation. Borrow it again before
+    // the curtain call, then return precisely these actors on release.
+    if(k=="cut")q.pause=::Rokugan.pauseStageFollowers(st);
+    if(k=="clap" || k=="fold" || k=="reprise"){
+        ::Rokugan.kabukiScoreRelease();
+        ::Rokugan.kabukiRelease();
+    }
+    if(k=="players" || k=="duel"){
+        q.played=true;
+        q.fan.setVisible(false);
+        st.resetCamerawork({fade=315,easing=2});
+        return;
+    }
+    mirrorFrame(st,q);
+    local p=st.player3d.pos,d=q.focus;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=312,easing=2});
+};
+::RPGStage.rtBeforeGarden <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeGarden(dt);
+    local q=rtMirrorGarden;
+    if(!q || mapid!="M555" || !q.owner || this["battle"])return;
+    if(q.owner!=mainevent){clearMirror(this,q,true);return;}
+    q.ms+=dt;
+    mirrorFrame(this,q);
+    if(q.focus && player3d && camwork && camwork["toloc"]){
+        local p=player3d.pos,a=q.focus;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};

@@ -1,0 +1,308 @@
+// The lanterns are map props. Only their existing pages advance the story.
+::RPGStage.rtCloakForest <- null;
+local m=::Rokugan.roadMotion;
+local conceal=function(a){if(a && a.visible)a.setVisible(false);};
+local init=function(st){
+    local q={owner=null,hero=null,former=[],waiting=null,key="",ms=0.,clock=0.,frames=0,named=false,
+        props={},aim=null,shown=true,footpath=[],doubles=[],cast={},ready=false};
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/folktale_ropes.mot"));
+    local add=function(key,model){
+        local o=st.rtEnvironmentKit.add("folktale_"..model,0.,0.,0.,.03125,0.);
+        q.props[key]<-o;
+        conceal(o);
+    };
+    foreach(n in ["glade","scrub","pit","leaves","blade","cedar","guide","pine"])add(n,n);
+    for(local i=0;i<6;i++){
+        add("paper"..i,"globe");add("cord"..i,"wire");
+    }
+    foreach(n in ["west","soft","last"]){add(n,"knot");add(n.."line","wire");}
+    for(local i=0;i<3;i++)add("stick"..i,"staff");
+    add("spent","out");add("stump","out");
+    st.rtCloakForest=q;
+    return q;
+};
+local cast=function(st,q,chapter){
+    local person=function(name,model){
+        local a=q.cast[name];
+        if(a)return a;
+        a=model=="EP501"?::Rokugan.createFieldHumanoidFoe({mdlid=model}):
+            ::Rokugan.createNativeChara({mdlid=model});
+        if(!a)return null;
+        a.b3body=null;
+        a.anime2({id="stand"});
+        conceal(a);
+        st.scn.addObject(a);
+        q.doubles.append(a);
+        q.cast[name]<-a;
+        return a;
+    };
+    if(chapter=="wood")return person("kiku","EP399") && person("seigen","EP398");
+    if(chapter=="maiden" || chapter=="glance" || chapter=="run")
+        return person("sister","EP333") && person("twin","EP333") &&
+            person("one","EP501") && person("two","EP501") && person("three","EP501");
+    return true;
+};
+local feet=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local hold=function(q,a){
+    if(!a || !a.alive)return;
+    foreach(x in q.former)if(x.a==a)return;
+    q.former.append({a=a,pos=Vector3D(a.pos),dir=a.dir,scale=a.fieldNpcScale,
+                     shown=a.visible,blade=a["nativeWeapon"] && a.nativeWeapon.visible});
+    a.setFieldNpcScale(1.);
+    conceal(a["nativeWeapon"]);
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(row in q.former){
+        local a=row.a;
+        if(!a.alive)continue;
+        m.release(a);
+        a.setFieldNpcScale(row.scale);
+        m.place(a,row.pos.x,row.pos.y,row.pos.z,row.dir);
+        a.setVisible(row.shown);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(row.blade);
+    }
+    q.former.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        conceal(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.waiting);
+    q.hero=null;q.waiting=null;q.aim=null;q.key="";
+    foreach(n in ["blade","stick0","stick1","stick2"])conceal(q.props[n]);
+    foreach(o in q.footpath)if(o.alive)o.setVisible(true);
+    q.footpath.resize(0);
+    foreach(o in q.doubles)conceal(o);
+    st.resetCamerawork({fade=245,easing=2});
+};
+local start=function(st,q){
+    local p=st.player3d,r=::Rokugan;
+
+    q.owner=st.mainevent;
+    st.mainevent._setstopfunc("rt_pulley",@()rest(st,q));
+    q.shown=p.visible;
+    q.waiting=r.pauseStageFollowers(st);
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei" && (r.journalPartyHas("P101") || q.named)){
+        local who=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(who.data,who);
+        q.hero.rpgobj=who;
+        q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        conceal(p);
+    }
+
+
+
+    hold(q,q.hero);
+    foreach(b in q.doubles)hold(q,b);
+};
+local smooth=@(x)x*x*(3.-2.*x);
+local silk=function(q,i,x,y,z,top,wave){
+    m.prop(q.props["paper"..i],x,y,z,wave*.21,wave*.046);
+    local cord=q.props["cord"..i];
+    m.prop(cord,x,y+.155,z,0.,0.);
+    cord.scale(.03125,.03125*Math.max(.018,top-y-.155),.03125);
+};
+local rope=function(q,key,x,y,z,len,u){
+    local bob=.121*u*Math.sin(q.clock*.006);
+    local d=Math.max(.01,len*(1.-u));
+    m.prop(q.props[key],x+bob,y,z,0.,0.);
+    if(d>.02){
+        local g=q.props[key.."line"];
+        m.prop(g,x+bob,y-d,z,0.,0.);
+        g.scale(.03125,.03125*d,.03125);
+    }
+};
+local wood=function(q){
+    local o=q.props,k=q.key,t=q.ms,v=::rpgvar;
+    local u=@(ms,delay=0.)m.unit((t-delay)/ms);
+    local cut=k=="drop"?smooth(u(604.,402.)):v.G307?1.:0.;
+    local trap=k=="avoid"?smooth(u(417.,445.)):k=="fall"?smooth(u(318.,153.)):v.G308 || v.G328?1.:0.;
+    local last=k=="blade"?smooth(u(234.,424.)):k=="bush" || k=="twins" || v.G310?1.:0.;
+    foreach(n in ["blade","westline","softline","lastline","paper4","paper5","cord4","cord5","stump","spent","pit","leaves"])conceal(o[n]);
+    m.prop(o.glade,44.559,4.32,4.669,0.,0.);
+    local w=q.clock*.0014;
+    foreach(i,vx in [[44.017,4.095,4.830],[43.351,4.109,5.001],[41.798,4.037,5.244],[40.891,4.112,5.48]]){
+        local swing=Math.sin(w+i*.094);
+        silk(q,i,vx[0],vx[1]-.41+.059*swing,vx[2],vx[1],swing);
+    }
+    m.prop(o.cedar,25.12,3.827,10.591,0.,0.);
+    m.prop(o.guide,44.038,3.989,11.246,0.,0.);
+    m.prop(o.pine,54.81,3.338,11.063,0.,0.);
+    m.prop(o.scrub,54.487,2.016,10.32,0.,0.);
+    rope(q,"west",25.386,2.784,10.515,.621,cut);
+    rope(q,"soft",44.475,2.893,11.062,.763,trap);
+    rope(q,"last",54.926,2.818,10.761,.757,last);
+    if(cut<1.)silk(q,4,25.045,3.260+.053*Math.sin(w)-.96*cut*cut,10.591,3.648,Math.sin(w));
+    else m.prop(o.spent,25.036,2.189,10.573,1.,1.316);
+    if(last<1.)silk(q,5,54.689,2.761+.036*Math.sin(w)-.41*last,11.062,3.163,Math.sin(w));
+    else m.prop(o.stump,54.932,2.19,10.716,.42,1.542);
+    if(trap>.012)m.prop(o.pit,45.,2.029,10.,0.,0.);
+    if(trap<1.)m.prop(o.leaves,45.01+.173*trap,2.056-.557*trap*trap,10.02,0.,-.27*trap);
+};
+local pace=function(a,x,z,h,run=false){
+    local id=run?"run":"walk",lay=a.animlayers.layers[0];
+    if(!lay || lay.id!=id){
+        m.release(a);a.anime2({id=id});
+    }
+    feet(a,x,2.018,z,h);
+};
+local act=function(st,q){
+    local a=q.hero,k=q.key,t=q.ms,c=q.cast;
+    local f=@(ms,delay=0.)smooth(m.unit((t-delay)/ms));
+    local still=function(b,x,z,h,frame=0.,y=2.021){
+        feet(b,x,y,z,h);m.pose(b,q.pose,frame);
+    };
+    local cut=function(x,z,h){
+        still(a,x,z,h,88.*f(946.));
+        if(t<1410.){
+            local p=m.joint(a,"handF");
+            if(p)m.prop(q.props.blade,p.x,p.y,p.z,h-.311+.672*f(497.,256.),.31-.39*f(577.));
+        }
+    };
+    if(a!=st.player3d)conceal(st.player3d);
+    foreach(x in q.former)if(x.a.alive)conceal(x.a["nativeWeapon"]);
+    if(k=="wood" || k=="lamps" || k=="kiku" || k=="listen" || k=="cough"){
+        still(a,41.387,4.248,-.573,k=="listen"?97.+48.*f(455.):0.);
+        still(c.kiku,40.566,4.663,.718,2.);
+        still(c.seigen,42.186,4.541,-1.224,k=="listen" || k=="cough"?145.:0.);
+        q.aim=[41.728,3.037,4.848,3.947,-24.,15.];
+        if(k=="lamps")q.aim=[42.557,3.632,5.202,2.194,9.,6.];
+        if(k=="kiku")q.aim=[40.806,3.037,4.687,1.682,161.,12.];
+        if(k=="listen")q.aim=[41.831,2.956,4.519,1.848,162.,5.];
+        if(k=="cough")q.aim=[42.269,3.284,5.624,3.676,22.,17.];
+    }else if(k=="tackle" || k=="drop"){
+        if(k=="drop")cut(25.571,10.187,-.205);else still(a,25.571,10.187,-.205);
+        q.aim=[25.285,2.867,10.479,1.643,15.,16.];
+    }else if(k=="earth" || k=="avoid" || k=="fall"){
+        if(k=="fall"){
+            local u=m.unit((t-166.)/482.);
+            if(u<.877)still(a,45.,9.837+.168*u,.12,21.+14.*u,2.02-1.54*u*u);
+            else{feet(a,45.,2.018,10.005,.12);conceal(a);}
+            q.aim=[45.,2.343,9.97,2.646,18.,58.];
+        }else if(k=="avoid" && t>908.){
+            local u=m.unit((t-908.)/1259.);
+            local x=u<.461?44.13-1.05*u:43.646+2.753*(u-.461);
+            local z=u<.461?10.777-4.33*u:8.781;
+            if(u<1.)pace(a,x,z,u<.461?-2.895:1.571);
+            else still(a,x,z,1.57);
+            q.aim=[44.517,2.406,9.823,3.054,16.,45.];
+        }else{
+            if(k=="avoid")cut(44.13,10.777,.395);else still(a,44.13,10.777,.395);
+            q.aim=[44.661,2.723,10.345,2.904,-30.,31.];
+        }
+    }else{
+        local over=k=="glance" || k=="run";
+        local show=k=="twins";
+        if(k=="blade")cut(54.889,10.358,.047);else still(a,54.889,10.358,.047);
+        if(!over){
+            local down=show?1.:k=="bush"?m.unit(t/513.):0.;
+            local pull=k=="blade"?f(347.):0.;
+            local x=54.485-.116*down,z=11.13-.823*down;
+            local y=3.371-1.326*down*down+.066*Math.sin(down*Math.PI);
+            if(!show){
+                still(c.sister,x,z,2.689,166.+43.*pull,y);
+                local h=m.joint(c.sister,"handF");
+                if(h && down<.97){
+                    local cable=q.props.lastline;
+                    m.prop(cable,h.x,2.692,h.z,0.,0.);
+                    cable.scale(.03125,.03125*Math.max(.02,h.y-2.692),.03125);
+                }
+            }else still(c.sister,54.35,10.321,1.416,9.);
+            q.aim=[54.553,3.426,10.968,2.856,-29.,13.];
+            if(k=="blade")q.aim=[54.921,2.829,10.766,1.652,49.,18.];
+            if(k=="bush")q.aim=[54.445,3.088-.519*down,10.616,2.723,32.,21.];
+        }
+        if(show || over){
+            local u=over?0.:m.unit(t/1078.);
+            if(!over){
+                if(u<1.)pace(c.twin,57.726-2.091*u,10.01,-1.57,true);
+                else still(c.twin,55.635,10.01,-1.57);
+                still(a,54.889,10.358,1.312*f(473.));
+            }else{
+                conceal(c.sister);conceal(c.twin);
+                still(a,54.889,10.358,1.312);
+            }
+            local slow=k=="glance";
+            foreach(i,name in ["one","two","three"]){
+                local b=c[name],z=9.224+i*.681,x=56.181+.291*i;
+                if(over){
+                    local p=m.unit((t-99.*i)/(slow?2100.:1393.));
+                    // The man nearest the path stops to look back. The
+                    // other two continue east past him.
+                    local glance=slow && i==0;
+                    x+=(glance?Math.min(.38,p):p)*(slow?2.373:3.085);
+                    if(p>.38 && glance)still(b,x,z,1.571+2.962*smooth(m.unit((p-.38)/.191)),96.);
+                    else pace(b,x,z,1.571,!slow);
+                }else if(u<1.)pace(b,x+1.8*(1.-u),z,-1.57,true);
+                else still(b,x,z,-1.57,0.);
+                local grip=m.joint(b,"handF");
+                if(grip)m.prop(q.props["stick"..i],grip.x,grip.y,grip.z,b.dir,.12+.09*i);
+            }
+            q.aim=slow?[57.029,2.832,9.938,2.977,-46.,17.]:over?[57.022,2.868,9.94,3.415,-40.,20.]:[55.682,2.705,10.139,3.35,-18.,21.];
+        }
+    }
+};
+::Rokugan.pulleyBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M203" || !st.player3d || !st.mainevent)return;
+    if(k=="end"){if(st.rtCloakForest)rest(st,st.rtCloakForest);return;}
+    local q;
+    for(local i=0;i<375;i++){
+        if(st.rtEnvironmentKit && !st["battle"]){
+            q=st.rtCloakForest || init(st);
+            if(!cast(st,q,k))return;
+            local ready=true;
+            foreach(a in q.doubles)if(!a.alive)ready=false;
+            if(!ready){sleep(16);continue;}
+            if(q.frames>=7 && !::rootview.findChild("wipe1"))break;
+        }
+        sleep(16);
+    }
+    if(!q)return;
+    foreach(a in q.doubles)if(!a.alive)return;
+    if(!q.owner){
+        q.named=k=="wood" || k=="maiden" || k=="glance" || k=="run";
+        start(st,q);
+    }
+    if(!q.hero || q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;
+    wood(q);act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=232,easing=2});
+    // A borrowed actor can take several frames to acquire its first pose.
+    // Count visible updates for the first pan and keep a bounded fallback.
+    if(k=="lamps" || k=="blade" || k=="twins")for(local i=0;i<116 && q.owner && q.key==k && q.ms<(k=="lamps"?710.:236.);i++)sleep(16);
+};
+::RPGStage.rtBeforeTrees <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeTrees(dt);
+    if(mapid!="M203" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtCloakForest || init(this);
+    // An autorun can open during the transition. Count actual field
+    // updates here, independent of loading and cutscene scheduler ticks.
+    if(q.frames<9){
+        if(dt>160 || ::rootview.findChild("wipe1"))q.frames=0;
+        else q.frames++;
+    }
+    q.clock+=Math.min(dt,80.);
+    if(!q.owner){wood(q);return;}
+    if(q.owner!=mainevent){rest(this,q);return;}
+    local delta=Math.min(dt,80.);
+    q.ms+=delta;
+    wood(q);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

@@ -1,5 +1,5 @@
 return {
-modeldata = "m517_isawa_castle.mdl"
+modeldata = "field_guest_rooms.mdl"
 bnd = [26.0, 4.0, 18.0, 24.019001007080078, 4.019000053405762, 16.019001007080078]
 material = [
   {

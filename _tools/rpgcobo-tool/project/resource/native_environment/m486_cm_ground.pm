@@ -1,5 +1,5 @@
 return {
-modeldata = "m486_cm_ground.mdl"
+modeldata = "m486_path_atlas.mdl"
 bnd = [53.0, 7.559600353240967, 26.86549949645996, 52.75, 7.5786004066467285, 26.88450050354004]
 material = [
   {

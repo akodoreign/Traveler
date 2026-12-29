@@ -1,5 +1,5 @@
 return {
-modeldata = "mini_room_m218.mdl"
+modeldata = "field_m218_open.mdl"
 bnd = [9.9399995803833, 2.0, 8.300000190734863, 8.0600004196167, 1.5, 3.25]
 material = [
   {

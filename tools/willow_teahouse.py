@@ -173,11 +173,18 @@ def apply(maps, gvars):
     body = list(ev["#10#"]["page"][1]["cmdblock"][0]["cmdblocks"][0])
     # Standalone make() precedes the dialogue and objective passes. Keep
     # the shipped clarifications and order the text before the transfer.
+    # register() has already annotated the last line in a full map build.
+    # The raw branch below places that same objective before the transfer.
+    if len(body) == 30 and body[-1] == dict(obj(229), desc="RT objective"):
+        body.pop()
     if len(body) == 29 and body[22].get("lvar") == "G839" and body[27]["cmd"] == "cmd_mapmove":
-        body[27:] = [body[28], obj(229), body[27]]
+        body[27:] = [body[28], dict(obj(229), desc="RT objective"), body[27]]
+        body[3] = dict(body[3], text=body[3]["text"].replace("the Shinomen.", "the Shinomen forest."))
+        body[8] = dict(body[8], emo="neutral")
         body.insert(7, msg("A yoriki is a magistrate's deputy."))
-        body[5:5] = [msg("Which one is lying, sensei?", "Shosuro Mitsue"),
-                     msg("Both. That is what makes it a town.", "Shosuro Norie")]
+        body[5:5] = [dict(msg("Which one is lying, sensei?", "Shosuro Mitsue"),
+                          act="think", emo="neutral", rtfx="65e4982f2663"),
+                     dict(msg("Both. That is what makes it a town.", "Shosuro Norie"), rtfx="65e4982f2663")]
     if (body[0].get("lvar") != "G838" or body[25].get("lvar") != "G839"
             or "A181" not in body[19]["code"] or "M347" not in str(body[26:])
             or ev["#8#"]["mdlid"] != "EP319" or ev["#9#"]["mdlid"] != "EP379"

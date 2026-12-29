@@ -1166,7 +1166,13 @@ local roadEnd = function(st, gate){
         kit.castShade(desk);
         st.rtStorySet = kit.add("willow_papers", x-.39,y+.39,z+.08,1.12,-.14);
     }else{
-        st.rtStorySet = kit.add("scorp2_m_ojatara_stone_waypost", x-.39,y,z+.04,1.34,0.);
+        // These stones mark the existing solid blocks. The gilding alone
+        // appears when the traveler has reached this road's end.
+        local baseY = y + ((st.mapid=="M151" || st.mapid=="M297" || st.mapid=="M438") ? .019 : 0.);
+        local stoneX = x + (st.mapid=="M151" ? .232 : 0.);
+        local stoneZ = z + (st.mapid=="M379" ? .97 : .5);
+        st.rtStorySet = kit.add("field_eight_roads_seal",stoneX,baseY,stoneZ,1.,0.);
+        kit.seeThrough(st.rtStorySet);
         kit.castShade(st.rtStorySet);
     }
 };

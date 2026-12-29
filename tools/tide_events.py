@@ -16,9 +16,26 @@ def script(desc, code):
     return {"cmd": "cmd_script", "desc": desc, "code": code}
 
 
+OLD_WAIT = msg("Rensei waits on the bridgehead until the sand shows.")
+
+
+def waiting():
+    return {"cmd": "cmd_if", "reqs": [{"lvar": "G1321", "op": "==", "rvar": True}],
+            "cmdblocks": [[OLD_WAIT.copy()], [msg("You wait on the bridgehead until the sand shows.")]]}
+
+
+def update_wait(commands):
+    # Older releases already used the clock. Only replace their plain wait message.
+    case = find(commands, "cmd_choices")["cmdblocks"][0][0]
+    if case.get("reqs") != [{"lvar": "G363", "op": "==", "rvar": True}]:
+        raise ValueError("Check the optional Tide Chart on M236")
+    if case["cmdblocks"] == [[], [OLD_WAIT]]:
+        case["cmdblocks"][1] = [waiting()]
+
+
 def drowned(shore, choice, go):
     choice = dict(choice, cmdblocks=[
-        [{"cmd": "cmd_if", "cmdblocks": [[], [msg("Rensei waits on the bridgehead until the sand shows.")]], "reqs": [{"lvar": "G363", "op": "==", "rvar": True}]},
+        [{"cmd": "cmd_if", "cmdblocks": [[], [waiting()]], "reqs": [{"lvar": "G363", "op": "==", "rvar": True}]},
          script("RT wait for the tide", "::Rokugan.tideWait( this);")],
         [choice["cmdblocks"][1][0], {"cmd": "cmd_ret"}]])
     return [script("RT the tide of the hour", "W = ::Rokugan.tideLow();"),
@@ -47,6 +64,8 @@ def main():
         assert shore in json.dumps(pg)
         if "tideLow" not in json.dumps(pg):
             pg["cmdblock"] = drowned(shore, find(pg, "cmd_choices"), find(pg, "cmd_mapmove"))
+        else:
+            update_wait(pg["cmdblock"])
     for ev in ("#4#", "#5#"):
         e = m["M212"]["event"][ev]
         assert e["page"][1]["reqs"][0]["lvar"] == "G376"

@@ -1,0 +1,262 @@
+// Kyuden Doji. The guardian and its play stay at the ninth shelf.
+local m=::Rokugan.roadMotion, hall=::Rokugan.hallActors;
+local X=14.91,Z=8.03;
+::RPGStage.rtShelf <- null;
+
+local init=function(st){
+    local q={key="",owner=null,ms=0.,props={},crew=[],saved=[],actors=null,
+        captain=null,trail=null,focus=null,kami=null,restore=null};
+    local add=@(k,x,y,z)st.rtEnvironmentKit.add("ninth_"..k,x,y,z,.03125,0.);
+    add("cupboard",X,1.,Z);
+    foreach(k in ["lid","seal","play"]){
+        q.props[k]<-add(k,0.,0.,0.);q.props[k].setVisible(false);
+    }
+    q.leaves<-[];
+    for(local i=0;i<11;++i)q.leaves.append(add("leaf",0.,0.,0.));
+    q.hand<-::getMotionData(::getResource("/resource/native_environment/ninth_lift.mot"));
+    q.idle<-::getMotionData(::getResource("/resource/native_environment/mitsuhide_brand.mot"));
+    st.rtShelf=q;
+    return q;
+};
+local restore=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved)if(b.a && b.a.visible){
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);m.release(b.a);
+    }
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail && length(f.objs)==length(q.crew)){
+        local same=true;
+        foreach(i,b in q.crew)if(b!=f.objs[i])same=false;
+        if(same)f.trail=q.trail;
+    }
+    q.restore=q.crew;q.actors=null;q.key="";q.owner=null;q.saved=[];
+    if(q["guards"]){
+        foreach(g in q.guards){g.a.dir=g.h;g.a.matdirty=true;}
+        q.guards=[];
+    }
+    if(q.kami)q.kami.setVisible(false);
+    foreach(p in q.leaves)p.setVisible(false);
+    foreach(p in q.leaves)p.setVisible(false);
+    st.resetCamerawork({fade=370,easing=2});
+};
+local join=function(st,q){
+    local f=::Rokugan.pfol,b={key="shelf",hero=null,cast=[],party=[],lord=null};
+    q.owner=st.mainevent;q.actors=b;
+    hall.cast(st,b);
+    q.crew=f.stage==st?clone f.objs:[];
+    q.trail=f.stage==st?clone f.trail:null;
+    foreach(a in b.party)if(a && a["nativeBody"] && !b.cast.find(@(z)z==a))hall.join(st,b,a);
+    q.captain=null;
+    foreach(i,p in ::rpgstat.members.filter(@(v)v)){
+        if(p.dataid=="P101")q.captain=!i?st.player3d:i<=length(q.crew)?q.crew[i-1]:null;
+    }
+    foreach(a in b.cast)q.saved.append({a=a,p=Vector3D(a.pos),h=a.dir});
+    st.mainevent._setstopfunc("rt_shelf",@()restore(st,q));
+};
+local lens=function(st,q,x,y,z,v,p,h){
+    local a=st.player3d.pos;
+    q.focus=[x,y,z];
+    st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,p,0.],dpos=[x-a.x,y-a.y-.9,z-a.z],fade=410,easing=2});
+};
+::Rokugan.dojiShelf <- function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M233" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtShelf || init(st);
+    if(key=="end"){restore(st,q);return;}
+    q.key=key;q.ms=0.;
+    if(!q.owner)join(st,q);
+    if(key=="appear"){
+        if(!q.kami){
+            local b=::Rokugan.createNativeFoe({mdlid="EP132",name="Shelf Kami",LV=43});
+            if(b){
+                st.scn.addObject(b);
+                q.kami=b;
+                q.size<-Vector3D(b.nativeBody.scale);
+            }
+        }
+        if(q.kami)q.kami.anime2({id="stand"});
+        lens(st,q,15.86,1.93,6.96,3.46,26.,-66.);
+    }else if(key=="bar"){
+        if(q.kami)q.kami.anime2({id="attack"});
+        lens(st,q,15.90,2.08,7.25,2.31,14.,-42.);
+    }else if(key=="seal")lens(st,q,X,1.95,Z,2.11,41.,-69.);
+    else if(key=="open")lens(st,q,X,2.03,7.88,1.89,39.,-75.);
+    else lens(st,q,X,2.11,7.79,1.66,31.,-109.);
+};
+local curve=@(t).5-.5*Math.cos(Math.PI*m.unit(t));
+local actor=function(a,x,z,h,q,t){
+    if(!a)return;
+    m.place(a,x,1.+(a["fieldSupport"]||0.),z,h);
+    m.pose(a,t?q.hand:q.idle,t||141.);
+};
+local frame=function(st,q){
+    local k=q.key,t=q.ms,c=q.captain,read=k=="read",open=k=="open";
+    local u=open?curve((t-480.)/1040.):read?1.:0.;
+    local lifted=read?curve((t-197.)/389.):0.;
+    local hands=open?Math.min(92.,1.+t/20.):read?Math.min(209.,92.+t/20.):0.;
+    foreach(i,p in q.leaves)p.setVisible(false);
+    if(q.owner){
+        if(open || read)actor(c,X,7.445,0.,q,hands);
+        else actor(c,16.08,5.89,-.18,q,0.);
+        local i=0;
+        foreach(b in q.actors.cast)if(b && b.visible && b!=c){
+            local x=16.94-.73*(i%3),z=5.78-.63*int(i/3);
+            actor(b,x,z,Math.atan2(X-x,Z-z),q,0.);++i;
+        }
+    }
+    if(k=="appear" || k=="bar"){
+        local s=k=="bar"?1.:curve((t-248.)/1170.);
+        if(q.kami){
+            local a=q.kami;
+            m.place(a,15.88+.12*s,1.02+.058*Math.sin(t*.004),7.36,3.07);
+            local size=.92*s;
+            a.nativeBody.scale(q.size.x*size,q.size.y*size,q.size.z*size);
+            a.nativeBody.matdirty=true;a.setVisible(s>.01);
+        }
+        foreach(i,p in q.leaves){
+            local v=m.unit((t-45.*i)/1080.);
+            if(k=="bar" || v<=0. || v>=1.)continue;
+            local a=i*2.40+v*5.,r=.88-.53*v;
+            m.prop(p,15.97+r*Math.cos(a),1.2+1.92*v,7.36+r*Math.sin(a),a,2.62*v);
+        }
+    }
+    local closed=(!::rpgvar["G425"] && !::rpgvar["G426"] && !::rpgvar["G429"] &&
+                  !::rpgvar["G434"] && !::rpgvar["G1207"]);
+    local lid=q.props.lid,stamp=q.props.seal,book=q.props.play;
+    if(!closed)u=1.;
+    local y=1.875+.197*Math.sin(1.47*u),z=Z+.197*(1.-Math.cos(1.47*u));
+    m.prop(lid,X,y,z,0.,0.);
+    lid.rot.setHPB(0.,1.47*u,0.);lid.matdirty=true;
+    stamp.setVisible(false);book.setVisible(false);
+    if(closed && u<.25)m.prop(stamp,X,y,z,0.,0.);
+    if(closed){
+        local x=X,b=1.858,d=Z;
+        if(read && c && c["nativeBody"]){
+            local l=m.joint(c,"handN"),r=m.joint(c,"handF");
+            x+=(.5*(l.x+r.x)-x)*lifted;
+            b+=(.5*(l.y+r.y)+.026-b)*lifted;
+            d+=(.5*(l.z+r.z)-d)*lifted;
+        }
+        m.prop(book,x,b,d,0.,0.);
+        book.rot.setHPB(0.,.39*lifted,0.);book.matdirty=true;
+    }
+};
+// Three paper spirits already stand watch by the forbidden aisle. Loose pages
+// from the shelves fold into the fourth member of their group.
+local foldScene=function(st){
+    local q={key="",owner=null,ms=0.,props={},crew=[],saved=[],actors=null,leaves=[],
+        captain=null,trail=null,focus=null,kami=null,restore=null,guards=[]};
+    for(local i=0;i<12;++i){
+        local p=st.rtEnvironmentKit.add("ninth_leaf",0.,0.,0.,.03125,0.);
+        p.setVisible(false);q.leaves.append(p);
+    }
+    q.idle<-::getMotionData(::getResource("/resource/native_environment/mitsuhide_brand.mot"));
+    local a=::Rokugan.createNativeFoe({mdlid="EP443",name="Paper-spirit",LV=41});
+    if(a){
+        st.scn.addObject(a);a.setVisible(false);
+        q.kami=a;q.size<-Vector3D(a.nativeBody.scale);
+    }
+    st.rtShelf=q;
+    return q;
+};
+local unfold=function(st,q){
+    local t=q.ms,standing=q.key=="rise";
+    local c=q.captain || st.player3d;
+    local east=q.east;
+    local x=east?11.70:10.78,z=east?8.18:7.34;
+    foreach(i,g in q.guards){
+        local p=g.a.pos,turn=Math.atan2(14.92-p.x,7.5-p.z);
+        local u=standing?1.:curve((t-360.-i*127.)/765.);
+        g.a.dir=g.h+(turn-g.h)*u;g.a.matdirty=true;
+    }
+    actor(c,east?14.92:9.22,7.5,east?-1.57:1.57,q,0.);
+    local j=0;
+    foreach(a in q.actors.cast)if(a && a!=c && a.visible){
+        local k=j%2;
+        actor(a,east?15.78+.67*int(j/2):8.32-.67*int(j/2),
+              7.15+.7*k,east?-1.57:1.57,q,0.);
+        ++j;
+    }
+    local rise=standing?curve(t/966.):0.;
+    if(q.kami){
+        local b=q.kami,size=q.size;
+        m.place(b,x,1.055+.07*rise+.03*Math.sin(t*.007),z,east?1.57:-1.57);
+        b.nativeBody.scale(size.x*(.17+.83*rise),size.y*rise,size.z*(.51+.49*rise));
+        b.nativeBody.matdirty=true;b.setVisible(rise>.01);
+    }
+    foreach(i,p in q.leaves){
+        local a=i*2.39996+(standing?1.5:t*.0002),b=standing?0.:curve((t-33.*i)/1330.);
+        local f=standing?curve((t-32.*i)/701.):0.;
+        local b0=standing?1.:b;
+        local x0=i%2?9.86:8.57,z0=i%3?8.03:6.44;
+        local dx=x+.104*Math.cos(a),dz=z+.102*Math.sin(a);
+        local u=Math.sin(Math.PI*b0);
+        local height=1.018+.003*i+1.27*(1.-b0)+.65*u+f*(.51+.027*i);
+        local turn=f*1.35+.41*u+.036*Math.sin(t*.013+i*.7);
+        if(f>.964){p.setVisible(false);continue;}
+        m.prop(p,x0+(dx-x0)*b0+u*.19*Math.sin(a),height,z0+(dz-z0)*b0+.57*u*Math.cos(a),a,turn);
+    }
+};
+::Rokugan.paperFold <- function(key){
+    local st=::rpgstage;
+    // A stored position in the trigger can start the event while M232 is loading.
+    if(key=="stir"){
+        for(local t=0;t<2304;t+=32){
+            if(st && st.mapid=="M232" && st.mainevent && st.player3d && st.rtEnvironmentKit)break;
+            sleep(32);st=::rpgstage;
+        }
+    }
+    if(!st || st.mapid!="M232" || !st.player3d)return;
+    if(key=="retreat"){
+        local x=st.player3d.pos.x>11.7?14.89:8.16;
+        m.walk(st,0,x,7.5,1260.);
+        return;
+    }
+    if(!st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtShelf || foldScene(st);
+    if(key=="end"){restore(st,q);return;}
+    q.key=key;q.ms=0.;
+    if(!q.owner){
+        join(st,q);
+        // Also initialize if the first usable shot is already the rising spirit.
+        q.east<-st.player3d.pos.x>11.7;
+        // A backtrack puts the party behind the sentries. Turn the three
+        // existing actors towards the sound in order, nearest first.
+        if(q.east)foreach(n in [5,4,3]){
+            local e=st.getEvent(n),b=e?e["rp3d"]:null;
+            if(b && b.visible)q.guards.append({a=b,h=b.dir});
+        }
+        if(q.kami)q.kami.anime2({id="stand"});
+    }
+    if(key=="stir"){
+        lens(st,q,q.east?12.33:10.53,1.76,7.47,3.97,24.,q.east?-28.:23.);
+    }else{
+        lens(st,q,q.east?13.06:11.40,1.73,7.5,3.06,18.,q.east?-14.:17.);
+    }
+};
+::RPGStage.rtBeforeShelf <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeShelf(dt);
+    if((mapid!="M233" && mapid!="M232") || !player3d || !rtEnvironmentKit)return;
+    if(mapid=="M232" && !rtShelf)return;
+    local q=rtShelf || init(this);
+    if(q.owner && q.owner!=mainevent)restore(this,q);
+    if(q.restore && !mainevent){
+        local f=::Rokugan.pfol;
+        if(f.stage==this)foreach(i,b in f.objs)if(i<length(q.restore) && q.restore[i]==b && b && b.visible){
+            b.animlayers.layers[0]=null;b.animlayers.layers[1]=null;
+            b.anime2({id=f.walking[i]?"walk":"stand"});
+        }
+        q.restore=null;
+    }
+    if(q.owner){
+        q.ms+=Math.min(120.,dt);
+        if(camwork && camwork["toloc"]){
+            local p=player3d.pos,a=q.focus;
+            if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+            camwork.toloc(a[0],a[1],a[2]);
+        }
+    }
+    if(mapid=="M232"){if(q.owner)unfold(this,q);}
+    else frame(this,q);
+};

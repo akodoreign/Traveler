@@ -25,12 +25,21 @@ class Palanquin(unittest.TestCase):
         cls.world = load(PROJECT / "data/map.json")
         cls.scene = cls.world["M201"]["event"]["#3#"]["page"][1]
         cls.guard, = cls.scene["cmdblock"]
-        cls.line, = cls.guard["cmdblocks"]
+        import road_companion as r
+        events = cls.world["M201"]["event"]
+        body = list(cls.guard["cmdblocks"][0])
+        for n in ("#86#", "#87#"):
+            body.extend(events[n]["page"][0]["cmdblock"])
+        cls.milestones = [c.get("rvar") for c in body if c.get("lvar")==r.STAGE]
+        cls.line = [c for c in body if c["cmd"] not in ("cmd_wait", "cmd_script")
+                    and c.get("lvar")!=r.STAGE and c.get("text") not in (r.WALK, r.ASK)]
 
     def test_progress(self):
         before = [dict(lvar="G333", op="==", rvar=False), dict(lvar="G301", op="==", rvar=True)]
         self.assertEqual(self.scene["trigger"], 6)
-        self.assertEqual(self.scene["reqs"], before)
+        import road_companion as r
+        self.assertEqual(self.milestones,[1,2,0])
+        self.assertEqual(self.scene["reqs"], [before[0], *r.ROAD])
         self.assertEqual(self.guard["reqs"], before)
         flags = [(t["lvar"], t["rvar"]) for t in self.line if t["cmd"] == "cmd_compute"]
         self.assertEqual(flags, [("G333", True), ("G302", True), ("G232", 5), ("G1227", 16)])
@@ -97,16 +106,19 @@ def native(case, check):
             probe.write_text('printf("[ROAD] %S %d %d\\n", ::rpgstage.mapid, ::rpgvar["G333"] ? 1 : 0, '
                              '::rpgvar["G302"] ? 1 : 0); flushStdOut();', encoding="utf8")
             steps = ["wait 4800", "shot " + shot] if seen else [
-                "wait 39700", "shot " + shot, "until G302 178000", "wait 31000"]
+                "wait 39700", "shot " + shot, "until G1637 153000",
+                "untilmap M201 41900", "hold right 2410", "untilmap M201 88000",
+                "hold right 2060",
+                "until G302 178000", "wait 31000"]
             flags = "G301,G333,G302" if seen else "G301"
             _, late = playbot.launch(name, "M201", 30, 19, steps + ["evalf " + str(probe)],
                                      lead="P101", lv="9", vars_=flags, hidden=True, quiet=True, fast=False,
-                                     extra=["hear", "clock 12"], secs=300)
+                                     extra=["hear", "clock 12", "encinc 0"], secs=355)
             assert not late
     out = ROOT / "_art/preview/bot" / name
     log = (out / "log.txt").read_text(errors="replace")
     assert "BOT finished" in log and (out / (shot + ".png")).is_file()
-    assert not re.search(r"BOT evalf .* threw |AN ERROR|BOT STUCK|Exception in thread|BOT threw |\[RT\] voice:", log)
+    assert not re.search(r"BOT evalf .* threw |AN ERROR|BOT STUCK|BOT NOT reached|BOT jump|Exception in thread|BOT threw |\[RT\] voice:", log)
     assert "[ROAD] M201 1 1" in log
     for tag in ("SAY", "END", "CUT"):
         got = [k for k in re.findall("HEAR " + tag + r" (-?\d+)", log) if k in FIRST + ORDER + [OLD]]

@@ -1,5 +1,5 @@
 return {
-modeldata = "m473_zumiki_ice.mdl"
+modeldata = "m473_path_atlas.mdl"
 bnd = [45.5, 3.651764154434204, 14.0, 45.51899719238281, 3.670764207839966, 14.018999099731445]
 material = [
   {

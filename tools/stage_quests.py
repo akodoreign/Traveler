@@ -22,6 +22,28 @@ import cellar_barrel
 import squid_retreat
 import beach_terms
 import cove_rope
+import archive_quest
+import tidal_letter
+import crane_camp
+import turning_tide
+import third_step
+import garden_rehearsal
+import pulley_forest
+import camp_fire
+import six_lights
+import road_companion
+import guest_pavilion
+import masanori_letter
+import white_silk
+import morishu_dawn
+import screen_tea
+import port_dispatch
+import garden_toast
+import goroso_hall
+import white_squid_port
+import yosuke_storm
+import two_swords
+import ronin_tea
 import quarry_camp
 import field_sumai
 import quarry_motion
@@ -170,6 +192,28 @@ def apply(maps, gvars):
     squid_retreat.stage(maps)
     beach_terms.stage(maps)
     cove_rope.stage(maps)
+    archive_quest.stage(maps)
+    tidal_letter.stage(maps)
+    crane_camp.stage(maps)
+    turning_tide.stage(maps,gvars)
+    third_step.practice(maps,gvars)
+    garden_rehearsal.stage(maps)
+    pulley_forest.stage(maps)
+    ronin_tea.stage(maps)
+    camp_fire.stage(maps)
+    six_lights.stage(maps,gvars)
+    road_companion.stage(maps,gvars)
+    guest_pavilion.stage(maps,gvars)
+    masanori_letter.stage(maps)
+    white_silk.stage(maps,gvars)
+    morishu_dawn.stage(maps,gvars)
+    screen_tea.stage(maps,gvars)
+    port_dispatch.stage(maps)
+    garden_toast.stage(maps,gvars)
+    goroso_hall.stage(maps)
+    white_squid_port.stage(maps)
+    yosuke_storm.stage(maps)
+    two_swords.stage(maps)
     quarry_camp.apply(maps,gvars)
     field_sumai.apply(maps)
     night_road.apply(maps,gvars)
@@ -248,6 +292,8 @@ def retain_coast(mid, fresh, previous):
     coast_scriptorium.retain(mid,fresh,previous)
     coast_tide.retain(mid,fresh,previous)
     cove_rope.retain(mid,fresh,previous)
+    if mid=="M153" and previous:
+        cellar_barrel.retain(fresh,previous)
     untouched_tea.retain(mid,fresh,previous)
     envoy_house.retain(mid,fresh,previous)
     lake_witnesses.retain(mid,fresh,previous)

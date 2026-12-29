@@ -1,5 +1,5 @@
 return {
-modeldata = "bdr_M472.mdl"
+modeldata = "bdr_M472_strata.mdl"
 bnd = [45.5, -11.5391, 19.5, 59.7031, 19.3359, 22.7031]
 material = [
   { name = "lion_russet_stonepng" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.88 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/branch_lion_russet_stone.png" texture1 = null texture2 = null }

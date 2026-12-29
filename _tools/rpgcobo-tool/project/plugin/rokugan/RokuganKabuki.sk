@@ -25,7 +25,7 @@ local KABUKI_MOT = { m = null };
 	return KABUKI_MOT.m;
 };
 ::Rokugan.kabukiAnim <- function( id, spd = 1.0){
-	local a = ::rpgstage ? ::rpgstage["player3d"] : null;
+	local a = ::Rokugan.kabukiPrincipal();
 	if( !a || !("animemap" in a) || !::getResource( KABUKI_BANK)) return null;
 	foreach( k, c in ::Rokugan.KABUKI_CLIPS)
 		if( !(k in a.animemap)) a.animemap[k] <- { st = c[0], en = c[1], spd = 30.0, loop = c[2], replay = true };
@@ -44,7 +44,7 @@ local KABUKI_MOT = { m = null };
 	return null;
 };
 ::Rokugan.kabukiRelease <- function(){
-	local a = ::rpgstage ? ::rpgstage["player3d"] : null;
+	local a = ::Rokugan.kabukiPrincipal();
 	if( !a) return;
 	try{
 		local al = a.animlayers.layers[0];

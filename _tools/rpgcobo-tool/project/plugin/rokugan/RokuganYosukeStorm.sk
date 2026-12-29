@@ -1,0 +1,222 @@
+// The second junk. All the extra actors and water effects live on M224.
+::RPGStage.rtSquall <- null;
+::RPGStage.rtSquallOpen <- 0;
+::RPGStage.rtSquallAttempt <- 0;
+local m=::Rokugan.roadMotion;
+local conceal=function(a){if(a && a.visible)a.setVisible(false);};
+local init=function(st){
+    st.rtSquallAttempt++;
+    local q={owner=null,hero=null,former=[],waiting=null,key="",ms=0.,clock=0.,afterFight=false,
+        frames=0,props={},aim=null,shown=true,footpath=[],doubles=[],others=[]};
+    // No owner or scene node is registered until the entire cast is available.
+    local player=function(model){
+        local b=model=="EP129"?::Rokugan.createFieldHumanoidFoe({mdlid=model,name="Yosuke the Bold"}):
+            ::Rokugan.createNativeChara({mdlid=model});
+        if(!b)return null;
+        b.b3body=null;
+        b.anime2({id="stand"});
+        conceal(b);
+        q.doubles.append(b);
+        return b;
+    };
+    q.master<-player("EP488");
+    q.hand<-player("EP485");
+    q.yosuke<-player("EP129");
+    if(!q.master || !q.hand || !q.yosuke)return null;
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/pier_read.mot"));
+    foreach(n in ["ship","sand","coil","eye","spume","foam","wake"]){
+        local key=n=="wake"?"foam":n;
+        local o=SK3DObject("/resource/native_environment/squall_"..key..".pm");
+        if(!o)return null;
+        o.scale(.03125);
+        q.props[n]<-o;
+        conceal(o);
+    }
+    foreach(n,o in q.props)st.scn.addObject(o);
+    foreach(b in q.doubles)st.scn.addObject(b);
+    st.rtSquall=q;
+    return q;
+};
+local feet=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local hold=function(q,a){
+    if(!a || !a.alive)return;
+    foreach(x in q.former)if(x.a==a)return;
+    q.former.append({a=a,pos=Vector3D(a.pos),dir=a.dir,scale=a.fieldNpcScale,
+                     shown=a.visible,blade=a["nativeWeapon"] && a.nativeWeapon.visible});
+    a.setFieldNpcScale(1.);
+    conceal(a["nativeWeapon"]);
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(row in q.former){
+        local a=row.a;
+        if(!a.alive)continue;
+        m.release(a);
+        a.setFieldNpcScale(row.scale);
+        m.place(a,row.pos.x,row.pos.y,row.pos.z,row.dir);
+        a.setVisible(row.shown);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(row.blade);
+    }
+    q.former.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        conceal(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.waiting);
+    q.hero=null;q.waiting=null;q.aim=null;q.key="";
+    foreach(k,o in q.props)conceal(o);
+    foreach(o in q.footpath)if(o.alive)o.setVisible(true);
+    q.footpath.resize(0);
+    foreach(o in q.doubles)conceal(o);
+    st.resetCamerawork({fade=245,easing=2});
+};
+local start=function(st,q){
+    local p=st.player3d,r=::Rokugan;
+
+    q.owner=st.mainevent;
+    st.mainevent._setstopfunc("rt_squall",@()rest(st,q));
+    q.shown=p.visible;
+    q.waiting=r.pauseStageFollowers(st);
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei" && (r.journalPartyHas("P101") || q.afterFight)){
+        local who=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(who.data,who);
+        q.hero.rpgobj=who;
+        q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        conceal(p);
+    }
+
+
+    hold(q,q.hero);
+    foreach(a in q.doubles)hold(q,a);
+    // The actual sailor and any hired hand stay on their own pages.
+    q.others.resize(0);
+    foreach(i in [2,16]){
+        local b=m.actor(st,i);
+        if(!b || !b.alive)continue;
+        hold(q,b);
+        q.others.append(b);
+        conceal(b);
+    }
+};
+local smooth=@(x)x*x*(3.-2.*x);
+local act=function(st,q){
+    local hero=q.hero,master=q.master,hand=q.hand,yosuke=q.yosuke,k=q.key,t=q.ms,o=q.props;
+    local f=@(span,begin=0.)smooth(m.unit((t-begin)/span));
+    if(hero!=st.player3d)conceal(st.player3d);
+    foreach(x in q.former)if(x.a.alive)conceal(x.a["nativeWeapon"]);
+    foreach(x in q.others)if(x.alive)conceal(x);
+    foreach(n,prop in o)conceal(prop);
+    conceal(yosuke);
+    local clock=q.clock*.001,breathe=Math.sin(clock*3.11),sea=1.03125;
+    local after=k=="spent" || k=="answer" || k=="sand";
+    local lean=after?0.:k=="watch"?f(744.):1.;
+    local side=after?(k=="spent"?f(490.):1.):0.;
+    feet(hero,28.227,2.013,7.037,3.07+.377*lean-.82*side);
+    feet(master,29.187,2.013,6.949,3.445+.514*side);
+    feet(hand,27.005,2.013,6.903,2.829-.407*lean);
+    m.pose(hero,q.pose,lean*(21.+breathe*2.73));
+    m.pose(master,q.pose,k=="answer"?145.+17.*f(423.):k=="wave"?145.+15.*f(418.):0.);
+    m.pose(hand,q.pose,k=="point"?190.+34.*f(564.):k=="wave" || k=="eyes"?224.:0.);
+    if(k=="watch")q.aim=[28.09,2.782,6.91,3.907,17.,13.];
+    if(k=="coil"){
+        local lift=f(907.,140.)*(1.-f(865.,1194.)),x=26.272+2.735*m.unit(t/2210.);
+        local sprayA=f(336.)*(1.-f(475.,380.)),sprayB=f(235.,1455.)*(1.-f(440.,1744.));
+        m.prop(o.coil,x,-1.91+3.078*lift,3.283,-.045,.093*(.5-f(1932.)));
+        m.prop(o.spume,x+1.302-2.619*f(772.,702.),.163+1.004*(sprayA+sprayB),3.576,0.,0.);
+        m.prop(o.foam,x+1.418,sea+.02,3.337,clock*.201,0.);
+        m.prop(o.wake,x-1.552,sea+.013,3.335,-clock*.192,0.);
+        q.aim=[27.675,1.978,3.441,5.071,173.,28.];
+    }
+    if(k=="point")q.aim=[27.221,2.99,6.846,1.951,14.,14.];
+    if(k=="wave")q.aim=[29.036,3.004,6.902,2.303,-24.,13.];
+    if(k=="eyes"){
+        local x=28.735+.423*f(1530.);
+        m.prop(o.eye,x,sea+.218*f(416.)-.657*f(532.,1251.),3.831,0.,0.);
+        m.prop(o.foam,x,sea+.021,3.831,-.127*clock,0.);
+        q.aim=[29.021,1.189,3.909,1.917,-16.,26.];
+    }
+    if(k=="sail" || k=="bold" || k=="scatter"){
+        local retreat=k=="scatter",u=k=="sail"?f(1782.):1.;
+        local px=23.444+3.39*u+(retreat?6.734*f(2097.):0.);
+        local py=sea+.098*Math.sin(clock*2.89),pz=3.19-(retreat?1.381*f(2005.):0.);
+        m.prop(o.ship,px,py,pz,0.,0.);
+        m.prop(o.foam,px+2.769,sea+.011,pz+.716,clock*.208,0.);
+        m.prop(o.wake,px-3.345,sea+.027,pz,-.278*clock,0.);
+        feet(yosuke,px+2.378,py+1.145,pz+.025,retreat?1.212:-.311);
+        m.pose(yosuke,q.pose,k=="bold"?190.+34.*f(523.):retreat?172.-17.*f(493.):0.);
+        if(k=="sail")q.aim=[25.37+1.153*u,3.403,3.31,5.521,-157.,31.];
+        if(k=="bold")q.aim=[29.136,3.192,3.224,1.872,161.,21.];
+        if(retreat)q.aim=[26.91+5.2*f(2018.),3.122,3.131,5.818,150.,34.];
+    }
+    if(k=="spent")q.aim=[28.547,2.957,6.921,2.274,-33.,13.];
+    if(k=="answer")q.aim=[28.354,2.876,6.933,2.652,20.,15.];
+    if(k=="sand"){
+        m.prop(o.sand,28.181,sea,2.801,0.,0.);
+        q.aim=[28.516,1.959,2.889,6.914,155.,43.];
+    }
+};
+::Rokugan.squallBeat <- function(k){
+    if(k=="watch" || k=="scatter"){
+        for(local i=0;i<540;i++){
+            local s=::rpgstage;
+            if(s && s.mapid=="M224" && s.player3d && s.rtEnvironmentKit && !s["battle"] &&
+                    s.mainevent && s.rtSquallOpen>=4 && !::rootview.findChild("wipe1")){
+                local q=s.rtSquall;
+                if(!q && s.rtSquallAttempt<3)q=init(s);
+                if(q && q.frames>=7 && q.master.alive && q.hand.alive && q.yosuke.alive &&
+                    q.props.ship.mesh && length(q.props.ship.mesh.face))break;
+            }
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || st.mapid!="M224" || !st.player3d || !st.mainevent)return;
+    local q=st.rtSquall;
+    if(!q)return;
+    if(k=="release"){rest(st,q);q.frames=0;return;}
+    if(!q.owner){
+        q.clock=0.;q.afterFight=k=="scatter";
+        start(st,q);
+    }
+    if(q.owner!=st.mainevent || !q.hero)return;
+    q.key=k;q.ms=0.;
+    act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=221,easing=2});
+    if(k=="watch" || k=="scatter"){
+        for(local i=0;i<100 && q.owner && q.ms<348.;i++)sleep(16);
+    }
+};
+::RPGStage.rtBeforeSquall <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeSquall(dt);
+    if(mapid!="M224" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    if(rtSquallOpen<8 && dt<=160 && !::rootview.findChild("wipe1"))rtSquallOpen++;
+    local q=rtSquall;
+    if(!q)return;
+    // An autorun can open during the transition. Count actual field
+    // updates here, independent of loading and cutscene scheduler ticks.
+    if(q.frames<9){
+        if(dt>160 || ::rootview.findChild("wipe1"))q.frames=0;
+        else q.frames++;
+    }
+    if(!q.owner)return;
+    if(q.owner!=mainevent){rest(this,q);return;}
+    local delta=Math.min(dt,80.);
+    q.ms+=delta;q.clock+=delta;
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

@@ -282,7 +282,12 @@ def choose(maps, index, blocks):
             if d.get("event") is not None or any(abs(r["x"] - d["x"]) < .6 and abs(r["z"] - d["z"]) < .6 for r in have):
                 continue
             px, pz = int(round(2 * d["x"] + 1)), int(round(2 * d["z"] - 1.8))
-            if not (0 <= pz - 1 and px < t.w) or not t.walk[pz, px] or not t.reach[max(0, pz - 2):pz + 1, px].any():
+            # Returning from the house puts the actor two cells south.
+            # Check both sides of that landing through to the threshold.
+            lane = np.s_[pz - 3:pz + 1, px - 1:px + 1]
+            if (not (3 <= pz < t.walk.shape[0] and 1 <= px < t.w)
+                    or not t.walk[lane].all() or not t.reach[lane].all()
+                    or np.max(np.abs(t.top[lane].astype(float) - (2 * d["y"] - 1))) > 1):
                 print(town, "door", d["x"], d["z"], "no way to it")
                 continue
             if abs(t.top[pz, px] - (2 * d["y"] - 1)) > 1:
@@ -384,10 +389,17 @@ def main():
             d["event"], d["dest"], d["swing"] = r["evid"], r["home"], 47.0
     edit(PRJ / "resource/native_environment/index.json", doors)
 
+    # The summer shops are installed after gen_maps. Across the
+    # threshold are a wall and the sea. Face along the same lanes
+    # as their winter counterparts, without rotating the door.
+    directions = {"M657": 3, "M659": 1, "M656": 3, "M658": 1, "M661": 3}
+
     def events(mj):
         for r in rows:
             mj[r["town"]]["event"][f"#{r['evid']}#"] = {"back": False, "col": 0, "dest": {"evid": 1, "mapid": r["home"]}, "flags": 1, "mdl": {"r": [0, 1.0, 0, 1.4, 1.5, 0.8]},
                                                           "name": f"*portal-{r['evid']}", "pos": r["pos"], "remap": True, "role": "portal", "spawndist": 5, "wipe": 2}
+            if r["town"] == "M151" and r["home"] in directions:
+                mj[r["town"]]["event"][f"#{r['evid']}#"]["arrivalDir"] = directions[r["home"]]
             mj[r["home"]] = new[r["home"]]
     edit(PRJ / "data/map.json", events)
     write(OUT / "houses.json", json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
@@ -405,6 +417,22 @@ def main():
            'if( "bordersBuild" in ::Rokugan){', "\t::Rokugan._homes_borders <- ::Rokugan.bordersBuild;", "\t::Rokugan.bordersBuild <- function( st){",
            "\t\tlocal h = this.TOWN_HOMES[st.mapid];", "\t\tif( !h) return this._homes_borders( st);", '\t\tthis._homes_borders( { mapid = h.room, scn = st["scn"] });', "\t\tthis.borders.stage = st;", "\t};", "}",
            'printf( "Rokugan homes loaded: %d\\n", length( HOUSES));']
+    sk += """// Old outdoor saves may be standing where the two rear houses are now.
+// Leave paths, roofs, arrivals through the doors and scripted travel alone.
+::RPGMain.rtBeforeShutaiLoad <- ::RPGMain.moveMap;
+::RPGMain.moveMap <- function(cmd){
+    local d = cmd["dest"];
+    if(cmd["isload"] && d && d["mapid"] == "M349" && d["pos"]){
+        local p = d.pos;
+        if(p[1] != null && p[1] < 3.2 && p[2] > 20.05 && p[2] < 22.90 &&
+           (Math.abs(p[0] - 30.5) < 2.90 || Math.abs(p[0] - 57.5) < 2.90)){
+            cmd = clone cmd;
+            cmd.dest = clone d;
+            cmd.dest.pos = (p[0], 2.4, 23.50, p[3]);
+        }
+    }
+    return this.rtBeforeShutaiLoad(cmd);
+};""".splitlines()
     write(PLUG / "RokuganTownHouses.sk", "\n".join(sk) + "\n")
     print(len(rows), "homes")
 

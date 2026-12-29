@@ -6,10 +6,15 @@ from pathlib import Path
 
 
 def stage(maps):
-    from kudo_staging import code, wait
+    from kudo_staging import code, msg, wait
     seq = maps["M153"]["event"]["#10#"]["page"][0]["cmdblock"][0]["cmdblocks"][0]
     if any("cellarBeat" in c.get("code","") for c in seq):
         return
+    # The original scene goes straight from the wax to a pause. Restore
+    # the shipped direction before tying its camera to the rising lid.
+    if (seq[0].get("lvar") == "G275" and "wax" in seq[1].get("text", "")
+            and seq[2].get("text") == "..." and "gently" in seq[3].get("text", "")):
+        seq.insert(2, msg("Natsuko breaks the seal and lifts the lid."))
     if not (seq[0].get("lvar")=="G275" and "wax" in seq[1]["text"] and
             "lifts" in seq[2]["text"] and "gently" in seq[4]["text"]):
         raise ValueError("Review the Hida cellar discovery")
@@ -20,6 +25,28 @@ def stage(maps):
     seq[:5] = [seq[0],*beat("near",1160),seq[1],*beat("break",680),
                seq[2],*beat("lift",1270),seq[3],*beat("lower",1690),
                seq[4],*beat("back",1130),code('::Rokugan.cellarBeat("end");')]
+
+
+def retain(fresh, previous):
+    """The installed cellar includes the companions' exchange after the lid closes."""
+    from copy import deepcopy
+    old = previous["event"].get("#10#", {})
+    if "cellarBeat" not in str(old):
+        return
+    staged = deepcopy(fresh["#10#"])
+    stage({"M153": {"event": {"#10#": staged}}})
+
+    def controls(event):
+        row = deepcopy(event)
+        seq = row["page"][0]["cmdblock"][0]["cmdblocks"][0]
+        seq[:] = [c for c in seq if c.get("cmd") != "cmd_showmsg"]
+        return row
+
+    # Same trigger, position, gates, cues, timing and reward commands.
+    if (old.get("name") != "*custom-10" or "G275" not in str(old)
+            or controls(staged) != controls(old)):
+        raise ValueError("Review the installed cellar scene before regenerating M153")
+    fresh["#10#"] = deepcopy(old)
 
 
 def build():

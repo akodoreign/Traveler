@@ -291,6 +291,61 @@ def rock(m,rng,x,y,z,w,h,d):
     m.tris(CLIFF,pos[-k-1:],[(0,j+1,j) for j in range(1,k-1)],uv[-k-1:],cols[-k-1:])
 
 
+def split_tread(m, rng, x, y, z):
+    """Wear away the edges, keeping the tread at the walking plane."""
+    joints = (z, z+rng.uniform(.71, 1.27), z+rng.uniform(1.76, 2.37), z+3)
+    for front, back in zip(joints, joints[1:]):
+        a, b, c, d = rng.uniform(.045, .169, 4)
+        x0, x1 = x+.004, x+.995
+        z0, z1 = front+.003, back-.003
+        pts = np.array([(x0+a, z0), (x0, z0+a), (x0, z1-b), (x0+b, z1),
+                        (x1-c, z1), (x1, z1-c), (x1, z0+d), (x1-d, z0)])
+        top = np.c_[pts[:, 0], np.full(8, y), pts[:, 1]]
+        center = np.mean(top, 0)
+        top = center+(top-center)*rng.uniform(.884, .953, (8, 1))
+        tint = rng.uniform(.93, 1.08) * np.array((214, 198, 167))
+        m.tris(PAVE, top, [(0,j,j+1) for j in range(1,7)], top[:,[0,2]]/1.51, tint)
+        mid = np.c_[pts[:, 0], y-rng.uniform(.035, .068, 8), pts[:, 1]]
+        low = np.c_[pts[:, 0], np.full(8, y-.173), pts[:, 1]]
+        for j in range(8):
+            k = (j+1)%8
+            u = np.linalg.norm(pts[j]-pts[k])
+            m.quad(PAVE, [top[j], mid[j], mid[k], top[k]],
+                   [(0,0),(0,.09),(u,.09),(u,0)], tint*.93)
+            m.quad(CLIFF, [mid[j], low[j], low[k], mid[k]],
+                   [(0,0),(0,.155),(u,.155),(u,0)], tint*.69)
+
+
+def weather_sheen(m):
+    """Broken stone skirting in front of the stair and the adjoining ledge."""
+    rng = np.random.default_rng(2225)
+    for i in range(6):
+        x, z, y = 50+i, 14-.5*i, 2.5+.5*i
+        split_tread(m,rng,x,y,z)
+        for j in range(2):
+            h = (y-2.12)*(.62 if j==0 else .84)
+            rock(m,rng,x+.25+.47*j,1.88,z+.1,.47,h,.27+.12*j)
+        for j in range(3):
+            rock(m,rng,x+rng.uniform(.16,.85),1.93,z-.17,
+                 rng.uniform(.1,.24),rng.uniform(.13,.27),.17)
+    for x in np.arange(56.45,70,.91):
+        face = 11.29 if x<57 else 10.82
+        rock(m,rng,x,1.66,face,.71,rng.uniform(.93,1.57),.53)
+        rock(m,rng,x,2.44,face+.28,.91,rng.uniform(1.29,1.91),.55)
+
+
+def export_sheen(out):
+    """Rebuild the island terrain alone. Water and props remain in the pack."""
+    out.mkdir(exist_ok=True, parents=True)
+    name = 'sheen_approach'
+    m, _, _ = sheen()
+    mats = list(m.parts)
+    data, lo, hi = smdl(m, mats)
+    (out/(name+'.mdl')).write_bytes(data)
+    (out/(name+'.pm')).write_bytes(pm(name,lo,hi,[(k,.86,k+'.png') for k in mats]).encode())
+
+
+
 def sheen():
     m,sea=Mesh(),Mesh()
     rng=np.random.default_rng(225)
@@ -336,8 +391,6 @@ def sheen():
     for i in range(6):
         x,z,y=50+i,14-.5*i,2.5+.5*i
         m.box(CLIFF,x,x+1,1.24,y-.13,z,z+3,2,(156,148,135))
-        for j in range(3):
-            m.box(PAVE,x+.005,x+.995,y-.157,y,z+j,z+.995,1.55,(205,201,196))
         rock(m,rng,x+.44,1.6,z+.335,.57,y-1.73,.43)
     for x,z in ((56,11.5),(57,11)):
         m.box(CLIFF,x,57 if x==56 else 71,1.25,5,z,14.5,2.65,(187,179,160))
@@ -351,6 +404,7 @@ def sheen():
         z=13.8-(min(x,56)-50)*.5
         rock(m,rng,x,1.72,z,.82,rng.uniform(.78,1.37),.56)
         props.append(['wind_grass',x-.37,1.96,z-.24,.84,x])
+    weather_sheen(m)
     # Shallow sloping beach outside the walking strip, leaving room for
     # the tender. Match the water line with small irregular ridges of foam.
     def coast(x,f):
@@ -512,6 +566,9 @@ def build(project,forge):
 
 
 if __name__=='__main__':
+    if sys.argv[1:2] == ['--steps']:
+        export_sheen(Path(sys.argv[2]))
+        sys.exit(0)
     project,out,forge=map(Path,sys.argv[1:])
     out.mkdir(parents=True,exist_ok=True)
     for name,data in build(project,forge).items():

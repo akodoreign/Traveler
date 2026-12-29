@@ -1,0 +1,196 @@
+// At Uji's tent and across the lane. The only persistent state is the
+// original general's answer G356 and the arrival of news from both camps G357.
+local m=::Rokugan.roadMotion,hall=::Rokugan.hallActors;
+::RPGStage.rtCampfire <- null;
+local open=@()::rpgvar.G355 && ::rpgvar.G356>0 && !::rpgvar.G357;
+local direct=@()::rpgvar.G353==2 || !::rpgvar.G380;
+local fit=function(st,n,size){
+    local b=m.actor(st,n);
+    // #134 is the physical Check target. Neither silent portrait may block
+    // the approach ray to that same point. Keep Uji and the field untouched.
+    if((n==135 || n==136) && b && b["b3body"] && b.b3body.group)b.b3body.setCollisionFilter(0,0);
+    if(b && b["nativeBody"] && b.fieldNpcScale!=size)b.setFieldNpcScale(size);
+};
+local prepare=function(st){
+    local env=st.rtEnvironmentKit;
+    local q={flames=[],clock=0.,ms=0.,owner=null,key="",trail=null,party=null,crab=null,
+        focus=null,captain=null,speaker=null,standin=null,saved=[],visible=null};
+    q.pit<-env.add("supper_hearth",63.15,2.,12.63,.89*.03125,0.);
+    for(local i=0;i<5;i++)q.flames.append(env.add("hunt_silk_fire",
+        63.15+.138*Math.sin(1.24*i),2.134,12.63+.138*Math.cos(1.24*i),.46,i));
+    q.note<-env.add("crane_dispatch",0.,0.,0.,.03125,0.);
+    q.note.setVisible(false);
+    st.rtCampfire=q;
+    return q;
+};
+local clear=function(st,q){
+    if(!q.owner)return;
+    foreach(b in q.saved){
+        m.place(b.a,b.p.x,b.p.y,b.p.z,b.h);
+        m.release(b.a);
+        if(b.a.visible!=b.vis)b.a.setVisible(b.vis);
+    }
+    if(q.standin){
+        m.release(q.standin);q.standin.setVisible(false);
+        st.scn.removeObject(q.standin);
+        q.standin=null;
+    }
+    local f=::Rokugan.pfol;
+    if(f.stage==st && q.trail)f.trail=q.trail;
+    q.note.setVisible(false);
+    q.owner=null;q.key="";q.saved=[];q.party=null;q.focus=null;
+    st.resetCamerawork({fade=287,easing=2});
+};
+local gather=function(st,q,tent){
+    local r=::Rokugan;
+    r.partyFollow(st);
+    local members=::rpgstat.members.filter(@(p)p);
+    local f=r.pfol,p={key="campfire",hero=null,cast=[],party=[],lord=null};
+    local slot=@(i)i==0?st.player3d:f.stage==st && i<=length(f.objs)?f.objs[i-1]:null;
+    q.captain=null;q.crab=null;
+    local id=r.craneCompanion()?"P100":"P123";
+    foreach(i,b in members){
+        if(b.dataid=="P101")q.captain=slot(i);
+        if(b.dataid==id)q.crab=slot(i);
+    }
+    q.speaker=m.actor(st,tent?14:direct()?135:136);
+    if(!q.captain || !q.speaker)return;
+    q.owner=st.mainevent;q.party=p;
+    if(f.stage==st)q.trail=clone f.trail;
+    hall.cast(st,p);
+    foreach(a in p.party)if(a && !p.cast.find(@(v)v==a))hall.join(st,p,a);
+    foreach(a in [q.speaker,q.captain,q.crab])if(a && !p.cast.find(@(v)v==a))hall.join(st,p,a);
+    foreach(a in p.cast){
+        q.saved.append({a=a,p=Vector3D(a.pos),h=a.dir,vis=a.visible});
+        if(a["nativeBody"])a.anime2({id="stand"});
+    }
+    if(!tent && direct() && !q.crab){
+        // The full-team stand-in at the crossing never took a roster slot.
+        local actor=::rpgstat.playermap[id];
+        local a=r.createNativeChara(actor.data,actor);
+        if(a){
+            st.scn.addObject(a);a.rpgobj=actor;
+            a.setVisible(true);a.anime2({id="stand"});
+            if(a["nativeWeapon"])a.nativeWeapon.setVisible(false);
+            q.standin=a;q.crab=a;
+        }
+    }
+    st.mainevent._setstopfunc("rt_campfire",@()clear(st,q));
+    q.gesture<-::getMotionData(::getResource("/resource/native_environment/crane_command.mot"));
+    q.reach<-::getMotionData(::getResource("/resource/native_environment/intertidal_gift.mot"));
+};
+local frame=function(q){
+    local k=q.key,t=q.ms,a=q.captain,b=q.speaker,c=q.crab;
+    local tent=k=="buckle" || k=="debate",quoted=k=="message" || k=="read";
+    local envoy=!tent && direct();
+    local x=tent?56.40:61.79,z=tent?12.13:12.27;
+    local pose=function(actor,X,Z,H){
+        if(!actor)return;
+        m.place(actor,X,2.+(actor["fieldSupport"]||0.),Z,H);
+        if(!actor.visible)actor.setVisible(true);
+    };
+    pose(a,x-(envoy?1.144:tent?.456:.427),z+(envoy?.608:0.),1.57+(envoy?.37:0.));
+    pose(b,x+(envoy?.562:tent?.454:.396),z,-1.57+(envoy?.185:0.));
+    if(c && envoy)pose(c,x-.538,z-.19,1.38);
+    local j=0;
+    foreach(o in q.party.cast)if(o!=a && o!=b && (!envoy || o!=c) && o.visible){
+        pose(o,x-1.77-.718*int(j/2),z+.65-1.12*(j%2),1.76);
+        j++;
+    }
+    local f=m.unit(t/(k=="buckle"?1810.:k=="debate"?820.:k=="yakamo"?1350.:1010.));
+    local command=function(o,r){if(o && o["nativeBody"])m.pose(o,q.gesture,r);};
+    if(tent){
+        command(b,k=="buckle"?95.*f:95.);
+        if(k=="debate")command(a,96.+95.*f);
+    }
+    if(envoy){
+        if(k!="bank")command(b,k=="yakamo"?192.+95.*f:287.);
+        if(k=="answer")command(c,288.+95.*f);
+    }
+    if(quoted && a["nativeBody"] && b["nativeBody"]){
+        local f=k=="read"?102.:102.*m.unit((t-69.)/1690.);
+        m.pose(b,q.reach,f);
+        m.pose(a,q.reach,110.+f);
+        local hand=function(o){
+            local u=m.joint(o,"handN"),v=m.joint(o,"handF");
+            return [(.5*(u.x+v.x)),.5*(u.y+v.y)+.044,.5*(u.z+v.z)];
+        };
+        local p=hand(b),r=hand(a),s=m.unit((f-41.)/15.);
+        m.prop(q.note,p[0]+(r[0]-p[0])*s,p[1]+(r[1]-p[1])*s,
+            p[2]+(r[2]-p[2])*s,0.,.054-.066*s);
+    }
+    q.focus=k=="read"?[x-.166,2.83,z]:[x+(k=="bank"?.29:0.),k=="message"?2.98:2.93,z];
+};
+::Rokugan.fireBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M214" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtCampfire || prepare(st);
+    if(k=="done"){clear(st,q);return;}
+    if(!q.owner)gather(st,q,k=="buckle" || k=="debate");
+    if(!q.owner)return;
+    q.key=k;q.ms=0.;
+    frame(q);
+    local a=q.focus,b=st.player3d.pos,read=k=="read",offer=k=="message",wide=k=="bank";
+    st.setCamerawork({type=1,target=0,viewport=read?1.12:offer?1.68:wide?3.79:direct()&&k!="buckle"&&k!="debate"?2.94:2.44,
+        hpb=[read?49.:wide?(direct()?21.:-28.):k=="yakamo" || k=="answer"?19.:k=="buckle" || k=="debate"?17.:-7.,
+            read?53.:wide?19.:offer?24.:11.,0.],
+        dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=340,easing=2});
+};
+::RPGStage.rtBeforeCampFire <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeCampFire(dt);
+    if(mapid!="M214" || !rtEnvironmentKit)return;
+    // The field's usual 1.25 enlargement leaves the runner handing the
+    // note above Rensei's palms. Fit the three people from arrival to idle.
+    fit(this,14,1.017);
+    if(open()){
+        fit(this,135,1.);
+        fit(this,136,1.008);
+    }
+    local q=rtCampfire;
+    if(!q && !open())return;
+    if(!q)q=prepare(this);
+    local on=open();
+    if(q.visible!=on){
+        q.visible=on;q.pit.setVisible(on);
+        foreach(b in q.flames)b.setVisible(on);
+    }
+    if(on){
+        q.clock+=dt;
+        foreach(i,b in q.flames){
+            b.scale(.485+.128*Math.sin(q.clock*.0078+i*.94));
+            b.matdirty=true;
+        }
+    }
+    if(!q.owner)return;
+    if(q.owner!=mainevent){clear(this,q);return;}
+    q.ms+=dt;
+    frame(q);
+    if(q.focus && player3d && camwork && camwork["toloc"]){
+        local p=player3d.pos,a=q.focus;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};
+local beforeWard=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    local o=beforeWard.call(this);
+    if(o || !::rpgstage || ::rpgstage.mapid!="M214" || !open() || ::rpgvar["G1244"] || !this.journalPartyHas("P101"))return o;
+    return ["The Iron Cranes",direct()?"Meet Hida Yakamo by the fire east of Uji's tent.":
+        "Collect the report by the fire east of Uji's tent."];
+};
+local beforeGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local v=beforeGoal.call(this,cur,road,storyOnly);
+    // Both posts have a single negative condition. On this road their
+    // generated order (#13, #8) sends a new arrival past the first guard.
+    if(cur=="M214" && v && v[0]=="M214" && v[1]==44. && v[2]==10.) {
+        local g=::rpgvar;
+        if(g.G352 && g.G380 && !g.G354 && !g.G355 && g.G356==0 &&
+           !g.G357 && !g.G358 && !g.G361 && !g.G362 && !g.G385 && !g.G1207 &&
+           !g.G1244 && this.journalPartyHas("P101"))return ["M214",28.,10.];
+    }
+    if(v && v[0]=="M214" && v[1]==56.5 && v[2]==12.5 && open() &&
+            !::rpgvar["G1244"] && this.journalPartyHas("P101"))return ["M214",62.,12.5];
+    return v;
+};

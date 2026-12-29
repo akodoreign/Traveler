@@ -1,5 +1,5 @@
 return {
-modeldata = "m514_akodo_castle.mdl"
+modeldata = "field_tatami_11f20cb7367c43a4.mdl"
 bnd = [26.0, 4.0, 18.0, 24.019001007080078, 4.019000053405762, 16.019001007080078]
 material = [
   {

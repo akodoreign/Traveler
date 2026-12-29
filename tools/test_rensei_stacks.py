@@ -34,9 +34,20 @@ class SealedStacks(unittest.TestCase):
         self.assertEqual((self.scene["trigger"], self.guard["reqs"]), (5, unopened))
         for number in (3, 4, 5):
             self.assertEqual(self.stacks[f"#{number}#"]["reqs0"], unopened)
-        first, paper, response, battle, last = self.turns
-        self.assertEqual(first, dict(cmd="cmd_compute", lvar="G419", op="=", rvar=True))
-        self.assertEqual(first, last)
+        import archive_quest as q
+        stir, _, paper, _, _, captain, speech, _, battle, outcome, last = self.turns
+        self.assertIn('paperFold("stir")',stir["code"])
+        self.assertEqual(captain, q.CAPTAIN)
+        self.assertEqual(speech["reqs"], [q.flag("W")])
+        response, = speech["cmdblocks"][0]
+        self.assertEqual(speech["cmdblocks"][1], [])
+        self.assertEqual(outcome["reqs"], [q.flag("RESULT", 1)])
+        self.assertEqual(outcome["cmdblocks"][0], [])
+        leave = outcome["cmdblocks"][1]
+        self.assertIn('paperFold("retreat")',leave[0]["code"])
+        self.assertEqual(leave[-1]["cmd"],"cmd_ret")
+        self.assertEqual(last, q.setv("G419"))
+        self.assertEqual(self.turns.count(last),1)
         self.assertEqual(keys(self.turns), [PAPER, REPLY])
         self.assertEqual(response["text"], "The library's guarding itself. Of course it is.")
         self.assertEqual((response["name"], response["emo"], response["act"], response["rtfx"]),
@@ -62,17 +73,21 @@ class SealedStacks(unittest.TestCase):
         # Exercise the real insertion on a new build, the previous export, and another pass.
         strip = [fx for fx in fixes.FIXES if fx[1] == "M232"]
         self.assertEqual([fx[0] for fx in strip], ["after", "set"])
-        original = deepcopy(self.turns)
+        import archive_quest as q
+        base = self.turns
+        original = deepcopy([base[-1],base[2],base[6]["cmdblocks"][0][0],base[8],base[-1]])
         original[2]["text"] = strip[1][2]
         self.assertEqual(keys(original), [PAPER, OLD])
         with TemporaryDirectory() as folder, patch.object(fixes, "DATA", folder), \
                 patch.object(fixes, "FIXES", strip), patch.object(sys, "argv", ["fix"]), \
                 patch.object(sys, "stdout"), patch("builtins.print"):
             file = Path(folder) / "map.json"
-            for commands in ([self.turns[0], *gm.S02_SPIRITS], original, self.turns):
+            fresh = [base[-1], *gm.S02_SPIRITS]
+            for commands in (fresh, original, self.turns):
                 page = deepcopy(self.scene)
                 page["cmdblock"][0]["cmdblocks"][0] = commands
                 maps = {"M232": {"event": {"#6#": {"page": [page]}}}}
+                q.spirits(maps["M232"]["event"])
                 file.write_text(json.dumps(maps), "utf8")
                 fixes.main()
                 self.assertEqual(load(file)["M232"]["event"]["#6#"]["page"][0], self.scene)

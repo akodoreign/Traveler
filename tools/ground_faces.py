@@ -41,12 +41,33 @@ def one(x):
     return x, found
 
 
+def inherit_seams(rows):
+    """A narrow fill shares the close-up shader of its adjoining floor.
+
+    The seam alone falls below the 25 m2 cutoff, but each triangle was
+    placed with the same surface material and UVs as the parent ground.
+    """
+    from field_paving import SURFACES
+    def slots(name):
+        return re.findall(r'name = "([^"]+)"',hf.read(sf.FOLDER+name).decode("utf8"))
+    for mid,(terrain,*_) in SURFACES.items():
+        parent, seam = terrain+".pm", "field_seams_"+mid.lower()+".pm"
+        fields = slots(parent)
+        active = {fields[i] for i in rows.get(parent,[])}
+        faces = [i for i,material in enumerate(slots(seam)) if material in active]
+        if faces:
+            rows[seam] = faces
+        else:
+            rows.pop(seam,None)
+
+
 if __name__ == "__main__":
     rows = {}
     with ProcessPoolExecutor(7) as pool:
         for x, found in pool.map(one, sf.everything(".pm"), chunksize=20):
             if found:
                 rows[x.rsplit("/", 1)[1]] = found
+    inherit_seams(rows)
     OUT.write_text("//\twritten by tools/ground_faces.py: the surfaces that wear a picture stretched over a whole map (model file: which of its surfaces)\n"
                    "::Rokugan.GROUND_FACES <- {\n" + "".join(f'\t["{k}"] = [{", ".join(map(str, v))}],\n' for k, v in sorted(rows.items())) + "};\n", encoding="utf8", newline="\n")
     print(len(rows), "models,", sum(map(len, rows.values())), "surfaces")

@@ -1,0 +1,31 @@
+// Replay in the local testplay console against the previous room, writing only tmp/bot.
+// Preserve every lamp id and collision cell. Verify the round trip post-encode.
+local bb = ::getResource("/data/mapdata/M211.bw").loadData();
+local source=ObjectInput.decode(bb);
+bb.pos=0;
+local target=ObjectInput.decode(bb);
+local props = source.collectFreeBlocks(-1, []), moved=0;
+foreach (f in props) {
+    if (f.fbtype!=2 || f.fbparam!=5 || f.x!=60 || f.z!=34) continue;
+    target.placeFreeBlock(f.fbtype,f.fbparam,IPos(57,f.y,f.z,f.rot),f.fbuid);
+    moved++;
+}
+if(moved!=1) throw "Garden lamp expected once";
+local data=ObjectOutput.encode(target);
+data.pos=0;
+local verified=ObjectInput.decode(data);
+if (verified.collectFreeBlocks(-1,[]).len()!=props.len()) throw "Unexpected prop count";
+foreach (f in props) {
+    local actual=verified.getFreeBlock(f.fbuid);
+    local expected=(f.fbtype==2 && f.fbparam==5 && f.x==60 && f.z==34)?57:f.x;
+    if (!actual || actual.x!=expected || actual.y!=f.y || actual.z!=f.z ||
+        actual.fbtype!=f.fbtype || actual.fbparam!=f.fbparam || actual.rot!=f.rot) {
+        throw "Unexpected prop displacement";
+    }
+}
+for (local z=0; z<source.d; ++z) for (local y=0; y<source.h; ++y)
+    for (local x=0; x<source.w; ++x)
+        if (source.blockat(x,y,z)!=verified.blockat(x,y,z)) throw "Garden cell changed";
+data.pos=0;
+::Rokugan.updWrite(skGetCodebase() .. "/tmp/bot/M211-lane.bw",data);
+printf("[GARDEN] %d cells, %d props verified\n",source.w*source.h*source.d,props.len());

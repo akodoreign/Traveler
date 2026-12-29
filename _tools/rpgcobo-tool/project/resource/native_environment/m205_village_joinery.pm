@@ -1,5 +1,5 @@
 return {
-modeldata = "m205_village_joinery.mdl"
+modeldata = "m205_terrace_joinery.mdl"
 bnd = [35.90171432495117, 3.621507167816162, 15.4923095703125, 20.94271469116211, 1.7391538619995117, 9.752309799194336]
 material = [
   {

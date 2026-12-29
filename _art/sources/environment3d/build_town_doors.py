@@ -100,7 +100,8 @@ def find_facades(gm, world, events):
             continue
         cut,=cuts
         candidates=[(key,event) for key,event in events.items() if event.get("role")=="portal"
-                    and abs(event["pos"][0]-x)<=1 and event["pos"][2]==z-2]
+                    and event["pos"][3]==0 and abs(event["pos"][0]-x)<=1
+                    and z-event["pos"][2] in (1,2,4)]
         if len(candidates)>1:
             raise ValueError(f"{world.mid} doorway {(x,z)} has several matching portals")
         key, portal = candidates[0] if candidates else (None,None)

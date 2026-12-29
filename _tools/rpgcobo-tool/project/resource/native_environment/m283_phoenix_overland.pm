@@ -1,5 +1,5 @@
 return {
-modeldata = "m283_phoenix_overland.mdl"
+modeldata = "m283_path_atlas.mdl"
 bnd = [33.009498596191406, 3.212419271469116, 11.100000381469727, 33.009498596191406, 3.231419324874878, 14.899999618530273]
 material = [
   {

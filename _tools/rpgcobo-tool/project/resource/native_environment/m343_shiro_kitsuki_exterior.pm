@@ -1,5 +1,5 @@
 return {
-modeldata = "m343_shiro_kitsuki_exterior.mdl"
+modeldata = "m343_path_atlas.mdl"
 bnd = [38.0, 5.373000144958496, 14.0, 38.01899719238281, 5.392000198364258, 14.018999099731445]
 material = [
   {

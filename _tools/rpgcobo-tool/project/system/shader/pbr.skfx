@@ -120,7 +120,13 @@ vs pbr
 		highp mat4 transmat = getTransformedVectors();
 		gl_Position = v_wvpp = pmat * transmat[0];
 		#ifdef RT_FRINGE
-		gl_Position.z -= 0.00006 * gl_Position.w;
+		// Keep the worn edge just above its own ground. A constant screen-space
+		// bias pulls stone through raised planks at normal field-camera distances.
+		// |d(z/w)/dz_view| = |det(projection ZW)| / w^2, also for ortho.
+		highp float clipW = max(gl_Position.w, 0.0001);
+		highp float detZW = abs(pmat[2].z * pmat[3].w - pmat[3].z * pmat[2].w);
+		highp float rimBias = max(0.00000036 * clipW, 0.0035 * detZW / clipW);
+		gl_Position.z -= min(0.00006 * clipW, rimBias);
 		#endif
 		v_wvp = transmat[0].xyz;
 		v_n = transmat[1].xyz;

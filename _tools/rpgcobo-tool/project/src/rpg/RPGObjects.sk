@@ -1150,6 +1150,9 @@ class RPGStageState extends Serializable
 				}else{
 					local vec = Vector3D( 0, 0, (ev["mdl"]["r"][1]||1.0)*0.5+0.5).rotate( Quaternion.fromHPB( h, 0, 0));
 					pos.add( vec);
+					// A door on a narrow lane can face the returning player
+					// along the road without moving the spawn or trigger.
+					if("arrivalDir" in ev) h = ev.arrivalDir * Math.HPI;
 				}
 				return (pos.x,pos.y,pos.z,h);
 			}

@@ -1,5 +1,5 @@
 return {
-modeldata = "m887_cakon_paddy_hut.mdl"
+modeldata = "m887_path_atlas.mdl"
 bnd = [31.999998092651367, 2.6720614433288574, 31.999998092651367, 32.01899719238281, 2.691061496734619, 32.01899719238281]
 material = [
   {

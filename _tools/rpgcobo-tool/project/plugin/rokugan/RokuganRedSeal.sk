@@ -1,0 +1,331 @@
+// Lady Sanae pours tea. Both replies leave the father on his feet.
+local m=::Rokugan.roadMotion;
+::RPGStage.rtCraneChallenge <- null;
+local pending=function(){
+    local v=::rpgvar;
+    return v.G440 && v.G428 && !v.G437 && !v.G1647 && !v.G430 && !v.G434 && !v.G1207;
+};
+local formerTitle=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    if(pending() && !::rpgvar.G1244 && this.journalPartyHas("P101"))
+        return ["Lady Sanae's rooms","Take the red-sealed challenge from the servant."];
+    return formerTitle.call(this);
+};
+local priorGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local g=priorGoal.call(this,cur,road,storyOnly);
+    if(!g && cur=="M507" && pending() && !::rpgvar.G1244 && this.journalPartyHas("P101")){
+        this.mkRestBeat=null;
+        return ["M507",40.75,21.25];
+    }
+    return g;
+};
+local hide=function(o){if(o && o.visible)o.setVisible(false);};
+local position=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local room=function(st){
+    local q={owner=null,key="",ms=0.,focus=null,saved=[],hero=null,pause=null,
+        frames=0,props=[],cups=[],tea=[],drops=[],given=false};
+    st.rtCraneChallenge=q;
+    local take=function(name){
+        local o=st.rtEnvironmentKit.add(name,0.,0.,0.,.03125,0.);
+        if(o){o.setVisible(false);q.props.append(o);}
+        return o;
+    };
+    q.play<-take("masanori_play");q.red<-take("masanori_seal");
+    q.letter<-take("masanori_letter");q.cushion<-take("masanori_seat");
+    q.pot<-take("garden_tea_pot");
+    q.pot.scale(.020,.020,.020);
+    for(local i=0;i<3;i++){
+        q.cups.append(take("garden_tea_cup"));
+        q.tea.append(take("garden_tea_light"));
+        q.tea[i].scale(.019,.019,.019);
+        q.cups[i].scale(.019,.019,.019);
+    }
+    for(local i=0;i<11;i++)q.drops.append(take("garden_tea_drop"));
+    q.hand<-::getMotionData(::getResource("/resource/native_environment/masanori_hand.mot"));
+    return q;
+};
+local hold=function(a,q,scale){
+    if(!a || !a.alive || !a["nativeBody"])return null;
+    if(!q.saved.find(@(b)b.a==a)){
+        q.saved.append({a=a,pos=Vector3D(a.pos),dir=a.dir,visible=a.visible,scale=a.fieldNpcScale,
+             weapon=a["nativeWeapon"] && a.nativeWeapon.visible});
+        a.setFieldNpcScale(scale);
+    }
+    if(a["nativeWeapon"])hide(a.nativeWeapon);
+    return a;
+};
+local end=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(o in q.props)hide(o);
+    foreach(b in q.saved){
+        local a=b.a;
+        if(!a.alive)continue;
+        m.release(a);
+        m.place(a,b.pos.x,b.pos.y,b.pos.z,b.dir);
+        a.setFieldNpcScale(b.scale);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(b.weapon);
+        if(a==st.player3d || (b.visible && a.visible))a.setVisible(b.visible);
+    }
+    q.saved.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        hide(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.pause);
+    q.hero=null;q.key="";q.focus=null;
+    st.resetCamerawork({fade=348,easing=2});
+};
+local begin=function(st,q){
+    local r=::Rokugan,p=st.player3d;
+    if(!r.journalPartyHas("P101"))return;
+    q.owner=st.mainevent;
+    q.shown<-p.visible;
+    q.pause=r.pauseStageFollowers(st);
+    st.mainevent._setstopfunc("rt_red_challenge",@()end(st,q));
+    q.given=::rpgvar.G429;
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei"){
+        local c=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(c.data,c);
+        q.hero.rpgobj=c;q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        hide(p);
+    }
+    hold(q.hero,q,1.);
+};
+local attend=function(st,q){
+    local a=m.actor(st,97);
+    if(!pending() || !a || !a.visible || !a["nativeBody"]){hide(q.red);return;}
+    position(a,40.75,5.021,21.25,Math.PI);
+    m.pose(a,q.hand,91.);
+    local h=m.midhands(a);
+    m.prop(q.red,h.x,h.y-.006,h.z-.03,0.,.038);
+};
+local serve=function(st,q,k,t){
+    local s=hold(m.actor(st,11),q,1.);
+    local pouring=k=="tea";
+    local f=pouring?m.unit(t/1520.):1.;
+    local frame=79.*f;
+    if(s){
+        position(s,38.,5.18,22.82,Math.PI);
+        m.pose(s,q.hand,frame);
+    }
+    // The scroll is higher than the writing surface. Set the pot
+    // on the flat right end of the desk and keep the three cups clear.
+    local top=5.502,x=38.,z=22.32;
+    m.prop(q.cushion,x,5.066,22.82,0.,0.);
+    local bend=.59*(m.unit((f-.198)*7.5)-m.unit((f-.536)*7.5));
+    local hands=s?m.midhands(s):null;
+    local y=hands?Math.max(top+.005,hands.y-.065):top+.085;
+    local potZ=hands?hands.z-.033:z;
+    local setDown=m.unit((f-.690)/.31);
+    x+=.271*setDown;
+    potZ=Math.lerp(potZ,22.267,setDown);
+    y=Math.lerp(y,top+.001,setDown);
+    m.prop(q.pot,x,y,potZ,0.,bend);
+    for(local i=0;i<3;i++){
+        local cx=i==0?37.848:i==1?37.972:38.113;
+        local cz=i==0?22.250:i==1?22.218:22.249;
+        m.prop(q.cups[i],cx,top,cz,0.,0.);
+        if(i || f>.40)m.prop(q.tea[i],cx,top+.058,cz,0.,0.);
+    }
+    local spoutX=x-.114*Math.cos(bend)-.090*Math.sin(bend);
+    local lip=y+.090*Math.cos(bend)-.114*Math.sin(bend);
+    foreach(i,node in q.drops){
+        if(bend<.485){hide(node);continue;}
+        local a=(i+.5)/11.;
+        node.scale(.03125,.03125*Math.max(.024,lip-top-.058)/.441,.03125);
+        m.prop(node,Math.lerp(spoutX,37.848,a),Math.lerp(lip,top+.058,a),Math.lerp(potZ,22.250,a),0.,0.);
+    }
+};
+local waitStep=function(a,x,z,d,walking,y){
+    local l=a.animlayers.layers[0];
+    local action=walking?"walk":"stand";
+    if(!l || l.id!=action){
+        if(l)l.locked=0;
+        a.anime2({id=action});
+    }
+    position(a,x,y,z,d);
+};
+// Tea for two at the first audience. The cup beside the lady stays full.
+local teaKeys={cups=true,firstFace=true,secondFace=true,clan=true,taken=true,
+               history=true,edict=true,obey=true,bury=true};
+local audience=function(st,q,k,t){
+    local a=q.hero;
+    if(!q["greeting"])q.greeting<-::getMotionData(::getResource("/resource/native_environment/sanae_greeting.mot"));
+    local smooth=@(v)v*v*(3.-2.*v);
+    local f=@(limit,begin=0.)smooth(m.unit((t-begin)/limit));
+    local waiting=k=="cups",settle=waiting?f(452.,1020.):1.;
+    local acknowledge=k=="obey"?f(456.)-f(430.,504.):0.;
+    local turn=k=="taken"?f(426.):k=="history"?1.-f(740.):0.;
+    local still=k=="bury"?f(575.):0.;
+    local offer=k=="secondFace"?f(736.):k=="clan"?1.-f(470.):0.;
+    position(a,37.870-.046*still,5.179,21.718, .046-.255*turn-.318*still);
+    m.pose(a,q.greeting,acknowledge?99.+21.*acknowledge:65.*offer);
+    if(!q["second"]){
+        q.second<-st.rtEnvironmentKit.add("masanori_seat",37.87,5.066,21.699,.03125,0.);
+        q.props.append(q.second);
+    }
+    m.prop(q.second,37.87,5.066,21.699,0.,0.);
+    serve(st,q,waiting?"tea":k,t);
+    local host=m.actor(st,11);
+    if(host && (!waiting || t>=1390.)){
+        local near=waiting?1.-f(239.,1390.):0.;
+        m.pose(host,q.greeting,near*30.);
+    }
+    hide(q.tea[1]);hide(q.cups[1]);
+    local cx=37.858,cz=22.250-.109*settle;
+    local cy=5.502;
+    if(offer){
+        local h=m.midhands(a);
+        local lift=m.unit((offer-.445)/.121);
+        cx=Math.lerp(cx,h.x,lift);cz=Math.lerp(cz,h.z+.024,lift);
+        cy=Math.lerp(cy,Math.max(cy,h.y-.024),lift);
+    }
+    m.prop(q.cups[0],cx,cy,cz,0.,0.);
+    if(!waiting || t>638.)m.prop(q.tea[0],cx,cy+.058,cz,0.,0.);
+    if(k=="cups")q.focus=[38.010,5.704,22.267,1.664,-56.,22.];
+    else if(k=="firstFace" || k=="clan")q.focus=[38.001,5.787,22.736,1.032,-42.,15.];
+    else if(k=="secondFace" || k=="obey")q.focus=[37.902,5.741,21.915,1.101,118.,19.];
+    else if(k=="taken")q.focus=[37.885,5.847,21.805,.891,136.,9.];
+    else if(k=="history")q.focus=[37.952,5.757,22.316,1.679,81.,23.];
+    else if(k=="edict")q.focus=[38.001,5.784,22.710,.991,43.,9.];
+    else q.focus=[37.867,5.858,21.736,.836,-112.,23.];
+};
+local play=function(st,q){
+    local a=q.hero,k=q.key,t=q.ms;
+    if(!a)return;
+    if(st.player3d!=a){
+        hide(st.player3d);
+        if(st.player3d["nativeWeapon"])hide(st.player3d.nativeWeapon);
+    }
+    local f=@(limit)m.unit(t/limit);
+    local ease=@(x) x*x*(3.-2.*x);
+    local take=k=="accept",read=k=="open" || k=="sign",night=k=="evening" || k=="blade";
+    local visit=k=="arrival" || take || read;
+    foreach(o in q.props)hide(o);
+    hold(a,q,1.);
+    if(teaKeys[k]){
+        audience(st,q,k,t);
+        return;
+    }
+    serve(st,q,k,t);
+    if(!visit && !night){
+        local b=hold(m.actor(st,12),q,1.075);
+        local give=k=="give",now=k=="receive",away=k=="leave";
+        local bow=k=="bow"?.63*ease(f(751.)):give?.63+.37*ease(f(431.)):now?1.-ease(f(850.)):0.;
+        local extend=give?ease(f(890.)):now?1.-ease(f(930.)):0.;
+        local yes=k=="give" || now || q.given;
+        local faith=k=="keep"?f(481.):k=="silence" || k=="order" || away?1.:0.;
+        position(a,38.18,5.067,21.35,Math.HPI);
+        m.pose(a,q.hand,now?159.+31.*(1.-bow):bow?130.+29.*bow:
+               q.given?278.:80.+22.*extend+4.*faith);
+        if(b){
+            if(away){
+                local u=f(1270.);
+                waitStep(b,39.07+1.05*u,21.35-.77*u,Math.lerp(-Math.HPI,-4.31,ease(f(346.))),
+                    u<.948,5.021);
+            }else{
+                position(b,39.07,5.021,21.35,-Math.HPI);
+                if(!give && !now && !q.given)waitStep(b,39.07,21.35,-Math.HPI,false,5.021);
+                else m.pose(b,q.hand,80.+50.*extend);
+            }
+        }
+        local h=m.midhands(a),r=b?m.midhands(b):h;
+        if(!yes || !away){
+            local u=now || q.given?1.:give?ease(m.unit((t-714.)/340.)):0.;
+            m.prop(q.play,Math.lerp(h.x+.042,r.x-.045,u),
+                Math.lerp(h.y,r.y,u)-.009,Math.lerp(h.z,r.z,u),-Math.HPI,.028);
+        }else if(b){
+            local grip=m.joint(b,"handN");
+            m.prop(q.play,grip.x,grip.y+.042,grip.z,b.dir,1.14);
+        }
+        if(k=="tea")q.focus=[38.19,5.72,21.95,2.33,13.,27.];
+        else if(k=="accuse" || k=="order")q.focus=[38.91,5.96,21.35,1.28,-49.,14.];
+        else if(k=="give" || now)q.focus=[38.61,5.77,21.35,1.46,11.,22.];
+        else if(k=="silence" || away)q.focus=[38.88,5.69,21.64,2.29,5.,23.];
+        else q.focus=[38.30,5.91,21.32,1.36,53.,17.];
+    }else if(visit){
+        local c=hold(m.actor(st,97),q,1.);
+        local give=take?ease(f(682.))-ease(m.unit((t-851.)/622.)):0.;
+        local receive=take?ease(m.unit((t-687.)/215.)):0.;
+        local walk=k=="arrival"?1.-f(1006.):0.;
+        position(a,39.90,5.021,21.25,Math.HPI);
+        if(c){
+            if(walk>0.)waitStep(c,40.75+1.20*walk,21.25,-Math.HPI,true,5.021);
+            else{
+                position(c,40.75,5.021,21.25,-Math.HPI);
+                m.pose(c,q.hand,read?279.:take && t>864.?130.+51.*give:91.+39.*give);
+            }
+        }
+        if(k=="arrival")waitStep(a,39.90,21.25,Math.HPI,false,5.021);
+        else m.pose(a,q.hand,read?224.+32.*ease(f(526.)):80.+50.*give);
+        local h=m.midhands(a),r=c?m.midhands(c):h;
+        if(read){
+            m.prop(q.letter,h.x+.034,h.y-.006,h.z,-Math.HPI,.416);
+            q.focus=k=="open"?[40.16,5.89,21.25,1.11,47.,52.]:[39.98,5.92,21.25,1.17,25.,17.];
+        }else{
+            if(walk>0. && c){
+                local grip=m.joint(c,"handF");
+                m.prop(q.red,grip.x-.025,grip.y+.016,grip.z,-Math.HPI,1.28);
+            }else m.prop(q.red,Math.lerp(r.x-.048,h.x+.043,receive),
+                Math.lerp(r.y,h.y,receive)-.011,Math.lerp(r.z,h.z,receive),-Math.HPI,.066);
+            q.focus=take?[40.32,5.84,21.25,1.60,-7.,27.]:[40.57,5.65,21.25,2.27,21.,19.];
+        }
+    }else{
+        position(a,37.41,5.068,21.67,.655);
+        m.pose(a,q.hand,91.);
+        local at=m.midhands(a);
+        m.prop(q.letter,at.x+.032,at.y-.014,at.z+.03,-.655,.212);
+        q.focus=k=="blade"?[38.01,5.74,22.68,1.19,-26.,15.]:[37.80,5.68,22.18,1.79,-49.,26.];
+    }
+};
+::Rokugan.redSeal <- function(k){
+    if(k=="tea" || k=="cups"){
+        // Wait out the room transfer before the pour, with a cold-load bound.
+        for(local i=0;i<150;i++){
+            local s=::rpgstage;
+            if(s && s.mapid=="M507" && s.player3d && s.rtEnvironmentKit){
+                local roomProps=s.rtCraneChallenge || room(s);
+                if(roomProps.frames>=4 && roomProps.pot.mesh && length(roomProps.pot.mesh.face)
+                        && s.mainevent && m.actor(s,11) && (k=="cups" || m.actor(s,12)) && !::rootview.findChild("wipe1"))break;
+            }
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || st.mapid!="M507" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtCraneChallenge || room(st);
+    if(k=="release"){end(st,q);return;}
+    if(!q.owner)begin(st,q);
+    if(q.owner!=st.mainevent || !q.hero)return;
+    q.key=k;q.ms=0.;q.given=::rpgvar.G429;
+    play(st,q);
+    local p=st.player3d.pos,d=q.focus;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=324,easing=2});
+};
+::RPGStage.rtBeforeCraneChallenge <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeCraneChallenge(dt);
+    if(mapid!="M507" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    if(!rtCraneChallenge && !pending())return;
+    local q=rtCraneChallenge || room(this);
+    q.frames++;
+    if(q.owner && q.owner!=mainevent)end(this,q);
+    if(!q.owner){attend(this,q);return;}
+    q.ms+=dt;
+    play(this,q);
+    if(q.focus && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.focus;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

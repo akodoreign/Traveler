@@ -35,7 +35,10 @@ def route(k):
     if k in ("pact","brothers"):
         intro=["goto 67 24 5600"] if k=="pact" else []
         return replay("M227","return" if k=="pact" else "refusal",
-                      intro+[TRACE]+right+["untilmap M220 146000","wait 21600"])
+                      intro+[TRACE]+right+["untilmap M220 146000","wait 21600",TRACE,
+                      "goto 86 20.3 4560","wait 400","goto 39 20.3 39900","wait 410",
+                      "goto 39 21.7 5600","wait 900","face 39 24","wait 928",TRACE,
+                      "hold z 76","until G403 49810","wait 3880"])
     raise ValueError(k)
 
 
@@ -122,6 +125,11 @@ def verify(k):
     if k=="return":assert last[0]=="M227"
     assert first[3][:3]==last[3][:3]
     if won:
+        # The magistrate arrives first. The screen and confession are
+        # delivered only after walking west to Sanae and pressing Check.
+        for stop in rows[-3:-1]:
+            assert stop[0]=="M220" and stop[3][3:]=="110011" and stop[6]=="34",stop
+        assert len(rows)>=5 and abs(float(rows[-2][1])-19.5)<.4
         assert last[0]=="M220" and last[3][3:]=="111011" and last[6]=="219"
         assert b.count("The order was the captain's head")==1 and b.count("Back at port.")==1
         assert ("And the brothers?" in b)==truce

@@ -1,0 +1,265 @@
+// Kneeling at the threshold and listening around the screen.
+::RPGStage.rtGorosoHall <- null;
+local m=::Rokugan.roadMotion;
+local conceal=function(a){if(a && a.visible)a.setVisible(false);};
+local feet=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local hold=function(q,a){
+    if(!a || !a.alive)return;
+    q.former.append({a=a,pos=Vector3D(a.pos),dir=a.dir,scale=a.fieldNpcScale,
+                     shown=a.visible,blade=a["nativeWeapon"] && a.nativeWeapon.visible});
+    a.setFieldNpcScale(1.);
+    conceal(a["nativeWeapon"]);
+};
+
+local init=function(st){
+    local q={owner=null,hero=null,former=[],waiting=null,shown=true,aim=null,
+        key="",ms=0.,frames=0,actors={},doubles={},hidden=[],hall=st.mapid=="M206"};
+    st.rtGorosoHall=q;
+    if(!q.hall && st.rtEnvironmentKit){
+        q.cloak<-st.rtEnvironmentKit.add("depura_cloak",0.,0.,0.,.03125,0.);
+        conceal(q.cloak);
+    }
+    q.motion<-::getMotionData(::getResource("/resource/native_environment/lion_dismissal.mot"));
+    if(q.hall){
+        local b=::Rokugan.createNativeChara({mdlid="EP305"});
+        b.b3body=null;
+        st.scn.addObject(b);
+        b.anime2({id="stand"});
+        b.setFieldNpcScale(1.);
+        conceal(b);conceal(b["nativeWeapon"]);
+        q.actors[6]<-b;
+    }
+    // The west doorway can put the two speakers outside the field's
+    // activation radius. Keep local actors ready there only.
+    if(!q.hall){
+        foreach(i in [3,4])if(!m.actor(st,i)){
+            local fallback=::Rokugan.createNativeChara({mdlid=i==3?"EP320":"EP468"});
+            fallback.b3body=null;
+            st.scn.addObject(fallback);
+            fallback.anime2({id="stand"});
+            conceal(fallback);conceal(fallback["nativeWeapon"]);
+            q.doubles[i]<-fallback;
+        }
+    }
+    return q;
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    conceal(q["cloak"]);
+    if(q.hall){
+        m.release(q.actors[6]);
+        conceal(q.actors[6]);conceal(q.actors[6]["nativeWeapon"]);
+    }
+    foreach(row in q.former){
+        local a=row.a;
+        if(!a.alive)continue;
+        m.release(a);
+        a.setFieldNpcScale(row.scale);
+        m.place(a,row.pos.x,row.pos.y,row.pos.z,row.dir);
+        a.setVisible(row.shown);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(row.blade);
+    }
+    q.former.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        conceal(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.waiting);
+
+    q.hero=null;q.waiting=null;q.aim=null;q.key="";
+    st.resetCamerawork({fade=244,easing=2});
+};
+local begin=function(st,q){
+    local p=st.player3d,r=::Rokugan;
+    if(!r.journalPartyHas("P101"))return;
+    foreach(i in (q.hall?[3,4,5]:[3,4])){
+        local a=m.actor(st,i);
+        if((!a || !a.alive) && q.doubles[i])a=q.doubles[i];
+        if(!a || !a.alive)return;
+        q.actors[i]<-a;
+    }
+    q.owner=st.mainevent;
+    st.mainevent._setstopfunc("rt_goroso",@()rest(st,q));
+    q.shown=p.visible;
+    q.waiting=r.pauseStageFollowers(st);
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei"){
+        local who=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(who.data,who);
+        q.hero.rpgobj=who;
+        q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        conceal(p);
+    }
+    hold(q,q.hero);
+    foreach(n,a in q.actors)if(n!=6)hold(q,a);
+    if(q.hall){
+        local original=m.actor(st,6);
+        if(original && original.alive){hold(q,original);conceal(original);}
+    }
+};
+local simple=@(x)x*x*(3.-2.*x);
+local pace=function(a,x,z,h){
+    local cur=a.animlayers.layers[0];
+    if(!cur || cur.id!="walk"){
+        m.release(a);
+        a.anime2({id="walk"});
+    }
+    feet(a,x,1.023,z,h);
+};
+local act=function(st,q){
+    local a=q.hero,k=q.key,t=q.ms,cast=q.actors,b=cast[3],c=cast[4];
+    local step=@(span,begin=0.)simple(m.unit((t-begin)/span));
+    if(a!=st.player3d)conceal(st.player3d);
+    conceal(a["nativeWeapon"]);
+    foreach(i,o in q.doubles){
+        if(cast[i]!=o)continue;
+        local normal=m.actor(st,i);
+        if(normal && normal.alive && normal.visible){
+            if(!q.hidden.contains(normal)){
+                q.hidden.append(normal);
+                hold(q,normal);
+            }
+            conceal(normal);conceal(normal["nativeWeapon"]);
+        }
+    }
+    local seat=function(w,x,z,h,frame=209.,height=1.024){
+        feet(w,x,height,z,h);
+        m.pose(w,q.motion,frame);
+    };
+    if(q.hall){
+        local s=cast[6],d=cast[5];
+        conceal(s["nativeWeapon"]);
+        local closing=k=="dismiss";
+        local sc=closing?step(788.):0.,off=closing?step(1292.,726.):0.;
+        local bow=k=="petition"?70.+67.*step(791.):69.;
+        seat(a,11.949,5.400,-.095,k=="kneel"?66.*step(966.,204.):closing?(t<833.?70.+66.*step(781.):140.+66.*step(817.,833.)):69.);
+        seat(b,11.50,10.52,-3.065,k=="refuse"?210.+59.*step(852.):209.,1.52);
+        seat(c,9.5,9.002,2.695);
+        seat(d,13.5,9.002,-2.703);
+        if(off>0.)pace(s,11.282-2.317*off,7.70-.251*off,-1.685);
+        else seat(s,11.282,7.70,.044-1.657*sc,k=="kneel"?66.*step(792.):closing?140.+66.*sc:bow);
+        q.aim=[11.465,1.678,7.757,4.90,-19.,23.];
+        if(k=="decree")q.aim=[11.498,2.467,10.543,1.708,11.,10.];
+        if(k=="petition")q.aim=[11.309,1.601,7.791,1.424,139.,13.];
+        if(k=="refuse")q.aim=[11.499,2.441,10.401,1.938,-21.,8.];
+        if(k=="dismiss")q.aim=[11.362-.498*off,1.782,7.02,3.928,22.,26.];
+    }else{
+        local dist=k=="pass"?m.unit((t-103.)/2883.):0.;
+        local late=k=="ignored" || k=="empty";
+        local turn=k=="pass"?step(700.,1785.):late?1.:0.;
+        seat(a,11.872,5.278,1.17-2.64*turn,k=="ignored"?270.+54.*step(771.):209.);
+        seat(c,18.041,8.312,-1.57,k=="sergeant"?210.+59.*step(708.):209.);
+        if(late)conceal(b);
+        else if(k!="pass")seat(b,16.991,8.237,1.526,k=="merchant"?210.+59.*step(742.):209.);
+        else{
+            local theta=Math.HPI;
+            local z=8.237,x=16.991;
+            if(dist<.228){
+                local u=dist/.228;
+                x-=1.935*u;z-=.582*u;theta=-1.861;
+            }else if(dist<.423){
+                local u=(dist-.228)/.195;
+                x=15.056-.165*u;z=7.655-1.818*u;theta=-3.052;
+            }else{
+                local u=(dist-.423)/.577;
+                x=14.891-5.19*u;z=5.837+.092*u;theta=-1.551;
+            }
+            if(dist>.659 && dist<.812){
+                local u=(dist-.659)/.153;
+                seat(b,x,z,theta-.661*Math.sin(u*Math.PI),270.+54.*u);
+            }else{
+                // Sample the same walk frame for the garment and the actor.
+                // Letting anime2 advance after the shoulder sample slips
+                // a sleeve through the cloth on longer frames.
+                feet(b,x,1.023,z,theta);
+                local walk=b.animemap.walk;
+                local cycle=(t*.001*walk.spd)/(walk.en-walk.st);
+                m.pose(b,q.motion,325.+63.*(cycle-Math.floor(cycle)));
+            }
+        }
+        if(!q["cloak"] && st.rtEnvironmentKit){
+            q.cloak<-st.rtEnvironmentKit.add("depura_cloak",0.,0.,0.,.03125,0.);
+        }
+        if(q["cloak"]){
+            if(late)conceal(q.cloak);
+            else{
+                // The mantle pivots at the shoulder seam, including during
+                // the merchant's gesture and his glance back at the screen.
+                // nativeBody.gmat is the preceding draw's world matrix
+                // until the scene graph is traversed. Rotate the two local
+                // shoulders into this step's freshly authored position.
+                local body=b.nativeBody,s=body.scale;
+                local near=body.findBone("upperN").mat.getTranslation(Vector3D());
+                local far=body.findBone("upperF").mat.getTranslation(Vector3D());
+                local dx=(far.x-near.x)*s.x,dz=(far.z-near.z)*s.z;
+                local front=(far.x+near.x)*.5*s.x,right=-(far.z+near.z)*.5*s.z;
+                local sn=Math.sin(b.dir),cs=Math.cos(b.dir);
+                local heading=b.dir+Math.atan2(dx,dz);
+                local bank=Math.atan2((near.y-far.y)*s.y,Math.sqrt(dx*dx+dz*dz));
+                m.prop(q.cloak,b.pos.x+sn*front+cs*right,b.pos.y+(near.y+far.y)*.5*s.y,
+                       b.pos.z+cs*front-sn*right,heading,bank);
+            }
+        }
+        q.aim=[17.452,1.941,8.339,2.021,-11.,13.];
+        if(k=="merchant")q.aim=[17.088,2.034,8.264,1.413,-47.,12.];
+        if(k=="sergeant")q.aim=[17.949,2.01,8.286,1.423,41.,17.];
+        if(k=="poems")q.aim=[17.312,2.033,8.242,1.539,-16.,8.];
+        if(k=="pass"){
+            local pan=step(1860.,547.);
+            q.aim=[15.984-4.13*pan,1.85,7.452-1.84*pan,2.404,29.-57.*step(1100.,1040.),29.];
+        }
+        if(late)q.aim=[11.800,2.023,5.306,k=="ignored"?1.467:1.111,48.,13.];
+    }
+};
+::Rokugan.corridorBeat <- function(k){
+    if(k=="kneel" || k=="corner"){
+        for(local i=0;i<158;i++){
+            local s=::rpgstage;
+            if(s && (s.mapid=="M206" || s.mapid=="M207") && s.player3d && s.rtEnvironmentKit){
+                local b=s.rtGorosoHall || init(s);
+                if(b.frames>=6 && s.mainevent && (m.actor(s,3) || b.doubles[3]) && (m.actor(s,4) || b.doubles[4]) &&
+                   (b.hall || (b.cloak && b.cloak.mesh && length(b.cloak.mesh.face))) &&
+                   (!b.hall || m.actor(s,5)) && !::rootview.findChild("wipe1"))break;
+            }
+            sleep(16);
+        }
+    }
+    local st=::rpgstage;
+    if(!st || (st.mapid!="M206" && st.mapid!="M207") || !st.player3d || !st.mainevent)return;
+    local q=st.rtGorosoHall || init(st);
+    if(k=="leave"){rest(st,q);return;}
+    if(!q.owner)begin(st,q);
+    if(q.owner!=st.mainevent || !q.hero)return;
+    q.key=k;q.ms=0.;
+    act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=234,easing=2});
+};
+::RPGStage.rtBeforeLionHall <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeLionHall(dt);
+    if((mapid!="M206" && mapid!="M207") || !player3d || this["battle"])return;
+    local q=rtGorosoHall;
+    if(!q)return;
+    if(q.frames<6){
+        if(dt>160 || ::rootview.findChild("wipe1"))q.frames=0;
+        else q.frames++;
+    }
+    if(!q.owner)return;
+    if(q.owner!=mainevent){rest(this,q);return;}
+    q.ms+=dt;
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

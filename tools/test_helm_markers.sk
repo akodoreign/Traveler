@@ -1,0 +1,14 @@
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,p=s.player3d.pos;
+local rd=r.mkRoad(s.mapid),g=r.mkGoal(s.mapid,rd),x=g?r.mkPoint(s,g,rd):null;
+local ends="",choices="";
+foreach(dest in ["M490","M491","M494"]){
+    local on=false,chart=false;
+    foreach(req in r.MK_GATES["M221>"..dest])if(r.mkReqs(req))on=true;
+    foreach(exit in r.MK_EXITS.M221)if(exit[0]==dest && r.mkReqs(exit[5]))chart=true;
+    ends+=on?"1":"0";
+    choices+=chart?"1":"0";
+}
+printf("[HELM] %S %.2f %.2f F%S %.2f %.2f X%.2f %.2f D%d G%S A%S C%d H%d O%d T%d E%d\n",
+       s.mapid,p.x,p.z,g?g[0].slice(1):"-",g?g[1]:0.,g?g[2]:0.,x?x[0]:0.,x?x[1]:0.,
+       "M228"in rd.dist?rd.dist.M228:-1,ends,choices,int(!!v.G392),int(v.G1399||0),
+       int(v.G1227||0),int(v.G1244||0),int(v.ERROR||0));

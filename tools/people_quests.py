@@ -52,6 +52,17 @@ def title_name(who):
     return who if own else "the " + who.lower()
 
 
+def line_for_party(g, q, part):
+    def say(text):
+        return g.narrate(text) if part == "found" else g.say(q["who"], text)
+
+    original = say(q[part])
+    visitor = q.get("eaves", {}).get(part)
+    if visitor:
+        return g.if_([req("G1321")], [original], [say(visitor)])
+    return original
+
+
 def quest_pages(g, r, road, k, q, old=None):
     """first: a flag of the story that this person's older talk sets - that talk comes before the quest if it has not been held.
     keep: the older talk (a shop, a hint) stays within reach while the quest runs, and afterwards."""
@@ -61,14 +72,24 @@ def quest_pages(g, r, road, k, q, old=None):
     before = [req(road["start"])] + ([req(flags_of(r, k - 1)[2])] if k else [])
     who = q["who"]
     end = [g.narrate(road["last"])] if k == 2 else []
+    take = [g.setf(taken), g.setf("G1244", 0), g.narrate(q["go"])]
+    if q.get("eaves", {}).get("slot") in ("#156#", "#157#", "#158#"):
+        take.append(g.script("::rpgstage.searchpush = 0;"))
+    if q.get("eaves", {}).get("slot") in ("#157#", "#158#"):
+        # The handover must end before the next Check can ask for the closing joke.
+        end.append(g.script("::rpgstage.searchpush = 0;"))
+    claim = [g.say(who, q["thanks"])]
+    if q.get("eaves", {}).get("pat"):
+        claim[:0] = [g.script('W = ("widowPat" in ::Rokugan) && ::Rokugan.widowPat();'),
+                     g.if_([req("W")], [{"cmd": "cmd_wait", "time": 1840}])]
     return [
         pg(([g.if_([req(q["first"], False)], copy.deepcopy(old[0]["cmdblock"]))] if q.get("first") else []) +
            [g.narrate("Help for %s: %s" % (title_name(who), q["title"])),
-            g.narrate(q["pre"]), g.say(who, q["offer"]),
-            g.choices(("\"I'll go.\"", [g.setf(taken), g.setf("G1244", 0), g.narrate(q["go"])]), ("\"Not yet.\"", []))],
+            g.narrate(q["pre"]), line_for_party(g, q, "offer"),
+            g.choices(("\"I'll go.\"", take), ("\"Not yet.\"", []))],
            before + [req(taken, False)]),
         pg([g.say(who, q["remind"])] + (old_talk(g, old) if q.get("keep") else []), [req(taken), req(hunted, False)]),
-        pg([g.say(who, q["thanks"]), g.setf(done), {"cmd": "cmd_itemop", "itemid": "N000", "op": 0, "num": ZENI[k], "LV": 1},
+        pg(claim + [g.setf(done), {"cmd": "cmd_itemop", "itemid": "N000", "op": 0, "num": ZENI[k], "LV": 1},
             g.narrate("Got %d zeni." % ZENI[k])] + g.got("I001", "Healing Herb", 2) +
            (g.got(*q["bonus"]) if q.get("bonus") else []) +
            [g.script("::Rokugan.peopleExp( %d);" % CAPS[k]), g.narrate("${::Rokugan.lastExpText(0)}")] + end,
@@ -93,6 +114,9 @@ def apply(mp, g=None):
         ev = mp[mid].get("event") or {}
         for k in [k for k, e in ev.items() if e.get("memo") == "people"]:
             if staged_kamatori and mid in ("M251","M252") and "kamatoriBeat" in str(ev[k]): continue
+            # The umbrella hunt precedes Seigen's two encounters on the same road.
+            if mid == "M201" and k == "#85#" and ev[k].get("reqs0") == [req("G2532"), req("G2533", False)]:
+                shared_hunts["G2532"] = k
             if staged_lion and mid in ("M241", "M250", "M251"):
                 if "lionBeat" in str(ev[k]): continue
                 # Phoenix uses the same road. Keep its three hunt slots below
@@ -117,14 +141,17 @@ def apply(mp, g=None):
                 assert '"name": %s' % json.dumps(q["who"]) in json.dumps(e), (mid, at, q["who"])
                 e["page"] = e["page"] + pages
             else:
-                key = new_key(ev)
-                e = event(g, key, q["mdl"], list(at), "people", bare([g.say(q["who"], q["idle"])]), [req(road["start"])])
+                # M202 has later additions through #163. Reuse the three original giver IDs.
+                key = q.get("eaves", {}).get("slot") or new_key(ev)
+                if key in ev:
+                    raise ValueError(f"Check the existing resident at {mid} {key}")
+                e = event(g, key, q["mdl"], list(at), "people", bare([line_for_party(g, q, "idle")]), [req(road["start"])])
                 e["memo"] = "people"
                 e["page"] += pages
                 ev[key] = e
             hmid, hat = q["hunt"]
             fight = [g.narrate(q["find"]), g.battle(*q["fight"]),
-                     g.if_([{"lvar": "RESULT", "op": "==", "rvar": 1}], [g.narrate(q["found"]), g.setf(hunted)])]
+                     g.if_([{"lvar": "RESULT", "op": "==", "rvar": 1}], [line_for_party(g, q, "found"), g.setf(hunted)])]
             key = shared_hunts.get(taken) or new_key(mp[hmid]["event"])
             e = event(g, key, "CE000", list(hat), "people", bare(fight), [req(taken), req(hunted, False)])
             e["memo"] = "people"

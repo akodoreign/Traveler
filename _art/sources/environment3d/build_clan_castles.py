@@ -349,7 +349,12 @@ def interior_features(geom, gm, world, level, theme, put):
                     box(geom,(xx+.13,zz+.15,5.52),(.74,.31,.13),style("linen"),.70)
             elif level==2:
                 model="castle_kitsuki_archive" if slug=="kitsuki" else CHEST
-                put(model,x+3+ox,z+9+oz,1.2,0.,0.,.038)
+                # The panel stands 32 cm proud of its centre. Face the aisle
+                # and clear its front trim without changing the search tile.
+                if world.mid in ("M503", "M508", "M513", "M518", "M528"):
+                    put(model,x+3+ox,z+9+oz,1.2,pi,0.,.019,dz=-.19)
+                else:
+                    put(model,x+3+ox,z+9+oz,1.2,0.,0.,.038)
             elif level==3 and slug=="isawa":
                 put("castle_isawa_incense",x+1+ox,z+3+oz,1.12,0.,0.,.045)
             elif level==3 and slug=="bayushi":
@@ -437,10 +442,10 @@ def map_row(gm,w,ev,theme,layout,old_map):
     moves = {}
     marks = set()
     data = {"placements": [], "poolLights": [], "leafDrift": []}
-    def put(model,x,z,scale=1.,heading=0.,sway=0.,raise_by=0.,*,y=None,dx=0.):
+    def put(model,x,z,scale=1.,heading=0.,sway=0.,raise_by=0.,*,y=None,dx=0.,dz=0.):
         if not (0 <= x < w.w and 0 <= z < w.d) or not w.blk[z,x] or (w.blk[z,x]&31)==8:
             return None
-        point = [x*.5+.25+dx, ((int(w.hgt[z,x])+1)*.5 if y is None else y)+raise_by, z*.5+.25]
+        point = [x*.5+.25+dx, ((int(w.hgt[z,x])+1)*.5 if y is None else y)+raise_by, z*.5+.25+dz]
         data["placements"].append([model,*point,scale,heading,*([sway] if sway else [])])
         return point
     for obj in w.objs:

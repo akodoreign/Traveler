@@ -1,6 +1,6 @@
 return {
-modeldata = "castle_council_table.mdl"
-bnd = [0.0, 0.25, 0.0, 0.535, 0.25, 0.275]
+modeldata = "castle_council_feet.mdl"
+bnd = [0.0, 0.246, 0.0, 0.535, 0.254, 0.275]
 material = [
   {
     name = "castle_council_table"

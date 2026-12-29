@@ -1,0 +1,211 @@
+// The two nights in the guest pavilion. Do not claim a new roster slot.
+local m=::Rokugan.roadMotion;
+::RPGStage.rtGuestPavilion <- null;
+local due=function(){
+    local v=::rpgvar;
+    if(v.G430 || v.G434 || v.G1207 || v.G1647)return 0;
+    if(v.G437)return v.G1636==2?2:0;
+    return v.G426 && !v.G1646 && !v.G428 && !v.G440 && v.G1636==1?1:0;
+};
+// Before going to bed both sleep objectives keep their ordinary inn route.
+// Once awake, another inn cannot accept the letter or lift the blade.
+local priorRest=::Rokugan.mkIsRest;
+::Rokugan.mkIsRest <- function(){
+    local v=::rpgvar,k=due();
+    if((k==1 && v.G1227==239) || (k==2 && v.G1227==237)){
+        this.mkRestBeat=null;
+        return false;
+    }
+    return priorRest.call(this);
+};
+local focus=function(r){
+    return !::rpgvar.G1244 && r.journalPartyHas("P101")?due():0;
+};
+local priorName=::Rokugan.wardObjective;
+::Rokugan.wardObjective <- function(){
+    local k=focus(this);
+    if(k)return ["The guest pavilion",k==1?"Take the sealed letter from the servant.":"Pick up the blade by the mat."];
+    return priorName.call(this);
+};
+local priorGoal=::Rokugan.mkGoal;
+::Rokugan.mkGoal <- function(cur,road,storyOnly=false){
+    local k=focus(this);
+    if(k && ("M550" in road.dist)){
+        this.mkRestBeat=null;
+        return k==1?["M550",40.7,7.72]:["M550",42.6,7.3];
+    }
+    return priorGoal.call(this,cur,road,storyOnly);
+};
+local newRoom=function(st){
+    local q={owner=null,key="",ms=0.,p=null,captain=null,pause=null,focus=null};
+    local get=function(name){
+        local o=st.rtEnvironmentKit.add("pavilion_"..name,42.25,2.02,8.50,.03125,0.);
+        if(name!="screen")o.setVisible(false);
+        return o;
+    };
+    q.wall<-get("screen");q.seal<-get("seal");q.page<-get("letter");
+    q.sword<-get("sword");q.cloth<-get("rag");q.vial<-get("oil");
+    q.hands<-::getMotionData(::getResource("/resource/native_environment/pavilion_fold.mot"));
+    q.rest<-::getMotionData(::getResource("/resource/native_environment/ushimo_bedside.mot"));
+    st.rtGuestPavilion=q;
+    return q;
+};
+local hide=function(o){if(o && o.visible)o.setVisible(false);};
+local clear=function(st,q){
+    if(!q.owner)return;
+    local a=q.captain;
+    if(a && a.alive){
+        m.release(a);
+        if(a!=q.p){hide(a);st.scn.removeObject(a);}
+        else{
+            m.place(a,q.home.x,q.home.y,q.home.z,q.heading);
+            if(a["nativeWeapon"])a.nativeWeapon.setVisible(q.armed);
+        }
+    }
+    if(q.p && q.p.alive){
+        if(q.p.visible!=q.shown)q.p.setVisible(q.shown);
+        // The edge of the mat can be reached from either side. Stand
+        // beside it rather than inside the newly arrived messenger.
+        if(st==::rpgstage && (q.key=="morning" || q.key=="down")){
+            local at=::Rokugan.nearestFloor(q.p,41.68,7.54);
+            if(at){
+                q.p.pos(at.x,at.y,at.z);
+                q.p.setDir(q.key=="morning"?-Math.HPI:Math.HPI);
+                q.p.matdirty=true;
+            }
+        }
+    }
+    ::Rokugan.resumeStageFollowers(q.pause);
+    foreach(o in [q.seal,q.page,q.sword,q.cloth,q.vial])hide(o);
+    q.key="";q.owner=null;q.captain=null;q.focus=null;
+    st.resetCamerawork({fade=335,easing=2});
+};
+local callCaptain=function(st,q){
+    local r=::Rokugan,p=st.player3d;
+    if(!p || !r.journalPartyHas("P101"))return;
+    q.owner=st.mainevent;q.p=p;q.shown<-p.visible;
+    q.home<-Vector3D(p.pos);q.heading<-p.dir;
+    q.pause=r.pauseStageFollowers(st);
+    st.mainevent._setstopfunc("rt_pavilion",@()clear(st,q));
+    local a=p;
+    if(p["nativeKey"]!="trav_rensei"){
+        local captain=::rpgstat.playermap.P101;
+        a=r.createNativeChara(captain.data,captain);a.rpgobj=captain;
+        a.b3body=null;st.scn.addObject(a);a.anime2({id="stand"});
+        p.setVisible(false);
+    }
+    q.captain=a;q.armed<-a["nativeWeapon"] && a.nativeWeapon.visible;
+};
+local courier=function(st,q,hand){
+    local b=m.actor(st,85);
+    if(!b || !b["nativeBody"])return null;
+    if(b.fieldNpcScale!=1.)b.setFieldNpcScale(1.);
+    m.place(b,40.7,2.016,7.72,Math.HPI);
+    m.pose(b,q.hands,159.-26.*hand);
+    return m.midhands(b);
+};
+local putBlade=function(q){
+    m.prop(q.sword,42.49,2.059,7.30,Math.PI,.04);
+};
+local waitByMat=function(st,q){
+    local work=due();
+    if(work==1){
+        local hand=courier(st,q,0.);
+        if(hand)m.prop(q.seal,hand.x+.036,hand.y+.011,hand.z,Math.HPI,.04);
+    }else hide(q.seal);
+    if(work==2)putBlade(q);else hide(q.sword);
+};
+local roomFrame=function(st,q){
+    local k=q.key,t=q.ms,a=q.captain;
+    local f=@(n)m.unit(t/n);
+    local bed=k=="lie" || k=="dream";
+    local blade=k=="oil" || k=="down" || k=="lift";
+    local reading=k=="read" || k=="seal";
+    local accept=k=="accept";
+    if(q.p!=a)hide(q.p);
+    if(a["nativeWeapon"])hide(a.nativeWeapon);
+    local support=a["fieldSupport"]||0.;
+    if(bed){
+        m.place(a,42.29,2.27+support,8.27,Math.HPI);
+        m.pose(a,q.rest,6.+5.6*Math.sin(t*.0029));
+        q.focus=[42.13,2.81,8.14,2.26,-27.,31.];
+    }else if(blade){
+        local down=k=="down"?f(820.):0.;
+        local up=k=="lift"?f(912.):1.;
+        local x=42.35,z=7.61;
+        m.place(a,x,2.019+support,z,Math.PI);
+        m.pose(a,q.hands,k=="oil"?95.*f(2455.):96.+35.*(k=="down"?down:1.-up));
+        local h=m.joint(a,"handF"),b=m.joint(a,"handN");
+        local held=k=="lift"?up:1.-down;
+        local grip=Math.max(2.059,h.y-.056);
+        local carry=m.unit(held*4.);
+        m.prop(q.sword,Math.lerp(42.49,h.x-.071,carry),Math.lerp(2.059,grip,carry),
+               Math.lerp(7.30,h.z-.054,carry),Math.PI,.012);
+        if(k=="oil" || k=="down"){
+            m.prop(q.vial,41.61,2.023,7.34,.33,0.);
+            m.prop(q.cloth,b.x,Math.lerp(2.053,grip+.014,carry),b.z-.041,.16,-.15);
+        }else{hide(q.vial);hide(q.cloth);}
+        q.focus=[42.28,2.39,7.39,1.59,k=="lift"?-28.:-18.,28.];
+    }else{
+        hide(q.sword);
+        local wake=k=="morning" || k=="dawn";
+        local toward=accept || reading?-Math.HPI:-2.95;
+        m.place(a,wake?42.17:41.55,2.016+support,wake?7.51:7.72,toward);
+        if(wake){
+            m.pose(a,q.rest,25.+29.*f(1460.));
+            if(k=="morning"){
+                local h=courier(st,q,0.);
+                if(h)m.prop(q.seal,h.x+.04,h.y+.009,h.z,Math.HPI,.05);
+            }
+            q.focus=[41.53,2.52,7.70,2.36,-18.,26.];
+        }else{
+            local offer=m.unit((t-118.)/642.)-m.unit((t-952.)/638.);
+            local away=m.unit((t-920.)/715.);
+            local h=courier(st,q,accept?offer:0.);
+            if(h && (away>0. || reading)){
+                local b=m.actor(st,85);
+                m.pose(b,q.hands,220.+45.*(reading?1.:away));
+            }
+            m.pose(a,q.hands,accept?190.-57.*offer:219.);
+            local hands=m.midhands(a);
+            if(h && accept){
+                local r=m.unit((t-720.)/231.);
+                m.prop(q.seal,Math.lerp(h.x+.026,hands.x-.026,r),
+                       Math.lerp(h.y,hands.y,r)+.005,Math.lerp(h.z,hands.z,r),Math.HPI,.063+.29*away);
+                q.focus=[41.12,2.52,7.69,1.64,-10.,28.];
+            }else{
+                hide(q.seal);
+                m.prop(q.page,hands.x-.051,hands.y-.007,hands.z,Math.HPI,.53);
+                q.focus=k=="seal"?[41.39,2.52,7.69,1.20,-26.,31.]:[41.31,2.53,7.70,1.10,-53.,51.];
+            }
+        }
+    }
+};
+::Rokugan.pavilionBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M550" || !st.mainevent || !st.player3d || !st.rtEnvironmentKit)return;
+    local q=st.rtGuestPavilion || newRoom(st);
+    if(k=="release"){clear(st,q);return;}
+    if(!q.owner)callCaptain(st,q);
+    if(q.owner!=st.mainevent || !q.captain)return;
+    q.key=k;q.ms=0.;
+    roomFrame(st,q);
+    local p=st.player3d.pos,d=q.focus;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=330,easing=2});
+};
+::RPGStage.rtBeforeGuestRoom <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeGuestRoom(dt);
+    if(mapid!="M550" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtGuestPavilion || newRoom(this);
+    if(q.owner && q.owner!=mainevent)clear(this,q);
+    if(!q.owner){waitByMat(this,q);return;}
+    q.ms+=dt;
+    roomFrame(this,q);
+    if(q.focus && camwork && camwork["toloc"]){
+        local p=player3d.pos,a=q.focus;
+        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
+        camwork.toloc(a[0],a[1],a[2]);
+    }
+};

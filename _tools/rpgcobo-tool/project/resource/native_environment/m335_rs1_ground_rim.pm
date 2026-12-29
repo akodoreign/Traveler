@@ -1,20 +1,7 @@
 return {
 modeldata = "m335_rs1_ground_rim.mdl"
-bnd = [30.5, 2.5, 12.5, 30.5, 2.5, 12.5]
+bnd = [30.2812, 1.5391, 10.2852, 6.1797, 0.0234, 2.2617]
 material = [
-  {
-    name = "rs1_earth"
-    tec = "pbr.fringe"
-    mtype = 0
-    basecol = 0xffffffff
-    rough = 1.0
-    metal = 1.0
-    mparam = 0xff000000
-    texmap = 0x00020300
-    texture0 = "tex/rs1_detail_earth.png"
-    texture1 = "tex/sf_earth0_n.png"
-    texture2 = "tex/sf_earth0_s.png"
-    texture3 = "tex/sf_ground.png"
-  }
+  { name = "ink" tec = "pbr.basic" mtype = 0 basecol = 0xffffffff rough = 0.78 metal = 0.0 mparam = 0xff000000 texmap = 0 texture0 = "tex/cm_white.png" texture1 = null texture2 = null }
 ]
 }

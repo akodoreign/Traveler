@@ -1,5 +1,5 @@
 return {
-modeldata = "m440_oracle_shrine_exterior.mdl"
+modeldata = "m440_path_atlas.mdl"
 bnd = [28.0, 3.872999906539917, 11.5, 28.019001007080078, 3.8919999599456787, 11.518999099731445]
 material = [
   {

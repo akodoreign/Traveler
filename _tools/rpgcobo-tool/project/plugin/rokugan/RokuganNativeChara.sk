@@ -4407,7 +4407,18 @@ class RokuganNativePicture extends RPG3DPicture
 		local request = battleIdleRequest( t), motion = nativeCombatMotion;
 		local defeatClip = nativeDefeatFamily ? (request.id == "collapse" || request.id == "die" ||
 			request.id == "_defeat_rise") : request.id == "dead";
-		if( kneelMotion && request.id == "_cove_surrender"){
+		// EP516 has no kneel in its civilian bank. Use the same humanoid
+        // clip as the cove captives, without replacing any shared actor data.
+        if(nativeKey=="EP516" && !inBattleStance && (request.id=="stand" || request.id=="seiza") &&
+           event && event.data["standani"] && event.data.standani.id=="seiza"){
+            if(!kneelMotion){
+                kneelMotion=::getMotionData(::getResource(ROOT .. "motion_blade.mot"));
+                animemap=clone animemap;
+                animemap["seiza"] <- clone roster.side_kage.animap.find(@(clip) clip.id=="seiza");
+            }
+            motion=kneelMotion;
+            request=event.data.standani;
+        }else if( kneelMotion && request.id == "_cove_surrender"){
 			motion = kneelMotion;
 		}else if( nativeDefeatMotion && defeatClip){
 			motion = nativeDefeatMotion;

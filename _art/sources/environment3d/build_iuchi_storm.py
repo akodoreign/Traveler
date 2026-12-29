@@ -252,7 +252,8 @@ def layout(gm,w):
             put("hoshi_inn_bench",x,z,.94,.05)
         for x,z in ((31,30),(54,31),(78,32),(99,32),(119,32),(130,18),(130,22)):
             lamp(x,z,.91)
-        for x,z in ((35,31),(70,31),(95,32),(116,35),(131,17)):
+        # Fly the standards clear of the moving cloth and pavilion roofs.
+        for x,z in ((37,27),(68,27),(88,26),(116,35),(131,17)):
             put("iuchi_dragon_standard",x,z,1.02,.24,sway=.133)
         for x,z,size in ((130,17,1.1),(131,23,.9),(134,16,1.5),(135,24,1.38),(137,16,1.44)):
             put("iuchi_wind_buttress",x,z,size,.24*x)

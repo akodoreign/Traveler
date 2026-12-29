@@ -1,5 +1,5 @@
 return {
-modeldata = "m472_branch_landscape.mdl"
+modeldata = "m472_path_atlas.mdl"
 bnd = [45.5, 3.425316333770752, 14.0, 45.51899719238281, 3.4443163871765137, 14.018999099731445]
 material = [
   {
