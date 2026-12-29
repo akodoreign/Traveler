@@ -1,4 +1,0 @@
-// Seed a single removable stack only in the prayer bot's cloud case.
-local m=::rpgstat.members[0];
-m.putCondition(::Rokugan.TAINT);
-printf("[WATER] fresh %d\n",m.getConditionLV(::Rokugan.TAINT));

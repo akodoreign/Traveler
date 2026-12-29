@@ -1,8 +1,0 @@
-local v=::rpgvar,s=::rpgstage,r=::Rokugan;
-s.encinc=0.;
-local p=s.player3d.pos,who=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
-local g=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
-printf("[BOOKMARK] %S %.3f %.3f D%d F%S %.2f %.2f R%S G%d%d%d%d O%d T%d S%d I%d E%d\n",s.mapid,p.x,p.z,who,
-       g?g[0].slice(1):"-",g?g[1]:0.,g?g[2]:0.,r.mkRestBeat?r.mkRestBeat[0].slice(1):"-",
-       int(!!v.G420),int(!!v.G424),int(!!v.G426),int(!!v.G437),int(v.G1227||0),int(v.G1244||0),
-       int(v.G1398||0),::rpgstat.countItems("I147",false),int(v.ERROR||0));

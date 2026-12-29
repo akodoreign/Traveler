@@ -1,5 +1,0 @@
-local r=::Rokugan, rows=r.fReserve();
-if(length(rows)!=1 || rows[0].dataid!="P101" || !r.fTrade(7,0))
-    throw "The captain must be waiting in reserve";
-r.fitParty();
-printf("[STACK-TRADE] %S\n",::rpgstat.members[7].dataid);

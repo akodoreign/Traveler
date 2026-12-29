@@ -1,4 +1,0 @@
-local r=::Rokugan,b=r.fReserve();
-if(length(b)!=1 || b[0].dataid!="P101" || !r.fTrade(7,0))throw "The actor did not return in slot 7";
-r.fitParty();
-printf("[MIRROR-TRANSFER] %S\n",::rpgstat.members[7].dataid);

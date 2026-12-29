@@ -1,6 +1,0 @@
-// Pause only the test driver until the live clue is visible, then take the shot.
-local started=skGetTime();
-while(!::Rokugan.eggClueCard && skGetTime(started)<36000) sleep(40);
-local card=::Rokugan.eggClueCard;
-printf("[CUFF] attached %d\n",card && card.parent ? 1 : 0);
-flushStdOut();

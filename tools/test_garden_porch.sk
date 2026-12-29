@@ -1,5 +1,0 @@
-local st=::rpgstage,p=st.player3d,e=st.getEvent(79),b=e ? e.rp3d : null;
-if(st.mapid=="M286" && b){
-    printf("[VERANDA] %.3f %.3f %d %d %d\n",2.*p.pos.x,2.*p.pos.z,int(!!e.eventTriggerable()),
-           int(!!st.reachTest(p,b)),int(st.searchdst==b));
-}
