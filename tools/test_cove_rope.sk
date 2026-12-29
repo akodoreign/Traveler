@@ -19,10 +19,14 @@ if(g)printf("[ROPE-GOAL] %S %.3f %.3f\n",g[0],g[1],g[2]);
 if(::arguments.indexOf("-rtleave_cove")>=0 && !r["ropeEscape"]){
     r.ropeEscape<-r.smartCommand;
     r.smartCommand=function(b,pc){
-        if(!b.battledata.escape || !pc.isCommandable())return this.ropeEscape(b,pc);
-        printf("[ROPE-ESCAPE] %S %d %d %S\n",pc.name,int(!!b.battledata.escape),
-               int(!!::rpgvar["G1226"]),::conf.skill["S002"].macroid_battle);
-        return SkillCommand(pc,::conf.skill["S002"],[pc]);
+        if(!pc.isCommandable())return this.ropeEscape(b,pc);
+        // Preserve the legacy interrupted-fight recovery check without enabling Flee.
+        local flee=pc.getBattleCommandList().find(@(c)c.bcmd["skillid"]=="S002");
+        if(b.battledata.escape || !flee || !flee.cmddef.isDisabled(flee.bcmd,pc))
+            throw "Set fight allows Flee";
+        printf("[ROPE-INTERRUPT] Flee locked\n");
+        b.stopBattle(0);
+        return SkillCommand(pc,::conf.skill.S000,[pc]);
     };
 }
 local arg=::arguments.find(@(e)e.startsWith("-rtrope_"));

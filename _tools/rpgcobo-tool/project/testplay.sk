@@ -244,6 +244,7 @@ local applydebugpref(){
 		local cmd_ = {
 			...cmd,	//	enemies, escape, bgm など必要な情報のために展開しておく
 			//	マップ移動先指定
+			escape = RPGMain.canFlee( cmd, true),	// Preview road groups as rolled encounters.
 			dest = { mapid=cmd.mapid, pos=(8,null,8), },
 			//	以下バトル起動用の関数類。
 			startfunc = @( st, opt){	//	opt==cmd_自身

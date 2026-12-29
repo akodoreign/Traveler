@@ -133,7 +133,7 @@ def verify(k):
     assert b.count("Got Tadanobu's Letters.")==int(first_time)
     assert int(last[9])==int(first[9])+int(first_time)
     if k=="fall":
-        assert "[ROPE-ESCAPE]" in b and re.search(r"FORCE END\.+ 0",b)
+        assert "[ROPE-INTERRUPT] Flee locked" in b and "skill=Flee macro" not in b and re.search(r"FORCE END\.+ 0",b)
         assert last[4]==first[4] and last[7]==first[7] and float(last[3])>10.
         assert "Defeated, she sits" not in b
     if k in ("retry","sail"):

@@ -49,7 +49,7 @@ PERKS = {
     "J129": ("Connections", "The first hireling call each battle costs no charge.", []),
     "J130": ("Forager", "After a battle, a chance to find a Healing Herb.", []),
     "J131": ("Strong Brew", "Healing 25% stronger.", []),
-    "J132": ("Wave-woman", "Escape always works.", []),
+    "J132": ("Wave-woman", "Flee always succeeds in random encounters.", []),
     "J134": ("Seasoned Traveler", "+25% EXP and money from battles.", []),
     "J136": ("Iron Body", "DEF +20%.", [STAT("PDEF", 20)]),
     "J137": ("Flowing Step", "+10% evasion.", [STAT("PEVA", 10, "supply")]),
@@ -80,7 +80,7 @@ JOBS = [
     ("J015", "P105", "Shinobi", "Quiet feet, light fingers, the knife from behind.", ["J111", "J103", "J126"], "J126"),
     ("J016", "P106", "Merchant", "The Ide trade: haggling, the purse, friends everywhere.", ["J127", "J128", "J129"],
      "J128"),
-    ("J017", "P107", "Herbalist", "The wave-woman's road craft: forage, brew, always a way out.", ["J130", "J131",
+    ("J017", "P107", "Herbalist", "The wave-woman's road craft: forage, brew and slip away from danger.", ["J130", "J131",
                                                                                                     "J132"], "J132"),
 ]
 TRAVELER_TRAIT = "J134"
