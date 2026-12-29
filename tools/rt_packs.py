@@ -277,12 +277,13 @@ def verify(folder, index, expected_hashes=None):
     packs = index["packs"]
     if expected_hashes is not None and set(expected_hashes) != set(index["entries"]):
         raise ValueError("Staged native asset paths differ from the pack generation")
+    # Validate and group references first. Read and hash each shard once, then
+    # decode its members directly from that same verified buffer. This avoids
+    # reopening the pack for every asset and a second pass over the packed bytes.
+    by_pack = {name: [] for name in packs}
     for name, (size, sha) in packs.items():
         if not re.fullmatch(r"pack[0-9]{5}\.pak", name) or size <= 0 or size > LIMIT:
             raise ValueError("Invalid pack name or size")
-        data = no_links(folder, Path(name)).read_bytes()
-        if len(data) != size or digest(data) != sha:
-            raise ValueError(f"Pack checksum mismatch: {name}")
     for name, entry in index["entries"].items():
         asset_path(name)
         if len(entry) != 5:
@@ -292,16 +293,20 @@ def verify(folder, index, expected_hashes=None):
             raise ValueError("Invalid entry")
         if offset < 0 or length <= 0 or size < 0 or offset + length > packs[pack][0]:
             raise ValueError("Invalid entry bounds")
-        with (folder / pack).open("rb") as stream:
-            stream.seek(offset)
-            compressed = stream.read(length)
-        decoder = zlib.decompressobj()
-        data = decoder.decompress(compressed, size + 1)
-        if (len(data) != size or not decoder.eof or decoder.unused_data or
-                signed_crc(data) != crc):
-            raise ValueError(f"Asset checksum mismatch: {name}")
-        if expected_hashes is not None and digest(data) != expected_hashes[name]:
-            raise ValueError(f"Staged asset differs from pack: {name}")
+        by_pack[pack].append((name, offset, length, size, crc))
+    for pack, (pack_size, sha) in packs.items():
+        packed = no_links(folder, Path(pack)).read_bytes()
+        if len(packed) != pack_size or digest(packed) != sha:
+            raise ValueError(f"Pack checksum mismatch: {pack}")
+        view = memoryview(packed)
+        for name, offset, length, size, crc in by_pack[pack]:
+            decoder = zlib.decompressobj()
+            data = decoder.decompress(view[offset:offset + length], size + 1)
+            if (len(data) != size or not decoder.eof or decoder.unused_data or
+                    signed_crc(data) != crc):
+                raise ValueError(f"Asset checksum mismatch: {name}")
+            if expected_hashes is not None and digest(data) != expected_hashes[name]:
+                raise ValueError(f"Staged asset differs from pack: {name}")
     identity = json.dumps({"entries": index["entries"], "packs": packs}, sort_keys=True,
                           separators=(",", ":")).encode()
     if generation != "v" + digest(identity)[:24]:
