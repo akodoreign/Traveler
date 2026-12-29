@@ -67,7 +67,7 @@ if( int(c.hour()) == 18 && ::Rokugan.sealHour(0, false)) printf("[CHECK] evening
             prepare("M211", 77), "wait 2600", check,
             # Stand directly in front of the maid, in reach of the counter.
             prepare("M362", 86), "warp M362 %.1f %.1f" % (x + .5, z - 1.1), "wait 2800",
-            "equip P105 2 A145", check, "talkto %.1f %.1f" % (x, z),
+            "equip P105 2 A145", "wait 4500", check, "talkto %.1f %.1f" % (x, z),
             "wait 6900", check,
             tired, "talkto %.1f %.1f" % (x, z), "wait 6900", check, health,
             "talkto %.1f %.1f" % (x, z), "wait 6900", check, "wait 500",
