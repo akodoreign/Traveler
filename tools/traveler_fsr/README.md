@@ -4,6 +4,18 @@ Open **Config → Video Setting → 3D upscaling** on the Windows desktop launch
 
 **Auto** at Normal quality starts at native resolution on 1080p displays. It can supersample with spare rendering time. At a stable reduced resolution, Auto tries FSR 3 and then FSR 2. It keeps the spatial FSR 1 path during initialization and under sustained load. Laptop mode bypasses the add-on. Without the native files, the menu offers the original modes only. Users coming from before 1.01 need one full ZIP download.
 
+## Optional neural detail
+
+On the Windows desktop launcher, open **Config → Video Setting → Neural detail** and choose **High**. The setting starts **Off**. Auto only controls scaling. It never enables neural detail. You can use High with Native or FSR. Compare hair, fabric and wood grain while stationary and in motion. High can emphasize grain and make very thin edges shimmer. Turn it off to recover GPU time.
+
+The [shader](../../_tools/rpgcobo-tool/project/system/shader/travelerdetail.skfx) adapts [Anime4K v4.0 Restore CNN S](https://github.com/bloc97/Anime4K/blob/master/glsl/Restore/Anime4K_Restore_CNN_S.glsl), Git blob `209bfbb6bd31331b09a7090e91f65be6f8b68dcf`. The MIT notice and trained kernels are embedded. This is single-frame neural restoration. It uses no DLSS 5 model, cloud service, extra DLL or runtime download.
+
+TravelerGraphics.sk probes all four shader techniques on desktop contexts with DXT support and engine API level 31 or above. Laptop mode and unsupported contexts hide the option. The effect runs on the full-screen deferred main view with an output height of at least 720 pixels and an internal scene no larger than 3840 × 2160. The menu setting persists in client.json. An unavailable effect leaves the ordinary picture in place.
+
+SK3DRenderPass.sk runs the network after tone mapping and weather, before scaling and the HUD. The last pass limits the predicted RGB correction to nearby colors and uses depth, surface normals and roughness for local shading. It preserves alpha and skips background depth. Two alternating RGBA16F textures and one RGBA8 output use about 40 MiB at 1080p and 158 MiB at 4K, excluding driver overhead.
+
+Run `python -E tools/test_traveler_graphics.py` on Windows. With High enabled, check the field and a battle, change resolution, toggle back to Off, and restart to verify the selected setting. The laptop launcher should bypass a saved High choice.
+
 ## Requirements and limits
 
 - The deferred main scene must use a full display viewport from 720p through 3840 × 2160. Other views keep their ordinary renderer.

@@ -1,3 +1,4 @@
+// Modified for Rokugan Traveler (2026). RPG-Cobo, Apache-2.0. Optional neural detail.
 import VirtualKeyCode;
 import GamepadButtonCode;
 import PropertyType;
@@ -503,6 +504,17 @@ local sceneScaleConf = {
 	set = @( val) videoChoice( "sceneScale", val)
 };
 
+local neuralDetailConf = {
+    lbl = "Neural detail"
+    desc = "Restore fine detail in 3D scenes with Anime4K. High uses extra GPU time. Menus and text keep their original resolution."
+    disable = @() !::TravelerGraphics.detailAvailable || ::TravelerGraphics.laptop
+    pid = "render.neuralDetail"
+    type = "choice"
+    get = @() ::TravelerGraphics.detailMode
+    list = [ {lbl="Off",val=0}, {lbl="High",val=1} ]
+    set = @( val) videoChoice( "neuralDetail", val)
+};
+
 local reflectionConf = {
 	lbl = "Reflections"
 	desc = "Trace reflections in screen space on visible glossy surfaces. Auto requires compatible graphics and at least standard quality."
@@ -669,7 +681,7 @@ RPGSystem.ui ..
 	configtabs = [
 		{ lbl="$T.config_game", list=[ cmdconf, battlespdconf, btnhelpconf, padiconconf, langconf], }
 		{ lbl="$T.config_sound", list=[ bgmvolconf, vovolconf, duckconf, sevolconf], }
-		{ lbl="$T.config_video", list=[ fullconf, winresoconf, scresoconf, quaconf, sceneScaleConf, reflectionConf, headwearconf, ], }
+		{ lbl="$T.config_video", list=[ fullconf, winresoconf, scresoconf, quaconf, sceneScaleConf, reflectionConf, neuralDetailConf, headwearconf, ], }
 	];
 
 	props = [

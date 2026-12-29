@@ -1,3 +1,4 @@
+// Modified for Rokugan Traveler (2026). RPG-Cobo, Apache-2.0. Optional neural detail.
 /**
  *	SK3DScene新仕様
  *	いくつかのレンダリングパスを独立させてメインの描画パスの複雑化や拡張性を改善する。
@@ -1908,6 +1909,7 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 	//	screen space pass
 	ssaopass = null;		//	SSAOはライトパス
 	ssrpass = null;
+	detailpass = null;
 	ssgipass = null;
 	ssspass = null;	
 	//	post process
@@ -2073,7 +2075,19 @@ class reg.PBRDeferredRendererPass extends SK3DRenderPass
 		//	bloom+dof+tonemapping pass
 		pbrpostpass.performPass( r);
 		decalpass.performPass( r);		//	最後にやる
-		dst = r.weatherPassBC( sdcolortex);
+        dst = r.weatherPassBC( sdcolortex);
+        if(::TravelerGraphics.useDetail(r)){
+            try{
+                if(!detailpass || detailpass.width!=r.rtw || detailpass.height!=r.rth)
+                    detailpass=reg.TravelerDetail(r);
+                dst=detailpass.render(r,dst);
+            }catch(e){
+                detailpass=null;
+                ::TravelerGraphics.detailAvailable=false;
+                ::TravelerGraphics.detailMode=0;
+                printf("[RT GPU] Neural detail disabled %S\n",""..e);
+            }
+        }else detailpass=null;
 		}catch(error){::TravelerTemporal.finish(r);throw error;}
 		::TravelerTemporal.finish(r);
 		drawpass.setSource( dst);
