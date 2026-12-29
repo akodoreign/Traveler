@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zlib
 
 import compact_rt_packs as compact
@@ -101,6 +102,27 @@ class CompactionTests(unittest.TestCase):
         index["entries"]["resource/native_test/a_alias.mdl"][1] += 1
         with self.assertRaises(ValueError):
             compact.compact_plan(index)
+
+    def test_verify_reads_each_shard_once(self):
+        opened = []
+        original = Path.open
+
+        def count(path, *args, **kwargs):
+            if path.suffix == ".pak":
+                opened.append(path.name)
+            return original(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "open", count):
+            rt_packs.verify(self.source, self.index)
+        self.assertCountEqual(opened, self.index["packs"].keys())
+
+    def test_verify_checks_expected_asset_hashes_even_for_aliases(self):
+        expected = {name: rt_packs.digest(zlib.decompress(self.read(self.source, entry)))
+                    for name, entry in self.index["entries"].items()}
+        rt_packs.verify(self.source, self.index, expected)
+        expected["resource/native_test/a_alias.mdl"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "Staged asset differs"):
+            rt_packs.verify(self.source, self.index, expected)
 
     def test_cli_plan_does_not_write(self):
         before = set(self.root.iterdir())
